@@ -6,8 +6,8 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Foundation, design system, sign-in, subscriptions core, admin console | 🔨 |
-| 2 | Accounts, transactions, home dashboard | ⬜ |
+| 1 | Foundation, design system, sign-in, subscriptions core, admin console | ✅ |
+| 2 | Accounts, transactions, home dashboard | ⏳ |
 | 3 | Budgets, obligations, subscriptions tracking, installments, credit cards | ⬜ |
 | 4 | Debts, people ledger, bill splitting (public link) | ⬜ |
 | 5 | Goals, financial plan, health score, safe-to-spend | ⬜ |
@@ -19,9 +19,29 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
 | 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
 
+## Phase 2 scope
+
+Owner test guide: [PHASE-2-TESTING.md](PHASE-2-TESTING.md). Static web hosting: [DEPLOY-WEB.md](DEPLOY-WEB.md).
+
+**Server**
+- Accounts: cash, bank, e-wallet, credit card, savings; a catalog of Egyptian banks and wallets; balances computed from the opening balance and every transaction (never stored); archive, delete, adjust to the real balance (recorded outside the stats), 30-day balance history.
+- Categories: a personal copy of the defaults for every user, custom categories, one level of subcategories; "other" and "fees" are protected; deleting a category moves its transactions.
+- Transactions: expense, income, transfer (fee, different currencies), refund (partial or full), edit and delete, search (Arabic or English digits), filters, totals, bulk delete and recategorize. The free plan sees 90 days back.
+- Suggested InstaPay fee: 0.1%, at least 0.50, at most 20 pounds.
+- Dashboard: the month starts on the salary day (Cairo time), spending and income against the same point last month, daily running totals, top categories.
+- Admin console counts accounts and transactions.
+- `COOKIE_SAME_SITE` so the web can be hosted on its own domain.
+
+**Web**
+- Dashboard, transactions (filters, search, day groups, detail panel, bulk actions), record dialog, accounts and account detail.
+- `.htaccess` and `_redirects` for static hosting.
+
+**Mobile**
+- Home, transactions, transaction detail, record sheet, accounts, account detail; bottom navigation with a centre + button.
+
 ## Phase 1 scope
 
-Progress: server ✅ (49 API tests) · web ✅ (14 component tests, 15 Playwright runs at 390/768/1440) · CI ✅ · mobile 🔨 waiting on the Flutter SDK download. Owner test guide: [PHASE-1-TESTING.md](PHASE-1-TESTING.md).
+Progress: ✅ approved.
 
 **Server**
 - Workspace, TypeScript, lint, format, OpenAPI generated from Zod schemas.
