@@ -1,0 +1,94 @@
+import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { cn } from '@/lib/cn';
+
+interface CodeInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  length?: number;
+  invalid?: boolean;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  label: string;
+}
+
+export function CodeInput({
+  value,
+  onChange,
+  length = 6,
+  invalid,
+  disabled,
+  autoFocus,
+  label,
+}: CodeInputProps) {
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const digits = Array.from({ length }, (_, index) => value[index] ?? '');
+
+  const focus = (index: number) =>
+    inputs.current[Math.max(0, Math.min(length - 1, index))]?.focus();
+
+  const write = (index: number, typed: string) => {
+    const clean = typed.replace(/\D/g, '');
+    if (!clean) return;
+    const next = (value.slice(0, index) + clean + value.slice(index + clean.length)).slice(
+      0,
+      length,
+    );
+    onChange(next);
+    focus(index + clean.length);
+  };
+
+  const onKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Backspace') {
+      event.preventDefault();
+      const target = digits[index] ? index : index - 1;
+      onChange(value.slice(0, Math.max(0, target)) + value.slice(target + 1));
+      focus(target);
+    }
+    if (event.key === 'ArrowLeft') focus(index + 1);
+    if (event.key === 'ArrowRight') focus(index - 1);
+  };
+
+  const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    event.preventDefault();
+    const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, length);
+    if (pasted) {
+      onChange(pasted);
+      focus(pasted.length);
+    }
+  };
+
+  return (
+    <div dir="ltr" role="group" aria-label={label} className="flex justify-between gap-2">
+      {digits.map((digit, index) => (
+        <input
+          key={index}
+          ref={(element) => {
+            inputs.current[index] = element;
+          }}
+          value={digit}
+          inputMode="numeric"
+          autoComplete={index === 0 ? 'one-time-code' : 'off'}
+          maxLength={length}
+          disabled={disabled}
+          autoFocus={autoFocus && index === 0}
+          aria-label={`الرقم ${index + 1}`}
+          aria-invalid={invalid || undefined}
+          onChange={(event) => {
+            write(index, event.target.value.slice(digit ? 1 : 0) || event.target.value);
+          }}
+          onKeyDown={(event) => {
+            onKeyDown(index, event);
+          }}
+          onPaste={onPaste}
+          onFocus={(event) => {
+            event.target.select();
+          }}
+          className={cn(
+            'tabular h-14 w-full min-w-0 rounded-sm border bg-bg-surface text-center text-number-m transition-colors focus:border-ink-900 focus:outline-none',
+            invalid ? 'border-danger-500 text-danger-500' : 'border-line-default',
+          )}
+        />
+      ))}
+    </div>
+  );
+}
