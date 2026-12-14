@@ -24,6 +24,14 @@ abstract final class NasehColors {
   static const warning500 = Color(0xFFF59E0B);
   static const info50 = Color(0xFFE8EEFF);
   static const info500 = Color(0xFF2F5BEA);
+  static const orange50 = Color(0xFFFFF1E6);
+  static const orange500 = Color(0xFFF2711C);
+  static const pink50 = Color(0xFFFCE8F2);
+  static const pink500 = Color(0xFFD9367F);
+  static const violet50 = Color(0xFFEFEAFE);
+  static const violet500 = Color(0xFF7A4DE8);
+  static const teal50 = Color(0xFFE1F5F8);
+  static const teal500 = Color(0xFF0E95A8);
   static const gradientBrand = [Color(0xFF22D493), Color(0xFF0BA566)];
   static const gradientBrandDeep = [Color(0xFF22D493), Color(0xFF067A47)];
 }
