@@ -59,6 +59,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
       transactionsLast7Days,
       budgets,
       recurring,
+      debts,
+      splits,
     ] = await Promise.all([
       db.user.count(),
       db.user.count({ where: { createdAt: { gte: weekAgo } } }),
@@ -72,6 +74,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
       db.transaction.count({ where: { createdAt: { gte: weekAgo } } }),
       db.budget.count(),
       db.recurringPayment.count(),
+      db.debt.count(),
+      db.splitBill.count(),
     ]);
 
     const paid = { PREMIUM: 0, FAMILY: 0 };
@@ -98,6 +102,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
         transactionsLast7Days,
         budgets,
         recurring,
+        debts,
+        splits,
       },
       plans: { FREE: users - paid.PREMIUM - paid.FAMILY, ...paid },
       trialing,
@@ -181,6 +187,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
       last,
       budgets,
       recurring,
+      debts,
+      people,
     ] = await Promise.all([
       subscriptions.current(userId),
       db.subscription.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 20 }),
@@ -202,6 +210,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
       }),
       db.budget.count({ where: { userId } }),
       db.recurringPayment.count({ where: { userId } }),
+      db.debt.count({ where: { userId } }),
+      db.person.count({ where: { userId } }),
     ]);
 
     return {
@@ -221,6 +231,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
         transactions,
         budgets,
         recurring,
+        debts,
+        people,
         lastTransactionAt: last?.createdAt.toISOString() ?? null,
       },
       audit: entries.map(presentAudit),

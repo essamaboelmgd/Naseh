@@ -11,6 +11,9 @@ import { createSessionStore } from './modules/auth/sessions.js';
 import { createSmsSender, type SmsSender } from './modules/auth/sms.js';
 import { createTokenService } from './modules/auth/tokens.js';
 import { createCategoryService } from './modules/categories/categories.service.js';
+import { createDebtService } from './modules/debts/debts.service.js';
+import { createPeopleService } from './modules/people/people.service.js';
+import { createSplitService } from './modules/splits/splits.service.js';
 import { createDashboardService } from './modules/dashboard/dashboard.service.js';
 import { createRecurringService } from './modules/recurring/recurring.service.js';
 import { createSubscriptionService } from './modules/subscriptions/subscriptions.service.js';
@@ -38,6 +41,9 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
   const transactions = createTransactionService({ db, subscriptions, accounts, categories });
   const budgets = createBudgetService({ db, subscriptions, categories, transactions });
   const recurring = createRecurringService({ db, accounts, categories, transactions });
+  const people = createPeopleService(db);
+  const debts = createDebtService({ db, people, accounts });
+  const splits = createSplitService({ db, debts, people, categories });
 
   return {
     env,
@@ -52,7 +58,10 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     transactions,
     budgets,
     recurring,
-    dashboard: createDashboardService({ db, accounts, transactions, budgets, recurring }),
+    people,
+    debts,
+    splits,
+    dashboard: createDashboardService({ db, accounts, transactions, budgets, recurring, debts }),
     admin: createAdminService({ db, subscriptions, sessions }),
   };
 }

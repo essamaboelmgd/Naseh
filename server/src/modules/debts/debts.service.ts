@@ -1,0 +1,435 @@
+import type { Prisma } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/errors.js';
+import { toNumber } from '../../lib/money.js';
+import { addLocalDays, daysBetween, parseDateKey, startOfToday } from '../../lib/period.js';
+import type { Database } from '../../lib/prisma.js';
+import { DAY } from '../../lib/time.js';
+import type { z } from 'zod';
+import type { AccountService } from '../accounts/accounts.service.js';
+import type { PeopleService } from '../people/people.service.js';
+import type {
+  createDebtBody,
+  listDebtsQuery,
+  payDebtBody,
+  updateDebtBody,
+} from './debts.schemas.js';
+import {
+  MAIN_CURRENCY,
+  outstandingByCurrency,
+  paidOf,
+  remainingOf,
+  type DebtDirection,
+} from './ledger.js';
+
+type Client = Prisma.TransactionClient;
+type CreateInput = z.output<typeof createDebtBody>;
+type UpdateInput = z.output<typeof updateDebtBody>;
+type PayInput = z.output<typeof payDebtBody>;
+type ListQuery = z.output<typeof listDebtsQuery>;
+
+const HIGH_DEBT_SHARE_PERCENT = 50;
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+const accountRef = {
+  select: { id: true, name: true, kind: true, institution: true, currency: true },
+} as const;
+
+const include = {
+  person: { select: { id: true, name: true } },
+  account: accountRef,
+  payments: {
+    orderBy: [{ occurredAt: 'asc' }, { createdAt: 'asc' }],
+    include: { account: accountRef },
+  },
+} satisfies Prisma.DebtInclude;
+
+type Row = Prisma.DebtGetPayload<{ include: typeof include }>;
+
+/** What a debt-created transaction is: money out when lending or repaying, in otherwise. */
+const movementType = (direction: DebtDirection, isPayment: boolean) =>
+  (direction === 'LENT') === isPayment ? ('DEBT_IN' as const) : ('DEBT_OUT' as const);
+
+function invalid(field: string, reason: string, message: string, extra = {}): never {
+  throw new AppError('VALIDATION_FAILED', message, { field, reason, ...extra });
+}
+
+/** A bare date means the whole day: it is overdue only once the next day starts. */
+function parseDue(value: string | null | undefined): Date | null | undefined {
+  if (value === undefined || value === null) return value;
+  if (!DATE_ONLY.test(value)) return new Date(value);
+  return new Date(addLocalDays(parseDateKey(value), 1).getTime() - 1);
+}
+
+function statusOf(row: Row, now: Date) {
+  const remaining = remainingOf(row);
+  if (remaining === 0n) return 'SETTLED' as const;
+  if (row.dueAt && row.dueAt < now) return 'OVERDUE' as const;
+  return paidOf(row) > 0n ? ('PARTIAL' as const) : ('OPEN' as const);
+}
+
+function presentPayment(payment: Row['payments'][number]) {
+  return {
+    id: payment.id,
+    amount: toNumber(payment.amount),
+    occurredAt: payment.occurredAt.toISOString(),
+    account: payment.account,
+    transactionId: payment.transactionId,
+    note: payment.note,
+    createdAt: payment.createdAt.toISOString(),
+  };
+}
+
+function present(row: Row, now: Date) {
+  return {
+    id: row.id,
+    person: row.person,
+    direction: row.direction,
+    amount: toNumber(row.amount),
+    currency: row.currency,
+    title: row.title,
+    note: row.note,
+    occurredAt: row.occurredAt.toISOString(),
+    dueAt: row.dueAt?.toISOString() ?? null,
+    account: row.account,
+    transactionId: row.transactionId,
+    groupName: row.groupName,
+    includeInNetWorth: row.includeInNetWorth,
+    paid: toNumber(paidOf(row)),
+    remaining: toNumber(remainingOf(row)),
+    status: statusOf(row, now),
+    daysUntilDue: row.dueAt ? daysBetween(startOfToday(now), startOfToday(row.dueAt)) : null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+interface Dependencies {
+  db: Database;
+  people: PeopleService;
+  accounts: AccountService;
+}
+
+export function createDebtService({ db, people, accounts }: Dependencies) {
+  async function ownedRow(client: Client, userId: string, id: string) {
+    const row = await client.debt.findFirst({ where: { id, userId }, include });
+    if (!row) throw new AppError('NOT_FOUND', 'Debt not found');
+    return row;
+  }
+
+  async function usableAccount(
+    client: Client,
+    userId: string,
+    accountId: string,
+    currency?: string,
+  ) {
+    const account = await client.account.findFirst({ where: { id: accountId, userId } });
+    if (!account) throw new AppError('NOT_FOUND', 'Account not found');
+    if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
+    if (currency && account.currency !== currency) {
+      invalid('accountId', 'CURRENCY_MISMATCH', 'The account is in a different currency', {
+        accountCurrency: account.currency,
+        currency,
+      });
+    }
+    return account;
+  }
+
+  function assertNotFuture(field: string, date: Date) {
+    if (date.getTime() > Date.now() + DAY) {
+      invalid(field, 'FUTURE_DATE', 'This date cannot be in the future');
+    }
+  }
+
+  /** Records a debt, and the DEBT_OUT / DEBT_IN row that moved the account when there is one. */
+  async function recordIn(client: Client, userId: string, input: CreateInput) {
+    const person = await client.person.findFirst({ where: { id: input.personId, userId } });
+    if (!person) throw new AppError('NOT_FOUND', 'Person not found');
+    const account = input.accountId
+      ? await usableAccount(client, userId, input.accountId, input.currency)
+      : null;
+    const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
+    assertNotFuture('occurredAt', occurredAt);
+
+    const transaction = account
+      ? await client.transaction.create({
+          data: {
+            userId,
+            type: movementType(input.direction, false),
+            accountId: account.id,
+            amount: BigInt(input.amount),
+            title: input.title,
+            note: input.note || null,
+            occurredAt,
+          },
+        })
+      : null;
+
+    return client.debt.create({
+      data: {
+        userId,
+        personId: person.id,
+        direction: input.direction,
+        amount: BigInt(input.amount),
+        currency: input.currency ?? account?.currency ?? MAIN_CURRENCY,
+        title: input.title,
+        note: input.note || null,
+        occurredAt,
+        dueAt: parseDue(input.dueAt) ?? null,
+        accountId: account?.id ?? null,
+        transactionId: transaction?.id ?? null,
+        groupName: input.groupName || null,
+        includeInNetWorth: input.includeInNetWorth ?? true,
+      },
+      include,
+    });
+  }
+
+  /** Adds one payment. Without an amount it pays what is left. */
+  async function payIn(client: Client, userId: string, debtId: string, input: PayInput) {
+    const debt = await ownedRow(client, userId, debtId);
+    const remaining = remainingOf(debt);
+    if (remaining === 0n) throw new AppError('CONFLICT', 'This debt is already settled');
+    const amount = input.amount === undefined ? remaining : BigInt(input.amount);
+    if (amount > remaining) {
+      invalid('amount', 'ABOVE_REMAINING', 'More than what is left to pay', {
+        max: toNumber(remaining),
+      });
+    }
+    const account = input.accountId
+      ? await usableAccount(client, userId, input.accountId, debt.currency)
+      : null;
+    const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
+    assertNotFuture('occurredAt', occurredAt);
+
+    const transaction = account
+      ? await client.transaction.create({
+          data: {
+            userId,
+            type: movementType(debt.direction, true),
+            accountId: account.id,
+            amount,
+            title: debt.title,
+            note: input.note || null,
+            occurredAt,
+          },
+        })
+      : null;
+    await client.debtPayment.create({
+      data: {
+        debtId,
+        amount,
+        occurredAt,
+        accountId: account?.id ?? null,
+        transactionId: transaction?.id ?? null,
+        note: input.note || null,
+      },
+    });
+  }
+
+  /** Deletes debts with their payments and every transaction they created. */
+  async function removeIn(client: Client, userId: string, ids: readonly string[]) {
+    const rows = await client.debt.findMany({
+      where: { userId, id: { in: [...ids] } },
+      select: { id: true, transactionId: true, payments: { select: { transactionId: true } } },
+    });
+    const transactionIds = rows
+      .flatMap((row) => [row.transactionId, ...row.payments.map((p) => p.transactionId)])
+      .filter((id): id is string => id !== null);
+    await client.transaction.deleteMany({ where: { userId, id: { in: transactionIds } } });
+    await client.debt.deleteMany({ where: { userId, id: { in: rows.map((row) => row.id) } } });
+  }
+
+  async function detailRow(userId: string, id: string) {
+    const row = await ownedRow(db, userId, id);
+    return { ...present(row, new Date()), payments: row.payments.map(presentPayment) };
+  }
+
+  async function summary(userId: string) {
+    const now = new Date();
+    const [rows, accountList] = await Promise.all([
+      db.debt.findMany({ where: { userId }, include }),
+      accounts.list(userId),
+    ]);
+    const counted = outstandingByCurrency(rows.filter((row) => row.includeInNetWorth));
+    const main = counted.get(MAIN_CURRENCY) ?? { lent: 0n, borrowed: 0n };
+    const positive = accountList.accounts
+      .filter((a) => a.currency === MAIN_CURRENCY && !a.excludeFromTotal && a.balance > 0)
+      .reduce((sum, a) => sum + BigInt(a.balance), 0n);
+    return {
+      currency: MAIN_CURRENCY,
+      lent: toNumber(main.lent),
+      borrowed: toNumber(main.borrowed),
+      net: toNumber(main.lent - main.borrowed),
+      overdueCount: rows.filter((row) => statusOf(row, now) === 'OVERDUE').length,
+      highDebt: main.borrowed * 100n > positive * BigInt(HIGH_DEBT_SHARE_PERCENT),
+    };
+  }
+
+  async function list(userId: string, query: ListQuery) {
+    const now = new Date();
+    const rows = await db.debt.findMany({
+      where: {
+        userId,
+        ...(query.direction ? { direction: query.direction } : {}),
+        ...(query.personId ? { personId: query.personId } : {}),
+        ...(query.group ? { groupName: query.group } : {}),
+      },
+      include,
+      orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
+    });
+    const items = rows
+      .filter((row) => !query.status || statusOf(row, now) === query.status)
+      .map((row) => present(row, now));
+    return { items, summary: await summary(userId) };
+  }
+
+  async function groups(userId: string) {
+    const rows = await db.debt.findMany({
+      where: { userId, groupName: { not: null } },
+      include,
+    });
+    const byName = new Map<string, Row[]>();
+    for (const row of rows) {
+      if (row.groupName) byName.set(row.groupName, [...(byName.get(row.groupName) ?? []), row]);
+    }
+    return {
+      groups: [...byName]
+        .map(([name, debts]) => {
+          const main = outstandingByCurrency(debts).get(MAIN_CURRENCY);
+          return {
+            name,
+            lent: toNumber(main?.lent),
+            borrowed: toNumber(main?.borrowed),
+            count: debts.length,
+          };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  }
+
+  async function create(userId: string, input: CreateInput) {
+    const row = await db.$transaction((tx) => recordIn(tx, userId, input));
+    return { ...present(row, new Date()), payments: row.payments.map(presentPayment) };
+  }
+
+  async function update(userId: string, id: string, input: UpdateInput) {
+    const current = await ownedRow(db, userId, id);
+    if (input.amount !== undefined && BigInt(input.amount) < paidOf(current)) {
+      invalid('amount', 'BELOW_PAID', 'Lower than what was already paid', {
+        paid: toNumber(paidOf(current)),
+      });
+    }
+    const dueAt = parseDue(input.dueAt);
+    await db.$transaction(async (tx) => {
+      await tx.debt.update({
+        where: { id },
+        data: {
+          ...(input.title === undefined ? {} : { title: input.title }),
+          ...(input.note === undefined ? {} : { note: input.note || null }),
+          ...(dueAt === undefined ? {} : { dueAt }),
+          ...(input.groupName === undefined ? {} : { groupName: input.groupName || null }),
+          ...(input.includeInNetWorth === undefined
+            ? {}
+            : { includeInNetWorth: input.includeInNetWorth }),
+          ...(input.amount === undefined ? {} : { amount: BigInt(input.amount) }),
+        },
+      });
+      if (current.transactionId) {
+        await tx.transaction.update({
+          where: { id: current.transactionId },
+          data: {
+            ...(input.title === undefined ? {} : { title: input.title }),
+            ...(input.amount === undefined ? {} : { amount: BigInt(input.amount) }),
+          },
+        });
+      }
+    });
+    return detailRow(userId, id);
+  }
+
+  async function remove(userId: string, id: string) {
+    await ownedRow(db, userId, id);
+    await db.$transaction((tx) => removeIn(tx, userId, [id]));
+  }
+
+  async function pay(userId: string, id: string, input: PayInput) {
+    await db.$transaction((tx) => payIn(tx, userId, id, input));
+    return detailRow(userId, id);
+  }
+
+  async function removePayment(userId: string, id: string, paymentId: string) {
+    await ownedRow(db, userId, id);
+    const payment = await db.debtPayment.findFirst({ where: { id: paymentId, debtId: id } });
+    if (!payment) throw new AppError('NOT_FOUND', 'Payment not found');
+    await db.$transaction(async (tx) => {
+      if (payment.transactionId)
+        await tx.transaction.delete({ where: { id: payment.transactionId } });
+      await tx.debtPayment.delete({ where: { id: paymentId } });
+    });
+    return detailRow(userId, id);
+  }
+
+  /** One payment for the rest of each debt, oldest first. Nothing is paid if any step fails. */
+  async function settle(userId: string, debts: Row[], accountId: string | null | undefined) {
+    const open = debts
+      .filter((debt) => remainingOf(debt) > 0n)
+      .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
+    if (accountId) {
+      for (const debt of open) await usableAccount(db, userId, accountId, debt.currency);
+    }
+    await db.$transaction(async (tx) => {
+      for (const debt of open) await payIn(tx, userId, debt.id, { accountId });
+    });
+    const totals = new Map<string, bigint>();
+    for (const debt of open) {
+      totals.set(debt.currency, (totals.get(debt.currency) ?? 0n) + remainingOf(debt));
+    }
+    return {
+      count: open.length,
+      totals: [...totals].map(([currency, total]) => ({ currency, total: toNumber(total) })),
+    };
+  }
+
+  async function settlePerson(
+    userId: string,
+    personId: string,
+    direction: DebtDirection,
+    accountId: string | null | undefined,
+  ) {
+    await people.owned(userId, personId);
+    const debts = await db.debt.findMany({ where: { userId, personId, direction }, include });
+    return settle(userId, debts, accountId);
+  }
+
+  async function settleSelected(
+    userId: string,
+    ids: string[],
+    accountId: string | null | undefined,
+  ) {
+    const unique = [...new Set(ids)];
+    const debts = await db.debt.findMany({ where: { userId, id: { in: unique } }, include });
+    if (debts.length !== unique.length) throw new AppError('NOT_FOUND', 'Debt not found');
+    if (new Set(debts.map((debt) => debt.direction)).size > 1) {
+      invalid('ids', 'MIXED_DIRECTION', 'Settle money you lent and money you borrowed separately');
+    }
+    return settle(userId, debts, accountId);
+  }
+
+  return {
+    list,
+    summary,
+    groups,
+    create,
+    update,
+    remove,
+    pay,
+    removePayment,
+    settlePerson,
+    settleSelected,
+    get: detailRow,
+    recordIn,
+    payIn,
+    removeIn,
+  };
+}
+
+export type DebtService = ReturnType<typeof createDebtService>;

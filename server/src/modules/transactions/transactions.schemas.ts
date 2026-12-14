@@ -4,7 +4,15 @@ import { MAX_AMOUNT, amountSchema } from '../../lib/money.js';
 import { accountKind } from '../accounts/accounts.schemas.js';
 import { categoryRefSchema } from '../categories/categories.schemas.js';
 
-export const transactionType = z.enum(['EXPENSE', 'INCOME', 'TRANSFER', 'REFUND', 'ADJUSTMENT']);
+export const transactionType = z.enum([
+  'EXPENSE',
+  'INCOME',
+  'TRANSFER',
+  'REFUND',
+  'ADJUSTMENT',
+  'DEBT_OUT',
+  'DEBT_IN',
+]);
 const recordableType = z.enum(['EXPENSE', 'INCOME', 'TRANSFER']);
 
 export const accountRefSchema = z
@@ -16,6 +24,14 @@ export const accountRefSchema = z
     currency: z.string(),
   })
   .meta({ id: 'AccountRef' });
+
+export const debtRefSchema = z
+  .object({
+    id: z.uuid(),
+    personName: z.string(),
+    direction: z.enum(['LENT', 'BORROWED']),
+  })
+  .meta({ id: 'DebtRef' });
 
 export const transactionSchema = z
   .object({
@@ -31,6 +47,9 @@ export const transactionSchema = z
     account: accountRefSchema,
     toAccount: z.union([accountRefSchema, z.null()]),
     category: z.union([categoryRefSchema, z.null()]),
+    debt: z
+      .union([debtRefSchema, z.null()])
+      .describe('Set on DEBT_OUT and DEBT_IN: the debt that moved this money'),
     title: z.string().nullable(),
     note: z.string().nullable(),
     occurredAt: isoDate,

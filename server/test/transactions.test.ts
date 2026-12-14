@@ -313,3 +313,13 @@ describe('categories', () => {
       .expect(200);
   });
 });
+
+describe('debt movements', () => {
+  it('rejects DEBT_OUT and DEBT_IN as a type to record', async () => {
+    const { bearer } = await signIn('01033333333');
+    const f = finance(http, bearer);
+    const cash = await f.account();
+    await f.record({ type: 'DEBT_IN', accountId: cash, amount: 100 }).expect(400);
+    await f.record({ type: 'DEBT_OUT', accountId: cash, amount: 100 }).expect(400);
+  });
+});

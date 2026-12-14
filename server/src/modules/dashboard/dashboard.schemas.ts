@@ -28,5 +28,13 @@ export const dashboardSchema = z
     recent: z.array(transactionSchema),
     upcoming: z.array(recurringSchema).describe('The next 5 payments to make, overdue first'),
     budgets: z.array(budgetSchema).describe('Up to 3 budgets that are the most used'),
+    debts: z
+      .object({
+        lent: z.number().int(),
+        borrowed: z.number().int(),
+        net: z.number().int(),
+        overdueCount: z.number().int(),
+      })
+      .describe('Outstanding debts in the main currency'),
   })
   .meta({ id: 'Dashboard' });

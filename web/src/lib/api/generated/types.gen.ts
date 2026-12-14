@@ -322,7 +322,7 @@ export type TransactionPage = {
 
 export type Transaction = {
     id: string;
-    type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT';
+    type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT' | 'DEBT_OUT' | 'DEBT_IN';
     /**
      * Piastres. Positive, except an ADJUSTMENT whose sign is the change
      */
@@ -336,6 +336,10 @@ export type Transaction = {
     account: AccountRef;
     toAccount: AccountRef | null;
     category: CategoryRef | null;
+    /**
+     * Set on DEBT_OUT and DEBT_IN: the debt that moved this money
+     */
+    debt: DebtRef | null;
     title: string | null;
     note: string | null;
     occurredAt: string;
@@ -360,6 +364,12 @@ export type CategoryRef = {
     name: string;
     icon: 'food' | 'cart' | 'bag' | 'car' | 'bolt' | 'home' | 'heart' | 'book' | 'game' | 'phone' | 'gift' | 'repeat' | 'receipt' | 'dots' | 'bank' | 'briefcase' | 'chart' | 'coffee' | 'plane' | 'shirt' | 'baby' | 'paw' | 'tools' | 'sparkles';
     tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+};
+
+export type DebtRef = {
+    id: string;
+    personName: string;
+    direction: 'LENT' | 'BORROWED';
 };
 
 export type CreateTransaction = {
@@ -671,6 +681,458 @@ export type PayRecurring = {
     occurredAt?: string;
 };
 
+export type PersonList = {
+    people: Array<Person>;
+};
+
+export type Person = {
+    id: string;
+    name: string;
+    /**
+     * E.164, for example +201012345678
+     */
+    phone: string | null;
+    note: string | null;
+    aliases: Array<string>;
+    archived: boolean;
+    debtCount: number;
+    balance: DebtBalance;
+    createdAt: string;
+};
+
+export type DebtBalance = {
+    /**
+     * Still owed to the user
+     */
+    lent: number;
+    /**
+     * Still owed by the user
+     */
+    borrowed: number;
+    /**
+     * lent minus borrowed; positive means they owe the user
+     */
+    net: number;
+    currency: string;
+    otherCurrencies: Array<{
+        /**
+         * Still owed to the user
+         */
+        lent: number;
+        /**
+         * Still owed by the user
+         */
+        borrowed: number;
+        /**
+         * lent minus borrowed; positive means they owe the user
+         */
+        net: number;
+        currency: string;
+    }>;
+};
+
+export type CreatePerson = {
+    name: string;
+    phone?: string | null;
+    note?: string | null;
+    aliases?: Array<string>;
+};
+
+export type UpdatePerson = {
+    name?: string;
+    phone?: string | null;
+    note?: string | null;
+    aliases?: Array<string>;
+    archived?: boolean;
+};
+
+export type MergePerson = {
+    intoId: string;
+};
+
+export type PersonStatement = {
+    person: PersonRef;
+    currencies: Array<{
+        currency: string;
+        entries: Array<{
+            date: string;
+            kind: 'DEBT' | 'PAYMENT';
+            /**
+             * Direction of the debt the entry belongs to
+             */
+            direction: 'LENT' | 'BORROWED';
+            title: string;
+            amount: number;
+            currency: string;
+            /**
+             * Positive means the person owes the user
+             */
+            runningBalance: number;
+        }>;
+        totals: {
+            /**
+             * Sum of debts the user lent
+             */
+            lent: number;
+            /**
+             * Sum of debts the user borrowed
+             */
+            borrowed: number;
+            /**
+             * Payments received on lent debts
+             */
+            receivedBack: number;
+            /**
+             * Payments made on borrowed debts
+             */
+            paidBack: number;
+            /**
+             * Positive means the person owes the user
+             */
+            balance: number;
+        };
+    }>;
+};
+
+export type PersonRef = {
+    id: string;
+    name: string;
+};
+
+export type SettleResult = {
+    /**
+     * Debts that received a payment
+     */
+    count: number;
+    totals: Array<{
+        currency: string;
+        total: number;
+    }>;
+};
+
+export type SettlePerson = {
+    direction: 'LENT' | 'BORROWED';
+    accountId?: string | null;
+};
+
+export type DebtList = {
+    items: Array<Debt>;
+    summary: DebtSummary;
+};
+
+export type Debt = {
+    id: string;
+    person: PersonRef;
+    /**
+     * LENT: they owe the user. BORROWED: the user owes them
+     */
+    direction: 'LENT' | 'BORROWED';
+    /**
+     * Piastres
+     */
+    amount: number;
+    currency: string;
+    title: string;
+    note: string | null;
+    occurredAt: string;
+    dueAt: string | null;
+    account: AccountRef | null;
+    transactionId: string | null;
+    groupName: string | null;
+    includeInNetWorth: boolean;
+    paid: number;
+    remaining: number;
+    status: 'OPEN' | 'PARTIAL' | 'SETTLED' | 'OVERDUE';
+    /**
+     * Negative once overdue
+     */
+    daysUntilDue: number | null;
+    createdAt: string;
+};
+
+export type DebtSummary = {
+    currency: string;
+    /**
+     * Still owed to the user, in the main currency
+     */
+    lent: number;
+    /**
+     * Still owed by the user, in the main currency
+     */
+    borrowed: number;
+    net: number;
+    overdueCount: number;
+    /**
+     * Borrowed debt is more than half of the positive account balances
+     */
+    highDebt: boolean;
+};
+
+export type DebtDetail = {
+    id: string;
+    person: PersonRef;
+    /**
+     * LENT: they owe the user. BORROWED: the user owes them
+     */
+    direction: 'LENT' | 'BORROWED';
+    /**
+     * Piastres
+     */
+    amount: number;
+    currency: string;
+    title: string;
+    note: string | null;
+    occurredAt: string;
+    dueAt: string | null;
+    account: AccountRef | null;
+    transactionId: string | null;
+    groupName: string | null;
+    includeInNetWorth: boolean;
+    paid: number;
+    remaining: number;
+    status: 'OPEN' | 'PARTIAL' | 'SETTLED' | 'OVERDUE';
+    /**
+     * Negative once overdue
+     */
+    daysUntilDue: number | null;
+    createdAt: string;
+    payments: Array<DebtPayment>;
+};
+
+export type DebtPayment = {
+    id: string;
+    amount: number;
+    occurredAt: string;
+    account: AccountRef | null;
+    transactionId: string | null;
+    note: string | null;
+    createdAt: string;
+};
+
+export type CreateDebt = {
+    personId: string;
+    direction: 'LENT' | 'BORROWED';
+    amount: number;
+    /**
+     * Defaults to the account's currency, else EGP
+     */
+    currency?: string;
+    title: string;
+    note?: string | null;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+    /**
+     * A date (the whole day counts) or a date and time
+     */
+    dueAt?: string | string | null;
+    /**
+     * The account the money left (LENT) or entered (BORROWED)
+     */
+    accountId?: string | null;
+    groupName?: string | null;
+    includeInNetWorth?: boolean;
+};
+
+export type DebtGroups = {
+    groups: Array<{
+        name: string;
+        lent: number;
+        borrowed: number;
+        count: number;
+    }>;
+};
+
+export type SettleDebts = {
+    ids: Array<string>;
+    accountId?: string | null;
+};
+
+export type UpdateDebt = {
+    title?: string;
+    note?: string | null;
+    /**
+     * A date (the whole day counts) or a date and time
+     */
+    dueAt?: string | string | null;
+    groupName?: string | null;
+    includeInNetWorth?: boolean;
+    /**
+     * Not below what was already paid
+     */
+    amount?: number;
+};
+
+export type PayDebt = {
+    /**
+     * Defaults to the rest
+     */
+    amount?: number;
+    accountId?: string | null;
+    occurredAt?: string;
+    note?: string | null;
+};
+
+export type SplitList = {
+    items: Array<SplitSummary>;
+    meta: {
+        page: number;
+        pageSize: number;
+        total: number;
+    };
+};
+
+export type SplitSummary = {
+    id: string;
+    title: string;
+    occurredAt: string;
+    subtotal: number;
+    taxPercent: number;
+    servicePercent: number;
+    total: number;
+    currency: string;
+    method: 'EQUAL' | 'ITEMS';
+    paidByMe: boolean;
+    createdAt: string;
+    participantCount: number;
+    claimedCount: number;
+    settledCount: number;
+};
+
+export type SplitDetail = {
+    id: string;
+    title: string;
+    occurredAt: string;
+    subtotal: number;
+    taxPercent: number;
+    servicePercent: number;
+    total: number;
+    currency: string;
+    method: 'EQUAL' | 'ITEMS';
+    paidByMe: boolean;
+    createdAt: string;
+    taxAmount: number;
+    serviceAmount: number;
+    account: AccountRef | null;
+    category: CategoryRef | null;
+    /**
+     * The expense recorded for the owner's own share
+     */
+    transactionId: string | null;
+    publicToken: string;
+    /**
+     * Path of the public page, for example /s/<token>
+     */
+    publicUrlPath: string;
+    participants: Array<SplitParticipant>;
+    items: Array<SplitItem>;
+};
+
+export type SplitParticipant = {
+    id: string;
+    name: string;
+    personId: string | null;
+    isMe: boolean;
+    share: number;
+    /**
+     * They said they paid, from the public page
+     */
+    claimedPaidAt: string | null;
+    /**
+     * The owner confirmed the payment
+     */
+    settledAt: string | null;
+    debtId: string | null;
+};
+
+export type SplitItem = {
+    id: string;
+    name: string;
+    /**
+     * Piastres, for one
+     */
+    price: number;
+    quantity: number;
+    /**
+     * Participant ids who share this item
+     */
+    assignees: Array<string>;
+};
+
+export type CreateSplit = {
+    title: string;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+    method: 'EQUAL' | 'ITEMS';
+    /**
+     * Required for EQUAL; ITEMS adds up its items
+     */
+    subtotal?: number;
+    /**
+     * 0 to 30, at most two decimals
+     */
+    taxPercent?: number;
+    /**
+     * 0 to 30, at most two decimals
+     */
+    servicePercent?: number;
+    participants: Array<{
+        /**
+         * Your own label; items refer to it
+         */
+        key: string;
+        name: string;
+        personId?: string | null;
+        /**
+         * Exactly one participant is the user
+         */
+        isMe?: boolean;
+    }>;
+    /**
+     * Required for ITEMS
+     */
+    items?: Array<{
+        name: string;
+        /**
+         * Piastres, for one
+         */
+        price: number;
+        quantity?: number;
+        /**
+         * Participant keys
+         */
+        assignees: Array<string>;
+    }>;
+    paidByMe?: boolean;
+    /**
+     * Records what left this account; only when paidByMe
+     */
+    accountId?: string | null;
+    /**
+     * Expense category for the own share
+     */
+    categoryId?: string | null;
+    /**
+     * Add participants without personId to the people list so they can owe money
+     */
+    createPeople?: boolean;
+    /**
+     * Who paid, when not the user: a borrowed debt
+     */
+    paidByPersonId?: string | null;
+};
+
+export type UpdateSplit = {
+    title: string;
+};
+
+export type SettleParticipant = {
+    accountId?: string | null;
+};
+
 export type Dashboard = {
     currency: string;
     period: {
@@ -717,6 +1179,39 @@ export type Dashboard = {
      * Up to 3 budgets that are the most used
      */
     budgets: Array<Budget>;
+    /**
+     * Outstanding debts in the main currency
+     */
+    debts: {
+        lent: number;
+        borrowed: number;
+        net: number;
+        overdueCount: number;
+    };
+};
+
+export type PublicSplit = {
+    title: string;
+    occurredAt: string;
+    total: number;
+    currency: string;
+    taxPercent: number;
+    servicePercent: number;
+    method: 'EQUAL' | 'ITEMS';
+    ownerName: string;
+    participants: Array<{
+        id: string;
+        name: string;
+        share: number;
+        claimedPaid: boolean;
+        settled: boolean;
+    }>;
+    items: Array<{
+        name: string;
+        price: number;
+        quantity: number;
+        assignees: Array<string>;
+    }>;
 };
 
 export type AdminOverview = {
@@ -730,6 +1225,8 @@ export type AdminOverview = {
         transactionsLast7Days: number;
         budgets: number;
         recurring: number;
+        debts: number;
+        splits: number;
     };
     plans: {
         FREE: number;
@@ -785,6 +1282,8 @@ export type AdminUserDetail = {
         transactions: number;
         budgets: number;
         recurring: number;
+        debts: number;
+        people: number;
         lastTransactionAt: string | null;
     };
     audit: Array<AuditEntry>;
@@ -1536,7 +2035,7 @@ export type GetTransactionsData = {
          * Includes its subcategories
          */
         categoryId?: string;
-        type?: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT';
+        type?: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT' | 'DEBT_OUT' | 'DEBT_IN';
         /**
          * Title, note, category or amount
          */
@@ -2203,6 +2702,656 @@ export type PostRecurringByIdUndoResponses = {
 
 export type PostRecurringByIdUndoResponse = PostRecurringByIdUndoResponses[keyof PostRecurringByIdUndoResponses];
 
+export type GetPeopleData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Name or any alias
+         */
+        q?: string;
+        includeArchived?: 'true' | 'false';
+    };
+    url: '/v1/people';
+};
+
+export type GetPeopleErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPeopleError = GetPeopleErrors[keyof GetPeopleErrors];
+
+export type GetPeopleResponses = {
+    /**
+     * Success
+     */
+    200: PersonList;
+};
+
+export type GetPeopleResponse = GetPeopleResponses[keyof GetPeopleResponses];
+
+export type PostPeopleData = {
+    body?: CreatePerson;
+    path?: never;
+    query?: never;
+    url: '/v1/people';
+};
+
+export type PostPeopleErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPeopleError = PostPeopleErrors[keyof PostPeopleErrors];
+
+export type PostPeopleResponses = {
+    /**
+     * Success
+     */
+    201: Person;
+};
+
+export type PostPeopleResponse = PostPeopleResponses[keyof PostPeopleResponses];
+
+export type DeletePeopleByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/people/{id}';
+};
+
+export type DeletePeopleByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeletePeopleByIdError = DeletePeopleByIdErrors[keyof DeletePeopleByIdErrors];
+
+export type DeletePeopleByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeletePeopleByIdResponse = DeletePeopleByIdResponses[keyof DeletePeopleByIdResponses];
+
+export type GetPeopleByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/people/{id}';
+};
+
+export type GetPeopleByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPeopleByIdError = GetPeopleByIdErrors[keyof GetPeopleByIdErrors];
+
+export type GetPeopleByIdResponses = {
+    /**
+     * Success
+     */
+    200: Person;
+};
+
+export type GetPeopleByIdResponse = GetPeopleByIdResponses[keyof GetPeopleByIdResponses];
+
+export type PatchPeopleByIdData = {
+    body?: UpdatePerson;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/people/{id}';
+};
+
+export type PatchPeopleByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchPeopleByIdError = PatchPeopleByIdErrors[keyof PatchPeopleByIdErrors];
+
+export type PatchPeopleByIdResponses = {
+    /**
+     * Success
+     */
+    200: Person;
+};
+
+export type PatchPeopleByIdResponse = PatchPeopleByIdResponses[keyof PatchPeopleByIdResponses];
+
+export type PostPeopleByIdMergeData = {
+    body?: MergePerson;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/people/{id}/merge';
+};
+
+export type PostPeopleByIdMergeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPeopleByIdMergeError = PostPeopleByIdMergeErrors[keyof PostPeopleByIdMergeErrors];
+
+export type PostPeopleByIdMergeResponses = {
+    /**
+     * Success
+     */
+    200: Person;
+};
+
+export type PostPeopleByIdMergeResponse = PostPeopleByIdMergeResponses[keyof PostPeopleByIdMergeResponses];
+
+export type GetPeopleByIdStatementData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        currency?: string;
+    };
+    url: '/v1/people/{id}/statement';
+};
+
+export type GetPeopleByIdStatementErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPeopleByIdStatementError = GetPeopleByIdStatementErrors[keyof GetPeopleByIdStatementErrors];
+
+export type GetPeopleByIdStatementResponses = {
+    /**
+     * Success
+     */
+    200: PersonStatement;
+};
+
+export type GetPeopleByIdStatementResponse = GetPeopleByIdStatementResponses[keyof GetPeopleByIdStatementResponses];
+
+export type PostPeopleByIdSettleData = {
+    body?: SettlePerson;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/people/{id}/settle';
+};
+
+export type PostPeopleByIdSettleErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPeopleByIdSettleError = PostPeopleByIdSettleErrors[keyof PostPeopleByIdSettleErrors];
+
+export type PostPeopleByIdSettleResponses = {
+    /**
+     * Success
+     */
+    200: SettleResult;
+};
+
+export type PostPeopleByIdSettleResponse = PostPeopleByIdSettleResponses[keyof PostPeopleByIdSettleResponses];
+
+export type GetDebtsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        direction?: 'LENT' | 'BORROWED';
+        status?: 'OPEN' | 'PARTIAL' | 'SETTLED' | 'OVERDUE';
+        personId?: string;
+        group?: string;
+    };
+    url: '/v1/debts';
+};
+
+export type GetDebtsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetDebtsError = GetDebtsErrors[keyof GetDebtsErrors];
+
+export type GetDebtsResponses = {
+    /**
+     * Success
+     */
+    200: DebtList;
+};
+
+export type GetDebtsResponse = GetDebtsResponses[keyof GetDebtsResponses];
+
+export type PostDebtsData = {
+    body?: CreateDebt;
+    path?: never;
+    query?: never;
+    url: '/v1/debts';
+};
+
+export type PostDebtsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostDebtsError = PostDebtsErrors[keyof PostDebtsErrors];
+
+export type PostDebtsResponses = {
+    /**
+     * Success
+     */
+    201: DebtDetail;
+};
+
+export type PostDebtsResponse = PostDebtsResponses[keyof PostDebtsResponses];
+
+export type GetDebtsGroupsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/debts/groups';
+};
+
+export type GetDebtsGroupsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetDebtsGroupsError = GetDebtsGroupsErrors[keyof GetDebtsGroupsErrors];
+
+export type GetDebtsGroupsResponses = {
+    /**
+     * Success
+     */
+    200: DebtGroups;
+};
+
+export type GetDebtsGroupsResponse = GetDebtsGroupsResponses[keyof GetDebtsGroupsResponses];
+
+export type PostDebtsSettleData = {
+    body?: SettleDebts;
+    path?: never;
+    query?: never;
+    url: '/v1/debts/settle';
+};
+
+export type PostDebtsSettleErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostDebtsSettleError = PostDebtsSettleErrors[keyof PostDebtsSettleErrors];
+
+export type PostDebtsSettleResponses = {
+    /**
+     * Success
+     */
+    200: SettleResult;
+};
+
+export type PostDebtsSettleResponse = PostDebtsSettleResponses[keyof PostDebtsSettleResponses];
+
+export type DeleteDebtsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/debts/{id}';
+};
+
+export type DeleteDebtsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteDebtsByIdError = DeleteDebtsByIdErrors[keyof DeleteDebtsByIdErrors];
+
+export type DeleteDebtsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteDebtsByIdResponse = DeleteDebtsByIdResponses[keyof DeleteDebtsByIdResponses];
+
+export type GetDebtsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/debts/{id}';
+};
+
+export type GetDebtsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetDebtsByIdError = GetDebtsByIdErrors[keyof GetDebtsByIdErrors];
+
+export type GetDebtsByIdResponses = {
+    /**
+     * Success
+     */
+    200: DebtDetail;
+};
+
+export type GetDebtsByIdResponse = GetDebtsByIdResponses[keyof GetDebtsByIdResponses];
+
+export type PatchDebtsByIdData = {
+    body?: UpdateDebt;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/debts/{id}';
+};
+
+export type PatchDebtsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchDebtsByIdError = PatchDebtsByIdErrors[keyof PatchDebtsByIdErrors];
+
+export type PatchDebtsByIdResponses = {
+    /**
+     * Success
+     */
+    200: DebtDetail;
+};
+
+export type PatchDebtsByIdResponse = PatchDebtsByIdResponses[keyof PatchDebtsByIdResponses];
+
+export type PostDebtsByIdPaymentsData = {
+    body?: PayDebt;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/debts/{id}/payments';
+};
+
+export type PostDebtsByIdPaymentsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostDebtsByIdPaymentsError = PostDebtsByIdPaymentsErrors[keyof PostDebtsByIdPaymentsErrors];
+
+export type PostDebtsByIdPaymentsResponses = {
+    /**
+     * Success
+     */
+    201: DebtDetail;
+};
+
+export type PostDebtsByIdPaymentsResponse = PostDebtsByIdPaymentsResponses[keyof PostDebtsByIdPaymentsResponses];
+
+export type DeleteDebtsByIdPaymentsByPaymentIdData = {
+    body?: never;
+    path: {
+        id: string;
+        paymentId: string;
+    };
+    query?: never;
+    url: '/v1/debts/{id}/payments/{paymentId}';
+};
+
+export type DeleteDebtsByIdPaymentsByPaymentIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteDebtsByIdPaymentsByPaymentIdError = DeleteDebtsByIdPaymentsByPaymentIdErrors[keyof DeleteDebtsByIdPaymentsByPaymentIdErrors];
+
+export type DeleteDebtsByIdPaymentsByPaymentIdResponses = {
+    /**
+     * Success
+     */
+    200: DebtDetail;
+};
+
+export type DeleteDebtsByIdPaymentsByPaymentIdResponse = DeleteDebtsByIdPaymentsByPaymentIdResponses[keyof DeleteDebtsByIdPaymentsByPaymentIdResponses];
+
+export type GetSplitsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+    };
+    url: '/v1/splits';
+};
+
+export type GetSplitsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetSplitsError = GetSplitsErrors[keyof GetSplitsErrors];
+
+export type GetSplitsResponses = {
+    /**
+     * Success
+     */
+    200: SplitList;
+};
+
+export type GetSplitsResponse = GetSplitsResponses[keyof GetSplitsResponses];
+
+export type PostSplitsData = {
+    body?: CreateSplit;
+    path?: never;
+    query?: never;
+    url: '/v1/splits';
+};
+
+export type PostSplitsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostSplitsError = PostSplitsErrors[keyof PostSplitsErrors];
+
+export type PostSplitsResponses = {
+    /**
+     * Success
+     */
+    201: SplitDetail;
+};
+
+export type PostSplitsResponse = PostSplitsResponses[keyof PostSplitsResponses];
+
+export type DeleteSplitsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/splits/{id}';
+};
+
+export type DeleteSplitsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteSplitsByIdError = DeleteSplitsByIdErrors[keyof DeleteSplitsByIdErrors];
+
+export type DeleteSplitsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteSplitsByIdResponse = DeleteSplitsByIdResponses[keyof DeleteSplitsByIdResponses];
+
+export type GetSplitsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/splits/{id}';
+};
+
+export type GetSplitsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetSplitsByIdError = GetSplitsByIdErrors[keyof GetSplitsByIdErrors];
+
+export type GetSplitsByIdResponses = {
+    /**
+     * Success
+     */
+    200: SplitDetail;
+};
+
+export type GetSplitsByIdResponse = GetSplitsByIdResponses[keyof GetSplitsByIdResponses];
+
+export type PatchSplitsByIdData = {
+    body?: UpdateSplit;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/splits/{id}';
+};
+
+export type PatchSplitsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchSplitsByIdError = PatchSplitsByIdErrors[keyof PatchSplitsByIdErrors];
+
+export type PatchSplitsByIdResponses = {
+    /**
+     * Success
+     */
+    200: SplitDetail;
+};
+
+export type PatchSplitsByIdResponse = PatchSplitsByIdResponses[keyof PatchSplitsByIdResponses];
+
+export type PostSplitsByIdTokenData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/splits/{id}/token';
+};
+
+export type PostSplitsByIdTokenErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostSplitsByIdTokenError = PostSplitsByIdTokenErrors[keyof PostSplitsByIdTokenErrors];
+
+export type PostSplitsByIdTokenResponses = {
+    /**
+     * Success
+     */
+    200: SplitDetail;
+};
+
+export type PostSplitsByIdTokenResponse = PostSplitsByIdTokenResponses[keyof PostSplitsByIdTokenResponses];
+
+export type PostSplitsByIdParticipantsByPidSettleData = {
+    body?: SettleParticipant;
+    path: {
+        id: string;
+        pid: string;
+    };
+    query?: never;
+    url: '/v1/splits/{id}/participants/{pid}/settle';
+};
+
+export type PostSplitsByIdParticipantsByPidSettleErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostSplitsByIdParticipantsByPidSettleError = PostSplitsByIdParticipantsByPidSettleErrors[keyof PostSplitsByIdParticipantsByPidSettleErrors];
+
+export type PostSplitsByIdParticipantsByPidSettleResponses = {
+    /**
+     * Success
+     */
+    200: SplitDetail;
+};
+
+export type PostSplitsByIdParticipantsByPidSettleResponse = PostSplitsByIdParticipantsByPidSettleResponses[keyof PostSplitsByIdParticipantsByPidSettleResponses];
+
 export type GetDashboardData = {
     body?: never;
     path?: never;
@@ -2227,6 +3376,61 @@ export type GetDashboardResponses = {
 };
 
 export type GetDashboardResponse = GetDashboardResponses[keyof GetDashboardResponses];
+
+export type GetPublicSplitsByTokenData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/v1/public/splits/{token}';
+};
+
+export type GetPublicSplitsByTokenErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPublicSplitsByTokenError = GetPublicSplitsByTokenErrors[keyof GetPublicSplitsByTokenErrors];
+
+export type GetPublicSplitsByTokenResponses = {
+    /**
+     * Success
+     */
+    200: PublicSplit;
+};
+
+export type GetPublicSplitsByTokenResponse = GetPublicSplitsByTokenResponses[keyof GetPublicSplitsByTokenResponses];
+
+export type PostPublicSplitsByTokenParticipantsByIdClaimData = {
+    body?: never;
+    path: {
+        token: string;
+        id: string;
+    };
+    query?: never;
+    url: '/v1/public/splits/{token}/participants/{id}/claim';
+};
+
+export type PostPublicSplitsByTokenParticipantsByIdClaimErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPublicSplitsByTokenParticipantsByIdClaimError = PostPublicSplitsByTokenParticipantsByIdClaimErrors[keyof PostPublicSplitsByTokenParticipantsByIdClaimErrors];
+
+export type PostPublicSplitsByTokenParticipantsByIdClaimResponses = {
+    /**
+     * Success
+     */
+    200: PublicSplit;
+};
+
+export type PostPublicSplitsByTokenParticipantsByIdClaimResponse = PostPublicSplitsByTokenParticipantsByIdClaimResponses[keyof PostPublicSplitsByTokenParticipantsByIdClaimResponses];
 
 export type GetAdminOverviewData = {
     body?: never;

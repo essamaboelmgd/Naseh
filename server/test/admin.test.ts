@@ -184,6 +184,29 @@ describe('finance activity', () => {
         nextDueDate: '2027-01-05',
       })
       .expect(201);
+    const friend = await http
+      .post('/v1/people')
+      .set('Authorization', member.bearer)
+      .send({ name: 'أحمد' })
+      .expect(201);
+    await http
+      .post('/v1/debts')
+      .set('Authorization', member.bearer)
+      .send({ personId: friend.body.id, direction: 'LENT', amount: 5_000, title: 'سلفة' })
+      .expect(201);
+    await http
+      .post('/v1/splits')
+      .set('Authorization', member.bearer)
+      .send({
+        title: 'عشاء',
+        method: 'EQUAL',
+        subtotal: 30_000,
+        participants: [
+          { key: 'me', name: 'أنا', isMe: true },
+          { key: 'a', name: 'أحمد' },
+        ],
+      })
+      .expect(201);
 
     const overview = await http.get('/v1/admin/overview').set('Authorization', admin.bearer);
     expect(overview.body.totals).toMatchObject({
@@ -191,6 +214,8 @@ describe('finance activity', () => {
       transactionsLast7Days: 1,
       budgets: 1,
       recurring: 1,
+      debts: 1,
+      splits: 1,
     });
 
     const detail = await http
@@ -202,6 +227,8 @@ describe('finance activity', () => {
       transactions: 1,
       budgets: 1,
       recurring: 1,
+      debts: 1,
+      people: 1,
     });
   });
 });

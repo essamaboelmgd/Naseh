@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteBudgetsByIdData, DeleteBudgetsByIdErrors, DeleteBudgetsByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteRecurringByIdData, DeleteRecurringByIdErrors, DeleteRecurringByIdResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdCardData, GetAccountsByIdCardErrors, GetAccountsByIdCardResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetBudgetsByIdData, GetBudgetsByIdErrors, GetBudgetsByIdResponses, GetBudgetsData, GetBudgetsErrors, GetBudgetsResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetMeData, GetMeErrors, GetMeResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetRecurringByIdData, GetRecurringByIdErrors, GetRecurringByIdResponses, GetRecurringCalendarData, GetRecurringCalendarErrors, GetRecurringCalendarResponses, GetRecurringData, GetRecurringErrors, GetRecurringResponses, GetRecurringSuggestionsData, GetRecurringSuggestionsErrors, GetRecurringSuggestionsResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchBudgetsByIdData, PatchBudgetsByIdErrors, PatchBudgetsByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchRecurringByIdData, PatchRecurringByIdErrors, PatchRecurringByIdResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostBudgetsData, PostBudgetsErrors, PostBudgetsResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostRecurringByIdPaidOutsideData, PostRecurringByIdPaidOutsideErrors, PostRecurringByIdPaidOutsideResponses, PostRecurringByIdPayData, PostRecurringByIdPayErrors, PostRecurringByIdPayResponses, PostRecurringByIdSkipData, PostRecurringByIdSkipErrors, PostRecurringByIdSkipResponses, PostRecurringByIdUndoData, PostRecurringByIdUndoErrors, PostRecurringByIdUndoResponses, PostRecurringData, PostRecurringErrors, PostRecurringResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses } from './types.gen';
+import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteBudgetsByIdData, DeleteBudgetsByIdErrors, DeleteBudgetsByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteDebtsByIdData, DeleteDebtsByIdErrors, DeleteDebtsByIdPaymentsByPaymentIdData, DeleteDebtsByIdPaymentsByPaymentIdErrors, DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdResponses, DeletePeopleByIdData, DeletePeopleByIdErrors, DeletePeopleByIdResponses, DeleteRecurringByIdData, DeleteRecurringByIdErrors, DeleteRecurringByIdResponses, DeleteSplitsByIdData, DeleteSplitsByIdErrors, DeleteSplitsByIdResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdCardData, GetAccountsByIdCardErrors, GetAccountsByIdCardResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetBudgetsByIdData, GetBudgetsByIdErrors, GetBudgetsByIdResponses, GetBudgetsData, GetBudgetsErrors, GetBudgetsResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDebtsByIdData, GetDebtsByIdErrors, GetDebtsByIdResponses, GetDebtsData, GetDebtsErrors, GetDebtsGroupsData, GetDebtsGroupsErrors, GetDebtsGroupsResponses, GetDebtsResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetMeData, GetMeErrors, GetMeResponses, GetPeopleByIdData, GetPeopleByIdErrors, GetPeopleByIdResponses, GetPeopleByIdStatementData, GetPeopleByIdStatementErrors, GetPeopleByIdStatementResponses, GetPeopleData, GetPeopleErrors, GetPeopleResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetPublicSplitsByTokenData, GetPublicSplitsByTokenErrors, GetPublicSplitsByTokenResponses, GetRecurringByIdData, GetRecurringByIdErrors, GetRecurringByIdResponses, GetRecurringCalendarData, GetRecurringCalendarErrors, GetRecurringCalendarResponses, GetRecurringData, GetRecurringErrors, GetRecurringResponses, GetRecurringSuggestionsData, GetRecurringSuggestionsErrors, GetRecurringSuggestionsResponses, GetSplitsByIdData, GetSplitsByIdErrors, GetSplitsByIdResponses, GetSplitsData, GetSplitsErrors, GetSplitsResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchBudgetsByIdData, PatchBudgetsByIdErrors, PatchBudgetsByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchDebtsByIdData, PatchDebtsByIdErrors, PatchDebtsByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchPeopleByIdData, PatchPeopleByIdErrors, PatchPeopleByIdResponses, PatchRecurringByIdData, PatchRecurringByIdErrors, PatchRecurringByIdResponses, PatchSplitsByIdData, PatchSplitsByIdErrors, PatchSplitsByIdResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostBudgetsData, PostBudgetsErrors, PostBudgetsResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostDebtsByIdPaymentsData, PostDebtsByIdPaymentsErrors, PostDebtsByIdPaymentsResponses, PostDebtsData, PostDebtsErrors, PostDebtsResponses, PostDebtsSettleData, PostDebtsSettleErrors, PostDebtsSettleResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostPeopleByIdMergeData, PostPeopleByIdMergeErrors, PostPeopleByIdMergeResponses, PostPeopleByIdSettleData, PostPeopleByIdSettleErrors, PostPeopleByIdSettleResponses, PostPeopleData, PostPeopleErrors, PostPeopleResponses, PostPublicSplitsByTokenParticipantsByIdClaimData, PostPublicSplitsByTokenParticipantsByIdClaimErrors, PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostRecurringByIdPaidOutsideData, PostRecurringByIdPaidOutsideErrors, PostRecurringByIdPaidOutsideResponses, PostRecurringByIdPayData, PostRecurringByIdPayErrors, PostRecurringByIdPayResponses, PostRecurringByIdSkipData, PostRecurringByIdSkipErrors, PostRecurringByIdSkipResponses, PostRecurringByIdUndoData, PostRecurringByIdUndoErrors, PostRecurringByIdUndoResponses, PostRecurringData, PostRecurringErrors, PostRecurringResponses, PostSplitsByIdParticipantsByPidSettleData, PostSplitsByIdParticipantsByPidSettleErrors, PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdTokenData, PostSplitsByIdTokenErrors, PostSplitsByIdTokenResponses, PostSplitsData, PostSplitsErrors, PostSplitsResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -558,6 +558,266 @@ export const postRecurringByIdUndo = <ThrowOnError extends boolean = false>(opti
 });
 
 /**
+ * People with what they owe and what is owed to them
+ */
+export const getPeople = <ThrowOnError extends boolean = false>(options?: Options<GetPeopleData, ThrowOnError>): RequestResult<GetPeopleResponses, GetPeopleErrors, ThrowOnError> => (options?.client ?? client).get<GetPeopleResponses, GetPeopleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/people',
+    ...options
+});
+
+/**
+ * Add a person
+ */
+export const postPeople = <ThrowOnError extends boolean = false>(options?: Options<PostPeopleData, ThrowOnError>): RequestResult<PostPeopleResponses, PostPeopleErrors, ThrowOnError> => (options?.client ?? client).post<PostPeopleResponses, PostPeopleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/people',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a person who has no debts
+ */
+export const deletePeopleById = <ThrowOnError extends boolean = false>(options: Options<DeletePeopleByIdData, ThrowOnError>): RequestResult<DeletePeopleByIdResponses, DeletePeopleByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeletePeopleByIdResponses, DeletePeopleByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/people/{id}',
+    ...options
+});
+
+/**
+ * One person
+ */
+export const getPeopleById = <ThrowOnError extends boolean = false>(options: Options<GetPeopleByIdData, ThrowOnError>): RequestResult<GetPeopleByIdResponses, GetPeopleByIdErrors, ThrowOnError> => (options.client ?? client).get<GetPeopleByIdResponses, GetPeopleByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/people/{id}',
+    ...options
+});
+
+/**
+ * Change a person, replace their aliases or archive them
+ */
+export const patchPeopleById = <ThrowOnError extends boolean = false>(options: Options<PatchPeopleByIdData, ThrowOnError>): RequestResult<PatchPeopleByIdResponses, PatchPeopleByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchPeopleByIdResponses, PatchPeopleByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/people/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Move debts, split shares and aliases into another person and delete this one
+ */
+export const postPeopleByIdMerge = <ThrowOnError extends boolean = false>(options: Options<PostPeopleByIdMergeData, ThrowOnError>): RequestResult<PostPeopleByIdMergeResponses, PostPeopleByIdMergeErrors, ThrowOnError> => (options.client ?? client).post<PostPeopleByIdMergeResponses, PostPeopleByIdMergeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/people/{id}/merge',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Every debt and payment with this person, with a running balance per currency
+ */
+export const getPeopleByIdStatement = <ThrowOnError extends boolean = false>(options: Options<GetPeopleByIdStatementData, ThrowOnError>): RequestResult<GetPeopleByIdStatementResponses, GetPeopleByIdStatementErrors, ThrowOnError> => (options.client ?? client).get<GetPeopleByIdStatementResponses, GetPeopleByIdStatementErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/people/{id}/statement',
+    ...options
+});
+
+/**
+ * Pay every open debt in one direction with this person, oldest first
+ */
+export const postPeopleByIdSettle = <ThrowOnError extends boolean = false>(options: Options<PostPeopleByIdSettleData, ThrowOnError>): RequestResult<PostPeopleByIdSettleResponses, PostPeopleByIdSettleErrors, ThrowOnError> => (options.client ?? client).post<PostPeopleByIdSettleResponses, PostPeopleByIdSettleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/people/{id}/settle',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Money lent and borrowed, with a summary of what is outstanding
+ */
+export const getDebts = <ThrowOnError extends boolean = false>(options?: Options<GetDebtsData, ThrowOnError>): RequestResult<GetDebtsResponses, GetDebtsErrors, ThrowOnError> => (options?.client ?? client).get<GetDebtsResponses, GetDebtsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts',
+    ...options
+});
+
+/**
+ * Record money lent or borrowed
+ */
+export const postDebts = <ThrowOnError extends boolean = false>(options?: Options<PostDebtsData, ThrowOnError>): RequestResult<PostDebtsResponses, PostDebtsErrors, ThrowOnError> => (options?.client ?? client).post<PostDebtsResponses, PostDebtsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Debts grouped by trip or occasion
+ */
+export const getDebtsGroups = <ThrowOnError extends boolean = false>(options?: Options<GetDebtsGroupsData, ThrowOnError>): RequestResult<GetDebtsGroupsResponses, GetDebtsGroupsErrors, ThrowOnError> => (options?.client ?? client).get<GetDebtsGroupsResponses, GetDebtsGroupsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts/groups',
+    ...options
+});
+
+/**
+ * Pay off the selected debts, all of the same direction
+ */
+export const postDebtsSettle = <ThrowOnError extends boolean = false>(options?: Options<PostDebtsSettleData, ThrowOnError>): RequestResult<PostDebtsSettleResponses, PostDebtsSettleErrors, ThrowOnError> => (options?.client ?? client).post<PostDebtsSettleResponses, PostDebtsSettleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts/settle',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a debt, its payments and the transactions they created
+ */
+export const deleteDebtsById = <ThrowOnError extends boolean = false>(options: Options<DeleteDebtsByIdData, ThrowOnError>): RequestResult<DeleteDebtsByIdResponses, DeleteDebtsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteDebtsByIdResponses, DeleteDebtsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts/{id}',
+    ...options
+});
+
+/**
+ * One debt with its payments
+ */
+export const getDebtsById = <ThrowOnError extends boolean = false>(options: Options<GetDebtsByIdData, ThrowOnError>): RequestResult<GetDebtsByIdResponses, GetDebtsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetDebtsByIdResponses, GetDebtsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts/{id}',
+    ...options
+});
+
+/**
+ * Change a debt
+ */
+export const patchDebtsById = <ThrowOnError extends boolean = false>(options: Options<PatchDebtsByIdData, ThrowOnError>): RequestResult<PatchDebtsByIdResponses, PatchDebtsByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchDebtsByIdResponses, PatchDebtsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Record a payment on a debt
+ */
+export const postDebtsByIdPayments = <ThrowOnError extends boolean = false>(options: Options<PostDebtsByIdPaymentsData, ThrowOnError>): RequestResult<PostDebtsByIdPaymentsResponses, PostDebtsByIdPaymentsErrors, ThrowOnError> => (options.client ?? client).post<PostDebtsByIdPaymentsResponses, PostDebtsByIdPaymentsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts/{id}/payments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Undo a payment
+ */
+export const deleteDebtsByIdPaymentsByPaymentId = <ThrowOnError extends boolean = false>(options: Options<DeleteDebtsByIdPaymentsByPaymentIdData, ThrowOnError>): RequestResult<DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdPaymentsByPaymentIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdPaymentsByPaymentIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/debts/{id}/payments/{paymentId}',
+    ...options
+});
+
+/**
+ * Bills split with friends, newest first
+ */
+export const getSplits = <ThrowOnError extends boolean = false>(options?: Options<GetSplitsData, ThrowOnError>): RequestResult<GetSplitsResponses, GetSplitsErrors, ThrowOnError> => (options?.client ?? client).get<GetSplitsResponses, GetSplitsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/splits',
+    ...options
+});
+
+/**
+ * Split a bill, record the own share and what the others owe
+ */
+export const postSplits = <ThrowOnError extends boolean = false>(options?: Options<PostSplitsData, ThrowOnError>): RequestResult<PostSplitsResponses, PostSplitsErrors, ThrowOnError> => (options?.client ?? client).post<PostSplitsResponses, PostSplitsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/splits',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a split with its debts and the expense it recorded
+ */
+export const deleteSplitsById = <ThrowOnError extends boolean = false>(options: Options<DeleteSplitsByIdData, ThrowOnError>): RequestResult<DeleteSplitsByIdResponses, DeleteSplitsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteSplitsByIdResponses, DeleteSplitsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/splits/{id}',
+    ...options
+});
+
+/**
+ * One split with its participants, items and public link
+ */
+export const getSplitsById = <ThrowOnError extends boolean = false>(options: Options<GetSplitsByIdData, ThrowOnError>): RequestResult<GetSplitsByIdResponses, GetSplitsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetSplitsByIdResponses, GetSplitsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/splits/{id}',
+    ...options
+});
+
+/**
+ * Rename a split
+ */
+export const patchSplitsById = <ThrowOnError extends boolean = false>(options: Options<PatchSplitsByIdData, ThrowOnError>): RequestResult<PatchSplitsByIdResponses, PatchSplitsByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchSplitsByIdResponses, PatchSplitsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/splits/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Replace the public link so the old one stops working
+ */
+export const postSplitsByIdToken = <ThrowOnError extends boolean = false>(options: Options<PostSplitsByIdTokenData, ThrowOnError>): RequestResult<PostSplitsByIdTokenResponses, PostSplitsByIdTokenErrors, ThrowOnError> => (options.client ?? client).post<PostSplitsByIdTokenResponses, PostSplitsByIdTokenErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/splits/{id}/token',
+    ...options
+});
+
+/**
+ * Confirm a participant paid: records a payment on their debt
+ */
+export const postSplitsByIdParticipantsByPidSettle = <ThrowOnError extends boolean = false>(options: Options<PostSplitsByIdParticipantsByPidSettleData, ThrowOnError>): RequestResult<PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdParticipantsByPidSettleErrors, ThrowOnError> => (options.client ?? client).post<PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdParticipantsByPidSettleErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/splits/{id}/participants/{pid}/settle',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Home screen: this month against last month, accounts and latest activity
  */
 export const getDashboard = <ThrowOnError extends boolean = false>(options?: Options<GetDashboardData, ThrowOnError>): RequestResult<GetDashboardResponses, GetDashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetDashboardResponses, GetDashboardErrors, ThrowOnError>({
@@ -565,6 +825,16 @@ export const getDashboard = <ThrowOnError extends boolean = false>(options?: Opt
     url: '/v1/dashboard',
     ...options
 });
+
+/**
+ * A shared bill, for the people who split it
+ */
+export const getPublicSplitsByToken = <ThrowOnError extends boolean = false>(options: Options<GetPublicSplitsByTokenData, ThrowOnError>): RequestResult<GetPublicSplitsByTokenResponses, GetPublicSplitsByTokenErrors, ThrowOnError> => (options.client ?? client).get<GetPublicSplitsByTokenResponses, GetPublicSplitsByTokenErrors, ThrowOnError>({ url: '/v1/public/splits/{token}', ...options });
+
+/**
+ * A participant says they paid their share
+ */
+export const postPublicSplitsByTokenParticipantsByIdClaim = <ThrowOnError extends boolean = false>(options: Options<PostPublicSplitsByTokenParticipantsByIdClaimData, ThrowOnError>): RequestResult<PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostPublicSplitsByTokenParticipantsByIdClaimErrors, ThrowOnError> => (options.client ?? client).post<PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostPublicSplitsByTokenParticipantsByIdClaimErrors, ThrowOnError>({ url: '/v1/public/splits/{token}/participants/{id}/claim', ...options });
 
 /**
  * Headline numbers for the admin dashboard

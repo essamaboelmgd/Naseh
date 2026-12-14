@@ -25,6 +25,8 @@ export const TYPE_LABEL: Record<Transaction['type'], string> = {
   TRANSFER: 'تحويل',
   REFUND: 'استرجاع',
   ADJUSTMENT: 'تعديل رصيد',
+  DEBT_OUT: 'سلفة طالعة',
+  DEBT_IN: 'سلفة داخلة',
 };
 
 const CURRENCY_LABEL: Record<string, string> = { EGP: 'ج.م', USD: '$', EUR: '€', SAR: 'ر.س' };

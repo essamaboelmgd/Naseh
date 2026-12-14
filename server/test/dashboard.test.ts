@@ -145,3 +145,24 @@ describe('dashboard planning', () => {
     expect(body.budgets).toEqual([]);
   });
 });
+
+describe('dashboard debts', () => {
+  it('reports outstanding debts and never counts debt movements as spending or income', async () => {
+    const { bearer } = await signIn('01022222222');
+    const f = finance(http, bearer);
+    const cash = await f.account({ openingBalance: 1_000_000 });
+    const friend = await f.person();
+    await f.debt(friend, { amount: 200_000, accountId: cash, dueAt: '2020-01-01' });
+    await f.debt(friend, { direction: 'BORROWED', amount: 50_000, accountId: cash });
+
+    const { body } = await f.auth(http.get('/v1/dashboard')).expect(200);
+    expect(body.debts).toEqual({ lent: 200_000, borrowed: 50_000, net: 150_000, overdueCount: 1 });
+    expect(body.spending.total).toBe(0);
+    expect(body.income.total).toBe(0);
+    expect(body.daily.at(-1)).toMatchObject({ spending: 0, income: 0 });
+    expect(body.recent.map((t: { type: string }) => t.type).sort()).toEqual([
+      'DEBT_IN',
+      'DEBT_OUT',
+    ]);
+  });
+});

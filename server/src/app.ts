@@ -15,6 +15,9 @@ import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
 import { categoryEndpoints } from './modules/categories/categories.routes.js';
+import { debtEndpoints } from './modules/debts/debts.routes.js';
+import { peopleEndpoints } from './modules/people/people.routes.js';
+import { publicSplitEndpoints, splitEndpoints } from './modules/splits/splits.routes.js';
 import { dashboardEndpoints } from './modules/dashboard/dashboard.routes.js';
 import { recurringEndpoints } from './modules/recurring/recurring.routes.js';
 import { transactionEndpoints } from './modules/transactions/transactions.routes.js';
@@ -42,6 +45,16 @@ export function createApp(container: Container) {
   if (env.NODE_ENV !== 'test') app.use(pinoHttp({ logger }));
 
   const authLimiter = rateLimit({
+    windowMs: 10 * 60_000,
+    limit: env.NODE_ENV === 'test' ? 1000 : env.AUTH_RATE_LIMIT,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many requests. Try again later');
+    },
+  });
+
+  const publicLimiter = rateLimit({
     windowMs: 10 * 60_000,
     limit: env.NODE_ENV === 'test' ? 1000 : env.AUTH_RATE_LIMIT,
     standardHeaders: 'draft-8',
@@ -84,10 +97,18 @@ export function createApp(container: Container) {
         ...transactionEndpoints(container.transactions),
         ...budgetEndpoints(container.budgets),
         ...recurringEndpoints(container.recurring),
+        ...peopleEndpoints(container.people, container.debts),
+        ...debtEndpoints(container.debts),
+        ...splitEndpoints(container.splits),
         ...dashboardEndpoints(container.dashboard),
       ],
       guards,
     ),
+  );
+  app.use(
+    '/v1/public',
+    publicLimiter,
+    mountEndpoints(registry, '/v1/public', publicSplitEndpoints(container.splits), guards),
   );
   app.use(
     '/v1/admin',

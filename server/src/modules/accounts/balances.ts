@@ -7,6 +7,8 @@ import type { Database } from '../../lib/prisma.js';
  * INCOME    +amount            on the account
  * REFUND    +amount            on the account
  * ADJUSTMENT +amount (signed)  on the account
+ * DEBT_OUT  -amount            on the account (lent out, or a borrowed debt paid back)
+ * DEBT_IN   +amount            on the account (borrowed, or a lent debt paid back)
  * TRANSFER  -(amount + fee)    on the account, +(toAmount ?? amount) on toAccount
  */
 export interface MovingTransaction {
@@ -21,7 +23,7 @@ export interface MovingTransaction {
 export function effectOn(tx: MovingTransaction, accountId: string): bigint {
   let effect = 0n;
   if (tx.accountId === accountId) {
-    if (tx.type === 'EXPENSE') effect -= tx.amount;
+    if (tx.type === 'EXPENSE' || tx.type === 'DEBT_OUT') effect -= tx.amount;
     else if (tx.type === 'TRANSFER') effect -= tx.amount + tx.fee;
     else effect += tx.amount;
   }
@@ -43,6 +45,7 @@ export async function movements(
       SELECT "accountId",
         CASE "type"
           WHEN 'EXPENSE' THEN -"amount"
+          WHEN 'DEBT_OUT' THEN -"amount"
           WHEN 'TRANSFER' THEN -("amount" + "fee")
           ELSE "amount"
         END AS delta

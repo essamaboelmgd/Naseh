@@ -5,6 +5,7 @@ import type { Database } from '../../lib/prisma.js';
 import type { AccountService } from '../accounts/accounts.service.js';
 import { presentCategoryRef } from '../categories/categories.service.js';
 import { FEES_CATEGORY } from '../categories/defaults.js';
+import type { DebtService } from '../debts/debts.service.js';
 import type { BudgetService } from '../budgets/budgets.service.js';
 import type { RecurringService } from '../recurring/recurring.service.js';
 import type { TransactionService } from '../transactions/transactions.service.js';
@@ -47,6 +48,7 @@ interface Dependencies {
   transactions: TransactionService;
   budgets: BudgetService;
   recurring: RecurringService;
+  debts: DebtService;
 }
 
 export function createDashboardService({
@@ -55,6 +57,7 @@ export function createDashboardService({
   transactions,
   budgets,
   recurring,
+  debts,
 }: Dependencies) {
   async function overview(userId: string) {
     const now = new Date();
@@ -72,23 +75,25 @@ export function createDashboardService({
       ),
     );
 
-    const [rows, categories, accountList, recent, upcoming, topBudgets] = await Promise.all([
-      db.transaction.findMany({
-        where: {
-          userId,
-          excludeFromStats: false,
-          account: { currency: user.currency },
-          occurredAt: { gte: previous.start, lt: period.end },
-          type: { in: ['EXPENSE', 'REFUND', 'TRANSFER', 'INCOME'] },
-        },
-        select: { type: true, amount: true, fee: true, categoryId: true, occurredAt: true },
-      }),
-      db.category.findMany({ where: { userId } }),
-      accounts.list(userId),
-      transactions.recent(userId, RECENT),
-      recurring.upcoming(userId, UPCOMING),
-      budgets.mostUsed(userId, BUDGETS_SHOWN),
-    ]);
+    const [rows, categories, accountList, recent, upcoming, topBudgets, debtSummary] =
+      await Promise.all([
+        db.transaction.findMany({
+          where: {
+            userId,
+            excludeFromStats: false,
+            account: { currency: user.currency },
+            occurredAt: { gte: previous.start, lt: period.end },
+            type: { in: ['EXPENSE', 'REFUND', 'TRANSFER', 'INCOME'] },
+          },
+          select: { type: true, amount: true, fee: true, categoryId: true, occurredAt: true },
+        }),
+        db.category.findMany({ where: { userId } }),
+        accounts.list(userId),
+        transactions.recent(userId, RECENT),
+        recurring.upcoming(userId, UPCOMING),
+        budgets.mostUsed(userId, BUDGETS_SHOWN),
+        debts.summary(userId),
+      ]);
 
     const current = rows.filter((row) => row.occurredAt >= period.start);
     const earlier = rows.filter(
@@ -138,6 +143,12 @@ export function createDashboardService({
       recent,
       upcoming,
       budgets: topBudgets,
+      debts: {
+        lent: debtSummary.lent,
+        borrowed: debtSummary.borrowed,
+        net: debtSummary.net,
+        overdueCount: debtSummary.overdueCount,
+      },
     };
   }
 

@@ -28,11 +28,20 @@ const accountRef = {
   select: { id: true, name: true, kind: true, institution: true, currency: true },
 } as const;
 
+const debtRef = {
+  select: { id: true, direction: true, person: { select: { name: true } } },
+} as const;
+
+const DEBT_TYPES = ['DEBT_OUT', 'DEBT_IN'] as const;
+const isDebtMove = (type: string) => type === 'DEBT_OUT' || type === 'DEBT_IN';
+
 const include = {
   account: accountRef,
   toAccount: accountRef,
   category: true,
   refunds: { select: { amount: true } },
+  debt: debtRef,
+  debtPayment: { select: { debt: debtRef } },
 } satisfies Prisma.TransactionInclude;
 
 type Row = Prisma.TransactionGetPayload<{ include: typeof include }>;
@@ -52,6 +61,11 @@ interface Draft {
 
 const refunded = (row: Row) => row.refunds.reduce((sum, refund) => sum + refund.amount, 0n);
 
+function presentDebtRef(row: Row) {
+  const debt = row.debt ?? row.debtPayment?.debt;
+  return debt ? { id: debt.id, personName: debt.person.name, direction: debt.direction } : null;
+}
+
 function present(row: Row) {
   return {
     id: row.id,
@@ -63,6 +77,7 @@ function present(row: Row) {
     account: row.account,
     toAccount: row.toAccount,
     category: row.category ? presentCategoryRef(row.category) : null,
+    debt: presentDebtRef(row),
     title: row.title,
     note: row.note,
     occurredAt: row.occurredAt.toISOString(),
@@ -307,6 +322,9 @@ export function createTransactionService({
 
   async function update(userId: string, id: string, input: UpdateInput) {
     const current = await owned(userId, id);
+    if (isDebtMove(current.type)) {
+      invalid('type', 'NOT_ALLOWED', 'Change the debt instead; its money movement follows it');
+    }
     if (current.type === 'REFUND' || current.type === 'ADJUSTMENT') {
       const touched = Object.keys(input).filter(
         (key) => input[key as keyof UpdateInput] !== undefined,
@@ -357,8 +375,17 @@ export function createTransactionService({
   }
 
   async function remove(userId: string, id: string) {
-    const { count } = await db.transaction.deleteMany({ where: { id, userId } });
-    if (count === 0) throw new AppError('NOT_FOUND', 'Transaction not found');
+    const current = await owned(userId, id);
+    if (isDebtMove(current.type)) {
+      throw new AppError(
+        'CONFLICT',
+        'This movement belongs to a debt. Delete the debt or payment',
+        {
+          reason: 'MANAGED_BY_DEBT',
+        },
+      );
+    }
+    await db.transaction.delete({ where: { id } });
   }
 
   async function refund(userId: string, id: string, input: z.output<typeof refundBody>) {
@@ -393,7 +420,9 @@ export function createTransactionService({
   }
 
   async function bulkDelete(userId: string, ids: string[]) {
-    const { count } = await db.transaction.deleteMany({ where: { userId, id: { in: ids } } });
+    const { count } = await db.transaction.deleteMany({
+      where: { userId, id: { in: ids }, type: { notIn: [...DEBT_TYPES] } },
+    });
     return { count };
   }
 

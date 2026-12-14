@@ -1355,7 +1355,9 @@
               "INCOME",
               "TRANSFER",
               "REFUND",
-              "ADJUSTMENT"
+              "ADJUSTMENT",
+              "DEBT_OUT",
+              "DEBT_IN"
             ]
           },
           "amount": {
@@ -1397,6 +1399,17 @@
                 "type": "null"
               }
             ]
+          },
+          "debt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DebtRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on DEBT_OUT and DEBT_IN: the debt that moved this money"
           },
           "title": {
             "type": [
@@ -1448,6 +1461,7 @@
           "account",
           "toAccount",
           "category",
+          "debt",
           "title",
           "note",
           "occurredAt",
@@ -1562,6 +1576,30 @@
           "name",
           "icon",
           "tone"
+        ]
+      },
+      "DebtRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "personName": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "LENT",
+              "BORROWED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "personName",
+          "direction"
         ]
       },
       "CreateTransaction": {
@@ -2651,6 +2689,1464 @@
           }
         }
       },
+      "PersonList": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            }
+          }
+        },
+        "required": [
+          "people"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "E.164, for example +201012345678"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "debtCount": {
+            "type": "integer"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/DebtBalance"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "note",
+          "aliases",
+          "archived",
+          "debtCount",
+          "balance",
+          "createdAt"
+        ]
+      },
+      "DebtBalance": {
+        "type": "object",
+        "properties": {
+          "lent": {
+            "type": "integer",
+            "description": "Still owed to the user"
+          },
+          "borrowed": {
+            "type": "integer",
+            "description": "Still owed by the user"
+          },
+          "net": {
+            "type": "integer",
+            "description": "lent minus borrowed; positive means they owe the user"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "otherCurrencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lent": {
+                  "type": "integer",
+                  "description": "Still owed to the user"
+                },
+                "borrowed": {
+                  "type": "integer",
+                  "description": "Still owed by the user"
+                },
+                "net": {
+                  "type": "integer",
+                  "description": "lent minus borrowed; positive means they owe the user"
+                },
+                "currency": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "lent",
+                "borrowed",
+                "net",
+                "currency"
+              ]
+            }
+          }
+        },
+        "required": [
+          "lent",
+          "borrowed",
+          "net",
+          "currency",
+          "otherCurrencies"
+        ]
+      },
+      "CreatePerson": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdatePerson": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "maxItems": 10
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MergePerson": {
+        "type": "object",
+        "properties": {
+          "intoId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "intoId"
+        ]
+      },
+      "PersonStatement": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "DEBT",
+                          "PAYMENT"
+                        ]
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "LENT",
+                          "BORROWED"
+                        ],
+                        "description": "Direction of the debt the entry belongs to"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "integer"
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "runningBalance": {
+                        "type": "integer",
+                        "description": "Positive means the person owes the user"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "kind",
+                      "direction",
+                      "title",
+                      "amount",
+                      "currency",
+                      "runningBalance"
+                    ]
+                  }
+                },
+                "totals": {
+                  "type": "object",
+                  "properties": {
+                    "lent": {
+                      "type": "integer",
+                      "description": "Sum of debts the user lent"
+                    },
+                    "borrowed": {
+                      "type": "integer",
+                      "description": "Sum of debts the user borrowed"
+                    },
+                    "receivedBack": {
+                      "type": "integer",
+                      "description": "Payments received on lent debts"
+                    },
+                    "paidBack": {
+                      "type": "integer",
+                      "description": "Payments made on borrowed debts"
+                    },
+                    "balance": {
+                      "type": "integer",
+                      "description": "Positive means the person owes the user"
+                    }
+                  },
+                  "required": [
+                    "lent",
+                    "borrowed",
+                    "receivedBack",
+                    "paidBack",
+                    "balance"
+                  ]
+                }
+              },
+              "required": [
+                "currency",
+                "entries",
+                "totals"
+              ]
+            }
+          }
+        },
+        "required": [
+          "person",
+          "currencies"
+        ]
+      },
+      "PersonRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "SettleResult": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Debts that received a payment"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency",
+                "total"
+              ]
+            }
+          }
+        },
+        "required": [
+          "count",
+          "totals"
+        ]
+      },
+      "SettlePerson": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "LENT",
+              "BORROWED"
+            ]
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "direction"
+        ]
+      },
+      "DebtList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Debt"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DebtSummary"
+          }
+        },
+        "required": [
+          "items",
+          "summary"
+        ]
+      },
+      "Debt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "LENT",
+              "BORROWED"
+            ],
+            "description": "LENT: they owe the user. BORROWED: the user owes them"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Piastres"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transactionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "groupName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "includeInNetWorth": {
+            "type": "boolean"
+          },
+          "paid": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "PARTIAL",
+              "SETTLED",
+              "OVERDUE"
+            ]
+          },
+          "daysUntilDue": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Negative once overdue"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "direction",
+          "amount",
+          "currency",
+          "title",
+          "note",
+          "occurredAt",
+          "dueAt",
+          "account",
+          "transactionId",
+          "groupName",
+          "includeInNetWorth",
+          "paid",
+          "remaining",
+          "status",
+          "daysUntilDue",
+          "createdAt"
+        ]
+      },
+      "DebtSummary": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "lent": {
+            "type": "integer",
+            "description": "Still owed to the user, in the main currency"
+          },
+          "borrowed": {
+            "type": "integer",
+            "description": "Still owed by the user, in the main currency"
+          },
+          "net": {
+            "type": "integer"
+          },
+          "overdueCount": {
+            "type": "integer"
+          },
+          "highDebt": {
+            "type": "boolean",
+            "description": "Borrowed debt is more than half of the positive account balances"
+          }
+        },
+        "required": [
+          "currency",
+          "lent",
+          "borrowed",
+          "net",
+          "overdueCount",
+          "highDebt"
+        ]
+      },
+      "DebtDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "LENT",
+              "BORROWED"
+            ],
+            "description": "LENT: they owe the user. BORROWED: the user owes them"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Piastres"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transactionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "groupName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "includeInNetWorth": {
+            "type": "boolean"
+          },
+          "paid": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "PARTIAL",
+              "SETTLED",
+              "OVERDUE"
+            ]
+          },
+          "daysUntilDue": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Negative once overdue"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DebtPayment"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "direction",
+          "amount",
+          "currency",
+          "title",
+          "note",
+          "occurredAt",
+          "dueAt",
+          "account",
+          "transactionId",
+          "groupName",
+          "includeInNetWorth",
+          "paid",
+          "remaining",
+          "status",
+          "daysUntilDue",
+          "createdAt",
+          "payments"
+        ]
+      },
+      "DebtPayment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transactionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "occurredAt",
+          "account",
+          "transactionId",
+          "note",
+          "createdAt"
+        ]
+      },
+      "CreateDebt": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "LENT",
+              "BORROWED"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Defaults to the account's currency, else EGP"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Defaults to now"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date (the whole day counts) or a date and time"
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The account the money left (LENT) or entered (BORROWED)"
+          },
+          "groupName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "includeInNetWorth": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "personId",
+          "direction",
+          "amount",
+          "title"
+        ]
+      },
+      "DebtGroups": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "lent": {
+                  "type": "integer"
+                },
+                "borrowed": {
+                  "type": "integer"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "lent",
+                "borrowed",
+                "count"
+              ]
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ]
+      },
+      "SettleDebts": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "UpdateDebt": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A date (the whole day counts) or a date and time"
+          },
+          "groupName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "includeInNetWorth": {
+            "type": "boolean"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Not below what was already paid"
+          }
+        }
+      },
+      "PayDebt": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Defaults to the rest"
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          }
+        }
+      },
+      "SplitList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SplitSummary"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
+      "SplitSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subtotal": {
+            "type": "integer"
+          },
+          "taxPercent": {
+            "type": "number"
+          },
+          "servicePercent": {
+            "type": "number"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "EQUAL",
+              "ITEMS"
+            ]
+          },
+          "paidByMe": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "participantCount": {
+            "type": "integer"
+          },
+          "claimedCount": {
+            "type": "integer"
+          },
+          "settledCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "occurredAt",
+          "subtotal",
+          "taxPercent",
+          "servicePercent",
+          "total",
+          "currency",
+          "method",
+          "paidByMe",
+          "createdAt",
+          "participantCount",
+          "claimedCount",
+          "settledCount"
+        ]
+      },
+      "SplitDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subtotal": {
+            "type": "integer"
+          },
+          "taxPercent": {
+            "type": "number"
+          },
+          "servicePercent": {
+            "type": "number"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "EQUAL",
+              "ITEMS"
+            ]
+          },
+          "paidByMe": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "taxAmount": {
+            "type": "integer"
+          },
+          "serviceAmount": {
+            "type": "integer"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CategoryRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transactionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The expense recorded for the owner's own share"
+          },
+          "publicToken": {
+            "type": "string"
+          },
+          "publicUrlPath": {
+            "type": "string",
+            "description": "Path of the public page, for example /s/<token>"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SplitParticipant"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SplitItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "occurredAt",
+          "subtotal",
+          "taxPercent",
+          "servicePercent",
+          "total",
+          "currency",
+          "method",
+          "paidByMe",
+          "createdAt",
+          "taxAmount",
+          "serviceAmount",
+          "account",
+          "category",
+          "transactionId",
+          "publicToken",
+          "publicUrlPath",
+          "participants",
+          "items"
+        ]
+      },
+      "SplitParticipant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "personId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "isMe": {
+            "type": "boolean"
+          },
+          "share": {
+            "type": "integer"
+          },
+          "claimedPaidAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "They said they paid, from the public page"
+          },
+          "settledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The owner confirmed the payment"
+          },
+          "debtId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "personId",
+          "isMe",
+          "share",
+          "claimedPaidAt",
+          "settledAt",
+          "debtId"
+        ]
+      },
+      "SplitItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer",
+            "description": "Piastres, for one"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Participant ids who share this item"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "price",
+          "quantity",
+          "assignees"
+        ]
+      },
+      "CreateSplit": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Defaults to now"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "EQUAL",
+              "ITEMS"
+            ]
+          },
+          "subtotal": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Required for EQUAL; ITEMS adds up its items"
+          },
+          "taxPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "default": 0,
+            "description": "0 to 30, at most two decimals"
+          },
+          "servicePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "default": 0,
+            "description": "0 to 30, at most two decimals"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "Your own label; items refer to it"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "personId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "isMe": {
+                  "type": "boolean",
+                  "description": "Exactly one participant is the user"
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 30
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "price": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000000,
+                  "description": "Piastres, for one"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 1
+                },
+                "assignees": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "minItems": 1,
+                  "maxItems": 30,
+                  "description": "Participant keys"
+                }
+              },
+              "required": [
+                "name",
+                "price",
+                "assignees"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Required for ITEMS"
+          },
+          "paidByMe": {
+            "type": "boolean",
+            "default": true
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Records what left this account; only when paidByMe"
+          },
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Expense category for the own share"
+          },
+          "createPeople": {
+            "type": "boolean",
+            "default": false,
+            "description": "Add participants without personId to the people list so they can owe money"
+          },
+          "paidByPersonId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who paid, when not the user: a borrowed debt"
+          }
+        },
+        "required": [
+          "title",
+          "method",
+          "participants"
+        ]
+      },
+      "UpdateSplit": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "SettleParticipant": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "Dashboard": {
         "type": "object",
         "properties": {
@@ -2791,6 +4287,30 @@
               "$ref": "#/components/schemas/Budget"
             },
             "description": "Up to 3 budgets that are the most used"
+          },
+          "debts": {
+            "type": "object",
+            "properties": {
+              "lent": {
+                "type": "integer"
+              },
+              "borrowed": {
+                "type": "integer"
+              },
+              "net": {
+                "type": "integer"
+              },
+              "overdueCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "lent",
+              "borrowed",
+              "net",
+              "overdueCount"
+            ],
+            "description": "Outstanding debts in the main currency"
           }
         },
         "required": [
@@ -2803,7 +4323,115 @@
           "accounts",
           "recent",
           "upcoming",
-          "budgets"
+          "budgets",
+          "debts"
+        ]
+      },
+      "PublicSplit": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "taxPercent": {
+            "type": "number"
+          },
+          "servicePercent": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "EQUAL",
+              "ITEMS"
+            ]
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "share": {
+                  "type": "integer"
+                },
+                "claimedPaid": {
+                  "type": "boolean"
+                },
+                "settled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "share",
+                "claimedPaid",
+                "settled"
+              ]
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "integer"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "assignees": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "price",
+                "quantity",
+                "assignees"
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "occurredAt",
+          "total",
+          "currency",
+          "taxPercent",
+          "servicePercent",
+          "method",
+          "ownerName",
+          "participants",
+          "items"
         ]
       },
       "AdminOverview": {
@@ -2838,6 +4466,12 @@
               },
               "recurring": {
                 "type": "integer"
+              },
+              "debts": {
+                "type": "integer"
+              },
+              "splits": {
+                "type": "integer"
               }
             },
             "required": [
@@ -2849,7 +4483,9 @@
               "transactions",
               "transactionsLast7Days",
               "budgets",
-              "recurring"
+              "recurring",
+              "debts",
+              "splits"
             ]
           },
           "plans": {
@@ -3094,6 +4730,12 @@
               "recurring": {
                 "type": "integer"
               },
+              "debts": {
+                "type": "integer"
+              },
+              "people": {
+                "type": "integer"
+              },
               "lastTransactionAt": {
                 "type": [
                   "string",
@@ -3107,6 +4749,8 @@
               "transactions",
               "budgets",
               "recurring",
+              "debts",
+              "people",
               "lastTransactionAt"
             ]
           },
@@ -4491,7 +6135,9 @@
                 "INCOME",
                 "TRANSFER",
                 "REFUND",
-                "ADJUSTMENT"
+                "ADJUSTMENT",
+                "DEBT_OUT",
+                "DEBT_IN"
               ]
             },
             "required": false,
@@ -5700,6 +7346,1230 @@
         }
       }
     },
+    "/v1/people": {
+      "get": {
+        "operationId": "getPeople",
+        "tags": [
+          "People"
+        ],
+        "summary": "People with what they owe and what is owed to them",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "description": "Name or any alias"
+            },
+            "required": false,
+            "description": "Name or any alias",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "false"
+            },
+            "required": false,
+            "name": "includeArchived",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postPeople",
+        "tags": [
+          "People"
+        ],
+        "summary": "Add a person",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePerson"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}": {
+      "get": {
+        "operationId": "getPeopleById",
+        "tags": [
+          "People"
+        ],
+        "summary": "One person",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchPeopleById",
+        "tags": [
+          "People"
+        ],
+        "summary": "Change a person, replace their aliases or archive them",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePerson"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePeopleById",
+        "tags": [
+          "People"
+        ],
+        "summary": "Delete a person who has no debts",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/merge": {
+      "post": {
+        "operationId": "postPeopleByIdMerge",
+        "tags": [
+          "People"
+        ],
+        "summary": "Move debts, split shares and aliases into another person and delete this one",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergePerson"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/statement": {
+      "get": {
+        "operationId": "getPeopleByIdStatement",
+        "tags": [
+          "People"
+        ],
+        "summary": "Every debt and payment with this person, with a running balance per currency",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonStatement"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/settle": {
+      "post": {
+        "operationId": "postPeopleByIdSettle",
+        "tags": [
+          "People"
+        ],
+        "summary": "Pay every open debt in one direction with this person, oldest first",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlePerson"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettleResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/debts": {
+      "get": {
+        "operationId": "getDebts",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Money lent and borrowed, with a summary of what is outstanding",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LENT",
+                "BORROWED"
+              ]
+            },
+            "required": false,
+            "name": "direction",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "PARTIAL",
+                "SETTLED",
+                "OVERDUE"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "personId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "required": false,
+            "name": "group",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postDebts",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Record money lent or borrowed",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDebt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/debts/groups": {
+      "get": {
+        "operationId": "getDebtsGroups",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Debts grouped by trip or occasion",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtGroups"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/debts/settle": {
+      "post": {
+        "operationId": "postDebtsSettle",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Pay off the selected debts, all of the same direction",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleDebts"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettleResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/debts/{id}": {
+      "get": {
+        "operationId": "getDebtsById",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "One debt with its payments",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchDebtsById",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Change a debt",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDebt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDebtsById",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Delete a debt, its payments and the transactions they created",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/debts/{id}/payments": {
+      "post": {
+        "operationId": "postDebtsByIdPayments",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Record a payment on a debt",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayDebt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/debts/{id}/payments/{paymentId}": {
+      "delete": {
+        "operationId": "deleteDebtsByIdPaymentsByPaymentId",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Undo a payment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "paymentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/splits": {
+      "get": {
+        "operationId": "getSplits",
+        "tags": [
+          "Splits"
+        ],
+        "summary": "Bills split with friends, newest first",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postSplits",
+        "tags": [
+          "Splits"
+        ],
+        "summary": "Split a bill, record the own share and what the others owe",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSplit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/splits/{id}": {
+      "get": {
+        "operationId": "getSplitsById",
+        "tags": [
+          "Splits"
+        ],
+        "summary": "One split with its participants, items and public link",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchSplitsById",
+        "tags": [
+          "Splits"
+        ],
+        "summary": "Rename a split",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSplit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSplitsById",
+        "tags": [
+          "Splits"
+        ],
+        "summary": "Delete a split with its debts and the expense it recorded",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/splits/{id}/token": {
+      "post": {
+        "operationId": "postSplitsByIdToken",
+        "tags": [
+          "Splits"
+        ],
+        "summary": "Replace the public link so the old one stops working",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/splits/{id}/participants/{pid}/settle": {
+      "post": {
+        "operationId": "postSplitsByIdParticipantsByPidSettle",
+        "tags": [
+          "Splits"
+        ],
+        "summary": "Confirm a participant paid: records a payment on their debt",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "pid",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleParticipant"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/dashboard": {
       "get": {
         "operationId": "getDashboard",
@@ -5719,6 +8589,103 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/splits/{token}": {
+      "get": {
+        "operationId": "getPublicSplitsByToken",
+        "tags": [
+          "Public splits"
+        ],
+        "summary": "A shared bill, for the people who split it",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSplit"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/splits/{token}/participants/{id}/claim": {
+      "post": {
+        "operationId": "postPublicSplitsByTokenParticipantsByIdClaim",
+        "tags": [
+          "Public splits"
+        ],
+        "summary": "A participant says they paid their share",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSplit"
                 }
               }
             }

@@ -64,5 +64,20 @@ export function finance(http: Http, bearer: string) {
     return response.body.account.balance as number;
   }
 
-  return { auth, categoryId, account, record, expense, income, balance };
+  async function person(name = 'أحمد', extra: Record<string, unknown> = {}): Promise<string> {
+    const response = await auth(http.post('/v1/people'))
+      .send({ name, ...extra })
+      .expect(201);
+    return response.body.id as string;
+  }
+
+  const createDebt = (body: Record<string, unknown>) =>
+    auth(http.post('/v1/debts')).send({ title: 'سلفة', amount: 100_000, ...body });
+
+  async function debt(personId: string, body: Record<string, unknown> = {}) {
+    const response = await createDebt({ personId, direction: 'LENT', ...body }).expect(201);
+    return response.body as { id: string; remaining: number; status: string };
+  }
+
+  return { auth, categoryId, account, record, expense, income, balance, person, createDebt, debt };
 }

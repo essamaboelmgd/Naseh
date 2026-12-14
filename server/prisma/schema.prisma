@@ -71,6 +71,9 @@ model User {
   transactions  Transaction[]
   budgets       Budget[]
   recurring     RecurringPayment[]
+  people        Person[]
+  debts         Debt[]
+  splits        SplitBill[]
   adminActions  AuditLog[]         @relation("actor")
   auditEntries  AuditLog[]         @relation("target")
 
@@ -184,6 +187,8 @@ enum TransactionType {
   TRANSFER
   REFUND
   ADJUSTMENT
+  DEBT_OUT
+  DEBT_IN
 }
 
 enum TransactionSource {
@@ -215,6 +220,9 @@ model Account {
   transactions Transaction[]      @relation("source")
   transfersIn  Transaction[]      @relation("destination")
   recurring    RecurringPayment[]
+  debts        Debt[]
+  splits       SplitBill[]
+  payments     DebtPayment[]
 
   @@index([userId])
 }
@@ -240,6 +248,7 @@ model Category {
   transactions Transaction[]
   budgets      BudgetCategory[]
   recurring    RecurringPayment[]
+  splits       SplitBill[]
 
   @@unique([userId, key])
   @@index([userId])
@@ -274,6 +283,8 @@ model Transaction {
   refundOf    Transaction?          @relation("refunds", fields: [refundOfId], references: [id], onDelete: Cascade)
   refunds     Transaction[]         @relation("refunds")
   occurrences RecurringOccurrence[]
+  debt        Debt?
+  debtPayment DebtPayment?
 
   @@index([userId, occurredAt(sort: Desc)])
   @@index([accountId, occurredAt])
@@ -381,4 +392,166 @@ model RecurringOccurrence {
 
   @@unique([recurringId, dueDate])
   @@index([transactionId])
+}
+
+enum DebtDirection {
+  LENT
+  BORROWED
+}
+
+enum SplitMethod {
+  EQUAL
+  ITEMS
+}
+
+/// Someone the user lends to, borrows from or splits bills with.
+model Person {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  name       String
+  phone      String?
+  note       String?
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aliases      PersonAlias[]
+  debts        Debt[]
+  participants SplitParticipant[]
+
+  @@index([userId])
+}
+
+model PersonAlias {
+  id       String @id @default(uuid()) @db.Uuid
+  personId String @db.Uuid
+  name     String
+
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([personId])
+}
+
+/// LENT: they owe the user. BORROWED: the user owes them. What was paid back is the sum
+/// of its payments. `transactionId` is the DEBT_OUT / DEBT_IN row that moved the account.
+model Debt {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @db.Uuid
+  personId          String        @db.Uuid
+  direction         DebtDirection
+  amount            BigInt
+  currency          String        @default("EGP") @db.Char(3)
+  title             String
+  note              String?
+  occurredAt        DateTime
+  dueAt             DateTime?
+  accountId         String?       @db.Uuid
+  transactionId     String?       @unique @db.Uuid
+  groupName         String?
+  includeInNetWorth Boolean       @default(true)
+  createdAt         DateTime      @default(now())
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  person       Person             @relation(fields: [personId], references: [id], onDelete: Restrict)
+  account      Account?           @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  transaction  Transaction?       @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  payments     DebtPayment[]
+  participants SplitParticipant[]
+
+  @@index([userId, occurredAt(sort: Desc)])
+  @@index([personId])
+  @@index([accountId])
+}
+
+model DebtPayment {
+  id            String   @id @default(uuid()) @db.Uuid
+  debtId        String   @db.Uuid
+  amount        BigInt
+  occurredAt    DateTime
+  accountId     String?  @db.Uuid
+  transactionId String?  @unique @db.Uuid
+  note          String?
+  createdAt     DateTime @default(now())
+
+  debt        Debt         @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  account     Account?     @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([debtId])
+  @@index([accountId])
+}
+
+/// Percentages are stored in basis points (14.5% is 1450). `total` is stored so the
+/// public page and the shares can never disagree with a later change in rounding.
+model SplitBill {
+  id                 String      @id @default(uuid()) @db.Uuid
+  userId             String      @db.Uuid
+  title              String
+  occurredAt         DateTime
+  subtotal           BigInt
+  taxBasisPoints     Int
+  serviceBasisPoints Int
+  total              BigInt
+  method             SplitMethod
+  paidByMe           Boolean     @default(true)
+  accountId          String?     @db.Uuid
+  categoryId         String?     @db.Uuid
+  transactionId      String?     @db.Uuid
+  publicToken        String      @unique
+  createdAt          DateTime    @default(now())
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account      Account?           @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  category     Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  participants SplitParticipant[]
+  items        SplitItem[]
+
+  @@index([userId, occurredAt(sort: Desc)])
+}
+
+model SplitParticipant {
+  id            String    @id @default(uuid()) @db.Uuid
+  splitId       String    @db.Uuid
+  name          String
+  personId      String?   @db.Uuid
+  isMe          Boolean   @default(false)
+  share         BigInt
+  claimedPaidAt DateTime?
+  settledAt     DateTime?
+  debtId        String?   @db.Uuid
+  sortOrder     Int       @default(0)
+
+  split    SplitBill           @relation(fields: [splitId], references: [id], onDelete: Cascade)
+  person   Person?             @relation(fields: [personId], references: [id], onDelete: SetNull)
+  debt     Debt?               @relation(fields: [debtId], references: [id], onDelete: SetNull)
+  assigned SplitItemAssignee[]
+
+  @@index([splitId])
+  @@index([personId])
+  @@index([debtId])
+}
+
+model SplitItem {
+  id        String @id @default(uuid()) @db.Uuid
+  splitId   String @db.Uuid
+  name      String
+  price     BigInt
+  quantity  Int    @default(1)
+  sortOrder Int    @default(0)
+
+  split     SplitBill           @relation(fields: [splitId], references: [id], onDelete: Cascade)
+  assignees SplitItemAssignee[]
+
+  @@index([splitId])
+}
+
+model SplitItemAssignee {
+  itemId        String @db.Uuid
+  participantId String @db.Uuid
+
+  item        SplitItem        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  participant SplitParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, participantId])
+  @@index([participantId])
 }
