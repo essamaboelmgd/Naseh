@@ -16,6 +16,10 @@ class ApiException implements Exception {
     if (code == 'OTP_INVALID' && details['remainingAttempts'] is int) {
       return 'الكود غلط. فاضلك ${details['remainingAttempts']} محاولات.';
     }
+    final reason = details['reason'];
+    if (reason is String && _reasons.containsKey(reason)) {
+      return _reasons[reason]!;
+    }
     return _messages[code] ?? 'حصلت مشكلة. جرّب تاني.';
   }
 
@@ -33,6 +37,15 @@ class ApiException implements Exception {
     'TRIAL_UNAVAILABLE': 'الفترة التجريبية متاحة مرة واحدة بس.',
     'PROVIDER_DISABLED': 'الطريقة دي مش متاحة دلوقتي.',
     'FORBIDDEN': 'مش مسموح لك تعمل كده.',
+    'NOT_FOUND': 'ملقيناش اللي بتدوّر عليه.',
+  };
+
+  static const _reasons = {
+    'NOTE_REQUIRED': 'اكتب الفلوس دي راحت في إيه.',
+    'FUTURE_DATE': 'التاريخ ده لسه مجاش.',
+    'SAME_ACCOUNT': 'اختار حسابين مختلفين.',
+    'ARCHIVED': 'الحساب أو الفئة دي مؤرشفة.',
+    'ABOVE_REMAINING': 'المبلغ أكبر من اللي فاضل يترجع.',
   };
 }
 

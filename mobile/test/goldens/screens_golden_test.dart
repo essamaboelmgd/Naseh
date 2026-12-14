@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
 import 'package:naseh/features/auth/presentation/phone_screen.dart';
 import 'package:naseh/features/auth/presentation/welcome_screen.dart';
+import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/home/presentation/home_screen.dart';
 import 'package:naseh/features/lock/presentation/pin_setup_screen.dart';
 import 'package:naseh/features/subscription/data/subscription_models.dart';
 import 'package:naseh/features/subscription/presentation/plan_card.dart';
 
+import '../finance_fixtures.dart';
 import '../helpers.dart';
 
 /// Phone-sized renders of the phase 1 screens. Regenerate with
@@ -52,10 +54,16 @@ void main() {
     await phone(tester);
     await tester.pumpWidget(
       testApp(
-        const HomeScreen(),
-        overrides: [meProvider.overrideWithValue(testMe())],
+        HomeScreen(clock: () => DateTime(2026, 12, 14, 9)),
+        overrides: [
+          meProvider.overrideWithValue(testMe()),
+          financeRepositoryProvider.overrideWithValue(
+            FakeFinance(dashboard: emptyDashboardJson()),
+          ),
+        ],
       ),
     );
+    await tester.pumpAndSettle();
     await expectLater(
       find.byType(HomeScreen),
       matchesGoldenFile('home_free.png'),

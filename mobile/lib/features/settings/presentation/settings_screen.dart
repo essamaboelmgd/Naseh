@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
@@ -106,6 +107,12 @@ class SettingsScreen extends ConsumerWidget {
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.workspace_premium_outlined),
+                  title: const Text('الاشتراك'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () => context.push('/subscription'),
+                ),
                 ListTile(
                   leading: const Icon(Icons.payments_outlined),
                   title: const Text('العملة الأساسية'),

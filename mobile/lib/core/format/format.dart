@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 
 final _pounds = NumberFormat.decimalPattern('ar_EG')..maximumFractionDigits = 2;
 final _date = DateFormat('d MMMM y', 'ar_EG');

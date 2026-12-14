@@ -1,0 +1,105 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/money.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../finance/application/finance_actions.dart';
+import '../../finance/data/finance_models.dart';
+
+Future<void> showAdjustBalanceDialog(BuildContext context, Account account) =>
+    showDialog<void>(
+      context: context,
+      builder: (_) => _AdjustBalanceDialog(account: account),
+    );
+
+class _AdjustBalanceDialog extends ConsumerStatefulWidget {
+  const _AdjustBalanceDialog({required this.account});
+
+  final Account account;
+
+  @override
+  ConsumerState<_AdjustBalanceDialog> createState() =>
+      _AdjustBalanceDialogState();
+}
+
+class _AdjustBalanceDialogState extends ConsumerState<_AdjustBalanceDialog> {
+  late final _balance = TextEditingController(
+    text: toInputText(widget.account.balance),
+  );
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _balance.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final balance = parseSignedPiastres(_balance.text);
+    if (balance == null) {
+      setState(() => _error = 'اكتب رقم صحيح.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(financeActionsProvider)
+          .adjustBalance(widget.account.id, balance);
+      if (mounted) Navigator.pop(context);
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = error.message;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('عدّل الرصيد'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'اكتب الرصيد الحقيقي اللي في ${widget.account.name} دلوقتي. '
+            'الفرق هيتسجل كتعديل، ومش هيتحسب صرف ولا دخل.',
+            style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _balance,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+              signed: true,
+            ),
+            decoration: InputDecoration(
+              labelText: 'الرصيد الحقيقي',
+              errorText: _error,
+              suffixText: currencyLabel(widget.account.currency),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context),
+          child: const Text('إلغاء'),
+        ),
+        TextButton(
+          onPressed: _saving ? null : _save,
+          child: const Text('احفظ الرصيد'),
+        ),
+      ],
+    );
+  }
+}

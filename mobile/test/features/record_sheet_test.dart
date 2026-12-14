@@ -1,0 +1,90 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:naseh/features/finance/data/finance_repository.dart';
+import 'package:naseh/features/record/presentation/record_sheet.dart';
+
+import '../finance_fixtures.dart';
+import '../helpers.dart';
+
+void main() {
+  late FakeFinance fake;
+
+  Future<void> openSheet(WidgetTester tester) async {
+    usePhoneScreen(tester);
+    fake = FakeFinance();
+    await tester.pumpWidget(
+      testApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => showRecordSheet(context),
+                child: const Text('افتح'),
+              ),
+            ),
+          ),
+        ),
+        overrides: [financeRepositoryProvider.overrideWithValue(fake)],
+      ),
+    );
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('an empty amount and no category show errors', (tester) async {
+    await openSheet(tester);
+
+    await tester.tap(find.text('سجّل').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('اكتب مبلغ أكبر من صفر.'), findsOneWidget);
+    expect(find.text('اختار فئة.'), findsOneWidget);
+    expect(fake.created, isEmpty);
+  });
+
+  testWidgets('an amount in Arabic digits is accepted and sent in piastres', (
+    tester,
+  ) async {
+    await openSheet(tester);
+
+    await tester.enterText(find.byType(TextField).first, '١٨٥');
+    await tester.tap(find.text('أكل وشرب'));
+    await tester.pump();
+    await tester.tap(find.text('سجّل').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('اكتب مبلغ أكبر من صفر.'), findsNothing);
+    expect(fake.created, hasLength(1));
+    expect(fake.created.single['amount'], 18500);
+    expect(fake.created.single['categoryId'], 'cat-food');
+    expect(fake.created.single['accountId'], 'acc-1');
+    expect(find.text('اتسجّلت العملية.'), findsOneWidget);
+  });
+
+  testWidgets('switching to income swaps the category chips', (tester) async {
+    await openSheet(tester);
+
+    expect(find.text('أكل وشرب'), findsOneWidget);
+    expect(find.text('مرتب'), findsNothing);
+
+    await tester.tap(find.text('دخل'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مرتب'), findsOneWidget);
+    expect(find.text('أكل وشرب'), findsNothing);
+  });
+
+  testWidgets('a transfer asks for the destination account', (tester) async {
+    await openSheet(tester);
+
+    await tester.tap(find.text('تحويل'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '50');
+    await tester.tap(find.text('سجّل').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('اختار الحساب اللي هتحوّل له.'), findsOneWidget);
+    expect(find.text('اختار فئة.'), findsNothing);
+    expect(find.text('استخدم رسوم إنستاباي'), findsOneWidget);
+  });
+}

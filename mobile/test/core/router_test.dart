@@ -32,6 +32,8 @@ void main() {
     const signedOut = AsyncData<Session>(SignedOut());
     expect(go('/', signedOut), '/welcome');
     expect(go('/subscription', signedOut), '/welcome');
+    expect(go('/accounts', signedOut), '/welcome');
+    expect(go('/transactions/abc', signedOut), '/welcome');
     expect(go('/phone', signedOut), isNull);
     expect(go('/code', signedOut), isNull);
   });
@@ -57,5 +59,8 @@ void main() {
     expect(go('/unlock', signedIn, unlocked), '/');
     expect(go('/welcome', signedIn, unlocked), '/');
     expect(go('/subscription', signedIn, unlocked), isNull);
+    expect(go('/transactions', signedIn, unlocked), isNull);
+    expect(go('/transactions/abc', signedIn, unlocked), isNull);
+    expect(go('/accounts/abc', signedIn, unlocked), isNull);
   });
 }

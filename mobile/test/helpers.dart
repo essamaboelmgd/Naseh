@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart' show WidgetTester, addTearDown;
 import 'package:naseh/core/storage/secure_store.dart';
 import 'package:naseh/core/theme/app_theme.dart';
 import 'package:naseh/features/auth/data/auth_models.dart';
@@ -83,3 +84,11 @@ Widget testApp(Widget child, {List<Override> overrides = const []}) =>
         home: child,
       ),
     );
+
+/// A phone-sized screen, the size the golden images use.
+void usePhoneScreen(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(390, 844) * 2
+    ..devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+}

@@ -8,6 +8,8 @@ import '../../features/auth/presentation/code_screen.dart';
 import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/auth/presentation/setup_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/accounts/presentation/account_detail_screen.dart';
+import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/lock/application/lock_controller.dart';
@@ -15,6 +17,8 @@ import '../../features/lock/presentation/pin_setup_screen.dart';
 import '../../features/lock/presentation/unlock_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/subscription/presentation/subscription_screen.dart';
+import '../../features/transactions/presentation/transaction_detail_screen.dart';
+import '../../features/transactions/presentation/transactions_screen.dart';
 import 'splash_screen.dart';
 
 const _signedOutRoutes = {'/welcome', '/phone', '/code'};
@@ -86,8 +90,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/subscription',
-                builder: (_, _) => const SubscriptionScreen(),
+                path: '/transactions',
+                builder: (_, _) => const TransactionsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/accounts',
+                builder: (_, _) => const AccountsScreen(),
               ),
             ],
           ),
@@ -100,6 +112,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/transactions/:id',
+        builder: (_, state) =>
+            TransactionDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/accounts/:id',
+        builder: (_, state) =>
+            AccountDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/subscription',
+        builder: (_, _) => const SubscriptionScreen(),
       ),
     ],
   );

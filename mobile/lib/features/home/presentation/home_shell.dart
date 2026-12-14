@@ -2,11 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/tokens.g.dart';
+import '../../record/presentation/record_sheet.dart';
 
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
+
+  void _open(int index) =>
+      shell.goBranch(index, initialLocation: index == shell.currentIndex);
 
   @override
   Widget build(BuildContext context) {
@@ -14,31 +18,132 @@ class HomeShell extends StatelessWidget {
       body: shell,
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
+          color: NasehColors.bgSurface,
           border: Border(top: BorderSide(color: NasehColors.lineDefault)),
         ),
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (index) => shell.goBranch(
-            index,
-            initialLocation: index == shell.currentIndex,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 68,
+            child: Row(
+              children: [
+                _NavItem(
+                  icon: Icons.home_outlined,
+                  selectedIcon: Icons.home_rounded,
+                  label: 'الرئيسية',
+                  selected: shell.currentIndex == 0,
+                  onTap: () => _open(0),
+                ),
+                _NavItem(
+                  icon: Icons.receipt_long_outlined,
+                  selectedIcon: Icons.receipt_long,
+                  label: 'العمليات',
+                  selected: shell.currentIndex == 1,
+                  onTap: () => _open(1),
+                ),
+                Expanded(
+                  child: _RecordButton(onTap: () => showRecordSheet(context)),
+                ),
+                _NavItem(
+                  icon: Icons.account_balance_wallet_outlined,
+                  selectedIcon: Icons.account_balance_wallet,
+                  label: 'الحسابات',
+                  selected: shell.currentIndex == 2,
+                  onTap: () => _open(2),
+                ),
+                _NavItem(
+                  icon: Icons.settings_outlined,
+                  selectedIcon: Icons.settings,
+                  label: 'الإعدادات',
+                  selected: shell.currentIndex == 3,
+                  onTap: () => _open(3),
+                ),
+              ],
+            ),
           ),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'الرئيسية',
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? NasehColors.ink900 : NasehColors.ink600;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: InkResponse(
+          onTap: onTap,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: selected ? NasehColors.brand50 : Colors.transparent,
+                  borderRadius: BorderRadius.circular(NasehRadius.pill),
+                ),
+                child: Icon(
+                  selected ? selectedIcon : icon,
+                  color: color,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(label, style: NasehTextStyles.micro.copyWith(color: color)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecordButton extends StatelessWidget {
+  const _RecordButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'سجّل عملية',
+      excludeSemantics: true,
+      child: Center(
+        child: Material(
+          color: NasehColors.brand500,
+          shape: const CircleBorder(),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: const SizedBox.square(
+              dimension: 52,
+              child: Icon(Icons.add, color: Colors.white, size: 28),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.workspace_premium_outlined),
-              selectedIcon: Icon(Icons.workspace_premium),
-              label: 'الاشتراك',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings),
-              label: 'الإعدادات',
-            ),
-          ],
+          ),
         ),
       ),
     );

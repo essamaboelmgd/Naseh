@@ -139,7 +139,7 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
             ),
           if (widget.showDetailsLink)
             TextButton(
-              onPressed: () => context.go('/subscription'),
+              onPressed: () => context.push('/subscription'),
               style: TextButton.styleFrom(
                 foregroundColor: paid
                     ? NasehColors.brand400

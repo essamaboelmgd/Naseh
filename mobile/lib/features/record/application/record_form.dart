@@ -1,0 +1,167 @@
+import '../../../core/format/money.dart';
+import '../../../core/network/api_client.dart';
+import '../../finance/data/finance_models.dart';
+
+enum RecordType {
+  expense(TransactionType.expense),
+  income(TransactionType.income),
+  transfer(TransactionType.transfer);
+
+  const RecordType(this.transaction);
+
+  final TransactionType transaction;
+}
+
+enum RecordField { amount, account, toAccount, category, toAmount, fee }
+
+typedef RecordErrors = Map<RecordField, String>;
+
+/// Everything the record sheet collects. Ids are empty strings until chosen.
+class RecordForm {
+  const RecordForm({
+    required this.type,
+    required this.occurredAt,
+    this.amount = '',
+    this.accountId = '',
+    this.toAccountId = '',
+    this.toAmount = '',
+    this.fee = '',
+    this.categoryId = '',
+    this.title = '',
+    this.note = '',
+    this.excludeFromStats = false,
+  });
+
+  factory RecordForm.editing(Transaction transaction) => RecordForm(
+    type: switch (transaction.type) {
+      TransactionType.income => RecordType.income,
+      TransactionType.transfer => RecordType.transfer,
+      _ => RecordType.expense,
+    },
+    occurredAt: transaction.occurredAt.toLocal(),
+    amount: toInputText(transaction.amount),
+    accountId: transaction.account.id,
+    toAccountId: transaction.toAccount?.id ?? '',
+    toAmount: transaction.toAmount == null
+        ? ''
+        : toInputText(transaction.toAmount!),
+    fee: transaction.fee == 0 ? '' : toInputText(transaction.fee),
+    categoryId: transaction.category?.id ?? '',
+    title: transaction.title ?? '',
+    note: transaction.note ?? '',
+    excludeFromStats: transaction.excludeFromStats,
+  );
+
+  final RecordType type;
+  final DateTime occurredAt;
+  final String amount;
+  final String accountId;
+  final String toAccountId;
+  final String toAmount;
+  final String fee;
+  final String categoryId;
+  final String title;
+  final String note;
+  final bool excludeFromStats;
+
+  RecordForm copyWith({
+    RecordType? type,
+    DateTime? occurredAt,
+    String? amount,
+    String? accountId,
+    String? toAccountId,
+    String? toAmount,
+    String? fee,
+    String? categoryId,
+    String? title,
+    String? note,
+    bool? excludeFromStats,
+  }) => RecordForm(
+    type: type ?? this.type,
+    occurredAt: occurredAt ?? this.occurredAt,
+    amount: amount ?? this.amount,
+    accountId: accountId ?? this.accountId,
+    toAccountId: toAccountId ?? this.toAccountId,
+    toAmount: toAmount ?? this.toAmount,
+    fee: fee ?? this.fee,
+    categoryId: categoryId ?? this.categoryId,
+    title: title ?? this.title,
+    note: note ?? this.note,
+    excludeFromStats: excludeFromStats ?? this.excludeFromStats,
+  );
+
+  bool get isTransfer => type == RecordType.transfer;
+
+  /// A blank fee means no fee.
+  int? get feePiastres => fee.trim().isEmpty ? 0 : parsePiastres(fee);
+}
+
+/// Checks what the app can know; the server has the final word on the rest.
+RecordErrors validateRecord(RecordForm form, {required bool needsToAmount}) {
+  final errors = <RecordField, String>{};
+  if (parsePiastres(form.amount) == null) {
+    errors[RecordField.amount] = 'اكتب مبلغ أكبر من صفر.';
+  }
+  if (form.accountId.isEmpty) {
+    errors[RecordField.account] = 'اختار الحساب.';
+  }
+  if (form.isTransfer) {
+    if (form.toAccountId.isEmpty) {
+      errors[RecordField.toAccount] = 'اختار الحساب اللي هتحوّل له.';
+    } else if (form.toAccountId == form.accountId) {
+      errors[RecordField.toAccount] = 'اختار حسابين مختلفين.';
+    }
+    if (needsToAmount && parsePiastres(form.toAmount) == null) {
+      errors[RecordField.toAmount] = 'اكتب المبلغ اللي وصل بالعملة التانية.';
+    }
+    if (form.feePiastres == null) {
+      errors[RecordField.fee] = 'الرسوم لازم تكون رقم.';
+    }
+  } else if (form.categoryId.isEmpty) {
+    errors[RecordField.category] = 'اختار فئة.';
+  }
+  return errors;
+}
+
+String? _text(String value) => value.trim().isEmpty ? null : value.trim();
+
+Json _moneyFields(RecordForm form, {required bool needsToAmount}) => {
+  'accountId': form.accountId,
+  'amount': parsePiastres(form.amount)!,
+  'excludeFromStats': form.excludeFromStats,
+  if (form.isTransfer) ...{
+    'toAccountId': form.toAccountId,
+    'fee': form.feePiastres ?? 0,
+    'toAmount': needsToAmount ? parsePiastres(form.toAmount) : null,
+  } else
+    'categoryId': form.categoryId,
+};
+
+Json _words(RecordForm form) => {
+  'title': _text(form.title),
+  'note': _text(form.note),
+  'occurredAt': form.occurredAt.toUtc().toIso8601String(),
+};
+
+Json toCreateBody(RecordForm form, {required bool needsToAmount}) => {
+  'type': form.type.transaction.api,
+  ..._moneyFields(form, needsToAmount: needsToAmount),
+  ..._words(form),
+};
+
+/// Refunds and balance adjustments keep their money fields; only the words and date change.
+Json toUpdateBody(
+  RecordForm form, {
+  required bool needsToAmount,
+  required Transaction editing,
+}) {
+  final wordsOnly = isWordsOnly(editing);
+  return {
+    if (!wordsOnly) ..._moneyFields(form, needsToAmount: needsToAmount),
+    ..._words(form),
+  };
+}
+
+bool isWordsOnly(Transaction transaction) =>
+    transaction.type == TransactionType.refund ||
+    transaction.type == TransactionType.adjustment;

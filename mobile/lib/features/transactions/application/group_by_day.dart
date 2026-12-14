@@ -1,0 +1,42 @@
+import 'package:intl/intl.dart' show DateFormat;
+
+import '../../finance/data/finance_models.dart';
+
+class DayGroup {
+  const DayGroup({required this.day, required this.items});
+
+  final DateTime day;
+  final List<Transaction> items;
+}
+
+DateTime _dayOf(DateTime moment) {
+  final local = moment.toLocal();
+  return DateTime(local.year, local.month, local.day);
+}
+
+/// Keeps the API's newest-first order and starts a new group whenever the local day changes.
+List<DayGroup> groupByDay(List<Transaction> transactions) {
+  final groups = <DayGroup>[];
+  for (final transaction in transactions) {
+    final day = _dayOf(transaction.occurredAt);
+    if (groups.isNotEmpty && groups.last.day == day) {
+      groups.last.items.add(transaction);
+    } else {
+      groups.add(DayGroup(day: day, items: [transaction]));
+    }
+  }
+  return groups;
+}
+
+/// "النهارده" / "امبارح" / "الأحد ١٤ ديسمبر".
+String dayLabel(DateTime day, {DateTime? now}) {
+  final today = _dayOf(now ?? DateTime.now());
+  final days = DateTime.utc(
+    today.year,
+    today.month,
+    today.day,
+  ).difference(DateTime.utc(day.year, day.month, day.day)).inDays;
+  if (days == 0) return 'النهارده';
+  if (days == 1) return 'امبارح';
+  return DateFormat('EEEE d MMMM', 'ar_EG').format(day);
+}
