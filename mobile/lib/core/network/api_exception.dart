@@ -1,0 +1,41 @@
+class ApiException implements Exception {
+  const ApiException(this.status, this.code, [this.details = const {}]);
+
+  const ApiException.network() : this(0, 'NETWORK');
+
+  final int status;
+  final String code;
+  final Map<String, Object?> details;
+
+  int? get retryAfterSeconds => details['retryAfterSeconds'] as int?;
+
+  String get message {
+    if (code == 'RATE_LIMITED' && retryAfterSeconds != null) {
+      return 'استنى $retryAfterSeconds ثانية وجرّب تاني.';
+    }
+    if (code == 'OTP_INVALID' && details['remainingAttempts'] is int) {
+      return 'الكود غلط. فاضلك ${details['remainingAttempts']} محاولات.';
+    }
+    return _messages[code] ?? 'حصلت مشكلة. جرّب تاني.';
+  }
+
+  @override
+  String toString() => 'ApiException($status, $code)';
+
+  static const _messages = {
+    'NETWORK': 'مفيش اتصال. اتأكد من النت وجرّب تاني.',
+    'RATE_LIMITED': 'استنى شوية وجرّب تاني.',
+    'OTP_INVALID': 'الكود غلط.',
+    'OTP_EXPIRED': 'الكود خلص وقته. اطلب كود جديد.',
+    'OTP_LOCKED': 'جرّبت كتير. اطلب كود جديد.',
+    'ACCOUNT_SUSPENDED': 'الحساب ده موقوف. كلّمنا لو فيه حاجة غلط.',
+    'VALIDATION_FAILED': 'راجع البيانات اللي كتبتها.',
+    'TRIAL_UNAVAILABLE': 'الفترة التجريبية متاحة مرة واحدة بس.',
+    'PROVIDER_DISABLED': 'الطريقة دي مش متاحة دلوقتي.',
+    'FORBIDDEN': 'مش مسموح لك تعمل كده.',
+  };
+}
+
+/// User-facing Arabic text for any error a screen may catch.
+String errorMessage(Object error) =>
+    error is ApiException ? error.message : 'حصلت مشكلة. جرّب تاني.';

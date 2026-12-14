@@ -1,0 +1,14 @@
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+.env
+*.iml
+.idea/
+android/local.properties
+android/key.properties
+android/app/upload-keystore.jks
+ios/Flutter/Generated.xcconfig
+ios/Pods/
+test/**/failures/

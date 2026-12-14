@@ -1,0 +1,85 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:naseh/core/storage/secure_store.dart';
+import 'package:naseh/core/theme/app_theme.dart';
+import 'package:naseh/features/auth/data/auth_models.dart';
+import 'package:naseh/features/lock/data/biometrics.dart';
+import 'package:naseh/features/subscription/data/subscription_models.dart';
+
+class MemorySecureStore implements SecureStore {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
+class FakeBiometrics implements Biometrics {
+  FakeBiometrics({this.available = false, this.succeeds = true});
+
+  final bool available;
+  final bool succeeds;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<bool> authenticate() async => succeeds;
+}
+
+const freeLimits = PlanLimits(
+  budgets: 3,
+  goals: 2,
+  bankSenders: 1,
+  aiQuestionsPerMonth: 10,
+  familyMembers: 1,
+  statementImport: false,
+  receiptScan: false,
+  exports: false,
+);
+
+const freeSubscription = Subscription(
+  planCode: PlanCode.free,
+  status: SubscriptionStatus.free,
+  currentPeriodEnd: null,
+  cancelAtPeriodEnd: false,
+  trialAvailable: true,
+  limits: freeLimits,
+);
+
+Me testMe({
+  bool onboarded = true,
+  String? name = 'منى',
+  Subscription subscription = freeSubscription,
+}) => Me(
+  user: User(
+    id: 'user-1',
+    phone: '+201012345678',
+    email: null,
+    name: name,
+    isAdmin: false,
+    currency: 'EGP',
+    salaryDay: 25,
+    onboarded: onboarded,
+  ),
+  subscription: subscription,
+);
+
+/// Wraps [child] the way the real app does: Arabic, RTL, Naseh theme.
+Widget testApp(Widget child, {List<Override> overrides = const []}) =>
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('ar', 'EG'),
+        supportedLocales: const [Locale('ar', 'EG')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: child,
+      ),
+    );

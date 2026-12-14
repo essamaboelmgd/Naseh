@@ -1,0 +1,108 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/application/session_controller.dart';
+import '../../features/auth/data/auth_models.dart';
+import '../../features/auth/presentation/code_screen.dart';
+import '../../features/auth/presentation/phone_screen.dart';
+import '../../features/auth/presentation/setup_screen.dart';
+import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/home/presentation/home_screen.dart';
+import '../../features/home/presentation/home_shell.dart';
+import '../../features/lock/application/lock_controller.dart';
+import '../../features/lock/presentation/pin_setup_screen.dart';
+import '../../features/lock/presentation/unlock_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/subscription/presentation/subscription_screen.dart';
+import 'splash_screen.dart';
+
+const _signedOutRoutes = {'/welcome', '/phone', '/code'};
+const _gateRoutes = {
+  '/splash',
+  '/setup',
+  '/pin/setup',
+  '/unlock',
+  ..._signedOutRoutes,
+};
+
+/// Where the user must be, given the session and lock state.
+/// Returns null when [location] is already allowed.
+@visibleForTesting
+String? resolveRedirect({
+  required String location,
+  required AsyncValue<Session> session,
+  required AsyncValue<LockStatus> lock,
+}) {
+  if (!session.hasValue) return location == '/splash' ? null : '/splash';
+
+  final current = session.requireValue;
+  if (current is! SignedIn) {
+    return _signedOutRoutes.contains(location) ? null : '/welcome';
+  }
+  if (!current.me.user.onboarded) return location == '/setup' ? null : '/setup';
+
+  if (!lock.hasValue) return location == '/splash' ? null : '/splash';
+  return switch (lock.requireValue) {
+    LockStatus.needsPin => location == '/pin/setup' ? null : '/pin/setup',
+    LockStatus.locked => location == '/unlock' ? null : '/unlock',
+    LockStatus.unlocked => _gateRoutes.contains(location) ? '/' : null,
+  };
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier(0);
+  ref
+    ..listen(sessionProvider, (_, _) => refresh.value++)
+    ..listen(lockProvider, (_, _) => refresh.value++)
+    ..onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) => resolveRedirect(
+      location: state.matchedLocation,
+      session: ref.read(sessionProvider),
+      lock: ref.read(lockProvider),
+    ),
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/phone', builder: (_, _) => const PhoneScreen()),
+      GoRoute(
+        path: '/code',
+        redirect: (_, state) => state.extra is CodeSent ? null : '/phone',
+        builder: (_, state) => CodeScreen(sent: state.extra! as CodeSent),
+      ),
+      GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
+      GoRoute(path: '/pin/setup', builder: (_, _) => const PinSetupScreen()),
+      GoRoute(path: '/unlock', builder: (_, _) => const UnlockScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => HomeShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/subscription',
+                builder: (_, _) => const SubscriptionScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/settings',
+                builder: (_, _) => const SettingsScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

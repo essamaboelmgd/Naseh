@@ -1,0 +1,60 @@
+import '../../subscription/data/subscription_models.dart';
+
+class User {
+  const User({
+    required this.id,
+    required this.phone,
+    required this.email,
+    required this.name,
+    required this.isAdmin,
+    required this.currency,
+    required this.salaryDay,
+    required this.onboarded,
+  });
+
+  factory User.fromJson(Map<String, Object?> json) => User(
+    id: json['id']! as String,
+    phone: json['phone'] as String?,
+    email: json['email'] as String?,
+    name: json['name'] as String?,
+    isAdmin: json['role'] == 'ADMIN',
+    currency: json['currency']! as String,
+    salaryDay: json['salaryDay'] as int?,
+    onboarded: json['onboarded']! as bool,
+  );
+
+  final String id;
+  final String? phone;
+  final String? email;
+  final String? name;
+  final bool isAdmin;
+  final String currency;
+  final int? salaryDay;
+  final bool onboarded;
+}
+
+class Me {
+  const Me({required this.user, required this.subscription});
+
+  factory Me.fromJson(Map<String, Object?> json) => Me(
+    user: User.fromJson(json['user']! as Map<String, Object?>),
+    subscription: Subscription.fromJson(
+      json['subscription']! as Map<String, Object?>,
+    ),
+  );
+
+  final User user;
+  final Subscription subscription;
+
+  Me copyWith({User? user, Subscription? subscription}) => Me(
+    user: user ?? this.user,
+    subscription: subscription ?? this.subscription,
+  );
+}
+
+class CodeSent {
+  const CodeSent({required this.phone, required this.resendInSeconds});
+
+  final String phone;
+  final int resendInSeconds;
+}

@@ -1,0 +1,141 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../config/app_config.dart';
+import 'api_exception.dart';
+import 'token_store.dart';
+
+typedef Json = Map<String, Object?>;
+
+/// Thin JSON client for the Naseh API. Every failure surfaces as [ApiException].
+class ApiClient {
+  ApiClient(this._dio);
+
+  final Dio _dio;
+
+  Future<Json> get(String path, {Map<String, Object?>? query}) =>
+      _send(() => _dio.get<Object?>(path, queryParameters: query));
+
+  Future<Json> post(String path, [Object? body]) => _send(
+    () => _dio.post<Object?>(path, data: body ?? const <String, Object?>{}),
+  );
+
+  Future<Json> patch(String path, Object body) =>
+      _send(() => _dio.patch<Object?>(path, data: body));
+
+  Future<Json> _send(Future<Response<Object?>> Function() request) async {
+    try {
+      final response = await request();
+      final data = response.data;
+      return data is Map<String, Object?> ? data : const {};
+    } on DioException catch (error) {
+      throw toApiException(error);
+    }
+  }
+}
+
+ApiException toApiException(DioException error) {
+  final response = error.response;
+  if (response == null) return const ApiException.network();
+  final body = response.data;
+  if (body is Map<String, Object?> && body['error'] is Map<String, Object?>) {
+    final payload = body['error']! as Map<String, Object?>;
+    return ApiException(
+      response.statusCode ?? 0,
+      payload['code'] as String? ?? 'UNKNOWN',
+      payload['details'] as Map<String, Object?>? ?? const {},
+    );
+  }
+  return ApiException(response.statusCode ?? 0, 'UNKNOWN');
+}
+
+BaseOptions apiOptions(String baseUrl) => BaseOptions(
+  baseUrl: '$baseUrl/v1',
+  connectTimeout: const Duration(seconds: 10),
+  receiveTimeout: const Duration(seconds: 20),
+  contentType: Headers.jsonContentType,
+  responseType: ResponseType.json,
+);
+
+/// Adds the bearer token and, on a 401, refreshes once and replays the request.
+/// Queued so parallel 401s share a single refresh.
+class AuthInterceptor extends QueuedInterceptor {
+  AuthInterceptor(this._tokens, this._dio, this._refreshDio);
+
+  final TokenStore _tokens;
+  final Dio _dio;
+  final Dio _refreshDio;
+
+  static const _retried = 'naseh.retried';
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final token = _tokens.accessToken;
+    if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    handler.next(options);
+  }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final options = err.requestOptions;
+    final unauthorized = err.response?.statusCode == 401;
+    if (!unauthorized ||
+        options.extra[_retried] == true ||
+        options.path.startsWith('/auth/')) {
+      return handler.next(err);
+    }
+
+    final sentWith = options.headers['Authorization'];
+    final current = _tokens.accessToken;
+    final refreshedMeanwhile = current != null && sentWith != 'Bearer $current';
+    if (!refreshedMeanwhile && !await _refresh()) return handler.next(err);
+
+    options
+      ..extra[_retried] = true
+      ..headers['Authorization'] = 'Bearer ${_tokens.accessToken}';
+    try {
+      handler.resolve(await _dio.fetch<Object?>(options));
+    } on DioException catch (retryError) {
+      handler.next(retryError);
+    }
+  }
+
+  Future<bool> _refresh() async {
+    final refreshToken = await _tokens.readRefreshToken();
+    if (refreshToken == null) {
+      await _tokens.expire();
+      return false;
+    }
+    try {
+      final response = await _refreshDio.post<Map<String, Object?>>(
+        '/auth/refresh',
+        data: {'refreshToken': refreshToken},
+      );
+      final body = response.data!;
+      await _tokens.save(
+        accessToken: body['accessToken']! as String,
+        refreshToken: body['refreshToken'] as String?,
+      );
+      return true;
+    } on DioException catch (error) {
+      if (error.response != null) await _tokens.expire();
+      return false;
+    }
+  }
+}
+
+final dioProvider = Provider<Dio>((ref) {
+  final tokens = ref.watch(tokenStoreProvider);
+  final dio = Dio(apiOptions(AppConfig.apiUrl));
+  dio.interceptors.add(
+    AuthInterceptor(tokens, dio, Dio(apiOptions(AppConfig.apiUrl))),
+  );
+  return dio;
+});
+
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(ref.watch(dioProvider)),
+);

@@ -1,0 +1,88 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/tokens.g.dart';
+
+/// The «ن» drawn as a check mark, on the brand gradient.
+class LogoMark extends StatelessWidget {
+  const LogoMark({super.key, this.size = 36});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: const CustomPaint(painter: _MarkPainter()),
+    );
+  }
+}
+
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 120;
+    canvas.scale(scale);
+    const bounds = Rect.fromLTWH(0, 0, 120, 120);
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(bounds, const Radius.circular(30)),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: NasehColors.gradientBrand,
+        ).createShader(bounds),
+    );
+
+    final check = Path()
+      ..moveTo(28, 62)
+      ..cubicTo(30.67, 80.67, 39.67, 90, 55, 90)
+      ..cubicTo(69, 90, 82, 72, 94, 36);
+    canvas.drawPath(
+      check,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 12
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      const Offset(52, 44),
+      9,
+      Paint()..color = NasehColors.accent500,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter oldDelegate) => false;
+}
+
+class Logo extends StatelessWidget {
+  const Logo({super.key, this.size = 36, this.color = NasehColors.ink900});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LogoMark(size: size),
+        SizedBox(width: size * 0.28),
+        Text(
+          'ناصح',
+          style: TextStyle(
+            fontFamily: NasehFonts.wordmark,
+            fontWeight: FontWeight.w700,
+            fontSize: size * 0.72,
+            height: 1,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,128 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/tokens.g.dart';
+
+/// Layout for the sign-in and setup steps: heading, scrolling body,
+/// and the main action pinned above the keyboard.
+class FormPage extends StatelessWidget {
+  const FormPage({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.children,
+    required this.action,
+    this.eyebrow,
+    this.footer,
+    this.showBack = true,
+  });
+
+  final String title;
+  final String subtitle;
+  final String? eyebrow;
+  final List<Widget> children;
+  final Widget action;
+  final Widget? footer;
+  final bool showBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(automaticallyImplyLeading: showBack),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                children: [
+                  if (eyebrow != null) ...[
+                    Text(
+                      eyebrow!,
+                      style: NasehTextStyles.captionMedium.copyWith(
+                        color: NasehColors.brand600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  Text(title, style: NasehTextStyles.h1),
+                  const SizedBox(height: 8),
+                  Text(
+                    subtitle,
+                    style: NasehTextStyles.body.copyWith(
+                      color: NasehColors.ink600,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  ...children,
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  action,
+                  if (footer != null) ...[const SizedBox(height: 12), footer!],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(text, style: NasehTextStyles.bodyStrong),
+  );
+}
+
+class ErrorText extends StatelessWidget {
+  const ErrorText(this.message, {super.key});
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    if (message == null) return const SizedBox.shrink();
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: NasehColors.danger50,
+          borderRadius: BorderRadius.circular(NasehRadius.sm),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.error_outline,
+              size: 18,
+              color: NasehColors.danger500,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message!,
+                style: NasehTextStyles.caption.copyWith(
+                  color: NasehColors.danger500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
