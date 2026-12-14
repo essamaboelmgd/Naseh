@@ -1,0 +1,3 @@
+dist/
+src/lib/api/generated/
+src/styles/tokens.css
