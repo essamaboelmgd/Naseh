@@ -81,3 +81,6 @@ int? parseSignedPiastres(String text) {
   if (piastres == null) return null;
   return negative ? -piastres : piastres;
 }
+
+/// "36" or "٣٦" to 36; null for anything that is not a whole number.
+int? parseWholeNumber(String text) => int.tryParse(_normalizeDigits(text));

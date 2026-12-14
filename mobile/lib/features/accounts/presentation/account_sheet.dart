@@ -37,6 +37,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
   final _balance = TextEditingController();
   final _last4 = TextEditingController();
   final _limit = TextEditingController();
+  final _statementDay = TextEditingController();
+  final _dueDay = TextEditingController();
+  final _minPayment = TextEditingController();
 
   AccountErrors _errors = const {};
   String? _serverError;
@@ -55,11 +58,22 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     _balance.text = _form.openingBalance;
     _last4.text = _form.last4;
     _limit.text = _form.creditLimit;
+    _statementDay.text = _form.statementDay;
+    _dueDay.text = _form.dueDay;
+    _minPayment.text = _form.minPaymentPercent;
   }
 
   @override
   void dispose() {
-    for (final controller in [_name, _balance, _last4, _limit]) {
+    for (final controller in [
+      _name,
+      _balance,
+      _last4,
+      _limit,
+      _statementDay,
+      _dueDay,
+      _minPayment,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -70,6 +84,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     openingBalance: _balance.text,
     last4: _last4.text,
     creditLimit: _limit.text,
+    statementDay: _statementDay.text,
+    dueDay: _dueDay.text,
+    minPaymentPercent: _minPayment.text,
   );
 
   void _pickKind(AccountKind kind) {
@@ -211,6 +228,31 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                       controller: _limit,
                       number: true,
                       error: _errors[AccountField.creditLimit],
+                    ),
+                    const SizedBox(height: 16),
+                    LabeledField(
+                      label: 'يوم كشف الحساب',
+                      controller: _statementDay,
+                      number: true,
+                      hint: 'اختياري، من ١ لـ ٢٨',
+                      error: _errors[AccountField.statementDay],
+                    ),
+                    const SizedBox(height: 16),
+                    LabeledField(
+                      label: 'يوم السداد',
+                      controller: _dueDay,
+                      number: true,
+                      hint: 'اختياري، من ١ لـ ٢٨',
+                      error: _errors[AccountField.dueDay],
+                    ),
+                    const SizedBox(height: 16),
+                    LabeledField(
+                      label: 'الحد الأدنى للسداد',
+                      controller: _minPayment,
+                      number: true,
+                      hint: 'الافتراضي ٥',
+                      suffix: '%',
+                      error: _errors[AccountField.minPaymentPercent],
                     ),
                   ],
                   SwitchListTile(

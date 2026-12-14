@@ -1,11 +1,6 @@
 import '../../../core/network/api_client.dart' show Json;
-
-Json _map(Object? value) => value! as Json;
-
-List<T> _list<T>(Object? value, T Function(Json json) parse) =>
-    (value! as List<Object?>)
-        .map((item) => parse(_map(item)))
-        .toList(growable: false);
+import 'json_helpers.dart';
+import 'planning_models.dart';
 
 enum AccountKind {
   cash('CASH'),
@@ -60,6 +55,9 @@ class Account {
     required this.balance,
     required this.openingBalance,
     required this.creditLimit,
+    required this.statementDay,
+    required this.dueDay,
+    required this.minPaymentPercent,
     required this.excludeFromTotal,
     required this.archived,
   });
@@ -74,6 +72,9 @@ class Account {
     balance: json['balance']! as int,
     openingBalance: json['openingBalance']! as int,
     creditLimit: json['creditLimit'] as int?,
+    statementDay: json['statementDay'] as int?,
+    dueDay: json['dueDay'] as int?,
+    minPaymentPercent: json['minPaymentPercent'] as int?,
     excludeFromTotal: json['excludeFromTotal']! as bool,
     archived: json['archived']! as bool,
   );
@@ -87,6 +88,9 @@ class Account {
   final int balance;
   final int openingBalance;
   final int? creditLimit;
+  final int? statementDay;
+  final int? dueDay;
+  final int? minPaymentPercent;
   final bool excludeFromTotal;
   final bool archived;
 
@@ -154,8 +158,8 @@ class AccountsSummary {
     currency: json['currency']! as String,
     total: json['total']! as int,
     changeThisPeriod: json['changeThisPeriod']! as int,
-    byKind: _list(json['byKind'], KindTotal.fromJson),
-    otherCurrencies: _list(json['otherCurrencies'], CurrencyTotal.fromJson),
+    byKind: jsonList(json['byKind'], KindTotal.fromJson),
+    otherCurrencies: jsonList(json['otherCurrencies'], CurrencyTotal.fromJson),
   );
 
   final String currency;
@@ -169,8 +173,8 @@ class AccountList {
   const AccountList({required this.accounts, required this.summary});
 
   factory AccountList.fromJson(Json json) => AccountList(
-    accounts: _list(json['accounts'], Account.fromJson),
-    summary: AccountsSummary.fromJson(_map(json['summary'])),
+    accounts: jsonList(json['accounts'], Account.fromJson),
+    summary: AccountsSummary.fromJson(jsonMap(json['summary'])),
   );
 
   final List<Account> accounts;
@@ -193,8 +197,8 @@ class AccountDetail {
   const AccountDetail({required this.account, required this.history});
 
   factory AccountDetail.fromJson(Json json) => AccountDetail(
-    account: Account.fromJson(_map(json['account'])),
-    history: _list(json['history'], BalancePoint.fromJson),
+    account: Account.fromJson(jsonMap(json['account'])),
+    history: jsonList(json['history'], BalancePoint.fromJson),
   );
 
   final Account account;
@@ -293,13 +297,13 @@ class Transaction {
     fee: json['fee']! as int,
     toAmount: json['toAmount'] as int?,
     currency: json['currency']! as String,
-    account: AccountRef.fromJson(_map(json['account'])),
+    account: AccountRef.fromJson(jsonMap(json['account'])),
     toAccount: json['toAccount'] == null
         ? null
-        : AccountRef.fromJson(_map(json['toAccount'])),
+        : AccountRef.fromJson(jsonMap(json['toAccount'])),
     category: json['category'] == null
         ? null
-        : CategoryRef.fromJson(_map(json['category'])),
+        : CategoryRef.fromJson(jsonMap(json['category'])),
     title: json['title'] as String?,
     note: json['note'] as String?,
     occurredAt: DateTime.parse(json['occurredAt']! as String),
@@ -385,12 +389,12 @@ class TransactionPage {
   });
 
   factory TransactionPage.fromJson(Json json) => TransactionPage(
-    items: _list(json['items'], Transaction.fromJson),
+    items: jsonList(json['items'], Transaction.fromJson),
     page: json['page']! as int,
     pageSize: json['pageSize']! as int,
     total: json['total']! as int,
-    totals: Totals.fromJson(_map(json['totals'])),
-    history: HistoryLimit.fromJson(_map(json['history'])),
+    totals: Totals.fromJson(jsonMap(json['totals'])),
+    history: HistoryLimit.fromJson(jsonMap(json['history'])),
   );
 
   final List<Transaction> items;
@@ -465,7 +469,7 @@ class CategoryShare {
   });
 
   factory CategoryShare.fromJson(Json json) => CategoryShare(
-    category: CategoryRef.fromJson(_map(json['category'])),
+    category: CategoryRef.fromJson(jsonMap(json['category'])),
     total: json['total']! as int,
     share: (json['share']! as num).toDouble(),
   );
@@ -487,17 +491,21 @@ class Dashboard {
     required this.topCategories,
     required this.accounts,
     required this.recent,
+    required this.upcoming,
+    required this.budgets,
   });
 
   factory Dashboard.fromJson(Json json) => Dashboard(
     currency: json['currency']! as String,
-    period: Period.fromJson(_map(json['period'])),
-    spending: Comparison.fromJson(_map(json['spending'])),
-    income: Comparison.fromJson(_map(json['income'])),
-    daily: _list(json['daily'], DailyTotal.fromJson),
-    topCategories: _list(json['topCategories'], CategoryShare.fromJson),
-    accounts: AccountList.fromJson(_map(json['accounts'])),
-    recent: _list(json['recent'], Transaction.fromJson),
+    period: Period.fromJson(jsonMap(json['period'])),
+    spending: Comparison.fromJson(jsonMap(json['spending'])),
+    income: Comparison.fromJson(jsonMap(json['income'])),
+    daily: jsonList(json['daily'], DailyTotal.fromJson),
+    topCategories: jsonList(json['topCategories'], CategoryShare.fromJson),
+    accounts: AccountList.fromJson(jsonMap(json['accounts'])),
+    recent: jsonList(json['recent'], Transaction.fromJson),
+    upcoming: jsonListOrEmpty(json['upcoming'], Recurring.fromJson),
+    budgets: jsonListOrEmpty(json['budgets'], Budget.fromJson),
   );
 
   final String currency;
@@ -508,6 +516,12 @@ class Dashboard {
   final List<CategoryShare> topCategories;
   final AccountList accounts;
   final List<Transaction> recent;
+
+  /// The next payments to make, overdue first.
+  final List<Recurring> upcoming;
+
+  /// The budgets that are the most used.
+  final List<Budget> budgets;
 
   bool get hasAccounts => accounts.accounts.isNotEmpty;
 }

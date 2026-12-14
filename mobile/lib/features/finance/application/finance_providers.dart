@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/finance_models.dart';
 import '../data/finance_repository.dart';
+import '../data/planning_models.dart';
 import '../data/transaction_filter.dart';
 
 /// A failed load shows its error at once; the screen's retry button asks again.
@@ -120,5 +121,43 @@ class TransactionsNotifier extends AsyncNotifier<TransactionList> {
 final transactionsProvider = AsyncNotifierProvider.autoDispose
     .family<TransactionsNotifier, TransactionList, TransactionFilter>(
       TransactionsNotifier.new,
+      retry: noRetry,
+    );
+
+final cardSummaryProvider = FutureProvider.autoDispose
+    .family<CardSummary, String>(
+      (ref, accountId) =>
+          ref.watch(financeRepositoryProvider).cardSummary(accountId),
+      retry: noRetry,
+    );
+
+final budgetsProvider = FutureProvider.autoDispose<BudgetList>(
+  (ref) => ref.watch(financeRepositoryProvider).budgets(),
+  retry: noRetry,
+);
+
+final budgetDetailProvider = FutureProvider.autoDispose
+    .family<BudgetDetail, String>(
+      (ref, id) => ref.watch(financeRepositoryProvider).budgetDetail(id),
+      retry: noRetry,
+    );
+
+/// A null kind lists every kind.
+final recurringListProvider = FutureProvider.autoDispose
+    .family<RecurringList, RecurringKind?>(
+      (ref, kind) =>
+          ref.watch(financeRepositoryProvider).recurringList(kind: kind),
+      retry: noRetry,
+    );
+
+final recurringDetailProvider = FutureProvider.autoDispose
+    .family<RecurringDetail, String>(
+      (ref, id) => ref.watch(financeRepositoryProvider).recurringDetail(id),
+      retry: noRetry,
+    );
+
+final recurringSuggestionsProvider =
+    FutureProvider.autoDispose<List<RecurringSuggestion>>(
+      (ref) => ref.watch(financeRepositoryProvider).recurringSuggestions(),
       retry: noRetry,
     );

@@ -13,9 +13,11 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../subscription/presentation/plan_card.dart';
 import '../../transactions/presentation/transaction_tile.dart';
+import 'budgets_card.dart';
 import 'home_shell.dart';
 import 'spending_hero.dart';
 import 'top_categories.dart';
+import 'upcoming_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, this.clock = DateTime.now});
@@ -42,7 +44,16 @@ class HomeScreen extends ConsumerWidget {
     final data = dashboard.value;
 
     return Scaffold(
-      appBar: AppBar(title: const Logo(size: 30)),
+      appBar: AppBar(
+        title: const Logo(size: 30),
+        actions: [
+          IconButton(
+            tooltip: 'الإعدادات',
+            onPressed: () => context.push('/settings'),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),
         child: ListView(
@@ -78,6 +89,14 @@ class HomeScreen extends ConsumerWidget {
       _MiniCards(data: data),
       const SizedBox(height: 16),
       _RecentCard(data: data),
+      if (data.upcoming.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        UpcomingCard(items: data.upcoming),
+      ],
+      if (data.budgets.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        BudgetsCard(budgets: data.budgets),
+      ],
       const SizedBox(height: 16),
       TopCategories(dashboard: data),
     ];

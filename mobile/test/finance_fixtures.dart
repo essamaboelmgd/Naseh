@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart' show Fake;
 import 'package:naseh/core/network/api_client.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
+import 'package:naseh/features/finance/data/planning_models.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/finance/data/transaction_filter.dart';
+
+import 'planning_fixtures.dart';
 
 Json accountJson({
   String id = 'acc-1',
@@ -24,6 +27,9 @@ Json accountJson({
   'balance': balance,
   'openingBalance': 0,
   'creditLimit': creditLimit,
+  'statementDay': kind == 'CREDIT_CARD' ? 20 : null,
+  'dueDay': kind == 'CREDIT_CARD' ? 10 : null,
+  'minPaymentPercent': kind == 'CREDIT_CARD' ? 5 : null,
   'excludeFromTotal': false,
   'archived': archived,
   'createdAt': '2026-01-01T00:00:00.000Z',
@@ -185,7 +191,12 @@ Json transactionPageJson(List<Json> items, {int? total, int page = 1}) => {
   'history': {'limitedFrom': null, 'hiddenCount': 0},
 };
 
-Json dashboardJson({List<Json>? accounts, List<Json>? recent}) => {
+Json dashboardJson({
+  List<Json>? accounts,
+  List<Json>? recent,
+  List<Json>? upcoming,
+  List<Json>? budgets,
+}) => {
   'currency': 'EGP',
   'period': {
     'start': '2026-12-01T00:00:00.000Z',
@@ -217,10 +228,17 @@ Json dashboardJson({List<Json>? accounts, List<Json>? recent}) => {
   ],
   'accounts': accountListJson(accounts ?? sampleAccounts()),
   'recent': recent ?? sampleTransactions(),
+  'upcoming': upcoming ?? sampleRecurring().take(3).toList(),
+  'budgets': budgets ?? sampleBudgets(),
 };
 
 Json emptyDashboardJson() => {
-  ...dashboardJson(accounts: <Json>[], recent: <Json>[]),
+  ...dashboardJson(
+    accounts: <Json>[],
+    recent: <Json>[],
+    upcoming: <Json>[],
+    budgets: <Json>[],
+  ),
   'daily': <Json>[],
   'topCategories': <Json>[],
 };
@@ -232,8 +250,14 @@ class FakeFinance extends Fake implements FinanceRepository {
     List<Json>? accounts,
     List<Json>? categories,
     List<Json>? transactions,
+    List<Json>? budgets,
+    List<Json>? recurring,
+    List<Json>? suggestions,
     this.pageSize = transactionsPageSize,
-  }) : dashboardData = dashboard ?? dashboardJson(),
+  }) : budgetData = budgets ?? sampleBudgets(),
+       recurringData = recurring ?? sampleRecurring(),
+       suggestionData = suggestions ?? const [],
+       dashboardData = dashboard ?? dashboardJson(),
        accountData = accounts ?? sampleAccounts(),
        categoryData = categories ?? sampleCategories(),
        transactionData = transactions ?? sampleTransactions();
@@ -242,8 +266,15 @@ class FakeFinance extends Fake implements FinanceRepository {
   final List<Json> accountData;
   final List<Json> categoryData;
   final List<Json> transactionData;
+  final List<Json> budgetData;
+  final List<Json> recurringData;
+  final List<Json> suggestionData;
   final int pageSize;
 
+  final createdBudgets = <Json>[];
+  final createdRecurring = <Json>[];
+  final paid = <(String, Json)>[];
+  final recurringActions = <String>[];
   final created = <Json>[];
   final deleted = <String>[];
   final refunds = <(String, int?)>[];
@@ -295,4 +326,91 @@ class FakeFinance extends Fake implements FinanceRepository {
     created.add(body);
     return Transaction.fromJson(transactionData.first);
   }
+
+  @override
+  Future<AccountDetail> accountDetail(String id) async =>
+      AccountDetail.fromJson({
+        'account': accountData.firstWhere((json) => json['id'] == id),
+        'history': [
+          for (var day = 0; day < 10; day++)
+            {
+              'date': '2026-12-${(day + 1).toString().padLeft(2, '0')}',
+              'balance': -1000000 - day * 20000,
+            },
+        ],
+      });
+
+  @override
+  Future<CardSummary> cardSummary(String accountId) async =>
+      CardSummary.fromJson(cardSummaryJson());
+
+  @override
+  Future<BudgetList> budgets({bool includeArchived = false}) async =>
+      BudgetList.fromJson(budgetListJson(budgetData));
+
+  @override
+  Future<BudgetDetail> budgetDetail(String id) async => BudgetDetail.fromJson(
+    budgetDetailJson(budgetData.firstWhere((json) => json['id'] == id)),
+  );
+
+  @override
+  Future<Budget> createBudget(Json body) async {
+    createdBudgets.add(body);
+    return Budget.fromJson(budgetData.first);
+  }
+
+  @override
+  Future<RecurringList> recurringList({RecurringKind? kind}) async =>
+      RecurringList.fromJson(
+        recurringListJson([
+          for (final json in recurringData)
+            if (kind == null || json['kind'] == kind.api) json,
+        ]),
+      );
+
+  @override
+  Future<RecurringDetail> recurringDetail(String id) async =>
+      RecurringDetail.fromJson(
+        recurringDetailJson(
+          recurringData.firstWhere((json) => json['id'] == id),
+        ),
+      );
+
+  @override
+  Future<List<RecurringSuggestion>> recurringSuggestions() async =>
+      suggestionData.map(RecurringSuggestion.fromJson).toList();
+
+  @override
+  Future<Recurring> createRecurring(Json body) async {
+    createdRecurring.add(body);
+    return Recurring.fromJson(recurringData.first);
+  }
+
+  @override
+  Future<RecurringAction> payRecurring(String id, Json body) async {
+    paid.add((id, body));
+    return _action(id);
+  }
+
+  @override
+  Future<RecurringAction> markRecurringPaidOutside(String id) async {
+    recurringActions.add('outside:$id');
+    return _action(id);
+  }
+
+  @override
+  Future<RecurringAction> skipRecurring(String id) async {
+    recurringActions.add('skip:$id');
+    return _action(id);
+  }
+
+  @override
+  Future<RecurringAction> undoRecurring(String id) async {
+    recurringActions.add('undo:$id');
+    return _action(id);
+  }
+
+  RecurringAction _action(String id) => RecurringAction.fromJson(
+    recurringActionJson(recurringData.firstWhere((json) => json['id'] == id)),
+  );
 }

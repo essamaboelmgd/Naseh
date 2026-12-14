@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../data/finance_models.dart';
 import '../data/finance_repository.dart';
+import '../data/planning_models.dart';
 import 'finance_providers.dart';
 
 /// Every change to the user's money goes through here, so each screen
@@ -27,7 +28,13 @@ class FinanceActions {
       ..invalidate(allAccountsProvider)
       ..invalidate(accountDetailProvider)
       ..invalidate(transactionProvider)
-      ..invalidate(transactionsProvider);
+      ..invalidate(transactionsProvider)
+      ..invalidate(cardSummaryProvider)
+      ..invalidate(budgetsProvider)
+      ..invalidate(budgetDetailProvider)
+      ..invalidate(recurringListProvider)
+      ..invalidate(recurringDetailProvider)
+      ..invalidate(recurringSuggestionsProvider);
   }
 
   Future<Transaction> createTransaction(Json body) =>
@@ -53,6 +60,36 @@ class FinanceActions {
 
   Future<Account> adjustBalance(String id, int balance) =>
       _write((repo) => repo.adjustBalance(id, balance));
+
+  Future<Budget> createBudget(Json body) =>
+      _write((repo) => repo.createBudget(body));
+
+  Future<Budget> updateBudget(String id, Json body) =>
+      _write((repo) => repo.updateBudget(id, body));
+
+  Future<void> deleteBudget(String id) =>
+      _write((repo) => repo.deleteBudget(id));
+
+  Future<Recurring> createRecurring(Json body) =>
+      _write((repo) => repo.createRecurring(body));
+
+  Future<Recurring> updateRecurring(String id, Json body) =>
+      _write((repo) => repo.updateRecurring(id, body));
+
+  Future<void> deleteRecurring(String id) =>
+      _write((repo) => repo.deleteRecurring(id));
+
+  Future<RecurringAction> payRecurring(String id, Json body) =>
+      _write((repo) => repo.payRecurring(id, body));
+
+  Future<RecurringAction> markRecurringPaidOutside(String id) =>
+      _write((repo) => repo.markRecurringPaidOutside(id));
+
+  Future<RecurringAction> skipRecurring(String id) =>
+      _write((repo) => repo.skipRecurring(id));
+
+  Future<RecurringAction> undoRecurring(String id) =>
+      _write((repo) => repo.undoRecurring(id));
 }
 
 final financeActionsProvider = Provider<FinanceActions>(FinanceActions.new);

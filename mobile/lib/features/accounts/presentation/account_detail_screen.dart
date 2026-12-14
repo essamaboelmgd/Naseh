@@ -17,6 +17,7 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_sheet.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import 'account_sheet.dart';
+import 'card_summary_panel.dart';
 import 'adjust_balance_dialog.dart';
 
 const _recentLimit = 10;
@@ -98,6 +99,10 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               children: [
                 _Summary(detail: detail),
+                if (detail.account.isCreditCard) ...[
+                  const SizedBox(height: 16),
+                  CardSummaryPanel(account: detail.account),
+                ],
                 const SizedBox(height: 16),
                 _Recent(accountId: widget.id),
                 const SizedBox(height: 16),

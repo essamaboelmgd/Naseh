@@ -26,19 +26,40 @@ Future<void> showRecordSheet(
   BuildContext context, {
   String? accountId,
   Transaction? editing,
+  RecordType? type,
+  String? toAccountId,
+  int? amount,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => RecordSheet(accountId: accountId, editing: editing),
+  builder: (_) => RecordSheet(
+    accountId: accountId,
+    editing: editing,
+    type: type,
+    toAccountId: toAccountId,
+    amount: amount,
+  ),
 );
 
 class RecordSheet extends ConsumerWidget {
-  const RecordSheet({super.key, this.accountId, this.editing});
+  const RecordSheet({
+    super.key,
+    this.accountId,
+    this.editing,
+    this.type,
+    this.toAccountId,
+    this.amount,
+  });
 
   final String? accountId;
   final Transaction? editing;
+
+  /// Starting values for a new record, such as paying a card from another account.
+  final RecordType? type;
+  final String? toAccountId;
+  final int? amount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,6 +85,9 @@ class RecordSheet extends ConsumerWidget {
         categories: loadedCategories,
         accountId: accountId,
         editing: editing,
+        type: type,
+        toAccountId: toAccountId,
+        amount: amount,
       );
     }
 
@@ -80,12 +104,18 @@ class _RecordBody extends ConsumerStatefulWidget {
     required this.categories,
     required this.accountId,
     required this.editing,
+    required this.type,
+    required this.toAccountId,
+    required this.amount,
   });
 
   final List<Account> accounts;
   final List<Category> categories;
   final String? accountId;
   final Transaction? editing;
+  final RecordType? type;
+  final String? toAccountId;
+  final int? amount;
 
   @override
   ConsumerState<_RecordBody> createState() => _RecordBodyState();
@@ -117,9 +147,11 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     _form = editing != null
         ? RecordForm.editing(editing)
         : RecordForm(
-            type: RecordType.expense,
+            type: widget.type ?? RecordType.expense,
             occurredAt: DateTime.now(),
-            accountId: widget.accountId ?? _choices.firstOrNull?.id ?? '',
+            accountId: widget.accountId ?? _defaultSourceId(),
+            toAccountId: widget.toAccountId ?? '',
+            amount: widget.amount == null ? '' : toInputText(widget.amount!),
           );
     _amount.text = _form.amount;
     _toAmount.text = _form.toAmount;
@@ -135,6 +167,10 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     }
     super.dispose();
   }
+
+  /// The first account that is not the one being paid into.
+  String _defaultSourceId() =>
+      _choices.where((c) => c.id != widget.toAccountId).firstOrNull?.id ?? '';
 
   List<AccountChoice> _accountChoices() {
     final choices = [

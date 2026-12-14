@@ -25,4 +25,19 @@ void main() {
     );
     expect(errorMessage(StateError('x')), 'حصلت مشكلة. جرّب تاني.');
   });
+
+  test('explains the planning validation reasons in Arabic', () {
+    String reason(String value) =>
+        ApiException(400, 'VALIDATION_FAILED', {'reason': value}).message;
+
+    expect(reason('CURRENCY_MISMATCH'), 'الحساب ده بعملة تانية.');
+    expect(reason('BELOW_PAID'), 'العدد أقل من اللي اتدفع.');
+    expect(reason('NOT_ALLOWED'), 'الحقل ده مش للنوع ده.');
+  });
+
+  test('flags a plan limit so screens can offer the plans page', () {
+    const error = ApiException(402, 'PLAN_LIMIT_REACHED');
+    expect(error.isPlanLimit, isTrue);
+    expect(error.message, 'وصلت للحد الأقصى في باقتك.');
+  });
 }

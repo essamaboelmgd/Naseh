@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
 import 'finance_models.dart';
+import 'planning_models.dart';
 import 'transaction_filter.dart';
 
 List<T> _items<T>(Json body, String key, T Function(Json json) parse) =>
@@ -82,6 +83,62 @@ class FinanceRepository {
       query: {'accountId': accountId, 'amount': amount},
     ),
   );
+
+  Future<CardSummary> cardSummary(String accountId) async =>
+      CardSummary.fromJson(await _api.get('/accounts/$accountId/card'));
+
+  Future<BudgetList> budgets({bool includeArchived = false}) async =>
+      BudgetList.fromJson(
+        await _api.get(
+          '/budgets',
+          query: {'includeArchived': includeArchived.toString()},
+        ),
+      );
+
+  Future<BudgetDetail> budgetDetail(String id) async =>
+      BudgetDetail.fromJson(await _api.get('/budgets/$id'));
+
+  Future<Budget> createBudget(Json body) async =>
+      Budget.fromJson(await _api.post('/budgets', body));
+
+  Future<Budget> updateBudget(String id, Json body) async =>
+      Budget.fromJson(await _api.patch('/budgets/$id', body));
+
+  Future<void> deleteBudget(String id) => _api.delete('/budgets/$id');
+
+  Future<RecurringList> recurringList({RecurringKind? kind}) async =>
+      RecurringList.fromJson(
+        await _api.get('/recurring', query: {'kind': ?kind?.api}),
+      );
+
+  Future<RecurringDetail> recurringDetail(String id) async =>
+      RecurringDetail.fromJson(await _api.get('/recurring/$id'));
+
+  Future<List<RecurringSuggestion>> recurringSuggestions() async => _items(
+    await _api.get('/recurring/suggestions'),
+    'items',
+    RecurringSuggestion.fromJson,
+  );
+
+  Future<Recurring> createRecurring(Json body) async =>
+      Recurring.fromJson(await _api.post('/recurring', body));
+
+  Future<Recurring> updateRecurring(String id, Json body) async =>
+      Recurring.fromJson(await _api.patch('/recurring/$id', body));
+
+  Future<void> deleteRecurring(String id) => _api.delete('/recurring/$id');
+
+  Future<RecurringAction> payRecurring(String id, Json body) async =>
+      RecurringAction.fromJson(await _api.post('/recurring/$id/pay', body));
+
+  Future<RecurringAction> markRecurringPaidOutside(String id) async =>
+      RecurringAction.fromJson(await _api.post('/recurring/$id/paid-outside'));
+
+  Future<RecurringAction> skipRecurring(String id) async =>
+      RecurringAction.fromJson(await _api.post('/recurring/$id/skip'));
+
+  Future<RecurringAction> undoRecurring(String id) async =>
+      RecurringAction.fromJson(await _api.post('/recurring/$id/undo'));
 }
 
 final financeRepositoryProvider = Provider<FinanceRepository>(

@@ -10,11 +10,14 @@ import '../../features/auth/presentation/setup_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/accounts/presentation/account_detail_screen.dart';
 import '../../features/accounts/presentation/accounts_screen.dart';
+import '../../features/budgets/presentation/budget_detail_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/lock/application/lock_controller.dart';
 import '../../features/lock/presentation/pin_setup_screen.dart';
 import '../../features/lock/presentation/unlock_screen.dart';
+import '../../features/planning/presentation/planning_screen.dart';
+import '../../features/recurring/presentation/recurring_detail_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/subscription/presentation/subscription_screen.dart';
 import '../../features/transactions/presentation/transaction_detail_screen.dart';
@@ -98,20 +101,31 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/accounts',
-                builder: (_, _) => const AccountsScreen(),
+                path: '/planning',
+                builder: (_, _) => const PlanningScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/settings',
-                builder: (_, _) => const SettingsScreen(),
+                path: '/accounts',
+                builder: (_, _) => const AccountsScreen(),
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: '/budgets/:id',
+        builder: (_, state) =>
+            BudgetDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/recurring/:id',
+        builder: (_, state) =>
+            RecurringDetailScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/transactions/:id',

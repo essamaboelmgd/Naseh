@@ -1,0 +1,65 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/format.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../finance/data/planning_models.dart';
+import '../../finance/presentation/finance_widgets.dart';
+import '../application/due_label.dart';
+
+const recurringKindLabels = {
+  RecurringKind.bill: 'فاتورة',
+  RecurringKind.subscription: 'اشتراك',
+  RecurringKind.installment: 'قسط',
+};
+
+const recurringKindPlurals = {
+  RecurringKind.bill: 'فواتير',
+  RecurringKind.subscription: 'اشتراكات',
+  RecurringKind.installment: 'أقساط',
+};
+
+const frequencyLabels = {
+  RecurringFrequency.weekly: 'كل أسبوع',
+  RecurringFrequency.monthly: 'كل شهر',
+  RecurringFrequency.quarterly: 'كل ٣ شهور',
+  RecurringFrequency.yearly: 'كل سنة',
+};
+
+const occurrenceLabels = {
+  OccurrenceStatus.paid: 'اتدفعت',
+  OccurrenceStatus.paidOutside: 'اتدفعت برّه',
+  OccurrenceStatus.skipped: 'اتخطّت',
+};
+
+const _kindIcons = {
+  RecurringKind.bill: Icons.receipt_long_outlined,
+  RecurringKind.subscription: Icons.autorenew,
+  RecurringKind.installment: Icons.payments_outlined,
+};
+
+const _kindTones = {
+  RecurringKind.bill: 'blue',
+  RecurringKind.subscription: 'violet',
+  RecurringKind.installment: 'orange',
+};
+
+IconBadge recurringBadge(RecurringKind kind, {double size = 44}) =>
+    IconBadge(icon: _kindIcons[kind]!, tone: _kindTones[kind]!, size: size);
+
+Color recurringColor(RecurringStatus status) => switch (status) {
+  RecurringStatus.overdue => NasehColors.danger500,
+  RecurringStatus.dueSoon => NasehColors.warning500,
+  RecurringStatus.upcoming => NasehColors.ink600,
+  RecurringStatus.finished => NasehColors.brand600,
+};
+
+/// "النهارده", "متأخر يومين", or "خلص" once every installment is paid.
+String recurringDueText(Recurring item) =>
+    item.finished ? 'خلص' : dueLabel(item.daysUntilDue);
+
+/// "٣ من ١٢", or null when this is not an installment plan.
+String? installmentProgressText(Recurring item) {
+  final progress = item.installment;
+  if (progress == null) return null;
+  return '${formatCount(progress.paidCount)} من ${formatCount(progress.total)}';
+}

@@ -33,6 +33,9 @@ void main() {
     expect(go('/', signedOut), '/welcome');
     expect(go('/subscription', signedOut), '/welcome');
     expect(go('/accounts', signedOut), '/welcome');
+    expect(go('/planning', signedOut), '/welcome');
+    expect(go('/budgets/abc', signedOut), '/welcome');
+    expect(go('/recurring/abc', signedOut), '/welcome');
     expect(go('/transactions/abc', signedOut), '/welcome');
     expect(go('/phone', signedOut), isNull);
     expect(go('/code', signedOut), isNull);
@@ -62,5 +65,9 @@ void main() {
     expect(go('/transactions', signedIn, unlocked), isNull);
     expect(go('/transactions/abc', signedIn, unlocked), isNull);
     expect(go('/accounts/abc', signedIn, unlocked), isNull);
+    expect(go('/planning', signedIn, unlocked), isNull);
+    expect(go('/settings', signedIn, unlocked), isNull);
+    expect(go('/budgets/abc', signedIn, unlocked), isNull);
+    expect(go('/recurring/abc', signedIn, unlocked), isNull);
   });
 }

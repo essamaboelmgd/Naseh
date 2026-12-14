@@ -4,7 +4,18 @@ import '../../finance/data/finance_models.dart';
 
 const accountCurrencies = ['EGP', 'USD', 'EUR', 'SAR'];
 
-enum AccountField { name, last4, openingBalance, creditLimit }
+const maxCardDay = 28;
+const defaultMinPaymentPercent = 5;
+
+enum AccountField {
+  name,
+  last4,
+  openingBalance,
+  creditLimit,
+  statementDay,
+  dueDay,
+  minPaymentPercent,
+}
 
 typedef AccountErrors = Map<AccountField, String>;
 
@@ -18,6 +29,9 @@ class AccountForm {
     this.currency = 'EGP',
     this.openingBalance = '',
     this.creditLimit = '',
+    this.statementDay = '',
+    this.dueDay = '',
+    this.minPaymentPercent = '',
     this.excludeFromTotal = false,
   });
 
@@ -33,6 +47,9 @@ class AccountForm {
     creditLimit: account.creditLimit == null
         ? ''
         : toInputText(account.creditLimit!),
+    statementDay: account.statementDay?.toString() ?? '',
+    dueDay: account.dueDay?.toString() ?? '',
+    minPaymentPercent: account.minPaymentPercent?.toString() ?? '',
     excludeFromTotal: account.excludeFromTotal,
   );
 
@@ -43,6 +60,9 @@ class AccountForm {
   final String currency;
   final String openingBalance;
   final String creditLimit;
+  final String statementDay;
+  final String dueDay;
+  final String minPaymentPercent;
   final bool excludeFromTotal;
 
   bool get isCard => kind == AccountKind.creditCard;
@@ -59,6 +79,9 @@ class AccountForm {
     String? currency,
     String? openingBalance,
     String? creditLimit,
+    String? statementDay,
+    String? dueDay,
+    String? minPaymentPercent,
     bool? excludeFromTotal,
   }) => AccountForm(
     kind: kind ?? this.kind,
@@ -68,6 +91,9 @@ class AccountForm {
     currency: currency ?? this.currency,
     openingBalance: openingBalance ?? this.openingBalance,
     creditLimit: creditLimit ?? this.creditLimit,
+    statementDay: statementDay ?? this.statementDay,
+    dueDay: dueDay ?? this.dueDay,
+    minPaymentPercent: minPaymentPercent ?? this.minPaymentPercent,
     excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
   );
 }
@@ -90,8 +116,29 @@ AccountErrors validateAccount(AccountForm form) {
       parsePiastres(form.creditLimit) == null) {
     errors[AccountField.creditLimit] = 'اكتب الحد الائتماني رقم.';
   }
+  if (form.isCard) {
+    if (!_validOptional(form.statementDay, maxCardDay)) {
+      errors[AccountField.statementDay] = 'يوم من ١ لـ $maxCardDay.';
+    }
+    if (!_validOptional(form.dueDay, maxCardDay)) {
+      errors[AccountField.dueDay] = 'يوم من ١ لـ $maxCardDay.';
+    }
+    if (!_validOptional(form.minPaymentPercent, 100)) {
+      errors[AccountField.minPaymentPercent] = 'نسبة من ١ لـ ١٠٠.';
+    }
+  }
   return errors;
 }
+
+/// Blank is fine; otherwise a whole number from 1 to [max].
+bool _validOptional(String text, int max) {
+  if (text.trim().isEmpty) return true;
+  final value = parseWholeNumber(text);
+  return value != null && value >= 1 && value <= max;
+}
+
+int? _optionalNumber(String text) =>
+    text.trim().isEmpty ? null : parseWholeNumber(text);
 
 Json _fields(AccountForm form) => {
   'name': form.name.trim(),
@@ -101,6 +148,11 @@ Json _fields(AccountForm form) => {
   'openingBalance': form.openingPiastres ?? 0,
   'creditLimit': form.isCard ? parsePiastres(form.creditLimit) : null,
   'excludeFromTotal': form.excludeFromTotal,
+  if (form.isCard) ...{
+    'statementDay': _optionalNumber(form.statementDay),
+    'dueDay': _optionalNumber(form.dueDay),
+    'minPaymentPercent': _optionalNumber(form.minPaymentPercent),
+  },
 };
 
 Json toCreateAccountBody(AccountForm form) => {

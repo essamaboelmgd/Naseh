@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 
 final _pounds = NumberFormat.decimalPattern('ar_EG')..maximumFractionDigits = 2;
+final _count = NumberFormat.decimalPattern('ar_EG');
 final _date = DateFormat('d MMMM y', 'ar_EG');
 
 /// Integer piastres to "٥٩٩ ج.م", the same output as the web app.
@@ -20,3 +21,9 @@ int daysUntil(DateTime end, {DateTime? now}) {
   final diff = end.difference(now ?? DateTime.now());
   return diff.isNegative ? 0 : (diff.inHours / 24).ceil();
 }
+
+/// A whole number in Arabic digits: 12 → "١٢".
+String formatCount(int value) => _count.format(value);
+
+/// 80 → "٨٠٪".
+String formatPercent(int value) => '${formatCount(value)}٪';

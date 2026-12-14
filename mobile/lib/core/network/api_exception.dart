@@ -7,6 +7,8 @@ class ApiException implements Exception {
   final String code;
   final Map<String, Object?> details;
 
+  bool get isPlanLimit => code == 'PLAN_LIMIT_REACHED';
+
   int? get retryAfterSeconds => details['retryAfterSeconds'] as int?;
 
   String get message {
@@ -38,6 +40,7 @@ class ApiException implements Exception {
     'PROVIDER_DISABLED': 'الطريقة دي مش متاحة دلوقتي.',
     'FORBIDDEN': 'مش مسموح لك تعمل كده.',
     'NOT_FOUND': 'ملقيناش اللي بتدوّر عليه.',
+    'PLAN_LIMIT_REACHED': 'وصلت للحد الأقصى في باقتك.',
   };
 
   static const _reasons = {
@@ -46,6 +49,9 @@ class ApiException implements Exception {
     'SAME_ACCOUNT': 'اختار حسابين مختلفين.',
     'ARCHIVED': 'الحساب أو الفئة دي مؤرشفة.',
     'ABOVE_REMAINING': 'المبلغ أكبر من اللي فاضل يترجع.',
+    'CURRENCY_MISMATCH': 'الحساب ده بعملة تانية.',
+    'BELOW_PAID': 'العدد أقل من اللي اتدفع.',
+    'NOT_ALLOWED': 'الحقل ده مش للنوع ده.',
   };
 }
 
