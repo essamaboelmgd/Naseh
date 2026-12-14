@@ -8,7 +8,7 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 |---|---|---|
 | 1 | Foundation, design system, sign-in, subscriptions core, admin console | ✅ |
 | 2 | Accounts, transactions, home dashboard | ⏳ |
-| 3 | Budgets, obligations, subscriptions tracking, installments, credit cards | ⬜ |
+| 3 | Budgets, obligations, subscriptions tracking, installments, credit cards | ⏳ |
 | 4 | Debts, people ledger, bill splitting (public link) | ⬜ |
 | 5 | Goals, financial plan, health score, safe-to-spend | ⬜ |
 | 6 | Net worth: gold, EGX stocks, certificates, real estate, crypto, price alerts | ⬜ |
@@ -18,6 +18,20 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 10 | Family, tasks and appointments, daily review and streak, push notifications | ⬜ |
 | 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
 | 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
+
+## Phase 3 scope
+
+Owner test guide: [PHASE-3-TESTING.md](PHASE-3-TESTING.md).
+
+**Server**
+- Budgets for one or more expense categories, weekly or per salary-day month: spent, remaining, status (on track / near / over), daily allowance, last 6 periods. Free-plan quota enforced.
+- Recurring payments of three kinds (bill, subscription, installment): pay (records the expense), paid outside, skip, undo; overdue and due-soon status, monthly equivalent, installment progress, calendar, and subscriptions suggested from repeated expenses.
+- Credit cards: statement day, due day, minimum payment, utilization.
+- Dashboard: upcoming payments and the busiest budgets.
+
+**Web** — budgets and detail, recurring payments with a month calendar, card summary, home cards, «المزيد» on the mobile bar.
+
+**Mobile** — planning hub (budgets + recurring), card summary, home cards; settings moved to the home app bar.
 
 ## Phase 2 scope
 
