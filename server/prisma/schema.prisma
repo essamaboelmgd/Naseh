@@ -48,20 +48,20 @@ enum SubscriptionSource {
 }
 
 model User {
-  id            String     @id @default(uuid()) @db.Uuid
-  phone         String?    @unique
-  email         String?    @unique
-  name          String?
-  role          Role       @default(USER)
-  status        UserStatus @default(ACTIVE)
-  currency      String     @default("EGP") @db.Char(3)
-  salaryDay     Int?       @db.SmallInt
-  locale        String     @default("ar")
-  onboardedAt   DateTime?
-  trialUsedAt   DateTime?
-  lastSeenAt    DateTime?
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  id          String     @id @default(uuid()) @db.Uuid
+  phone       String?    @unique
+  email       String?    @unique
+  name        String?
+  role        Role       @default(USER)
+  status      UserStatus @default(ACTIVE)
+  currency    String     @default("EGP") @db.Char(3)
+  salaryDay   Int?       @db.SmallInt
+  locale      String     @default("ar")
+  onboardedAt DateTime?
+  trialUsedAt DateTime?
+  lastSeenAt  DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   identities    Identity[]
   sessions      Session[]
@@ -69,8 +69,10 @@ model User {
   accounts      Account[]
   categories    Category[]
   transactions  Transaction[]
-  adminActions  AuditLog[] @relation("actor")
-  auditEntries  AuditLog[] @relation("target")
+  budgets       Budget[]
+  recurring     RecurringPayment[]
+  adminActions  AuditLog[]         @relation("actor")
+  auditEntries  AuditLog[]         @relation("target")
 
   @@index([createdAt])
 }
@@ -191,24 +193,28 @@ enum TransactionSource {
 /// Money is stored in piastres. The balance is never stored: it is the opening
 /// balance plus the effect of every transaction (see accounts/balances.ts).
 model Account {
-  id               String      @id @default(uuid()) @db.Uuid
-  userId           String      @db.Uuid
-  name             String
-  kind             AccountKind
-  institution      String?
-  last4            String?     @db.Char(4)
-  currency         String      @default("EGP") @db.Char(3)
-  openingBalance   BigInt      @default(0)
-  creditLimit      BigInt?
-  excludeFromTotal Boolean     @default(false)
-  sortOrder        Int         @default(0)
-  archivedAt       DateTime?
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  id                String      @id @default(uuid()) @db.Uuid
+  userId            String      @db.Uuid
+  name              String
+  kind              AccountKind
+  institution       String?
+  last4             String?     @db.Char(4)
+  currency          String      @default("EGP") @db.Char(3)
+  openingBalance    BigInt      @default(0)
+  creditLimit       BigInt?
+  excludeFromTotal  Boolean     @default(false)
+  statementDay      Int?        @db.SmallInt
+  dueDay            Int?        @db.SmallInt
+  minPaymentPercent Int?        @db.SmallInt
+  sortOrder         Int         @default(0)
+  archivedAt        DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  transactions Transaction[] @relation("source")
-  transfersIn  Transaction[] @relation("destination")
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]      @relation("source")
+  transfersIn  Transaction[]      @relation("destination")
+  recurring    RecurringPayment[]
 
   @@index([userId])
 }
@@ -228,10 +234,12 @@ model Category {
   archivedAt DateTime?
   createdAt  DateTime     @default(now())
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  parent       Category?     @relation("subcategories", fields: [parentId], references: [id], onDelete: Cascade)
-  children     Category[]    @relation("subcategories")
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent       Category?          @relation("subcategories", fields: [parentId], references: [id], onDelete: Cascade)
+  children     Category[]         @relation("subcategories")
   transactions Transaction[]
+  budgets      BudgetCategory[]
+  recurring    RecurringPayment[]
 
   @@unique([userId, key])
   @@index([userId])
@@ -259,16 +267,118 @@ model Transaction {
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
-  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  account   Account       @relation("source", fields: [accountId], references: [id], onDelete: Cascade)
-  toAccount Account?      @relation("destination", fields: [toAccountId], references: [id], onDelete: Cascade)
-  category  Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  refundOf  Transaction?  @relation("refunds", fields: [refundOfId], references: [id], onDelete: Cascade)
-  refunds   Transaction[] @relation("refunds")
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account     Account               @relation("source", fields: [accountId], references: [id], onDelete: Cascade)
+  toAccount   Account?              @relation("destination", fields: [toAccountId], references: [id], onDelete: Cascade)
+  category    Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  refundOf    Transaction?          @relation("refunds", fields: [refundOfId], references: [id], onDelete: Cascade)
+  refunds     Transaction[]         @relation("refunds")
+  occurrences RecurringOccurrence[]
 
   @@index([userId, occurredAt(sort: Desc)])
   @@index([accountId, occurredAt])
   @@index([toAccountId])
   @@index([categoryId])
   @@index([refundOfId])
+}
+
+enum BudgetPeriod {
+  WEEKLY
+  MONTHLY
+}
+
+enum RecurringKind {
+  BILL
+  SUBSCRIPTION
+  INSTALLMENT
+}
+
+enum RecurringFrequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum OccurrenceStatus {
+  PAID
+  PAID_OUTSIDE
+  SKIPPED
+}
+
+/// A spending limit over a set of expense categories. What was spent is never
+/// stored: it is read from the transactions of the current period.
+model Budget {
+  id           String       @id @default(uuid()) @db.Uuid
+  userId       String       @db.Uuid
+  name         String
+  amount       BigInt
+  period       BudgetPeriod
+  alertPercent Int          @default(80) @db.SmallInt
+  sortOrder    Int          @default(0)
+  archivedAt   DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categories BudgetCategory[]
+
+  @@index([userId])
+}
+
+model BudgetCategory {
+  budgetId   String @db.Uuid
+  categoryId String @db.Uuid
+
+  budget   Budget   @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([budgetId, categoryId])
+  @@index([categoryId])
+}
+
+/// A bill, subscription or installment plan. `nextDueDate` is Cairo midnight of the
+/// due day. `anchorDay` is the day of month the schedule keeps, so a payment due on the
+/// 31st returns to the 31st after a short month.
+model RecurringPayment {
+  id                String             @id @default(uuid()) @db.Uuid
+  userId            String             @db.Uuid
+  kind              RecurringKind
+  name              String
+  amount            BigInt
+  currency          String             @default("EGP") @db.Char(3)
+  accountId         String?            @db.Uuid
+  categoryId        String?            @db.Uuid
+  frequency         RecurringFrequency
+  nextDueDate       DateTime
+  anchorDay         Int                @db.SmallInt
+  remindDaysBefore  Int                @default(2) @db.SmallInt
+  note              String?
+  totalInstallments Int?
+  archivedAt        DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account     Account?              @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  category    Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  occurrences RecurringOccurrence[]
+
+  @@index([userId, nextDueDate])
+}
+
+model RecurringOccurrence {
+  id            String           @id @default(uuid()) @db.Uuid
+  recurringId   String           @db.Uuid
+  dueDate       DateTime
+  status        OccurrenceStatus
+  amount        BigInt
+  transactionId String?          @db.Uuid
+  createdAt     DateTime         @default(now())
+
+  recurring   RecurringPayment @relation(fields: [recurringId], references: [id], onDelete: Cascade)
+  transaction Transaction?     @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@unique([recurringId, dueDate])
+  @@index([transactionId])
 }

@@ -148,6 +148,9 @@ export type Account = {
     balance: number;
     openingBalance: number;
     creditLimit: number | null;
+    statementDay: number | null;
+    dueDay: number | null;
+    minPaymentPercent: number | null;
     excludeFromTotal: boolean;
     archived: boolean;
     createdAt: string;
@@ -185,6 +188,18 @@ export type CreateAccount = {
     openingBalance?: number;
     creditLimit?: number | null;
     excludeFromTotal?: boolean;
+    /**
+     * Credit cards only
+     */
+    statementDay?: number | null;
+    /**
+     * Credit cards only
+     */
+    dueDay?: number | null;
+    /**
+     * Credit cards only, defaults to 5
+     */
+    minPaymentPercent?: number | null;
 };
 
 export type AccountDetail = {
@@ -206,7 +221,33 @@ export type UpdateAccount = {
     openingBalance?: number;
     creditLimit?: number | null;
     excludeFromTotal?: boolean;
+    statementDay?: number | null;
+    dueDay?: number | null;
+    minPaymentPercent?: number | null;
     archived?: boolean;
+};
+
+export type CardSummary = {
+    /**
+     * What the card is owed, never negative
+     */
+    owed: number;
+    creditLimit: number | null;
+    /**
+     * Limit minus owed; null without a limit
+     */
+    available: number | null;
+    utilizationPercent: number | null;
+    /**
+     * Next statement date
+     */
+    statementDate: string | null;
+    /**
+     * Payment due date after that statement
+     */
+    dueDate: string | null;
+    daysUntilDue: number | null;
+    minimumPayment: number;
 };
 
 export type AdjustBalance = {
@@ -380,6 +421,256 @@ export type Refund = {
     occurredAt?: string;
 };
 
+export type BudgetList = {
+    budgets: Array<Budget>;
+    summary: {
+        totalBudgeted: number;
+        totalSpent: number;
+    };
+};
+
+export type Budget = {
+    id: string;
+    name: string;
+    /**
+     * Limit per period, piastres
+     */
+    amount: number;
+    /**
+     * MONTHLY follows the salary-day month; WEEKLY starts Saturday
+     */
+    period: 'WEEKLY' | 'MONTHLY';
+    categories: Array<CategoryRef>;
+    alertPercent: number;
+    archived: boolean;
+    createdAt: string;
+    /**
+     * The current period, end exclusive
+     */
+    range: {
+        start: string;
+        end: string;
+    };
+    spent: number;
+    /**
+     * Negative once over the limit
+     */
+    remaining: number;
+    /**
+     * Can exceed 100
+     */
+    percent: number;
+    status: 'ON_TRACK' | 'NEAR' | 'OVER';
+    /**
+     * Including today
+     */
+    daysLeft: number;
+    /**
+     * What is left, spread over the days left
+     */
+    dailyAllowance: number;
+    /**
+     * The whole previous period
+     */
+    previousSpent: number;
+};
+
+export type CreateBudget = {
+    name: string;
+    amount: number;
+    period: 'WEEKLY' | 'MONTHLY';
+    /**
+     * Expense categories; a parent includes its children
+     */
+    categoryIds: Array<string>;
+    alertPercent?: number;
+};
+
+export type BudgetDetail = {
+    budget: Budget;
+    /**
+     * The last 6 periods, oldest first, ending with the current one
+     */
+    history: Array<{
+        start: string;
+        end: string;
+        spent: number;
+        amount: number;
+    }>;
+    /**
+     * Up to 20 latest transactions counted in the current period
+     */
+    transactions: Array<Transaction>;
+};
+
+export type UpdateBudget = {
+    name?: string;
+    amount?: number;
+    period?: 'WEEKLY' | 'MONTHLY';
+    categoryIds?: Array<string>;
+    alertPercent?: number;
+    archived?: boolean;
+};
+
+export type RecurringList = {
+    items: Array<Recurring>;
+    summary: {
+        /**
+         * EGP payments only, finished ones left out
+         */
+        monthlyTotal: number;
+        overdueCount: number;
+        /**
+         * Due in the next 7 days, today included
+         */
+        dueThisWeek: number;
+    };
+};
+
+export type Recurring = {
+    id: string;
+    kind: 'BILL' | 'SUBSCRIPTION' | 'INSTALLMENT';
+    name: string;
+    /**
+     * Piastres
+     */
+    amount: number;
+    currency: string;
+    account: AccountRef | null;
+    category: CategoryRef | null;
+    frequency: 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+    /**
+     * Cairo calendar day
+     */
+    nextDueDate: string;
+    remindDaysBefore: number;
+    note: string | null;
+    totalInstallments: number | null;
+    archived: boolean;
+    finished: boolean;
+    createdAt: string;
+    /**
+     * Negative when overdue
+     */
+    daysUntilDue: number;
+    status: 'UPCOMING' | 'DUE_SOON' | 'OVERDUE' | 'FINISHED';
+    monthlyEquivalent: number;
+    installment: {
+        /**
+         * Paid here or outside; skipped ones do not count
+         */
+        paidCount: number;
+        remainingCount: number;
+        remainingAmount: number;
+        progressPercent: number;
+    } | null;
+    lastOccurrence: RecurringOccurrence | null;
+};
+
+export type RecurringOccurrence = {
+    id: string;
+    dueDate: string;
+    status: 'PAID' | 'PAID_OUTSIDE' | 'SKIPPED';
+    amount: number;
+    transactionId: string | null;
+    createdAt: string;
+};
+
+export type CreateRecurring = {
+    kind: 'BILL' | 'SUBSCRIPTION' | 'INSTALLMENT';
+    name: string;
+    amount: number;
+    /**
+     * Defaults to the account's currency, else EGP
+     */
+    currency?: string;
+    accountId?: string | null;
+    /**
+     * An expense category
+     */
+    categoryId?: string | null;
+    frequency: 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+    nextDueDate: string;
+    remindDaysBefore?: number;
+    note?: string | null;
+    /**
+     * Required for installments
+     */
+    totalInstallments?: number;
+};
+
+export type RecurringCalendar = {
+    items: Array<{
+        date: string;
+        recurring: RecurringRef;
+        amount: number;
+        currency: string;
+    }>;
+};
+
+export type RecurringRef = {
+    id: string;
+    kind: 'BILL' | 'SUBSCRIPTION' | 'INSTALLMENT';
+    name: string;
+};
+
+export type RecurringSuggestions = {
+    items: Array<{
+        name: string;
+        /**
+         * Median of the matching payments
+         */
+        amount: number;
+        currency: string;
+        frequency: 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+        accountId: string;
+        categoryId: string | null;
+        lastPaidAt: string;
+        nextDueDate: string;
+        occurrences: number;
+    }>;
+};
+
+export type RecurringDetail = {
+    recurring: Recurring;
+    occurrences: Array<RecurringOccurrence>;
+};
+
+export type UpdateRecurring = {
+    name?: string;
+    amount?: number;
+    currency?: string;
+    accountId?: string | null;
+    categoryId?: string | null;
+    frequency?: 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+    nextDueDate?: string;
+    remindDaysBefore?: number;
+    note?: string | null;
+    totalInstallments?: number;
+    archived?: boolean;
+};
+
+export type RecurringAction = {
+    recurring: Recurring;
+    occurrence: RecurringOccurrence | null;
+    transaction: Transaction | null;
+};
+
+export type PayRecurring = {
+    /**
+     * Defaults to the payment account
+     */
+    accountId?: string;
+    /**
+     * Defaults to the payment amount
+     */
+    amount?: number;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+};
+
 export type Dashboard = {
     currency: string;
     period: {
@@ -418,6 +709,14 @@ export type Dashboard = {
     }>;
     accounts: AccountList;
     recent: Array<Transaction>;
+    /**
+     * The next 5 payments to make, overdue first
+     */
+    upcoming: Array<Recurring>;
+    /**
+     * Up to 3 budgets that are the most used
+     */
+    budgets: Array<Budget>;
 };
 
 export type AdminOverview = {
@@ -429,6 +728,8 @@ export type AdminOverview = {
         onboarded: number;
         transactions: number;
         transactionsLast7Days: number;
+        budgets: number;
+        recurring: number;
     };
     plans: {
         FREE: number;
@@ -482,6 +783,8 @@ export type AdminUserDetail = {
     finance: {
         accounts: number;
         transactions: number;
+        budgets: number;
+        recurring: number;
         lastTransactionAt: string | null;
     };
     audit: Array<AuditEntry>;
@@ -1062,6 +1365,33 @@ export type PatchAccountsByIdResponses = {
 
 export type PatchAccountsByIdResponse = PatchAccountsByIdResponses[keyof PatchAccountsByIdResponses];
 
+export type GetAccountsByIdCardData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{id}/card';
+};
+
+export type GetAccountsByIdCardErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAccountsByIdCardError = GetAccountsByIdCardErrors[keyof GetAccountsByIdCardErrors];
+
+export type GetAccountsByIdCardResponses = {
+    /**
+     * Success
+     */
+    200: CardSummary;
+};
+
+export type GetAccountsByIdCardResponse = GetAccountsByIdCardResponses[keyof GetAccountsByIdCardResponses];
+
 export type PostAccountsByIdAdjustData = {
     body?: AdjustBalance;
     path: {
@@ -1445,6 +1775,433 @@ export type PostTransactionsByIdRefundResponses = {
 };
 
 export type PostTransactionsByIdRefundResponse = PostTransactionsByIdRefundResponses[keyof PostTransactionsByIdRefundResponses];
+
+export type GetBudgetsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        includeArchived?: 'true' | 'false';
+    };
+    url: '/v1/budgets';
+};
+
+export type GetBudgetsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetBudgetsError = GetBudgetsErrors[keyof GetBudgetsErrors];
+
+export type GetBudgetsResponses = {
+    /**
+     * Success
+     */
+    200: BudgetList;
+};
+
+export type GetBudgetsResponse = GetBudgetsResponses[keyof GetBudgetsResponses];
+
+export type PostBudgetsData = {
+    body?: CreateBudget;
+    path?: never;
+    query?: never;
+    url: '/v1/budgets';
+};
+
+export type PostBudgetsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostBudgetsError = PostBudgetsErrors[keyof PostBudgetsErrors];
+
+export type PostBudgetsResponses = {
+    /**
+     * Success
+     */
+    201: Budget;
+};
+
+export type PostBudgetsResponse = PostBudgetsResponses[keyof PostBudgetsResponses];
+
+export type DeleteBudgetsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/budgets/{id}';
+};
+
+export type DeleteBudgetsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteBudgetsByIdError = DeleteBudgetsByIdErrors[keyof DeleteBudgetsByIdErrors];
+
+export type DeleteBudgetsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteBudgetsByIdResponse = DeleteBudgetsByIdResponses[keyof DeleteBudgetsByIdResponses];
+
+export type GetBudgetsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/budgets/{id}';
+};
+
+export type GetBudgetsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetBudgetsByIdError = GetBudgetsByIdErrors[keyof GetBudgetsByIdErrors];
+
+export type GetBudgetsByIdResponses = {
+    /**
+     * Success
+     */
+    200: BudgetDetail;
+};
+
+export type GetBudgetsByIdResponse = GetBudgetsByIdResponses[keyof GetBudgetsByIdResponses];
+
+export type PatchBudgetsByIdData = {
+    body?: UpdateBudget;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/budgets/{id}';
+};
+
+export type PatchBudgetsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchBudgetsByIdError = PatchBudgetsByIdErrors[keyof PatchBudgetsByIdErrors];
+
+export type PatchBudgetsByIdResponses = {
+    /**
+     * Success
+     */
+    200: Budget;
+};
+
+export type PatchBudgetsByIdResponse = PatchBudgetsByIdResponses[keyof PatchBudgetsByIdResponses];
+
+export type GetRecurringData = {
+    body?: never;
+    path?: never;
+    query?: {
+        kind?: 'BILL' | 'SUBSCRIPTION' | 'INSTALLMENT';
+    };
+    url: '/v1/recurring';
+};
+
+export type GetRecurringErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetRecurringError = GetRecurringErrors[keyof GetRecurringErrors];
+
+export type GetRecurringResponses = {
+    /**
+     * Success
+     */
+    200: RecurringList;
+};
+
+export type GetRecurringResponse = GetRecurringResponses[keyof GetRecurringResponses];
+
+export type PostRecurringData = {
+    body?: CreateRecurring;
+    path?: never;
+    query?: never;
+    url: '/v1/recurring';
+};
+
+export type PostRecurringErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostRecurringError = PostRecurringErrors[keyof PostRecurringErrors];
+
+export type PostRecurringResponses = {
+    /**
+     * Success
+     */
+    201: Recurring;
+};
+
+export type PostRecurringResponse = PostRecurringResponses[keyof PostRecurringResponses];
+
+export type GetRecurringCalendarData = {
+    body?: never;
+    path?: never;
+    query: {
+        from: string;
+        to: string;
+    };
+    url: '/v1/recurring/calendar';
+};
+
+export type GetRecurringCalendarErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetRecurringCalendarError = GetRecurringCalendarErrors[keyof GetRecurringCalendarErrors];
+
+export type GetRecurringCalendarResponses = {
+    /**
+     * Success
+     */
+    200: RecurringCalendar;
+};
+
+export type GetRecurringCalendarResponse = GetRecurringCalendarResponses[keyof GetRecurringCalendarResponses];
+
+export type GetRecurringSuggestionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/recurring/suggestions';
+};
+
+export type GetRecurringSuggestionsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetRecurringSuggestionsError = GetRecurringSuggestionsErrors[keyof GetRecurringSuggestionsErrors];
+
+export type GetRecurringSuggestionsResponses = {
+    /**
+     * Success
+     */
+    200: RecurringSuggestions;
+};
+
+export type GetRecurringSuggestionsResponse = GetRecurringSuggestionsResponses[keyof GetRecurringSuggestionsResponses];
+
+export type DeleteRecurringByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/recurring/{id}';
+};
+
+export type DeleteRecurringByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteRecurringByIdError = DeleteRecurringByIdErrors[keyof DeleteRecurringByIdErrors];
+
+export type DeleteRecurringByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteRecurringByIdResponse = DeleteRecurringByIdResponses[keyof DeleteRecurringByIdResponses];
+
+export type GetRecurringByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/recurring/{id}';
+};
+
+export type GetRecurringByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetRecurringByIdError = GetRecurringByIdErrors[keyof GetRecurringByIdErrors];
+
+export type GetRecurringByIdResponses = {
+    /**
+     * Success
+     */
+    200: RecurringDetail;
+};
+
+export type GetRecurringByIdResponse = GetRecurringByIdResponses[keyof GetRecurringByIdResponses];
+
+export type PatchRecurringByIdData = {
+    body?: UpdateRecurring;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/recurring/{id}';
+};
+
+export type PatchRecurringByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchRecurringByIdError = PatchRecurringByIdErrors[keyof PatchRecurringByIdErrors];
+
+export type PatchRecurringByIdResponses = {
+    /**
+     * Success
+     */
+    200: Recurring;
+};
+
+export type PatchRecurringByIdResponse = PatchRecurringByIdResponses[keyof PatchRecurringByIdResponses];
+
+export type PostRecurringByIdPayData = {
+    body?: PayRecurring;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/recurring/{id}/pay';
+};
+
+export type PostRecurringByIdPayErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostRecurringByIdPayError = PostRecurringByIdPayErrors[keyof PostRecurringByIdPayErrors];
+
+export type PostRecurringByIdPayResponses = {
+    /**
+     * Success
+     */
+    201: RecurringAction;
+};
+
+export type PostRecurringByIdPayResponse = PostRecurringByIdPayResponses[keyof PostRecurringByIdPayResponses];
+
+export type PostRecurringByIdPaidOutsideData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/recurring/{id}/paid-outside';
+};
+
+export type PostRecurringByIdPaidOutsideErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostRecurringByIdPaidOutsideError = PostRecurringByIdPaidOutsideErrors[keyof PostRecurringByIdPaidOutsideErrors];
+
+export type PostRecurringByIdPaidOutsideResponses = {
+    /**
+     * Success
+     */
+    201: RecurringAction;
+};
+
+export type PostRecurringByIdPaidOutsideResponse = PostRecurringByIdPaidOutsideResponses[keyof PostRecurringByIdPaidOutsideResponses];
+
+export type PostRecurringByIdSkipData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/recurring/{id}/skip';
+};
+
+export type PostRecurringByIdSkipErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostRecurringByIdSkipError = PostRecurringByIdSkipErrors[keyof PostRecurringByIdSkipErrors];
+
+export type PostRecurringByIdSkipResponses = {
+    /**
+     * Success
+     */
+    201: RecurringAction;
+};
+
+export type PostRecurringByIdSkipResponse = PostRecurringByIdSkipResponses[keyof PostRecurringByIdSkipResponses];
+
+export type PostRecurringByIdUndoData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/recurring/{id}/undo';
+};
+
+export type PostRecurringByIdUndoErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostRecurringByIdUndoError = PostRecurringByIdUndoErrors[keyof PostRecurringByIdUndoErrors];
+
+export type PostRecurringByIdUndoResponses = {
+    /**
+     * Success
+     */
+    200: RecurringAction;
+};
+
+export type PostRecurringByIdUndoResponse = PostRecurringByIdUndoResponses[keyof PostRecurringByIdUndoResponses];
 
 export type GetDashboardData = {
     body?: never;

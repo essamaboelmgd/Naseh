@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { isoDate } from '../../lib/http/schemas.js';
 import { accountListResponse } from '../accounts/accounts.schemas.js';
+import { budgetSchema } from '../budgets/budgets.schemas.js';
+import { recurringSchema } from '../recurring/recurring.schemas.js';
 import { categoryRefSchema } from '../categories/categories.schemas.js';
 import { transactionSchema } from '../transactions/transactions.schemas.js';
 
@@ -24,5 +26,7 @@ export const dashboardSchema = z
     ),
     accounts: accountListResponse,
     recent: z.array(transactionSchema),
+    upcoming: z.array(recurringSchema).describe('The next 5 payments to make, overdue first'),
+    budgets: z.array(budgetSchema).describe('Up to 3 budgets that are the most used'),
   })
   .meta({ id: 'Dashboard' });

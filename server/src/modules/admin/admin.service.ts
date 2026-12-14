@@ -57,6 +57,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
       signups,
       transactions,
       transactionsLast7Days,
+      budgets,
+      recurring,
     ] = await Promise.all([
       db.user.count(),
       db.user.count({ where: { createdAt: { gte: weekAgo } } }),
@@ -68,6 +70,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
       db.user.findMany({ where: { createdAt: { gte: windowStart } }, select: { createdAt: true } }),
       db.transaction.count(),
       db.transaction.count({ where: { createdAt: { gte: weekAgo } } }),
+      db.budget.count(),
+      db.recurringPayment.count(),
     ]);
 
     const paid = { PREMIUM: 0, FAMILY: 0 };
@@ -92,6 +96,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
         onboarded,
         transactions,
         transactionsLast7Days,
+        budgets,
+        recurring,
       },
       plans: { FREE: users - paid.PREMIUM - paid.FAMILY, ...paid },
       trialing,
@@ -165,27 +171,38 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
     const user = await db.user.findUnique({ where: { id: userId } });
     if (!user) throw new AppError('NOT_FOUND', 'User not found');
 
-    const [subscription, history, activeSessions, entries, accounts, transactions, last] =
-      await Promise.all([
-        subscriptions.current(userId),
-        db.subscription.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 20 }),
-        db.session.count({
-          where: { userId, revokedAt: null, replacedAt: null, expiresAt: { gt: new Date() } },
-        }),
-        db.auditLog.findMany({
-          where: { targetUserId: userId },
-          orderBy: { createdAt: 'desc' },
-          take: 20,
-          include: auditInclude,
-        }),
-        db.account.count({ where: { userId } }),
-        db.transaction.count({ where: { userId } }),
-        db.transaction.findFirst({
-          where: { userId },
-          orderBy: { createdAt: 'desc' },
-          select: { createdAt: true },
-        }),
-      ]);
+    const [
+      subscription,
+      history,
+      activeSessions,
+      entries,
+      accounts,
+      transactions,
+      last,
+      budgets,
+      recurring,
+    ] = await Promise.all([
+      subscriptions.current(userId),
+      db.subscription.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 20 }),
+      db.session.count({
+        where: { userId, revokedAt: null, replacedAt: null, expiresAt: { gt: new Date() } },
+      }),
+      db.auditLog.findMany({
+        where: { targetUserId: userId },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        include: auditInclude,
+      }),
+      db.account.count({ where: { userId } }),
+      db.transaction.count({ where: { userId } }),
+      db.transaction.findFirst({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      }),
+      db.budget.count({ where: { userId } }),
+      db.recurringPayment.count({ where: { userId } }),
+    ]);
 
     return {
       user: presentRow(user, subscription.planCode),
@@ -202,6 +219,8 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
       finance: {
         accounts,
         transactions,
+        budgets,
+        recurring,
         lastTransactionAt: last?.createdAt.toISOString() ?? null,
       },
       audit: entries.map(presentAudit),

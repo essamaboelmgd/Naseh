@@ -34,3 +34,4 @@ server/src/generated/
 
 # The previous app, kept locally for reference only
 legacy/
+.vitest/

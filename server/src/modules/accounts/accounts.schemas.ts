@@ -18,6 +18,9 @@ export const accountSchema = z
     balance: z.number().int().describe('Piastres'),
     openingBalance: z.number().int(),
     creditLimit: z.number().int().nullable(),
+    statementDay: z.number().int().nullable(),
+    dueDay: z.number().int().nullable(),
+    minPaymentPercent: z.number().int().nullable(),
     excludeFromTotal: z.boolean(),
     archived: z.boolean(),
     createdAt: isoDate,
@@ -46,6 +49,19 @@ export const accountDetailResponse = z
       .describe('Balance at the end of each of the last 30 days, Cairo time'),
   })
   .meta({ id: 'AccountDetail' });
+
+export const cardSummarySchema = z
+  .object({
+    owed: z.number().int().describe('What the card is owed, never negative'),
+    creditLimit: z.number().int().nullable(),
+    available: z.number().int().nullable().describe('Limit minus owed; null without a limit'),
+    utilizationPercent: z.number().int().nullable(),
+    statementDate: z.iso.date().nullable().describe('Next statement date'),
+    dueDate: z.iso.date().nullable().describe('Payment due date after that statement'),
+    daysUntilDue: z.number().int().nullable(),
+    minimumPayment: z.number().int(),
+  })
+  .meta({ id: 'CardSummary' });
 
 export const institutionsResponse = z
   .object({
@@ -82,6 +98,9 @@ const accountFields = {
   openingBalance: signedAmountSchema,
   creditLimit: amountSchema.nullable(),
   excludeFromTotal: z.boolean(),
+  statementDay: z.number().int().min(1).max(28).nullable(),
+  dueDay: z.number().int().min(1).max(28).nullable(),
+  minPaymentPercent: z.number().int().min(1).max(100).nullable(),
 };
 
 export const createAccountBody = z
@@ -94,6 +113,11 @@ export const createAccountBody = z
     openingBalance: accountFields.openingBalance.default(0),
     creditLimit: accountFields.creditLimit.optional(),
     excludeFromTotal: accountFields.excludeFromTotal.default(false),
+    statementDay: accountFields.statementDay.optional().describe('Credit cards only'),
+    dueDay: accountFields.dueDay.optional().describe('Credit cards only'),
+    minPaymentPercent: accountFields.minPaymentPercent
+      .optional()
+      .describe('Credit cards only, defaults to 5'),
   })
   .meta({ id: 'CreateAccount' });
 
@@ -106,6 +130,9 @@ export const updateAccountBody = z
     openingBalance: accountFields.openingBalance.optional(),
     creditLimit: accountFields.creditLimit.optional(),
     excludeFromTotal: accountFields.excludeFromTotal.optional(),
+    statementDay: accountFields.statementDay.optional(),
+    dueDay: accountFields.dueDay.optional(),
+    minPaymentPercent: accountFields.minPaymentPercent.optional(),
     archived: z.boolean().optional(),
   })
   .meta({ id: 'UpdateAccount' });

@@ -153,7 +153,7 @@ describe('admin console', () => {
 });
 
 describe('finance activity', () => {
-  it('counts accounts and transactions in the overview and per user', async () => {
+  it('counts accounts, transactions, budgets and recurring payments in the overview and per user', async () => {
     const admin = await signInAsAdmin();
     const member = await signIn('01044444444');
     const cash = await http
@@ -168,14 +168,40 @@ describe('finance activity', () => {
       .set('Authorization', member.bearer)
       .send({ type: 'EXPENSE', accountId: cash.body.id, amount: 1_000, categoryId: food.id })
       .expect(201);
+    await http
+      .post('/v1/budgets')
+      .set('Authorization', member.bearer)
+      .send({ name: 'أكل', amount: 100_000, period: 'MONTHLY', categoryIds: [food.id] })
+      .expect(201);
+    await http
+      .post('/v1/recurring')
+      .set('Authorization', member.bearer)
+      .send({
+        kind: 'BILL',
+        name: 'نت',
+        amount: 40_000,
+        frequency: 'MONTHLY',
+        nextDueDate: '2027-01-05',
+      })
+      .expect(201);
 
     const overview = await http.get('/v1/admin/overview').set('Authorization', admin.bearer);
-    expect(overview.body.totals).toMatchObject({ transactions: 1, transactionsLast7Days: 1 });
+    expect(overview.body.totals).toMatchObject({
+      transactions: 1,
+      transactionsLast7Days: 1,
+      budgets: 1,
+      recurring: 1,
+    });
 
     const detail = await http
       .get(`/v1/admin/users/${member.user.id}`)
       .set('Authorization', admin.bearer)
       .expect(200);
-    expect(detail.body.finance).toMatchObject({ accounts: 1, transactions: 1 });
+    expect(detail.body.finance).toMatchObject({
+      accounts: 1,
+      transactions: 1,
+      budgets: 1,
+      recurring: 1,
+    });
   });
 });

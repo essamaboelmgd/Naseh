@@ -7,7 +7,7 @@ import { categoryRefSchema } from '../categories/categories.schemas.js';
 export const transactionType = z.enum(['EXPENSE', 'INCOME', 'TRANSFER', 'REFUND', 'ADJUSTMENT']);
 const recordableType = z.enum(['EXPENSE', 'INCOME', 'TRANSFER']);
 
-const accountRef = z
+export const accountRefSchema = z
   .object({
     id: z.uuid(),
     name: z.string(),
@@ -28,8 +28,8 @@ export const transactionSchema = z
     fee: z.number().int(),
     toAmount: z.number().int().nullable().describe('Set when a transfer changes currency'),
     currency: z.string(),
-    account: accountRef,
-    toAccount: z.union([accountRef, z.null()]),
+    account: accountRefSchema,
+    toAccount: z.union([accountRefSchema, z.null()]),
     category: z.union([categoryRefSchema, z.null()]),
     title: z.string().nullable(),
     note: z.string().nullable(),

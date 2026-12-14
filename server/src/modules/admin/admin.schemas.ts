@@ -18,6 +18,8 @@ export const overviewSchema = z
       onboarded: z.number().int(),
       transactions: z.number().int(),
       transactionsLast7Days: z.number().int(),
+      budgets: z.number().int(),
+      recurring: z.number().int(),
     }),
     plans: z.object({
       FREE: z.number().int(),
@@ -72,6 +74,8 @@ export const adminUserDetail = z
     finance: z.object({
       accounts: z.number().int(),
       transactions: z.number().int(),
+      budgets: z.number().int(),
+      recurring: z.number().int(),
       lastTransactionAt: isoDate.nullable(),
     }),
     audit: z.array(auditEntrySchema),

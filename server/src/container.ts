@@ -3,6 +3,7 @@ import type { Logger } from './lib/logger.js';
 import type { Database } from './lib/prisma.js';
 import { createAccountService } from './modules/accounts/accounts.service.js';
 import { createAdminService } from './modules/admin/admin.service.js';
+import { createBudgetService } from './modules/budgets/budgets.service.js';
 import { createAuthService } from './modules/auth/auth.service.js';
 import { createGoogleVerifier, type IdTokenVerifier } from './modules/auth/google.js';
 import { createOtpService } from './modules/auth/otp.js';
@@ -11,6 +12,7 @@ import { createSmsSender, type SmsSender } from './modules/auth/sms.js';
 import { createTokenService } from './modules/auth/tokens.js';
 import { createCategoryService } from './modules/categories/categories.service.js';
 import { createDashboardService } from './modules/dashboard/dashboard.service.js';
+import { createRecurringService } from './modules/recurring/recurring.service.js';
 import { createSubscriptionService } from './modules/subscriptions/subscriptions.service.js';
 import { createTransactionService } from './modules/transactions/transactions.service.js';
 import { createUserService } from './modules/users/users.service.js';
@@ -34,6 +36,8 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
   const accounts = createAccountService(db, subscriptions);
   const categories = createCategoryService(db);
   const transactions = createTransactionService({ db, subscriptions, accounts, categories });
+  const budgets = createBudgetService({ db, subscriptions, categories, transactions });
+  const recurring = createRecurringService({ db, accounts, categories, transactions });
 
   return {
     env,
@@ -46,7 +50,9 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     accounts,
     categories,
     transactions,
-    dashboard: createDashboardService({ db, accounts, transactions }),
+    budgets,
+    recurring,
+    dashboard: createDashboardService({ db, accounts, transactions, budgets, recurring }),
     admin: createAdminService({ db, subscriptions, sessions }),
   };
 }

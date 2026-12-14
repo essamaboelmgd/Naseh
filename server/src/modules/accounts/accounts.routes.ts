@@ -5,6 +5,7 @@ import {
   accountListResponse,
   accountSchema,
   adjustBalanceBody,
+  cardSummarySchema,
   createAccountBody,
   institutionsPayload,
   institutionsResponse,
@@ -80,6 +81,16 @@ export function accountEndpoints(accounts: AccountService) {
         await accounts.remove(auth.userId, params.id);
         return undefined;
       },
+    }),
+    endpoint({
+      method: 'get',
+      path: '/accounts/:id/card',
+      tag,
+      summary: 'Credit card: what is owed, the limit, statement and due dates, minimum payment',
+      access: 'user',
+      params: idParams,
+      response: cardSummarySchema,
+      handler: ({ auth, params }) => accounts.card(auth.userId, params.id),
     }),
     endpoint({
       method: 'post',

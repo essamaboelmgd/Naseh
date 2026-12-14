@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { periodContaining, previousPeriod } from '../src/lib/period.js';
+import {
+  addLocalDays,
+  dateKey,
+  periodContaining,
+  previousPeriod,
+  startOfToday,
+} from '../src/lib/period.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
@@ -67,5 +73,75 @@ describe('dashboard', () => {
     const response = await http.get('/v1/dashboard').set('Authorization', bearer).expect(200);
     expect(response.body.period.salaryDay).toBe(25);
     expect(new Date(response.body.period.end).getTime()).toBeGreaterThan(Date.now());
+  });
+});
+
+describe('dashboard planning', () => {
+  it('shows the next payments and the most used budgets', async () => {
+    const { bearer } = await signIn();
+    const f = finance(http, bearer);
+    const cash = await f.account({ openingBalance: 10_000_000 });
+    const inDays = (days: number) => dateKey(addLocalDays(startOfToday(), days));
+
+    const dueDates = [30, 5, -2, 12, 8, 20, 1];
+    for (const [index, days] of dueDates.entries()) {
+      await f
+        .auth(http.post('/v1/recurring'))
+        .send({
+          kind: 'BILL',
+          name: `فاتورة ${index}`,
+          amount: 10_000,
+          frequency: 'MONTHLY',
+          nextDueDate: inDays(days),
+        })
+        .expect(201);
+    }
+    const finished = await f
+      .auth(http.post('/v1/recurring'))
+      .send({
+        kind: 'INSTALLMENT',
+        name: 'قسط منتهي',
+        amount: 10_000,
+        frequency: 'MONTHLY',
+        nextDueDate: inDays(-10),
+        totalInstallments: 1,
+      })
+      .expect(201);
+    await f.auth(http.post(`/v1/recurring/${finished.body.id}/paid-outside`)).expect(201);
+
+    const budget = async (name: string, key: string, amount: number) =>
+      f
+        .auth(http.post('/v1/budgets'))
+        .send({ name, amount, period: 'MONTHLY', categoryIds: [await f.categoryId(key)] })
+        .expect(201);
+    await budget('أكل', 'food', 100_000);
+    await budget('مواصلات', 'transport', 100_000);
+    await budget('ترفيه', 'fun', 100_000);
+    await f.expense(cash, 30_000, 'food');
+    await f.expense(cash, 90_000, 'transport');
+
+    const { body } = await f.auth(http.get('/v1/dashboard')).expect(200);
+    expect(body.upcoming.map((item: { name: string }) => item.name)).toEqual([
+      'فاتورة 2',
+      'فاتورة 6',
+      'فاتورة 1',
+      'فاتورة 4',
+      'فاتورة 3',
+    ]);
+    expect(body.upcoming[0].status).toBe('OVERDUE');
+    expect(
+      body.budgets.map((item: { name: string; percent: number }) => [item.name, item.percent]),
+    ).toEqual([
+      ['مواصلات', 90],
+      ['أكل', 30],
+      ['ترفيه', 0],
+    ]);
+  });
+
+  it('is empty for a new user', async () => {
+    const { bearer } = await signIn();
+    const { body } = await http.get('/v1/dashboard').set('Authorization', bearer).expect(200);
+    expect(body.upcoming).toEqual([]);
+    expect(body.budgets).toEqual([]);
   });
 });

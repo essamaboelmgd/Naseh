@@ -210,6 +210,16 @@ export function createTransactionService({
     return rows.map(present);
   }
 
+  async function matching(where: Prisma.TransactionWhereInput, take: number) {
+    const rows = await db.transaction.findMany({
+      where,
+      include,
+      orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
+      take,
+    });
+    return rows.map(present);
+  }
+
   async function validate(userId: string, draft: Draft) {
     const ids = [draft.accountId, draft.toAccountId].filter((id): id is string => id !== null);
     const found = await db.account.findMany({ where: { userId, id: { in: ids } } });
@@ -407,6 +417,7 @@ export function createTransactionService({
   return {
     list,
     recent,
+    matching,
     get: async (userId: string, id: string) => present(await owned(userId, id)),
     create,
     update,

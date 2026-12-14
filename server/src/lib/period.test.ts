@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { addLocalDays, dateKey, periodContaining, previousPeriod } from './period.js';
+import {
+  addLocalDays,
+  addLocalMonths,
+  dateKey,
+  parseDateKey,
+  periodContaining,
+  previousPeriod,
+  previousWeek,
+  weekContaining,
+} from './period.js';
 
 const iso = (date: Date) => date.toISOString();
 
@@ -42,5 +51,33 @@ describe('periodContaining', () => {
 describe('addLocalDays', () => {
   it('lands on Cairo midnight of the following day', () => {
     expect(dateKey(addLocalDays(new Date('2026-12-14T23:30:00Z'), 1))).toBe('2026-12-16');
+  });
+});
+
+describe('weekContaining', () => {
+  it('starts weeks on Saturday at Cairo midnight', () => {
+    const week = weekContaining(new Date('2026-12-14T10:00:00Z'));
+    expect(dateKey(week.start)).toBe('2026-12-12');
+    expect(dateKey(week.end)).toBe('2026-12-19');
+  });
+
+  it('keeps a Saturday in its own week and steps back one week', () => {
+    const week = weekContaining(new Date('2026-12-12T09:00:00Z'));
+    expect(dateKey(week.start)).toBe('2026-12-12');
+    expect(dateKey(previousWeek(week).start)).toBe('2026-12-05');
+  });
+});
+
+describe('addLocalMonths', () => {
+  it('clamps to the end of a short month and returns to the anchor day', () => {
+    const jan31 = parseDateKey('2027-01-31');
+    const feb = addLocalMonths(jan31, 1, 31);
+    expect(dateKey(feb)).toBe('2027-02-28');
+    expect(dateKey(addLocalMonths(feb, 1, 31))).toBe('2027-03-31');
+  });
+
+  it('crosses years for quarterly and yearly steps', () => {
+    expect(dateKey(addLocalMonths(parseDateKey('2026-11-15'), 3, 15))).toBe('2027-02-15');
+    expect(dateKey(addLocalMonths(parseDateKey('2028-02-29'), 12, 29))).toBe('2029-02-28');
   });
 });

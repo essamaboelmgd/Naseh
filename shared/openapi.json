@@ -595,6 +595,24 @@
               "null"
             ]
           },
+          "statementDay": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dueDay": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "minPaymentPercent": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "excludeFromTotal": {
             "type": "boolean"
           },
@@ -616,6 +634,9 @@
           "balance",
           "openingBalance",
           "creditLimit",
+          "statementDay",
+          "dueDay",
+          "minPaymentPercent",
           "excludeFromTotal",
           "archived",
           "createdAt"
@@ -766,6 +787,33 @@
           "excludeFromTotal": {
             "type": "boolean",
             "default": false
+          },
+          "statementDay": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 28,
+            "description": "Credit cards only"
+          },
+          "dueDay": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 28,
+            "description": "Credit cards only"
+          },
+          "minPaymentPercent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Credit cards only, defaults to 5"
           }
         },
         "required": [
@@ -877,10 +925,97 @@
           "excludeFromTotal": {
             "type": "boolean"
           },
+          "statementDay": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 28
+          },
+          "dueDay": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 28
+          },
+          "minPaymentPercent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 100
+          },
           "archived": {
             "type": "boolean"
           }
         }
+      },
+      "CardSummary": {
+        "type": "object",
+        "properties": {
+          "owed": {
+            "type": "integer",
+            "description": "What the card is owed, never negative"
+          },
+          "creditLimit": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "available": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Limit minus owed; null without a limit"
+          },
+          "utilizationPercent": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "statementDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Next statement date"
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Payment due date after that statement"
+          },
+          "daysUntilDue": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "minimumPayment": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "owed",
+          "creditLimit",
+          "available",
+          "utilizationPercent",
+          "statementDate",
+          "dueDate",
+          "daysUntilDue",
+          "minimumPayment"
+        ]
       },
       "AdjustBalance": {
         "type": "object",
@@ -1655,6 +1790,867 @@
           }
         }
       },
+      "BudgetList": {
+        "type": "object",
+        "properties": {
+          "budgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Budget"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "totalBudgeted": {
+                "type": "integer"
+              },
+              "totalSpent": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalBudgeted",
+              "totalSpent"
+            ]
+          }
+        },
+        "required": [
+          "budgets",
+          "summary"
+        ]
+      },
+      "Budget": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Limit per period, piastres"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "WEEKLY",
+              "MONTHLY"
+            ],
+            "description": "MONTHLY follows the salary-day month; WEEKLY starts Saturday"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryRef"
+            }
+          },
+          "alertPercent": {
+            "type": "integer"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "description": "The current period, end exclusive"
+          },
+          "spent": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer",
+            "description": "Negative once over the limit"
+          },
+          "percent": {
+            "type": "integer",
+            "description": "Can exceed 100"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ON_TRACK",
+              "NEAR",
+              "OVER"
+            ]
+          },
+          "daysLeft": {
+            "type": "integer",
+            "description": "Including today"
+          },
+          "dailyAllowance": {
+            "type": "integer",
+            "description": "What is left, spread over the days left"
+          },
+          "previousSpent": {
+            "type": "integer",
+            "description": "The whole previous period"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "period",
+          "categories",
+          "alertPercent",
+          "archived",
+          "createdAt",
+          "range",
+          "spent",
+          "remaining",
+          "percent",
+          "status",
+          "daysLeft",
+          "dailyAllowance",
+          "previousSpent"
+        ]
+      },
+      "CreateBudget": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "WEEKLY",
+              "MONTHLY"
+            ]
+          },
+          "categoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 30,
+            "description": "Expense categories; a parent includes its children"
+          },
+          "alertPercent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 80
+          }
+        },
+        "required": [
+          "name",
+          "amount",
+          "period",
+          "categoryIds"
+        ]
+      },
+      "BudgetDetail": {
+        "type": "object",
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/Budget"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "spent": {
+                  "type": "integer"
+                },
+                "amount": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "start",
+                "end",
+                "spent",
+                "amount"
+              ]
+            },
+            "description": "The last 6 periods, oldest first, ending with the current one"
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            },
+            "description": "Up to 20 latest transactions counted in the current period"
+          }
+        },
+        "required": [
+          "budget",
+          "history",
+          "transactions"
+        ]
+      },
+      "UpdateBudget": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "WEEKLY",
+              "MONTHLY"
+            ]
+          },
+          "categoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "alertPercent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RecurringList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Recurring"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "monthlyTotal": {
+                "type": "integer",
+                "description": "EGP payments only, finished ones left out"
+              },
+              "overdueCount": {
+                "type": "integer"
+              },
+              "dueThisWeek": {
+                "type": "integer",
+                "description": "Due in the next 7 days, today included"
+              }
+            },
+            "required": [
+              "monthlyTotal",
+              "overdueCount",
+              "dueThisWeek"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "summary"
+        ]
+      },
+      "Recurring": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BILL",
+              "SUBSCRIPTION",
+              "INSTALLMENT"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Piastres"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CategoryRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "WEEKLY",
+              "MONTHLY",
+              "QUARTERLY",
+              "YEARLY"
+            ]
+          },
+          "nextDueDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Cairo calendar day"
+          },
+          "remindDaysBefore": {
+            "type": "integer"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "totalInstallments": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "finished": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "daysUntilDue": {
+            "type": "integer",
+            "description": "Negative when overdue"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "DUE_SOON",
+              "OVERDUE",
+              "FINISHED"
+            ]
+          },
+          "monthlyEquivalent": {
+            "type": "integer"
+          },
+          "installment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "paidCount": {
+                    "type": "integer",
+                    "description": "Paid here or outside; skipped ones do not count"
+                  },
+                  "remainingCount": {
+                    "type": "integer"
+                  },
+                  "remainingAmount": {
+                    "type": "integer"
+                  },
+                  "progressPercent": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "paidCount",
+                  "remainingCount",
+                  "remainingAmount",
+                  "progressPercent"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastOccurrence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecurringOccurrence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "amount",
+          "currency",
+          "account",
+          "category",
+          "frequency",
+          "nextDueDate",
+          "remindDaysBefore",
+          "note",
+          "totalInstallments",
+          "archived",
+          "finished",
+          "createdAt",
+          "daysUntilDue",
+          "status",
+          "monthlyEquivalent",
+          "installment",
+          "lastOccurrence"
+        ]
+      },
+      "RecurringOccurrence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PAID",
+              "PAID_OUTSIDE",
+              "SKIPPED"
+            ]
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "transactionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "dueDate",
+          "status",
+          "amount",
+          "transactionId",
+          "createdAt"
+        ]
+      },
+      "CreateRecurring": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BILL",
+              "SUBSCRIPTION",
+              "INSTALLMENT"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Defaults to the account's currency, else EGP"
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "An expense category"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "WEEKLY",
+              "MONTHLY",
+              "QUARTERLY",
+              "YEARLY"
+            ]
+          },
+          "nextDueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "remindDaysBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "default": 2
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          },
+          "totalInstallments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600,
+            "description": "Required for installments"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "amount",
+          "frequency",
+          "nextDueDate"
+        ]
+      },
+      "RecurringCalendar": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "recurring": {
+                  "$ref": "#/components/schemas/RecurringRef"
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "currency": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date",
+                "recurring",
+                "amount",
+                "currency"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RecurringRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BILL",
+              "SUBSCRIPTION",
+              "INSTALLMENT"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name"
+        ]
+      },
+      "RecurringSuggestions": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "Median of the matching payments"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "frequency": {
+                  "type": "string",
+                  "enum": [
+                    "WEEKLY",
+                    "MONTHLY",
+                    "QUARTERLY",
+                    "YEARLY"
+                  ]
+                },
+                "accountId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "categoryId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "lastPaidAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "nextDueDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "occurrences": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "amount",
+                "currency",
+                "frequency",
+                "accountId",
+                "categoryId",
+                "lastPaidAt",
+                "nextDueDate",
+                "occurrences"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RecurringDetail": {
+        "type": "object",
+        "properties": {
+          "recurring": {
+            "$ref": "#/components/schemas/Recurring"
+          },
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecurringOccurrence"
+            }
+          }
+        },
+        "required": [
+          "recurring",
+          "occurrences"
+        ]
+      },
+      "UpdateRecurring": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "WEEKLY",
+              "MONTHLY",
+              "QUARTERLY",
+              "YEARLY"
+            ]
+          },
+          "nextDueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "remindDaysBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          },
+          "totalInstallments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RecurringAction": {
+        "type": "object",
+        "properties": {
+          "recurring": {
+            "$ref": "#/components/schemas/Recurring"
+          },
+          "occurrence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecurringOccurrence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Transaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "recurring",
+          "occurrence",
+          "transaction"
+        ]
+      },
+      "PayRecurring": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Defaults to the payment account"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Defaults to the payment amount"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Defaults to now"
+          }
+        }
+      },
       "Dashboard": {
         "type": "object",
         "properties": {
@@ -1781,6 +2777,20 @@
             "items": {
               "$ref": "#/components/schemas/Transaction"
             }
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Recurring"
+            },
+            "description": "The next 5 payments to make, overdue first"
+          },
+          "budgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Budget"
+            },
+            "description": "Up to 3 budgets that are the most used"
           }
         },
         "required": [
@@ -1791,7 +2801,9 @@
           "daily",
           "topCategories",
           "accounts",
-          "recent"
+          "recent",
+          "upcoming",
+          "budgets"
         ]
       },
       "AdminOverview": {
@@ -1820,6 +2832,12 @@
               },
               "transactionsLast7Days": {
                 "type": "integer"
+              },
+              "budgets": {
+                "type": "integer"
+              },
+              "recurring": {
+                "type": "integer"
               }
             },
             "required": [
@@ -1829,7 +2847,9 @@
               "suspended",
               "onboarded",
               "transactions",
-              "transactionsLast7Days"
+              "transactionsLast7Days",
+              "budgets",
+              "recurring"
             ]
           },
           "plans": {
@@ -2068,6 +3088,12 @@
               "transactions": {
                 "type": "integer"
               },
+              "budgets": {
+                "type": "integer"
+              },
+              "recurring": {
+                "type": "integer"
+              },
               "lastTransactionAt": {
                 "type": [
                   "string",
@@ -2079,6 +3105,8 @@
             "required": [
               "accounts",
               "transactions",
+              "budgets",
+              "recurring",
               "lastTransactionAt"
             ]
           },
@@ -3107,6 +4135,53 @@
         }
       }
     },
+    "/v1/accounts/{id}/card": {
+      "get": {
+        "operationId": "getAccountsByIdCard",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Credit card: what is owed, the limit, statement and due dates, minimum payment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/accounts/{id}/adjust": {
       "post": {
         "operationId": "postAccountsByIdAdjust",
@@ -3854,6 +4929,760 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budgets": {
+      "get": {
+        "operationId": "getBudgets",
+        "tags": [
+          "Budgets"
+        ],
+        "summary": "Budgets with what was spent so far this period",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "includeArchived",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postBudgets",
+        "tags": [
+          "Budgets"
+        ],
+        "summary": "Set a spending limit on one or more categories",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBudget"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Budget"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budgets/{id}": {
+      "get": {
+        "operationId": "getBudgetsById",
+        "tags": [
+          "Budgets"
+        ],
+        "summary": "One budget with its last 6 periods and latest transactions",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchBudgetsById",
+        "tags": [
+          "Budgets"
+        ],
+        "summary": "Change, archive or restore a budget",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBudget"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Budget"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteBudgetsById",
+        "tags": [
+          "Budgets"
+        ],
+        "summary": "Delete a budget",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recurring": {
+      "get": {
+        "operationId": "getRecurring",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Bills, subscriptions and installments with what is due next",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BILL",
+                "SUBSCRIPTION",
+                "INSTALLMENT"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postRecurring",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Track a bill, subscription or installment plan",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRecurring"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recurring"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recurring/calendar": {
+      "get": {
+        "operationId": "getRecurringCalendar",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Every due date in a window of up to 92 days",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringCalendar"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recurring/suggestions": {
+      "get": {
+        "operationId": "getRecurringSuggestions",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Subscriptions spotted in the last 180 days of spending",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringSuggestions"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recurring/{id}": {
+      "get": {
+        "operationId": "getRecurringById",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "One payment with its history, newest first",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchRecurringById",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Change or archive a payment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRecurring"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recurring"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteRecurringById",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Stop tracking a payment; the transactions it made stay",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recurring/{id}/pay": {
+      "post": {
+        "operationId": "postRecurringByIdPay",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Pay it now: records an expense and moves to the next due date",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayRecurring"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringAction"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recurring/{id}/paid-outside": {
+      "post": {
+        "operationId": "postRecurringByIdPaidOutside",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Paid elsewhere: moves to the next due date without a transaction",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringAction"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recurring/{id}/skip": {
+      "post": {
+        "operationId": "postRecurringByIdSkip",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Not due this time: moves to the next due date",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringAction"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recurring/{id}/undo": {
+      "post": {
+        "operationId": "postRecurringByIdUndo",
+        "tags": [
+          "Recurring"
+        ],
+        "summary": "Take back the latest pay, paid-outside or skip",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringAction"
                 }
               }
             }

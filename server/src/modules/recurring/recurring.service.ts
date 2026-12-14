@@ -1,0 +1,470 @@
+import { Prisma } from '../../generated/prisma/client.js';
+import type { RecurringOccurrence } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/errors.js';
+import { toNumber } from '../../lib/money.js';
+import { dateKey, daysBetween, parseDateKey, startOfToday } from '../../lib/period.js';
+import type { Database } from '../../lib/prisma.js';
+import { DAY, addMs } from '../../lib/time.js';
+import type { z } from 'zod';
+import type { AccountService } from '../accounts/accounts.service.js';
+import type { CategoryService } from '../categories/categories.service.js';
+import { presentCategoryRef } from '../categories/categories.service.js';
+import { OTHER_CATEGORY } from '../categories/defaults.js';
+import type { TransactionService } from '../transactions/transactions.service.js';
+import type {
+  calendarQuery,
+  createRecurringBody,
+  payRecurringBody,
+  updateRecurringBody,
+} from './recurring.schemas.js';
+import { advance, monthlyEquivalent } from './schedule.js';
+import { detectRecurring, normalizeTitle } from './suggestions.js';
+
+const MAX_CALENDAR_DAYS = 92;
+const SUGGESTION_WINDOW_DAYS = 180;
+const OCCURRENCES_SHOWN = 200;
+const PROJECTION_LIMIT = 400;
+const WEEK_DAYS = 7;
+const DEFAULT_CURRENCY = 'EGP';
+
+type CreateInput = z.output<typeof createRecurringBody>;
+type UpdateInput = z.output<typeof updateRecurringBody>;
+type PayInput = z.output<typeof payRecurringBody>;
+type CalendarQuery = z.output<typeof calendarQuery>;
+
+const COUNTED = ['PAID', 'PAID_OUTSIDE'] as const;
+
+const include = {
+  account: { select: { id: true, name: true, kind: true, institution: true, currency: true } },
+  category: true,
+  occurrences: { orderBy: { dueDate: 'desc' }, take: 1 },
+  _count: { select: { occurrences: { where: { status: { in: [...COUNTED] } } } } },
+} satisfies Prisma.RecurringPaymentInclude;
+
+type Row = Prisma.RecurringPaymentGetPayload<{ include: typeof include }>;
+
+function presentOccurrence(occurrence: RecurringOccurrence) {
+  return {
+    id: occurrence.id,
+    dueDate: dateKey(occurrence.dueDate),
+    status: occurrence.status,
+    amount: toNumber(occurrence.amount),
+    transactionId: occurrence.transactionId,
+    createdAt: occurrence.createdAt.toISOString(),
+  };
+}
+
+const paidCountOf = (row: Row) => row._count.occurrences;
+
+function isFinished(row: Row) {
+  return row.totalInstallments !== null && paidCountOf(row) >= row.totalInstallments;
+}
+
+function statusOf(row: Row, daysUntilDue: number) {
+  if (isFinished(row)) return 'FINISHED' as const;
+  if (daysUntilDue < 0) return 'OVERDUE' as const;
+  return daysUntilDue <= row.remindDaysBefore ? ('DUE_SOON' as const) : ('UPCOMING' as const);
+}
+
+function presentInstallment(row: Row) {
+  if (row.kind !== 'INSTALLMENT' || row.totalInstallments === null) return null;
+  const paid = paidCountOf(row);
+  const remaining = Math.max(0, row.totalInstallments - paid);
+  return {
+    paidCount: paid,
+    remainingCount: remaining,
+    remainingAmount: remaining * toNumber(row.amount),
+    progressPercent: Math.min(100, Math.floor((paid * 100) / row.totalInstallments)),
+  };
+}
+
+export function presentRecurring(row: Row, today: Date) {
+  const daysUntilDue = daysBetween(today, row.nextDueDate);
+  const last = row.occurrences[0];
+  const amount = toNumber(row.amount);
+  return {
+    id: row.id,
+    kind: row.kind,
+    name: row.name,
+    amount,
+    currency: row.currency,
+    account: row.account,
+    category: row.category ? presentCategoryRef(row.category) : null,
+    frequency: row.frequency,
+    nextDueDate: dateKey(row.nextDueDate),
+    remindDaysBefore: row.remindDaysBefore,
+    note: row.note,
+    totalInstallments: row.totalInstallments,
+    archived: row.archivedAt !== null,
+    finished: isFinished(row),
+    createdAt: row.createdAt.toISOString(),
+    daysUntilDue,
+    status: statusOf(row, daysUntilDue),
+    monthlyEquivalent: monthlyEquivalent(amount, row.frequency),
+    installment: presentInstallment(row),
+    lastOccurrence: last ? presentOccurrence(last) : null,
+  };
+}
+
+function invalid(field: string, reason: string, message: string): never {
+  throw new AppError('VALIDATION_FAILED', message, { field, reason });
+}
+
+interface Dependencies {
+  db: Database;
+  accounts: AccountService;
+  categories: CategoryService;
+  transactions: TransactionService;
+}
+
+export function createRecurringService({ db, accounts, categories, transactions }: Dependencies) {
+  async function owned(userId: string, id: string) {
+    const row = await db.recurringPayment.findFirst({ where: { id, userId }, include });
+    if (!row) throw new AppError('NOT_FOUND', 'Recurring payment not found');
+    return row;
+  }
+
+  async function list(userId: string, kind?: Row['kind']) {
+    const rows = await db.recurringPayment.findMany({
+      where: { userId, archivedAt: null, ...(kind ? { kind } : {}) },
+      include,
+      orderBy: [{ nextDueDate: 'asc' }, { createdAt: 'asc' }],
+    });
+    const today = startOfToday();
+    const items = rows.map((row) => presentRecurring(row, today));
+    const live = items.filter((item) => !item.finished);
+    return {
+      items,
+      summary: {
+        monthlyTotal: live
+          .filter((item) => item.currency === DEFAULT_CURRENCY)
+          .reduce((sum, item) => sum + item.monthlyEquivalent, 0),
+        overdueCount: live.filter((item) => item.status === 'OVERDUE').length,
+        dueThisWeek: live.filter((item) => item.daysUntilDue >= 0 && item.daysUntilDue < WEEK_DAYS)
+          .length,
+      },
+    };
+  }
+
+  /** The next payments still to make, overdue first. */
+  async function upcoming(userId: string, take: number) {
+    const rows = await db.recurringPayment.findMany({
+      where: { userId, archivedAt: null },
+      include,
+      orderBy: [{ nextDueDate: 'asc' }, { createdAt: 'asc' }],
+    });
+    const today = startOfToday();
+    return rows
+      .map((row) => presentRecurring(row, today))
+      .filter((item) => !item.finished)
+      .slice(0, take);
+  }
+
+  async function detail(userId: string, id: string) {
+    const row = await owned(userId, id);
+    const occurrences = await db.recurringOccurrence.findMany({
+      where: { recurringId: id },
+      orderBy: { dueDate: 'desc' },
+      take: OCCURRENCES_SHOWN,
+    });
+    return {
+      recurring: presentRecurring(row, startOfToday()),
+      occurrences: occurrences.map(presentOccurrence),
+    };
+  }
+
+  async function checkAccount(userId: string, accountId: string) {
+    const account = await accounts.owned(userId, accountId);
+    if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
+    return account;
+  }
+
+  async function checkCategory(userId: string, categoryId: string) {
+    const category = await categories.owned(userId, categoryId);
+    if (category.kind !== 'EXPENSE') {
+      invalid('categoryId', 'KIND_MISMATCH', 'Choose an expense category');
+    }
+    if (category.archivedAt) invalid('categoryId', 'ARCHIVED', 'This category is archived');
+  }
+
+  function checkInstallments(kind: string, total: number | null | undefined, paid: number) {
+    if (kind !== 'INSTALLMENT') {
+      if (total != null) {
+        invalid('totalInstallments', 'NOT_ALLOWED', 'Only installments have a number of payments');
+      }
+      return;
+    }
+    if (total == null) invalid('totalInstallments', 'REQUIRED', 'How many installments in total?');
+    if (total < paid) invalid('totalInstallments', 'BELOW_PAID', 'Lower than what is already paid');
+  }
+
+  async function create(userId: string, input: CreateInput) {
+    const account = input.accountId ? await checkAccount(userId, input.accountId) : null;
+    if (input.categoryId) await checkCategory(userId, input.categoryId);
+    checkInstallments(input.kind, input.totalInstallments, 0);
+    const currency = input.currency ?? account?.currency ?? DEFAULT_CURRENCY;
+    if (account && account.currency !== currency) {
+      invalid('currency', 'CURRENCY_MISMATCH', "Different from the account's currency");
+    }
+
+    const dueDate = parseDateKey(input.nextDueDate);
+    const row = await db.recurringPayment.create({
+      data: {
+        userId,
+        kind: input.kind,
+        name: input.name,
+        amount: BigInt(input.amount),
+        currency,
+        accountId: input.accountId ?? null,
+        categoryId: input.categoryId ?? null,
+        frequency: input.frequency,
+        nextDueDate: dueDate,
+        anchorDay: Number(input.nextDueDate.slice(8, 10)),
+        remindDaysBefore: input.remindDaysBefore,
+        note: input.note || null,
+        totalInstallments: input.totalInstallments ?? null,
+      },
+      include,
+    });
+    return presentRecurring(row, startOfToday());
+  }
+
+  async function update(userId: string, id: string, input: UpdateInput) {
+    const current = await owned(userId, id);
+    const account = input.accountId ? await checkAccount(userId, input.accountId) : null;
+    if (input.categoryId) await checkCategory(userId, input.categoryId);
+    if (input.totalInstallments !== undefined || current.kind === 'INSTALLMENT') {
+      checkInstallments(
+        current.kind,
+        input.totalInstallments === undefined ? current.totalInstallments : input.totalInstallments,
+        paidCountOf(current),
+      );
+    }
+
+    const currency = input.currency ?? account?.currency ?? current.currency;
+    const effectiveAccount = input.accountId === undefined ? current.account : account;
+    if (effectiveAccount && effectiveAccount.currency !== currency) {
+      invalid('currency', 'CURRENCY_MISMATCH', "Different from the account's currency");
+    }
+
+    const { archived, amount, nextDueDate, note, ...rest } = input;
+    const row = await db.recurringPayment.update({
+      where: { id },
+      data: {
+        ...rest,
+        currency,
+        ...(amount === undefined ? {} : { amount: BigInt(amount) }),
+        ...(note === undefined ? {} : { note: note || null }),
+        ...(nextDueDate === undefined
+          ? {}
+          : {
+              nextDueDate: parseDateKey(nextDueDate),
+              anchorDay: Number(nextDueDate.slice(8, 10)),
+            }),
+        ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
+      },
+      include,
+    });
+    return presentRecurring(row, startOfToday());
+  }
+
+  async function remove(userId: string, id: string) {
+    await owned(userId, id);
+    await db.recurringPayment.delete({ where: { id } });
+  }
+
+  function assertActionable(row: Row) {
+    if (row.archivedAt) throw new AppError('CONFLICT', 'This payment is archived');
+    if (isFinished(row)) throw new AppError('CONFLICT', 'This installment plan is finished');
+  }
+
+  /** Records what happened to the current due date and moves on to the next one. */
+  async function settle(
+    row: Row,
+    status: RecurringOccurrence['status'],
+    amount: bigint,
+    transactionId: string | null,
+  ) {
+    const dueDate = row.nextDueDate;
+    try {
+      return await db.$transaction(async (tx) => {
+        const moved = await tx.recurringPayment.updateMany({
+          where: { id: row.id, nextDueDate: dueDate },
+          data: { nextDueDate: advance(dueDate, row.frequency, row.anchorDay) },
+        });
+        if (moved.count === 0) throw new AppError('CONFLICT', 'This payment just changed');
+        return tx.recurringOccurrence.create({
+          data: { recurringId: row.id, dueDate, status, amount, transactionId },
+        });
+      });
+    } catch (error) {
+      if (transactionId) await db.transaction.deleteMany({ where: { id: transactionId } });
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new AppError('CONFLICT', 'This due date was already settled');
+      }
+      throw error;
+    }
+  }
+
+  async function outcome(
+    userId: string,
+    id: string,
+    occurrence: RecurringOccurrence | null,
+    transactionId: string | null = null,
+  ) {
+    const row = await owned(userId, id);
+    const transaction = transactionId ? await transactions.get(userId, transactionId) : null;
+    return {
+      recurring: presentRecurring(row, startOfToday()),
+      occurrence: occurrence ? presentOccurrence(occurrence) : null,
+      transaction,
+    };
+  }
+
+  async function pay(userId: string, id: string, input: PayInput) {
+    const row = await owned(userId, id);
+    assertActionable(row);
+    const accountId = input.accountId ?? row.accountId;
+    if (!accountId) invalid('accountId', 'REQUIRED', 'Choose the account you paid from');
+    const account = await checkAccount(userId, accountId);
+    if (account.currency !== row.currency) {
+      invalid('accountId', 'CURRENCY_MISMATCH', `Pay this from a ${row.currency} account`);
+    }
+
+    const amount = input.amount ?? toNumber(row.amount);
+    const category = row.categoryId ? null : await categories.byKey(userId, OTHER_CATEGORY.EXPENSE);
+    const created = await transactions.create(userId, {
+      type: 'EXPENSE',
+      accountId,
+      amount,
+      categoryId: row.categoryId ?? category?.id ?? null,
+      title: row.name,
+      ...(category ? { note: row.name } : {}),
+      ...(input.occurredAt ? { occurredAt: input.occurredAt } : {}),
+    });
+    const occurrence = await settle(row, 'PAID', BigInt(amount), created.id);
+    return outcome(userId, id, occurrence, created.id);
+  }
+
+  async function markOutside(userId: string, id: string) {
+    const row = await owned(userId, id);
+    assertActionable(row);
+    return outcome(userId, id, await settle(row, 'PAID_OUTSIDE', row.amount, null));
+  }
+
+  async function skip(userId: string, id: string) {
+    const row = await owned(userId, id);
+    assertActionable(row);
+    return outcome(userId, id, await settle(row, 'SKIPPED', row.amount, null));
+  }
+
+  async function undo(userId: string, id: string) {
+    await owned(userId, id);
+    const last = await db.recurringOccurrence.findFirst({
+      where: { recurringId: id },
+      orderBy: { dueDate: 'desc' },
+    });
+    if (!last) throw new AppError('CONFLICT', 'Nothing to undo');
+    await db.$transaction([
+      db.recurringOccurrence.delete({ where: { id: last.id } }),
+      db.recurringPayment.update({ where: { id }, data: { nextDueDate: last.dueDate } }),
+      ...(last.transactionId
+        ? [db.transaction.deleteMany({ where: { id: last.transactionId, userId } })]
+        : []),
+    ]);
+    return outcome(userId, id, null);
+  }
+
+  async function calendar(userId: string, query: CalendarQuery) {
+    const from = parseDateKey(query.from);
+    const to = parseDateKey(query.to);
+    const span = daysBetween(from, to);
+    if (span < 0) invalid('to', 'BEFORE_FROM', 'The end comes before the start');
+    if (span > MAX_CALENDAR_DAYS) {
+      invalid('to', 'WINDOW_TOO_LARGE', `Ask for at most ${MAX_CALENDAR_DAYS} days at a time`);
+    }
+
+    const rows = await db.recurringPayment.findMany({
+      where: { userId, archivedAt: null },
+      include,
+    });
+    const items = [];
+    for (const row of rows.filter((entry) => !isFinished(entry))) {
+      const remaining = presentInstallment(row)?.remainingCount ?? PROJECTION_LIMIT;
+      let date = row.nextDueDate;
+      for (let step = 0; step < Math.min(remaining, PROJECTION_LIMIT) && date <= to; step++) {
+        if (date >= from) {
+          items.push({
+            date: dateKey(date),
+            recurring: { id: row.id, kind: row.kind, name: row.name },
+            amount: toNumber(row.amount),
+            currency: row.currency,
+          });
+        }
+        date = advance(date, row.frequency, row.anchorDay);
+      }
+    }
+    items.sort(
+      (a, b) => a.date.localeCompare(b.date) || a.recurring.name.localeCompare(b.recurring.name),
+    );
+    return { items };
+  }
+
+  async function suggestions(userId: string) {
+    const since = addMs(new Date(), -SUGGESTION_WINDOW_DAYS * DAY);
+    const [rows, existing] = await Promise.all([
+      db.transaction.findMany({
+        where: { userId, type: 'EXPENSE', title: { not: null }, occurredAt: { gte: since } },
+        select: {
+          title: true,
+          amount: true,
+          accountId: true,
+          categoryId: true,
+          occurredAt: true,
+          account: { select: { currency: true } },
+        },
+      }),
+      db.recurringPayment.findMany({
+        where: { userId, archivedAt: null },
+        select: { name: true, currency: true },
+      }),
+    ]);
+    const payments = rows.flatMap((row) =>
+      row.title?.trim()
+        ? [
+            {
+              title: row.title,
+              amount: toNumber(row.amount),
+              currency: row.account.currency,
+              accountId: row.accountId,
+              categoryId: row.categoryId,
+              occurredAt: row.occurredAt,
+            },
+          ]
+        : [],
+    );
+    return {
+      items: detectRecurring(
+        payments,
+        new Set(existing.map((entry) => normalizeTitle(entry.name))),
+      ),
+    };
+  }
+
+  return {
+    list,
+    upcoming,
+    detail,
+    create,
+    update,
+    remove,
+    pay,
+    markOutside,
+    skip,
+    undo,
+    calendar,
+    suggestions,
+  };
+}
+
+export type RecurringService = ReturnType<typeof createRecurringService>;

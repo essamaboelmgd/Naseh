@@ -7,6 +7,7 @@ import type { SubscriptionService } from '../subscriptions/subscriptions.service
 import type { z } from 'zod';
 import type { createAccountBody, updateAccountBody } from './accounts.schemas.js';
 import { effectOn, movements } from './balances.js';
+import { DEFAULT_MIN_PAYMENT_PERCENT, summarizeCard } from './card.js';
 import type { InstitutionCode } from './institutions.js';
 
 const HISTORY_DAYS = 30;
@@ -14,6 +15,23 @@ const KIND_ORDER = ['BANK', 'WALLET', 'CASH', 'SAVINGS', 'CREDIT_CARD'] as const
 
 type CreateInput = z.output<typeof createAccountBody>;
 type UpdateInput = z.output<typeof updateAccountBody>;
+
+const CARD_FIELDS = ['statementDay', 'dueDay', 'minPaymentPercent'] as const;
+
+/** Statement and payment settings only mean something on a credit card. */
+function assertCardFieldsAllowed(
+  kind: string,
+  input: Partial<Record<(typeof CARD_FIELDS)[number], number | null>>,
+) {
+  if (kind === 'CREDIT_CARD') return;
+  const field = CARD_FIELDS.find((name) => input[name] !== undefined && input[name] !== null);
+  if (field) {
+    throw new AppError('VALIDATION_FAILED', 'Only credit cards have statement and due days', {
+      field,
+      reason: 'NOT_ALLOWED',
+    });
+  }
+}
 
 export function presentAccount(account: Account, balance: bigint) {
   return {
@@ -26,6 +44,9 @@ export function presentAccount(account: Account, balance: bigint) {
     balance: toNumber(balance),
     openingBalance: toNumber(account.openingBalance),
     creditLimit: account.creditLimit === null ? null : toNumber(account.creditLimit),
+    statementDay: account.statementDay,
+    dueDay: account.dueDay,
+    minPaymentPercent: account.minPaymentPercent,
     excludeFromTotal: account.excludeFromTotal,
     archived: account.archivedAt !== null,
     createdAt: account.createdAt.toISOString(),
@@ -132,6 +153,8 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
       db.account.count({ where: { userId, archivedAt: null } }),
     ]);
     await subscriptions.assertWithinQuota(userId, 'accounts', active);
+    assertCardFieldsAllowed(input.kind, input);
+    const isCard = input.kind === 'CREDIT_CARD';
     const account = await db.account.create({
       data: {
         userId,
@@ -143,6 +166,9 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
         openingBalance: BigInt(input.openingBalance),
         creditLimit: input.creditLimit == null ? null : BigInt(input.creditLimit),
         excludeFromTotal: input.excludeFromTotal,
+        statementDay: input.statementDay ?? null,
+        dueDay: input.dueDay ?? null,
+        minPaymentPercent: isCard ? (input.minPaymentPercent ?? DEFAULT_MIN_PAYMENT_PERCENT) : null,
         sortOrder: active,
       },
     });
@@ -150,11 +176,20 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
-    await owned(userId, id);
+    const current = await owned(userId, id);
     const { archived, openingBalance, creditLimit, ...rest } = input;
+    const kind = input.kind ?? current.kind;
+    assertCardFieldsAllowed(kind, rest);
+    const cardDefaults =
+      kind !== 'CREDIT_CARD'
+        ? { statementDay: null, dueDay: null, minPaymentPercent: null }
+        : current.kind !== 'CREDIT_CARD'
+          ? { minPaymentPercent: DEFAULT_MIN_PAYMENT_PERCENT }
+          : {};
     const account = await db.account.update({
       where: { id },
       data: {
+        ...cardDefaults,
         ...rest,
         ...(openingBalance === undefined ? {} : { openingBalance: BigInt(openingBalance) }),
         ...(creditLimit === undefined
@@ -164,6 +199,14 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
       },
     });
     return presentAccount(account, await balanceOf(account));
+  }
+
+  async function card(userId: string, id: string) {
+    const account = await owned(userId, id);
+    if (account.kind !== 'CREDIT_CARD') {
+      throw new AppError('CONFLICT', 'This account is not a credit card');
+    }
+    return summarizeCard(account, await balanceOf(account));
   }
 
   async function remove(userId: string, id: string) {
@@ -190,7 +233,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     return presentAccount(account, BigInt(target));
   }
 
-  return { owned, list, detail, create, update, remove, adjust };
+  return { owned, list, detail, card, create, update, remove, adjust };
 }
 
 export type AccountService = ReturnType<typeof createAccountService>;

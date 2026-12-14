@@ -5,10 +5,14 @@ import type { Database } from '../../lib/prisma.js';
 import type { AccountService } from '../accounts/accounts.service.js';
 import { presentCategoryRef } from '../categories/categories.service.js';
 import { FEES_CATEGORY } from '../categories/defaults.js';
+import type { BudgetService } from '../budgets/budgets.service.js';
+import type { RecurringService } from '../recurring/recurring.service.js';
 import type { TransactionService } from '../transactions/transactions.service.js';
 
 const TOP_CATEGORIES = 5;
 const RECENT = 6;
+const UPCOMING = 5;
+const BUDGETS_SHOWN = 3;
 
 interface StatRow {
   type: string;
@@ -41,9 +45,17 @@ interface Dependencies {
   db: Database;
   accounts: AccountService;
   transactions: TransactionService;
+  budgets: BudgetService;
+  recurring: RecurringService;
 }
 
-export function createDashboardService({ db, accounts, transactions }: Dependencies) {
+export function createDashboardService({
+  db,
+  accounts,
+  transactions,
+  budgets,
+  recurring,
+}: Dependencies) {
   async function overview(userId: string) {
     const now = new Date();
     const user = await db.user.findUniqueOrThrow({
@@ -60,7 +72,7 @@ export function createDashboardService({ db, accounts, transactions }: Dependenc
       ),
     );
 
-    const [rows, categories, accountList, recent] = await Promise.all([
+    const [rows, categories, accountList, recent, upcoming, topBudgets] = await Promise.all([
       db.transaction.findMany({
         where: {
           userId,
@@ -74,6 +86,8 @@ export function createDashboardService({ db, accounts, transactions }: Dependenc
       db.category.findMany({ where: { userId } }),
       accounts.list(userId),
       transactions.recent(userId, RECENT),
+      recurring.upcoming(userId, UPCOMING),
+      budgets.mostUsed(userId, BUDGETS_SHOWN),
     ]);
 
     const current = rows.filter((row) => row.occurredAt >= period.start);
@@ -122,6 +136,8 @@ export function createDashboardService({ db, accounts, transactions }: Dependenc
       topCategories: topCategories(current, categories, spending),
       accounts: accountList,
       recent,
+      upcoming,
+      budgets: topBudgets,
     };
   }
 

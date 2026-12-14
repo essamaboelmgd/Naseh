@@ -82,3 +82,42 @@ export function periodContaining(now: Date, salaryDay = 1): Period {
 export function previousPeriod(period: Period, salaryDay = 1): Period {
   return periodContaining(new Date(period.start.getTime() - 1), salaryDay);
 }
+
+/** A week in Cairo starts on Saturday. */
+export function weekContaining(now: Date): Period {
+  const { year, month, day } = localDate(now);
+  const sinceSaturday = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 1) % 7;
+  return {
+    start: startOfLocalDay(year, month, day - sinceSaturday),
+    end: startOfLocalDay(year, month, day - sinceSaturday + 7),
+  };
+}
+
+export function previousWeek(week: Period): Period {
+  return weekContaining(new Date(week.start.getTime() - 1));
+}
+
+/** Whole local days from `from` to `to`, both Cairo midnights. */
+export function daysBetween(from: Date, to: Date): number {
+  return Math.round((to.getTime() - from.getTime()) / 86_400_000);
+}
+
+export function startOfToday(now = new Date()): Date {
+  const { year, month, day } = localDate(now);
+  return startOfLocalDay(year, month, day);
+}
+
+/** Midnight of a `YYYY-MM-DD` day in Cairo. */
+export function parseDateKey(key: string): Date {
+  const [year = 0, month = 1, day = 1] = key.split('-').map(Number);
+  return startOfLocalDay(year, month, day);
+}
+
+/** Moves `months` ahead and lands on `anchorDay`, or the month's last day when it is shorter. */
+export function addLocalMonths(date: Date, months: number, anchorDay: number): Date {
+  const { year, month } = localDate(date);
+  const target = new Date(Date.UTC(year, month - 1 + months, 1));
+  const y = target.getUTCFullYear();
+  const m = target.getUTCMonth() + 1;
+  return startOfLocalDay(y, m, Math.min(anchorDay, daysInMonth(y, m)));
+}

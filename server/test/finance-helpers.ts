@@ -9,6 +9,10 @@ interface AccountInput {
   currency?: string;
   openingBalance?: number;
   excludeFromTotal?: boolean;
+  creditLimit?: number;
+  statementDay?: number;
+  dueDay?: number;
+  minPaymentPercent?: number;
 }
 
 /** Thin wrappers so each test reads as the story it checks. Amounts are piastres. */
