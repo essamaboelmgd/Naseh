@@ -39,7 +39,21 @@ export async function unwrap<T>(request: Promise<Result<T>>): Promise<T> {
   return result.data as T;
 }
 
+const REASONS: Record<string, string> = {
+  NOTE_REQUIRED: 'اكتب الفلوس دي راحت في إيه.',
+  FUTURE_DATE: 'التاريخ ده لسه مجاش.',
+  SAME_ACCOUNT: 'اختار حسابين مختلفين.',
+  ARCHIVED: 'الحساب أو الفئة دي مؤرشفة.',
+  KIND_MISMATCH: 'الفئة دي مش من النوع ده.',
+  BELOW_REFUNDED: 'المبلغ أقل من اللي اترجع منه.',
+  ABOVE_REMAINING: 'المبلغ أكبر من اللي فاضل يترجع.',
+  NOT_EDITABLE: 'العملية دي يتعدل فيها الاسم والملاحظة والتاريخ بس.',
+};
+
 const MESSAGES: Record<string, string> = {
+  NOT_FOUND: 'الحاجة دي مش موجودة. يمكن اتمسحت.',
+  CONFLICT: 'مينفعش تعمل كده دلوقتي.',
+  PLAN_LIMIT_REACHED: 'خطتك الحالية مش بتسمح بده. جرّب بريميوم.',
   NETWORK: 'مفيش اتصال. اتأكد من النت وجرّب تاني.',
   RATE_LIMITED: 'استنى شوية وجرّب تاني.',
   OTP_INVALID: 'الكود غلط.',
@@ -57,6 +71,9 @@ export function messageFor(error: unknown): string {
     if (error.code === 'RATE_LIMITED' && typeof error.details?.retryAfterSeconds === 'number') {
       return `استنى ${error.details.retryAfterSeconds} ثانية وجرّب تاني.`;
     }
+    const reason =
+      typeof error.details?.reason === 'string' ? REASONS[error.details.reason] : undefined;
+    if (reason) return reason;
     return MESSAGES[error.code] ?? 'حصلت مشكلة. جرّب تاني.';
   }
   return 'حصلت مشكلة. جرّب تاني.';

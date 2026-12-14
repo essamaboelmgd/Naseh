@@ -1,0 +1,59 @@
+import type { Account, Transaction } from '@/lib/api/client';
+import { formatAmount } from '@/lib/format';
+
+export const ACCOUNT_KIND_LABEL: Record<Account['kind'], string> = {
+  BANK: 'حساب بنكي',
+  WALLET: 'محفظة إلكترونية',
+  CASH: 'كاش',
+  CREDIT_CARD: 'كارت ائتمان',
+  SAVINGS: 'توفير وشهادات',
+};
+
+export const ACCOUNT_GROUP_LABEL: Record<Account['kind'], string> = {
+  BANK: 'بنوك',
+  WALLET: 'محافظ إلكترونية',
+  CASH: 'كاش',
+  CREDIT_CARD: 'ائتمان',
+  SAVINGS: 'توفير',
+};
+
+export const ACCOUNT_KINDS = Object.keys(ACCOUNT_KIND_LABEL) as Account['kind'][];
+
+export const TYPE_LABEL: Record<Transaction['type'], string> = {
+  EXPENSE: 'مصروف',
+  INCOME: 'دخل',
+  TRANSFER: 'تحويل',
+  REFUND: 'استرجاع',
+  ADJUSTMENT: 'تعديل رصيد',
+};
+
+const CURRENCY_LABEL: Record<string, string> = { EGP: 'ج.م', USD: '$', EUR: '€', SAR: 'ر.س' };
+export const currencyLabel = (code: string) => CURRENCY_LABEL[code] ?? code;
+
+export const maskedNumber = (last4: string | null) => (last4 ? `*** ${last4}` : null);
+
+export function transactionTitle(transaction: Transaction) {
+  if (transaction.title) return transaction.title;
+  if (transaction.type === 'TRANSFER') return `تحويل لـ${transaction.toAccount?.name ?? ''}`;
+  if (transaction.type === 'ADJUSTMENT') return 'تعديل الرصيد';
+  return transaction.category?.name ?? TYPE_LABEL[transaction.type];
+}
+
+/** Money in is positive, money out is negative, from the user's point of view. */
+export function signedAmount(transaction: Transaction, accountId?: string) {
+  switch (transaction.type) {
+    case 'EXPENSE':
+      return -transaction.amount;
+    case 'TRANSFER':
+      return accountId && transaction.toAccount?.id === accountId
+        ? (transaction.toAmount ?? transaction.amount)
+        : -(transaction.amount + transaction.fee);
+    default:
+      return transaction.amount;
+  }
+}
+
+export function formatSigned(value: number) {
+  if (value === 0) return formatAmount(0);
+  return `${value > 0 ? '+' : '−'} ${formatAmount(Math.abs(value))}`;
+}

@@ -1,0 +1,97 @@
+import { useId } from 'react';
+import { cn } from '@/lib/cn';
+
+interface AreaChartProps {
+  values: readonly number[];
+  /** "onBrand" draws white on the green hero card; "brand" draws green on white. */
+  variant?: 'onBrand' | 'brand' | 'onDark';
+  label: string;
+  className?: string;
+}
+
+const WIDTH = 600;
+const HEIGHT = 160;
+const PAD = 8;
+
+function smoothPath(points: readonly [number, number][]) {
+  if (points.length === 0) return '';
+  const [first, ...rest] = points;
+  if (!first) return '';
+  let path = `M${first[0]},${first[1]}`;
+  let previous = first;
+  for (const point of rest) {
+    const midX = (previous[0] + point[0]) / 2;
+    path += ` C${midX},${previous[1]} ${midX},${point[1]} ${point[0]},${point[1]}`;
+    previous = point;
+  }
+  return path;
+}
+
+const STROKES = { onBrand: '#FFFFFF', brand: '#0BA566', onDark: '#22D493' };
+
+export function AreaChart({ values, variant = 'brand', label, className }: AreaChartProps) {
+  const gradientId = useId();
+  const series = values.length === 1 ? [values[0] ?? 0, values[0] ?? 0] : values;
+  const min = Math.min(0, ...series);
+  const max = Math.max(1, ...series);
+  const points = series.map((value, index): [number, number] => [
+    PAD + (index / Math.max(1, series.length - 1)) * (WIDTH - PAD * 2),
+    PAD + (1 - (value - min) / (max - min)) * (HEIGHT - PAD * 2),
+  ]);
+  const line = smoothPath(points);
+  const last = points.at(-1);
+  const stroke = STROKES[variant];
+
+  return (
+    <div className={cn('relative h-32 w-full', className)} dir="ltr">
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={label}
+        className="size-full overflow-visible"
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+            <stop
+              offset="0%"
+              stopColor={stroke}
+              stopOpacity={variant === 'onBrand' ? 0.35 : 0.25}
+            />
+            <stop offset="100%" stopColor={stroke} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        {last && (
+          <>
+            <path
+              d={`${line} L${last[0]},${HEIGHT} L${PAD},${HEIGHT} Z`}
+              fill={`url(#${gradientId})`}
+            />
+            <path
+              d={line}
+              fill="none"
+              stroke={stroke}
+              strokeWidth={3}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </>
+        )}
+      </svg>
+      {last && (
+        <span
+          aria-hidden
+          className={cn(
+            'absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px]',
+            variant === 'onBrand' ? 'border-white bg-brand-500' : 'bg-white',
+          )}
+          style={{
+            left: `${(last[0] / WIDTH) * 100}%`,
+            top: `${(last[1] / HEIGHT) * 100}%`,
+            borderColor: variant === 'onBrand' ? undefined : stroke,
+          }}
+        />
+      )}
+    </div>
+  );
+}

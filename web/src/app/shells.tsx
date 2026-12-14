@@ -1,5 +1,6 @@
 import {
   CreditCard,
+  ArrowLeftRight,
   House,
   LayoutDashboard,
   ListChecks,
@@ -13,9 +14,11 @@ import { Link } from 'react-router';
 import { AppShell, type NavItem } from '@/components/layout/AppShell';
 import { Badge } from '@/components/ui/Badge';
 import { useMe } from '@/features/auth/session-hooks';
+import { RecordProvider } from '@/features/transactions/RecordProvider';
 
 const APP_NAV: NavItem[] = [
   { to: '/', label: 'الرئيسية', icon: House, end: true },
+  { to: '/transactions', label: 'العمليات', icon: ArrowLeftRight },
   { to: '/subscription', label: 'الاشتراك', icon: CreditCard },
   { to: '/settings', label: 'الإعدادات', icon: Settings },
 ];
@@ -31,10 +34,12 @@ export function UserShell() {
   const me = useMe();
   const isAdmin = me.data?.user.role === 'ADMIN';
   return (
-    <AppShell
-      nav={APP_NAV}
-      footerLink={isAdmin ? { to: '/admin', label: 'الأدمن', icon: Shield } : undefined}
-    />
+    <RecordProvider>
+      <AppShell
+        nav={APP_NAV}
+        footerLink={isAdmin ? { to: '/admin', label: 'الأدمن', icon: Shield } : undefined}
+      />
+    </RecordProvider>
   );
 }
 

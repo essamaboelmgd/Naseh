@@ -9,6 +9,7 @@ import { PublicOnly, RequireAdmin, RequireAuth, RequireOnboarded } from '@/featu
 import { OnboardingPage } from '@/features/auth/OnboardingPage';
 import { SignInPage } from '@/features/auth/SignInPage';
 import { HomePage } from '@/features/home/HomePage';
+import { TransactionsPage } from '@/features/transactions/TransactionsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { SubscriptionPage } from '@/features/subscription/SubscriptionPage';
 
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
         element: <UserShell />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'transactions', element: <TransactionsPage /> },
           { path: 'subscription', element: <SubscriptionPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],
