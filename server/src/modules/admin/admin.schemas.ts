@@ -16,6 +16,8 @@ export const overviewSchema = z
       activeLast7Days: z.number().int(),
       suspended: z.number().int(),
       onboarded: z.number().int(),
+      transactions: z.number().int(),
+      transactionsLast7Days: z.number().int(),
     }),
     plans: z.object({
       FREE: z.number().int(),
@@ -67,6 +69,11 @@ export const adminUserDetail = z
       }),
     ),
     activeSessions: z.number().int(),
+    finance: z.object({
+      accounts: z.number().int(),
+      transactions: z.number().int(),
+      lastTransactionAt: isoDate.nullable(),
+    }),
     audit: z.array(auditEntrySchema),
   })
   .meta({ id: 'AdminUserDetail' });

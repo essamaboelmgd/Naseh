@@ -6,6 +6,7 @@ import { presentUser } from '../users/users.presenter.js';
 import type { IdTokenVerifier } from './google.js';
 import type { OtpService } from './otp.js';
 import type { SessionStore } from './sessions.js';
+import { defaultCategoriesCreate } from '../categories/defaults.js';
 import { ACCESS_TOKEN_TTL_SECONDS, type TokenService } from './tokens.js';
 
 interface AuthServiceDeps {
@@ -50,7 +51,9 @@ export function createAuthService({ db, otp, sessions, tokens, google }: AuthSer
     await otp.verify(phone, code);
 
     const existing = await db.user.findUnique({ where: { phone } });
-    const user = existing ?? (await db.user.create({ data: { phone } }));
+    const user =
+      existing ??
+      (await db.user.create({ data: { phone, categories: defaultCategoriesCreate() } }));
     return issue(user, userAgent, !existing);
   }
 
@@ -65,7 +68,11 @@ export function createAuthService({ db, otp, sessions, tokens, google }: AuthSer
 
     const email = identity.emailVerified ? identity.email : null;
     const byEmail = email ? await db.user.findUnique({ where: { email } }) : null;
-    const user = byEmail ?? (await db.user.create({ data: { email, name: identity.name } }));
+    const user =
+      byEmail ??
+      (await db.user.create({
+        data: { email, name: identity.name, categories: defaultCategoriesCreate() },
+      }));
 
     await db.identity.create({
       data: { userId: user.id, provider: 'GOOGLE', subject: identity.subject },

@@ -1,0 +1,28 @@
+import { z } from 'zod';
+import { isoDate } from '../../lib/http/schemas.js';
+import { accountListResponse } from '../accounts/accounts.schemas.js';
+import { categoryRefSchema } from '../categories/categories.schemas.js';
+import { transactionSchema } from '../transactions/transactions.schemas.js';
+
+const comparison = z.object({
+  total: z.number().int(),
+  previous: z.number().int().describe('Last month, up to the same point in the month'),
+  changePercent: z.number().int().nullable(),
+});
+
+export const dashboardSchema = z
+  .object({
+    currency: z.string(),
+    period: z.object({ start: isoDate, end: isoDate, salaryDay: z.number().int() }),
+    spending: comparison,
+    income: comparison,
+    daily: z
+      .array(z.object({ date: z.string(), spending: z.number().int(), income: z.number().int() }))
+      .describe('Running totals for each day of this month so far'),
+    topCategories: z.array(
+      z.object({ category: categoryRefSchema, total: z.number().int(), share: z.number() }),
+    ),
+    accounts: accountListResponse,
+    recent: z.array(transactionSchema),
+  })
+  .meta({ id: 'Dashboard' });

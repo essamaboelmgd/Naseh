@@ -10,8 +10,12 @@ import { AppError } from './lib/errors.js';
 import { errorHandler } from './lib/http/error-handler.js';
 import { mountEndpoints } from './lib/http/mount.js';
 import { createAuthGuards } from './middleware/authenticate.js';
+import { accountEndpoints } from './modules/accounts/accounts.routes.js';
 import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
+import { categoryEndpoints } from './modules/categories/categories.routes.js';
+import { dashboardEndpoints } from './modules/dashboard/dashboard.routes.js';
+import { transactionEndpoints } from './modules/transactions/transactions.routes.js';
 import { subscriptionEndpoints } from './modules/subscriptions/subscriptions.routes.js';
 import { userEndpoints } from './modules/users/users.routes.js';
 
@@ -63,6 +67,20 @@ export function createApp(container: Container) {
   app.use(
     '/v1',
     mountEndpoints(registry, '/v1', subscriptionEndpoints(container.subscriptions), guards),
+  );
+  app.use(
+    '/v1',
+    mountEndpoints(
+      registry,
+      '/v1',
+      [
+        ...accountEndpoints(container.accounts),
+        ...categoryEndpoints(container.categories),
+        ...transactionEndpoints(container.transactions),
+        ...dashboardEndpoints(container.dashboard),
+      ],
+      guards,
+    ),
   );
   app.use(
     '/v1/admin',

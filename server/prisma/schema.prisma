@@ -66,6 +66,9 @@ model User {
   identities    Identity[]
   sessions      Session[]
   subscriptions Subscription[]
+  accounts      Account[]
+  categories    Category[]
+  transactions  Transaction[]
   adminActions  AuditLog[] @relation("actor")
   auditEntries  AuditLog[] @relation("target")
 
@@ -158,4 +161,114 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([targetUserId])
+}
+
+enum AccountKind {
+  CASH
+  BANK
+  WALLET
+  CREDIT_CARD
+  SAVINGS
+}
+
+enum CategoryKind {
+  EXPENSE
+  INCOME
+}
+
+enum TransactionType {
+  EXPENSE
+  INCOME
+  TRANSFER
+  REFUND
+  ADJUSTMENT
+}
+
+enum TransactionSource {
+  MANUAL
+}
+
+/// Money is stored in piastres. The balance is never stored: it is the opening
+/// balance plus the effect of every transaction (see accounts/balances.ts).
+model Account {
+  id               String      @id @default(uuid()) @db.Uuid
+  userId           String      @db.Uuid
+  name             String
+  kind             AccountKind
+  institution      String?
+  last4            String?     @db.Char(4)
+  currency         String      @default("EGP") @db.Char(3)
+  openingBalance   BigInt      @default(0)
+  creditLimit      BigInt?
+  excludeFromTotal Boolean     @default(false)
+  sortOrder        Int         @default(0)
+  archivedAt       DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[] @relation("source")
+  transfersIn  Transaction[] @relation("destination")
+
+  @@index([userId])
+}
+
+/// Every user gets their own copy of the default categories at sign-up, so all of
+/// them can be renamed or archived. `key` marks the defaults the server relies on.
+model Category {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @db.Uuid
+  key        String?
+  name       String
+  kind       CategoryKind
+  icon       String
+  tone       String
+  parentId   String?      @db.Uuid
+  sortOrder  Int          @default(0)
+  archivedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent       Category?     @relation("subcategories", fields: [parentId], references: [id], onDelete: Cascade)
+  children     Category[]    @relation("subcategories")
+  transactions Transaction[]
+
+  @@unique([userId, key])
+  @@index([userId])
+}
+
+/// `amount` is always positive except for ADJUSTMENT, where its sign is the change.
+/// A transfer is one row: it leaves `accountId` (amount + fee) and enters
+/// `toAccountId` (toAmount when the currencies differ, otherwise amount).
+model Transaction {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @db.Uuid
+  type             TransactionType
+  accountId        String            @db.Uuid
+  toAccountId      String?           @db.Uuid
+  amount           BigInt
+  toAmount         BigInt?
+  fee              BigInt            @default(0)
+  categoryId       String?           @db.Uuid
+  title            String?
+  note             String?
+  occurredAt       DateTime
+  source           TransactionSource @default(MANUAL)
+  excludeFromStats Boolean           @default(false)
+  refundOfId       String?           @db.Uuid
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account   Account       @relation("source", fields: [accountId], references: [id], onDelete: Cascade)
+  toAccount Account?      @relation("destination", fields: [toAccountId], references: [id], onDelete: Cascade)
+  category  Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  refundOf  Transaction?  @relation("refunds", fields: [refundOfId], references: [id], onDelete: Cascade)
+  refunds   Transaction[] @relation("refunds")
+
+  @@index([userId, occurredAt(sort: Desc)])
+  @@index([accountId, occurredAt])
+  @@index([toAccountId])
+  @@index([categoryId])
+  @@index([refundOfId])
 }

@@ -120,6 +120,308 @@ export type Plan = {
     limits: PlanLimits;
 };
 
+export type InstitutionList = {
+    institutions: Array<{
+        code: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise';
+        name: string;
+        kind: 'BANK' | 'WALLET';
+        tone: string;
+        currency: string | null;
+    }>;
+};
+
+export type AccountList = {
+    accounts: Array<Account>;
+    summary: AccountsSummary;
+};
+
+export type Account = {
+    id: string;
+    name: string;
+    kind: 'CASH' | 'BANK' | 'WALLET' | 'CREDIT_CARD' | 'SAVINGS';
+    institution: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise' | null;
+    last4: string | null;
+    currency: string;
+    /**
+     * Piastres
+     */
+    balance: number;
+    openingBalance: number;
+    creditLimit: number | null;
+    excludeFromTotal: boolean;
+    archived: boolean;
+    createdAt: string;
+};
+
+export type AccountsSummary = {
+    currency: string;
+    /**
+     * Accounts in the main currency, excluded ones left out
+     */
+    total: number;
+    /**
+     * Net movement since the salary-day month began
+     */
+    changeThisPeriod: number;
+    byKind: Array<{
+        kind: 'CASH' | 'BANK' | 'WALLET' | 'CREDIT_CARD' | 'SAVINGS';
+        total: number;
+    }>;
+    otherCurrencies: Array<{
+        currency: string;
+        total: number;
+    }>;
+};
+
+export type CreateAccount = {
+    name: string;
+    kind: 'CASH' | 'BANK' | 'WALLET' | 'CREDIT_CARD' | 'SAVINGS';
+    institution?: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise' | null;
+    last4?: string | null;
+    /**
+     * Defaults to the user's currency
+     */
+    currency?: string;
+    openingBalance?: number;
+    creditLimit?: number | null;
+    excludeFromTotal?: boolean;
+};
+
+export type AccountDetail = {
+    account: Account;
+    /**
+     * Balance at the end of each of the last 30 days, Cairo time
+     */
+    history: Array<{
+        date: string;
+        balance: number;
+    }>;
+};
+
+export type UpdateAccount = {
+    name?: string;
+    kind?: 'CASH' | 'BANK' | 'WALLET' | 'CREDIT_CARD' | 'SAVINGS';
+    institution?: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise' | null;
+    last4?: string | null;
+    openingBalance?: number;
+    creditLimit?: number | null;
+    excludeFromTotal?: boolean;
+    archived?: boolean;
+};
+
+export type AdjustBalance = {
+    /**
+     * The real balance now, in piastres
+     */
+    balance: number;
+};
+
+export type CategoryList = {
+    categories: Array<Category>;
+};
+
+export type Category = {
+    id: string;
+    key: string | null;
+    name: string;
+    icon: 'food' | 'cart' | 'bag' | 'car' | 'bolt' | 'home' | 'heart' | 'book' | 'game' | 'phone' | 'gift' | 'repeat' | 'receipt' | 'dots' | 'bank' | 'briefcase' | 'chart' | 'coffee' | 'plane' | 'shirt' | 'baby' | 'paw' | 'tools' | 'sparkles';
+    tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+    kind: 'EXPENSE' | 'INCOME';
+    parentId: string | null;
+    archived: boolean;
+    /**
+     * Needed by the app: can be renamed, not deleted or archived
+     */
+    protected: boolean;
+};
+
+export type CreateCategory = {
+    name: string;
+    kind: 'EXPENSE' | 'INCOME';
+    icon: 'food' | 'cart' | 'bag' | 'car' | 'bolt' | 'home' | 'heart' | 'book' | 'game' | 'phone' | 'gift' | 'repeat' | 'receipt' | 'dots' | 'bank' | 'briefcase' | 'chart' | 'coffee' | 'plane' | 'shirt' | 'baby' | 'paw' | 'tools' | 'sparkles';
+    tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+    /**
+     * Makes it a subcategory, one level deep
+     */
+    parentId?: string | null;
+};
+
+export type UpdateCategory = {
+    name?: string;
+    icon?: 'food' | 'cart' | 'bag' | 'car' | 'bolt' | 'home' | 'heart' | 'book' | 'game' | 'phone' | 'gift' | 'repeat' | 'receipt' | 'dots' | 'bank' | 'briefcase' | 'chart' | 'coffee' | 'plane' | 'shirt' | 'baby' | 'paw' | 'tools' | 'sparkles';
+    tone?: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+    archived?: boolean;
+};
+
+export type TransactionPage = {
+    items: Array<Transaction>;
+    page: number;
+    pageSize: number;
+    total: number;
+    /**
+     * For every match, not just this page, in the main currency
+     */
+    totals: {
+        currency: string;
+        income: number;
+        /**
+         * Expenses and transfer fees, minus refunds
+         */
+        spending: number;
+        net: number;
+    };
+    history: {
+        /**
+         * Older transactions need a plan with full history
+         */
+        limitedFrom: string | null;
+        hiddenCount: number;
+    };
+};
+
+export type Transaction = {
+    id: string;
+    type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT';
+    /**
+     * Piastres. Positive, except an ADJUSTMENT whose sign is the change
+     */
+    amount: number;
+    fee: number;
+    /**
+     * Set when a transfer changes currency
+     */
+    toAmount: number | null;
+    currency: string;
+    account: AccountRef;
+    toAccount: AccountRef & ({
+        [key: string]: unknown;
+    } | null);
+    category: CategoryRef;
+    title: string | null;
+    note: string | null;
+    occurredAt: string;
+    source: 'MANUAL';
+    excludeFromStats: boolean;
+    refundOfId: string | null;
+    refundedAmount: number;
+    createdAt: string;
+};
+
+export type AccountRef = {
+    id: string;
+    name: string;
+    kind: 'CASH' | 'BANK' | 'WALLET' | 'CREDIT_CARD' | 'SAVINGS';
+    institution: string | null;
+    currency: string;
+};
+
+export type CategoryRef = {
+    id: string;
+    key: string | null;
+    name: string;
+    icon: 'food' | 'cart' | 'bag' | 'car' | 'bolt' | 'home' | 'heart' | 'book' | 'game' | 'phone' | 'gift' | 'repeat' | 'receipt' | 'dots' | 'bank' | 'briefcase' | 'chart' | 'coffee' | 'plane' | 'shirt' | 'baby' | 'paw' | 'tools' | 'sparkles';
+    tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+} | null;
+
+export type CreateTransaction = {
+    type: 'EXPENSE' | 'INCOME' | 'TRANSFER';
+    accountId: string;
+    toAccountId?: string | null;
+    amount: number;
+    toAmount?: number | null;
+    fee?: number;
+    categoryId?: string | null;
+    title?: string | null;
+    note?: string | null;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+    excludeFromStats?: boolean;
+};
+
+export type TransferFee = {
+    fee: number;
+    rule: 'INSTAPAY' | null;
+};
+
+export type BulkResult = {
+    count: number;
+};
+
+export type BulkDelete = {
+    ids: Array<string>;
+};
+
+export type BulkCategorize = {
+    ids: Array<string>;
+    categoryId: string;
+};
+
+export type UpdateTransaction = {
+    accountId?: string;
+    toAccountId?: string | null;
+    amount?: number;
+    toAmount?: number | null;
+    fee?: number;
+    categoryId?: string | null;
+    title?: string | null;
+    note?: string | null;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+    excludeFromStats?: boolean;
+};
+
+export type Refund = {
+    /**
+     * Defaults to what is left to refund
+     */
+    amount?: number;
+    occurredAt?: string;
+};
+
+export type Dashboard = {
+    currency: string;
+    period: {
+        start: string;
+        end: string;
+        salaryDay: number;
+    };
+    spending: {
+        total: number;
+        /**
+         * Last month, up to the same point in the month
+         */
+        previous: number;
+        changePercent: number | null;
+    };
+    income: {
+        total: number;
+        /**
+         * Last month, up to the same point in the month
+         */
+        previous: number;
+        changePercent: number | null;
+    };
+    /**
+     * Running totals for each day of this month so far
+     */
+    daily: Array<{
+        date: string;
+        spending: number;
+        income: number;
+    }>;
+    topCategories: Array<{
+        category: CategoryRef;
+        total: number;
+        share: number;
+    }>;
+    accounts: AccountList;
+    recent: Array<Transaction>;
+};
+
 export type AdminOverview = {
     totals: {
         users: number;
@@ -127,6 +429,8 @@ export type AdminOverview = {
         activeLast7Days: number;
         suspended: number;
         onboarded: number;
+        transactions: number;
+        transactionsLast7Days: number;
     };
     plans: {
         FREE: number;
@@ -177,6 +481,11 @@ export type AdminUserDetail = {
         createdAt: string;
     }>;
     activeSessions: number;
+    finance: {
+        accounts: number;
+        transactions: number;
+        lastTransactionAt: string | null;
+    };
     audit: Array<AuditEntry>;
 };
 
@@ -596,6 +905,573 @@ export type PostSubscriptionResumeResponses = {
 };
 
 export type PostSubscriptionResumeResponse = PostSubscriptionResumeResponses[keyof PostSubscriptionResumeResponses];
+
+export type GetInstitutionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/institutions';
+};
+
+export type GetInstitutionsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetInstitutionsError = GetInstitutionsErrors[keyof GetInstitutionsErrors];
+
+export type GetInstitutionsResponses = {
+    /**
+     * Success
+     */
+    200: InstitutionList;
+};
+
+export type GetInstitutionsResponse = GetInstitutionsResponses[keyof GetInstitutionsResponses];
+
+export type GetAccountsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        includeArchived?: 'true' | 'false';
+    };
+    url: '/v1/accounts';
+};
+
+export type GetAccountsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAccountsError = GetAccountsErrors[keyof GetAccountsErrors];
+
+export type GetAccountsResponses = {
+    /**
+     * Success
+     */
+    200: AccountList;
+};
+
+export type GetAccountsResponse = GetAccountsResponses[keyof GetAccountsResponses];
+
+export type PostAccountsData = {
+    body?: CreateAccount;
+    path?: never;
+    query?: never;
+    url: '/v1/accounts';
+};
+
+export type PostAccountsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAccountsError = PostAccountsErrors[keyof PostAccountsErrors];
+
+export type PostAccountsResponses = {
+    /**
+     * Success
+     */
+    201: Account;
+};
+
+export type PostAccountsResponse = PostAccountsResponses[keyof PostAccountsResponses];
+
+export type DeleteAccountsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{id}';
+};
+
+export type DeleteAccountsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAccountsByIdError = DeleteAccountsByIdErrors[keyof DeleteAccountsByIdErrors];
+
+export type DeleteAccountsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteAccountsByIdResponse = DeleteAccountsByIdResponses[keyof DeleteAccountsByIdResponses];
+
+export type GetAccountsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{id}';
+};
+
+export type GetAccountsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAccountsByIdError = GetAccountsByIdErrors[keyof GetAccountsByIdErrors];
+
+export type GetAccountsByIdResponses = {
+    /**
+     * Success
+     */
+    200: AccountDetail;
+};
+
+export type GetAccountsByIdResponse = GetAccountsByIdResponses[keyof GetAccountsByIdResponses];
+
+export type PatchAccountsByIdData = {
+    body?: UpdateAccount;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{id}';
+};
+
+export type PatchAccountsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchAccountsByIdError = PatchAccountsByIdErrors[keyof PatchAccountsByIdErrors];
+
+export type PatchAccountsByIdResponses = {
+    /**
+     * Success
+     */
+    200: Account;
+};
+
+export type PatchAccountsByIdResponse = PatchAccountsByIdResponses[keyof PatchAccountsByIdResponses];
+
+export type PostAccountsByIdAdjustData = {
+    body?: AdjustBalance;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{id}/adjust';
+};
+
+export type PostAccountsByIdAdjustErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAccountsByIdAdjustError = PostAccountsByIdAdjustErrors[keyof PostAccountsByIdAdjustErrors];
+
+export type PostAccountsByIdAdjustResponses = {
+    /**
+     * Success
+     */
+    200: Account;
+};
+
+export type PostAccountsByIdAdjustResponse = PostAccountsByIdAdjustResponses[keyof PostAccountsByIdAdjustResponses];
+
+export type GetCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/categories';
+};
+
+export type GetCategoriesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetCategoriesError = GetCategoriesErrors[keyof GetCategoriesErrors];
+
+export type GetCategoriesResponses = {
+    /**
+     * Success
+     */
+    200: CategoryList;
+};
+
+export type GetCategoriesResponse = GetCategoriesResponses[keyof GetCategoriesResponses];
+
+export type PostCategoriesData = {
+    body?: CreateCategory;
+    path?: never;
+    query?: never;
+    url: '/v1/categories';
+};
+
+export type PostCategoriesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCategoriesError = PostCategoriesErrors[keyof PostCategoriesErrors];
+
+export type PostCategoriesResponses = {
+    /**
+     * Success
+     */
+    201: Category;
+};
+
+export type PostCategoriesResponse = PostCategoriesResponses[keyof PostCategoriesResponses];
+
+export type DeleteCategoriesByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/categories/{id}';
+};
+
+export type DeleteCategoriesByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteCategoriesByIdError = DeleteCategoriesByIdErrors[keyof DeleteCategoriesByIdErrors];
+
+export type DeleteCategoriesByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteCategoriesByIdResponse = DeleteCategoriesByIdResponses[keyof DeleteCategoriesByIdResponses];
+
+export type PatchCategoriesByIdData = {
+    body?: UpdateCategory;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/categories/{id}';
+};
+
+export type PatchCategoriesByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchCategoriesByIdError = PatchCategoriesByIdErrors[keyof PatchCategoriesByIdErrors];
+
+export type PatchCategoriesByIdResponses = {
+    /**
+     * Success
+     */
+    200: Category;
+};
+
+export type PatchCategoriesByIdResponse = PatchCategoriesByIdResponses[keyof PatchCategoriesByIdResponses];
+
+export type GetTransactionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        from?: string;
+        to?: string;
+        accountId?: string;
+        /**
+         * Includes its subcategories
+         */
+        categoryId?: string;
+        type?: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT';
+        /**
+         * Title, note, category or amount
+         */
+        q?: string;
+        minAmount?: number | null;
+        maxAmount?: number | null;
+    };
+    url: '/v1/transactions';
+};
+
+export type GetTransactionsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetTransactionsError = GetTransactionsErrors[keyof GetTransactionsErrors];
+
+export type GetTransactionsResponses = {
+    /**
+     * Success
+     */
+    200: TransactionPage;
+};
+
+export type GetTransactionsResponse = GetTransactionsResponses[keyof GetTransactionsResponses];
+
+export type PostTransactionsData = {
+    body?: CreateTransaction;
+    path?: never;
+    query?: never;
+    url: '/v1/transactions';
+};
+
+export type PostTransactionsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostTransactionsError = PostTransactionsErrors[keyof PostTransactionsErrors];
+
+export type PostTransactionsResponses = {
+    /**
+     * Success
+     */
+    201: Transaction;
+};
+
+export type PostTransactionsResponse = PostTransactionsResponses[keyof PostTransactionsResponses];
+
+export type GetTransactionsTransferFeeData = {
+    body?: never;
+    path?: never;
+    query: {
+        accountId: string;
+        amount: number;
+    };
+    url: '/v1/transactions/transfer-fee';
+};
+
+export type GetTransactionsTransferFeeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetTransactionsTransferFeeError = GetTransactionsTransferFeeErrors[keyof GetTransactionsTransferFeeErrors];
+
+export type GetTransactionsTransferFeeResponses = {
+    /**
+     * Success
+     */
+    200: TransferFee;
+};
+
+export type GetTransactionsTransferFeeResponse = GetTransactionsTransferFeeResponses[keyof GetTransactionsTransferFeeResponses];
+
+export type PostTransactionsBulkDeleteData = {
+    body?: BulkDelete;
+    path?: never;
+    query?: never;
+    url: '/v1/transactions/bulk-delete';
+};
+
+export type PostTransactionsBulkDeleteErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostTransactionsBulkDeleteError = PostTransactionsBulkDeleteErrors[keyof PostTransactionsBulkDeleteErrors];
+
+export type PostTransactionsBulkDeleteResponses = {
+    /**
+     * Success
+     */
+    200: BulkResult;
+};
+
+export type PostTransactionsBulkDeleteResponse = PostTransactionsBulkDeleteResponses[keyof PostTransactionsBulkDeleteResponses];
+
+export type PostTransactionsBulkCategorizeData = {
+    body?: BulkCategorize;
+    path?: never;
+    query?: never;
+    url: '/v1/transactions/bulk-categorize';
+};
+
+export type PostTransactionsBulkCategorizeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostTransactionsBulkCategorizeError = PostTransactionsBulkCategorizeErrors[keyof PostTransactionsBulkCategorizeErrors];
+
+export type PostTransactionsBulkCategorizeResponses = {
+    /**
+     * Success
+     */
+    200: BulkResult;
+};
+
+export type PostTransactionsBulkCategorizeResponse = PostTransactionsBulkCategorizeResponses[keyof PostTransactionsBulkCategorizeResponses];
+
+export type DeleteTransactionsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/transactions/{id}';
+};
+
+export type DeleteTransactionsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteTransactionsByIdError = DeleteTransactionsByIdErrors[keyof DeleteTransactionsByIdErrors];
+
+export type DeleteTransactionsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteTransactionsByIdResponse = DeleteTransactionsByIdResponses[keyof DeleteTransactionsByIdResponses];
+
+export type GetTransactionsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/transactions/{id}';
+};
+
+export type GetTransactionsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetTransactionsByIdError = GetTransactionsByIdErrors[keyof GetTransactionsByIdErrors];
+
+export type GetTransactionsByIdResponses = {
+    /**
+     * Success
+     */
+    200: Transaction;
+};
+
+export type GetTransactionsByIdResponse = GetTransactionsByIdResponses[keyof GetTransactionsByIdResponses];
+
+export type PatchTransactionsByIdData = {
+    body?: UpdateTransaction;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/transactions/{id}';
+};
+
+export type PatchTransactionsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchTransactionsByIdError = PatchTransactionsByIdErrors[keyof PatchTransactionsByIdErrors];
+
+export type PatchTransactionsByIdResponses = {
+    /**
+     * Success
+     */
+    200: Transaction;
+};
+
+export type PatchTransactionsByIdResponse = PatchTransactionsByIdResponses[keyof PatchTransactionsByIdResponses];
+
+export type PostTransactionsByIdRefundData = {
+    body?: Refund;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/transactions/{id}/refund';
+};
+
+export type PostTransactionsByIdRefundErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostTransactionsByIdRefundError = PostTransactionsByIdRefundErrors[keyof PostTransactionsByIdRefundErrors];
+
+export type PostTransactionsByIdRefundResponses = {
+    /**
+     * Success
+     */
+    201: Transaction;
+};
+
+export type PostTransactionsByIdRefundResponse = PostTransactionsByIdRefundResponses[keyof PostTransactionsByIdRefundResponses];
+
+export type GetDashboardData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/dashboard';
+};
+
+export type GetDashboardErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetDashboardError = GetDashboardErrors[keyof GetDashboardErrors];
+
+export type GetDashboardResponses = {
+    /**
+     * Success
+     */
+    200: Dashboard;
+};
+
+export type GetDashboardResponse = GetDashboardResponses[keyof GetDashboardResponses];
 
 export type GetAdminOverviewData = {
     body?: never;

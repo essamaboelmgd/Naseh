@@ -1,0 +1,161 @@
+import type { Category } from '../../generated/prisma/client.js';
+import { toNumber } from '../../lib/money.js';
+import { addLocalDays, dateKey, periodContaining, previousPeriod } from '../../lib/period.js';
+import type { Database } from '../../lib/prisma.js';
+import type { AccountService } from '../accounts/accounts.service.js';
+import { presentCategoryRef } from '../categories/categories.service.js';
+import { FEES_CATEGORY } from '../categories/defaults.js';
+import type { TransactionService } from '../transactions/transactions.service.js';
+
+const TOP_CATEGORIES = 5;
+const RECENT = 6;
+
+interface StatRow {
+  type: string;
+  amount: bigint;
+  fee: bigint;
+  categoryId: string | null;
+  occurredAt: Date;
+}
+
+/** What a row adds to spending and income. Refunds lower spending; fees count as spending. */
+function contribution(row: StatRow) {
+  switch (row.type) {
+    case 'EXPENSE':
+      return { spending: row.amount, income: 0n };
+    case 'REFUND':
+      return { spending: -row.amount, income: 0n };
+    case 'TRANSFER':
+      return { spending: row.fee, income: 0n };
+    case 'INCOME':
+      return { spending: 0n, income: row.amount };
+    default:
+      return { spending: 0n, income: 0n };
+  }
+}
+
+const percentChange = (total: bigint, previous: bigint) =>
+  previous > 0n ? Math.round((Number(total - previous) / Number(previous)) * 100) : null;
+
+interface Dependencies {
+  db: Database;
+  accounts: AccountService;
+  transactions: TransactionService;
+}
+
+export function createDashboardService({ db, accounts, transactions }: Dependencies) {
+  async function overview(userId: string) {
+    const now = new Date();
+    const user = await db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { currency: true, salaryDay: true },
+    });
+    const salaryDay = user.salaryDay ?? 1;
+    const period = periodContaining(now, salaryDay);
+    const previous = previousPeriod(period, salaryDay);
+    const previousCutoff = new Date(
+      Math.min(
+        previous.end.getTime(),
+        previous.start.getTime() + (now.getTime() - period.start.getTime()),
+      ),
+    );
+
+    const [rows, categories, accountList, recent] = await Promise.all([
+      db.transaction.findMany({
+        where: {
+          userId,
+          excludeFromStats: false,
+          account: { currency: user.currency },
+          occurredAt: { gte: previous.start, lt: period.end },
+          type: { in: ['EXPENSE', 'REFUND', 'TRANSFER', 'INCOME'] },
+        },
+        select: { type: true, amount: true, fee: true, categoryId: true, occurredAt: true },
+      }),
+      db.category.findMany({ where: { userId } }),
+      accounts.list(userId),
+      transactions.recent(userId, RECENT),
+    ]);
+
+    const current = rows.filter((row) => row.occurredAt >= period.start);
+    const earlier = rows.filter(
+      (row) => row.occurredAt < previousCutoff && row.occurredAt < period.start,
+    );
+    const sum = (list: StatRow[], key: 'spending' | 'income') =>
+      list.reduce((total, row) => total + contribution(row)[key], 0n);
+
+    const spending = sum(current, 'spending');
+    const income = sum(current, 'income');
+    const previousSpending = sum(earlier, 'spending');
+    const previousIncome = sum(earlier, 'income');
+
+    const daily = [];
+    let runningSpending = 0n;
+    let runningIncome = 0n;
+    for (let day = period.start; day <= now && day < period.end; day = addLocalDays(day, 1)) {
+      const next = addLocalDays(day, 1);
+      for (const row of current.filter((r) => r.occurredAt >= day && r.occurredAt < next)) {
+        const { spending: s, income: i } = contribution(row);
+        runningSpending += s;
+        runningIncome += i;
+      }
+      daily.push({
+        date: dateKey(day),
+        spending: toNumber(runningSpending),
+        income: toNumber(runningIncome),
+      });
+    }
+
+    return {
+      currency: user.currency,
+      period: { start: period.start.toISOString(), end: period.end.toISOString(), salaryDay },
+      spending: {
+        total: toNumber(spending),
+        previous: toNumber(previousSpending),
+        changePercent: percentChange(spending, previousSpending),
+      },
+      income: {
+        total: toNumber(income),
+        previous: toNumber(previousIncome),
+        changePercent: percentChange(income, previousIncome),
+      },
+      daily,
+      topCategories: topCategories(current, categories, spending),
+      accounts: accountList,
+      recent,
+    };
+  }
+
+  /** Subcategories roll up into their parent; transfer fees land in "fees". */
+  function topCategories(rows: StatRow[], categories: Category[], spending: bigint) {
+    const byId = new Map(categories.map((category) => [category.id, category]));
+    const fees = categories.find((category) => category.key === FEES_CATEGORY);
+    const totals = new Map<string, bigint>();
+    for (const row of rows) {
+      const amount = contribution(row).spending;
+      const categoryId = row.type === 'TRANSFER' ? fees?.id : row.categoryId;
+      if (amount === 0n || !categoryId) continue;
+      const category = byId.get(categoryId);
+      const rootId = category?.parentId ?? categoryId;
+      totals.set(rootId, (totals.get(rootId) ?? 0n) + amount);
+    }
+    return [...totals]
+      .filter(([, total]) => total > 0n)
+      .sort(([, a], [, b]) => (b > a ? 1 : b < a ? -1 : 0))
+      .slice(0, TOP_CATEGORIES)
+      .flatMap(([id, total]) => {
+        const category = byId.get(id);
+        if (!category) return [];
+        return [
+          {
+            category: presentCategoryRef(category),
+            total: toNumber(total),
+            share: spending > 0n ? Math.round((Number(total) / Number(spending)) * 1000) / 10 : 0,
+          },
+        ];
+      });
+  }
+
+  return { overview };
+}
+
+export type DashboardService = ReturnType<typeof createDashboardService>;

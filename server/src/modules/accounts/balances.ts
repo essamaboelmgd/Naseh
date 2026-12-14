@@ -1,0 +1,57 @@
+import { Prisma } from '../../generated/prisma/client.js';
+import type { Database } from '../../lib/prisma.js';
+
+/**
+ * How a transaction moves money. Keep the SQL below and `effectOn` in step:
+ * EXPENSE   -amount            on the account
+ * INCOME    +amount            on the account
+ * REFUND    +amount            on the account
+ * ADJUSTMENT +amount (signed)  on the account
+ * TRANSFER  -(amount + fee)    on the account, +(toAmount ?? amount) on toAccount
+ */
+export interface MovingTransaction {
+  type: string;
+  accountId: string;
+  toAccountId: string | null;
+  amount: bigint;
+  toAmount: bigint | null;
+  fee: bigint;
+}
+
+export function effectOn(tx: MovingTransaction, accountId: string): bigint {
+  let effect = 0n;
+  if (tx.accountId === accountId) {
+    if (tx.type === 'EXPENSE') effect -= tx.amount;
+    else if (tx.type === 'TRANSFER') effect -= tx.amount + tx.fee;
+    else effect += tx.amount;
+  }
+  if (tx.type === 'TRANSFER' && tx.toAccountId === accountId) {
+    effect += tx.toAmount ?? tx.amount;
+  }
+  return effect;
+}
+
+/** Net movement per account for one user, optionally only from `since`. */
+export async function movements(
+  db: Database,
+  userId: string,
+  since?: Date,
+): Promise<Map<string, bigint>> {
+  const window = since ? Prisma.sql`AND "occurredAt" >= ${since}` : Prisma.empty;
+  const rows = await db.$queryRaw<{ accountId: string; delta: bigint }[]>`
+    SELECT "accountId", SUM(delta)::bigint AS delta FROM (
+      SELECT "accountId",
+        CASE "type"
+          WHEN 'EXPENSE' THEN -"amount"
+          WHEN 'TRANSFER' THEN -("amount" + "fee")
+          ELSE "amount"
+        END AS delta
+      FROM "Transaction" WHERE "userId" = ${userId}::uuid ${window}
+      UNION ALL
+      SELECT "toAccountId" AS "accountId", COALESCE("toAmount", "amount") AS delta
+      FROM "Transaction"
+      WHERE "userId" = ${userId}::uuid AND "type" = 'TRANSFER' ${window}
+    ) AS moves
+    GROUP BY "accountId"`;
+  return new Map(rows.map((row) => [row.accountId, row.delta]));
+}

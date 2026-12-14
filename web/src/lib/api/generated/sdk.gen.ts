@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetMeData, GetMeErrors, GetMeResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses } from './types.gen';
+import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetMeData, GetMeErrors, GetMeResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -165,6 +165,231 @@ export const postSubscriptionCancel = <ThrowOnError extends boolean = false>(opt
 export const postSubscriptionResume = <ThrowOnError extends boolean = false>(options?: Options<PostSubscriptionResumeData, ThrowOnError>): RequestResult<PostSubscriptionResumeResponses, PostSubscriptionResumeErrors, ThrowOnError> => (options?.client ?? client).post<PostSubscriptionResumeResponses, PostSubscriptionResumeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/subscription/resume',
+    ...options
+});
+
+/**
+ * Egyptian banks and wallets an account can belong to
+ */
+export const getInstitutions = <ThrowOnError extends boolean = false>(options?: Options<GetInstitutionsData, ThrowOnError>): RequestResult<GetInstitutionsResponses, GetInstitutionsErrors, ThrowOnError> => (options?.client ?? client).get<GetInstitutionsResponses, GetInstitutionsErrors, ThrowOnError>({ url: '/v1/institutions', ...options });
+
+/**
+ * Accounts with live balances and totals
+ */
+export const getAccounts = <ThrowOnError extends boolean = false>(options?: Options<GetAccountsData, ThrowOnError>): RequestResult<GetAccountsResponses, GetAccountsErrors, ThrowOnError> => (options?.client ?? client).get<GetAccountsResponses, GetAccountsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/accounts',
+    ...options
+});
+
+/**
+ * Add an account, wallet, card or cash
+ */
+export const postAccounts = <ThrowOnError extends boolean = false>(options?: Options<PostAccountsData, ThrowOnError>): RequestResult<PostAccountsResponses, PostAccountsErrors, ThrowOnError> => (options?.client ?? client).post<PostAccountsResponses, PostAccountsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/accounts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete an account and every transaction in or out of it
+ */
+export const deleteAccountsById = <ThrowOnError extends boolean = false>(options: Options<DeleteAccountsByIdData, ThrowOnError>): RequestResult<DeleteAccountsByIdResponses, DeleteAccountsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAccountsByIdResponses, DeleteAccountsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/accounts/{id}',
+    ...options
+});
+
+/**
+ * One account with its balance over the last 30 days
+ */
+export const getAccountsById = <ThrowOnError extends boolean = false>(options: Options<GetAccountsByIdData, ThrowOnError>): RequestResult<GetAccountsByIdResponses, GetAccountsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetAccountsByIdResponses, GetAccountsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/accounts/{id}',
+    ...options
+});
+
+/**
+ * Rename, archive or change an account
+ */
+export const patchAccountsById = <ThrowOnError extends boolean = false>(options: Options<PatchAccountsByIdData, ThrowOnError>): RequestResult<PatchAccountsByIdResponses, PatchAccountsByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchAccountsByIdResponses, PatchAccountsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/accounts/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set the real balance; the difference is recorded outside the stats
+ */
+export const postAccountsByIdAdjust = <ThrowOnError extends boolean = false>(options: Options<PostAccountsByIdAdjustData, ThrowOnError>): RequestResult<PostAccountsByIdAdjustResponses, PostAccountsByIdAdjustErrors, ThrowOnError> => (options.client ?? client).post<PostAccountsByIdAdjustResponses, PostAccountsByIdAdjustErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/accounts/{id}/adjust',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Expense and income categories, defaults included
+ */
+export const getCategories = <ThrowOnError extends boolean = false>(options?: Options<GetCategoriesData, ThrowOnError>): RequestResult<GetCategoriesResponses, GetCategoriesErrors, ThrowOnError> => (options?.client ?? client).get<GetCategoriesResponses, GetCategoriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/categories',
+    ...options
+});
+
+/**
+ * Add a category or subcategory
+ */
+export const postCategories = <ThrowOnError extends boolean = false>(options?: Options<PostCategoriesData, ThrowOnError>): RequestResult<PostCategoriesResponses, PostCategoriesErrors, ThrowOnError> => (options?.client ?? client).post<PostCategoriesResponses, PostCategoriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/categories',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a category; its transactions move to the parent or to "other"
+ */
+export const deleteCategoriesById = <ThrowOnError extends boolean = false>(options: Options<DeleteCategoriesByIdData, ThrowOnError>): RequestResult<DeleteCategoriesByIdResponses, DeleteCategoriesByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCategoriesByIdResponses, DeleteCategoriesByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/categories/{id}',
+    ...options
+});
+
+/**
+ * Rename, recolor or archive a category
+ */
+export const patchCategoriesById = <ThrowOnError extends boolean = false>(options: Options<PatchCategoriesByIdData, ThrowOnError>): RequestResult<PatchCategoriesByIdResponses, PatchCategoriesByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchCategoriesByIdResponses, PatchCategoriesByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/categories/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Search and filter transactions, newest first, with totals
+ */
+export const getTransactions = <ThrowOnError extends boolean = false>(options?: Options<GetTransactionsData, ThrowOnError>): RequestResult<GetTransactionsResponses, GetTransactionsErrors, ThrowOnError> => (options?.client ?? client).get<GetTransactionsResponses, GetTransactionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions',
+    ...options
+});
+
+/**
+ * Record an expense, income or transfer
+ */
+export const postTransactions = <ThrowOnError extends boolean = false>(options?: Options<PostTransactionsData, ThrowOnError>): RequestResult<PostTransactionsResponses, PostTransactionsErrors, ThrowOnError> => (options?.client ?? client).post<PostTransactionsResponses, PostTransactionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * The fee a transfer from this account usually costs
+ */
+export const getTransactionsTransferFee = <ThrowOnError extends boolean = false>(options: Options<GetTransactionsTransferFeeData, ThrowOnError>): RequestResult<GetTransactionsTransferFeeResponses, GetTransactionsTransferFeeErrors, ThrowOnError> => (options.client ?? client).get<GetTransactionsTransferFeeResponses, GetTransactionsTransferFeeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions/transfer-fee',
+    ...options
+});
+
+/**
+ * Delete up to 100 transactions
+ */
+export const postTransactionsBulkDelete = <ThrowOnError extends boolean = false>(options?: Options<PostTransactionsBulkDeleteData, ThrowOnError>): RequestResult<PostTransactionsBulkDeleteResponses, PostTransactionsBulkDeleteErrors, ThrowOnError> => (options?.client ?? client).post<PostTransactionsBulkDeleteResponses, PostTransactionsBulkDeleteErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions/bulk-delete',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Move up to 100 transactions to one category
+ */
+export const postTransactionsBulkCategorize = <ThrowOnError extends boolean = false>(options?: Options<PostTransactionsBulkCategorizeData, ThrowOnError>): RequestResult<PostTransactionsBulkCategorizeResponses, PostTransactionsBulkCategorizeErrors, ThrowOnError> => (options?.client ?? client).post<PostTransactionsBulkCategorizeResponses, PostTransactionsBulkCategorizeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions/bulk-categorize',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a transaction and its refunds
+ */
+export const deleteTransactionsById = <ThrowOnError extends boolean = false>(options: Options<DeleteTransactionsByIdData, ThrowOnError>): RequestResult<DeleteTransactionsByIdResponses, DeleteTransactionsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTransactionsByIdResponses, DeleteTransactionsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions/{id}',
+    ...options
+});
+
+/**
+ * One transaction
+ */
+export const getTransactionsById = <ThrowOnError extends boolean = false>(options: Options<GetTransactionsByIdData, ThrowOnError>): RequestResult<GetTransactionsByIdResponses, GetTransactionsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetTransactionsByIdResponses, GetTransactionsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions/{id}',
+    ...options
+});
+
+/**
+ * Change a transaction
+ */
+export const patchTransactionsById = <ThrowOnError extends boolean = false>(options: Options<PatchTransactionsByIdData, ThrowOnError>): RequestResult<PatchTransactionsByIdResponses, PatchTransactionsByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchTransactionsByIdResponses, PatchTransactionsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Record money coming back for an expense
+ */
+export const postTransactionsByIdRefund = <ThrowOnError extends boolean = false>(options: Options<PostTransactionsByIdRefundData, ThrowOnError>): RequestResult<PostTransactionsByIdRefundResponses, PostTransactionsByIdRefundErrors, ThrowOnError> => (options.client ?? client).post<PostTransactionsByIdRefundResponses, PostTransactionsByIdRefundErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/transactions/{id}/refund',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Home screen: this month against last month, accounts and latest activity
+ */
+export const getDashboard = <ThrowOnError extends boolean = false>(options?: Options<GetDashboardData, ThrowOnError>): RequestResult<GetDashboardResponses, GetDashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetDashboardResponses, GetDashboardErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/dashboard',
     ...options
 });
 

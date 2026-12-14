@@ -1,0 +1,196 @@
+import type { Account } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/errors.js';
+import { toNumber } from '../../lib/money.js';
+import { addLocalDays, dateKey, periodContaining } from '../../lib/period.js';
+import type { Database } from '../../lib/prisma.js';
+import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
+import type { z } from 'zod';
+import type { createAccountBody, updateAccountBody } from './accounts.schemas.js';
+import { effectOn, movements } from './balances.js';
+import type { InstitutionCode } from './institutions.js';
+
+const HISTORY_DAYS = 30;
+const KIND_ORDER = ['BANK', 'WALLET', 'CASH', 'SAVINGS', 'CREDIT_CARD'] as const;
+
+type CreateInput = z.output<typeof createAccountBody>;
+type UpdateInput = z.output<typeof updateAccountBody>;
+
+export function presentAccount(account: Account, balance: bigint) {
+  return {
+    id: account.id,
+    name: account.name,
+    kind: account.kind,
+    institution: account.institution as InstitutionCode | null,
+    last4: account.last4,
+    currency: account.currency,
+    balance: toNumber(balance),
+    openingBalance: toNumber(account.openingBalance),
+    creditLimit: account.creditLimit === null ? null : toNumber(account.creditLimit),
+    excludeFromTotal: account.excludeFromTotal,
+    archived: account.archivedAt !== null,
+    createdAt: account.createdAt.toISOString(),
+  };
+}
+
+export function createAccountService(db: Database, subscriptions: SubscriptionService) {
+  async function owned(userId: string, id: string) {
+    const account = await db.account.findFirst({ where: { id, userId } });
+    if (!account) throw new AppError('NOT_FOUND', 'Account not found');
+    return account;
+  }
+
+  async function balanceOf(account: Account) {
+    const moved = await movements(db, account.userId);
+    return account.openingBalance + (moved.get(account.id) ?? 0n);
+  }
+
+  async function list(userId: string, includeArchived = false) {
+    const user = await db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { currency: true, salaryDay: true },
+    });
+    const period = periodContaining(new Date(), user.salaryDay ?? 1);
+    const [accounts, moved, movedThisPeriod] = await Promise.all([
+      db.account.findMany({
+        where: { userId, ...(includeArchived ? {} : { archivedAt: null }) },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      }),
+      movements(db, userId),
+      movements(db, userId, period.start),
+    ]);
+
+    const presented = accounts.map((account) =>
+      presentAccount(account, account.openingBalance + (moved.get(account.id) ?? 0n)),
+    );
+    const counted = accounts.filter((a) => !a.excludeFromTotal && a.archivedAt === null);
+    const main = counted.filter((a) => a.currency === user.currency);
+    const balance = (a: Account) => a.openingBalance + (moved.get(a.id) ?? 0n);
+
+    const byKind = KIND_ORDER.map((kind) => ({
+      kind,
+      total: toNumber(main.filter((a) => a.kind === kind).reduce((s, a) => s + balance(a), 0n)),
+    })).filter((entry) => main.some((a) => a.kind === entry.kind));
+
+    const others = new Map<string, bigint>();
+    for (const account of counted.filter((a) => a.currency !== user.currency)) {
+      others.set(account.currency, (others.get(account.currency) ?? 0n) + balance(account));
+    }
+
+    return {
+      accounts: presented,
+      summary: {
+        currency: user.currency,
+        total: toNumber(main.reduce((sum, a) => sum + balance(a), 0n)),
+        changeThisPeriod: toNumber(
+          main.reduce((sum, a) => sum + (movedThisPeriod.get(a.id) ?? 0n), 0n),
+        ),
+        byKind,
+        otherCurrencies: [...others].map(([currency, total]) => ({
+          currency,
+          total: toNumber(total),
+        })),
+      },
+    };
+  }
+
+  async function detail(userId: string, id: string) {
+    const account = await owned(userId, id);
+    const balance = await balanceOf(account);
+    const today = addLocalDays(new Date(), 0);
+    const firstDay = addLocalDays(today, -(HISTORY_DAYS - 1));
+    const recent = await db.transaction.findMany({
+      where: {
+        userId,
+        occurredAt: { gte: firstDay },
+        OR: [{ accountId: id }, { toAccountId: id }],
+      },
+      select: {
+        type: true,
+        accountId: true,
+        toAccountId: true,
+        amount: true,
+        toAmount: true,
+        fee: true,
+        occurredAt: true,
+      },
+    });
+
+    const history = Array.from({ length: HISTORY_DAYS }, (_, index) => {
+      const dayEnd = addLocalDays(firstDay, index + 1);
+      const later = recent
+        .filter((tx) => tx.occurredAt >= dayEnd)
+        .reduce((sum, tx) => sum + effectOn(tx, id), 0n);
+      return { date: dateKey(addLocalDays(firstDay, index)), balance: toNumber(balance - later) };
+    });
+
+    return { account: presentAccount(account, balance), history };
+  }
+
+  async function create(userId: string, input: CreateInput) {
+    const [user, active] = await Promise.all([
+      db.user.findUniqueOrThrow({ where: { id: userId }, select: { currency: true } }),
+      db.account.count({ where: { userId, archivedAt: null } }),
+    ]);
+    await subscriptions.assertWithinQuota(userId, 'accounts', active);
+    const account = await db.account.create({
+      data: {
+        userId,
+        name: input.name,
+        kind: input.kind,
+        institution: input.institution ?? null,
+        last4: input.last4 ?? null,
+        currency: input.currency ?? user.currency,
+        openingBalance: BigInt(input.openingBalance),
+        creditLimit: input.creditLimit == null ? null : BigInt(input.creditLimit),
+        excludeFromTotal: input.excludeFromTotal,
+        sortOrder: active,
+      },
+    });
+    return presentAccount(account, account.openingBalance);
+  }
+
+  async function update(userId: string, id: string, input: UpdateInput) {
+    await owned(userId, id);
+    const { archived, openingBalance, creditLimit, ...rest } = input;
+    const account = await db.account.update({
+      where: { id },
+      data: {
+        ...rest,
+        ...(openingBalance === undefined ? {} : { openingBalance: BigInt(openingBalance) }),
+        ...(creditLimit === undefined
+          ? {}
+          : { creditLimit: creditLimit === null ? null : BigInt(creditLimit) }),
+        ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
+      },
+    });
+    return presentAccount(account, await balanceOf(account));
+  }
+
+  async function remove(userId: string, id: string) {
+    await owned(userId, id);
+    await db.account.delete({ where: { id } });
+  }
+
+  async function adjust(userId: string, id: string, target: number) {
+    const account = await owned(userId, id);
+    const difference = BigInt(target) - (await balanceOf(account));
+    if (difference !== 0n) {
+      await db.transaction.create({
+        data: {
+          userId,
+          type: 'ADJUSTMENT',
+          accountId: id,
+          amount: difference,
+          title: 'تعديل الرصيد',
+          occurredAt: new Date(),
+          excludeFromStats: true,
+        },
+      });
+    }
+    return presentAccount(account, BigInt(target));
+  }
+
+  return { owned, list, detail, create, update, remove, adjust };
+}
+
+export type AccountService = ReturnType<typeof createAccountService>;

@@ -151,3 +151,31 @@ describe('admin console', () => {
       .expect(404);
   });
 });
+
+describe('finance activity', () => {
+  it('counts accounts and transactions in the overview and per user', async () => {
+    const admin = await signInAsAdmin();
+    const member = await signIn('01044444444');
+    const cash = await http
+      .post('/v1/accounts')
+      .set('Authorization', member.bearer)
+      .send({ name: 'كاش', kind: 'CASH' })
+      .expect(201);
+    const categories = await http.get('/v1/categories').set('Authorization', member.bearer);
+    const food = categories.body.categories.find((c: { key: string }) => c.key === 'food');
+    await http
+      .post('/v1/transactions')
+      .set('Authorization', member.bearer)
+      .send({ type: 'EXPENSE', accountId: cash.body.id, amount: 1_000, categoryId: food.id })
+      .expect(201);
+
+    const overview = await http.get('/v1/admin/overview').set('Authorization', admin.bearer);
+    expect(overview.body.totals).toMatchObject({ transactions: 1, transactionsLast7Days: 1 });
+
+    const detail = await http
+      .get(`/v1/admin/users/${member.user.id}`)
+      .set('Authorization', admin.bearer)
+      .expect(200);
+    expect(detail.body.finance).toMatchObject({ accounts: 1, transactions: 1 });
+  });
+});

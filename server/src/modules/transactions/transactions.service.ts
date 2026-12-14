@@ -1,0 +1,421 @@
+import type { Prisma } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/errors.js';
+import { toNumber } from '../../lib/money.js';
+import type { Database } from '../../lib/prisma.js';
+import { DAY, addMs } from '../../lib/time.js';
+import type { z } from 'zod';
+import type { AccountService } from '../accounts/accounts.service.js';
+import type { CategoryService } from '../categories/categories.service.js';
+import { presentCategoryRef } from '../categories/categories.service.js';
+import { OTHER_CATEGORY } from '../categories/defaults.js';
+import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
+import { suggestedTransferFee } from './fees.js';
+import type {
+  createTransactionBody,
+  listTransactionsQuery,
+  refundBody,
+  updateTransactionBody,
+} from './transactions.schemas.js';
+
+/** Free plans see this many days back; balances always count everything. */
+export const FREE_HISTORY_DAYS = 90;
+
+type CreateInput = z.output<typeof createTransactionBody>;
+type UpdateInput = z.output<typeof updateTransactionBody>;
+type ListQuery = z.output<typeof listTransactionsQuery>;
+
+const accountRef = {
+  select: { id: true, name: true, kind: true, institution: true, currency: true },
+} as const;
+
+const include = {
+  account: accountRef,
+  toAccount: accountRef,
+  category: true,
+  refunds: { select: { amount: true } },
+} satisfies Prisma.TransactionInclude;
+
+type Row = Prisma.TransactionGetPayload<{ include: typeof include }>;
+
+interface Draft {
+  type: 'EXPENSE' | 'INCOME' | 'TRANSFER';
+  accountId: string;
+  toAccountId: string | null;
+  amount: number;
+  toAmount: number | null;
+  fee: number;
+  categoryId: string | null;
+  title: string | null;
+  note: string | null;
+  occurredAt: Date;
+}
+
+const refunded = (row: Row) => row.refunds.reduce((sum, refund) => sum + refund.amount, 0n);
+
+function present(row: Row) {
+  return {
+    id: row.id,
+    type: row.type,
+    amount: toNumber(row.amount),
+    fee: toNumber(row.fee),
+    toAmount: row.toAmount === null ? null : toNumber(row.toAmount),
+    currency: row.account.currency,
+    account: row.account,
+    toAccount: row.toAccount,
+    category: row.category ? presentCategoryRef(row.category) : null,
+    title: row.title,
+    note: row.note,
+    occurredAt: row.occurredAt.toISOString(),
+    source: row.source,
+    excludeFromStats: row.excludeFromStats,
+    refundOfId: row.refundOfId,
+    refundedAmount: toNumber(refunded(row)),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function invalid(field: string, reason: string, message: string): never {
+  throw new AppError('VALIDATION_FAILED', message, { field, reason });
+}
+
+const ARABIC_DIGITS = /[٠-٩]/g;
+function searchedAmount(q: string): bigint | null {
+  const normalized = q
+    .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[,٬]/g, '');
+  const value = Number(normalized);
+  return Number.isFinite(value) && value > 0 ? BigInt(Math.round(value * 100)) : null;
+}
+
+interface Dependencies {
+  db: Database;
+  subscriptions: SubscriptionService;
+  accounts: AccountService;
+  categories: CategoryService;
+}
+
+export function createTransactionService({
+  db,
+  subscriptions,
+  accounts,
+  categories,
+}: Dependencies) {
+  async function owned(userId: string, id: string) {
+    const row = await db.transaction.findFirst({ where: { id, userId }, include });
+    if (!row) throw new AppError('NOT_FOUND', 'Transaction not found');
+    return row;
+  }
+
+  async function filters(userId: string, query: ListQuery) {
+    const conditions: Prisma.TransactionWhereInput[] = [{ userId }];
+    if (query.from) conditions.push({ occurredAt: { gte: new Date(query.from) } });
+    if (query.to) conditions.push({ occurredAt: { lt: new Date(query.to) } });
+    if (query.type) conditions.push({ type: query.type });
+    if (query.accountId) {
+      conditions.push({ OR: [{ accountId: query.accountId }, { toAccountId: query.accountId }] });
+    }
+    if (query.categoryId) {
+      await categories.owned(userId, query.categoryId);
+      const children = await db.category.findMany({
+        where: { userId, parentId: query.categoryId },
+        select: { id: true },
+      });
+      conditions.push({ categoryId: { in: [query.categoryId, ...children.map((c) => c.id)] } });
+    }
+    if (query.minAmount !== undefined)
+      conditions.push({ amount: { gte: BigInt(query.minAmount) } });
+    if (query.maxAmount !== undefined)
+      conditions.push({ amount: { lte: BigInt(query.maxAmount) } });
+    if (query.q) {
+      const text = { contains: query.q, mode: 'insensitive' as const };
+      const amount = searchedAmount(query.q);
+      conditions.push({
+        OR: [
+          { title: text },
+          { note: text },
+          { category: { name: text } },
+          { account: { name: text } },
+          ...(amount === null ? [] : [{ amount }]),
+        ],
+      });
+    }
+    return conditions;
+  }
+
+  async function totalsFor(where: Prisma.TransactionWhereInput, currency: string) {
+    const rows = await db.transaction.groupBy({
+      by: ['type'],
+      where: { AND: [where, { excludeFromStats: false, account: { currency } }] },
+      _sum: { amount: true, fee: true },
+    });
+    const sum = (type: string, field: 'amount' | 'fee') =>
+      rows.find((row) => row.type === type)?._sum[field] ?? 0n;
+    const income = sum('INCOME', 'amount');
+    const spending = sum('EXPENSE', 'amount') + sum('TRANSFER', 'fee') - sum('REFUND', 'amount');
+    return {
+      currency,
+      income: toNumber(income),
+      spending: toNumber(spending),
+      net: toNumber(income - spending),
+    };
+  }
+
+  async function list(userId: string, query: ListQuery) {
+    const [user, plan, conditions] = await Promise.all([
+      db.user.findUniqueOrThrow({ where: { id: userId }, select: { currency: true } }),
+      subscriptions.current(userId),
+      filters(userId, query),
+    ]);
+    const limitedFrom = plan.limits.fullHistory
+      ? null
+      : addMs(new Date(), -FREE_HISTORY_DAYS * DAY);
+    const visible: Prisma.TransactionWhereInput = {
+      AND: [...conditions, ...(limitedFrom ? [{ occurredAt: { gte: limitedFrom } }] : [])],
+    };
+
+    const [rows, total, hiddenCount, totals] = await Promise.all([
+      db.transaction.findMany({
+        where: visible,
+        include,
+        orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      }),
+      db.transaction.count({ where: visible }),
+      limitedFrom
+        ? db.transaction.count({
+            where: { AND: [...conditions, { occurredAt: { lt: limitedFrom } }] },
+          })
+        : Promise.resolve(0),
+      totalsFor(visible, user.currency),
+    ]);
+
+    return {
+      items: rows.map(present),
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      totals,
+      history: { limitedFrom: limitedFrom?.toISOString() ?? null, hiddenCount },
+    };
+  }
+
+  async function recent(userId: string, take: number) {
+    const rows = await db.transaction.findMany({
+      where: { userId },
+      include,
+      orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
+      take,
+    });
+    return rows.map(present);
+  }
+
+  async function validate(userId: string, draft: Draft) {
+    const ids = [draft.accountId, draft.toAccountId].filter((id): id is string => id !== null);
+    const found = await db.account.findMany({ where: { userId, id: { in: ids } } });
+    const account = found.find((a) => a.id === draft.accountId);
+    if (!account) throw new AppError('NOT_FOUND', 'Account not found');
+    if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
+    if (draft.occurredAt.getTime() > Date.now() + DAY) {
+      invalid('occurredAt', 'FUTURE_DATE', 'Transactions cannot be dated in the future');
+    }
+
+    if (draft.type === 'TRANSFER') {
+      if (!draft.toAccountId) invalid('toAccountId', 'REQUIRED', 'Choose where the money goes');
+      if (draft.toAccountId === draft.accountId) {
+        invalid('toAccountId', 'SAME_ACCOUNT', 'Pick two different accounts');
+      }
+      const destination = found.find((a) => a.id === draft.toAccountId);
+      if (!destination) throw new AppError('NOT_FOUND', 'Account not found');
+      if (destination.archivedAt) invalid('toAccountId', 'ARCHIVED', 'This account is archived');
+      if (draft.categoryId) invalid('categoryId', 'NOT_ALLOWED', 'Transfers have no category');
+      const sameCurrency = destination.currency === account.currency;
+      if (sameCurrency && draft.toAmount !== null) {
+        invalid('toAmount', 'NOT_ALLOWED', 'Only for transfers between currencies');
+      }
+      if (!sameCurrency && draft.toAmount === null) {
+        invalid('toAmount', 'REQUIRED', 'How much arrived in the other currency?');
+      }
+      return;
+    }
+
+    if (draft.toAccountId || draft.toAmount !== null || draft.fee > 0) {
+      invalid('toAccountId', 'NOT_ALLOWED', 'Only transfers have a destination or a fee');
+    }
+    if (!draft.categoryId) invalid('categoryId', 'REQUIRED', 'Choose a category');
+    const category = await categories.owned(userId, draft.categoryId);
+    if (category.kind !== draft.type) {
+      invalid(
+        'categoryId',
+        'KIND_MISMATCH',
+        `This category is not for ${draft.type.toLowerCase()}`,
+      );
+    }
+    if (category.archivedAt) invalid('categoryId', 'ARCHIVED', 'This category is archived');
+    if (category.key === OTHER_CATEGORY[draft.type] && !draft.note && !draft.title) {
+      invalid('note', 'NOTE_REQUIRED', 'Write what it was for');
+    }
+  }
+
+  const toData = (draft: Draft) => ({
+    accountId: draft.accountId,
+    toAccountId: draft.toAccountId,
+    amount: BigInt(draft.amount),
+    toAmount: draft.toAmount === null ? null : BigInt(draft.toAmount),
+    fee: BigInt(draft.fee),
+    categoryId: draft.categoryId,
+    title: draft.title || null,
+    note: draft.note || null,
+    occurredAt: draft.occurredAt,
+  });
+
+  async function create(userId: string, input: CreateInput) {
+    const draft: Draft = {
+      type: input.type,
+      accountId: input.accountId,
+      toAccountId: input.toAccountId ?? null,
+      amount: input.amount,
+      toAmount: input.toAmount ?? null,
+      fee: input.fee ?? 0,
+      categoryId: input.categoryId ?? null,
+      title: input.title ?? null,
+      note: input.note ?? null,
+      occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
+    };
+    await validate(userId, draft);
+    const row = await db.transaction.create({
+      data: {
+        userId,
+        type: draft.type,
+        excludeFromStats: input.excludeFromStats ?? false,
+        ...toData(draft),
+      },
+      include,
+    });
+    return present(row);
+  }
+
+  async function update(userId: string, id: string, input: UpdateInput) {
+    const current = await owned(userId, id);
+    if (current.type === 'REFUND' || current.type === 'ADJUSTMENT') {
+      const touched = Object.keys(input).filter(
+        (key) => input[key as keyof UpdateInput] !== undefined,
+      );
+      const fixed = touched.filter((key) => !['title', 'note', 'occurredAt'].includes(key));
+      const [first] = fixed;
+      if (first) invalid(first, 'NOT_EDITABLE', 'Only the title, note and date can change here');
+      const row = await db.transaction.update({
+        where: { id },
+        data: {
+          ...(input.title === undefined ? {} : { title: input.title || null }),
+          ...(input.note === undefined ? {} : { note: input.note || null }),
+          ...(input.occurredAt ? { occurredAt: new Date(input.occurredAt) } : {}),
+        },
+        include,
+      });
+      return present(row);
+    }
+
+    const kept = <T>(value: T | undefined, fallback: T) => (value === undefined ? fallback : value);
+    const draft: Draft = {
+      type: current.type,
+      accountId: input.accountId ?? current.accountId,
+      toAccountId: kept(input.toAccountId, current.toAccountId),
+      amount: input.amount ?? toNumber(current.amount),
+      toAmount: kept(input.toAmount, current.toAmount === null ? null : toNumber(current.toAmount)),
+      fee: input.fee ?? toNumber(current.fee),
+      categoryId: kept(input.categoryId, current.categoryId),
+      title: kept(input.title, current.title),
+      note: kept(input.note, current.note),
+      occurredAt: input.occurredAt ? new Date(input.occurredAt) : current.occurredAt,
+    };
+    if (BigInt(draft.amount) < refunded(current)) {
+      invalid('amount', 'BELOW_REFUNDED', 'Lower than what was already refunded');
+    }
+    await validate(userId, draft);
+    const row = await db.transaction.update({
+      where: { id },
+      data: {
+        ...toData(draft),
+        ...(input.excludeFromStats === undefined
+          ? {}
+          : { excludeFromStats: input.excludeFromStats }),
+      },
+      include,
+    });
+    return present(row);
+  }
+
+  async function remove(userId: string, id: string) {
+    const { count } = await db.transaction.deleteMany({ where: { id, userId } });
+    if (count === 0) throw new AppError('NOT_FOUND', 'Transaction not found');
+  }
+
+  async function refund(userId: string, id: string, input: z.output<typeof refundBody>) {
+    const original = await owned(userId, id);
+    if (original.type !== 'EXPENSE') {
+      throw new AppError('CONFLICT', 'Only expenses can be refunded');
+    }
+    const remaining = original.amount - refunded(original);
+    if (remaining <= 0n) throw new AppError('CONFLICT', 'This expense is already fully refunded');
+    const amount = input.amount === undefined ? remaining : BigInt(input.amount);
+    if (amount > remaining) {
+      throw new AppError('VALIDATION_FAILED', 'More than what is left to refund', {
+        field: 'amount',
+        reason: 'ABOVE_REMAINING',
+        max: toNumber(remaining),
+      });
+    }
+    const row = await db.transaction.create({
+      data: {
+        userId,
+        type: 'REFUND',
+        accountId: original.accountId,
+        categoryId: original.categoryId,
+        amount,
+        title: original.title,
+        refundOfId: original.id,
+        occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
+      },
+      include,
+    });
+    return present(row);
+  }
+
+  async function bulkDelete(userId: string, ids: string[]) {
+    const { count } = await db.transaction.deleteMany({ where: { userId, id: { in: ids } } });
+    return { count };
+  }
+
+  async function bulkCategorize(userId: string, ids: string[], categoryId: string) {
+    const category = await categories.owned(userId, categoryId);
+    if (category.archivedAt) invalid('categoryId', 'ARCHIVED', 'This category is archived');
+    const types =
+      category.kind === 'EXPENSE' ? (['EXPENSE', 'REFUND'] as const) : (['INCOME'] as const);
+    const { count } = await db.transaction.updateMany({
+      where: { userId, id: { in: ids }, type: { in: [...types] } },
+      data: { categoryId },
+    });
+    return { count };
+  }
+
+  async function transferFee(userId: string, accountId: string, amount: number) {
+    const account = await accounts.owned(userId, accountId);
+    return suggestedTransferFee(account.institution, amount);
+  }
+
+  return {
+    list,
+    recent,
+    get: async (userId: string, id: string) => present(await owned(userId, id)),
+    create,
+    update,
+    remove,
+    refund,
+    bulkDelete,
+    bulkCategorize,
+    transferFee,
+  };
+}
+
+export type TransactionService = ReturnType<typeof createTransactionService>;

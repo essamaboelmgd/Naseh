@@ -1,6 +1,7 @@
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
 import type { Database } from './lib/prisma.js';
+import { createAccountService } from './modules/accounts/accounts.service.js';
 import { createAdminService } from './modules/admin/admin.service.js';
 import { createAuthService } from './modules/auth/auth.service.js';
 import { createGoogleVerifier, type IdTokenVerifier } from './modules/auth/google.js';
@@ -8,7 +9,10 @@ import { createOtpService } from './modules/auth/otp.js';
 import { createSessionStore } from './modules/auth/sessions.js';
 import { createSmsSender, type SmsSender } from './modules/auth/sms.js';
 import { createTokenService } from './modules/auth/tokens.js';
+import { createCategoryService } from './modules/categories/categories.service.js';
+import { createDashboardService } from './modules/dashboard/dashboard.service.js';
 import { createSubscriptionService } from './modules/subscriptions/subscriptions.service.js';
+import { createTransactionService } from './modules/transactions/transactions.service.js';
 import { createUserService } from './modules/users/users.service.js';
 
 export interface Overrides {
@@ -27,6 +31,9 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
   });
   const google = overrides.google ?? createGoogleVerifier(env.GOOGLE_CLIENT_IDS);
   const subscriptions = createSubscriptionService(db);
+  const accounts = createAccountService(db, subscriptions);
+  const categories = createCategoryService(db);
+  const transactions = createTransactionService({ db, subscriptions, accounts, categories });
 
   return {
     env,
@@ -36,6 +43,10 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     auth: createAuthService({ db, otp, sessions, tokens, google }),
     users: createUserService(db, subscriptions),
     subscriptions,
+    accounts,
+    categories,
+    transactions,
+    dashboard: createDashboardService({ db, accounts, transactions }),
     admin: createAdminService({ db, subscriptions, sessions }),
   };
 }
