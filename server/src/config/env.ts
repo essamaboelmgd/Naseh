@@ -26,6 +26,7 @@ const schema = z
       .regex(/^\d{6}$/)
       .optional()
       .or(z.literal('').transform(() => undefined)),
+    COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('strict'),
     AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(60),
     GOOGLE_CLIENT_IDS: z
       .string()
@@ -40,6 +41,10 @@ const schema = z
   .refine((env) => !(env.NODE_ENV === 'production' && env.OTP_FIXED_CODE), {
     error: 'OTP_FIXED_CODE must not be set in production',
     path: ['OTP_FIXED_CODE'],
+  })
+  .refine((env) => env.COOKIE_SAME_SITE !== 'none' || env.NODE_ENV === 'production', {
+    error: 'COOKIE_SAME_SITE=none needs HTTPS, so only production may use it',
+    path: ['COOKIE_SAME_SITE'],
   });
 
 export type Env = z.infer<typeof schema>;

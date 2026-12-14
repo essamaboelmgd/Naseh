@@ -1244,20 +1244,24 @@
             "$ref": "#/components/schemas/AccountRef"
           },
           "toAccount": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/AccountRef"
               },
               {
-                "type": [
-                  "object",
-                  "null"
-                ]
+                "type": "null"
               }
             ]
           },
           "category": {
-            "$ref": "#/components/schemas/CategoryRef"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CategoryRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "title": {
             "type": [
@@ -1358,10 +1362,7 @@
         ]
       },
       "CategoryRef": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": "object",
         "properties": {
           "id": {
             "type": "string",

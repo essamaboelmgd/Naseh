@@ -8,6 +8,8 @@ import { UsersPage } from '@/features/admin/UsersPage';
 import { PublicOnly, RequireAdmin, RequireAuth, RequireOnboarded } from '@/features/auth/guards';
 import { OnboardingPage } from '@/features/auth/OnboardingPage';
 import { SignInPage } from '@/features/auth/SignInPage';
+import { AccountDetailPage } from '@/features/accounts/AccountDetailPage';
+import { AccountsPage } from '@/features/accounts/AccountsPage';
 import { HomePage } from '@/features/home/HomePage';
 import { TransactionsPage } from '@/features/transactions/TransactionsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -44,6 +46,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomePage /> },
           { path: 'transactions', element: <TransactionsPage /> },
+          { path: 'accounts', element: <AccountsPage /> },
+          { path: 'accounts/:id', element: <AccountDetailPage /> },
           { path: 'subscription', element: <SubscriptionPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],

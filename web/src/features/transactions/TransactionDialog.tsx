@@ -245,7 +245,6 @@ export function TransactionDialog({ open, request, onClose }: TransactionDialogP
             label="التاريخ"
             type="datetime-local"
             value={state.occurredAt}
-            max={new Date(Date.now() + 60_000).toISOString().slice(0, 16)}
             onChange={(event) => {
               set('occurredAt', event.target.value);
             }}

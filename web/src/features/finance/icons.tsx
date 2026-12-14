@@ -1,82 +1,8 @@
-import {
-  ArrowLeftRight,
-  Baby,
-  Banknote,
-  BookOpen,
-  Briefcase,
-  CarFront,
-  ChartLine,
-  Coffee,
-  CreditCard,
-  Ellipsis,
-  Gamepad2,
-  Gift,
-  Heart,
-  House,
-  Landmark,
-  PawPrint,
-  PiggyBank,
-  Plane,
-  ReceiptText,
-  Repeat,
-  Scale,
-  Shirt,
-  ShoppingBag,
-  ShoppingCart,
-  Smartphone,
-  Sparkles,
-  Utensils,
-  Wallet,
-  Wrench,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
-import type { Account, Category, Transaction } from '@/lib/api/client';
+import { ArrowLeftRight, Ellipsis, Scale, type LucideIcon } from 'lucide-react';
+import type { Account, Transaction } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
+import { ACCOUNT_ICONS, ACCOUNT_TONES, CATEGORY_ICONS } from './icon-maps';
 import { TONE_CLASSES, type Tone } from './tones';
-
-export const CATEGORY_ICONS: Record<Category['icon'], LucideIcon> = {
-  food: Utensils,
-  cart: ShoppingCart,
-  bag: ShoppingBag,
-  car: CarFront,
-  bolt: Zap,
-  home: House,
-  heart: Heart,
-  book: BookOpen,
-  game: Gamepad2,
-  phone: Smartphone,
-  gift: Gift,
-  repeat: Repeat,
-  receipt: ReceiptText,
-  dots: Ellipsis,
-  bank: Landmark,
-  briefcase: Briefcase,
-  chart: ChartLine,
-  coffee: Coffee,
-  plane: Plane,
-  shirt: Shirt,
-  baby: Baby,
-  paw: PawPrint,
-  tools: Wrench,
-  sparkles: Sparkles,
-};
-
-export const ACCOUNT_ICONS: Record<Account['kind'], LucideIcon> = {
-  BANK: Landmark,
-  WALLET: Wallet,
-  CASH: Banknote,
-  CREDIT_CARD: CreditCard,
-  SAVINGS: PiggyBank,
-};
-
-const ACCOUNT_TONES: Record<Account['kind'], Tone> = {
-  BANK: 'blue',
-  WALLET: 'green',
-  CASH: 'gray',
-  CREDIT_CARD: 'violet',
-  SAVINGS: 'amber',
-};
 
 const SIZES = {
   sm: 'size-9 rounded-[10px] [&_svg]:size-4',

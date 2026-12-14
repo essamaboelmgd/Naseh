@@ -4,6 +4,7 @@ import {
   House,
   LayoutDashboard,
   ListChecks,
+  WalletCards,
   ScrollText,
   Settings,
   Shield,
@@ -19,6 +20,7 @@ import { RecordProvider } from '@/features/transactions/RecordProvider';
 const APP_NAV: NavItem[] = [
   { to: '/', label: 'الرئيسية', icon: House, end: true },
   { to: '/transactions', label: 'العمليات', icon: ArrowLeftRight },
+  { to: '/accounts', label: 'الحسابات', icon: WalletCards },
   { to: '/subscription', label: 'الاشتراك', icon: CreditCard },
   { to: '/settings', label: 'الإعدادات', icon: Settings },
 ];

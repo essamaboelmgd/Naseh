@@ -59,7 +59,10 @@ export function createApp(container: Container) {
     mountEndpoints(
       registry,
       '/v1/auth',
-      authEndpoints(container.auth, env.NODE_ENV === 'production'),
+      authEndpoints(container.auth, {
+        secure: env.NODE_ENV === 'production',
+        sameSite: env.COOKIE_SAME_SITE,
+      }),
       guards,
     ),
   );

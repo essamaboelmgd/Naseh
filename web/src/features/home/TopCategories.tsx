@@ -1,5 +1,6 @@
 import { Card, CardHeader } from '@/components/ui/Card';
-import { CATEGORY_ICONS, IconBadge } from '@/features/finance/icons';
+import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
+import { IconBadge } from '@/features/finance/icons';
 import { Money } from '@/features/finance/Money';
 import type { Dashboard } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
@@ -17,7 +18,7 @@ const BAR_TONES: Record<string, string> = {
 };
 
 export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
-  const entries = dashboard.topCategories.filter((entry) => entry.category);
+  const entries = dashboard.topCategories;
   return (
     <Card className="p-6">
       <CardHeader title="صرفت على إيه" description="أكبر الفئات الشهر ده" />
@@ -25,32 +26,30 @@ export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
         <p className="mt-6 text-body text-ink-600">لما تسجّل مصروفات هتظهر هنا مقسمة على الفئات.</p>
       ) : (
         <ul className="mt-6 flex flex-col gap-5">
-          {entries.map(({ category, total, share }) =>
-            category ? (
-              <li key={category.id} className="flex items-center gap-3">
-                <IconBadge icon={CATEGORY_ICONS[category.icon]} tone={category.tone} size="sm" />
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-body-strong">{category.name}</span>
-                    <Money value={total} currency={dashboard.currency} />
-                  </div>
-                  <div
-                    className="h-1.5 overflow-hidden rounded-pill bg-bg-soft"
-                    role="meter"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={share}
-                    aria-label={`${category.name} ${formatCount(share)}٪`}
-                  >
-                    <div
-                      className={`h-full rounded-pill ${BAR_TONES[category.tone] ?? 'bg-ink-400'}`}
-                      style={{ width: `${Math.max(2, share)}%` }}
-                    />
-                  </div>
+          {entries.map(({ category, total, share }) => (
+            <li key={category.id} className="flex items-center gap-3">
+              <IconBadge icon={CATEGORY_ICONS[category.icon]} tone={category.tone} size="sm" />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="truncate text-body-strong">{category.name}</span>
+                  <Money value={total} currency={dashboard.currency} />
                 </div>
-              </li>
-            ) : null,
-          )}
+                <div
+                  className="h-1.5 overflow-hidden rounded-pill bg-bg-soft"
+                  role="meter"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={share}
+                  aria-label={`${category.name} ${formatCount(share)}٪`}
+                >
+                  <div
+                    className={`h-full rounded-pill ${BAR_TONES[category.tone] ?? 'bg-ink-400'}`}
+                    style={{ width: `${Math.max(2, share)}%` }}
+                  />
+                </div>
+              </div>
+            </li>
+          ))}
         </ul>
       )}
     </Card>

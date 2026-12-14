@@ -17,19 +17,24 @@ export const REFRESH_COOKIE = 'naseh_refresh';
 const COOKIE_PATH = '/v1/auth';
 const tag = 'Auth';
 
+export interface CookiePolicy {
+  secure: boolean;
+  sameSite: 'strict' | 'lax' | 'none';
+}
+
 const isWebClient = (req: Request) => req.get('x-client') === 'web';
 
 function deliver(
   req: Request,
   res: Response,
   session: Awaited<ReturnType<AuthService['refresh']>>,
-  secure: boolean,
+  cookie: CookiePolicy,
 ) {
   if (!isWebClient(req)) return session;
   res.cookie(REFRESH_COOKIE, session.refreshToken, {
     httpOnly: true,
-    secure,
-    sameSite: 'strict',
+    secure: cookie.secure,
+    sameSite: cookie.sameSite,
     path: COOKIE_PATH,
     maxAge: REFRESH_TOKEN_TTL_MS,
   });
@@ -44,7 +49,7 @@ function readRefreshToken(req: Request, bodyToken: string | undefined) {
   return token;
 }
 
-export function authEndpoints(auth: AuthService, secureCookies: boolean) {
+export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
   return [
     endpoint({
       method: 'get',
@@ -78,7 +83,7 @@ export function authEndpoints(auth: AuthService, secureCookies: boolean) {
           req,
           res,
           await auth.signInWithPhone(body.phone, body.code, req.get('user-agent')),
-          secureCookies,
+          cookie,
         ),
     }),
     endpoint({
@@ -90,12 +95,7 @@ export function authEndpoints(auth: AuthService, secureCookies: boolean) {
       body: googleBody,
       response: authSession,
       handler: async ({ req, res, body }) =>
-        deliver(
-          req,
-          res,
-          await auth.signInWithGoogle(body.idToken, req.get('user-agent')),
-          secureCookies,
-        ),
+        deliver(req, res, await auth.signInWithGoogle(body.idToken, req.get('user-agent')), cookie),
     }),
     endpoint({
       method: 'post',
@@ -110,7 +110,7 @@ export function authEndpoints(auth: AuthService, secureCookies: boolean) {
           req,
           res,
           await auth.refresh(readRefreshToken(req, body.refreshToken), req.get('user-agent')),
-          secureCookies,
+          cookie,
         ),
     }),
     endpoint({

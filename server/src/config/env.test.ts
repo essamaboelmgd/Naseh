@@ -24,4 +24,12 @@ describe('loadEnv', () => {
       /OTP_FIXED_CODE/,
     );
   });
+
+  it('allows cross-site refresh cookies only in production', () => {
+    expect(loadEnv(base).COOKIE_SAME_SITE).toBe('strict');
+    expect(() => loadEnv({ ...base, COOKIE_SAME_SITE: 'none' })).toThrow(/COOKIE_SAME_SITE/);
+    expect(
+      loadEnv({ ...base, NODE_ENV: 'production', COOKIE_SAME_SITE: 'none' }).COOKIE_SAME_SITE,
+    ).toBe('none');
+  });
 });

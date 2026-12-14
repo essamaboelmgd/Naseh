@@ -1,6 +1,6 @@
 import { ListFilter, Plus, Search, Sparkles } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/layout/AppShell';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -45,7 +45,8 @@ export function TransactionsPage() {
   const categories = useCategories();
 
   const [type, setType] = useState<TypeFilter>('ALL');
-  const [accountId, setAccountId] = useState('');
+  const [params] = useSearchParams();
+  const [accountId, setAccountId] = useState(params.get('accountId') ?? '');
   const [categoryId, setCategoryId] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);

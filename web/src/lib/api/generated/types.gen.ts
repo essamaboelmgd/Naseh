@@ -460,11 +460,8 @@ export type Transaction = {
   toAmount: number | null;
   currency: string;
   account: AccountRef;
-  toAccount: AccountRef &
-    ({
-      [key: string]: unknown;
-    } | null);
-  category: CategoryRef;
+  toAccount: AccountRef | null;
+  category: CategoryRef | null;
   title: string | null;
   note: string | null;
   occurredAt: string;
@@ -513,7 +510,7 @@ export type CategoryRef = {
     | 'tools'
     | 'sparkles';
   tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
-} | null;
+};
 
 export type CreateTransaction = {
   type: 'EXPENSE' | 'INCOME' | 'TRANSFER';

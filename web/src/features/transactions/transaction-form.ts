@@ -108,6 +108,7 @@ export function toUpdateBody(
     occurredAt: new Date(state.occurredAt).toISOString(),
   };
   if (editing.type === 'REFUND' || editing.type === 'ADJUSTMENT') return words;
-  const { type: _type, ...rest } = toCreateBody(state, needsToAmount);
-  return { ...rest, ...words };
+  const created: Partial<CreateTransaction> = toCreateBody(state, needsToAmount);
+  delete created.type;
+  return { ...created, ...words };
 }

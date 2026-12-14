@@ -1,6 +1,6 @@
 import type { Category } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { CATEGORY_ICONS } from '@/features/finance/icons';
+import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
 import { TONE_CLASSES } from '@/features/finance/tones';
 
 interface CategoryPickerProps {
