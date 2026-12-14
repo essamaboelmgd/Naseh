@@ -1,0 +1,11 @@
+**/*.md
+coverage/
+dist/
+legacy/
+mobile/
+package-lock.json
+server/src/generated/
+shared/openapi.json
+web/src/lib/api/generated/
+web/src/lib/api/schema.d.ts
+web/src/styles/tokens.css

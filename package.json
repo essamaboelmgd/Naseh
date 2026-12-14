@@ -1,0 +1,31 @@
+{
+  "name": "naseh",
+  "private": true,
+  "workspaces": [
+    "shared/tokens",
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "tokens": "npm run build -w @naseh/tokens",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3"
+  },
+  "allowScripts": {
+    "@embedded-postgres/windows-x64@19.0.0-beta.20": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
+    "@embedded-postgres/linux-x64": true
+  }
+}

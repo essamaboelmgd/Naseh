@@ -1,0 +1,36 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# local database
+server/.pgdata/
+server/.pgdata-test/
+
+# playwright
+web/test-results/
+web/playwright-report/
+web/blob-report/
+
+# flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/key.properties
+mobile/ios/Pods/
+mobile/ios/Flutter/Generated.xcconfig
+mobile/**/failures/
+server/src/generated/
+
+# The previous app, kept locally for reference only
+legacy/
