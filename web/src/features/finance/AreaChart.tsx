@@ -7,6 +7,8 @@ interface AreaChartProps {
   variant?: 'onBrand' | 'brand' | 'onDark';
   label: string;
   className?: string;
+  /** How many points the full x axis holds; fewer values stop part of the way across. */
+  slots?: number;
 }
 
 const WIDTH = 600;
@@ -29,13 +31,13 @@ function smoothPath(points: readonly [number, number][]) {
 
 const STROKES = { onBrand: '#FFFFFF', brand: '#0BA566', onDark: '#22D493' };
 
-export function AreaChart({ values, variant = 'brand', label, className }: AreaChartProps) {
+export function AreaChart({ values, variant = 'brand', label, className, slots }: AreaChartProps) {
   const gradientId = useId();
   const series = values.length === 1 ? [values[0] ?? 0, values[0] ?? 0] : values;
   const min = Math.min(0, ...series);
   const max = Math.max(1, ...series);
   const points = series.map((value, index): [number, number] => [
-    PAD + (index / Math.max(1, series.length - 1)) * (WIDTH - PAD * 2),
+    PAD + (index / Math.max(1, Math.max(slots ?? 0, series.length) - 1)) * (WIDTH - PAD * 2),
     PAD + (1 - (value - min) / (max - min)) * (HEIGHT - PAD * 2),
   ]);
   const line = smoothPath(points);

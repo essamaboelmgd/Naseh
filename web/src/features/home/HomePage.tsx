@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useMe } from '@/features/auth/session-hooks';
 import { useDashboard } from '@/features/finance/hooks';
+import { SubscriptionCard } from '@/features/subscription/SubscriptionCard';
 import { Money } from '@/features/finance/Money';
 import { useRecord } from '@/features/transactions/record-context';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
@@ -29,6 +30,7 @@ export function HomePage() {
   if (dashboard.isError) return <ErrorNote message={messageFor(dashboard.error)} />;
   const data = dashboard.data;
   const hasAccounts = data.accounts.accounts.length > 0;
+  const subscription = <SubscriptionCard subscription={me.data.subscription} compact />;
 
   return (
     <>
@@ -49,18 +51,21 @@ export function HomePage() {
         }
       />
       {!hasAccounts ? (
-        <Card>
-          <EmptyState
-            icon={<WalletCards className="size-6" />}
-            title="لسه مفيش حسابات"
-            body="ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا."
-          />
-          <div className="flex justify-center pb-8">
-            <Link to="/accounts" className="text-body-strong text-brand-600 hover:underline">
-              ضيف أول حساب
-            </Link>
-          </div>
-        </Card>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <Card>
+            <EmptyState
+              icon={<WalletCards className="size-6" />}
+              title="لسه مفيش حسابات"
+              body="ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا."
+            />
+            <div className="flex justify-center pb-8">
+              <Link to="/accounts" className="text-body-strong text-brand-600 hover:underline">
+                ضيف أول حساب
+              </Link>
+            </div>
+          </Card>
+          {subscription}
+        </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-6">
@@ -105,6 +110,7 @@ export function HomePage() {
               </div>
             </Card>
             <TopCategories dashboard={data} />
+            {subscription}
           </div>
         </div>
       )}

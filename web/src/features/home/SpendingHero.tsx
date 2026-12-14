@@ -35,6 +35,9 @@ export function SpendingHero({ dashboard }: { dashboard: Dashboard }) {
         variant="onBrand"
         className="mt-6 h-28 lg:h-36"
         values={daily.map((day) => day.spending)}
+        slots={Math.round(
+          (new Date(period.end).getTime() - new Date(period.start).getTime()) / 86_400_000,
+        )}
         label={`الصرف اليومي من ${formatShortDate(period.start)}`}
       />
       <div dir="ltr" className="mt-2 flex justify-between text-micro text-white/70">

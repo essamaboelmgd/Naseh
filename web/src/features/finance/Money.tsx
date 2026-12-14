@@ -28,7 +28,7 @@ export function Money({
   const tone = signed ? (value > 0 ? 'text-brand-600' : value < 0 ? 'text-ink-900' : '') : '';
   return (
     <span className={cn('inline-flex items-baseline gap-1 tabular', tone, className)}>
-      <span className={SIZES[size].number}>
+      <span dir="ltr" className={SIZES[size].number}>
         {signed ? formatSigned(value) : formatAmount(value)}
       </span>
       <span className={cn(SIZES[size].currency, 'opacity-70')}>{currencyLabel(currency)}</span>

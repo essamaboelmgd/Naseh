@@ -1,0 +1,82 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoHorizontalOverflow, signIn, snapshot, uniquePhone } from './helpers';
+
+async function addAccount(page: Page, kind: string, name: string, balance: string) {
+  await page.getByRole('button', { name: 'حساب جديد' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('radio', { name: kind }).click();
+  await dialog.getByLabel('اسم الحساب').fill(name);
+  await dialog.getByLabel('الرصيد دلوقتي').fill(balance);
+  await dialog.getByRole('button', { name: 'ضيف الحساب' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible();
+}
+
+test('a user adds accounts, records money and finds it again', async ({ page }, info) => {
+  await signIn(page, uniquePhone(info.project.name));
+  await page.getByLabel('اسمك').fill('سلمى');
+  await page.getByRole('button', { name: 'يلا بينا' }).click();
+  await expect(page.getByRole('heading', { name: /سلمى/ })).toBeVisible();
+  await expect(page.getByText('لسه مفيش حسابات')).toBeVisible();
+
+  await page.getByRole('link', { name: 'ضيف أول حساب' }).click();
+  await expect(page.getByRole('heading', { name: 'الحسابات' })).toBeVisible();
+  await addAccount(page, 'كاش', 'المحفظة', '1000');
+  await addAccount(page, 'محفظة إلكترونية', 'فودافون كاش', '500');
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'accounts', info.project.name);
+
+  await page.getByRole('link', { name: 'الرئيسية' }).first().click();
+  await page.getByRole('button', { name: 'سجّل عملية' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('المبلغ', { exact: true }).fill('١٨٥');
+  await dialog.getByRole('button', { name: 'سجّل', exact: true }).click();
+  await expect(dialog.getByText('اختار فئة.')).toBeVisible();
+  await dialog.getByRole('radio', { name: 'أكل وطلبات' }).click();
+  await dialog.getByLabel('الاسم').fill('طلبات');
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'record', info.project.name);
+  await dialog.getByRole('button', { name: 'سجّل', exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect(page.getByText('صرفت من')).toBeVisible();
+  await expect(page.getByText('طلبات').first()).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'dashboard', info.project.name);
+
+  await page.getByRole('button', { name: 'سجّل عملية' }).click();
+  await dialog.getByRole('radio', { name: 'تحويل' }).click();
+  await dialog.getByLabel('المبلغ', { exact: true }).fill('200');
+  await dialog.getByLabel('إلى حساب').selectOption({ label: 'فودافون كاش' });
+  await dialog.getByLabel('رسوم التحويل').fill('1');
+  await dialog.getByRole('button', { name: 'سجّل', exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('link', { name: 'العمليات' }).first().click();
+  await expect(page.getByRole('heading', { name: 'العمليات' })).toBeVisible();
+  await expect(page.getByText('٢ عملية')).toBeVisible();
+  await page.getByPlaceholder('دوّر بالاسم أو الملاحظة أو المبلغ').fill('طلبات');
+  await expect(page.getByText('١ عملية')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'transactions', info.project.name);
+
+  await page.getByRole('button', { name: /طلبات/ }).click();
+  const detail = page.getByRole('article', { name: 'تفاصيل العملية' });
+  await expect(detail.getByRole('heading', { name: 'طلبات' })).toBeVisible();
+  await detail.getByRole('button', { name: 'استرجاع' }).click();
+  await detail.getByLabel('المبلغ اللي رجع').fill('50');
+  await detail.getByRole('button', { name: 'سجّل الاسترجاع' }).click();
+  await expect(detail.getByText('اترجع منها')).toBeVisible();
+  await snapshot(page, 'transaction-detail', info.project.name);
+
+  await page.goto('/accounts');
+  await page.getByRole('link', { name: /المحفظة/ }).click();
+  await expect(page.getByRole('heading', { name: 'المحفظة' })).toBeVisible();
+  await page.getByRole('button', { name: 'عدّل الرصيد' }).click();
+  await page.getByRole('dialog').getByLabel('الرصيد الحقيقي').fill('600');
+  await page.getByRole('button', { name: 'احفظ الرصيد' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText('٦٠٠').first()).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'account-detail', info.project.name);
+});
