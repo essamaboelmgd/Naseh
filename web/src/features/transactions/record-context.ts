@@ -6,6 +6,9 @@ export type RecordType = 'EXPENSE' | 'INCOME' | 'TRANSFER';
 export interface RecordRequest {
   type?: RecordType;
   accountId?: string;
+  /** Starts a transfer into this account, e.g. paying off a credit card. */
+  toAccountId?: string;
+  amount?: number;
   editing?: Transaction;
 }
 

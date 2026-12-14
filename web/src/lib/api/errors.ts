@@ -48,6 +48,10 @@ const REASONS: Record<string, string> = {
   BELOW_REFUNDED: 'المبلغ أقل من اللي اترجع منه.',
   ABOVE_REMAINING: 'المبلغ أكبر من اللي فاضل يترجع.',
   NOT_EDITABLE: 'العملية دي يتعدل فيها الاسم والملاحظة والتاريخ بس.',
+  CURRENCY_MISMATCH: 'الحساب ده بعملة تانية.',
+  BELOW_PAID: 'العدد أقل من اللي اتدفع.',
+  NOT_ALLOWED: 'الحقل ده مش للنوع ده.',
+  REQUIRED: 'الحقل ده مطلوب.',
 };
 
 const MESSAGES: Record<string, string> = {

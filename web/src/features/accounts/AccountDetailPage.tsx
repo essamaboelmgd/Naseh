@@ -20,6 +20,7 @@ import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { messageFor } from '@/lib/api/client';
 import { formatShortDate } from '@/lib/format';
 import { AccountDialog } from './AccountDialog';
+import { CardPanel } from './CardPanel';
 import { AdjustDialog } from './AdjustDialog';
 
 export function AccountDetailPage() {
@@ -93,6 +94,19 @@ export function AccountDetailPage() {
               </div>
             )}
           </Card>
+
+          {account.kind === 'CREDIT_CARD' && (
+            <CardPanel
+              account={account}
+              onPay={(owed) => {
+                record({
+                  type: 'TRANSFER',
+                  toAccountId: account.id,
+                  ...(owed > 0 ? { amount: owed } : {}),
+                });
+              }}
+            />
+          )}
 
           <Card className="p-6">
             <CardHeader

@@ -1,0 +1,162 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoHorizontalOverflow, signIn, snapshot, uniquePhone } from './helpers';
+
+async function openFromNav(page: Page, name: string) {
+  await page.getByRole('navigation').getByRole('link', { name }).filter({ visible: true }).click();
+}
+
+async function addAccount(
+  page: Page,
+  kind: string,
+  name: string,
+  balance: string,
+  extra?: Record<string, string>,
+) {
+  await page.getByRole('button', { name: 'حساب جديد' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('radio', { name: kind }).click();
+  await dialog.getByLabel('اسم الحساب').fill(name);
+  await dialog.getByLabel('الرصيد دلوقتي').fill(balance);
+  for (const [label, value] of Object.entries(extra ?? {})) {
+    await dialog.getByLabel(label).fill(value);
+  }
+  await dialog.getByRole('button', { name: 'ضيف الحساب' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible();
+}
+
+async function addRecurring(
+  page: Page,
+  kind: string,
+  name: string,
+  amount: string,
+  total?: string,
+) {
+  await page.getByRole('button', { name: 'دفعة جديدة' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('radio', { name: kind }).click();
+  await dialog.getByLabel('الاسم').fill(name);
+  await dialog.getByLabel('المبلغ').fill(amount);
+  if (total) await dialog.getByLabel('عدد الأقساط').fill(total);
+  await dialog.getByLabel('الحساب').selectOption({ label: 'المحفظة' });
+  await dialog.getByRole('button', { name: 'ضيف الدفعة' }).click();
+  await expect(dialog).toBeHidden();
+}
+
+test('budgets, recurring payments and credit cards work end to end', async ({ page }, info) => {
+  const project = info.project.name;
+  await signIn(page, uniquePhone(project));
+  await page.getByLabel('اسمك').fill('منى');
+  await page.getByRole('button', { name: 'يلا بينا' }).click();
+  await expect(page.getByRole('heading', { name: /منى/ })).toBeVisible();
+
+  await page.goto('/accounts');
+  await addAccount(page, 'كاش', 'المحفظة', '5000');
+
+  await openFromNav(page, 'الميزانيات');
+  await expect(page.getByText('لسه معندكش ميزانيات')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'budgets-empty', project);
+  await page.getByRole('button', { name: 'ميزانية جديدة' }).click();
+  const budgetDialog = page.getByRole('dialog');
+  await budgetDialog.getByRole('button', { name: 'ضيف الميزانية' }).click();
+  await expect(budgetDialog.getByText('اكتب اسم للميزانية.')).toBeVisible();
+  await budgetDialog.getByLabel('اسم الميزانية').fill('الأكل');
+  await budgetDialog.getByLabel('الحد الأقصى').fill('1000');
+  await budgetDialog.getByRole('button', { name: 'أكل وطلبات' }).click();
+  await snapshot(page, 'budget-dialog', project);
+  await budgetDialog.getByRole('button', { name: 'ضيف الميزانية' }).click();
+  await expect(budgetDialog).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'الأكل' })).toBeVisible();
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'سجّل عملية' }).click();
+  const record = page.getByRole('dialog');
+  await record.getByLabel('المبلغ', { exact: true }).fill('200');
+  await record.getByRole('radio', { name: 'أكل وطلبات' }).click();
+  await record.getByRole('button', { name: 'سجّل', exact: true }).click();
+  await expect(record).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'الميزانيات' })).toBeVisible();
+  await snapshot(page, 'home-planning', project);
+
+  await openFromNav(page, 'الميزانيات');
+  await expect(page.getByRole('meter', { name: 'الأكل ٢٠٪' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'budgets', project);
+  await page.getByRole('link', { name: /الأكل/ }).click();
+  await page.waitForURL(/\/budgets\/.+/);
+  await expect(page.getByRole('heading', { name: 'الأكل' })).toBeVisible();
+  await expect(page.getByText('آخر ٦ فترات')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'budget-detail', project);
+
+  await openFromNav(page, 'المدفوعات');
+  await expect(page.getByText('لسه مفيش مدفوعات متكررة')).toBeVisible();
+  await snapshot(page, 'recurring-empty', project);
+  await page.getByRole('button', { name: 'دفعة جديدة' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'ضيف الدفعة' }).click();
+  await expect(page.getByRole('dialog').getByText('اكتب اسم الدفعة.')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'إلغاء' }).click();
+  await addRecurring(page, 'فاتورة', 'كهربا', '300');
+  await expect(page.getByRole('link', { name: 'كهربا' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'recurring', project);
+
+  await page.getByRole('button', { name: 'ادفع', exact: true }).click();
+  const pay = page.getByRole('dialog');
+  await expect(pay.getByLabel('المبلغ')).toHaveValue('300');
+  await pay.getByRole('button', { name: 'ادفع', exact: true }).click();
+  await expect(pay).toBeHidden();
+
+  await page.goto('/transactions');
+  await expect(page.getByRole('button', { name: /كهربا/ })).toBeVisible();
+  await page.goto('/accounts');
+  await expect(page.getByText('٤٬٥٠٠').first()).toBeVisible();
+
+  await page.goto('/recurring');
+  await page.getByRole('link', { name: 'كهربا' }).click();
+  await expect(page.getByRole('heading', { name: 'كهربا' })).toBeVisible();
+  await expect(page.getByText('اتدفع', { exact: true })).toBeVisible();
+  await snapshot(page, 'recurring-detail', project);
+  await page.getByRole('button', { name: 'تراجع' }).click();
+  await expect(page.getByText('لسه مفيش دفعات اتسجلت.')).toBeVisible();
+  await page.goto('/accounts');
+  await expect(page.getByText('٤٬٨٠٠').first()).toBeVisible();
+
+  await page.goto('/recurring');
+  await addRecurring(page, 'قسط', 'ثلاجة', '500', '3');
+  const installment = page.getByRole('listitem').filter({ hasText: 'ثلاجة' });
+  await expect(installment.getByText('٠ من ٣')).toBeVisible();
+  await installment.getByRole('button', { name: 'اتدفع برّه' }).click();
+  await expect(installment.getByText('١ من ٣')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'recurring-installment', project);
+
+  await page.getByRole('radio', { name: 'تقويم' }).click();
+  await expect(page.getByRole('button', { name: 'الشهر الجاي' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'recurring-calendar', project);
+
+  await page.goto('/accounts');
+  await addAccount(page, 'كارت ائتمان', 'فيزا', '-1000', {
+    'الحد الائتماني': '10000',
+    'يوم كشف الحساب': '25',
+    'يوم السداد': '10',
+  });
+  await page.getByRole('link', { name: /فيزا/ }).click();
+  await expect(page.getByRole('heading', { name: 'فيزا' })).toBeVisible();
+  const summary = page.getByLabel('ملخص الكارت');
+  await expect(summary.getByText('مستخدم ١٠٪ من الحد')).toBeVisible();
+  await expect(summary.getByText('الحد الأدنى للسداد')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'card-detail', project);
+  await summary.getByRole('button', { name: 'ادفع الكارت' }).click();
+  const transfer = page.getByRole('dialog');
+  await expect(transfer.getByLabel('إلى حساب')).toContainText('فيزا');
+  await expect(transfer.getByLabel('المبلغ', { exact: true })).toHaveValue('1000');
+  await transfer.getByRole('button', { name: 'إلغاء' }).click();
+
+  await page.goto('/more');
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'more', project);
+});

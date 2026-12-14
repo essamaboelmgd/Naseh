@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalOverflow, signIn, snapshot, uniquePhone } from './helpers';
+import {
+  expectNoHorizontalOverflow,
+  openSecondary,
+  signIn,
+  snapshot,
+  uniquePhone,
+} from './helpers';
 
 test('a new user signs in, sets up, starts a trial and signs out', async ({ page }, info) => {
   await page.goto('/signin');
@@ -27,7 +33,7 @@ test('a new user signs in, sets up, starts a trial and signs out', async ({ page
   await page.getByRole('button', { name: 'ابدأ التجربة المجانية' }).click();
   await expect(page.getByText('تجربة', { exact: true })).toBeVisible();
 
-  await page.getByRole('link', { name: 'الاشتراك' }).first().click();
+  await openSecondary(page, 'الاشتراك');
   await expect(page.getByRole('heading', { name: 'الخطط' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'subscription', info.project.name);
@@ -35,7 +41,7 @@ test('a new user signs in, sets up, starts a trial and signs out', async ({ page
   await page.reload();
   await expect(page.getByRole('heading', { name: 'الخطط' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'الإعدادات' }).first().click();
+  await openSecondary(page, 'الإعدادات');
   await page.getByRole('button', { name: 'اخرج من كل الأجهزة' }).click();
   await expect(page).toHaveURL(/\/signin$/);
 });

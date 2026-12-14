@@ -21,13 +21,14 @@ export function initialState(
   accountId: string,
   editing: Transaction | undefined,
   now = new Date(),
+  preset: { toAccountId?: string | undefined; amount?: number | undefined } = {},
 ): FormState {
   if (!editing) {
     return {
       type,
-      amount: '',
+      amount: preset.amount ? toPoundsText(preset.amount) : '',
       accountId,
-      toAccountId: '',
+      toAccountId: preset.toAccountId ?? '',
       toAmount: '',
       fee: '',
       categoryId: null,

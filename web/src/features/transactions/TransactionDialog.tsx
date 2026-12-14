@@ -42,10 +42,14 @@ export function TransactionDialog({ open, request, onClose }: TransactionDialogP
   const categories = useCategories();
   const editing = request.editing;
   const list = accounts.data?.accounts ?? [];
-  const firstAccount = request.accountId ?? list[0]?.id ?? '';
+  const firstAccount =
+    request.accountId ?? list.find((account) => account.id !== request.toAccountId)?.id ?? '';
 
   const [state, setState] = useState<FormState>(() =>
-    initialState(request.type ?? 'EXPENSE', firstAccount, editing),
+    initialState(request.type ?? 'EXPENSE', firstAccount, editing, new Date(), {
+      toAccountId: request.toAccountId,
+      amount: request.amount,
+    }),
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const create = useCreateTransaction();

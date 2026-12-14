@@ -1,6 +1,23 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   deleteAccountsById,
+  deleteBudgetsById,
+  deleteRecurringById,
+  getAccountsByIdCard,
+  getBudgets,
+  getBudgetsById,
+  getRecurring,
+  getRecurringById,
+  getRecurringCalendar,
+  getRecurringSuggestions,
+  patchBudgetsById,
+  patchRecurringById,
+  postBudgets,
+  postRecurring,
+  postRecurringByIdPaidOutside,
+  postRecurringByIdPay,
+  postRecurringByIdSkip,
+  postRecurringByIdUndo,
   deleteCategoriesById,
   deleteTransactionsById,
   getAccounts,
@@ -22,6 +39,11 @@ import {
   postTransactionsByIdRefund,
   unwrap,
   type CreateAccount,
+  type CreateBudget,
+  type CreateRecurring,
+  type PayRecurring,
+  type UpdateBudget,
+  type UpdateRecurring,
   type CreateCategory,
   type CreateTransaction,
   type GetTransactionsData,
@@ -141,3 +163,77 @@ export const useUpdateCategory = () =>
 
 export const useDeleteCategory = () =>
   useFinanceMutation((id: string) => unwrap(deleteCategoriesById({ path: { id } })));
+
+export const useCardSummary = (accountId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [FINANCE, 'card', accountId],
+    queryFn: () => unwrap(getAccountsByIdCard({ path: { id: accountId } })),
+    enabled,
+  });
+
+export const useBudgets = () =>
+  useQuery({ queryKey: [FINANCE, 'budgets'], queryFn: () => unwrap(getBudgets()) });
+
+export const useBudget = (id: string) =>
+  useQuery({
+    queryKey: [FINANCE, 'budget', id],
+    queryFn: () => unwrap(getBudgetsById({ path: { id } })),
+  });
+
+export const useCreateBudget = () =>
+  useFinanceMutation((body: CreateBudget) => unwrap(postBudgets({ body })));
+
+export const useUpdateBudget = () =>
+  useFinanceMutation(({ id, body }: { id: string; body: UpdateBudget }) =>
+    unwrap(patchBudgetsById({ path: { id }, body })),
+  );
+
+export const useDeleteBudget = () =>
+  useFinanceMutation((id: string) => unwrap(deleteBudgetsById({ path: { id } })));
+
+export const useRecurringList = () =>
+  useQuery({ queryKey: [FINANCE, 'recurring'], queryFn: () => unwrap(getRecurring()) });
+
+export const useRecurring = (id: string) =>
+  useQuery({
+    queryKey: [FINANCE, 'recurring-item', id],
+    queryFn: () => unwrap(getRecurringById({ path: { id } })),
+  });
+
+export const useRecurringCalendar = (from: string, to: string) =>
+  useQuery({
+    queryKey: [FINANCE, 'recurring-calendar', from, to],
+    queryFn: () => unwrap(getRecurringCalendar({ query: { from, to } })),
+    placeholderData: keepPreviousData,
+  });
+
+export const useRecurringSuggestions = () =>
+  useQuery({
+    queryKey: [FINANCE, 'recurring-suggestions'],
+    queryFn: () => unwrap(getRecurringSuggestions()),
+  });
+
+export const useCreateRecurring = () =>
+  useFinanceMutation((body: CreateRecurring) => unwrap(postRecurring({ body })));
+
+export const useUpdateRecurring = () =>
+  useFinanceMutation(({ id, body }: { id: string; body: UpdateRecurring }) =>
+    unwrap(patchRecurringById({ path: { id }, body })),
+  );
+
+export const useDeleteRecurring = () =>
+  useFinanceMutation((id: string) => unwrap(deleteRecurringById({ path: { id } })));
+
+export const usePayRecurring = () =>
+  useFinanceMutation(({ id, body }: { id: string; body: PayRecurring }) =>
+    unwrap(postRecurringByIdPay({ path: { id }, body })),
+  );
+
+export const usePaidOutside = () =>
+  useFinanceMutation((id: string) => unwrap(postRecurringByIdPaidOutside({ path: { id } })));
+
+export const useSkipRecurring = () =>
+  useFinanceMutation((id: string) => unwrap(postRecurringByIdSkip({ path: { id } })));
+
+export const useUndoRecurring = () =>
+  useFinanceMutation((id: string) => unwrap(postRecurringByIdUndo({ path: { id } })));

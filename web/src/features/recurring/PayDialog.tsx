@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
+import { Input, Select } from '@/components/ui/Field';
+import { useAccounts, usePayRecurring } from '@/features/finance/hooks';
+import { currencyLabel } from '@/features/finance/labels';
+import { MutationError } from '@/features/finance/MutationError';
+import type { Recurring } from '@/lib/api/client';
+import { parsePounds, toPoundsText } from '@/lib/format';
+
+export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => void }) {
+  const accounts = useAccounts();
+  const pay = usePayRecurring();
+  const usable = (accounts.data?.accounts ?? []).filter(
+    (account) => account.currency === item.currency,
+  );
+  const [accountId, setAccountId] = useState(item.account?.id ?? '');
+  const [amount, setAmount] = useState(toPoundsText(item.amount));
+  const [errors, setErrors] = useState<{ accountId?: string; amount?: string }>({});
+  const chosen = accountId || usable[0]?.id || '';
+
+  const submit = () => {
+    const parsed = parsePounds(amount);
+    const found = {
+      ...(chosen ? {} : { accountId: 'اختار الحساب.' }),
+      ...(parsed === null ? { amount: 'اكتب مبلغ أكبر من صفر.' } : {}),
+    };
+    setErrors(found);
+    if (Object.keys(found).length > 0 || parsed === null) return;
+    pay.mutate(
+      { id: item.id, body: { accountId: chosen, amount: parsed } },
+      { onSuccess: onClose },
+    );
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={`ادفع ${item.name}`}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            إلغاء
+          </Button>
+          <Button variant="brand" loading={pay.isPending} onClick={submit}>
+            ادفع
+          </Button>
+        </>
+      }
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <Select
+          label="ادفع من"
+          value={chosen}
+          error={errors.accountId}
+          options={[
+            ...(usable.length === 0 ? [{ value: '', label: 'مفيش حساب بنفس العملة' }] : []),
+            ...usable.map((account) => ({ value: account.id, label: account.name })),
+          ]}
+          onChange={(event) => {
+            setAccountId(event.target.value);
+            setErrors({});
+          }}
+        />
+        <Input
+          label="المبلغ"
+          inputMode="decimal"
+          addon={currencyLabel(item.currency)}
+          value={amount}
+          error={errors.amount}
+          className="text-number-m tabular"
+          onChange={(event) => {
+            setAmount(event.target.value);
+            setErrors({});
+          }}
+        />
+        <MutationError error={pay.error} />
+        <button type="submit" hidden />
+      </form>
+    </Dialog>
+  );
+}

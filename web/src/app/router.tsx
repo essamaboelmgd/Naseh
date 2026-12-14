@@ -10,6 +10,11 @@ import { OnboardingPage } from '@/features/auth/OnboardingPage';
 import { SignInPage } from '@/features/auth/SignInPage';
 import { AccountDetailPage } from '@/features/accounts/AccountDetailPage';
 import { AccountsPage } from '@/features/accounts/AccountsPage';
+import { BudgetDetailPage } from '@/features/budgets/BudgetDetailPage';
+import { BudgetsPage } from '@/features/budgets/BudgetsPage';
+import { MorePage } from '@/features/more/MorePage';
+import { RecurringDetailPage } from '@/features/recurring/RecurringDetailPage';
+import { RecurringPage } from '@/features/recurring/RecurringPage';
 import { HomePage } from '@/features/home/HomePage';
 import { TransactionsPage } from '@/features/transactions/TransactionsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -48,6 +53,11 @@ export const router = createBrowserRouter([
           { path: 'transactions', element: <TransactionsPage /> },
           { path: 'accounts', element: <AccountsPage /> },
           { path: 'accounts/:id', element: <AccountDetailPage /> },
+          { path: 'budgets', element: <BudgetsPage /> },
+          { path: 'budgets/:id', element: <BudgetDetailPage /> },
+          { path: 'recurring', element: <RecurringPage /> },
+          { path: 'recurring/:id', element: <RecurringDetailPage /> },
+          { path: 'more', element: <MorePage /> },
           { path: 'subscription', element: <SubscriptionPage /> },
           { path: 'settings', element: <SettingsPage /> },
         ],

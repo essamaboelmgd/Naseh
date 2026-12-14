@@ -1,0 +1,98 @@
+import { Card, CardHeader } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { useCardSummary } from '@/features/finance/hooks';
+import { Money } from '@/features/finance/Money';
+import { dueLabel } from '@/features/recurring/recurring-labels';
+import type { Account } from '@/lib/api/client';
+import { formatCount } from '@/lib/format';
+import { formatKeyLong } from '@/lib/date-key';
+
+interface CardPanelProps {
+  account: Account;
+  onPay: (owed: number) => void;
+}
+
+export function CardPanel({ account, onPay }: CardPanelProps) {
+  const summary = useCardSummary(account.id, true);
+  if (!summary.data) return null;
+  const card = summary.data;
+  const utilization = card.utilizationPercent;
+
+  return (
+    <Card className="flex flex-col gap-5 p-6" aria-label="ملخص الكارت">
+      <CardHeader title="ملخص الكارت" />
+      <div className="grid grid-cols-2 gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-caption text-ink-600">عليك</span>
+          <Money value={card.owed} currency={account.currency} size="m" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-caption text-ink-600">المتاح</span>
+          {card.available === null ? (
+            <span className="text-body text-ink-400">من غير حد</span>
+          ) : (
+            <Money value={card.available} currency={account.currency} size="m" />
+          )}
+        </div>
+      </div>
+      {utilization !== null && (
+        <div className="flex flex-col gap-2">
+          <div
+            role="meter"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.min(100, utilization)}
+            aria-label="استخدام الحد"
+            className="h-2 overflow-hidden rounded-pill bg-bg-soft"
+          >
+            <div
+              className={`h-full rounded-pill ${utilization >= 80 ? 'bg-danger-500' : utilization >= 50 ? 'bg-warning-500' : 'bg-brand-500'}`}
+              style={{ width: `${Math.min(100, Math.max(2, utilization))}%` }}
+            />
+          </div>
+          <span className="text-caption text-ink-600">
+            مستخدم {formatCount(utilization)}٪ من الحد
+          </span>
+        </div>
+      )}
+      <dl className="flex flex-col gap-3 text-body">
+        <Row label="كشف الحساب الجاي">
+          {card.statementDate ? formatKeyLong(card.statementDate) : 'لسه متحددش'}
+        </Row>
+        <Row label="ميعاد السداد">
+          {card.dueDate ? (
+            <>
+              {formatKeyLong(card.dueDate)}
+              {card.daysUntilDue !== null && (
+                <span className="text-ink-600"> · {dueLabel(card.daysUntilDue)}</span>
+              )}
+            </>
+          ) : (
+            'لسه متحددش'
+          )}
+        </Row>
+        <Row label="الحد الأدنى للسداد">
+          <Money value={card.minimumPayment} currency={account.currency} />
+        </Row>
+      </dl>
+      <Button
+        variant="brand"
+        disabled={account.archived}
+        onClick={() => {
+          onPay(card.owed);
+        }}
+      >
+        ادفع الكارت
+      </Button>
+    </Card>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <dt className="text-ink-600">{label}</dt>
+      <dd className="text-body-strong">{children}</dd>
+    </div>
+  );
+}

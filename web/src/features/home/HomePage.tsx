@@ -13,8 +13,10 @@ import { Money } from '@/features/finance/Money';
 import { useRecord } from '@/features/transactions/record-context';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { messageFor } from '@/lib/api/client';
+import { BudgetsCard } from './BudgetsCard';
 import { SpendingHero } from './SpendingHero';
 import { TopCategories } from './TopCategories';
+import { UpcomingCard } from './UpcomingCard';
 
 function greeting(hour: number) {
   if (hour < 12) return 'صباح الخير';
@@ -109,6 +111,8 @@ export function HomePage() {
                 <Money value={data.accounts.summary.total} currency={data.currency} size="m" />
               </div>
             </Card>
+            <UpcomingCard items={data.upcoming} />
+            <BudgetsCard budgets={data.budgets} />
             <TopCategories dashboard={data} />
             {subscription}
           </div>

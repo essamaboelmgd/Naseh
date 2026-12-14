@@ -12,11 +12,23 @@ export interface AccountFormState {
   currency: string;
   openingBalance: string;
   creditLimit: string;
+  statementDay: string;
+  dueDay: string;
+  minPaymentPercent: string;
   excludeFromTotal: boolean;
 }
 
 export type AccountFormErrors = Partial<
-  Record<'name' | 'last4' | 'openingBalance' | 'creditLimit', string>
+  Record<
+    | 'name'
+    | 'last4'
+    | 'openingBalance'
+    | 'creditLimit'
+    | 'statementDay'
+    | 'dueDay'
+    | 'minPaymentPercent',
+    string
+  >
 >;
 
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'SAR'] as const;
@@ -31,6 +43,9 @@ export function initialAccountState(account?: Account): AccountFormState {
       currency: 'EGP',
       openingBalance: '',
       creditLimit: '',
+      statementDay: '',
+      dueDay: '',
+      minPaymentPercent: '',
       excludeFromTotal: false,
     };
   }
@@ -42,6 +57,9 @@ export function initialAccountState(account?: Account): AccountFormState {
     currency: account.currency,
     openingBalance: account.openingBalance ? toPoundsText(account.openingBalance) : '',
     creditLimit: account.creditLimit === null ? '' : toPoundsText(account.creditLimit),
+    statementDay: account.statementDay === null ? '' : String(account.statementDay),
+    dueDay: account.dueDay === null ? '' : String(account.dueDay),
+    minPaymentPercent: account.minPaymentPercent === null ? '' : String(account.minPaymentPercent),
     excludeFromTotal: account.excludeFromTotal,
   };
 }
@@ -64,6 +82,16 @@ function signedPounds(text: string): number | null {
   return negative ? -value : value;
 }
 
+export const MAX_CARD_DAY = 28;
+
+/** An optional whole number between min and max; null when blank or out of range. */
+function boundedInt(text: string, min: number, max: number): number | null {
+  const normalized = text.trim().replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  if (!/^\d+$/.test(normalized)) return null;
+  const value = Number(normalized);
+  return value >= min && value <= max ? value : null;
+}
+
 export function validateAccount(state: AccountFormState): AccountFormErrors {
   const errors: AccountFormErrors = {};
   if (state.name.trim().length < 2) errors.name = 'اكتب اسم للحساب.';
@@ -71,6 +99,13 @@ export function validateAccount(state: AccountFormState): AccountFormErrors {
   if (signedPounds(state.openingBalance) === null) errors.openingBalance = 'اكتب رقم صحيح.';
   if (state.kind === 'CREDIT_CARD' && state.creditLimit && parsePounds(state.creditLimit) === null)
     errors.creditLimit = 'اكتب الحد الائتماني رقم.';
+  if (state.kind === 'CREDIT_CARD') {
+    const blankOrBad = (text: string, max: number) =>
+      text.trim() !== '' && boundedInt(text, 1, max) === null;
+    if (blankOrBad(state.statementDay, MAX_CARD_DAY)) errors.statementDay = 'يوم من ١ لـ ٢٨.';
+    if (blankOrBad(state.dueDay, MAX_CARD_DAY)) errors.dueDay = 'يوم من ١ لـ ٢٨.';
+    if (blankOrBad(state.minPaymentPercent, 100)) errors.minPaymentPercent = 'نسبة من ١ لـ ١٠٠.';
+  }
   return errors;
 }
 
@@ -84,6 +119,13 @@ export function toAccountBody(state: AccountFormState): CreateAccount {
     openingBalance: signedPounds(state.openingBalance) ?? 0,
     creditLimit: state.kind === 'CREDIT_CARD' ? parsePounds(state.creditLimit) : null,
     excludeFromTotal: state.excludeFromTotal,
+    ...(state.kind === 'CREDIT_CARD'
+      ? {
+          statementDay: boundedInt(state.statementDay, 1, MAX_CARD_DAY),
+          dueDay: boundedInt(state.dueDay, 1, MAX_CARD_DAY),
+          minPaymentPercent: boundedInt(state.minPaymentPercent, 1, 100),
+        }
+      : {}),
   };
 }
 

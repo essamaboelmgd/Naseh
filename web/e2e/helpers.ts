@@ -41,3 +41,10 @@ export async function snapshot(page: Page, name: string, projectName: string) {
     fullPage: true,
   });
 }
+
+/** Subscription and settings sit behind the "المزيد" tab on small screens. */
+export async function openSecondary(page: Page, name: string) {
+  const more = page.getByRole('link', { name: 'المزيد' });
+  if (await more.isVisible()) await more.click();
+  await page.getByRole('link', { name }).filter({ visible: true }).first().click();
+}

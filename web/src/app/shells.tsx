@@ -1,29 +1,10 @@
-import {
-  CreditCard,
-  ArrowLeftRight,
-  House,
-  LayoutDashboard,
-  ListChecks,
-  WalletCards,
-  ScrollText,
-  Settings,
-  Shield,
-  Tags,
-  Users,
-} from 'lucide-react';
+import { LayoutDashboard, ListChecks, ScrollText, Shield, Tags, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { AppShell, type NavItem } from '@/components/layout/AppShell';
 import { Badge } from '@/components/ui/Badge';
 import { useMe } from '@/features/auth/session-hooks';
+import { APP_NAV } from './nav';
 import { RecordProvider } from '@/features/transactions/RecordProvider';
-
-const APP_NAV: NavItem[] = [
-  { to: '/', label: 'الرئيسية', icon: House, end: true },
-  { to: '/transactions', label: 'العمليات', icon: ArrowLeftRight },
-  { to: '/accounts', label: 'الحسابات', icon: WalletCards },
-  { to: '/subscription', label: 'الاشتراك', icon: CreditCard },
-  { to: '/settings', label: 'الإعدادات', icon: Settings },
-];
 
 const ADMIN_NAV: NavItem[] = [
   { to: '/admin', label: 'نظرة عامة', icon: LayoutDashboard, end: true },

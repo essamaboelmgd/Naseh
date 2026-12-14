@@ -38,3 +38,34 @@ describe('account form', () => {
     expect(institutionsFor('CASH', catalog)).toEqual([]);
   });
 });
+
+describe('credit card billing days', () => {
+  const card = {
+    ...initialAccountState(),
+    kind: 'CREDIT_CARD' as const,
+    name: 'فيزا',
+  };
+
+  it('keeps the statement and due days between 1 and 28', () => {
+    const errors = validateAccount({
+      ...card,
+      statementDay: '31',
+      dueDay: '٥',
+      minPaymentPercent: '0',
+    });
+    expect(Object.keys(errors).sort()).toEqual(['minPaymentPercent', 'statementDay']);
+  });
+
+  it('sends the billing fields for cards only', () => {
+    const body = toAccountBody({
+      ...card,
+      statementDay: '٢٥',
+      dueDay: '10',
+      minPaymentPercent: '',
+    });
+    expect(body).toMatchObject({ statementDay: 25, dueDay: 10, minPaymentPercent: null });
+    expect(toAccountBody({ ...initialAccountState(), name: 'كاش' })).not.toHaveProperty(
+      'statementDay',
+    );
+  });
+});

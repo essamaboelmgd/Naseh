@@ -207,6 +207,42 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
           </div>
         )}
 
+        {state.kind === 'CREDIT_CARD' && (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Input
+              label="يوم كشف الحساب"
+              inputMode="numeric"
+              placeholder="١ - ٢٨"
+              value={state.statementDay}
+              error={errors.statementDay}
+              onChange={(event) => {
+                set('statementDay', event.target.value);
+              }}
+            />
+            <Input
+              label="يوم السداد"
+              inputMode="numeric"
+              placeholder="١ - ٢٨"
+              value={state.dueDay}
+              error={errors.dueDay}
+              onChange={(event) => {
+                set('dueDay', event.target.value);
+              }}
+            />
+            <Input
+              label="الحد الأدنى للسداد"
+              inputMode="numeric"
+              placeholder="٥"
+              addon="٪"
+              value={state.minPaymentPercent}
+              error={errors.minPaymentPercent}
+              onChange={(event) => {
+                set('minPaymentPercent', event.target.value);
+              }}
+            />
+          </div>
+        )}
+
         <label className="flex items-center gap-3 text-body">
           <input
             type="checkbox"

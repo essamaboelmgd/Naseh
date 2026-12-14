@@ -1,6 +1,6 @@
-import { LogOut, type LucideIcon } from 'lucide-react';
+import { Ellipsis, LogOut, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
 import { useMe, useSignOut } from '@/features/auth/session-hooks';
 import { cn } from '@/lib/cn';
@@ -11,6 +11,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   end?: boolean;
+  /** Moves to the "المزيد" tab on small screens. */
+  secondary?: boolean;
 }
 
 interface AppShellProps {
@@ -23,6 +25,13 @@ export function AppShell({ nav, footerLink, badge }: AppShellProps) {
   const me = useMe();
   const signOut = useSignOut();
   const user = me.data?.user;
+  const { pathname } = useLocation();
+  const secondary = nav.filter((item) => item.secondary);
+  const barItems = [
+    ...nav.filter((item) => !item.secondary),
+    ...(secondary.length ? [] : footerLink ? [footerLink] : []),
+  ];
+  const moreActive = pathname === '/more' || secondary.some((item) => pathname.startsWith(item.to));
   const initial = user?.name?.trim().charAt(0) ?? 'ن';
 
   return (
@@ -75,7 +84,7 @@ export function AppShell({ nav, footerLink, badge }: AppShellProps) {
         aria-label="القائمة"
         className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line-default bg-bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        {[...nav, ...(footerLink ? [footerLink] : [])].map((item) => (
+        {barItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -91,6 +100,18 @@ export function AppShell({ nav, footerLink, badge }: AppShellProps) {
             {item.label}
           </NavLink>
         ))}
+        {secondary.length > 0 && (
+          <NavLink
+            to="/more"
+            className={cn(
+              'flex h-16 flex-1 flex-col items-center justify-center gap-1 text-micro transition-colors',
+              moreActive ? 'text-ink-900' : 'text-ink-400',
+            )}
+          >
+            <Ellipsis className="size-5" aria-hidden />
+            المزيد
+          </NavLink>
+        )}
       </nav>
     </div>
   );
