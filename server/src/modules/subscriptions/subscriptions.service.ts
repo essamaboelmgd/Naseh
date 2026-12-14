@@ -1,0 +1,167 @@
+import type { Database } from '../../lib/prisma.js';
+import type { BillingInterval, PlanCode, Subscription } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/errors.js';
+import { DAY, addMs } from '../../lib/time.js';
+import {
+  TRIAL_DAYS,
+  planLimitsSchema,
+  type FeatureKey,
+  type PlanLimits,
+  type QuotaKey,
+} from './plans.js';
+
+const LIVE_STATUSES = ['TRIALING', 'ACTIVE'] as const;
+
+export interface GrantInput {
+  planCode: PlanCode;
+  periodEnd: Date;
+  interval: BillingInterval | null;
+}
+
+export function createSubscriptionService(db: Database) {
+  async function listPlans() {
+    const plans = await db.plan.findMany({
+      where: { active: true },
+      orderBy: { sortOrder: 'asc' },
+    });
+    return plans.map((plan) => ({
+      code: plan.code,
+      monthlyPrice: plan.monthlyPrice,
+      yearlyPrice: plan.yearlyPrice,
+      limits: planLimitsSchema.parse(plan.limits),
+    }));
+  }
+
+  async function limitsOf(code: PlanCode): Promise<PlanLimits> {
+    const plan = await db.plan.findUniqueOrThrow({ where: { code } });
+    return planLimitsSchema.parse(plan.limits);
+  }
+
+  async function expireEnded(userId: string, now: Date) {
+    await db.subscription.updateMany({
+      where: { userId, status: { in: [...LIVE_STATUSES] }, currentPeriodEnd: { lte: now } },
+      data: { status: 'EXPIRED' },
+    });
+  }
+
+  async function liveSubscription(userId: string): Promise<Subscription | null> {
+    const now = new Date();
+    await expireEnded(userId, now);
+    return db.subscription.findFirst({
+      where: { userId, status: { in: [...LIVE_STATUSES] }, currentPeriodEnd: { gt: now } },
+      orderBy: { currentPeriodEnd: 'desc' },
+    });
+  }
+
+  async function current(userId: string) {
+    const [live, user] = await Promise.all([
+      liveSubscription(userId),
+      db.user.findUniqueOrThrow({ where: { id: userId }, select: { trialUsedAt: true } }),
+    ]);
+    const planCode = live?.planCode ?? 'FREE';
+    return {
+      planCode,
+      status: live
+        ? live.status === 'TRIALING'
+          ? ('TRIALING' as const)
+          : ('ACTIVE' as const)
+        : ('FREE' as const),
+      source: live?.source ?? null,
+      interval: live?.interval ?? null,
+      currentPeriodEnd: live?.currentPeriodEnd.toISOString() ?? null,
+      cancelAtPeriodEnd: live?.cancelAtPeriodEnd ?? false,
+      trialAvailable: !user.trialUsedAt && !live,
+      limits: await limitsOf(planCode),
+    };
+  }
+
+  async function startTrial(userId: string) {
+    const live = await liveSubscription(userId);
+    const now = new Date();
+    const claimed = await db.user.updateMany({
+      where: { id: userId, trialUsedAt: null },
+      data: { trialUsedAt: now },
+    });
+    if (claimed.count === 0 || live) {
+      throw new AppError(
+        'TRIAL_UNAVAILABLE',
+        'The free trial is only available once, on the free plan',
+      );
+    }
+    await db.subscription.create({
+      data: {
+        userId,
+        planCode: 'PREMIUM',
+        status: 'TRIALING',
+        source: 'TRIAL',
+        currentPeriodEnd: addMs(now, TRIAL_DAYS * DAY),
+      },
+    });
+    return current(userId);
+  }
+
+  async function setCancelAtPeriodEnd(userId: string, cancel: boolean) {
+    const live = await liveSubscription(userId);
+    if (!live) throw new AppError('NOT_FOUND', 'There is no active subscription');
+    await db.subscription.update({
+      where: { id: live.id },
+      data: { cancelAtPeriodEnd: cancel, canceledAt: cancel ? new Date() : null },
+    });
+    return current(userId);
+  }
+
+  async function grant(userId: string, input: GrantInput) {
+    const now = new Date();
+    await db.$transaction(async (tx) => {
+      await tx.subscription.updateMany({
+        where: { userId, status: { in: [...LIVE_STATUSES] } },
+        data: { status: 'CANCELED', canceledAt: now },
+      });
+      if (input.planCode !== 'FREE') {
+        await tx.subscription.create({
+          data: {
+            userId,
+            planCode: input.planCode,
+            status: 'ACTIVE',
+            source: 'ADMIN',
+            interval: input.interval,
+            currentPeriodEnd: input.periodEnd,
+          },
+        });
+      }
+    });
+    return current(userId);
+  }
+
+  async function assertWithinQuota(userId: string, key: QuotaKey, used: number) {
+    const { limits } = await current(userId);
+    const limit = limits[key];
+    if (limit !== null && used >= limit) {
+      throw new AppError('PLAN_LIMIT_REACHED', `Your plan allows ${limit} ${key}`, {
+        limit: key,
+        max: limit,
+      });
+    }
+  }
+
+  async function assertFeature(userId: string, feature: FeatureKey) {
+    const { limits } = await current(userId);
+    if (!limits[feature]) {
+      throw new AppError('PLAN_LIMIT_REACHED', `Your plan does not include ${feature}`, {
+        feature,
+      });
+    }
+  }
+
+  return {
+    listPlans,
+    current,
+    startTrial,
+    setCancelAtPeriodEnd,
+    grant,
+    assertWithinQuota,
+    assertFeature,
+  };
+}
+
+export type SubscriptionService = ReturnType<typeof createSubscriptionService>;

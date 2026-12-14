@@ -1,0 +1,53 @@
+import { SignJWT, jwtVerify, errors } from 'jose';
+import { AppError } from '../../lib/errors.js';
+
+const ISSUER = 'naseh';
+const AUDIENCE = 'naseh-api';
+export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
+
+export interface AccessClaims {
+  userId: string;
+  role: 'USER' | 'ADMIN';
+}
+
+export interface TokenService {
+  signAccessToken(claims: AccessClaims): Promise<string>;
+  verifyAccessToken(token: string): Promise<AccessClaims>;
+}
+
+export function createTokenService(secret: string): TokenService {
+  const key = new TextEncoder().encode(secret);
+
+  return {
+    signAccessToken: ({ userId, role }) =>
+      new SignJWT({ role })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject(userId)
+        .setIssuer(ISSUER)
+        .setAudience(AUDIENCE)
+        .setIssuedAt()
+        .setExpirationTime(`${ACCESS_TOKEN_TTL_SECONDS}s`)
+        .sign(key),
+
+    async verifyAccessToken(token) {
+      try {
+        const { payload } = await jwtVerify(token, key, {
+          issuer: ISSUER,
+          audience: AUDIENCE,
+          algorithms: ['HS256'],
+        });
+        if (!payload.sub || (payload.role !== 'USER' && payload.role !== 'ADMIN')) {
+          throw new AppError('UNAUTHENTICATED', 'Malformed access token');
+        }
+        return { userId: payload.sub, role: payload.role };
+      } catch (error) {
+        if (error instanceof AppError) throw error;
+        const expired = error instanceof errors.JWTExpired;
+        throw new AppError(
+          'UNAUTHENTICATED',
+          expired ? 'Access token expired' : 'Invalid access token',
+        );
+      }
+    },
+  };
+}

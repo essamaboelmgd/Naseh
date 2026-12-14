@@ -1,0 +1,87 @@
+import { OpenAPIRegistry, OpenApiGeneratorV31 } from '@asteasolutions/zod-to-openapi';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import type { Container } from './container.js';
+import { AppError } from './lib/errors.js';
+import { errorHandler } from './lib/http/error-handler.js';
+import { mountEndpoints } from './lib/http/mount.js';
+import { createAuthGuards } from './middleware/authenticate.js';
+import { adminEndpoints } from './modules/admin/admin.routes.js';
+import { authEndpoints } from './modules/auth/auth.routes.js';
+import { subscriptionEndpoints } from './modules/subscriptions/subscriptions.routes.js';
+import { userEndpoints } from './modules/users/users.routes.js';
+
+export function createApp(container: Container) {
+  const { env, logger } = container;
+  const registry = new OpenAPIRegistry();
+  registry.registerComponent('securitySchemes', 'bearer', {
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'JWT',
+  });
+
+  const guards = createAuthGuards(container.db, container.tokens);
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+  if (env.NODE_ENV !== 'test') app.use(pinoHttp({ logger }));
+
+  const authLimiter = rateLimit({
+    windowMs: 10 * 60_000,
+    limit: env.NODE_ENV === 'test' ? 1000 : env.AUTH_RATE_LIMIT,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many requests. Try again later');
+    },
+  });
+
+  app.get('/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  app.use(
+    '/v1/auth',
+    authLimiter,
+    mountEndpoints(
+      registry,
+      '/v1/auth',
+      authEndpoints(container.auth, env.NODE_ENV === 'production'),
+      guards,
+    ),
+  );
+  app.use('/v1', mountEndpoints(registry, '/v1', userEndpoints(container.users), guards));
+  app.use(
+    '/v1',
+    mountEndpoints(registry, '/v1', subscriptionEndpoints(container.subscriptions), guards),
+  );
+  app.use(
+    '/v1/admin',
+    mountEndpoints(registry, '/v1/admin', adminEndpoints(container.admin), guards),
+  );
+
+  const document = new OpenApiGeneratorV31(registry.definitions).generateDocument({
+    openapi: '3.1.0',
+    info: { title: 'Naseh API', version: '1.0.0' },
+    servers: [{ url: '/' }],
+  });
+  app.get('/v1/openapi.json', (_req, res) => {
+    res.json(document);
+  });
+
+  app.use((_req, _res) => {
+    throw new AppError('NOT_FOUND', 'Route not found');
+  });
+  app.use(errorHandler(logger));
+
+  return { app, document };
+}

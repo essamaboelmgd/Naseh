@@ -1,0 +1,94 @@
+import { Router, type RequestHandler } from 'express';
+import type { OpenAPIRegistry, RouteConfig } from '@asteasolutions/zod-to-openapi';
+import type { ZodType } from 'zod';
+import { errorResponseSchema } from './schemas.js';
+import type { AnyEndpoint, AuthContext } from './endpoint.js';
+
+interface Guards {
+  authenticate: RequestHandler;
+  optionalAuthenticate: RequestHandler;
+  requireAdmin: RequestHandler;
+}
+
+type ZodObjectLike = NonNullable<RouteConfig['request']>['query'];
+
+const toOpenApiPath = (path: string) => path.replace(/:(\w+)/g, '{$1}');
+
+const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+export function operationId(method: string, fullPath: string) {
+  const words = fullPath
+    .replace(/^\/v\d+/, '')
+    .split(/[/-]/)
+    .filter(Boolean)
+    .map((part) => (part.startsWith(':') ? `By${capitalize(part.slice(1))}` : capitalize(part)));
+  return method + words.join('');
+}
+
+function register(registry: OpenAPIRegistry, basePath: string, spec: AnyEndpoint) {
+  const success = spec.status ?? 200;
+  const errorContent = { 'application/json': { schema: errorResponseSchema } };
+  registry.registerPath({
+    method: spec.method,
+    path: toOpenApiPath(basePath + spec.path),
+    operationId: operationId(spec.method, basePath + spec.path),
+    tags: [spec.tag],
+    summary: spec.summary,
+    security: spec.access === 'public' ? [] : [{ bearer: [] }],
+    request: {
+      ...(spec.body
+        ? { body: { content: { 'application/json': { schema: spec.body as ZodType } } } }
+        : {}),
+      ...(spec.query ? { query: spec.query as ZodObjectLike } : {}),
+      ...(spec.params ? { params: spec.params as ZodObjectLike } : {}),
+    },
+    responses: {
+      [spec.response ? success : 204]: spec.response
+        ? {
+            description: 'Success',
+            content: { 'application/json': { schema: spec.response as ZodType } },
+          }
+        : { description: 'No content' },
+      default: { description: 'Error', content: errorContent },
+    },
+  });
+}
+
+export function mountEndpoints(
+  registry: OpenAPIRegistry,
+  basePath: string,
+  endpoints: readonly AnyEndpoint[],
+  guards: Guards,
+): Router {
+  const router = Router();
+
+  for (const spec of endpoints) {
+    register(registry, basePath, spec);
+
+    const pipeline: RequestHandler[] = [];
+    if (spec.access === 'public') pipeline.push(guards.optionalAuthenticate);
+    if (spec.access !== 'public') pipeline.push(guards.authenticate);
+    if (spec.access === 'admin') pipeline.push(guards.requireAdmin);
+
+    pipeline.push(async (req, res) => {
+      const result: unknown = await spec.handler({
+        req,
+        res,
+        auth: (res.locals.auth as AuthContext | undefined) ?? null,
+        body: spec.body ? (spec.body as ZodType).parse(req.body) : undefined,
+        query: spec.query ? (spec.query as ZodType).parse(req.query) : undefined,
+        params: spec.params ? (spec.params as ZodType).parse(req.params) : undefined,
+      });
+
+      if (!spec.response) {
+        res.status(204).end();
+        return;
+      }
+      res.status(spec.status ?? 200).json((spec.response as ZodType).parse(result));
+    });
+
+    router[spec.method](spec.path, ...pipeline);
+  }
+
+  return router;
+}
