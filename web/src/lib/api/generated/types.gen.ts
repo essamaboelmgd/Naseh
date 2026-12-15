@@ -82,6 +82,10 @@ export type PlanLimits = {
     /**
      * null means unlimited
      */
+    holdings: number | null;
+    /**
+     * null means unlimited
+     */
     bankSenders: number | null;
     /**
      * null means unlimited
@@ -1168,7 +1172,7 @@ export type CreateSplit = {
      */
     categoryId?: string | null;
     /**
-     * Add participants without personId to the people list so they can owe money
+     * Reuse a saved person with the same name as a participant without personId; otherwise a new person is added
      */
     createPeople?: boolean;
     /**
@@ -1704,6 +1708,611 @@ export type SafeToSpend = {
     };
 };
 
+export type HoldingList = {
+    holdings: Array<Holding>;
+    summary: {
+        count: number;
+        value: number;
+        /**
+         * Cost of the holdings that have one
+         */
+        invested: number;
+        /**
+         * Over the holdings that have a cost
+         */
+        profit: number;
+        profitBp: number | null;
+        realizedProfit: number;
+        dayChangeAmount: number;
+        /**
+         * What the certificates pay each month
+         */
+        monthlyFixedIncome: number;
+        /**
+         * Some value rests on a stale or missing price
+         */
+        pricesStale: boolean;
+        byKind: Array<{
+            kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+            count: number;
+            value: number;
+        }>;
+    };
+};
+
+export type Holding = {
+    id: string;
+    kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+    /**
+     * What the user typed, else the market name
+     */
+    name: string | null;
+    symbol: string | null;
+    karat: 24 | 21 | 18 | null;
+    goldForm: 'GRAMS' | 'POUND' | null;
+    unit: 'GRAM' | 'POUND' | 'SHARE' | 'COIN' | 'NONE';
+    /**
+     * Decimal string; null for certificates and manual assets
+     */
+    quantity: string | null;
+    /**
+     * Piastres per unit
+     */
+    averageCost: number | null;
+    /**
+     * Total paid, piastres
+     */
+    costBasis: number | null;
+    /**
+     * Current price per unit
+     */
+    unitPrice: number | null;
+    /**
+     * Current value in piastres
+     */
+    value: number;
+    /**
+     * COST means no price is recorded yet
+     */
+    valueSource: 'PRICE' | 'COST' | 'MANUAL' | 'CERTIFICATE';
+    valueAsOf: string | null;
+    priceStatus: 'FRESH' | 'STALE' | 'MISSING' | 'NOT_APPLICABLE';
+    /**
+     * Value minus cost; interest earned for certificates
+     */
+    profit: number | null;
+    profitBp: number | null;
+    /**
+     * Profit locked in by sales
+     */
+    realizedProfit: number;
+    /**
+     * Value change since the last price before today
+     */
+    dayChangeAmount: number | null;
+    dayChangeBp: number | null;
+    weekChangeBp: number | null;
+    certificate: CertificateTerms;
+    note: string | null;
+    closed: boolean;
+    closedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type CertificateTerms = {
+    principal: number;
+    /**
+     * 2700 is 27.00% a year
+     */
+    annualRateBp: number;
+    startDate: string;
+    endDate: string;
+    payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY';
+    status: 'PENDING' | 'ACTIVE' | 'MATURED';
+    termDays: number;
+    elapsedDays: number;
+    daysToMaturity: number;
+    /**
+     * Interest earned since the start, by actual days of 365
+     */
+    accruedInterest: number;
+    /**
+     * Part of it already paid out on the payout dates
+     */
+    paidInterest: number;
+    /**
+     * Earned but not paid yet; this is what is added to the value
+     */
+    unpaidInterest: number;
+    /**
+     * Interest over the whole term
+     */
+    totalInterest: number;
+    /**
+     * The advertised payout per period; null at maturity only
+     */
+    payoutAmount: number | null;
+    /**
+     * Principal x rate / 12; null when paid at maturity
+     */
+    monthlyIncome: number | null;
+    lastPayoutDate: string | null;
+    nextPayoutDate: string | null;
+} | null;
+
+export type CreateHolding = {
+    kind: 'GOLD';
+    name?: string;
+    /**
+     * POUND counts gold pounds of 8 g at 21 karat
+     */
+    goldForm?: 'GRAMS' | 'POUND';
+    /**
+     * Required for GRAMS; a pound is always 21
+     */
+    karat?: 24 | 21 | 18;
+    /**
+     * Grams (3 decimals) or pounds (2 decimals)
+     */
+    quantity: string;
+    /**
+     * Piastres per unit; give this or totalCost
+     */
+    averageCost?: number;
+    /**
+     * Total paid, piastres
+     */
+    totalCost?: number;
+    note?: string | null;
+    /**
+     * When it was bought; defaults to now
+     */
+    boughtAt?: string;
+} | {
+    kind: 'STOCK';
+    symbol: string;
+    name?: string;
+    /**
+     * Whole shares
+     */
+    quantity: string;
+    /**
+     * Piastres per unit; give this or totalCost
+     */
+    averageCost?: number;
+    /**
+     * Total paid, piastres
+     */
+    totalCost?: number;
+    note?: string | null;
+    /**
+     * When it was bought; defaults to now
+     */
+    boughtAt?: string;
+} | {
+    kind: 'CRYPTO';
+    symbol: string;
+    name?: string;
+    /**
+     * Coins, up to 8 decimals
+     */
+    quantity: string;
+    /**
+     * Piastres per unit; give this or totalCost
+     */
+    averageCost?: number;
+    /**
+     * Total paid, piastres
+     */
+    totalCost?: number;
+    note?: string | null;
+    /**
+     * When it was bought; defaults to now
+     */
+    boughtAt?: string;
+} | {
+    kind: 'CERTIFICATE';
+    name: string;
+    principal: number;
+    annualRateBp: number;
+    startDate: string;
+    endDate: string;
+    payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY';
+    note?: string | null;
+} | {
+    kind: 'REAL_ESTATE' | 'OTHER';
+    name: string;
+    /**
+     * What it is worth today, by the owner’s estimate
+     */
+    manualValue: number;
+    totalCost?: number;
+    note?: string | null;
+};
+
+export type HoldingDetail = {
+    holding: Holding;
+    trades: Array<HoldingTrade>;
+};
+
+export type HoldingTrade = {
+    id: string;
+    type: 'BUY' | 'SELL';
+    quantity: string;
+    /**
+     * Total paid or received
+     */
+    amount: number;
+    /**
+     * Average price per unit of this trade
+     */
+    unitPrice: number;
+    realizedProfit: number | null;
+    occurredAt: string;
+};
+
+export type UpdateHolding = {
+    name?: string | null;
+    note?: string | null;
+    /**
+     * Correct the quantity without recording a trade
+     */
+    quantity?: string;
+    /**
+     * Piastres per unit; give this or totalCost
+     */
+    averageCost?: number;
+    /**
+     * Total paid, piastres
+     */
+    totalCost?: number;
+    /**
+     * Real estate and other assets only
+     */
+    manualValue?: number;
+    principal?: number;
+    annualRateBp?: number;
+    startDate?: string;
+    endDate?: string;
+    payoutFrequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY';
+    /**
+     * Close or reopen a certificate or manual asset; sell quantity-based holdings
+     */
+    closed?: boolean;
+};
+
+export type HoldingTradeInput = {
+    /**
+     * Decimal string; grams up to 3 decimals, pounds 2, shares whole, coins 8
+     */
+    quantity: string;
+    /**
+     * Piastres per unit; give this or totalAmount
+     */
+    unitPrice?: number;
+    /**
+     * Total paid or received, piastres
+     */
+    totalAmount?: number;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+};
+
+export type NetWorth = {
+    currency: string;
+    asOf: string;
+    netWorth: number;
+    assetsTotal: number;
+    liabilitiesTotal: number;
+    range: '1m' | '3m' | '6m' | '1y' | 'all';
+    /**
+     * Over the requested range; null on the first day
+     */
+    change: {
+        /**
+         * Piastres; negative when net worth fell
+         */
+        amount: number;
+        /**
+         * Basis points of the earlier net worth
+         */
+        bp: number | null;
+        /**
+         * The day the comparison starts from
+         */
+        since: string;
+    } | null;
+    /**
+     * Against about one month ago
+     */
+    monthChange: {
+        /**
+         * Piastres; negative when net worth fell
+         */
+        amount: number;
+        /**
+         * Basis points of the earlier net worth
+         */
+        bp: number | null;
+        /**
+         * The day the comparison starts from
+         */
+        since: string;
+    } | null;
+    /**
+     * Largest first; empty without assets
+     */
+    allocation: Array<NetWorthAllocation>;
+    liabilities: {
+        total: number;
+        items: Array<NetWorthLiability>;
+    };
+    /**
+     * One point per day with a snapshot, oldest first
+     */
+    series: Array<{
+        date: string;
+        netWorth: number;
+        assets: number;
+        liabilities: number;
+    }>;
+    /**
+     * Some holding is valued with a stale or missing price
+     */
+    pricesStale: boolean;
+    /**
+     * Account balances in other currencies; not part of the totals
+     */
+    otherCurrencies: Array<{
+        currency: string;
+        total: number;
+    }>;
+};
+
+export type NetWorthAllocation = {
+    class: 'GOLD' | 'CASH_BANK' | 'CERTIFICATE' | 'STOCK' | 'CRYPTO' | 'REAL_ESTATE' | 'OTHER' | 'RECEIVABLE';
+    total: number;
+    /**
+     * Basis points; all shares add up to exactly 10000
+     */
+    shareBp: number;
+    /**
+     * Accounts, holdings or debts behind the total
+     */
+    count: number;
+    /**
+     * GOLD only: total grams, gold pounds counted as 8 g; not adjusted for karat
+     */
+    grams: string | null;
+};
+
+export type NetWorthLiability = {
+    kind: 'CREDIT_CARD' | 'OVERDRAFT' | 'DEBT' | 'INSTALLMENT';
+    /**
+     * The card account, debt or installment plan it comes from
+     */
+    sourceId: string;
+    name: string;
+    /**
+     * What is still owed
+     */
+    amount: number;
+    last4: string | null;
+    personName: string | null;
+    paidCount: number | null;
+    totalCount: number | null;
+    remainingCount: number | null;
+    dueDate: string | null;
+};
+
+export type GoldOverview = {
+    /**
+     * False until an admin has set the first gold price
+     */
+    hasPrice: boolean;
+    asOf: string | null;
+    stale: boolean;
+    /**
+     * All gold at today’s price
+     */
+    value: number;
+    cost: number;
+    profit: number;
+    profitBp: number | null;
+    /**
+     * Grams plus 8 g per gold pound, not adjusted for karat
+     */
+    totalGrams: string;
+    /**
+     * Gold price change over the week
+     */
+    weekChangeBp: number | null;
+    /**
+     * Change in the value of the user’s gold since yesterday
+     */
+    dayChangeAmount: number;
+    /**
+     * 24, 21 and 18 karat, even without holdings
+     */
+    karats: Array<{
+        karat: 24 | 21 | 18;
+        /**
+         * Derived from the 24 karat base price
+         */
+        pricePerGram: number | null;
+        dayChange: {
+            /**
+             * Piastres per unit, negative when the price fell
+             */
+            amount: number;
+            /**
+             * Basis points of the earlier price (550 is 5.50%)
+             */
+            bp: number | null;
+        } | null;
+        weekChange: {
+            /**
+             * Piastres per unit, negative when the price fell
+             */
+            amount: number;
+            /**
+             * Basis points of the earlier price (550 is 5.50%)
+             */
+            bp: number | null;
+        } | null;
+        /**
+         * The user’s grams of this karat, "0" when none
+         */
+        grams: string;
+        value: number;
+    }>;
+    pound: {
+        pricePerPound: number | null;
+        dayChange: {
+            /**
+             * Piastres per unit, negative when the price fell
+             */
+            amount: number;
+            /**
+             * Basis points of the earlier price (550 is 5.50%)
+             */
+            bp: number | null;
+        } | null;
+        /**
+         * Gold pounds held, "0" when none
+         */
+        pieces: string;
+        value: number;
+    };
+    holdings: Array<Holding>;
+    /**
+     * Gold price alerts
+     */
+    alerts: Array<PriceAlert>;
+};
+
+export type PriceAlert = {
+    id: string;
+    kind: 'GOLD' | 'STOCK' | 'CRYPTO';
+    symbol: string;
+    name: string | null;
+    direction: 'ABOVE' | 'BELOW';
+    /**
+     * Piastres per unit
+     */
+    target: number;
+    enabled: boolean;
+    /**
+     * TRIGGERED stays until the alert is switched on again
+     */
+    status: 'ACTIVE' | 'PAUSED' | 'TRIGGERED';
+    currentPrice: number | null;
+    priceStale: boolean;
+    triggeredAt: string | null;
+    triggeredPrice: number | null;
+    createdAt: string;
+};
+
+export type PriceList = {
+    prices: Array<PricePoint>;
+};
+
+export type PricePoint = {
+    kind: 'GOLD' | 'STOCK' | 'CRYPTO';
+    /**
+     * GOLD: 24, 21, 18 or POUND; otherwise the market symbol
+     */
+    symbol: string;
+    name: string | null;
+    /**
+     * Piastres per gram, pound, share or whole coin
+     */
+    price: number;
+    asOf: string;
+    /**
+     * The price is older than its market normally goes without news
+     */
+    stale: boolean;
+    /**
+     * manual or the name of the feed that supplied it
+     */
+    source: string;
+    /**
+     * Null unless a price was recorded today
+     */
+    dayChange: {
+        /**
+         * Piastres per unit, negative when the price fell
+         */
+        amount: number;
+        /**
+         * Basis points of the earlier price (550 is 5.50%)
+         */
+        bp: number | null;
+    } | null;
+    weekChange: {
+        /**
+         * Piastres per unit, negative when the price fell
+         */
+        amount: number;
+        /**
+         * Basis points of the earlier price (550 is 5.50%)
+         */
+        bp: number | null;
+    } | null;
+};
+
+export type PriceAlertList = {
+    alerts: Array<PriceAlert>;
+};
+
+export type CreatePriceAlert = {
+    kind: 'GOLD';
+    /**
+     * 24, 21, 18 or POUND
+     */
+    symbol: '18' | '21' | '24' | 'POUND';
+    direction: 'ABOVE' | 'BELOW';
+    target: number;
+} | {
+    kind: 'STOCK';
+    symbol: string;
+    direction: 'ABOVE' | 'BELOW';
+    target: number;
+} | {
+    kind: 'CRYPTO';
+    symbol: string;
+    direction: 'ABOVE' | 'BELOW';
+    target: number;
+};
+
+export type PriceAlertEvents = {
+    events: Array<PriceAlertEvent>;
+};
+
+export type PriceAlertEvent = {
+    id: string;
+    alertId: string;
+    kind: 'GOLD' | 'STOCK' | 'CRYPTO';
+    symbol: string;
+    direction: 'ABOVE' | 'BELOW';
+    target: number;
+    price: number;
+    occurredAt: string;
+};
+
+export type UpdatePriceAlert = {
+    direction?: 'ABOVE' | 'BELOW';
+    target?: number;
+    /**
+     * Switching on re-arms an alert that already fired
+     */
+    enabled?: boolean;
+};
+
 export type Dashboard = {
     currency: string;
     period: {
@@ -1892,6 +2501,43 @@ export type AuditList = {
         pageSize: number;
         total: number;
     };
+};
+
+export type SetPricesResult = {
+    prices: Array<PricePoint>;
+    alertsTriggered: number;
+};
+
+export type SetPrices = {
+    prices: Array<PriceQuoteInput>;
+};
+
+export type PriceQuoteInput = {
+    kind: 'GOLD';
+    symbol: '24' | 'POUND';
+    price: number;
+    /**
+     * Defaults to now; cannot be in the future
+     */
+    asOf?: string;
+} | {
+    kind: 'STOCK';
+    symbol: string;
+    name?: string;
+    price: number;
+    /**
+     * Defaults to now; cannot be in the future
+     */
+    asOf?: string;
+} | {
+    kind: 'CRYPTO';
+    symbol: string;
+    name?: string;
+    price: number;
+    /**
+     * Defaults to now; cannot be in the future
+     */
+    asOf?: string;
 };
 
 export type GetAuthProvidersData = {
@@ -4241,6 +4887,405 @@ export type GetHealthScoreResponses = {
 
 export type GetHealthScoreResponse = GetHealthScoreResponses[keyof GetHealthScoreResponses];
 
+export type GetHoldingsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Comma separated kinds, for example STOCK,CERTIFICATE,CRYPTO
+         */
+        kind?: string;
+        includeClosed?: 'true' | 'false';
+    };
+    url: '/v1/holdings';
+};
+
+export type GetHoldingsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetHoldingsError = GetHoldingsErrors[keyof GetHoldingsErrors];
+
+export type GetHoldingsResponses = {
+    /**
+     * Success
+     */
+    200: HoldingList;
+};
+
+export type GetHoldingsResponse = GetHoldingsResponses[keyof GetHoldingsResponses];
+
+export type PostHoldingsData = {
+    body?: CreateHolding;
+    path?: never;
+    query?: never;
+    url: '/v1/holdings';
+};
+
+export type PostHoldingsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostHoldingsError = PostHoldingsErrors[keyof PostHoldingsErrors];
+
+export type PostHoldingsResponses = {
+    /**
+     * Success
+     */
+    201: Holding;
+};
+
+export type PostHoldingsResponse = PostHoldingsResponses[keyof PostHoldingsResponses];
+
+export type DeleteHoldingsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}';
+};
+
+export type DeleteHoldingsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteHoldingsByIdError = DeleteHoldingsByIdErrors[keyof DeleteHoldingsByIdErrors];
+
+export type DeleteHoldingsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteHoldingsByIdResponse = DeleteHoldingsByIdResponses[keyof DeleteHoldingsByIdResponses];
+
+export type GetHoldingsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}';
+};
+
+export type GetHoldingsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetHoldingsByIdError = GetHoldingsByIdErrors[keyof GetHoldingsByIdErrors];
+
+export type GetHoldingsByIdResponses = {
+    /**
+     * Success
+     */
+    200: HoldingDetail;
+};
+
+export type GetHoldingsByIdResponse = GetHoldingsByIdResponses[keyof GetHoldingsByIdResponses];
+
+export type PatchHoldingsByIdData = {
+    body?: UpdateHolding;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}';
+};
+
+export type PatchHoldingsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchHoldingsByIdError = PatchHoldingsByIdErrors[keyof PatchHoldingsByIdErrors];
+
+export type PatchHoldingsByIdResponses = {
+    /**
+     * Success
+     */
+    200: Holding;
+};
+
+export type PatchHoldingsByIdResponse = PatchHoldingsByIdResponses[keyof PatchHoldingsByIdResponses];
+
+export type PostHoldingsByIdBuyData = {
+    body?: HoldingTradeInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/buy';
+};
+
+export type PostHoldingsByIdBuyErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostHoldingsByIdBuyError = PostHoldingsByIdBuyErrors[keyof PostHoldingsByIdBuyErrors];
+
+export type PostHoldingsByIdBuyResponses = {
+    /**
+     * Success
+     */
+    201: HoldingDetail;
+};
+
+export type PostHoldingsByIdBuyResponse = PostHoldingsByIdBuyResponses[keyof PostHoldingsByIdBuyResponses];
+
+export type PostHoldingsByIdSellData = {
+    body?: HoldingTradeInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/sell';
+};
+
+export type PostHoldingsByIdSellErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostHoldingsByIdSellError = PostHoldingsByIdSellErrors[keyof PostHoldingsByIdSellErrors];
+
+export type PostHoldingsByIdSellResponses = {
+    /**
+     * Success
+     */
+    201: HoldingDetail;
+};
+
+export type PostHoldingsByIdSellResponse = PostHoldingsByIdSellResponses[keyof PostHoldingsByIdSellResponses];
+
+export type GetNetWorthData = {
+    body?: never;
+    path?: never;
+    query?: {
+        range?: '1m' | '3m' | '6m' | '1y' | 'all';
+    };
+    url: '/v1/net-worth';
+};
+
+export type GetNetWorthErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetNetWorthError = GetNetWorthErrors[keyof GetNetWorthErrors];
+
+export type GetNetWorthResponses = {
+    /**
+     * Success
+     */
+    200: NetWorth;
+};
+
+export type GetNetWorthResponse = GetNetWorthResponses[keyof GetNetWorthResponses];
+
+export type GetGoldData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/gold';
+};
+
+export type GetGoldErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetGoldError = GetGoldErrors[keyof GetGoldErrors];
+
+export type GetGoldResponses = {
+    /**
+     * Success
+     */
+    200: GoldOverview;
+};
+
+export type GetGoldResponse = GetGoldResponses[keyof GetGoldResponses];
+
+export type GetPricesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        kind?: 'GOLD' | 'STOCK' | 'CRYPTO';
+    };
+    url: '/v1/prices';
+};
+
+export type GetPricesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPricesError = GetPricesErrors[keyof GetPricesErrors];
+
+export type GetPricesResponses = {
+    /**
+     * Success
+     */
+    200: PriceList;
+};
+
+export type GetPricesResponse = GetPricesResponses[keyof GetPricesResponses];
+
+export type GetPriceAlertsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/price-alerts';
+};
+
+export type GetPriceAlertsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPriceAlertsError = GetPriceAlertsErrors[keyof GetPriceAlertsErrors];
+
+export type GetPriceAlertsResponses = {
+    /**
+     * Success
+     */
+    200: PriceAlertList;
+};
+
+export type GetPriceAlertsResponse = GetPriceAlertsResponses[keyof GetPriceAlertsResponses];
+
+export type PostPriceAlertsData = {
+    body?: CreatePriceAlert;
+    path?: never;
+    query?: never;
+    url: '/v1/price-alerts';
+};
+
+export type PostPriceAlertsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPriceAlertsError = PostPriceAlertsErrors[keyof PostPriceAlertsErrors];
+
+export type PostPriceAlertsResponses = {
+    /**
+     * Success
+     */
+    201: PriceAlert;
+};
+
+export type PostPriceAlertsResponse = PostPriceAlertsResponses[keyof PostPriceAlertsResponses];
+
+export type GetPriceAlertsEventsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/price-alerts/events';
+};
+
+export type GetPriceAlertsEventsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPriceAlertsEventsError = GetPriceAlertsEventsErrors[keyof GetPriceAlertsEventsErrors];
+
+export type GetPriceAlertsEventsResponses = {
+    /**
+     * Success
+     */
+    200: PriceAlertEvents;
+};
+
+export type GetPriceAlertsEventsResponse = GetPriceAlertsEventsResponses[keyof GetPriceAlertsEventsResponses];
+
+export type DeletePriceAlertsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/price-alerts/{id}';
+};
+
+export type DeletePriceAlertsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeletePriceAlertsByIdError = DeletePriceAlertsByIdErrors[keyof DeletePriceAlertsByIdErrors];
+
+export type DeletePriceAlertsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeletePriceAlertsByIdResponse = DeletePriceAlertsByIdResponses[keyof DeletePriceAlertsByIdResponses];
+
+export type PatchPriceAlertsByIdData = {
+    body?: UpdatePriceAlert;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/price-alerts/{id}';
+};
+
+export type PatchPriceAlertsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchPriceAlertsByIdError = PatchPriceAlertsByIdErrors[keyof PatchPriceAlertsByIdErrors];
+
+export type PatchPriceAlertsByIdResponses = {
+    /**
+     * Success
+     */
+    200: PriceAlert;
+};
+
+export type PatchPriceAlertsByIdResponse = PatchPriceAlertsByIdResponses[keyof PatchPriceAlertsByIdResponses];
+
 export type GetDashboardData = {
     body?: never;
     path?: never;
@@ -4488,6 +5533,56 @@ export type GetAdminAuditResponses = {
 };
 
 export type GetAdminAuditResponse = GetAdminAuditResponses[keyof GetAdminAuditResponses];
+
+export type GetAdminPricesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/prices';
+};
+
+export type GetAdminPricesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminPricesError = GetAdminPricesErrors[keyof GetAdminPricesErrors];
+
+export type GetAdminPricesResponses = {
+    /**
+     * Success
+     */
+    200: PriceList;
+};
+
+export type GetAdminPricesResponse = GetAdminPricesResponses[keyof GetAdminPricesResponses];
+
+export type PutAdminPricesData = {
+    body?: SetPrices;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/prices';
+};
+
+export type PutAdminPricesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PutAdminPricesError = PutAdminPricesErrors[keyof PutAdminPricesErrors];
+
+export type PutAdminPricesResponses = {
+    /**
+     * Success
+     */
+    200: SetPricesResult;
+};
+
+export type PutAdminPricesResponse = PutAdminPricesResponses[keyof PutAdminPricesResponses];
 
 export type PatchAdminPlansByCodeData = {
     body?: {

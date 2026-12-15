@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteBudgetsByIdData, DeleteBudgetsByIdErrors, DeleteBudgetsByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteDebtsByIdData, DeleteDebtsByIdErrors, DeleteDebtsByIdPaymentsByPaymentIdData, DeleteDebtsByIdPaymentsByPaymentIdErrors, DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdResponses, DeleteGoalsByIdContributionsByContributionIdData, DeleteGoalsByIdContributionsByContributionIdErrors, DeleteGoalsByIdContributionsByContributionIdResponses, DeleteGoalsByIdData, DeleteGoalsByIdErrors, DeleteGoalsByIdResponses, DeletePeopleByIdData, DeletePeopleByIdErrors, DeletePeopleByIdResponses, DeleteRecurringByIdData, DeleteRecurringByIdErrors, DeleteRecurringByIdResponses, DeleteSplitsByIdData, DeleteSplitsByIdErrors, DeleteSplitsByIdResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdCardData, GetAccountsByIdCardErrors, GetAccountsByIdCardResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetBudgetsByIdData, GetBudgetsByIdErrors, GetBudgetsByIdResponses, GetBudgetsData, GetBudgetsErrors, GetBudgetsResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDebtsByIdData, GetDebtsByIdErrors, GetDebtsByIdResponses, GetDebtsData, GetDebtsErrors, GetDebtsGroupsData, GetDebtsGroupsErrors, GetDebtsGroupsResponses, GetDebtsResponses, GetGoalsByIdData, GetGoalsByIdErrors, GetGoalsByIdResponses, GetGoalsData, GetGoalsErrors, GetGoalsResponses, GetHealthScoreData, GetHealthScoreErrors, GetHealthScoreResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetMeData, GetMeErrors, GetMeResponses, GetPeopleByIdData, GetPeopleByIdErrors, GetPeopleByIdResponses, GetPeopleByIdStatementData, GetPeopleByIdStatementErrors, GetPeopleByIdStatementResponses, GetPeopleData, GetPeopleErrors, GetPeopleResponses, GetPlanData, GetPlanErrors, GetPlanResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetPublicSplitsByTokenData, GetPublicSplitsByTokenErrors, GetPublicSplitsByTokenResponses, GetRecurringByIdData, GetRecurringByIdErrors, GetRecurringByIdResponses, GetRecurringCalendarData, GetRecurringCalendarErrors, GetRecurringCalendarResponses, GetRecurringData, GetRecurringErrors, GetRecurringResponses, GetRecurringSuggestionsData, GetRecurringSuggestionsErrors, GetRecurringSuggestionsResponses, GetSafeToSpendData, GetSafeToSpendErrors, GetSafeToSpendResponses, GetSplitsByIdData, GetSplitsByIdErrors, GetSplitsByIdResponses, GetSplitsData, GetSplitsErrors, GetSplitsResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchBudgetsByIdData, PatchBudgetsByIdErrors, PatchBudgetsByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchDebtsByIdData, PatchDebtsByIdErrors, PatchDebtsByIdResponses, PatchGoalsByIdData, PatchGoalsByIdErrors, PatchGoalsByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchPeopleByIdData, PatchPeopleByIdErrors, PatchPeopleByIdResponses, PatchPlanData, PatchPlanErrors, PatchPlanResponses, PatchRecurringByIdData, PatchRecurringByIdErrors, PatchRecurringByIdResponses, PatchSplitsByIdData, PatchSplitsByIdErrors, PatchSplitsByIdResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostBudgetsData, PostBudgetsErrors, PostBudgetsResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostDebtsByIdPaymentsData, PostDebtsByIdPaymentsErrors, PostDebtsByIdPaymentsResponses, PostDebtsData, PostDebtsErrors, PostDebtsResponses, PostDebtsSettleData, PostDebtsSettleErrors, PostDebtsSettleResponses, PostGoalsByIdContributionsData, PostGoalsByIdContributionsErrors, PostGoalsByIdContributionsResponses, PostGoalsData, PostGoalsErrors, PostGoalsResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostPeopleByIdMergeData, PostPeopleByIdMergeErrors, PostPeopleByIdMergeResponses, PostPeopleByIdSettleData, PostPeopleByIdSettleErrors, PostPeopleByIdSettleResponses, PostPeopleData, PostPeopleErrors, PostPeopleResponses, PostPublicSplitsByTokenParticipantsByIdClaimData, PostPublicSplitsByTokenParticipantsByIdClaimErrors, PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostRecurringByIdPaidOutsideData, PostRecurringByIdPaidOutsideErrors, PostRecurringByIdPaidOutsideResponses, PostRecurringByIdPayData, PostRecurringByIdPayErrors, PostRecurringByIdPayResponses, PostRecurringByIdSkipData, PostRecurringByIdSkipErrors, PostRecurringByIdSkipResponses, PostRecurringByIdUndoData, PostRecurringByIdUndoErrors, PostRecurringByIdUndoResponses, PostRecurringData, PostRecurringErrors, PostRecurringResponses, PostSplitsByIdParticipantsByPidSettleData, PostSplitsByIdParticipantsByPidSettleErrors, PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdTokenData, PostSplitsByIdTokenErrors, PostSplitsByIdTokenResponses, PostSplitsData, PostSplitsErrors, PostSplitsPreviewData, PostSplitsPreviewErrors, PostSplitsPreviewResponses, PostSplitsResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses } from './types.gen';
+import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteBudgetsByIdData, DeleteBudgetsByIdErrors, DeleteBudgetsByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteDebtsByIdData, DeleteDebtsByIdErrors, DeleteDebtsByIdPaymentsByPaymentIdData, DeleteDebtsByIdPaymentsByPaymentIdErrors, DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdResponses, DeleteGoalsByIdContributionsByContributionIdData, DeleteGoalsByIdContributionsByContributionIdErrors, DeleteGoalsByIdContributionsByContributionIdResponses, DeleteGoalsByIdData, DeleteGoalsByIdErrors, DeleteGoalsByIdResponses, DeleteHoldingsByIdData, DeleteHoldingsByIdErrors, DeleteHoldingsByIdResponses, DeletePeopleByIdData, DeletePeopleByIdErrors, DeletePeopleByIdResponses, DeletePriceAlertsByIdData, DeletePriceAlertsByIdErrors, DeletePriceAlertsByIdResponses, DeleteRecurringByIdData, DeleteRecurringByIdErrors, DeleteRecurringByIdResponses, DeleteSplitsByIdData, DeleteSplitsByIdErrors, DeleteSplitsByIdResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdCardData, GetAccountsByIdCardErrors, GetAccountsByIdCardResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminPricesData, GetAdminPricesErrors, GetAdminPricesResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetBudgetsByIdData, GetBudgetsByIdErrors, GetBudgetsByIdResponses, GetBudgetsData, GetBudgetsErrors, GetBudgetsResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDebtsByIdData, GetDebtsByIdErrors, GetDebtsByIdResponses, GetDebtsData, GetDebtsErrors, GetDebtsGroupsData, GetDebtsGroupsErrors, GetDebtsGroupsResponses, GetDebtsResponses, GetGoalsByIdData, GetGoalsByIdErrors, GetGoalsByIdResponses, GetGoalsData, GetGoalsErrors, GetGoalsResponses, GetGoldData, GetGoldErrors, GetGoldResponses, GetHealthScoreData, GetHealthScoreErrors, GetHealthScoreResponses, GetHoldingsByIdData, GetHoldingsByIdErrors, GetHoldingsByIdResponses, GetHoldingsData, GetHoldingsErrors, GetHoldingsResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetMeData, GetMeErrors, GetMeResponses, GetNetWorthData, GetNetWorthErrors, GetNetWorthResponses, GetPeopleByIdData, GetPeopleByIdErrors, GetPeopleByIdResponses, GetPeopleByIdStatementData, GetPeopleByIdStatementErrors, GetPeopleByIdStatementResponses, GetPeopleData, GetPeopleErrors, GetPeopleResponses, GetPlanData, GetPlanErrors, GetPlanResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetPriceAlertsData, GetPriceAlertsErrors, GetPriceAlertsEventsData, GetPriceAlertsEventsErrors, GetPriceAlertsEventsResponses, GetPriceAlertsResponses, GetPricesData, GetPricesErrors, GetPricesResponses, GetPublicSplitsByTokenData, GetPublicSplitsByTokenErrors, GetPublicSplitsByTokenResponses, GetRecurringByIdData, GetRecurringByIdErrors, GetRecurringByIdResponses, GetRecurringCalendarData, GetRecurringCalendarErrors, GetRecurringCalendarResponses, GetRecurringData, GetRecurringErrors, GetRecurringResponses, GetRecurringSuggestionsData, GetRecurringSuggestionsErrors, GetRecurringSuggestionsResponses, GetSafeToSpendData, GetSafeToSpendErrors, GetSafeToSpendResponses, GetSplitsByIdData, GetSplitsByIdErrors, GetSplitsByIdResponses, GetSplitsData, GetSplitsErrors, GetSplitsResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchBudgetsByIdData, PatchBudgetsByIdErrors, PatchBudgetsByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchDebtsByIdData, PatchDebtsByIdErrors, PatchDebtsByIdResponses, PatchGoalsByIdData, PatchGoalsByIdErrors, PatchGoalsByIdResponses, PatchHoldingsByIdData, PatchHoldingsByIdErrors, PatchHoldingsByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchPeopleByIdData, PatchPeopleByIdErrors, PatchPeopleByIdResponses, PatchPlanData, PatchPlanErrors, PatchPlanResponses, PatchPriceAlertsByIdData, PatchPriceAlertsByIdErrors, PatchPriceAlertsByIdResponses, PatchRecurringByIdData, PatchRecurringByIdErrors, PatchRecurringByIdResponses, PatchSplitsByIdData, PatchSplitsByIdErrors, PatchSplitsByIdResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostBudgetsData, PostBudgetsErrors, PostBudgetsResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostDebtsByIdPaymentsData, PostDebtsByIdPaymentsErrors, PostDebtsByIdPaymentsResponses, PostDebtsData, PostDebtsErrors, PostDebtsResponses, PostDebtsSettleData, PostDebtsSettleErrors, PostDebtsSettleResponses, PostGoalsByIdContributionsData, PostGoalsByIdContributionsErrors, PostGoalsByIdContributionsResponses, PostGoalsData, PostGoalsErrors, PostGoalsResponses, PostHoldingsByIdBuyData, PostHoldingsByIdBuyErrors, PostHoldingsByIdBuyResponses, PostHoldingsByIdSellData, PostHoldingsByIdSellErrors, PostHoldingsByIdSellResponses, PostHoldingsData, PostHoldingsErrors, PostHoldingsResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostPeopleByIdMergeData, PostPeopleByIdMergeErrors, PostPeopleByIdMergeResponses, PostPeopleByIdSettleData, PostPeopleByIdSettleErrors, PostPeopleByIdSettleResponses, PostPeopleData, PostPeopleErrors, PostPeopleResponses, PostPriceAlertsData, PostPriceAlertsErrors, PostPriceAlertsResponses, PostPublicSplitsByTokenParticipantsByIdClaimData, PostPublicSplitsByTokenParticipantsByIdClaimErrors, PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostRecurringByIdPaidOutsideData, PostRecurringByIdPaidOutsideErrors, PostRecurringByIdPaidOutsideResponses, PostRecurringByIdPayData, PostRecurringByIdPayErrors, PostRecurringByIdPayResponses, PostRecurringByIdSkipData, PostRecurringByIdSkipErrors, PostRecurringByIdSkipResponses, PostRecurringByIdUndoData, PostRecurringByIdUndoErrors, PostRecurringByIdUndoResponses, PostRecurringData, PostRecurringErrors, PostRecurringResponses, PostSplitsByIdParticipantsByPidSettleData, PostSplitsByIdParticipantsByPidSettleErrors, PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdTokenData, PostSplitsByIdTokenErrors, PostSplitsByIdTokenResponses, PostSplitsData, PostSplitsErrors, PostSplitsPreviewData, PostSplitsPreviewErrors, PostSplitsPreviewResponses, PostSplitsResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses, PutAdminPricesData, PutAdminPricesErrors, PutAdminPricesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -690,7 +690,7 @@ export const postDebtsSettle = <ThrowOnError extends boolean = false>(options?: 
 });
 
 /**
- * Delete a debt, its payments and the transactions they created
+ * Delete a debt; refused while repayments moved money
  */
 export const deleteDebtsById = <ThrowOnError extends boolean = false>(options: Options<DeleteDebtsByIdData, ThrowOnError>): RequestResult<DeleteDebtsByIdResponses, DeleteDebtsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteDebtsByIdResponses, DeleteDebtsByIdErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -946,6 +946,165 @@ export const getHealthScore = <ThrowOnError extends boolean = false>(options?: O
 });
 
 /**
+ * Gold, stocks, certificates, real estate and crypto at today’s prices, with profit
+ */
+export const getHoldings = <ThrowOnError extends boolean = false>(options?: Options<GetHoldingsData, ThrowOnError>): RequestResult<GetHoldingsResponses, GetHoldingsErrors, ThrowOnError> => (options?.client ?? client).get<GetHoldingsResponses, GetHoldingsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/holdings',
+    ...options
+});
+
+/**
+ * Add an asset; the free plan keeps up to 5 open holdings
+ */
+export const postHoldings = <ThrowOnError extends boolean = false>(options?: Options<PostHoldingsData, ThrowOnError>): RequestResult<PostHoldingsResponses, PostHoldingsErrors, ThrowOnError> => (options?.client ?? client).post<PostHoldingsResponses, PostHoldingsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/holdings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a holding and its trades
+ */
+export const deleteHoldingsById = <ThrowOnError extends boolean = false>(options: Options<DeleteHoldingsByIdData, ThrowOnError>): RequestResult<DeleteHoldingsByIdResponses, DeleteHoldingsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteHoldingsByIdResponses, DeleteHoldingsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/holdings/{id}',
+    ...options
+});
+
+/**
+ * One holding with its purchases and sales
+ */
+export const getHoldingsById = <ThrowOnError extends boolean = false>(options: Options<GetHoldingsByIdData, ThrowOnError>): RequestResult<GetHoldingsByIdResponses, GetHoldingsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetHoldingsByIdResponses, GetHoldingsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/holdings/{id}',
+    ...options
+});
+
+/**
+ * Correct a holding, update a manual value, or close a certificate or manual asset
+ */
+export const patchHoldingsById = <ThrowOnError extends boolean = false>(options: Options<PatchHoldingsByIdData, ThrowOnError>): RequestResult<PatchHoldingsByIdResponses, PatchHoldingsByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchHoldingsByIdResponses, PatchHoldingsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/holdings/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Buy more: quantity and cost are added and the average cost follows
+ */
+export const postHoldingsByIdBuy = <ThrowOnError extends boolean = false>(options: Options<PostHoldingsByIdBuyData, ThrowOnError>): RequestResult<PostHoldingsByIdBuyResponses, PostHoldingsByIdBuyErrors, ThrowOnError> => (options.client ?? client).post<PostHoldingsByIdBuyResponses, PostHoldingsByIdBuyErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/holdings/{id}/buy',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Sell part or all; the profit of the units sold is recorded
+ */
+export const postHoldingsByIdSell = <ThrowOnError extends boolean = false>(options: Options<PostHoldingsByIdSellData, ThrowOnError>): RequestResult<PostHoldingsByIdSellResponses, PostHoldingsByIdSellErrors, ThrowOnError> => (options.client ?? client).post<PostHoldingsByIdSellResponses, PostHoldingsByIdSellErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/holdings/{id}/sell',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Assets minus liabilities with allocation in basis points, growth series and change
+ */
+export const getNetWorth = <ThrowOnError extends boolean = false>(options?: Options<GetNetWorthData, ThrowOnError>): RequestResult<GetNetWorthResponses, GetNetWorthErrors, ThrowOnError> => (options?.client ?? client).get<GetNetWorthResponses, GetNetWorthErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/net-worth',
+    ...options
+});
+
+/**
+ * The gold screen: value, price per karat with change, the pound, holdings and alerts
+ */
+export const getGold = <ThrowOnError extends boolean = false>(options?: Options<GetGoldData, ThrowOnError>): RequestResult<GetGoldResponses, GetGoldErrors, ThrowOnError> => (options?.client ?? client).get<GetGoldResponses, GetGoldErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/gold',
+    ...options
+});
+
+/**
+ * Latest gold, stock and crypto prices with day and week change and a stale flag
+ */
+export const getPrices = <ThrowOnError extends boolean = false>(options?: Options<GetPricesData, ThrowOnError>): RequestResult<GetPricesResponses, GetPricesErrors, ThrowOnError> => (options?.client ?? client).get<GetPricesResponses, GetPricesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/prices',
+    ...options
+});
+
+/**
+ * The user’s price alerts with the current price of each
+ */
+export const getPriceAlerts = <ThrowOnError extends boolean = false>(options?: Options<GetPriceAlertsData, ThrowOnError>): RequestResult<GetPriceAlertsResponses, GetPriceAlertsErrors, ThrowOnError> => (options?.client ?? client).get<GetPriceAlertsResponses, GetPriceAlertsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/price-alerts',
+    ...options
+});
+
+/**
+ * Alert when gold, a stock or a coin goes above or below a price
+ */
+export const postPriceAlerts = <ThrowOnError extends boolean = false>(options?: Options<PostPriceAlertsData, ThrowOnError>): RequestResult<PostPriceAlertsResponses, PostPriceAlertsErrors, ThrowOnError> => (options?.client ?? client).post<PostPriceAlertsResponses, PostPriceAlertsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/price-alerts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * The latest alerts that fired
+ */
+export const getPriceAlertsEvents = <ThrowOnError extends boolean = false>(options?: Options<GetPriceAlertsEventsData, ThrowOnError>): RequestResult<GetPriceAlertsEventsResponses, GetPriceAlertsEventsErrors, ThrowOnError> => (options?.client ?? client).get<GetPriceAlertsEventsResponses, GetPriceAlertsEventsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/price-alerts/events',
+    ...options
+});
+
+/**
+ * Delete an alert
+ */
+export const deletePriceAlertsById = <ThrowOnError extends boolean = false>(options: Options<DeletePriceAlertsByIdData, ThrowOnError>): RequestResult<DeletePriceAlertsByIdResponses, DeletePriceAlertsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeletePriceAlertsByIdResponses, DeletePriceAlertsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/price-alerts/{id}',
+    ...options
+});
+
+/**
+ * Change the target, pause, or re-arm an alert
+ */
+export const patchPriceAlertsById = <ThrowOnError extends boolean = false>(options: Options<PatchPriceAlertsByIdData, ThrowOnError>): RequestResult<PatchPriceAlertsByIdResponses, PatchPriceAlertsByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchPriceAlertsByIdResponses, PatchPriceAlertsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/price-alerts/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Home screen: this month against last month, accounts and latest activity
  */
 export const getDashboard = <ThrowOnError extends boolean = false>(options?: Options<GetDashboardData, ThrowOnError>): RequestResult<GetDashboardResponses, GetDashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetDashboardResponses, GetDashboardErrors, ThrowOnError>({
@@ -1024,6 +1183,28 @@ export const getAdminAudit = <ThrowOnError extends boolean = false>(options?: Op
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/admin/audit',
     ...options
+});
+
+/**
+ * Every manually priced instrument with its latest price and age
+ */
+export const getAdminPrices = <ThrowOnError extends boolean = false>(options?: Options<GetAdminPricesData, ThrowOnError>): RequestResult<GetAdminPricesResponses, GetAdminPricesErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminPricesResponses, GetAdminPricesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/prices',
+    ...options
+});
+
+/**
+ * Set gold, stock or crypto prices; price alerts are checked straight away
+ */
+export const putAdminPrices = <ThrowOnError extends boolean = false>(options?: Options<PutAdminPricesData, ThrowOnError>): RequestResult<PutAdminPricesResponses, PutAdminPricesErrors, ThrowOnError> => (options?.client ?? client).put<PutAdminPricesResponses, PutAdminPricesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/prices',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
 });
 
 /**

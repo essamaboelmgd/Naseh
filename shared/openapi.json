@@ -287,6 +287,14 @@
             "minimum": 0,
             "description": "null means unlimited"
           },
+          "holdings": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "null means unlimited"
+          },
           "bankSenders": {
             "type": [
               "integer",
@@ -324,6 +332,7 @@
           "accounts",
           "budgets",
           "goals",
+          "holdings",
           "bankSenders",
           "aiQuestionsPerMonth",
           "familyMembers",
@@ -4192,7 +4201,7 @@
           "createPeople": {
             "type": "boolean",
             "default": false,
-            "description": "Add participants without personId to the people list so they can owe money"
+            "description": "Reuse a saved person with the same name as a participant without personId; otherwise a new person is added"
           },
           "paidByPersonId": {
             "type": [
@@ -5883,6 +5892,1841 @@
           "inputs"
         ]
       },
+      "HoldingList": {
+        "type": "object",
+        "properties": {
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Holding"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "value": {
+                "type": "integer"
+              },
+              "invested": {
+                "type": "integer",
+                "description": "Cost of the holdings that have one"
+              },
+              "profit": {
+                "type": "integer",
+                "description": "Over the holdings that have a cost"
+              },
+              "profitBp": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "realizedProfit": {
+                "type": "integer"
+              },
+              "dayChangeAmount": {
+                "type": "integer"
+              },
+              "monthlyFixedIncome": {
+                "type": "integer",
+                "description": "What the certificates pay each month"
+              },
+              "pricesStale": {
+                "type": "boolean",
+                "description": "Some value rests on a stale or missing price"
+              },
+              "byKind": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "GOLD",
+                        "STOCK",
+                        "CERTIFICATE",
+                        "REAL_ESTATE",
+                        "CRYPTO",
+                        "OTHER"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "value": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "count",
+                    "value"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "count",
+              "value",
+              "invested",
+              "profit",
+              "profitBp",
+              "realizedProfit",
+              "dayChangeAmount",
+              "monthlyFixedIncome",
+              "pricesStale",
+              "byKind"
+            ]
+          }
+        },
+        "required": [
+          "holdings",
+          "summary"
+        ]
+      },
+      "Holding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GOLD",
+              "STOCK",
+              "CERTIFICATE",
+              "REAL_ESTATE",
+              "CRYPTO",
+              "OTHER"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the user typed, else the market name"
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "karat": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  24
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  21
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  18
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goldForm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "GRAMS",
+              "POUND",
+              null
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "GRAM",
+              "POUND",
+              "SHARE",
+              "COIN",
+              "NONE"
+            ]
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decimal string; null for certificates and manual assets"
+          },
+          "averageCost": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Piastres per unit"
+          },
+          "costBasis": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Total paid, piastres"
+          },
+          "unitPrice": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Current price per unit"
+          },
+          "value": {
+            "type": "integer",
+            "description": "Current value in piastres"
+          },
+          "valueSource": {
+            "type": "string",
+            "enum": [
+              "PRICE",
+              "COST",
+              "MANUAL",
+              "CERTIFICATE"
+            ],
+            "description": "COST means no price is recorded yet"
+          },
+          "valueAsOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "priceStatus": {
+            "type": "string",
+            "enum": [
+              "FRESH",
+              "STALE",
+              "MISSING",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "profit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Value minus cost; interest earned for certificates"
+          },
+          "profitBp": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "realizedProfit": {
+            "type": "integer",
+            "description": "Profit locked in by sales"
+          },
+          "dayChangeAmount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Value change since the last price before today"
+          },
+          "dayChangeBp": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "weekChangeBp": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "certificate": {
+            "$ref": "#/components/schemas/CertificateTerms"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "symbol",
+          "karat",
+          "goldForm",
+          "unit",
+          "quantity",
+          "averageCost",
+          "costBasis",
+          "unitPrice",
+          "value",
+          "valueSource",
+          "valueAsOf",
+          "priceStatus",
+          "profit",
+          "profitBp",
+          "realizedProfit",
+          "dayChangeAmount",
+          "dayChangeBp",
+          "weekChangeBp",
+          "certificate",
+          "note",
+          "closed",
+          "closedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CertificateTerms": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "principal": {
+            "type": "integer"
+          },
+          "annualRateBp": {
+            "type": "integer",
+            "description": "2700 is 27.00% a year"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "payoutFrequency": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "SEMI_ANNUAL",
+              "ANNUAL",
+              "AT_MATURITY"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "MATURED"
+            ]
+          },
+          "termDays": {
+            "type": "integer"
+          },
+          "elapsedDays": {
+            "type": "integer"
+          },
+          "daysToMaturity": {
+            "type": "integer"
+          },
+          "accruedInterest": {
+            "type": "integer",
+            "description": "Interest earned since the start, by actual days of 365"
+          },
+          "paidInterest": {
+            "type": "integer",
+            "description": "Part of it already paid out on the payout dates"
+          },
+          "unpaidInterest": {
+            "type": "integer",
+            "description": "Earned but not paid yet; this is what is added to the value"
+          },
+          "totalInterest": {
+            "type": "integer",
+            "description": "Interest over the whole term"
+          },
+          "payoutAmount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The advertised payout per period; null at maturity only"
+          },
+          "monthlyIncome": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Principal x rate / 12; null when paid at maturity"
+          },
+          "lastPayoutDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "nextPayoutDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        },
+        "required": [
+          "principal",
+          "annualRateBp",
+          "startDate",
+          "endDate",
+          "payoutFrequency",
+          "status",
+          "termDays",
+          "elapsedDays",
+          "daysToMaturity",
+          "accruedInterest",
+          "paidInterest",
+          "unpaidInterest",
+          "totalInterest",
+          "payoutAmount",
+          "monthlyIncome",
+          "lastPayoutDate",
+          "nextPayoutDate"
+        ]
+      },
+      "CreateHolding": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "GOLD"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "goldForm": {
+                "type": "string",
+                "enum": [
+                  "GRAMS",
+                  "POUND"
+                ],
+                "default": "GRAMS",
+                "description": "POUND counts gold pounds of 8 g at 21 karat"
+              },
+              "karat": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      24
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      21
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      18
+                    ]
+                  }
+                ],
+                "description": "Required for GRAMS; a pound is always 21"
+              },
+              "quantity": {
+                "type": "string",
+                "pattern": "^(\\d{1,10})(?:\\.(\\d{1,8}))?$",
+                "description": "Grams (3 decimals) or pounds (2 decimals)"
+              },
+              "averageCost": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000,
+                "description": "Piastres per unit; give this or totalCost"
+              },
+              "totalCost": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "Total paid, piastres"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              },
+              "boughtAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When it was bought; defaults to now"
+              }
+            },
+            "required": [
+              "kind",
+              "quantity"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "STOCK"
+                ]
+              },
+              "symbol": {
+                "type": "string",
+                "pattern": "^[A-Z0-9.]{1,12}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "quantity": {
+                "type": "string",
+                "pattern": "^(\\d{1,10})(?:\\.(\\d{1,8}))?$",
+                "description": "Whole shares"
+              },
+              "averageCost": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000,
+                "description": "Piastres per unit; give this or totalCost"
+              },
+              "totalCost": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "Total paid, piastres"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              },
+              "boughtAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When it was bought; defaults to now"
+              }
+            },
+            "required": [
+              "kind",
+              "symbol",
+              "quantity"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "CRYPTO"
+                ]
+              },
+              "symbol": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{2,10}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "quantity": {
+                "type": "string",
+                "pattern": "^(\\d{1,10})(?:\\.(\\d{1,8}))?$",
+                "description": "Coins, up to 8 decimals"
+              },
+              "averageCost": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000,
+                "description": "Piastres per unit; give this or totalCost"
+              },
+              "totalCost": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "Total paid, piastres"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              },
+              "boughtAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When it was bought; defaults to now"
+              }
+            },
+            "required": [
+              "kind",
+              "symbol",
+              "quantity"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "CERTIFICATE"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "principal": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000
+              },
+              "annualRateBp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "startDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "endDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "payoutFrequency": {
+                "type": "string",
+                "enum": [
+                  "MONTHLY",
+                  "QUARTERLY",
+                  "SEMI_ANNUAL",
+                  "ANNUAL",
+                  "AT_MATURITY"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "principal",
+              "annualRateBp",
+              "startDate",
+              "endDate",
+              "payoutFrequency"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "REAL_ESTATE",
+                  "OTHER"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "manualValue": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000,
+                "description": "What it is worth today, by the owner’s estimate"
+              },
+              "totalCost": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "manualValue"
+            ]
+          }
+        ]
+      },
+      "HoldingDetail": {
+        "type": "object",
+        "properties": {
+          "holding": {
+            "$ref": "#/components/schemas/Holding"
+          },
+          "trades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingTrade"
+            }
+          }
+        },
+        "required": [
+          "holding",
+          "trades"
+        ]
+      },
+      "HoldingTrade": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL"
+            ]
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Total paid or received"
+          },
+          "unitPrice": {
+            "type": "integer",
+            "description": "Average price per unit of this trade"
+          },
+          "realizedProfit": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "quantity",
+          "amount",
+          "unitPrice",
+          "realizedProfit",
+          "occurredAt"
+        ]
+      },
+      "UpdateHolding": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^(\\d{1,10})(?:\\.(\\d{1,8}))?$",
+            "description": "Correct the quantity without recording a trade"
+          },
+          "averageCost": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Piastres per unit; give this or totalCost"
+          },
+          "totalCost": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000,
+            "description": "Total paid, piastres"
+          },
+          "manualValue": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Real estate and other assets only"
+          },
+          "principal": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "annualRateBp": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "payoutFrequency": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "SEMI_ANNUAL",
+              "ANNUAL",
+              "AT_MATURITY"
+            ]
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Close or reopen a certificate or manual asset; sell quantity-based holdings"
+          }
+        }
+      },
+      "HoldingTradeInput": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "pattern": "^(\\d{1,10})(?:\\.(\\d{1,8}))?$",
+            "description": "Decimal string; grams up to 3 decimals, pounds 2, shares whole, coins 8"
+          },
+          "unitPrice": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Piastres per unit; give this or totalAmount"
+          },
+          "totalAmount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Total paid or received, piastres"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Defaults to now"
+          }
+        },
+        "required": [
+          "quantity"
+        ]
+      },
+      "NetWorth": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "netWorth": {
+            "type": "integer"
+          },
+          "assetsTotal": {
+            "type": "integer"
+          },
+          "liabilitiesTotal": {
+            "type": "integer"
+          },
+          "range": {
+            "type": "string",
+            "enum": [
+              "1m",
+              "3m",
+              "6m",
+              "1y",
+              "all"
+            ]
+          },
+          "change": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "description": "Piastres; negative when net worth fell"
+              },
+              "bp": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Basis points of the earlier net worth"
+              },
+              "since": {
+                "type": "string",
+                "format": "date",
+                "description": "The day the comparison starts from"
+              }
+            },
+            "required": [
+              "amount",
+              "bp",
+              "since"
+            ],
+            "description": "Over the requested range; null on the first day"
+          },
+          "monthChange": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "description": "Piastres; negative when net worth fell"
+              },
+              "bp": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Basis points of the earlier net worth"
+              },
+              "since": {
+                "type": "string",
+                "format": "date",
+                "description": "The day the comparison starts from"
+              }
+            },
+            "required": [
+              "amount",
+              "bp",
+              "since"
+            ],
+            "description": "Against about one month ago"
+          },
+          "allocation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NetWorthAllocation"
+            },
+            "description": "Largest first; empty without assets"
+          },
+          "liabilities": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/NetWorthLiability"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "items"
+            ]
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "netWorth": {
+                  "type": "integer"
+                },
+                "assets": {
+                  "type": "integer"
+                },
+                "liabilities": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "netWorth",
+                "assets",
+                "liabilities"
+              ]
+            },
+            "description": "One point per day with a snapshot, oldest first"
+          },
+          "pricesStale": {
+            "type": "boolean",
+            "description": "Some holding is valued with a stale or missing price"
+          },
+          "otherCurrencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "currency",
+                "total"
+              ]
+            },
+            "description": "Account balances in other currencies; not part of the totals"
+          }
+        },
+        "required": [
+          "currency",
+          "asOf",
+          "netWorth",
+          "assetsTotal",
+          "liabilitiesTotal",
+          "range",
+          "change",
+          "monthChange",
+          "allocation",
+          "liabilities",
+          "series",
+          "pricesStale",
+          "otherCurrencies"
+        ]
+      },
+      "NetWorthAllocation": {
+        "type": "object",
+        "properties": {
+          "class": {
+            "type": "string",
+            "enum": [
+              "GOLD",
+              "CASH_BANK",
+              "CERTIFICATE",
+              "STOCK",
+              "CRYPTO",
+              "REAL_ESTATE",
+              "OTHER",
+              "RECEIVABLE"
+            ]
+          },
+          "total": {
+            "type": "integer"
+          },
+          "shareBp": {
+            "type": "integer",
+            "description": "Basis points; all shares add up to exactly 10000"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Accounts, holdings or debts behind the total"
+          },
+          "grams": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "GOLD only: total grams, gold pounds counted as 8 g; not adjusted for karat"
+          }
+        },
+        "required": [
+          "class",
+          "total",
+          "shareBp",
+          "count",
+          "grams"
+        ]
+      },
+      "NetWorthLiability": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CREDIT_CARD",
+              "OVERDRAFT",
+              "DEBT",
+              "INSTALLMENT"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The card account, debt or installment plan it comes from"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "What is still owed"
+          },
+          "last4": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "personName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paidCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "totalCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "remainingCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        },
+        "required": [
+          "kind",
+          "sourceId",
+          "name",
+          "amount",
+          "last4",
+          "personName",
+          "paidCount",
+          "totalCount",
+          "remainingCount",
+          "dueDate"
+        ]
+      },
+      "GoldOverview": {
+        "type": "object",
+        "properties": {
+          "hasPrice": {
+            "type": "boolean",
+            "description": "False until an admin has set the first gold price"
+          },
+          "asOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "integer",
+            "description": "All gold at today’s price"
+          },
+          "cost": {
+            "type": "integer"
+          },
+          "profit": {
+            "type": "integer"
+          },
+          "profitBp": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "totalGrams": {
+            "type": "string",
+            "description": "Grams plus 8 g per gold pound, not adjusted for karat"
+          },
+          "weekChangeBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Gold price change over the week"
+          },
+          "dayChangeAmount": {
+            "type": "integer",
+            "description": "Change in the value of the user’s gold since yesterday"
+          },
+          "karats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "karat": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "enum": [
+                        24
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "enum": [
+                        21
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "enum": [
+                        18
+                      ]
+                    }
+                  ]
+                },
+                "pricePerGram": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Derived from the 24 karat base price"
+                },
+                "dayChange": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "amount": {
+                      "type": "integer",
+                      "description": "Piastres per unit, negative when the price fell"
+                    },
+                    "bp": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Basis points of the earlier price (550 is 5.50%)"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "bp"
+                  ]
+                },
+                "weekChange": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "amount": {
+                      "type": "integer",
+                      "description": "Piastres per unit, negative when the price fell"
+                    },
+                    "bp": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Basis points of the earlier price (550 is 5.50%)"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "bp"
+                  ]
+                },
+                "grams": {
+                  "type": "string",
+                  "description": "The user’s grams of this karat, \"0\" when none"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "karat",
+                "pricePerGram",
+                "dayChange",
+                "weekChange",
+                "grams",
+                "value"
+              ]
+            },
+            "description": "24, 21 and 18 karat, even without holdings"
+          },
+          "pound": {
+            "type": "object",
+            "properties": {
+              "pricePerPound": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "dayChange": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "description": "Piastres per unit, negative when the price fell"
+                  },
+                  "bp": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "Basis points of the earlier price (550 is 5.50%)"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "bp"
+                ]
+              },
+              "pieces": {
+                "type": "string",
+                "description": "Gold pounds held, \"0\" when none"
+              },
+              "value": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pricePerPound",
+              "dayChange",
+              "pieces",
+              "value"
+            ]
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Holding"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceAlert"
+            },
+            "description": "Gold price alerts"
+          }
+        },
+        "required": [
+          "hasPrice",
+          "asOf",
+          "stale",
+          "value",
+          "cost",
+          "profit",
+          "profitBp",
+          "totalGrams",
+          "weekChangeBp",
+          "dayChangeAmount",
+          "karats",
+          "pound",
+          "holdings",
+          "alerts"
+        ]
+      },
+      "PriceAlert": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GOLD",
+              "STOCK",
+              "CRYPTO"
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ABOVE",
+              "BELOW"
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "description": "Piastres per unit"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "TRIGGERED"
+            ],
+            "description": "TRIGGERED stays until the alert is switched on again"
+          },
+          "currentPrice": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "priceStale": {
+            "type": "boolean"
+          },
+          "triggeredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "triggeredPrice": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "symbol",
+          "name",
+          "direction",
+          "target",
+          "enabled",
+          "status",
+          "currentPrice",
+          "priceStale",
+          "triggeredAt",
+          "triggeredPrice",
+          "createdAt"
+        ]
+      },
+      "PriceList": {
+        "type": "object",
+        "properties": {
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricePoint"
+            }
+          }
+        },
+        "required": [
+          "prices"
+        ]
+      },
+      "PricePoint": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GOLD",
+              "STOCK",
+              "CRYPTO"
+            ]
+          },
+          "symbol": {
+            "type": "string",
+            "description": "GOLD: 24, 21, 18 or POUND; otherwise the market symbol"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price": {
+            "type": "integer",
+            "description": "Piastres per gram, pound, share or whole coin"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "The price is older than its market normally goes without news"
+          },
+          "source": {
+            "type": "string",
+            "description": "manual or the name of the feed that supplied it"
+          },
+          "dayChange": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "description": "Piastres per unit, negative when the price fell"
+              },
+              "bp": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Basis points of the earlier price (550 is 5.50%)"
+              }
+            },
+            "required": [
+              "amount",
+              "bp"
+            ],
+            "description": "Null unless a price was recorded today"
+          },
+          "weekChange": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "description": "Piastres per unit, negative when the price fell"
+              },
+              "bp": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Basis points of the earlier price (550 is 5.50%)"
+              }
+            },
+            "required": [
+              "amount",
+              "bp"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "symbol",
+          "name",
+          "price",
+          "asOf",
+          "stale",
+          "source",
+          "dayChange",
+          "weekChange"
+        ]
+      },
+      "PriceAlertList": {
+        "type": "object",
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceAlert"
+            }
+          }
+        },
+        "required": [
+          "alerts"
+        ]
+      },
+      "CreatePriceAlert": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "GOLD"
+                ]
+              },
+              "symbol": {
+                "type": "string",
+                "enum": [
+                  "18",
+                  "21",
+                  "24",
+                  "POUND"
+                ],
+                "description": "24, 21, 18 or POUND"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "ABOVE",
+                  "BELOW"
+                ]
+              },
+              "target": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000000
+              }
+            },
+            "required": [
+              "kind",
+              "symbol",
+              "direction",
+              "target"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "STOCK"
+                ]
+              },
+              "symbol": {
+                "type": "string",
+                "pattern": "^[A-Z0-9.]{1,12}$"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "ABOVE",
+                  "BELOW"
+                ]
+              },
+              "target": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000000
+              }
+            },
+            "required": [
+              "kind",
+              "symbol",
+              "direction",
+              "target"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "CRYPTO"
+                ]
+              },
+              "symbol": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{2,10}$"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "ABOVE",
+                  "BELOW"
+                ]
+              },
+              "target": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000000
+              }
+            },
+            "required": [
+              "kind",
+              "symbol",
+              "direction",
+              "target"
+            ]
+          }
+        ]
+      },
+      "PriceAlertEvents": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceAlertEvent"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "PriceAlertEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "alertId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GOLD",
+              "STOCK",
+              "CRYPTO"
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ABOVE",
+              "BELOW"
+            ]
+          },
+          "target": {
+            "type": "integer"
+          },
+          "price": {
+            "type": "integer"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "alertId",
+          "kind",
+          "symbol",
+          "direction",
+          "target",
+          "price",
+          "occurredAt"
+        ]
+      },
+      "UpdatePriceAlert": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ABOVE",
+              "BELOW"
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000000
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Switching on re-arms an alert that already fired"
+          }
+        }
+      },
       "Dashboard": {
         "type": "object",
         "properties": {
@@ -6641,6 +8485,158 @@
         "required": [
           "items",
           "meta"
+        ]
+      },
+      "SetPricesResult": {
+        "type": "object",
+        "properties": {
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricePoint"
+            }
+          },
+          "alertsTriggered": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prices",
+          "alertsTriggered"
+        ]
+      },
+      "SetPrices": {
+        "type": "object",
+        "properties": {
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceQuoteInput"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "prices"
+        ]
+      },
+      "PriceQuoteInput": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "GOLD"
+                ]
+              },
+              "symbol": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "24"
+                    ],
+                    "description": "The base price per gram of 24 karat"
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "POUND"
+                    ],
+                    "description": "Optional price of one gold pound"
+                  }
+                ]
+              },
+              "price": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000000
+              },
+              "asOf": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Defaults to now; cannot be in the future"
+              }
+            },
+            "required": [
+              "kind",
+              "symbol",
+              "price"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "STOCK"
+                ]
+              },
+              "symbol": {
+                "type": "string",
+                "pattern": "^[A-Z0-9.]{1,12}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "price": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000000
+              },
+              "asOf": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Defaults to now; cannot be in the future"
+              }
+            },
+            "required": [
+              "kind",
+              "symbol",
+              "price"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "CRYPTO"
+                ]
+              },
+              "symbol": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{2,10}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "price": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000000
+              },
+              "asOf": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Defaults to now; cannot be in the future"
+              }
+            },
+            "required": [
+              "kind",
+              "symbol",
+              "price"
+            ]
+          }
         ]
       }
     },
@@ -9819,7 +11815,7 @@
         "tags": [
           "Debts"
         ],
-        "summary": "Delete a debt, its payments and the transactions they created",
+        "summary": "Delete a debt; refused while repayments moved money",
         "security": [
           {
             "bearer": []
@@ -10858,6 +12854,710 @@
         }
       }
     },
+    "/v1/holdings": {
+      "get": {
+        "operationId": "getHoldings",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Gold, stocks, certificates, real estate and crypto at today’s prices, with profit",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma separated kinds, for example STOCK,CERTIFICATE,CRYPTO"
+            },
+            "required": false,
+            "description": "Comma separated kinds, for example STOCK,CERTIFICATE,CRYPTO",
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "includeClosed",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postHoldings",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Add an asset; the free plan keeps up to 5 open holdings",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHolding"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Holding"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}": {
+      "get": {
+        "operationId": "getHoldingsById",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "One holding with its purchases and sales",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchHoldingsById",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Correct a holding, update a manual value, or close a certificate or manual asset",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateHolding"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Holding"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteHoldingsById",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Delete a holding and its trades",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}/buy": {
+      "post": {
+        "operationId": "postHoldingsByIdBuy",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Buy more: quantity and cost are added and the average cost follows",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldingTradeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}/sell": {
+      "post": {
+        "operationId": "postHoldingsByIdSell",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Sell part or all; the profit of the units sold is recorded",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldingTradeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/net-worth": {
+      "get": {
+        "operationId": "getNetWorth",
+        "tags": [
+          "Net worth"
+        ],
+        "summary": "Assets minus liabilities with allocation in basis points, growth series and change",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "3m",
+                "6m",
+                "1y",
+                "all"
+              ],
+              "default": "3m"
+            },
+            "required": false,
+            "name": "range",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetWorth"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/gold": {
+      "get": {
+        "operationId": "getGold",
+        "tags": [
+          "Net worth"
+        ],
+        "summary": "The gold screen: value, price per karat with change, the pound, holdings and alerts",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoldOverview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/prices": {
+      "get": {
+        "operationId": "getPrices",
+        "tags": [
+          "Prices"
+        ],
+        "summary": "Latest gold, stock and crypto prices with day and week change and a stale flag",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "GOLD",
+                "STOCK",
+                "CRYPTO"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/price-alerts": {
+      "get": {
+        "operationId": "getPriceAlerts",
+        "tags": [
+          "Prices"
+        ],
+        "summary": "The user’s price alerts with the current price of each",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceAlertList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postPriceAlerts",
+        "tags": [
+          "Prices"
+        ],
+        "summary": "Alert when gold, a stock or a coin goes above or below a price",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePriceAlert"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceAlert"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/price-alerts/events": {
+      "get": {
+        "operationId": "getPriceAlertsEvents",
+        "tags": [
+          "Prices"
+        ],
+        "summary": "The latest alerts that fired",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceAlertEvents"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/price-alerts/{id}": {
+      "patch": {
+        "operationId": "patchPriceAlertsById",
+        "tags": [
+          "Prices"
+        ],
+        "summary": "Change the target, pause, or re-arm an alert",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePriceAlert"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceAlert"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePriceAlertsById",
+        "tags": [
+          "Prices"
+        ],
+        "summary": "Delete an alert",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/dashboard": {
       "get": {
         "operationId": "getDashboard",
@@ -11335,6 +14035,85 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuditList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/prices": {
+      "get": {
+        "operationId": "getAdminPrices",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Every manually priced instrument with its latest price and age",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putAdminPrices",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Set gold, stock or crypto prices; price alerts are checked straight away",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPrices"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetPricesResult"
                 }
               }
             }
