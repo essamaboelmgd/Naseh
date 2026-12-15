@@ -16,7 +16,8 @@ import type { CategoryService } from '../categories/categories.service.js';
 import { presentCategoryRef } from '../categories/categories.service.js';
 import { FEES_CATEGORY } from '../categories/defaults.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
-import type { TransactionService } from '../transactions/transactions.service.js';
+import { FREE_HISTORY_DAYS, type TransactionService } from '../transactions/transactions.service.js';
+import { DAY, addMs } from '../../lib/time.js';
 import type { createBudgetBody, updateBudgetBody } from './budgets.schemas.js';
 
 const BUDGET_CURRENCY = 'EGP';
@@ -200,7 +201,10 @@ export function createBudgetService({ db, subscriptions, categories, transaction
       },
       select: { type: true, amount: true, fee: true, occurredAt: true },
     });
-    const history = periods.map((period) => ({
+    const plan = await subscriptions.current(userId);
+    const limitedFrom = plan.limits.fullHistory ? null : addMs(now, -FREE_HISTORY_DAYS * DAY);
+    const visible = periods.filter((period) => !limitedFrom || period.end > limitedFrom);
+    const history = visible.map((period) => ({
       start: period.start.toISOString(),
       end: period.end.toISOString(),
       spent: toNumber(sumWithin(rows, period)),

@@ -1,7 +1,8 @@
 import { accountRefSelect, presentAccountRef } from '../accounts/account-ref.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
-import { toNumber } from '../../lib/money.js';
+import { MAX_AMOUNT, toNumber } from '../../lib/money.js';
+import { lockRow } from '../../lib/row-lock.js';
 import type { Database } from '../../lib/prisma.js';
 import { addLocalDays, dateKey, parseDateKey } from '../../lib/period.js';
 import { DAY, addMs } from '../../lib/time.js';
@@ -97,7 +98,8 @@ function searchedAmount(q: string): bigint | null {
     .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[,٬]/g, '');
   const value = Number(normalized);
-  return Number.isFinite(value) && value > 0 ? BigInt(Math.round(value * 100)) : null;
+  const piastres = Math.round(value * 100);
+  return Number.isFinite(value) && value > 0 && piastres <= MAX_AMOUNT ? BigInt(piastres) : null;
 }
 
 interface Dependencies {
@@ -113,8 +115,8 @@ export function createTransactionService({
   accounts,
   categories,
 }: Dependencies) {
-  async function owned(userId: string, id: string) {
-    const row = await db.transaction.findFirst({ where: { id, userId }, include });
+  async function owned(userId: string, id: string, client: Prisma.TransactionClient | Database = db) {
+    const row = await client.transaction.findFirst({ where: { id, userId }, include });
     if (!row) throw new AppError('NOT_FOUND', 'Transaction not found');
     return row;
   }
@@ -155,16 +157,36 @@ export function createTransactionService({
     return conditions;
   }
 
-  async function totalsFor(where: Prisma.TransactionWhereInput, currency: string) {
-    const rows = await db.transaction.groupBy({
-      by: ['type'],
-      where: { AND: [where, { excludeFromStats: false, account: { currency } }] },
-      _sum: { amount: true, fee: true },
-    });
-    const sum = (type: string, field: 'amount' | 'fee') =>
-      rows.find((row) => row.type === type)?._sum[field] ?? 0n;
-    const income = sum('INCOME', 'amount');
-    const spending = sum('EXPENSE', 'amount') + sum('TRANSFER', 'fee') - sum('REFUND', 'amount');
+  /** A transfer fee belongs to the account it was paid from, never to the one that received the money. */
+  async function totalsFor(
+    where: Prisma.TransactionWhereInput,
+    currency: string,
+    feeAccountId?: string,
+  ) {
+    const counted = { excludeFromStats: false, account: { currency } };
+    const [rows, transfers] = await Promise.all([
+      db.transaction.groupBy({
+        by: ['type'],
+        where: { AND: [where, { ...counted, type: { not: 'TRANSFER' } }] },
+        _sum: { amount: true },
+      }),
+      db.transaction.aggregate({
+        where: {
+          AND: [
+            where,
+            {
+              ...counted,
+              type: 'TRANSFER',
+              ...(feeAccountId ? { accountId: feeAccountId } : {}),
+            },
+          ],
+        },
+        _sum: { fee: true },
+      }),
+    ]);
+    const sum = (type: string) => rows.find((row) => row.type === type)?._sum.amount ?? 0n;
+    const income = sum('INCOME');
+    const spending = sum('EXPENSE') + (transfers._sum.fee ?? 0n) - sum('REFUND');
     return {
       currency,
       income: toNumber(income),
@@ -178,6 +200,7 @@ export function createTransactionService({
     where: Prisma.TransactionWhereInput,
     currency: string,
     pageRows: Row[],
+    feeAccountId?: string,
   ) {
     const keys = [...new Set(pageRows.map((row) => dateKey(row.occurredAt)))];
     if (keys.length === 0) return [];
@@ -196,7 +219,7 @@ export function createTransactionService({
           },
         ],
       },
-      select: { type: true, amount: true, fee: true, occurredAt: true },
+      select: { type: true, amount: true, fee: true, occurredAt: true, accountId: true },
     });
     const sums = new Map(keys.map((key) => [key, { income: 0n, spending: 0n }]));
     for (const row of rows) {
@@ -204,7 +227,9 @@ export function createTransactionService({
       if (!day) continue;
       if (row.type === 'INCOME') day.income += row.amount;
       else if (row.type === 'EXPENSE') day.spending += row.amount;
-      else if (row.type === 'TRANSFER') day.spending += row.fee;
+      else if (row.type === 'TRANSFER') {
+        if (!feeAccountId || row.accountId === feeAccountId) day.spending += row.fee;
+      }
       else day.spending -= row.amount;
     }
     return keys.map((date) => {
@@ -245,9 +270,9 @@ export function createTransactionService({
             where: { AND: [...conditions, { occurredAt: { lt: limitedFrom } }] },
           })
         : Promise.resolve(0),
-      totalsFor(visible, user.currency),
+      totalsFor(visible, user.currency, query.accountId),
     ]);
-    const days = await dayTotalsFor(visible, user.currency, rows);
+    const days = await dayTotalsFor(visible, user.currency, rows, query.accountId);
 
     return {
       items: rows.map(present),
@@ -258,6 +283,15 @@ export function createTransactionService({
       days,
       history: { limitedFrom: limitedFrom?.toISOString() ?? null, hiddenCount },
     };
+  }
+
+  /** One transaction; the free plan cannot reach back past its history window. */
+  async function get(userId: string, id: string) {
+    const [row, plan] = await Promise.all([owned(userId, id), subscriptions.current(userId)]);
+    if (!plan.limits.fullHistory && row.occurredAt < addMs(new Date(), -FREE_HISTORY_DAYS * DAY)) {
+      throw new AppError('NOT_FOUND', 'Transaction not found');
+    }
+    return present(row);
   }
 
   async function recent(userId: string, take: number) {
@@ -365,6 +399,15 @@ export function createTransactionService({
     return present(row);
   }
 
+  /** What created this transaction, when it is not a plain manual entry. */
+  async function linkedTo(id: string) {
+    const [occurrence, split] = await Promise.all([
+      db.recurringOccurrence.findFirst({ where: { transactionId: id }, select: { id: true } }),
+      db.splitBill.findFirst({ where: { transactionId: id }, select: { id: true } }),
+    ]);
+    return { occurrence, split };
+  }
+
   async function update(userId: string, id: string, input: UpdateInput) {
     const current = await owned(userId, id);
     if (isDebtMove(current.type)) {
@@ -402,19 +445,44 @@ export function createTransactionService({
       note: kept(input.note, current.note),
       occurredAt: input.occurredAt ? new Date(input.occurredAt) : current.occurredAt,
     };
-    if (BigInt(draft.amount) < refunded(current)) {
-      invalid('amount', 'BELOW_REFUNDED', 'Lower than what was already refunded');
+    const linked = await linkedTo(id);
+    if (linked.split && (input.amount !== undefined || input.accountId !== undefined)) {
+      throw new AppError(
+        'CONFLICT',
+        'This expense is part of a split bill. Delete the split to change it',
+        { reason: 'MANAGED_BY_SPLIT' },
+      );
     }
     await validate(userId, draft);
-    const row = await db.transaction.update({
-      where: { id },
-      data: {
-        ...toData(draft),
-        ...(input.excludeFromStats === undefined
-          ? {}
-          : { excludeFromStats: input.excludeFromStats }),
-      },
-      include,
+    const row = await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Transaction', id);
+      const fresh = await owned(userId, id, tx);
+      if (BigInt(draft.amount) < refunded(fresh)) {
+        invalid('amount', 'BELOW_REFUNDED', 'Lower than what was already refunded');
+      }
+      const updated = await tx.transaction.update({
+        where: { id },
+        data: {
+          ...toData(draft),
+          ...(input.excludeFromStats === undefined
+            ? {}
+            : { excludeFromStats: input.excludeFromStats }),
+        },
+        include,
+      });
+      if (input.excludeFromStats !== undefined && current.type === 'EXPENSE') {
+        await tx.transaction.updateMany({
+          where: { refundOfId: id },
+          data: { excludeFromStats: input.excludeFromStats },
+        });
+      }
+      if (linked.occurrence && input.amount !== undefined) {
+        await tx.recurringOccurrence.updateMany({
+          where: { transactionId: id },
+          data: { amount: BigInt(input.amount) },
+        });
+      }
+      return updated;
     });
     return present(row);
   }
@@ -430,36 +498,52 @@ export function createTransactionService({
         },
       );
     }
+    const linked = await linkedTo(id);
+    if (linked.occurrence) {
+      throw new AppError('CONFLICT', 'This is a bill payment. Undo the payment instead', {
+        reason: 'MANAGED_BY_RECURRING',
+      });
+    }
+    if (linked.split) {
+      throw new AppError('CONFLICT', 'This expense is part of a split bill. Delete the split', {
+        reason: 'MANAGED_BY_SPLIT',
+      });
+    }
     await db.transaction.delete({ where: { id } });
   }
 
   async function refund(userId: string, id: string, input: z.output<typeof refundBody>) {
-    const original = await owned(userId, id);
-    if (original.type !== 'EXPENSE') {
-      throw new AppError('CONFLICT', 'Only expenses can be refunded');
-    }
-    const remaining = original.amount - refunded(original);
-    if (remaining <= 0n) throw new AppError('CONFLICT', 'This expense is already fully refunded');
-    const amount = input.amount === undefined ? remaining : BigInt(input.amount);
-    if (amount > remaining) {
-      throw new AppError('VALIDATION_FAILED', 'More than what is left to refund', {
-        field: 'amount',
-        reason: 'ABOVE_REMAINING',
-        max: toNumber(remaining),
+    await owned(userId, id);
+    const row = await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Transaction', id);
+      const original = await owned(userId, id, tx);
+      if (original.type !== 'EXPENSE') {
+        throw new AppError('CONFLICT', 'Only expenses can be refunded');
+      }
+      const remaining = original.amount - refunded(original);
+      if (remaining <= 0n) throw new AppError('CONFLICT', 'This expense is already fully refunded');
+      const amount = input.amount === undefined ? remaining : BigInt(input.amount);
+      if (amount > remaining) {
+        throw new AppError('VALIDATION_FAILED', 'More than what is left to refund', {
+          field: 'amount',
+          reason: 'ABOVE_REMAINING',
+          max: toNumber(remaining),
+        });
+      }
+      return tx.transaction.create({
+        data: {
+          userId,
+          type: 'REFUND',
+          accountId: original.accountId,
+          categoryId: original.categoryId,
+          amount,
+          title: original.title,
+          refundOfId: original.id,
+          excludeFromStats: original.excludeFromStats,
+          occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
+        },
+        include,
       });
-    }
-    const row = await db.transaction.create({
-      data: {
-        userId,
-        type: 'REFUND',
-        accountId: original.accountId,
-        categoryId: original.categoryId,
-        amount,
-        title: original.title,
-        refundOfId: original.id,
-        occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
-      },
-      include,
     });
     return present(row);
   }
@@ -494,7 +578,8 @@ export function createTransactionService({
     list,
     recent,
     matching,
-    get: async (userId: string, id: string) => present(await owned(userId, id)),
+    get,
+    getUnrestricted: async (userId: string, id: string) => present(await owned(userId, id)),
     create,
     update,
     remove,

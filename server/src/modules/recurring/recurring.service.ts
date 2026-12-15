@@ -415,7 +415,7 @@ export function createRecurringService({ db, accounts, categories, transactions 
     transactionId: string | null = null,
   ) {
     const row = await owned(userId, id);
-    const transaction = transactionId ? await transactions.get(userId, transactionId) : null;
+    const transaction = transactionId ? await transactions.getUnrestricted(userId, transactionId) : null;
     return {
       recurring: presentRecurring(row, startOfToday()),
       occurrence: occurrence ? presentOccurrence(occurrence) : null,
@@ -553,6 +553,37 @@ export function createRecurringService({ db, accounts, categories, transactions 
     };
   }
 
+  /** What is still owed on each running installment plan, for net worth. */
+  async function installmentBalances(userId: string, currency: string) {
+    const rows = await db.recurringPayment.findMany({
+      where: {
+        userId,
+        kind: 'INSTALLMENT',
+        archivedAt: null,
+        currency,
+        totalInstallments: { not: null },
+      },
+      include,
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.flatMap((row) => {
+      const installment = presentInstallment(row);
+      return installment && installment.remainingCount > 0
+        ? [
+            {
+              id: row.id,
+              name: row.name,
+              remainingAmount: installment.remainingAmount,
+              paidCount: installment.paidCount,
+              totalCount: row.totalInstallments ?? 0,
+              remainingCount: installment.remainingCount,
+              nextDueDate: row.nextDueDate,
+            },
+          ]
+        : [];
+    });
+  }
+
   return {
     list,
     upcoming,
@@ -567,6 +598,7 @@ export function createRecurringService({ db, accounts, categories, transactions 
     calendar,
     suggestions,
     obligations,
+    installmentBalances,
   };
 }
 
