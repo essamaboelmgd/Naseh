@@ -11,6 +11,7 @@ import 'package:naseh/features/recurring/presentation/recurring_detail_screen.da
 import 'package:naseh/features/record/presentation/transfer_screen.dart';
 import 'package:naseh/features/recurring/presentation/obligations_screen.dart';
 
+import '../design_fixtures.dart';
 import '../finance_fixtures.dart';
 import '../helpers.dart';
 import '../planning_fixtures.dart';
@@ -54,6 +55,19 @@ void main() {
       expect(find.text('1,500 / 4,000'), findsOneWidget);
       expect(find.text('880 / 1,000'), findsOneWidget);
       expect(find.textContaining('صرفت من ميزانية'), findsOneWidget);
+    });
+
+    testWidgets('the summary says what can be spent each day', (tester) async {
+      await show(
+        tester,
+        const BudgetsScreen(),
+        finance: DesignFinance(budgets: designMonthBudgets()),
+      );
+
+      expect(
+        find.text('يومي: تقدر تصرف 170 ج.م لحد آخر الشهر'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('no budgets shows the empty state', (tester) async {
@@ -127,6 +141,15 @@ void main() {
       expect(find.text('فاتورة الكهرباء'), findsOneWidget);
       expect(find.text('قسط الموبايل'), findsOneWidget);
       expect(find.textContaining('3 من 12'), findsOneWidget);
+    });
+
+    testWidgets('the summary shows how much of the month is paid', (
+      tester,
+    ) async {
+      await show(tester, const ObligationsScreen());
+
+      expect(find.text('دفعت 1,000 من 2,540'), findsOneWidget);
+      expect(find.byKey(const ValueKey('paid-bar')), findsOneWidget);
     });
 
     testWidgets('a filter chip narrows the list to one kind', (tester) async {

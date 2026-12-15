@@ -174,6 +174,22 @@ class _SummaryCard extends StatelessWidget {
               ),
             ],
           ),
+          if (summary.monthlyTotal > 0) ...[
+            const SizedBox(height: 4),
+            ShareBar(
+              key: const ValueKey('paid-bar'),
+              share: summary.paidThisMonth * 100 / summary.monthlyTotal,
+              color: NasehColors.brand500,
+              height: 8,
+            ),
+            Text(
+              'دفعت ${formatAmount(summary.paidThisMonth)} '
+              'من ${formatAmount(summary.monthlyTotal)}',
+              style: NasehType.captionMedium.copyWith(
+                color: NasehColors.ink600,
+              ),
+            ),
+          ],
         ],
       ),
     );

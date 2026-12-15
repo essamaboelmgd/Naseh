@@ -162,112 +162,56 @@ int? parseBasisPoints(String text) {
 
 int? _itemPrice(ItemDraft item) => parsePiastres(item.price);
 
-/// An item the preview can count: priced, and shared by someone still in.
-bool _countable(ItemDraft item, Set<String> keys) =>
-    _itemPrice(item) != null && item.assignees.any(keys.contains);
-
-class SplitPreview {
-  const SplitPreview({
-    required this.subtotal,
-    required this.tax,
-    required this.service,
-    required this.total,
-    required this.shares,
-  });
-
-  final int subtotal;
-  final int tax;
-  final int service;
-  final int total;
-
-  /// Each participant's share, in the order of the draft's participants.
-  final List<int> shares;
-}
-
-/// The same arithmetic as the server, so the preview matches what is saved.
-/// Null while the draft has no amount to split.
-SplitPreview? previewSplit(SplitDraft draft) {
-  final participants = draft.participants;
-  if (participants.isEmpty) return null;
-  final taxPoints = parseBasisPoints(draft.taxPercent) ?? 0;
-  final servicePoints = parseBasisPoints(draft.servicePercent) ?? 0;
-  final keys = {for (final p in participants) p.key};
-
-  final List<BigInt> base;
-  final BigInt subtotal;
+/// The body for POST /splits/preview, or null while the draft has nothing the
+/// server could split: fewer than two people, no amount, or no priced item
+/// shared by someone still in.
+Json? toPreviewSplitBody(SplitDraft draft) {
+  if (draft.participants.length < 2) return null;
+  final keys = {for (final p in draft.participants) p.key};
+  final Object amount;
   if (draft.isByItems) {
-    final counted = [
-      for (final item in draft.items)
-        if (_countable(item, keys)) item,
-    ];
-    base = List.filled(participants.length, BigInt.zero);
-    for (final item in counted) {
-      final line = BigInt.from(_itemPrice(item)!) * BigInt.from(item.quantity);
-      final order = [
-        for (var i = 0; i < participants.length; i++)
-          if (item.assignees.contains(participants[i].key)) i,
-      ];
-      final parts = _splitEvenly(line, order.length);
-      for (var i = 0; i < order.length; i++) {
-        base[order[i]] += parts[i];
-      }
-    }
-    subtotal = base.fold(BigInt.zero, (sum, share) => sum + share);
+    final items = _countedItems(draft, keys);
+    if (items.isEmpty) return null;
+    amount = items;
   } else {
-    final amount = parsePiastres(draft.subtotal);
-    if (amount == null) return null;
-    subtotal = BigInt.from(amount);
-    base = _splitEvenly(subtotal, participants.length);
+    final subtotal = parsePiastres(draft.subtotal);
+    if (subtotal == null) return null;
+    amount = subtotal;
   }
-  if (subtotal == BigInt.zero) return null;
-
-  final tax = _percentOf(subtotal, taxPoints);
-  final service = _percentOf(subtotal, servicePoints);
-  final total = subtotal + tax + service;
-  return SplitPreview(
-    subtotal: subtotal.toInt(),
-    tax: tax.toInt(),
-    service: service.toInt(),
-    total: total.toInt(),
-    shares: [
-      for (final share in _proportional(base, subtotal, total)) share.toInt(),
-    ],
-  );
+  return {
+    'method': draft.method.api,
+    'participants': _participantsBody(draft),
+    if (amount is int) 'subtotal': amount else 'items': amount,
+    'taxPercent': (parseBasisPoints(draft.taxPercent) ?? 0) / 100,
+    'servicePercent': (parseBasisPoints(draft.servicePercent) ?? 0) / 100,
+  };
 }
 
-final _basisPoints = BigInt.from(10000);
+List<Json> _countedItems(SplitDraft draft, Set<String> keys) => [
+  for (final item in draft.items)
+    if (_itemPrice(item) != null && item.assignees.any(keys.contains))
+      _itemBody(item, draft.participants),
+];
 
-BigInt _percentOf(BigInt amount, int points) =>
-    (amount * BigInt.from(points) + _basisPoints ~/ BigInt.two) ~/ _basisPoints;
+Json _itemBody(ItemDraft item, List<ParticipantDraft> participants) => {
+  'name': item.name.trim().isEmpty ? '-' : item.name.trim(),
+  'price': _itemPrice(item)!,
+  'quantity': item.quantity,
+  'assignees': [
+    for (final p in participants)
+      if (item.assignees.contains(p.key)) p.key,
+  ],
+};
 
-List<BigInt> _splitEvenly(BigInt amount, int count) {
-  final parts = BigInt.from(count);
-  final base = amount ~/ parts;
-  final extra = (amount % parts).toInt();
-  return [
-    for (var i = 0; i < count; i++)
-      base + (i < extra ? BigInt.one : BigInt.zero),
-  ];
-}
-
-/// Spreads [total] over [base] in proportion; the piastres lost to rounding go
-/// to the largest remainders so the shares add up to [total] exactly.
-List<BigInt> _proportional(List<BigInt> base, BigInt subtotal, BigInt total) {
-  final whole = [for (final share in base) total * share ~/ subtotal];
-  final rest = [for (final share in base) total * share % subtotal];
-  var leftover = (total - whole.fold(BigInt.zero, (sum, w) => sum + w)).toInt();
-  final order = List.generate(base.length, (i) => i)
-    ..sort((a, b) {
-      final byRest = rest[b].compareTo(rest[a]);
-      return byRest != 0 ? byRest : a.compareTo(b);
-    });
-  for (final index in order) {
-    if (leftover <= 0) break;
-    whole[index] += BigInt.one;
-    leftover--;
-  }
-  return whole;
-}
+List<Json> _participantsBody(SplitDraft draft) => [
+  for (final p in draft.participants)
+    {
+      'key': p.key,
+      'name': p.name,
+      if (p.personId != null) 'personId': p.personId,
+      if (p.isMe) 'isMe': true,
+    },
+];
 
 enum SplitField { title, participants, subtotal, items, tax, service }
 
@@ -311,32 +255,13 @@ String? _itemsProblem(List<ItemDraft> items, Set<String> keys) {
 }
 
 Json toCreateSplitBody(SplitDraft draft) {
-  final keys = {for (final p in draft.participants) p.key};
   return {
     'title': draft.title.trim(),
     'method': draft.method.api,
-    'participants': [
-      for (final p in draft.participants)
-        {
-          'key': p.key,
-          'name': p.name,
-          if (p.personId != null) 'personId': p.personId,
-          if (p.isMe) 'isMe': true,
-        },
-    ],
+    'participants': _participantsBody(draft),
     if (draft.isByItems)
       'items': [
-        for (final item in draft.items)
-          {
-            'name': item.name.trim(),
-            'price': _itemPrice(item)!,
-            'quantity': item.quantity,
-            'assignees': [
-              for (final p in draft.participants)
-                if (item.assignees.contains(p.key) && keys.contains(p.key))
-                  p.key,
-            ],
-          },
+        for (final item in draft.items) _itemBody(item, draft.participants),
       ]
     else
       'subtotal': parsePiastres(draft.subtotal)!,

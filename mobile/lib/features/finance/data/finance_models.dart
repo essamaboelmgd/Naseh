@@ -109,6 +109,7 @@ class AccountRef {
     required this.name,
     required this.kind,
     required this.currency,
+    this.numberLast4,
   });
 
   factory AccountRef.fromJson(Json json) => AccountRef(
@@ -116,12 +117,16 @@ class AccountRef {
     name: json['name']! as String,
     kind: AccountKind.parse(json['kind']),
     currency: json['currency']! as String,
+    numberLast4: json['numberLast4'] as String?,
   );
 
   final String id;
   final String name;
   final AccountKind kind;
   final String currency;
+
+  /// Last four digits of the account or card number.
+  final String? numberLast4;
 }
 
 class KindTotal {
@@ -390,6 +395,29 @@ class HistoryLimit {
   final int hiddenCount;
 }
 
+/// One day's money in and out, worked out by the server.
+class DayTotals {
+  const DayTotals({
+    required this.date,
+    required this.income,
+    required this.spending,
+    required this.net,
+  });
+
+  factory DayTotals.fromJson(Json json) => DayTotals(
+    date: json['date']! as String,
+    income: json['income']! as int,
+    spending: json['spending']! as int,
+    net: json['net']! as int,
+  );
+
+  /// The calendar day as "2026-12-14".
+  final String date;
+  final int income;
+  final int spending;
+  final int net;
+}
+
 class TransactionPage {
   const TransactionPage({
     required this.items,
@@ -397,6 +425,7 @@ class TransactionPage {
     required this.pageSize,
     required this.total,
     required this.totals,
+    required this.days,
     required this.history,
   });
 
@@ -406,6 +435,7 @@ class TransactionPage {
     pageSize: json['pageSize']! as int,
     total: json['total']! as int,
     totals: Totals.fromJson(jsonMap(json['totals'])),
+    days: jsonListOrEmpty(json['days'], DayTotals.fromJson),
     history: HistoryLimit.fromJson(jsonMap(json['history'])),
   );
 
@@ -414,6 +444,9 @@ class TransactionPage {
   final int pageSize;
   final int total;
   final Totals totals;
+
+  /// One entry per day on this page, newest first.
+  final List<DayTotals> days;
   final HistoryLimit history;
 }
 
@@ -544,13 +577,32 @@ class Dashboard {
 }
 
 class TransferFee {
-  const TransferFee({required this.fee, required this.rule});
+  const TransferFee({
+    required this.fee,
+    required this.rule,
+    required this.balanceAfter,
+    this.rateBasisPoints,
+    this.minFee,
+    this.maxFee,
+  });
 
-  factory TransferFee.fromJson(Json json) =>
-      TransferFee(fee: json['fee']! as int, rule: json['rule'] as String?);
+  factory TransferFee.fromJson(Json json) => TransferFee(
+    fee: json['fee']! as int,
+    rule: json['rule'] as String?,
+    rateBasisPoints: json['rateBasisPoints'] as int?,
+    minFee: json['minFee'] as int?,
+    maxFee: json['maxFee'] as int?,
+    balanceAfter: json['balanceAfter']! as int,
+  );
 
   final int fee;
   final String? rule;
+  final int? rateBasisPoints;
+  final int? minFee;
+  final int? maxFee;
+
+  /// What the source account holds once the amount and the fee have left.
+  final int balanceAfter;
 
   bool get isInstapay => rule == 'INSTAPAY';
 }

@@ -67,6 +67,10 @@ Json budgetListJson(List<Json> budgets) => {
       (sum, b) => sum + (b['amount']! as int),
     ),
     'totalSpent': budgets.fold<int>(0, (sum, b) => sum + (b['spent']! as int)),
+    'dailyAllowance': budgets.fold<int>(
+      0,
+      (sum, b) => sum + (b['dailyAllowance']! as int),
+    ),
   },
 };
 
@@ -176,7 +180,13 @@ List<Json> sampleRecurring() => [
 
 Json recurringListJson(List<Json> items) => {
   'items': items,
-  'summary': {'monthlyTotal': 254000, 'overdueCount': 1, 'dueThisWeek': 1},
+  'summary': {
+    'paidThisMonth': 100000,
+    'paidCount': 1,
+    'monthlyTotal': 254000,
+    'overdueCount': 1,
+    'dueThisWeek': 1,
+  },
 };
 
 Json recurringDetailJson(Json recurring) => {

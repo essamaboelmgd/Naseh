@@ -146,3 +146,21 @@ class TransferField extends StatelessWidget {
     );
   }
 }
+
+/// The line under the fee field: the rule the server applied, in its numbers.
+String transferFeeNote(TransferFee quote) {
+  if (!quote.isInstapay) return 'مفيش رسوم على التحويل ده.';
+  final rate = quote.rateBasisPoints;
+  final cap = quote.maxFee;
+  final parts = [
+    'إنستاباي',
+    if (rate != null) '${_percent(rate)}%',
+    if (cap != null) 'بحد أقصى ${formatAmount(cap)} ج.م',
+  ];
+  return '${parts.join(' ')}. حسبناها لوحدنا';
+}
+
+String _percent(int basisPoints) {
+  final text = (basisPoints / 100).toStringAsFixed(2);
+  return text.replaceFirst(RegExp(r'\.?0+$'), '');
+}

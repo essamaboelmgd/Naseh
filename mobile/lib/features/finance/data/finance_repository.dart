@@ -215,6 +215,9 @@ class FinanceRepository {
   Future<SplitDetail> splitDetail(String id) async =>
       SplitDetail.fromJson(await _api.get('/splits/$id'));
 
+  Future<SplitPreview> previewSplit(Json body) async =>
+      SplitPreview.fromJson(await _api.post('/splits/preview', body));
+
   Future<SplitDetail> createSplit(Json body) async =>
       SplitDetail.fromJson(await _api.post('/splits', body));
 

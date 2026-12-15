@@ -6,6 +6,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../debts/presentation/debt_style.dart';
 import '../../debts/presentation/debt_widgets.dart';
+import '../../finance/data/split_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/split_form.dart';
@@ -375,14 +376,14 @@ class PreviewCard extends StatelessWidget {
                       style: NasehTextStyles.bodyStrong,
                     ),
                   ),
-                  MoneyText(data.shares[i]),
+                  MoneyText(data.shareOf(participants[i].key) ?? 0),
                 ],
               ),
             ),
           const Divider(height: 24, color: NasehColors.lineDefault),
           _Line('قبل الضريبة', data.subtotal),
-          if (data.tax > 0) _Line('الضريبة', data.tax),
-          if (data.service > 0) _Line('الخدمة', data.service),
+          if (data.taxAmount > 0) _Line('الضريبة', data.taxAmount),
+          if (data.serviceAmount > 0) _Line('الخدمة', data.serviceAmount),
           _Line('الإجمالي', data.total, strong: true),
         ],
       ],

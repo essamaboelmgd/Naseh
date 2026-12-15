@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
+import 'package:naseh/features/finance/data/split_models.dart';
 import 'package:naseh/features/finance/data/transaction_filter.dart';
 
 import '../finance_fixtures.dart';
@@ -84,6 +85,49 @@ void main() {
     expect(page.total, 80);
     expect(page.history.hiddenCount, 12);
     expect(page.history.limitedFrom, DateTime.utc(2026, 9, 15));
+  });
+
+  test('parses the per-day totals, the last four digits and the fee quote', () {
+    final page = TransactionPage.fromJson(
+      transactionPageJson([
+        transactionJson(
+          occurredAt: DateTime(2026, 12, 14, 12),
+          account: accountJson(last4: '1937'),
+        ),
+      ]),
+    );
+    expect(page.days.single.date, '2026-12-14');
+    expect(page.days.single.net, -18500);
+    expect(page.items.single.account.numberLast4, '1937');
+
+    final fee = TransferFee.fromJson({
+      'fee': 500,
+      'rule': 'INSTAPAY',
+      'rateBasisPoints': 10,
+      'minFee': 500,
+      'maxFee': 2000,
+      'balanceAfter': 960000,
+    });
+    expect(fee.isInstapay, isTrue);
+    expect(fee.rateBasisPoints, 10);
+    expect(fee.maxFee, 2000);
+    expect(fee.balanceAfter, 960000);
+  });
+
+  test('parses a split preview and finds a share by key', () {
+    final preview = SplitPreview.fromJson({
+      'subtotal': 10000,
+      'taxAmount': 1400,
+      'serviceAmount': 0,
+      'total': 11400,
+      'shares': [
+        {'key': 'me', 'share': 5700},
+        {'key': 'p1', 'share': 5700},
+      ],
+    });
+    expect(preview.total, 11400);
+    expect(preview.shareOf('p1'), 5700);
+    expect(preview.shareOf('nobody'), isNull);
   });
 
   test('a filter compares by value and leaves out empty parts', () {

@@ -111,6 +111,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
   RecordErrors _errors = const {};
   String? _serverError;
   String? _feeHint;
+  TransferFee? _quote;
   Timer? _feeTimer;
 
   /// Once the user writes a fee, suggestions stop replacing it.
@@ -177,29 +178,41 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
 
   void _scheduleFee() {
     _feeTimer?.cancel();
-    if (_feeTyped) return;
     _feeTimer = Timer(_feeDelay, _suggestFee);
   }
 
-  /// The server works out the fee; a failure just leaves the field to the user.
+  /// The server works out the fee and the balance left; a failure just leaves
+  /// the fee field to the user.
   Future<void> _suggestFee() async {
     final amount = parsePiastres(_amount.text);
     final accountId = _form.accountId;
-    if (amount == null || accountId.isEmpty) return;
+    if (amount == null || accountId.isEmpty) {
+      setState(() => _quote = null);
+      return;
+    }
     try {
-      final suggestion = await ref
+      final quote = await ref
           .read(financeRepositoryProvider)
           .transferFee(accountId: accountId, amount: amount);
-      if (!mounted || _feeTyped) return;
+      if (!mounted) return;
       setState(() {
-        _fee.text = suggestion.fee == 0 ? '' : toInputText(suggestion.fee);
-        _feeHint = suggestion.isInstapay
-            ? 'رسوم إنستاباي. حسبناها لوحدنا'
-            : 'مفيش رسوم على التحويل ده.';
+        _quote = quote;
+        if (_feeTyped) return;
+        _fee.text = quote.fee == 0 ? '' : toInputText(quote.fee);
+        _feeHint = transferFeeNote(quote);
       });
     } on ApiException catch (error) {
       if (mounted) setState(() => _feeHint = error.message);
     }
+  }
+
+  /// What is left in the source account, as the server worked it out with
+  /// its own fee; a fee the user typed makes that figure wrong, so it hides.
+  String? _balanceNote(Account? from) {
+    final quote = _quote;
+    if (quote == null || from == null || _feeTyped) return null;
+    final left = formatMoney(quote.balanceAfter, currency: from.currency);
+    return 'فاضل في ${from.name} بعد التحويل $left';
   }
 
   Future<void> _pickAccount({required bool destination}) async {
@@ -330,6 +343,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
                   controller: _amount,
                   currency: from?.currency ?? 'EGP',
                   error: _errors[RecordField.amount],
+                  helper: _balanceNote(from),
                   autofocus: widget.amount == null,
                   onChanged: (_) {
                     setState(() {});

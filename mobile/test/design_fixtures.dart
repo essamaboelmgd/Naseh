@@ -415,10 +415,21 @@ class DesignFinance extends FakeFinance {
   });
 
   @override
+  Future<BudgetList> budgets({bool includeArchived = false}) async {
+    final json = budgetListJson(budgetData);
+    return BudgetList.fromJson({
+      ...json,
+      'summary': {...json['summary']! as Json, 'dailyAllowance': 17000},
+    });
+  }
+
+  @override
   Future<RecurringList> recurringList({RecurringKind? kind}) async =>
       RecurringList.fromJson({
         'items': recurringData,
         'summary': {
+          'paidThisMonth': 153000,
+          'paidCount': 1,
           'monthlyTotal': 340000,
           'overdueCount': 0,
           'dueThisWeek': 2,
@@ -468,7 +479,14 @@ class DesignFinance extends FakeFinance {
   Future<TransferFee> transferFee({
     required String accountId,
     required int amount,
-  }) async => const TransferFee(fee: 500, rule: 'INSTAPAY');
+  }) async => const TransferFee(
+    fee: 500,
+    rule: 'INSTAPAY',
+    rateBasisPoints: 10,
+    minFee: 500,
+    maxFee: 2000,
+    balanceAfter: 779500,
+  );
 
   @override
   Future<TransactionPage> transactions(
@@ -486,6 +504,16 @@ class DesignFinance extends FakeFinance {
       'spending': 842000,
       'net': 358000,
     },
+    if (filter.accountId == null)
+      'days': [
+        {'date': '2026-12-14', 'income': 0, 'spending': 53500, 'net': -53500},
+        {
+          'date': '2026-12-13',
+          'income': 1200000,
+          'spending': 50000,
+          'net': 1150000,
+        },
+      ],
   });
 }
 

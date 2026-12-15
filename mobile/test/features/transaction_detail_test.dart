@@ -14,9 +14,9 @@ import '../helpers.dart';
 void main() {
   late FakeFinance fake;
 
-  Future<void> openDetail(WidgetTester tester) async {
+  Future<void> openDetail(WidgetTester tester, {FakeFinance? finance}) async {
     usePhoneScreen(tester);
-    fake = FakeFinance();
+    fake = finance ?? FakeFinance();
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -46,6 +46,22 @@ void main() {
     unawaited(router.push('/transactions/tx-1'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the account row ends with its last four digits', (tester) async {
+    await openDetail(
+      tester,
+      finance: FakeFinance(
+        transactions: [
+          transactionJson(
+            occurredAt: today(14, 30),
+            account: accountJson(name: 'إنستاباي', last4: '1937'),
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('إنستاباي *** 1937'), findsOneWidget);
+  });
 
   testWidgets('shows the facts and the actions for an expense', (tester) async {
     await openDetail(tester);

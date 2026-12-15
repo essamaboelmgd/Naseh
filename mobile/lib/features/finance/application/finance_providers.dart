@@ -54,6 +54,7 @@ class TransactionList {
     required this.items,
     required this.total,
     required this.totals,
+    required this.days,
     required this.history,
     required this.page,
     this.loadingMore = false,
@@ -63,6 +64,7 @@ class TransactionList {
     items: page.items,
     total: page.total,
     totals: page.totals,
+    days: page.days,
     history: page.history,
     page: page.page,
   );
@@ -70,6 +72,9 @@ class TransactionList {
   final List<Transaction> items;
   final int total;
   final Totals totals;
+
+  /// The server's totals for the days on the pages loaded so far.
+  final List<DayTotals> days;
   final HistoryLimit history;
   final int page;
   final bool loadingMore;
@@ -80,6 +85,7 @@ class TransactionList {
     items: items,
     total: total,
     totals: totals,
+    days: days,
     history: history,
     page: page,
     loadingMore: loadingMore ?? this.loadingMore,
@@ -89,6 +95,11 @@ class TransactionList {
     items: [...items, ...next.items],
     total: next.total,
     totals: next.totals,
+    days: [
+      ...days,
+      for (final day in next.days)
+        if (!days.any((known) => known.date == day.date)) day,
+    ],
     history: next.history,
     page: next.page,
   );

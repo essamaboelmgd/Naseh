@@ -9,6 +9,7 @@ import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/format/format.dart';
+import '../../../core/format/money.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -177,6 +178,7 @@ class _List extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final groups = groupByDay(list.items);
+    final totals = {for (final day in list.days) day.date: day};
     final banner = list.history.hiddenCount > 0;
 
     final header = [
@@ -209,7 +211,14 @@ class _List extends StatelessWidget {
                 )
               : const SizedBox.shrink();
         }
-        return _spaced(_DaySection(group: groups[position], now: now));
+        return _spaced(
+          _DaySection(
+            group: groups[position],
+            total: totals[dayKey(groups[position].day)],
+            currency: list.totals.currency,
+            now: now,
+          ),
+        );
       },
     );
   }
@@ -219,9 +228,18 @@ class _List extends StatelessWidget {
 }
 
 class _DaySection extends StatelessWidget {
-  const _DaySection({required this.group, required this.now});
+  const _DaySection({
+    required this.group,
+    required this.total,
+    required this.currency,
+    required this.now,
+  });
 
   final DayGroup group;
+
+  /// The server's net for the whole day; null when it sent none.
+  final DayTotals? total;
+  final String currency;
   final DateTime now;
 
   @override
@@ -232,9 +250,25 @@ class _DaySection extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-          child: Text(
-            dayLabel(group.day, now: now),
-            style: NasehType.captionMedium.copyWith(color: NasehColors.ink600),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  dayLabel(group.day, now: now),
+                  style: NasehType.captionMedium.copyWith(
+                    color: NasehColors.ink600,
+                  ),
+                ),
+              ),
+              if (total case final DayTotals day)
+                Text(
+                  '${formatSigned(day.net)} ${currencyLabel(currency)}',
+                  textDirection: TextDirection.ltr,
+                  style: NasehType.captionMedium.copyWith(
+                    color: NasehColors.ink600,
+                  ),
+                ),
+            ],
           ),
         ),
         NasehCard(

@@ -14,6 +14,9 @@ DateTime _dayOf(DateTime moment) {
   return DateTime(local.year, local.month, local.day);
 }
 
+/// "2026-12-14", the way the API names a calendar day.
+String dayKey(DateTime day) => DateFormat('yyyy-MM-dd', 'en').format(day);
+
 /// Keeps the API's newest-first order and starts a new group whenever the local day changes.
 List<DayGroup> groupByDay(List<Transaction> transactions) {
   final groups = <DayGroup>[];

@@ -220,8 +220,15 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextFormField).at(1), '200');
+      await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(find.text('100'), findsWidgets);
+
+      final previewed = fake.previewedSplits.single;
+      expect(previewed['method'], 'EQUAL');
+      expect(previewed['subtotal'], 20000);
+      expect((previewed['participants']! as List).length, 2);
+      expect(find.text('123.45'), findsOneWidget);
+      expect(find.text('123.46'), findsOneWidget);
 
       await tester.tap(find.text('احفظ الفاتورة'));
       await tester.pumpAndSettle();
@@ -231,6 +238,28 @@ void main() {
       expect(body['title'], 'عشا');
       expect((body['participants']! as List).length, 2);
       expect(find.text('الفاتورة'), findsOneWidget);
+    });
+
+    testWidgets('asks the server again only when the draft changes', (
+      tester,
+    ) async {
+      await show(tester, const SplitBuilderScreen());
+
+      await tester.tap(find.text('ضيف شخص'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('علي'));
+      await tester.pumpAndSettle();
+      expect(fake.previewedSplits, isEmpty);
+
+      await tester.enterText(find.byType(TextFormField).at(1), '200');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.enterText(find.byType(TextFormField).at(1), '200');
+      await tester.pump(const Duration(seconds: 1));
+      expect(fake.previewedSplits, hasLength(1));
+
+      await tester.enterText(find.byType(TextFormField).at(2), '14');
+      await tester.pump(const Duration(seconds: 1));
+      expect(fake.previewedSplits.last['taxPercent'], 14);
     });
 
     testWidgets('validation shows before anything is sent', (tester) async {

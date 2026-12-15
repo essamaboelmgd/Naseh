@@ -98,15 +98,23 @@ class Budget {
 }
 
 class BudgetsSummary {
-  const BudgetsSummary({required this.totalBudgeted, required this.totalSpent});
+  const BudgetsSummary({
+    required this.totalBudgeted,
+    required this.totalSpent,
+    required this.dailyAllowance,
+  });
 
   factory BudgetsSummary.fromJson(Json json) => BudgetsSummary(
     totalBudgeted: json['totalBudgeted']! as int,
     totalSpent: json['totalSpent']! as int,
+    dailyAllowance: json['dailyAllowance']! as int,
   );
 
   final int totalBudgeted;
   final int totalSpent;
+
+  /// What is left to spend each day until the periods end.
+  final int dailyAllowance;
 }
 
 class BudgetList {
@@ -344,17 +352,24 @@ class Recurring {
 
 class RecurringSummary {
   const RecurringSummary({
+    required this.paidThisMonth,
+    required this.paidCount,
     required this.monthlyTotal,
     required this.overdueCount,
     required this.dueThisWeek,
   });
 
   factory RecurringSummary.fromJson(Json json) => RecurringSummary(
+    paidThisMonth: json['paidThisMonth']! as int,
+    paidCount: json['paidCount']! as int,
     monthlyTotal: json['monthlyTotal']! as int,
     overdueCount: json['overdueCount']! as int,
     dueThisWeek: json['dueThisWeek']! as int,
   );
 
+  /// Occurrences due this month that are already paid.
+  final int paidThisMonth;
+  final int paidCount;
   final int monthlyTotal;
   final int overdueCount;
   final int dueThisWeek;

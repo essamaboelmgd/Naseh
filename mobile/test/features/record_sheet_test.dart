@@ -105,6 +105,32 @@ void main() {
     expect(fake.created.single['fee'], 500);
   });
 
+  testWidgets('a transfer shows the fee note and what is left after it', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    await tester.pumpWidget(
+      testApp(
+        const TransferScreen(),
+        overrides: [financeRepositoryProvider.overrideWithValue(FakeFinance())],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, '100');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('إنستاباي 0.1% بحد أقصى 20 ج.م. حسبناها لوحدنا'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('فاضل في حساب المرتب بعد التحويل 9,600 ج.م'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a transfer asks for the destination account', (tester) async {
     usePhoneScreen(tester);
     await tester.pumpWidget(

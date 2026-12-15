@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,7 @@ import '../../debts/presentation/person_picker.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
+import '../../finance/data/finance_repository.dart';
 import '../../finance/data/split_models.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/split_form.dart';
@@ -21,6 +23,7 @@ import 'split_builder_parts.dart';
 
 const _noAccount = AccountChoice(id: '', name: 'مش محدد', currency: '');
 const _splitCurrency = 'EGP';
+const _previewDelay = Duration(milliseconds: 350);
 
 /// Builds a bill split: who is in, what was ordered, tax and service.
 class SplitBuilderScreen extends ConsumerStatefulWidget {
@@ -36,9 +39,49 @@ class _SplitBuilderScreenState extends ConsumerState<SplitBuilderScreen> {
   String? _serverError;
   bool _saving = false;
   int _itemCounter = 0;
+  SplitPreview? _preview;
+  Timer? _previewTimer;
+  String? _previewedBody;
 
-  void _update(SplitDraft Function(SplitDraft draft) change) =>
-      setState(() => _draft = change(_draft));
+  @override
+  void dispose() {
+    _previewTimer?.cancel();
+    super.dispose();
+  }
+
+  void _update(SplitDraft Function(SplitDraft draft) change) {
+    setState(() => _draft = change(_draft));
+    _schedulePreview();
+  }
+
+  void _schedulePreview() {
+    _previewTimer?.cancel();
+    _previewTimer = Timer(_previewDelay, _loadPreview);
+  }
+
+  /// The server does the arithmetic; the card shows its latest answer.
+  Future<void> _loadPreview() async {
+    final body = toPreviewSplitBody(_draft);
+    final encoded = body == null ? null : jsonEncode(body);
+    if (encoded == _previewedBody) return;
+    _previewedBody = encoded;
+    if (body == null) {
+      setState(() => _preview = null);
+      return;
+    }
+    try {
+      final preview = await ref
+          .read(financeRepositoryProvider)
+          .previewSplit(body);
+      if (mounted && _previewedBody == encoded) {
+        setState(() => _preview = preview);
+      }
+    } on ApiException {
+      if (mounted && _previewedBody == encoded) {
+        setState(() => _preview = null);
+      }
+    }
+  }
 
   ItemDraft _newItem() => ItemDraft(key: 'i${_itemCounter++}');
 
@@ -104,7 +147,6 @@ class _SplitBuilderScreenState extends ConsumerState<SplitBuilderScreen> {
   Widget build(BuildContext context) {
     final accounts = ref.watch(accountsProvider).value?.accounts;
     final categories = ref.watch(categoriesProvider).value;
-    final preview = previewSplit(_draft);
 
     return Scaffold(
       appBar: const NasehAppBar(),
@@ -215,7 +257,7 @@ class _SplitBuilderScreenState extends ConsumerState<SplitBuilderScreen> {
                 ),
                 PreviewCard(
                   participants: _draft.participants,
-                  preview: preview,
+                  preview: _preview,
                 ),
                 _PaymentSection(
                   draft: _draft,

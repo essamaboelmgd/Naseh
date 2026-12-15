@@ -115,43 +115,72 @@ void main() {
       participants: [ParticipantDraft.me, ali, sara],
     );
 
-    test('an equal split shares the total, extra piastres to the first', () {
-      final preview = previewSplit(base.copyWith(subtotal: '100'))!;
-
-      expect(preview.shares, [3334, 3333, 3333]);
-      expect(preview.total, 10000);
-    });
-
-    test('tax and service are added and the shares still add up', () {
-      final preview = previewSplit(
-        base.copyWith(subtotal: '100', taxPercent: '14', servicePercent: '12'),
+    test('the preview body of an equal split sends the amount and rates', () {
+      final body = toPreviewSplitBody(
+        base.copyWith(
+          subtotal: '100',
+          taxPercent: '14',
+          servicePercent: '12.5',
+        ),
       )!;
 
-      expect(preview.tax, 1400);
-      expect(preview.service, 1200);
-      expect(preview.total, 12600);
-      expect(preview.shares.reduce((a, b) => a + b), 12600);
+      expect(body['method'], 'EQUAL');
+      expect(body['subtotal'], 10000);
+      expect(body['taxPercent'], 14);
+      expect(body['servicePercent'], 12.5);
+      expect(body.containsKey('items'), isFalse);
+      expect((body['participants']! as List).map((p) => (p as Map)['key']), [
+        meKey,
+        'p1',
+        'p2',
+      ]);
     });
 
-    test('an item split charges each person for their own items', () {
-      final draft = base.copyWith(
-        method: SplitMethod.items,
-        items: const [
-          ItemDraft(
-            key: 'i0',
-            name: 'بيتزا',
-            price: '100',
-            quantity: 2,
-            assignees: {meKey, 'p1'},
+    test('the preview body of an item split drops unusable items', () {
+      final body = toPreviewSplitBody(
+        base.copyWith(
+          method: SplitMethod.items,
+          items: const [
+            ItemDraft(
+              key: 'i0',
+              name: 'بيتزا',
+              price: '100',
+              quantity: 2,
+              assignees: {meKey, 'p1', 'gone'},
+            ),
+            ItemDraft(key: 'i1', name: 'مية', price: '', assignees: {'p2'}),
+            ItemDraft(key: 'i2', name: 'عصير', price: '10'),
+          ],
+        ),
+      )!;
+
+      expect(body.containsKey('subtotal'), isFalse);
+      expect(body['items'], [
+        {
+          'name': 'بيتزا',
+          'price': 10000,
+          'quantity': 2,
+          'assignees': [meKey, 'p1'],
+        },
+      ]);
+    });
+
+    test(
+      'there is nothing to preview without an amount or a second person',
+      () {
+        expect(toPreviewSplitBody(base), isNull);
+        expect(
+          toPreviewSplitBody(
+            const SplitDraft(subtotal: '100').copyWith(title: 'عشا'),
           ),
-          ItemDraft(key: 'i1', name: 'مية', price: '10', assignees: {'p2'}),
-        ],
-      );
-      final preview = previewSplit(draft)!;
-
-      expect(preview.subtotal, 21000);
-      expect(preview.shares, [10000, 10000, 1000]);
-    });
+          isNull,
+        );
+        expect(
+          toPreviewSplitBody(base.copyWith(method: SplitMethod.items)),
+          isNull,
+        );
+      },
+    );
 
     test('removing a person drops them from every item', () {
       final draft = base

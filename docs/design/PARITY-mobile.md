@@ -16,15 +16,15 @@ the shared widgets (`core/widgets/`). Money, dates and counts use Western digits
 | Screen | Node | Code (`mobile/lib/`) | Status | Remaining differences and why |
 |---|---|---|---|---|
 | B1 Home | 29:542 | `features/home/presentation/` | Matches | Streak pill says «قريبًا» (no streak data). «تقدر تصرف النهارده» has no number (the server has none yet). Extra panels under the design content: recent, upcoming, debts, top categories, current plan. The chart shape follows the data. The chevron by the period title opens «قريبًا» (date filter). |
-| B2 Transactions | 29:686 | `features/transactions/presentation/transactions_screen.dart` | Matches | No net total beside each day (the API returns none, and clients do no money math). Calendar button opens «قريبًا». |
-| B3 Transaction detail | 29:815 | `features/transactions/presentation/transaction_detail_screen.dart` | Matches | Account row has no last four digits (not in the response). No automatic-source badge (nothing is captured yet). «النوع» shows the transaction type (there is no need/want field). The original message is «قريبًا». The mock's weekday is not the real one for that date. |
+| B2 Transactions | 29:686 | `features/transactions/presentation/transactions_screen.dart` | Matches | Each day header shows the server's net for the whole day (`days`). Calendar button opens «قريبًا». |
+| B3 Transaction detail | 29:815 | `features/transactions/presentation/transaction_detail_screen.dart` | Matches | Account row shows «*** last4» from the response. No automatic-source badge (nothing is captured yet). «النوع» shows the transaction type (there is no need/want field). The original message is «قريبًا». The mock's weekday is not the real one for that date. |
 | B4 Add expense | 29:910 | `features/record/presentation/record_sheet.dart` | Matches | Extra «تفاصيل أكتر» link for name and statistics switch. Voice, receipt and message open «قريبًا». |
-| B5 Transfer | 29:1024 | `features/record/presentation/transfer_screen.dart` | Matches | No «فاضل في إنستاباي بعد التحويل» line (balance math is the server's). The fee helper names no rate or cap (the API returns neither). Extra «تفاصيل أكتر» link for date, note, name and statistics switch. |
+| B5 Transfer | 29:1024 | `features/record/presentation/transfer_screen.dart` | Matches | «فاضل في … بعد التحويل» sits under the amount and the fee helper names the rate and cap, all from the transfer-fee quote (the balance line hides once the user types their own fee). Extra «تفاصيل أكتر» link for date, note, name and statistics switch. |
 | B6 Accounts | 29:1102 | `features/accounts/presentation/accounts_screen.dart` | Matches | No «اتحدّث من رسالة» (no capture source yet). Wallet numbers show as `*** 7710`, not `010 *** 45` (the API stores the last four). Extra «اعرض الحسابات المؤرشفة» checkbox under the groups. |
 | B7 Account detail | 29:1209 | `features/accounts/presentation/account_detail_screen.dart` | Matches | The chart shape follows the data. A credit card also shows its statement panel. |
-| C1 Budgets | 30:953 | `features/budgets/presentation/budgets_screen.dart` | Matches | No «يومي: تقدر تصرف…» line (API gap). The advisor tip is a «قريبًا» placeholder (AI, later phase). Calendar button goes to obligations. |
+| C1 Budgets | 30:953 | `features/budgets/presentation/budgets_screen.dart` | Matches | «يومي: تقدر تصرف…» comes from `summary.dailyAllowance`. The advisor tip is a «قريبًا» placeholder (AI, later phase). Calendar button goes to obligations. |
 | C2 Budget detail | 30:1083 | `features/budgets/presentation/budget_detail_screen.dart` | Matches | History is the API's per-period series, not weekly bars. «أكتر أماكن صرفت فيها» is the budget's transaction list (merchant grouping is not in the API). Archive and delete live in the edit sheet (pencil). |
-| C6 Obligations | 30:1470 | `features/recurring/presentation/obligations_screen.dart` | Matches | No «دفعت X من Y» bar (API gap). The summary reads «بتدفع كل شهر» (monthly equivalent). Kind chips and the suggestions banner sit under the design content. The mock's weekday is not the real one. |
+| C6 Obligations | 30:1470 | `features/recurring/presentation/obligations_screen.dart` | Matches | The «دفعت X من Y» bar comes from `summary.paidThisMonth` over the monthly total. The summary reads «بتدفع كل شهر» (monthly equivalent). Kind chips and the suggestions banner sit under the design content. The mock's weekday is not the real one. |
 | C7 Add obligation | 30:1619 | `features/recurring/presentation/recurring_form_screen.dart` | Matches | Segments are centred (the frame left-aligns). Auto-capture toggle is off and opens «قريبًا». The reminder switch off means 0 days. Extra category row under the schedule panel. |
 | D1 Debts and people | 31:1328 | `features/debts/presentation/debts_screen.dart` | Matches | Rows say how many open debts each person has (the people list has no last movement). No «جمعية 4 من 10» detail. The advisor tip is a «قريبًا» placeholder. Search is a toggle on the magnifier. |
 | D2 Person | 31:1452 | `features/debts/presentation/person_screen.dart` | Matches | History lines show the date and the debt title, not the account («من نقدي»; the statement has no account). No «فلتر» link (no filter in the API). «فكّره» opens «قريبًا». Open debts are listed under the history when there are any. |
@@ -92,8 +92,7 @@ from separate work; `naseh_design.dart` can alias them once that is committed.
 
 Fields the design shows that the API does not return, left out rather than computed on the client:
 
-- Budget summary: daily allowance, weekly breakdown, merchant grouping
-- Obligations: paid-this-month progress
+- Budget summary: weekly breakdown, merchant grouping
 - People list: last movement and instalment progress
 - Statement entries: the account used
 - Credit card: statement balance

@@ -10,6 +10,11 @@ import '../../finance/presentation/finance_style.dart';
 
 final _date = DateFormat('EEEE d MMMM', 'ar_EG');
 
+/// "إنستاباي *** 1937", or just the name when the account has no number.
+String _accountText(AccountRef account) => account.numberLast4 == null
+    ? account.name
+    : '${account.name} ${maskedNumber(account.numberLast4!)}';
+
 /// The panel of labelled rows under a transaction's amount.
 class TransactionFacts extends StatelessWidget {
   const TransactionFacts({super.key, required this.transaction});
@@ -38,8 +43,9 @@ class TransactionFacts extends StatelessWidget {
     final moment = t.occurredAt.toLocal();
     final from = t.type == TransactionType.transfer ? 'من' : 'الحساب';
     return [
-      (Lucide.wallet, from, t.account.name),
-      if (t.toAccount != null) (Lucide.wallet, 'إلى', t.toAccount!.name),
+      (Lucide.wallet, from, _accountText(t.account)),
+      if (t.toAccount != null)
+        (Lucide.wallet, 'إلى', _accountText(t.toAccount!)),
       if (t.debt != null) (Lucide.user, 'الشخص', t.debt!.personName),
       if (category != null)
         (categoryIcon(category.icon), 'الفئة', category.name),

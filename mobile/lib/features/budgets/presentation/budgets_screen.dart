@@ -172,6 +172,12 @@ class _SummaryCard extends StatelessWidget {
             track: const Color(0x40FFFFFF),
             height: 10,
           ),
+          if (summary.dailyAllowance > 0)
+            Text(
+              'يومي: تقدر تصرف ${formatAmount(summary.dailyAllowance)} '
+              '${currencyLabel('EGP')} لحد آخر الشهر',
+              style: NasehType.captionMedium.copyWith(color: soft),
+            ),
         ],
       ),
     );

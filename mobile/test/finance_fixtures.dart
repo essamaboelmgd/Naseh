@@ -66,6 +66,7 @@ Json accountRefJson(Json account) => {
   'name': account['name'],
   'kind': account['kind'],
   'institution': account['institution'],
+  'numberLast4': account['last4'],
   'currency': account['currency'],
 };
 
@@ -184,6 +185,34 @@ List<Json> sampleTransactions({DateTime? now}) => [
   ),
 ];
 
+/// The server's per-day totals for [items]: expenses out, income in, nothing
+/// else counted.
+List<Json> dayTotalsJson(List<Json> items) {
+  final spending = <String, int>{};
+  final income = <String, int>{};
+  for (final item in items) {
+    final day = DateTime.parse(
+      item['occurredAt']! as String,
+    ).toLocal().toIso8601String().substring(0, 10);
+    final amount = item['amount']! as int;
+    switch (item['type']) {
+      case 'EXPENSE':
+        spending[day] = (spending[day] ?? 0) + amount;
+      case 'INCOME':
+        income[day] = (income[day] ?? 0) + amount;
+    }
+  }
+  return [
+    for (final day in {...spending.keys, ...income.keys})
+      {
+        'date': day,
+        'income': income[day] ?? 0,
+        'spending': spending[day] ?? 0,
+        'net': (income[day] ?? 0) - (spending[day] ?? 0),
+      },
+  ];
+}
+
 Json transactionPageJson(List<Json> items, {int? total, int page = 1}) => {
   'items': items,
   'page': page,
@@ -195,6 +224,7 @@ Json transactionPageJson(List<Json> items, {int? total, int page = 1}) => {
     'spending': 27500,
     'net': 1472500,
   },
+  'days': dayTotalsJson(items),
   'history': {'limitedFrom': null, 'hiddenCount': 0},
 };
 
@@ -256,6 +286,16 @@ Json emptyDashboardJson() => {
   'topCategories': <Json>[],
 };
 
+/// Instapay's quote for 100 in a 9,800 account: 0.1% with a 5 minimum, 20 cap.
+const testTransferFee = TransferFee(
+  fee: 500,
+  rule: 'INSTAPAY',
+  rateBasisPoints: 10,
+  minFee: 500,
+  maxFee: 2000,
+  balanceAfter: 960000,
+);
+
 /// A repository that answers from memory and remembers what was written.
 class FakeFinance extends Fake implements FinanceRepository {
   /// The banks and wallets the account setup offers.
@@ -265,7 +305,22 @@ class FakeFinance extends Fake implements FinanceRepository {
   Future<TransferFee> transferFee({
     required String accountId,
     required int amount,
-  }) async => const TransferFee(fee: 500, rule: 'INSTAPAY');
+  }) async => testTransferFee;
+
+  @override
+  Future<SplitPreview> previewSplit(Json body) async {
+    previewedSplits.add(body);
+    return SplitPreview.fromJson({
+      'subtotal': 20000,
+      'taxAmount': 0,
+      'serviceAmount': 0,
+      'total': 20000,
+      'shares': [
+        for (final (i, p) in (body['participants']! as List).indexed)
+          {'key': (p as Json)['key'], 'share': 12345 + i},
+      ],
+    });
+  }
 
   FakeFinance({
     Json? dashboard,
@@ -298,6 +353,7 @@ class FakeFinance extends Fake implements FinanceRepository {
   final settledDebts = <List<String>>[];
   final settledPeople = <(String, DebtDirection)>[];
   final createdSplits = <Json>[];
+  final previewedSplits = <Json>[];
   final int pageSize;
 
   final createdBudgets = <Json>[];

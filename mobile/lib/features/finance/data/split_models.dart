@@ -201,3 +201,43 @@ class SplitDetail {
   final List<SplitParticipant> participants;
   final List<SplitItem> items;
 }
+
+class SplitShare {
+  const SplitShare({required this.key, required this.share});
+
+  factory SplitShare.fromJson(Json json) =>
+      SplitShare(key: json['key']! as String, share: json['share']! as int);
+
+  /// The participant key the request used.
+  final String key;
+  final int share;
+}
+
+/// What a split would cost each person, worked out by the server and not saved.
+class SplitPreview {
+  const SplitPreview({
+    required this.subtotal,
+    required this.taxAmount,
+    required this.serviceAmount,
+    required this.total,
+    required this.shares,
+  });
+
+  factory SplitPreview.fromJson(Json json) => SplitPreview(
+    subtotal: json['subtotal']! as int,
+    taxAmount: json['taxAmount']! as int,
+    serviceAmount: json['serviceAmount']! as int,
+    total: json['total']! as int,
+    shares: jsonList(json['shares'], SplitShare.fromJson),
+  );
+
+  final int subtotal;
+  final int taxAmount;
+  final int serviceAmount;
+  final int total;
+  final List<SplitShare> shares;
+
+  /// A participant's share, by the key they were sent with.
+  int? shareOf(String key) =>
+      shares.where((share) => share.key == key).firstOrNull?.share;
+}
