@@ -27,7 +27,7 @@ class BudgetsCard extends StatelessWidget {
             children: [
               Expanded(child: Text('الميزانيات', style: NasehType.h3)),
               InkWell(
-                onTap: () => context.go('/planning'),
+                onTap: () => context.go('/planning/budgets'),
                 child: Text(
                   '${dayCount(budgets.first.daysLeft)} فاضلين',
                   style: NasehType.captionMedium.copyWith(

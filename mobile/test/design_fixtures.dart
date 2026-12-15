@@ -315,6 +315,9 @@ class DesignFinance extends FakeFinance {
     super.recurring,
     super.debts,
     super.suggestions,
+    super.goals,
+    super.goalSummary,
+    super.plan,
   }) : super(
          dashboard: designDashboard(),
          accounts: designAccounts(),

@@ -15,7 +15,7 @@ the shared widgets (`core/widgets/`). Money, dates and counts use Western digits
 
 | Screen | Node | Code (`mobile/lib/`) | Status | Remaining differences and why |
 |---|---|---|---|---|
-| B1 Home | 29:542 | `features/home/presentation/` | Matches | Streak pill says «قريبًا» (no streak data). «تقدر تصرف النهارده» has no number (the server has none yet). Extra panels under the design content: recent, upcoming, debts, top categories, current plan. The chart shape follows the data. The chevron by the period title opens «قريبًا» (date filter). |
+| B1 Home | 29:542 | `features/home/presentation/` | Matches | Streak pill says «قريبًا» (no streak data). «تقدر تصرف النهارده» renders `dashboard.safeToSpend` (frame B1 shows no such card; it follows the design language), plus a goals preview card. Extra panels under the design content: recent, upcoming, debts, top categories, current plan. The chart shape follows the data. The chevron by the period title opens «قريبًا» (date filter). |
 | B2 Transactions | 29:686 | `features/transactions/presentation/transactions_screen.dart` | Matches | Each day header shows the server's net for the whole day (`days`). Calendar button opens «قريبًا». |
 | B3 Transaction detail | 29:815 | `features/transactions/presentation/transaction_detail_screen.dart` | Matches | Account row shows «*** last4» from the response. No automatic-source badge (nothing is captured yet). «النوع» shows the transaction type (there is no need/want field). The original message is «قريبًا». The mock's weekday is not the real one for that date. |
 | B4 Add expense | 29:910 | `features/record/presentation/record_sheet.dart` | Matches | Extra «تفاصيل أكتر» link for name and statistics switch. Voice, receipt and message open «قريبًا». |
@@ -26,6 +26,9 @@ the shared widgets (`core/widgets/`). Money, dates and counts use Western digits
 | C2 Budget detail | 30:1083 | `features/budgets/presentation/budget_detail_screen.dart` | Matches | History is the API's per-period series, not weekly bars. «أكتر أماكن صرفت فيها» is the budget's transaction list (merchant grouping is not in the API). Archive and delete live in the edit sheet (pencil). |
 | C6 Obligations | 30:1470 | `features/recurring/presentation/obligations_screen.dart` | Matches | The «دفعت X من Y» bar comes from `summary.paidThisMonth` over the monthly total. The summary reads «بتدفع كل شهر» (monthly equivalent). Kind chips and the suggestions banner sit under the design content. The mock's weekday is not the real one. |
 | C7 Add obligation | 30:1619 | `features/recurring/presentation/recurring_form_screen.dart` | Matches | Segments are centred (the frame left-aligns). Auto-capture toggle is off and opens «قريبًا». The reminder switch off means 0 days. Extra category row under the schedule panel. |
+| C3 Plan | 30:1177 | `features/plan/presentation/plan_screen.dart` | Matches | Pillar grid shows four of the five health parts (budget adherence is in the explainer), title reads «أعمدة صحتك المالية» (the API has five). The debts pillar shows months of income (frame: an amount owed to a person). The pay-yourself-first subtitle uses the server's planned savings. Extra sections under the frame: income split, emergency fund, month timeline, insights, shortcuts to goals, budgets and obligations. |
+| C4 Goals | 30:1293 | `features/goals/presentation/goals_screen.dart` | Matches | Hero is the first priority goal, else the nearest. The hint wording is built from server fields. Extra under the frame: total savings chart and recent deposits. |
+| C5 Goal detail | 30:1384 | `features/goals/presentation/goal_detail_screen.dart` | Matches | «الكل» opens a sheet with every movement (tap one to delete). Edit, archive and delete live in the «…» menu. |
 | D1 Debts and people | 31:1328 | `features/debts/presentation/debts_screen.dart` | Matches | Rows say how many open debts each person has (the people list has no last movement). No «جمعية 4 من 10» detail. The advisor tip is a «قريبًا» placeholder. Search is a toggle on the magnifier. |
 | D2 Person | 31:1452 | `features/debts/presentation/person_screen.dart` | Matches | History lines show the date and the debt title, not the account («من نقدي»; the statement has no account). No «فلتر» link (no filter in the API). «فكّره» opens «قريبًا». Open debts are listed under the history when there are any. |
 | D3 Statement | 31:1568 | `features/debts/presentation/statement_screen.dart` | Matches | «ابعته على واتساب» and «حفظ PDF» open «قريبًا» (no export yet). The header has the download button (opens «قريبًا»). One sheet per currency. The per-currency totals block was dropped. |
@@ -51,7 +54,9 @@ Goldens do not draw the phone status bar.
 |---|---|
 | Settings | Avatar on the home header |
 | Subscription | Current-plan card at the bottom of home; settings; plan-limit messages |
-| Budgets | «الخطة» tab |
+| Plan | «الخطة» tab; gear opens plan settings |
+| Budgets | Shortcut on the plan tab (`/planning/budgets`); budgets card on home |
+| Goals | Shortcut on the plan tab (`/planning/goals`); goals card on home; goal detail at `/goals/:id` |
 | Obligations (recurring payments) | Calendar button on budgets; upcoming panel on home |
 | Debts and people | Debts card on home |
 | Bill splits | «فواتير متقسمة» link under the debts list; «قسّمها» on an expense |
@@ -96,6 +101,17 @@ What was made consistent (shared pieces in `core/widgets/sheet_parts.dart`,
 Still plain: date pickers are the Material picker themed by `datePickerTheme`
 (radius 24, white); the account and person pickers are simple lists.
 
+Planning (phase 5), drawn in `design_x_*.png` by
+`design_plan_extra_golden_test.dart`: new and edit goal sheet, deposit and
+withdraw sheets, goal menu, all-contributions sheet, empty goals, plan settings
+sheet, health explainer, emergency fund, buckets, timeline and insights on the
+plan tab, home safe-to-spend card (ok and over) and goals card. C3, C4 and C5
+goldens live in `design_plan_golden_test.dart`. Regenerate with:
+
+```sh
+cd mobile && flutter test test/goldens/design_plan_golden_test.dart test/goldens/design_plan_extra_golden_test.dart --update-goldens
+```
+
 ## Tokens
 
 Added in `core/theme/naseh_design.dart`, not in the generated tokens when the
@@ -118,6 +134,8 @@ Fields the design shows that the API does not return, left out rather than compu
 - Statement entries: the account used
 - Credit card: statement balance
 - Profile: salary amount (A8), total balance of chosen accounts (A9), daily allowance and plan breakdown (A11)
+- Plan: debt amount and person on the debts pillar, savings amount for pay-yourself-first when it is not selected
+- Home: streak count
 - Settings: hide-balances preference, Telegram bot link state
 - Plans: discount percent and per-month price of the yearly plan (F7)
 - Split: «مبالغ مختلفة» method, short share code

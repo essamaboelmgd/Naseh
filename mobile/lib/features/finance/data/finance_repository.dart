@@ -4,6 +4,8 @@ import '../../../core/network/api_client.dart';
 import 'debt_filter.dart';
 import 'debt_models.dart';
 import 'finance_models.dart';
+import 'goal_models.dart';
+import 'plan_models.dart';
 import 'planning_models.dart';
 import 'split_models.dart';
 import 'transaction_filter.dart';
@@ -111,6 +113,37 @@ class FinanceRepository {
       Budget.fromJson(await _api.patch('/budgets/$id', body));
 
   Future<void> deleteBudget(String id) => _api.delete('/budgets/$id');
+
+  Future<GoalList> goals({bool includeArchived = false}) async =>
+      GoalList.fromJson(
+        await _api.get(
+          '/goals',
+          query: {'includeArchived': includeArchived.toString()},
+        ),
+      );
+
+  Future<GoalDetail> goalDetail(String id) async =>
+      GoalDetail.fromJson(await _api.get('/goals/$id'));
+
+  Future<Goal> createGoal(Json body) async =>
+      Goal.fromJson(await _api.post('/goals', body));
+
+  Future<Goal> updateGoal(String id, Json body) async =>
+      Goal.fromJson(await _api.patch('/goals/$id', body));
+
+  Future<void> deleteGoal(String id) => _api.delete('/goals/$id');
+
+  Future<GoalDetail> addGoalContribution(String id, Json body) async =>
+      GoalDetail.fromJson(await _api.post('/goals/$id/contributions', body));
+
+  Future<void> deleteGoalContribution(String id, String contributionId) =>
+      _api.delete('/goals/$id/contributions/$contributionId');
+
+  Future<FinancialPlan> plan() async =>
+      FinancialPlan.fromJson(await _api.get('/plan'));
+
+  Future<FinancialPlan> updatePlan(Json body) async =>
+      FinancialPlan.fromJson(await _api.patch('/plan', body));
 
   Future<RecurringList> recurringList({RecurringKind? kind}) async =>
       RecurringList.fromJson(

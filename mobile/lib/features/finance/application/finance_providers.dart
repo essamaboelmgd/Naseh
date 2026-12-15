@@ -4,6 +4,8 @@ import '../data/debt_filter.dart';
 import '../data/debt_models.dart';
 import '../data/finance_models.dart';
 import '../data/finance_repository.dart';
+import '../data/goal_models.dart';
+import '../data/plan_models.dart';
 import '../data/planning_models.dart';
 import '../data/split_models.dart';
 import '../data/transaction_filter.dart';
@@ -219,3 +221,19 @@ final splitDetailProvider = FutureProvider.autoDispose
       (ref, id) => ref.watch(financeRepositoryProvider).splitDetail(id),
       retry: noRetry,
     );
+
+final goalsProvider = FutureProvider.autoDispose<GoalList>(
+  (ref) => ref.watch(financeRepositoryProvider).goals(),
+  retry: noRetry,
+);
+
+final goalDetailProvider = FutureProvider.autoDispose
+    .family<GoalDetail, String>(
+      (ref, id) => ref.watch(financeRepositoryProvider).goalDetail(id),
+      retry: noRetry,
+    );
+
+final planProvider = FutureProvider.autoDispose<FinancialPlan>(
+  (ref) => ref.watch(financeRepositoryProvider).plan(),
+  retry: noRetry,
+);

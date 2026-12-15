@@ -4,6 +4,8 @@ import '../../../core/network/api_client.dart';
 import '../data/debt_models.dart';
 import '../data/finance_models.dart';
 import '../data/finance_repository.dart';
+import '../data/goal_models.dart';
+import '../data/plan_models.dart';
 import '../data/planning_models.dart';
 import '../data/split_models.dart';
 import 'finance_providers.dart';
@@ -34,6 +36,9 @@ class FinanceActions {
       ..invalidate(cardSummaryProvider)
       ..invalidate(budgetsProvider)
       ..invalidate(budgetDetailProvider)
+      ..invalidate(goalsProvider)
+      ..invalidate(goalDetailProvider)
+      ..invalidate(planProvider)
       ..invalidate(recurringListProvider)
       ..invalidate(recurringDetailProvider)
       ..invalidate(recurringSuggestionsProvider)
@@ -79,6 +84,22 @@ class FinanceActions {
 
   Future<void> deleteBudget(String id) =>
       _write((repo) => repo.deleteBudget(id));
+
+  Future<Goal> createGoal(Json body) => _write((repo) => repo.createGoal(body));
+
+  Future<Goal> updateGoal(String id, Json body) =>
+      _write((repo) => repo.updateGoal(id, body));
+
+  Future<void> deleteGoal(String id) => _write((repo) => repo.deleteGoal(id));
+
+  Future<GoalDetail> addGoalContribution(String id, Json body) =>
+      _write((repo) => repo.addGoalContribution(id, body));
+
+  Future<void> deleteGoalContribution(String id, String contributionId) =>
+      _write((repo) => repo.deleteGoalContribution(id, contributionId));
+
+  Future<FinancialPlan> updatePlan(Json body) =>
+      _write((repo) => repo.updatePlan(body));
 
   Future<Recurring> createRecurring(Json body) =>
       _write((repo) => repo.createRecurring(body));

@@ -16,11 +16,14 @@ import '../../features/debts/presentation/debt_detail_screen.dart';
 import '../../features/debts/presentation/debts_screen.dart';
 import '../../features/debts/presentation/person_screen.dart';
 import '../../features/debts/presentation/statement_screen.dart';
+import '../../features/goals/presentation/goal_detail_screen.dart';
+import '../../features/goals/presentation/goals_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/lock/application/lock_controller.dart';
 import '../../features/lock/presentation/pin_setup_screen.dart';
 import '../../features/lock/presentation/unlock_screen.dart';
+import '../../features/plan/presentation/plan_screen.dart';
 import '../../features/recurring/presentation/obligations_screen.dart';
 import '../../features/recurring/presentation/recurring_detail_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -126,8 +129,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/planning',
-                builder: (_, _) => const BudgetsScreen(),
+                builder: (_, _) => const PlanScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'budgets',
+                    builder: (_, _) => const BudgetsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'goals',
+                    builder: (_, _) => const GoalsScreen(),
+                  ),
                   GoRoute(
                     path: 'obligations',
                     builder: (_, _) => const ObligationsScreen(),
@@ -166,6 +177,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/budgets/:id',
         builder: (_, state) =>
             BudgetDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/goals/:id',
+        builder: (_, state) =>
+            GoalDetailScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/recurring/:id',

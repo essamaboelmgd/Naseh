@@ -3,12 +3,15 @@ import 'package:naseh/core/network/api_client.dart';
 import 'package:naseh/features/finance/data/debt_filter.dart';
 import 'package:naseh/features/finance/data/debt_models.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
+import 'package:naseh/features/finance/data/goal_models.dart';
+import 'package:naseh/features/finance/data/plan_models.dart';
 import 'package:naseh/features/finance/data/split_models.dart';
 import 'package:naseh/features/finance/data/planning_models.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/finance/data/transaction_filter.dart';
 
 import 'debt_fixtures.dart';
+import 'goal_fixtures.dart';
 import 'planning_fixtures.dart';
 
 Json accountJson({
@@ -233,6 +236,8 @@ Json dashboardJson({
   List<Json>? recent,
   List<Json>? upcoming,
   List<Json>? budgets,
+  List<Json>? goals,
+  Json? safeToSpend,
 }) => {
   'currency': 'EGP',
   'period': {
@@ -273,6 +278,8 @@ Json dashboardJson({
     'net': -90000,
     'overdueCount': 1,
   },
+  'goals': goals ?? sampleGoals(),
+  'safeToSpend': safeToSpend ?? safeToSpendJson(),
 };
 
 Json emptyDashboardJson() => {
@@ -331,8 +338,13 @@ class FakeFinance extends Fake implements FinanceRepository {
     List<Json>? recurring,
     List<Json>? suggestions,
     List<Json>? debts,
+    List<Json>? goals,
+    this.goalSummary,
+    Json? plan,
     this.pageSize = transactionsPageSize,
-  }) : budgetData = budgets ?? sampleBudgets(),
+  }) : goalData = goals ?? sampleGoals(),
+       planData = plan ?? planJson(),
+       budgetData = budgets ?? sampleBudgets(),
        recurringData = recurring ?? sampleRecurring(),
        suggestionData = suggestions ?? const [],
        debtData = debts ?? sampleDebts(),
@@ -349,6 +361,15 @@ class FakeFinance extends Fake implements FinanceRepository {
   final List<Json> recurringData;
   final List<Json> suggestionData;
   final List<Json> debtData;
+  final List<Json> goalData;
+  final Json? goalSummary;
+  Json planData;
+  final createdGoals = <Json>[];
+  final goalUpdates = <(String, Json)>[];
+  final deletedGoals = <String>[];
+  final contributions = <(String, Json)>[];
+  final deletedContributions = <(String, String)>[];
+  final planUpdates = <Json>[];
   final payments = <(String, Json)>[];
   final settledDebts = <List<String>>[];
   final settledPeople = <(String, DebtDirection)>[];
@@ -442,6 +463,49 @@ class FakeFinance extends Fake implements FinanceRepository {
   Future<Budget> createBudget(Json body) async {
     createdBudgets.add(body);
     return Budget.fromJson(budgetData.first);
+  }
+
+  @override
+  Future<GoalList> goals({bool includeArchived = false}) async =>
+      GoalList.fromJson(goalListJson(goalData, summary: goalSummary));
+
+  @override
+  Future<GoalDetail> goalDetail(String id) async => GoalDetail.fromJson(
+    goalDetailJson(goalData.firstWhere((json) => json['id'] == id)),
+  );
+
+  @override
+  Future<Goal> createGoal(Json body) async {
+    createdGoals.add(body);
+    return Goal.fromJson(goalData.first);
+  }
+
+  @override
+  Future<Goal> updateGoal(String id, Json body) async {
+    goalUpdates.add((id, body));
+    return Goal.fromJson(goalData.firstWhere((json) => json['id'] == id));
+  }
+
+  @override
+  Future<void> deleteGoal(String id) async => deletedGoals.add(id);
+
+  @override
+  Future<GoalDetail> addGoalContribution(String id, Json body) async {
+    contributions.add((id, body));
+    return goalDetail(id);
+  }
+
+  @override
+  Future<void> deleteGoalContribution(String id, String contributionId) async =>
+      deletedContributions.add((id, contributionId));
+
+  @override
+  Future<FinancialPlan> plan() async => FinancialPlan.fromJson(planData);
+
+  @override
+  Future<FinancialPlan> updatePlan(Json body) async {
+    planUpdates.add(body);
+    return plan();
   }
 
   @override

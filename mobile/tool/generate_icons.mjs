@@ -25,7 +25,7 @@ const icons = {
   briefcase: 'briefcase', coffee: 'coffee', plane: 'plane', shirt: 'shirt', baby: 'baby',
   paw: 'paw-print', tools: 'wrench', sliders: 'sliders-horizontal', undo: 'undo-2',
   archive: 'archive', archiveRestore: 'archive-restore', scale: 'scale', copy: 'copy',
-  split: 'split', savings: 'piggy-bank', backspace: 'delete', externalLink: 'external-link',
+  laptop: 'laptop', ring: 'gem', split: 'split', savings: 'piggy-bank', backspace: 'delete', externalLink: 'external-link',
 };
 
 const n = Number;

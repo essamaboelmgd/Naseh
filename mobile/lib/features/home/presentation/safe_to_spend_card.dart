@@ -1,21 +1,48 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/money.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../finance/data/plan_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
-import '../../soon/coming_soon_screen.dart';
+import '../../recurring/application/due_label.dart';
 
-/// Holds the place of the daily figure until the server can work it out.
+/// What can be spent today without touching the rest of the plan, as the
+/// server works it out.
 class SafeToSpendCard extends StatelessWidget {
-  const SafeToSpendCard({super.key});
+  const SafeToSpendCard({super.key, required this.safe});
+
+  final SafeToSpend safe;
 
   @override
   Widget build(BuildContext context) {
+    final (label, color, tint) = switch (safe.status) {
+      SafeToSpendStatus.ok => (
+        'ماشي كويس',
+        NasehColors.brand600,
+        NasehColors.brand50,
+      ),
+      SafeToSpendStatus.todayUsed => (
+        'خلّصت حصة النهارده',
+        NasehColors.warning700,
+        NasehColors.warning50,
+      ),
+      SafeToSpendStatus.over => (
+        'عديت الخطة',
+        NasehColors.danger500,
+        NasehColors.danger50,
+      ),
+      SafeToSpendStatus.noIncome => (
+        'محتاج دخلك',
+        NasehColors.ink600,
+        NasehColors.bgSoft,
+      ),
+    };
     return NasehCard(
-      onTap: () => context.push(SoonFeature.safeToSpend.location),
+      onTap: () => context.go('/planning'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
@@ -30,18 +57,37 @@ class SafeToSpendCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const StatusPill(
-                label: 'قريبًا',
-                color: NasehColors.brand600,
-                background: NasehColors.brand50,
-              ),
+              StatusPill(label: label, color: color, background: tint),
             ],
           ),
-          Text(
-            'رقم يومي من دخلك ومدفوعاتك الجاية.',
-            style: NasehType.body.copyWith(color: NasehColors.ink400),
-          ),
-          const ShareBar(share: 0, color: NasehColors.brand500, height: 8),
+          if (safe.status == SafeToSpendStatus.noIncome)
+            Text(
+              'سجّل مرتبك أو حدّد دخلك المتوقع علشان نحسبلك رقم يومي.',
+              style: NasehType.body.copyWith(color: NasehColors.ink600),
+            )
+          else ...[
+            MoneyText(
+              safe.availableToday,
+              currency: safe.currency,
+              style: NasehType.numberL,
+            ),
+            ShareBar(
+              key: const ValueKey('safe-bar'),
+              share: safe.dailyAllowance == 0
+                  ? 0
+                  : safe.availableToday * 100 / safe.dailyAllowance,
+              color: color,
+              height: 8,
+            ),
+            Text(
+              safe.status == SafeToSpendStatus.over
+                  ? 'صرفت ${formatMoney(safe.inputs.overspent, currency: safe.currency)} '
+                        'زيادة عن خطة الشهر.'
+                  : 'من ${formatMoney(safe.dailyAllowance, currency: safe.currency)} '
+                        'النهارده · فاضل ${dayCount(safe.daysLeft)} على المرتب',
+              style: NasehType.caption.copyWith(color: NasehColors.ink600),
+            ),
+          ],
         ],
       ),
     );

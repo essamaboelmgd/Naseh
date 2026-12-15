@@ -1,6 +1,8 @@
 import '../../../core/network/api_client.dart' show Json;
 import 'debt_models.dart';
+import 'goal_models.dart';
 import 'json_helpers.dart';
+import 'plan_models.dart';
 import 'planning_models.dart';
 
 enum AccountKind {
@@ -539,6 +541,8 @@ class Dashboard {
     required this.upcoming,
     required this.budgets,
     required this.debts,
+    required this.goals,
+    required this.safeToSpend,
   });
 
   factory Dashboard.fromJson(Json json) => Dashboard(
@@ -555,6 +559,10 @@ class Dashboard {
     debts: json['debts'] == null
         ? DebtsOverview.none
         : DebtsOverview.fromJson(jsonMap(json['debts'])),
+    goals: jsonListOrEmpty(json['goals'], Goal.fromJson),
+    safeToSpend: json['safeToSpend'] == null
+        ? null
+        : SafeToSpend.fromJson(jsonMap(json['safeToSpend'])),
   );
 
   final String currency;
@@ -572,6 +580,10 @@ class Dashboard {
   /// The budgets that are the most used.
   final List<Budget> budgets;
   final DebtsOverview debts;
+
+  /// Up to 3 goals, unfinished first.
+  final List<Goal> goals;
+  final SafeToSpend? safeToSpend;
 
   bool get hasAccounts => accounts.accounts.isNotEmpty;
 }

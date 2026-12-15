@@ -20,6 +20,7 @@ import '../../transactions/presentation/transaction_tile.dart';
 import 'budgets_card.dart';
 import 'debts_card.dart';
 import 'home_accounts.dart';
+import 'goals_card.dart';
 import 'home_hero.dart';
 import 'home_shell.dart';
 import 'safe_to_spend_card.dart';
@@ -92,8 +93,10 @@ class HomeScreen extends ConsumerWidget {
     if (!data.hasAccounts) return [_inset(const _EmptyAccounts())];
     return [
       HomeAccounts(accounts: data.accounts.accounts),
-      _inset(const SafeToSpendCard()),
+      if (data.safeToSpend != null)
+        _inset(SafeToSpendCard(safe: data.safeToSpend!)),
       if (data.budgets.isNotEmpty) _inset(BudgetsCard(budgets: data.budgets)),
+      if (data.goals.isNotEmpty) _inset(GoalsCard(goals: data.goals)),
       _inset(_RecentCard(data: data)),
       if (data.upcoming.isNotEmpty) _inset(UpcomingCard(items: data.upcoming)),
       if (!data.debts.isEmpty)

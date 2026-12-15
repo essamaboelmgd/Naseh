@@ -421,6 +421,16 @@ abstract final class Lucide {
     'M 10 8 L 20 8 A 2 2 0 0 1 22 10 L 22 20 A 2 2 0 0 1 20 22 L 10 22 A 2 2 0 0 1 8 20 L 8 10 A 2 2 0 0 1 10 8 Z M 4 16 C 2.9 16 2 15.1 2 14 L 2 4 C 2 2.9 2.9 2 4 2 L 14 2 C 15.1 2 16 2.9 16 4',
   );
 
+  /// Lucide `laptop`.
+  static const laptop = LucideIconData(
+    'M 18 5 A 2 2 0 0 1 20 7 L 20 15.526 A 2 2 0 0 0 20.212 16.423 L 21.28 18.55 A 1 1 0 0 1 20.38 20 L 3.62 20 A 1 1 0 0 1 2.72 18.55 L 3.788 16.423 A 2 2 0 0 0 4 15.526 L 4 7 A 2 2 0 0 1 6 5 Z M 20.054 15.987 L 3.946 15.987',
+  );
+
+  /// Lucide `gem`.
+  static const ring = LucideIconData(
+    'M 10.5 3 L 8 9 L 12 22 L 16 9 L 13.5 3 M 17 3 A 2 2 0 0 1 18.6 3.8 L 21.6 7.8 A 2 2 0 0 1 21.613 10.182 L 13.623 21.168 A 2 2 0 0 1 10.376 21.168 L 2.386 10.182 A 2 2 0 0 1 2.4 7.8 L 5.398 3.803 A 2 2 0 0 1 7 3 Z M 2 9 L 22 9',
+  );
+
   /// Lucide `split`.
   static const split = LucideIconData(
     'M 16 3 L 21 3 L 21 8 M 8 3 L 3 3 L 3 8 M 12 22 L 12 13.7 A 4 4 0 0 0 10.828 10.828 L 3 3 M 15 9 L 21 3',
