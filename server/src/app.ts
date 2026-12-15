@@ -16,7 +16,9 @@ import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
 import { categoryEndpoints } from './modules/categories/categories.routes.js';
 import { goalEndpoints } from './modules/goals/goals.routes.js';
+import { goldEndpoints } from './modules/gold/gold.routes.js';
 import { holdingEndpoints } from './modules/holdings/holdings.routes.js';
+import { netWorthEndpoints } from './modules/networth/networth.routes.js';
 import { priceEndpoints } from './modules/prices/prices.routes.js';
 import { healthEndpoints } from './modules/health/health.routes.js';
 import { planEndpoints } from './modules/plan/plan.routes.js';
@@ -109,6 +111,8 @@ export function createApp(container: Container) {
         ...planEndpoints(container.plan),
         ...healthEndpoints(container.health),
         ...holdingEndpoints(container.holdings),
+        ...netWorthEndpoints(container.netWorth),
+        ...goldEndpoints(container.gold),
         ...priceEndpoints(container.prices, container.priceAlerts),
         ...dashboardEndpoints(container.dashboard),
       ],
