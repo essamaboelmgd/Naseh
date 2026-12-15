@@ -18,6 +18,6 @@ void main() {
       await tester.pump();
     }
     expect(find.text('الرقمين مش زي بعض. ابدأ من الأول.'), findsOneWidget);
-    expect(find.text('اعمل رقم سري'), findsOneWidget);
+    expect(find.text('اعمل رمز سري'), findsOneWidget);
   });
 }

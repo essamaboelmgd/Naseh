@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/icons/lucide_icon.dart';
-import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_toggle.dart';
+import '../../soon/coming_soon_screen.dart';
+import '../../subscription/data/subscription_models.dart';
+import 'settings_widgets.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/presentation/setup_screen.dart';
 import '../../lock/data/biometrics.dart';
@@ -77,56 +80,39 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(meProvider).user;
+    final me = ref.watch(meProvider);
+    final user = me.user;
     final biometric = ref.watch(_biometricStateProvider).value;
+    final currency = currencies[user.currency] ?? user.currency;
+    final subtitle = [
+      if (user.salaryDay != null) 'بداية الشهر يوم ${user.salaryDay}',
+      currency,
+    ].join(' · ');
 
     return Scaffold(
-      appBar: const NasehAppBar(),
+      appBar: const NasehAppBar(title: 'الإعدادات'),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 34),
         children: [
-          const PageHeader(title: 'الإعدادات'),
-          Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 8,
-              ),
-              leading: CircleAvatar(
-                backgroundColor: NasehColors.brand500,
-                foregroundColor: Colors.white,
-                child: Text(user.name?.characters.first ?? '؟'),
-              ),
-              title: Text(user.name ?? '', style: NasehTextStyles.h3),
-              subtitle: Text(
-                formatPhone(user.phone).isEmpty
-                    ? (user.email ?? '')
-                    : formatPhone(user.phone),
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.end,
-              ),
-            ),
+          ProfileCard(
+            name: user.name ?? '',
+            subtitle: subtitle,
+            premium: me.subscription.planCode != PlanCode.free,
           ),
-          const SizedBox(height: 16),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const LucideIcon(Lucide.crown),
-                  title: const Text('الاشتراك'),
-                  trailing: const LucideIcon(Lucide.chevronLeft),
-                  onTap: () => context.push('/subscription'),
-                ),
-                ListTile(
-                  leading: const LucideIcon(Lucide.cash),
-                  title: const Text('العملة الأساسية'),
-                  trailing: Text(currencies[user.currency] ?? user.currency),
-                  onTap: () => _pickCurrency(context, ref, user.currency),
-                ),
-                if (biometric != null && biometric.$1)
-                  SwitchListTile(
-                    secondary: const LucideIcon(Lucide.finger),
-                    title: const Text('افتح بالبصمة'),
+          const SizedBox(height: 12),
+          SettingsSection(
+            title: 'الأمان',
+            rows: [
+              const SettingsRow(
+                icon: Lucide.lock,
+                label: 'الرمز السري',
+                trailing: SettingsValue('6 أرقام'),
+              ),
+              if (biometric != null && biometric.$1)
+                SettingsRow(
+                  icon: Lucide.finger,
+                  label: 'البصمة / Face ID',
+                  trailing: NasehToggle(
                     value: biometric.$2,
                     onChanged: (enabled) async {
                       await ref
@@ -135,8 +121,62 @@ class SettingsScreen extends ConsumerWidget {
                       ref.invalidate(_biometricStateProvider);
                     },
                   ),
-              ],
-            ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SettingsSection(
+            title: 'التسجيل التلقائي',
+            rows: [
+              SettingsRow(
+                icon: Lucide.sms,
+                label: 'قراءة رسايل البنوك',
+                accentTile: true,
+                trailing: const SettingsValue('قريبًا'),
+                onTap: () => SoonFeature.capture.open(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SettingsSection(
+            title: 'عام',
+            rows: [
+              SettingsRow(
+                icon: Lucide.crown,
+                label: 'الاشتراك',
+                trailing: const SettingsChevron(),
+                onTap: () => context.push('/subscription'),
+              ),
+              SettingsRow(
+                icon: Lucide.cash,
+                label: 'العملة الأساسية',
+                trailing: SettingsValue(currency),
+                onTap: () => _pickCurrency(context, ref, user.currency),
+              ),
+              const SettingsRow(
+                icon: Lucide.globe,
+                label: 'اللغة',
+                trailing: SettingsValue('العربي'),
+              ),
+              SettingsRow(
+                icon: Lucide.download,
+                label: 'تصدير بياناتي (Excel)',
+                trailing: const SettingsChevron(),
+                onTap: () => SoonFeature.dataExport.open(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SettingsSection(
+            rows: [
+              SettingsRow(
+                icon: Lucide.trash,
+                label: 'امسح حسابي وكل بياناتي',
+                danger: true,
+                trailing: const SettingsChevron(color: NasehColors.danger500),
+                onTap: () => SoonFeature.accountDelete.open(context),
+              ),
+            ],
           ),
           const SizedBox(height: 24),
           NasehButton(

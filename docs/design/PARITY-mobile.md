@@ -5,7 +5,7 @@ through a 390x844 golden in `mobile/test/goldens/design_*.png`, drawn from
 `mobile/test/design_fixtures.dart`.
 
 ```sh
-cd mobile && flutter test test/goldens/design_golden_test.dart --update-goldens
+cd mobile && flutter test test/goldens/design_golden_test.dart test/goldens/design_auth_golden_test.dart --update-goldens
 ```
 
 Foundations (19:2) and Components (22:70) drive the theme (`core/theme/`) and
@@ -30,6 +30,18 @@ the shared widgets (`core/widgets/`). Money, dates and counts use Western digits
 | D2 Person | 31:1452 | `features/debts/presentation/person_screen.dart` | Matches | History lines show the date and the debt title, not the account («من نقدي»; the statement has no account). No «فلتر» link (no filter in the API). «فكّره» opens «قريبًا». Open debts are listed under the history when there are any. |
 | D3 Statement | 31:1568 | `features/debts/presentation/statement_screen.dart` | Matches | «ابعته على واتساب» and «حفظ PDF» open «قريبًا» (no export yet). The header has the download button (opens «قريبًا»). One sheet per currency. The per-currency totals block was dropped. |
 | D7 Credit card | 31:1989 | `features/accounts/presentation/account_detail_screen.dart`, `card_summary_panel.dart` | Matches | No «الكشف 8,600» in the due panel (the API has no statement balance). Title is «بطاقاتك» on every card. The header button is «+» (add account). The record, transfer and adjust-balance shortcuts moved to the card's long-press menu. |
+| A1 Splash | 25:269 | `core/routing/splash_screen.dart` | Matches | Status bar not drawn. Title spacing within about 1px. |
+| A2-A4 Intro slides | 25:318, 25:383, 25:444 | `features/auth/presentation/onboarding/` | Matches | Illustrations are fixed marketing art (their numbers are not account data). Shown once per device (`naseh.onboardingSeen`), then sign-in. The A3 values are drawn left to right as in the frame. |
+| A5 Sign-in | 25:473 | `features/auth/presentation/welcome_screen.dart` | Close | Phone is the only real method. The frame's Apple button is replaced by «كمّل برقم الموبايل» (primary); Google and email open «قريبًا» (no backend). |
+| A6 PIN | 25:515 | `features/lock/presentation/pin_setup_screen.dart`, `core/widgets/pin_pad.dart` | Matches | The biometric key is blank during setup (not enabled yet). Back on the first step signs out. |
+| A7 Biometric | 26:415 | `features/lock/presentation/biometric_screen.dart` | Close | The second toggle «اخفي الأرصدة…» is left out (no such feature). Content sits about 40px higher for that reason. |
+| A8 Salary day | 26:460 | `features/auth/presentation/setup/salary_step.dart` | Close | No salary amount field (the profile has no amount). Title and month note are generic (no date maths on the client). |
+| A9 Accounts | 26:531 | `features/auth/presentation/setup/accounts_step.dart` | Close | Banks come from the institutions API, cash last. No «إجمالي فلوسك» total (no client money maths). |
+| A10 SMS permission | 26:640 | `features/auth/presentation/setup/sms_step.dart` | Matches | UI only: «اسمح» opens «قريبًا». Meta text scales down slightly because Readex is wider than the frame's font. |
+| A11 Plan ready | 26:708 | `features/auth/presentation/setup/ready_step.dart` | Close | No daily allowance number or breakdown (API gap). |
+| F4 Split | 33:2254 | `features/splits/presentation/split_detail_screen.dart`, `split_detail_parts.dart` | Close | The frame is the created split. The method tabs are display only (the method is fixed once saved) and show equal and items, not «مبالغ مختلفة». «شامل 12% خدمة» is built from the split's own percents. «ابعت للكل على واتساب» opens «قريبًا». Unpaid rows are tapped to record a payment (hint only, no visible link). Items, regenerate link and delete sit under the link row. The share link shows the real token, not «7KQ2». |
+| F6 Settings | 33:2452 | `features/settings/presentation/settings_screen.dart`, `settings_widgets.dart` | Close | No «اخفي الأرصدة» and no Telegram bot rows (no feature). SMS row opens «قريبًا». PIN row is informational. Export and delete account open «قريبًا». Subscription, currency and sign-out rows are extra (no frame); the biometric row shows only when the device has biometrics. |
+| F7 Premium | 33:2560 | `features/subscription/presentation/subscription_screen.dart`, `premium_parts.dart` | Close | No «وفّر 37%» or «يعني 50 ج.م في الشهر» (derived client maths), no «استرجاع مشترياتي» (no store billing). The fine print says online payment is coming. Prices and the family size come from the plans API. Header about 7px taller. Paid users get cancel or resume instead of the trial button. |
 
 Goldens do not draw the phone status bar.
 
@@ -51,14 +63,13 @@ Goldens do not draw the phone status bar.
 These inherit the shared card, sheet, dialog, button, field, chip and pill
 styles, but have no frame of their own. They need a design pass.
 
-- Welcome, phone, code, name, PIN setup, PIN lock, biometric prompt sheet
+- Phone, code, PIN lock, and the name and currency step that opens setup (before A8)
 - «قريبًا» screen, including the «ناصح» tab
 - Budget sheet
 - Recurring detail, pay sheet, category and reminder pickers
 - Debt detail, debt, payment, settle and person sheets, person picker. The old multi-select «سدد المحدد» on the debts list was dropped; settling is per person or per debt
-- Splits list, split detail, split builder
-- Settings and its pickers
-- Subscription screen and plan cards
+- Splits list, split builder
+- Currency picker in settings, the current-plan card on home
 - Account sheet, adjust-balance dialog, account actions sheet, account picker, the shortcuts row on a credit card
 - Transaction filter sheet, refund sheet, the edit form of a transaction or transfer
 - Extra home panels and the empty home
@@ -86,8 +97,36 @@ Fields the design shows that the API does not return, left out rather than compu
 - People list: last movement and instalment progress
 - Statement entries: the account used
 - Credit card: statement balance
+- Profile: salary amount (A8), total balance of chosen accounts (A9), daily allowance and plan breakdown (A11)
+- Settings: hide-balances preference, Telegram bot link state
+- Plans: discount percent and per-month price of the yearly plan (F7)
+- Split: «مبالغ مختلفة» method, short share code
 
 ## Shared behaviour added in batch 2
 
 - `MoneyText(signed: true)` lays the sign out on the far side of the number, as the frames do; an explicit colour overrides the green for positive amounts.
 - `NasehAppBar(balanced: false)` centres the title in the room beside the back button (C7).
+
+## Shared behaviour added in batch 3
+
+- `BrandGradientBox(angle)` paints the brand gradient at a CSS angle (second stop at 71.4%); `LogoMark(onBrand: true)` is the white tile used on it.
+- `NasehAppBar(onBack:)` replaces going back; `MoneyText(gap:)` sets the number to currency space.
+- `PinPad` and `PinDots` follow A6; `SoonFeature.open(context)` shows «قريبًا» outside the signed-in router (sign-in and setup).
+- Setup is a wizard: name and currency, then salary day, accounts, SMS, ready. Accounts are created at the accounts step.
+
+## Later-phase frames (not built)
+
+| Frame | Node | What it is |
+|---|---|---|
+| F1 | 33:1929 | Daily review: streak, 3 transactions to confirm, forgotten-item chips |
+| F2 | 33:2067 | Notifications list (budget, auto-captured, gold, bills, debts) |
+| F3 | 33:2152 | Family: shared household budget and members with limits, invite link |
+| F5 | 33:2340 | Tasks and reminders (next date, to-do list) |
+| F8 | 33:2640 | Home-screen and lock-screen widgets (Android and iOS) |
+| E1 | 32:1645 | «اسأل ناصح» chat advisor |
+| E2 | 32:1755 | Voice entry: transcript and parsed transactions |
+| E3 | 32:1879 | Receipt camera scan |
+| E4 | 32:1943 | Receipt result with line items |
+| E5 | 32:2025 | Review of auto-captured SMS transactions |
+| E6 | 32:2152 | Bank statement import (PDF or Excel) |
+| E7 | 32:2239 | Telegram bot linking with one-time code |

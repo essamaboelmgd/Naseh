@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/core/theme/app_theme.dart';
+import 'package:naseh/features/auth/application/session_controller.dart';
 import 'package:naseh/features/debts/presentation/debt_detail_screen.dart';
 import 'package:naseh/features/debts/presentation/debts_screen.dart';
 import 'package:naseh/features/debts/presentation/person_screen.dart';
@@ -29,7 +30,10 @@ void main() {
     await tester.pumpWidget(
       testApp(
         screen,
-        overrides: [financeRepositoryProvider.overrideWithValue(fake)],
+        overrides: [
+          meProvider.overrideWithValue(testMe()),
+          financeRepositoryProvider.overrideWithValue(fake),
+        ],
       ),
     );
     await tester.pumpAndSettle();
@@ -243,14 +247,16 @@ void main() {
   testWidgets('a split shows shares and who has paid', (tester) async {
     await show(tester, const SplitDetailScreen(id: 'split-1'));
 
-    expect(find.text('بيقول إنه دفع'), findsOneWidget);
-    expect(find.text('سدّد'), findsOneWidget);
-    expect(find.text('سجّل إنه دفع'), findsNWidgets(1));
+    expect(
+      find.textContaining('بيقول إنه دفع', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.textContaining('دفعت', findRichText: true), findsWidgets);
     await tester.scrollUntilVisible(
-      find.text('https://naseh.app/s/tok1234567890'),
+      find.text('naseh.app/s/tok1234567890'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('https://naseh.app/s/tok1234567890'), findsOneWidget);
+    expect(find.text('naseh.app/s/tok1234567890'), findsOneWidget);
   });
 }

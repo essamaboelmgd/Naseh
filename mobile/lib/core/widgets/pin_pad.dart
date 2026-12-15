@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../icons/lucide_icon.dart';
+import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 
 /// Dots showing how many PIN digits were entered.
@@ -24,21 +25,30 @@ class PinDots extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          for (var i = 0; i < length; i++)
+          for (var i = 0; i < length; i++) ...[
+            if (i > 0) const SizedBox(width: 14),
             AnimatedContainer(
               duration: const Duration(milliseconds: 120),
-              margin: const EdgeInsets.symmetric(horizontal: 8),
-              width: 14,
-              height: 14,
+              width: 16,
+              height: 16,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: hasError
                     ? NasehColors.danger500
                     : i < filled
-                    ? NasehColors.ink900
-                    : NasehColors.lineDefault,
+                    ? NasehColors.brand500
+                    : NasehColors.bgSurface,
+                border: Border.all(
+                  color: hasError
+                      ? NasehColors.danger500
+                      : i < filled
+                      ? NasehColors.brand500
+                      : NasehColors.lineDefault,
+                  width: 1.5,
+                ),
               ),
             ),
+          ],
         ],
       ),
     );
@@ -60,13 +70,32 @@ class PinPad extends StatelessWidget {
   final VoidCallback? onBiometric;
   final bool enabled;
 
+  static const _gap = 10.0;
+
   @override
   Widget build(BuildContext context) {
     Widget digit(String value) => _Key(
       label: value,
       enabled: enabled,
+      filled: true,
       onTap: () => onDigit(value),
-      child: Text(value, style: NasehTextStyles.numberL),
+      child: Text(
+        value,
+        style: NasehType.bodyStrong.copyWith(
+          fontSize: 24,
+          height: 1,
+          color: NasehColors.ink900,
+        ),
+      ),
+    );
+
+    Widget row(List<Widget> keys) => Row(
+      children: [
+        for (var i = 0; i < keys.length; i++) ...[
+          if (i > 0) const SizedBox(width: _gap),
+          Expanded(child: keys[i]),
+        ],
+      ],
     );
 
     return Directionality(
@@ -74,47 +103,39 @@ class PinPad extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final row in const [
+          for (final keys in const [
             ['1', '2', '3'],
             ['4', '5', '6'],
             ['7', '8', '9'],
-          ])
-            Row(
-              children: [
-                for (final value in row) Expanded(child: digit(value)),
-              ],
-            ),
-          Row(
-            children: [
-              Expanded(
-                child: onBiometric == null
-                    ? const SizedBox(height: 72)
-                    : _Key(
-                        label: 'افتح بالبصمة',
-                        enabled: enabled,
-                        onTap: onBiometric!,
-                        child: const LucideIcon(
-                          Lucide.finger,
-                          size: 30,
-                          color: NasehColors.brand600,
-                        ),
-                      ),
-              ),
-              Expanded(child: digit('0')),
-              Expanded(
-                child: _Key(
-                  label: 'امسح',
-                  enabled: enabled,
-                  onTap: onBackspace,
-                  child: const LucideIcon(
-                    Lucide.backspace,
-                    size: 24,
-                    color: NasehColors.ink600,
+          ]) ...[
+            row([for (final value in keys) digit(value)]),
+            const SizedBox(height: _gap),
+          ],
+          row([
+            onBiometric == null
+                ? const SizedBox(height: 60)
+                : _Key(
+                    label: 'افتح بالبصمة',
+                    enabled: enabled,
+                    onTap: onBiometric!,
+                    child: const LucideIcon(
+                      Lucide.finger,
+                      size: 26,
+                      color: NasehColors.brand500,
+                    ),
                   ),
-                ),
+            digit('0'),
+            _Key(
+              label: 'امسح',
+              enabled: enabled,
+              onTap: onBackspace,
+              child: const LucideIcon(
+                Lucide.chevronLeft,
+                size: 24,
+                color: NasehColors.ink900,
               ),
-            ],
-          ),
+            ),
+          ]),
         ],
       ),
     );
@@ -127,12 +148,14 @@ class _Key extends StatelessWidget {
     required this.onTap,
     required this.child,
     required this.enabled,
+    this.filled = false,
   });
 
   final String label;
   final VoidCallback onTap;
   final Widget child;
   final bool enabled;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -140,15 +163,19 @@ class _Key extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: InkResponse(
-        onTap: enabled
-            ? () {
-                HapticFeedback.selectionClick();
-                onTap();
-              }
-            : null,
-        radius: 40,
-        child: SizedBox(height: 72, child: Center(child: child)),
+      child: Material(
+        color: filled ? NasehColors.bgSurface : Colors.transparent,
+        borderRadius: BorderRadius.circular(NasehRadius.md),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled
+              ? () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                }
+              : null,
+          child: SizedBox(height: 60, child: Center(child: child)),
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.action,
     this.showBack,
     this.balanced = true,
+    this.onBack,
   });
 
   final String title;
@@ -25,6 +26,9 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// let it centre in the room beside the back button instead.
   final bool balanced;
 
+  /// Replaces going back one page. Shows the back button on its own.
+  final VoidCallback? onBack;
+
   static const _side = 40.0;
 
   @override
@@ -32,7 +36,7 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final back = showBack ?? Navigator.canPop(context);
+    final back = onBack != null || (showBack ?? Navigator.canPop(context));
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return SafeArea(
       bottom: false,
@@ -46,7 +50,7 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ? NasehIconButton(
                       icon: rtl ? Lucide.chevronRight : Lucide.chevronLeft,
                       tooltip: 'رجوع',
-                      onPressed: () => Navigator.maybePop(context),
+                      onPressed: onBack ?? () => Navigator.maybePop(context),
                     )
                   : null,
             ),

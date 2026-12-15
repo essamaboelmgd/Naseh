@@ -1,10 +1,18 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../accounts/application/account_form.dart';
+import '../../finance/application/finance_actions.dart';
+import '../../soon/coming_soon_screen.dart';
 import '../application/session_controller.dart';
+import 'setup/accounts_step.dart';
+import 'setup/ready_step.dart';
+import 'setup/salary_step.dart';
+import 'setup/sms_step.dart';
 
 const currencies = {
   'EGP': 'جنيه مصري',
@@ -15,6 +23,10 @@ const currencies = {
   'EUR': 'يورو',
 };
 
+enum _Step { profile, salary, accounts, sms, ready }
+
+/// First-run setup: who you are, the pay day, the accounts you start with,
+/// the message-reading offer, and the confirmation that saves it all.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
 
@@ -24,8 +36,13 @@ class SetupScreen extends ConsumerStatefulWidget {
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _name = TextEditingController();
+  final _balances = <String, TextEditingController>{};
+  final _picked = <String>{};
+  final _choices = <String, AccountChoice>{};
   String _currency = 'EGP';
   int? _salaryDay;
+  _Step _step = _Step.profile;
+  bool _accountsCreated = false;
   bool _saving = false;
   String? _error;
 
@@ -38,10 +55,62 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   void dispose() {
     _name.dispose();
+    for (final controller in _balances.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> _save() async {
+  void _go(_Step step) => setState(() {
+    _step = step;
+    _error = null;
+  });
+
+  void _back() => _go(_Step.values[_step.index - 1]);
+
+  void _toggleAccount(AccountChoice choice) {
+    setState(() {
+      _choices[choice.key] = choice;
+      if (_picked.remove(choice.key)) return;
+      _picked.add(choice.key);
+      _balances.putIfAbsent(choice.key, TextEditingController.new);
+    });
+  }
+
+  Future<void> _createAccounts() async {
+    if (_accountsCreated || _picked.isEmpty) return _go(_Step.sms);
+    final forms = [
+      for (final key in _picked)
+        AccountForm(
+          kind: _choices[key]!.kind,
+          institution: _choices[key]!.institution ?? '',
+          name: _choices[key]!.name,
+          currency: _choices[key]!.currency ?? _currency,
+          openingBalance: _balances[key]!.text,
+        ),
+    ];
+    if (forms.any((form) => form.openingPiastres == null)) {
+      return setState(() => _error = 'اكتب الرصيد رقم صحيح.');
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final actions = ref.read(financeActionsProvider);
+      for (final form in forms) {
+        await actions.createAccount(toCreateAccountBody(form));
+      }
+      _accountsCreated = true;
+      if (mounted) _go(_Step.sms);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _finish() async {
     setState(() {
       _saving = true;
       _error = null;
@@ -63,6 +132,57 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return switch (_step) {
+      _Step.profile => _ProfileStep(
+        name: _name,
+        currency: _currency,
+        onCurrency: (value) => setState(() => _currency = value),
+        onNext: () => _go(_Step.salary),
+      ),
+      _Step.salary => SalaryStep(
+        salaryDay: _salaryDay,
+        onPick: (day) => setState(() => _salaryDay = day),
+        onNext: () => _go(_Step.accounts),
+        onBack: _back,
+      ),
+      _Step.accounts => AccountsStep(
+        selected: _picked,
+        balances: _balances,
+        locked: _accountsCreated,
+        saving: _saving,
+        error: _error,
+        onToggle: _toggleAccount,
+        onNext: _createAccounts,
+        onBack: _back,
+      ),
+      _Step.sms => SmsStep(
+        onAllow: () async {
+          await SoonFeature.capture.open(context);
+          if (mounted) _go(_Step.ready);
+        },
+        onSkip: () => _go(_Step.ready),
+        onBack: _back,
+      ),
+      _Step.ready => ReadyStep(saving: _saving, error: _error, onDone: _finish),
+    };
+  }
+}
+
+class _ProfileStep extends StatelessWidget {
+  const _ProfileStep({
+    required this.name,
+    required this.currency,
+    required this.onCurrency,
+    required this.onNext,
+  });
+
+  final TextEditingController name;
+  final String currency;
+  final ValueChanged<String> onCurrency;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
     return FormPage(
       showBack: false,
       eyebrow: 'خطوة واحدة وخلاص',
@@ -70,15 +190,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       subtitle:
           'ناصح بيحسب الشهر من يوم مرتبك عشان «تقدر تصرف كام» يطلع مظبوط.',
       action: NasehButton(
-        label: 'يلا بينا',
-        loading: _saving,
-        onPressed: _name.text.trim().isEmpty ? null : _save,
+        label: 'التالي',
+        icon: Lucide.chevronLeft,
+        onPressed: name.text.trim().isEmpty ? null : onNext,
       ),
       children: [
         const FieldLabel('اسمك'),
         TextField(
           key: const Key('name-field'),
-          controller: _name,
+          controller: name,
           textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.words,
           maxLength: 60,
@@ -87,25 +207,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         const SizedBox(height: 20),
         const FieldLabel('العملة الأساسية'),
         DropdownButtonFormField<String>(
-          initialValue: _currency,
+          initialValue: currency,
           items: [
             for (final entry in currencies.entries)
               DropdownMenuItem(value: entry.key, child: Text(entry.value)),
           ],
-          onChanged: (value) => setState(() => _currency = value ?? 'EGP'),
+          onChanged: (value) => onCurrency(value ?? 'EGP'),
         ),
-        const SizedBox(height: 20),
-        const FieldLabel('مرتبك بينزل يوم كام؟'),
-        DropdownButtonFormField<int?>(
-          initialValue: _salaryDay,
-          items: [
-            const DropdownMenuItem(child: Text('مش ثابت')),
-            for (var day = 1; day <= 31; day++)
-              DropdownMenuItem(value: day, child: Text('يوم $day')),
-          ],
-          onChanged: (value) => setState(() => _salaryDay = value),
-        ),
-        ErrorText(_error),
       ],
     );
   }

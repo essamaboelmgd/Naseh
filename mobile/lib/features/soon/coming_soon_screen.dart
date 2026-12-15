@@ -43,6 +43,30 @@ enum SoonFeature {
     'فلترة بالتاريخ',
     Lucide.calendar,
     'اعرض عمليات يوم أو شهر معين.',
+  ),
+  splitShare(
+    'split-share',
+    'مشاركة الفاتورة على واتساب',
+    Lucide.send,
+    'ابعت الفاتورة لكل صحابك في رسالة واحدة. دلوقتي تقدر تنسخ الرابط.',
+  ),
+  dataExport(
+    'data-export',
+    'تصدير بياناتك',
+    Lucide.download,
+    'نزّل كل عملياتك وحساباتك في ملف Excel.',
+  ),
+  accountDelete(
+    'account-delete',
+    'مسح الحساب',
+    Lucide.trash,
+    'مسح حسابك وكل بياناتك هيبقى متاح من هنا قريب.',
+  ),
+  socialSignIn(
+    'social-sign-in',
+    'الدخول بجوجل أو الإيميل',
+    Lucide.user,
+    'دلوقتي بتدخل برقم موبايلك. باقي الطرق جاية قريب.',
   );
 
   const SoonFeature(this.slug, this.title, this.icon, this.body);
@@ -53,6 +77,12 @@ enum SoonFeature {
   final String body;
 
   String get location => '/soon/$slug';
+
+  /// Opens the «قريبًا» page without going through the signed-in router,
+  /// so it also works during sign-in and setup.
+  Future<void> open(BuildContext context) => Navigator.of(context).push<void>(
+    MaterialPageRoute(builder: (_) => ComingSoonScreen(feature: this)),
+  );
 }
 
 class ComingSoonScreen extends StatelessWidget {

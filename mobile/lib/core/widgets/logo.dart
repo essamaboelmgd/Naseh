@@ -4,21 +4,40 @@ import '../theme/tokens.g.dart';
 
 /// The «ن» drawn as a check mark, on the brand gradient.
 class LogoMark extends StatelessWidget {
-  const LogoMark({super.key, this.size = 36});
+  const LogoMark({super.key, this.size = 36, this.onBrand = false});
 
   final double size;
 
+  /// A white tile with a green check, for sitting on the brand gradient.
+  final bool onBrand;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
+    final mark = SizedBox.square(
       dimension: size,
-      child: const CustomPaint(painter: _MarkPainter()),
+      child: CustomPaint(painter: _MarkPainter(onBrand: onBrand)),
+    );
+    if (!onBrand) return mark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size / 4),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000),
+            blurRadius: 2.8,
+            offset: Offset(0, 1.867),
+          ),
+        ],
+      ),
+      child: mark,
     );
   }
 }
 
 class _MarkPainter extends CustomPainter {
-  const _MarkPainter();
+  const _MarkPainter({required this.onBrand});
+
+  final bool onBrand;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -29,11 +48,14 @@ class _MarkPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(bounds, const Radius.circular(30)),
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: NasehColors.gradientBrand,
-        ).createShader(bounds),
+        ..shader = onBrand
+            ? null
+            : const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: NasehColors.gradientBrand,
+              ).createShader(bounds)
+        ..color = Colors.white,
     );
 
     final check = Path()
@@ -43,7 +65,7 @@ class _MarkPainter extends CustomPainter {
     canvas.drawPath(
       check,
       Paint()
-        ..color = Colors.white
+        ..color = onBrand ? NasehColors.brand500 : Colors.white
         ..style = PaintingStyle.stroke
         ..strokeWidth = 12
         ..strokeCap = StrokeCap.round,
@@ -56,7 +78,8 @@ class _MarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MarkPainter oldDelegate) => false;
+  bool shouldRepaint(_MarkPainter oldDelegate) =>
+      oldDelegate.onBrand != onBrand;
 }
 
 class Logo extends StatelessWidget {

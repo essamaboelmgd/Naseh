@@ -20,6 +20,7 @@ class MoneyText extends StatelessWidget {
     ),
     this.color,
     this.signed = false,
+    this.gap,
   });
 
   final int piastres;
@@ -27,6 +28,9 @@ class MoneyText extends StatelessWidget {
   final TextStyle style;
   final Color? color;
   final bool signed;
+
+  /// Space between the number and the currency; defaults by size.
+  final double? gap;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +52,7 @@ class MoneyText extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         label,
-        SizedBox(width: large ? 8 : 4),
+        SizedBox(width: gap ?? (large ? 8 : 4)),
         Text(
           currencyLabel(currency),
           style: (large ? NasehType.h3 : style).copyWith(

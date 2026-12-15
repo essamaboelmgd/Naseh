@@ -1,140 +1,105 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/brand_gradient.dart';
 import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../soon/coming_soon_screen.dart';
+import '../data/onboarding_store.dart';
+import 'onboarding/onboarding_screen.dart';
 
-class WelcomeScreen extends StatelessWidget {
+/// The first screen of a signed-out user: the intro slides once, then sign-in.
+class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final seen = ref.watch(onboardingSeenProvider);
+    if (!seen.hasValue) return const Scaffold();
+    if (seen.requireValue) return const LoginScreen();
+    return OnboardingScreen(onDone: () => markOnboardingSeen(ref));
+  }
+}
+
+/// A5: the sign-in choices. Only the phone number works for now.
+class LoginScreen extends StatelessWidget {
+  const LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: NasehColors.gradientBrandDeep,
-                ),
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(NasehRadius.lg),
-                ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 34),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _Hero(),
+              const Spacer(),
+              NasehButton(
+                label: 'كمّل برقم الموبايل',
+                icon: Lucide.phone,
+                onPressed: () => context.push('/phone'),
               ),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Logo(color: Colors.white),
-                      const Spacer(),
-                      const _SmsPreview(),
-                      const SizedBox(height: 28),
-                      Text(
-                        'مصاريفك بتتسجل لوحدها،\nوانت مطمّن.',
-                        style: NasehTextStyles.h1.copyWith(
-                          color: Colors.white,
-                          fontSize: 26,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'ناصح بيقرا رسايل البنك، يسجّل ويصنّف، ويقولك كل يوم تقدر تصرف كام لحد المرتب.',
-                        style: NasehTextStyles.body.copyWith(
-                          color: Colors.white.withValues(alpha: 0.88),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: 14),
+              NasehButton(
+                label: 'كمّل بـ Google',
+                icon: Lucide.globe,
+                variant: NasehButtonVariant.secondary,
+                onPressed: () => SoonFeature.socialSignIn.open(context),
               ),
-            ),
+              const SizedBox(height: 14),
+              NasehButton(
+                label: 'كمّل بالإيميل',
+                icon: Lucide.mail,
+                variant: NasehButtonVariant.soft,
+                onPressed: () => SoonFeature.socialSignIn.open(context),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'لما تكمّل انت موافق على شروط الاستخدام وسياسة الخصوصية. بياناتك متشفرة ومش بنبيعها لحد.',
+                textAlign: TextAlign.center,
+                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+              ),
+            ],
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-              child: Column(
-                children: [
-                  NasehButton(
-                    label: 'يلا نبدأ',
-                    onPressed: () => context.push('/phone'),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'عمرنا ما هنطلب منك باسورد البنك أو رقم الكارت.',
-                    textAlign: TextAlign.center,
-                    style: NasehTextStyles.caption.copyWith(
-                      color: NasehColors.ink600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _SmsPreview extends StatelessWidget {
-  const _SmsPreview();
+class _Hero extends StatelessWidget {
+  const _Hero();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(NasehRadius.md),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: NasehColors.info50,
-              borderRadius: BorderRadius.circular(NasehRadius.sm),
+    return BrandGradientBox(
+      angle: 136.43,
+      radius: BorderRadius.circular(32),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            const LogoMark(size: 80, onBrand: true),
+            const SizedBox(height: 14),
+            Text(
+              'أهلاً بيك في ناصح',
+              style: NasehType.h1.copyWith(color: Colors.white),
             ),
-            child: const LucideIcon(
-              Lucide.sms,
-              size: 18,
-              color: NasehColors.info500,
+            const SizedBox(height: 14),
+            Text(
+              'مستشارك المالي اللي بيتكلم مصري. سجل دخولك وابدأ في دقيقة.',
+              textAlign: TextAlign.center,
+              style: NasehType.body.copyWith(color: Colors.white),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'CIB · SMS',
-                    style: NasehTextStyles.micro.copyWith(
-                      color: NasehColors.ink600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Card 7713 charged EGP 185.00 at TALABAT',
-                    style: NasehTextStyles.captionMedium,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

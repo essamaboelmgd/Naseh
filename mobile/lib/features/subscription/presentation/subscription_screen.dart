@@ -1,16 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../core/widgets/naseh_app_bar.dart';
-import '../../../core/icons/lucide_icon.dart';
-import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
-import '../../auth/application/session_controller.dart';
-import '../data/plan_copy.dart';
+import '../../../core/widgets/brand_gradient.dart';
 import '../data/subscription_models.dart';
 import '../data/subscription_repository.dart';
-import 'plan_card.dart';
+import 'premium_parts.dart';
 
 class SubscriptionScreen extends ConsumerStatefulWidget {
   const SubscriptionScreen({super.key});
@@ -25,169 +22,104 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
   @override
   Widget build(BuildContext context) {
     final plans = ref.watch(plansProvider);
-    final current = ref.watch(meProvider).subscription.planCode;
+    final top = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      appBar: const NasehAppBar(),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(plansProvider);
-          await ref.read(sessionProvider.notifier).reload();
-        },
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            const PageHeader(
-              title: 'الاشتراك',
-              subtitle: 'ادفع بس لما ناصح يوفرلك أكتر من تمنه.',
+      backgroundColor: NasehColors.bgSurface,
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: BrandGradientBox(
+              angle: 129.97,
+              padding: EdgeInsets.fromLTRB(24, top + 12, 24, 28),
+              child: PremiumHeader(onClose: () => Navigator.maybePop(context)),
             ),
-            const CurrentPlanCard(),
-            const SizedBox(height: 28),
-            Row(
-              children: [
-                const Expanded(child: Text('الخطط', style: NasehTextStyles.h2)),
-                SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('شهري')),
-                    ButtonSegment(value: true, label: Text('سنوي')),
-                  ],
-                  selected: {_yearly},
-                  onSelectionChanged: (value) =>
-                      setState(() => _yearly = value.first),
+          ),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
+              child: plans.when(
+                data: (items) => _Body(
+                  plan: items
+                      .where((p) => p.code == PlanCode.premium)
+                      .firstOrNull,
+                  yearly: _yearly,
+                  onSelect: (yearly) => setState(() => _yearly = yearly),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            ...plans.when(
-              data: (items) => [
-                for (final plan in items) ...[
-                  _PlanTile(
-                    plan: plan,
-                    yearly: _yearly,
-                    current: plan.code == current,
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, _) => Center(
+                  child: Text(
+                    errorMessage(error),
+                    textAlign: TextAlign.center,
+                    style: NasehType.body,
                   ),
-                  const SizedBox(height: 12),
-                ],
-              ],
-              loading: () => const [
-                Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
                 ),
-              ],
-              error: (error, _) => [
-                Text(errorMessage(error), style: NasehTextStyles.body),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'الدفع أونلاين جاي قريب. لحد ما يشتغل، الترقية بتتم من خلال فريق ناصح.',
-              textAlign: TextAlign.center,
-              style: NasehTextStyles.caption.copyWith(
-                color: NasehColors.ink600,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _PlanTile extends StatelessWidget {
-  const _PlanTile({
+class _Body extends StatelessWidget {
+  const _Body({
     required this.plan,
     required this.yearly,
-    required this.current,
+    required this.onSelect,
   });
 
-  final Plan plan;
+  final Plan? plan;
   final bool yearly;
-  final bool current;
+  final ValueChanged<bool> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final highlight = plan.code == PlanCode.premium;
-    final foreground = highlight ? Colors.white : NasehColors.ink900;
-    final muted = highlight ? Colors.white70 : NasehColors.ink600;
-    final price = yearly ? plan.yearlyPrice : plan.monthlyPrice;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: highlight ? NasehColors.ink900 : NasehColors.bgSurface,
-        borderRadius: BorderRadius.circular(NasehRadius.lg),
-        border: Border.all(
-          color: current ? NasehColors.brand500 : NasehColors.lineDefault,
-          width: current ? 2 : 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  planNames[plan.code]!,
-                  style: NasehTextStyles.h3.copyWith(color: foreground),
-                ),
-              ),
-              if (current)
-                Text(
-                  'خطتك',
-                  style: NasehTextStyles.captionMedium.copyWith(
-                    color: NasehColors.brand400,
+    final premium = plan;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (premium != null) ...[
+          for (final (index, feature) in premiumFeatures(
+            premium.limits,
+          ).indexed) ...[
+            if (index > 0) const SizedBox(height: 12),
+            FeatureRow(feature),
+          ],
+          const SizedBox(height: 26),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: PriceOption(
+                    title: 'سنوي',
+                    price: premium.yearlyPrice,
+                    note: 'بيتجدد كل سنة',
+                    selected: yearly,
+                    onTap: () => onSelect(true),
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                price == 0
-                    ? 'ببلاش'
-                    : formatPiastres(price).replaceAll(' ج.م', ''),
-                style: NasehTextStyles.numberL.copyWith(color: foreground),
-              ),
-              if (price > 0) ...[
-                const SizedBox(width: 6),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    yearly ? 'ج.م / سنة' : 'ج.م / شهر',
-                    style: NasehTextStyles.caption.copyWith(color: muted),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: PriceOption(
+                    title: 'شهري',
+                    price: premium.monthlyPrice,
+                    note: 'بيتجدد كل شهر',
+                    selected: !yearly,
+                    onTap: () => onSelect(false),
                   ),
                 ),
               ],
-            ],
-          ),
-          const SizedBox(height: 14),
-          for (final line in planHighlights(plan.limits))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  const LucideIcon(
-                    Lucide.check,
-                    size: 16,
-                    color: NasehColors.brand500,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      line,
-                      style: NasehTextStyles.body.copyWith(color: foreground),
-                    ),
-                  ),
-                ],
-              ),
             ),
+          ),
         ],
-      ),
+        const Spacer(),
+        const SizedBox(height: 14),
+        const PremiumAction(),
+      ],
     );
   }
 }

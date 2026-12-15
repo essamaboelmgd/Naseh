@@ -61,6 +61,7 @@ void main() {
   testWidgets('a new user signs in, creates a PIN and lands on home', (
     tester,
   ) async {
+    usePhoneScreen(tester);
     when(() => auth.requestCode('01012345678')).thenAnswer(
       (_) async => const CodeSent(phone: '+201012345678', resendInSeconds: 60),
     );
@@ -71,9 +72,13 @@ void main() {
 
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    expect(find.text('يلا نبدأ'), findsOneWidget);
+    for (final label in ['التالي', 'التالي', 'يلا نبدأ']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(storage.values['naseh.onboardingSeen'], '1');
 
-    await tester.tap(find.text('يلا نبدأ'));
+    await tester.tap(find.text('كمّل برقم الموبايل'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('phone-field')), '01012345678');
     await tester.pump();
@@ -87,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => auth.verifyCode('+201012345678', '123456')).called(1);
 
-    expect(find.text('اعمل رقم سري'), findsOneWidget);
+    expect(find.text('اعمل رمز سري'), findsOneWidget);
     await typePin(tester, '482913');
     expect(find.text('اكتبه تاني للتأكيد'), findsOneWidget);
     await typePin(tester, '482913');
@@ -101,6 +106,7 @@ void main() {
   testWidgets('a wrong code shows the attempts left and clears the boxes', (
     tester,
   ) async {
+    usePhoneScreen(tester);
     when(() => auth.requestCode(any())).thenAnswer(
       (_) async => const CodeSent(phone: '+201012345678', resendInSeconds: 60),
     );
@@ -108,9 +114,10 @@ void main() {
       const ApiException(400, 'OTP_INVALID', {'remainingAttempts': 4}),
     );
 
+    storage.values['naseh.onboardingSeen'] = '1';
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('يلا نبدأ'));
+    await tester.tap(find.text('كمّل برقم الموبايل'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('phone-field')), '01012345678');
     await tester.pump();

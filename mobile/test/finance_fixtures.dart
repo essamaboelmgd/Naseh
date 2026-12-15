@@ -258,6 +258,9 @@ Json emptyDashboardJson() => {
 
 /// A repository that answers from memory and remembers what was written.
 class FakeFinance extends Fake implements FinanceRepository {
+  /// The banks and wallets the account setup offers.
+  List<Institution> institutionList = const [];
+
   @override
   Future<TransferFee> transferFee({
     required String accountId,
@@ -318,7 +321,7 @@ class FakeFinance extends Fake implements FinanceRepository {
       categoryData.map(Category.fromJson).toList();
 
   @override
-  Future<List<Institution>> institutions() async => const [];
+  Future<List<Institution>> institutions() async => institutionList;
 
   @override
   Future<TransactionPage> transactions(

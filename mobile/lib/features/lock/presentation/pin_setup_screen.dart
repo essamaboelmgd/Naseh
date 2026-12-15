@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/icons/lucide_icon.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/pin_pad.dart';
+import '../../auth/application/session_controller.dart';
 import '../application/lock_controller.dart';
 import '../data/biometrics.dart';
 import '../data/pin_store.dart';
+import 'biometric_screen.dart';
 
 const pinLength = 6;
 
@@ -61,11 +64,9 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
     setState(() => _saving = true);
     final biometrics = ref.read(biometricsProvider);
     if (await biometrics.isAvailable() && mounted) {
-      final enable = await showModalBottomSheet<bool>(
-        context: context,
-        showDragHandle: true,
-        builder: (_) => const _BiometricOffer(),
-      );
+      final enable = await Navigator.of(
+        context,
+      ).push<bool>(MaterialPageRoute(builder: (_) => const BiometricScreen()));
       await ref
           .read(pinStoreProvider)
           .setBiometricEnabled(enabled: enable ?? false);
@@ -73,102 +74,63 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
     await ref.read(lockProvider.notifier).createPin(_first);
   }
 
+  void _back() {
+    if (_saving) return;
+    if (_confirming) {
+      setState(() {
+        _first = '';
+        _entry = '';
+        _mismatch = false;
+      });
+    } else {
+      ref.read(sessionProvider.notifier).signOut();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final title = _confirming ? 'اكتبه تاني للتأكيد' : 'اعمل رقم سري';
+    final title = _confirming ? 'اكتبه تاني للتأكيد' : 'اعمل رمز سري';
     final subtitle = _mismatch
         ? 'الرقمين مش زي بعض. ابدأ من الأول.'
-        : 'هتفتح بيه ناصح كل مرة. 6 أرقام محدش يعرفها غيرك.';
+        : '6 أرقام هتفتح بيهم ناصح. محدش يقدر يشوفه ولا احنا.';
 
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Column(
-            children: [
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: const BoxDecoration(
-                  color: NasehColors.brand50,
-                  shape: BoxShape.circle,
-                ),
-                child: const LucideIcon(
-                  Lucide.lock,
-                  color: NasehColors.brand600,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                title,
-                style: NasehTextStyles.h1,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  subtitle,
-                  textAlign: TextAlign.center,
-                  style: NasehTextStyles.body.copyWith(
-                    color: _mismatch
-                        ? NasehColors.danger500
-                        : NasehColors.ink600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 32),
-              PinDots(filled: _entry.length, hasError: _mismatch),
-              const Spacer(),
-              PinPad(
-                onDigit: _digit,
-                onBackspace: _backspace,
-                enabled: !_saving,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BiometricOffer extends StatelessWidget {
-  const _BiometricOffer();
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+      appBar: NasehAppBar(onBack: _back),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 34),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            const LucideIcon(
-              Lucide.finger,
-              size: 48,
-              color: NasehColors.brand500,
+            Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: NasehColors.brand50,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const LucideIcon(
+                Lucide.lock,
+                color: NasehColors.brand500,
+                size: 28,
+              ),
             ),
-            const SizedBox(height: 12),
-            const Text('تفتح بالبصمة؟', style: NasehTextStyles.h2),
-            const SizedBox(height: 6),
-            Text(
-              'أسرع من الرقم السري، والرقم هيفضل موجود لو البصمة ما اشتغلتش.',
-              textAlign: TextAlign.center,
-              style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
+            const SizedBox(height: 22),
+            Text(title, style: NasehType.h1, textAlign: TextAlign.center),
+            const SizedBox(height: 22),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: NasehType.body.copyWith(
+                  color: _mismatch ? NasehColors.danger500 : NasehColors.ink600,
+                ),
+              ),
             ),
-            const SizedBox(height: 24),
-            NasehButton(
-              label: 'أيوه، فعّل البصمة',
-              onPressed: () => Navigator.pop(context, true),
-            ),
-            const SizedBox(height: 8),
-            NasehButton(
-              label: 'مش دلوقتي',
-              variant: NasehButtonVariant.secondary,
-              onPressed: () => Navigator.pop(context, false),
-            ),
+            const SizedBox(height: 22),
+            PinDots(filled: _entry.length, hasError: _mismatch),
+            const Spacer(),
+            PinPad(onDigit: _digit, onBackspace: _backspace, enabled: !_saving),
           ],
         ),
       ),

@@ -5,10 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
 import 'package:naseh/features/auth/presentation/phone_screen.dart';
-import 'package:naseh/features/auth/presentation/welcome_screen.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/home/presentation/home_screen.dart';
-import 'package:naseh/features/lock/presentation/pin_setup_screen.dart';
 import 'package:naseh/features/subscription/data/subscription_models.dart';
 import 'package:naseh/features/subscription/presentation/plan_card.dart';
 
@@ -25,29 +23,11 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('welcome', (tester) async {
-    await phone(tester);
-    await tester.pumpWidget(testApp(const WelcomeScreen()));
-    await expectLater(
-      find.byType(WelcomeScreen),
-      matchesGoldenFile('welcome.png'),
-    );
-  });
-
   testWidgets('phone number', (tester) async {
     await phone(tester);
     await tester.pumpWidget(testApp(const PhoneScreen()));
     await tester.pump();
     await expectLater(find.byType(PhoneScreen), matchesGoldenFile('phone.png'));
-  });
-
-  testWidgets('create PIN', (tester) async {
-    await phone(tester);
-    await tester.pumpWidget(testApp(const PinSetupScreen()));
-    await expectLater(
-      find.byType(PinSetupScreen),
-      matchesGoldenFile('pin_setup.png'),
-    );
   });
 
   testWidgets('home on the free plan', (tester) async {

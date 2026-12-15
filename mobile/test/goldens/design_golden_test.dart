@@ -16,6 +16,17 @@ import 'package:naseh/features/finance/data/planning_models.dart';
 import 'package:naseh/features/home/presentation/home_screen.dart';
 import 'package:naseh/features/home/presentation/home_shell.dart';
 import 'package:naseh/features/record/presentation/record_sheet.dart';
+import 'package:naseh/features/splits/presentation/split_detail_screen.dart';
+import 'package:naseh/features/settings/presentation/settings_screen.dart';
+import 'package:naseh/features/auth/data/auth_models.dart';
+import 'package:naseh/core/storage/secure_store.dart';
+import 'package:naseh/features/lock/data/biometrics.dart';
+import 'package:naseh/features/lock/data/pin_hasher.dart';
+import 'package:naseh/features/lock/data/pin_store.dart';
+import 'package:naseh/features/subscription/data/subscription_models.dart';
+import 'package:naseh/features/subscription/data/subscription_repository.dart';
+import 'package:naseh/features/subscription/presentation/subscription_screen.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:naseh/features/record/presentation/transfer_screen.dart';
 import 'package:naseh/features/recurring/application/recurring_form.dart';
 import 'package:naseh/features/recurring/presentation/obligations_screen.dart';
@@ -36,6 +47,8 @@ void main() {
     FakeFinance? finance,
     int? tab,
     bool pushed = false,
+    Me? me,
+    List<Override> overrides = const [],
   }) async {
     usePhoneScreen(tester);
     const statusBar = FakeViewPadding(top: 43 * 2);
@@ -59,10 +72,11 @@ void main() {
       testApp(
         page,
         overrides: [
-          meProvider.overrideWithValue(testMe(name: 'عمر')),
+          meProvider.overrideWithValue(me ?? testMe(name: 'عمر')),
           financeRepositoryProvider.overrideWithValue(
             finance ?? DesignFinance(),
           ),
+          ...overrides,
         ],
       ),
     );
@@ -224,6 +238,66 @@ void main() {
       pushed: true,
     );
     await expectGolden('d7_credit_card');
+  });
+  testWidgets('F4 split the bill', (tester) async {
+    await show(tester, const SplitDetailScreen(id: 'split-1'), pushed: true);
+    await expectGolden('f4_split');
+  });
+  testWidgets('F6 settings', (tester) async {
+    final storage = MemorySecureStore()..values['naseh.biometric'] = '1';
+    await show(
+      tester,
+      const SettingsScreen(),
+      pushed: true,
+      me: testMe(
+        name: 'عصام',
+        subscription: const Subscription(
+          planCode: PlanCode.premium,
+          status: SubscriptionStatus.active,
+          currentPeriodEnd: null,
+          cancelAtPeriodEnd: false,
+          trialAvailable: false,
+          limits: freeLimits,
+        ),
+      ),
+      overrides: [
+        biometricsProvider.overrideWithValue(FakeBiometrics(available: true)),
+        secureStoreProvider.overrideWithValue(storage),
+        pinStoreProvider.overrideWithValue(
+          PinStore(storage, const PinHasher()),
+        ),
+      ],
+    );
+    await expectGolden('f6_settings');
+  });
+  testWidgets('F7 premium', (tester) async {
+    const premiumLimits = PlanLimits(
+      budgets: null,
+      goals: null,
+      bankSenders: null,
+      aiQuestionsPerMonth: null,
+      familyMembers: 5,
+      statementImport: true,
+      receiptScan: true,
+      exports: true,
+    );
+    await show(
+      tester,
+      const SubscriptionScreen(),
+      overrides: [
+        plansProvider.overrideWith(
+          (ref) async => [
+            const Plan(
+              code: PlanCode.premium,
+              monthlyPrice: 7900,
+              yearlyPrice: 59900,
+              limits: premiumLimits,
+            ),
+          ],
+        ),
+      ],
+    );
+    await expectGolden('f7_premium');
   });
 }
 

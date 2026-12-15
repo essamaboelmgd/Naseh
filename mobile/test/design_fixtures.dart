@@ -6,6 +6,7 @@ import 'package:naseh/features/finance/data/debt_filter.dart';
 import 'package:naseh/features/finance/data/debt_models.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
 import 'package:naseh/features/finance/data/planning_models.dart';
+import 'package:naseh/features/finance/data/split_models.dart';
 import 'package:naseh/features/finance/data/transaction_filter.dart';
 
 import 'debt_fixtures.dart';
@@ -339,6 +340,10 @@ class DesignFinance extends FakeFinance {
        );
 
   @override
+  Future<SplitDetail> splitDetail(String id) async =>
+      SplitDetail.fromJson(designSplitJson());
+
+  @override
   Future<AccountList> accounts({bool includeArchived = false}) async =>
       AccountList.fromJson({
         'accounts': designAccounts(),
@@ -483,3 +488,30 @@ class DesignFinance extends FakeFinance {
     },
   });
 }
+
+/// F4: dinner split four ways, 12% service included.
+Json designSplitJson() => {
+  ...splitDetailJson(),
+  'title': 'عشا · زووبا التجمع',
+  'subtotal': 146400,
+  'taxPercent': 0,
+  'servicePercent': 12,
+  'taxAmount': 0,
+  'serviceAmount': 17600,
+  'total': 164000,
+  'method': 'EQUAL',
+  'paidByMe': true,
+  'publicUrlPath': '/s/7KQ2',
+  'items': <Json>[],
+  'participants': [
+    participantJson(id: 'sp-me', name: 'أنا', share: 41000, isMe: true),
+    participantJson(id: 'sp-ahmed', name: 'أحمد سامي', share: 41000),
+    participantJson(
+      id: 'sp-mona',
+      name: 'منى خالد',
+      share: 41000,
+      settledAt: '2026-12-12T10:00:00.000Z',
+    ),
+    participantJson(id: 'sp-karim', name: 'كريم', share: 41000),
+  ],
+};

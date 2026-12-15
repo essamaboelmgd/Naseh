@@ -1,0 +1,254 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/tokens.g.dart';
+import '../../../../core/widgets/naseh_button.dart';
+import '../../../finance/application/finance_providers.dart';
+import '../../../finance/data/finance_models.dart';
+import '../../../finance/presentation/finance_style.dart';
+import '../../../finance/presentation/finance_widgets.dart';
+import 'setup_widgets.dart';
+
+/// One account the user can start with: a bank or wallet, or plain cash.
+class AccountChoice {
+  const AccountChoice({
+    required this.key,
+    required this.name,
+    required this.kind,
+    this.institution,
+    this.currency,
+  });
+
+  final String key;
+  final String name;
+  final AccountKind kind;
+  final String? institution;
+  final String? currency;
+}
+
+const cashChoice = AccountChoice(
+  key: 'cash',
+  name: 'نقدي',
+  kind: AccountKind.cash,
+);
+
+List<AccountChoice> choicesFor(List<Institution> institutions) => [
+  for (final institution in institutions)
+    AccountChoice(
+      key: institution.code,
+      name: institution.name,
+      kind: institution.kind,
+      institution: institution.code,
+      currency: institution.currency,
+    ),
+  cashChoice,
+];
+
+/// A9: pick the banks and wallets the user has, with a rough balance for each.
+class AccountsStep extends ConsumerWidget {
+  const AccountsStep({
+    super.key,
+    required this.selected,
+    required this.balances,
+    required this.locked,
+    required this.saving,
+    required this.error,
+    required this.onToggle,
+    required this.onNext,
+    required this.onBack,
+  });
+
+  final Set<String> selected;
+  final Map<String, TextEditingController> balances;
+
+  /// The accounts were already created, so the list only shows them.
+  final bool locked;
+  final bool saving;
+  final String? error;
+  final ValueChanged<AccountChoice> onToggle;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final choices = choicesFor(
+      ref.watch(institutionsProvider).value ?? const [],
+    );
+    return SetupStepPage(
+      step: 2,
+      gap: 14,
+      scrollContent: true,
+      title: 'فلوسك فين؟',
+      subtitle: 'اختار البنوك والمحافظ اللي معاك، وحط رصيد كل واحد تقريبًا.',
+      onBack: onBack,
+      content: ListView.separated(
+        padding: EdgeInsets.zero,
+        itemCount: choices.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        itemBuilder: (context, index) {
+          final choice = choices[index];
+          return _ChoiceRow(
+            choice: choice,
+            selected: selected.contains(choice.key),
+            balance: balances[choice.key],
+            enabled: !locked && !saving,
+            onTap: () => onToggle(choice),
+          );
+        },
+      ),
+      actions: [
+        if (error != null) ...[
+          Text(
+            error!,
+            style: NasehType.caption.copyWith(color: NasehColors.danger500),
+          ),
+          const SizedBox(height: 8),
+        ],
+        NasehButton(
+          label: 'التالي',
+          icon: Lucide.chevronLeft,
+          loading: saving,
+          onPressed: onNext,
+        ),
+      ],
+    );
+  }
+}
+
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
+    required this.choice,
+    required this.selected,
+    required this.balance,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final AccountChoice choice;
+  final bool selected;
+  final TextEditingController? balance;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: NasehColors.bgSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(NasehShape.tile),
+          side: BorderSide(
+            color: selected ? NasehColors.brand500 : NasehColors.lineDefault,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          customBorder: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(NasehShape.tile),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                IconBadge(
+                  icon: accountKindIcon(choice.kind),
+                  tone: accountKindTones[choice.kind]!,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    choice.name,
+                    style: NasehType.bodyStrong.copyWith(
+                      color: NasehColors.ink900,
+                    ),
+                  ),
+                ),
+                if (selected && balance != null) ...[
+                  const SizedBox(width: 12),
+                  _BalanceField(controller: balance!, enabled: enabled),
+                ],
+                const SizedBox(width: 12),
+                _Check(selected: selected),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BalanceField extends StatelessWidget {
+  const _BalanceField({required this.controller, required this.enabled});
+
+  final TextEditingController controller;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 72,
+          child: TextField(
+            controller: controller,
+            enabled: enabled,
+            textAlign: TextAlign.end,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+            ],
+            style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+              hintText: '0',
+              hintStyle: NasehType.bodyStrong.copyWith(
+                color: NasehColors.ink400,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          'ج.م',
+          style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
+        ),
+      ],
+    );
+  }
+}
+
+class _Check extends StatelessWidget {
+  const _Check({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: selected ? NasehColors.brand500 : NasehColors.bgSoft,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      alignment: Alignment.center,
+      child: selected
+          ? const LucideIcon(Lucide.check, size: 14, color: Colors.white)
+          : null,
+    );
+  }
+}
