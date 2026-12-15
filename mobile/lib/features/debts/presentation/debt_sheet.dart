@@ -7,7 +7,8 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_chip.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/plan_limit_snack.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
@@ -182,23 +183,9 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         heightFactor: 1,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      editing ? 'تعديل الدين' : 'دين جديد',
-                      style: NasehTextStyles.h2,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'اقفل',
-                    onPressed: () => Navigator.pop(context),
-                    icon: const LucideIcon(Lucide.close),
-                  ),
-                ],
-              ),
+            SheetHeader(
+              title: editing ? 'تعديل الدين' : 'دين جديد',
+              onClose: () => Navigator.pop(context),
             ),
             Expanded(
               child: ListView(
@@ -208,9 +195,8 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-              child: NasehButton(
+              child: SubmitButton(
                 label: editing ? 'احفظ' : 'ضيف الدين',
-                variant: NasehButtonVariant.brand,
                 loading: _saving,
                 onPressed: _submit,
               ),
@@ -230,9 +216,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         child: InputDecorator(
           decoration: InputDecoration(
             errorText: _errors[DebtField.person],
-            suffixIcon: editing
-                ? null
-                : const LucideIcon(Lucide.search, size: 20),
+            suffixIcon: editing ? null : const FieldIcon(Lucide.search),
           ),
           child: Text(
             _form.personName.isEmpty ? 'اختار أو ضيف شخص' : _form.personName,
@@ -243,19 +227,12 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         ),
       ),
       const SizedBox(height: 16),
-      SegmentedButton<DebtDirection>(
-        showSelectedIcon: false,
-        segments: [
-          for (final direction in DebtDirection.values)
-            ButtonSegment(
-              value: direction,
-              enabled: !editing,
-              label: Text(debtDirectionLabels[direction]!),
-            ),
-        ],
-        selected: {_form.direction},
-        onSelectionChanged: (selected) =>
-            _update((form) => form.copyWith(direction: selected.first)),
+      NasehSegments<DebtDirection>(
+        options: debtDirectionLabels,
+        selected: _form.direction,
+        enabled: !editing,
+        onSelected: (direction) =>
+            _update((form) => form.copyWith(direction: direction)),
       ),
       Padding(
         padding: const EdgeInsets.only(top: 6),
@@ -329,9 +306,8 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         },
       ),
       const SizedBox(height: 8),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: const Text('احسبه في صافي ثروتي'),
+      SwitchRow(
+        title: 'احسبه في صافي ثروتي',
         value: _form.includeInNetWorth,
         onChanged: (value) =>
             _update((form) => form.copyWith(includeInNetWorth: value)),
@@ -365,7 +341,7 @@ class _DueDateField extends StatelessWidget {
           child: InputDecorator(
             decoration: InputDecoration(
               suffixIcon: picked == null
-                  ? const LucideIcon(Lucide.calendar, size: 20)
+                  ? const FieldIcon(Lucide.calendar)
                   : IconButton(
                       tooltip: 'شيل الميعاد',
                       onPressed: onClear,

@@ -6,6 +6,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_card.dart';
@@ -67,23 +68,11 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
   }
 
   Future<void> _delete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('تمسح الحساب؟'),
-        content: const Text('أكيد؟ هيتمسح هو وكل عملياته'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
-            child: const Text('امسح الحساب'),
-          ),
-        ],
-      ),
+    final confirmed = await showNasehConfirm(
+      context,
+      title: 'تمسح الحساب؟',
+      message: 'أكيد؟ هيتمسح هو وكل عملياته',
+      confirmLabel: 'امسح الحساب',
     );
     if (confirmed != true) return;
     await _run((actions) async {

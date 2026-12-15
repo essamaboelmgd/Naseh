@@ -192,12 +192,31 @@ abstract final class AppTheme {
           side: _hairline,
         ),
       ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: NasehColors.brand500,
+        inactiveTrackColor: NasehColors.lineDefault,
+        thumbColor: NasehColors.brand500,
+        overlayColor: NasehColors.brand500.withValues(alpha: 0.12),
+        trackHeight: 6,
+        trackShape: const RoundedRectSliderTrackShape(),
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 11,
+          elevation: 0,
+          pressedElevation: 0,
+        ),
+        tickMarkShape: SliderTickMarkShape.noTickMark,
+        valueIndicatorColor: NasehColors.ink900,
+        valueIndicatorTextStyle: NasehType.captionMedium.copyWith(
+          color: Colors.white,
+        ),
+      ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: NasehColors.brand500,
         linearTrackColor: NasehColors.bgSoft,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        elevation: 0,
         backgroundColor: NasehColors.ink900,
         actionTextColor: NasehColors.brand400,
         insetPadding: const EdgeInsets.fromLTRB(20, 0, 20, 12),

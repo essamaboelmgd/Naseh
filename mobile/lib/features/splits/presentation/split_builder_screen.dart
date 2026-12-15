@@ -9,7 +9,8 @@ import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_chip.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/plan_limit_snack.dart';
 import '../../debts/presentation/person_picker.dart';
 import '../../finance/application/finance_actions.dart';
@@ -168,20 +169,13 @@ class _SplitBuilderScreenState extends ConsumerState<SplitBuilderScreen> {
                       _update((draft) => draft.copyWith(title: value)),
                 ),
                 const SizedBox(height: 16),
-                SegmentedButton<SplitMethod>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(
-                      value: SplitMethod.equal,
-                      label: Text('بالتساوي'),
-                    ),
-                    ButtonSegment(
-                      value: SplitMethod.items,
-                      label: Text('بالأصناف'),
-                    ),
-                  ],
-                  selected: {_draft.method},
-                  onSelectionChanged: (values) => _setMethod(values.first),
+                NasehSegments<SplitMethod>(
+                  options: const {
+                    SplitMethod.equal: 'بالتساوي',
+                    SplitMethod.items: 'بالأصناف',
+                  },
+                  selected: _draft.method,
+                  onSelected: _setMethod,
                 ),
                 const SizedBox(height: 16),
                 ParticipantsSection(
@@ -273,9 +267,8 @@ class _SplitBuilderScreenState extends ConsumerState<SplitBuilderScreen> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: NasehButton(
+              child: SubmitButton(
                 label: 'احفظ الفاتورة',
-                variant: NasehButtonVariant.brand,
                 loading: _saving,
                 onPressed: _submit,
               ),
@@ -320,12 +313,10 @@ class _PaymentSection extends StatelessWidget {
     return SectionCard(
       title: 'مين دفع الفاتورة؟',
       children: [
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('أنا اللي دفعت'),
-          subtitle: const Text(
-            'هنسجّل نصيب كل واحد دين ليك. لو مش مفعّل هنحسب الأنصبة بس.',
-          ),
+        SwitchRow(
+          title: 'أنا اللي دفعت',
+          subtitle:
+              'هنسجّل نصيب كل واحد دين ليك. لو مش مفعّل هنحسب الأنصبة بس.',
           value: draft.paidByMe,
           onChanged: (value) =>
               onChanged((draft) => draft.copyWith(paidByMe: value)),

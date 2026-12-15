@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/data/debt_models.dart';
 import '../../record/presentation/record_fields.dart';
@@ -97,20 +95,9 @@ class _PersonSheetState extends ConsumerState<PersonSheet> {
         heightFactor: 1,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text('تعديل الشخص', style: NasehTextStyles.h2),
-                  ),
-                  IconButton(
-                    tooltip: 'اقفل',
-                    onPressed: () => Navigator.pop(context),
-                    icon: const LucideIcon(Lucide.close),
-                  ),
-                ],
-              ),
+            SheetHeader(
+              title: 'تعديل الشخص',
+              onClose: () => Navigator.pop(context),
             ),
             Expanded(
               child: ListView(
@@ -146,9 +133,8 @@ class _PersonSheetState extends ConsumerState<PersonSheet> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-              child: NasehButton(
+              child: SubmitButton(
                 label: 'احفظ',
-                variant: NasehButtonVariant.brand,
                 loading: _saving,
                 onPressed: _submit,
               ),

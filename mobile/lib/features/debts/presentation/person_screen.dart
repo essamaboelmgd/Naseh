@@ -14,6 +14,7 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_filter.dart';
@@ -123,23 +124,11 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
     required String title,
     required String message,
     required String action,
-  }) => showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('إلغاء'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
-          child: Text(action),
-        ),
-      ],
-    ),
+  }) => showNasehConfirm(
+    context,
+    title: title,
+    message: message,
+    confirmLabel: action,
   );
 
   Future<void> _openMenu(Person person) => showModalBottomSheet<void>(

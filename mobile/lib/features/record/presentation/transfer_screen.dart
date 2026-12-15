@@ -7,12 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/detail_row.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/application/finance_actions.dart';
@@ -426,9 +426,8 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       ),
       const SizedBox(height: 14),
       LabeledField(label: 'الاسم', controller: _title, maxLength: 60),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text('متحسبهاش في إحصائيات الشهر', style: NasehType.body),
+      SwitchRow(
+        title: 'متحسبهاش في إحصائيات الشهر',
         value: _form.excludeFromStats,
         onChanged: (value) =>
             _change(_snapshot().copyWith(excludeFromStats: value)),

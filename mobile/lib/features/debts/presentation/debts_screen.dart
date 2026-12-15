@@ -8,6 +8,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/advisor_tip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
@@ -106,7 +107,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                   onChanged: (value) => setState(() => _query = value.trim()),
                   decoration: const InputDecoration(
                     hintText: 'دوّر بالاسم',
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: FieldIcon(Lucide.search),
                   ),
                 ),
                 const SizedBox(height: 14),

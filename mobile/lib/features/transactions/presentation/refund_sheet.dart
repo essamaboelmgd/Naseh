@@ -3,9 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/data/finance_models.dart';
 
@@ -82,8 +81,11 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('استرجاع', style: NasehTextStyles.h2),
-          const SizedBox(height: 16),
+          SheetHeader(
+            title: 'استرجاع',
+            padding: const EdgeInsets.only(bottom: 16),
+            onClose: () => Navigator.pop(context),
+          ),
           const FieldLabel('المبلغ اللي رجع'),
           TextField(
             controller: _amount,
@@ -96,9 +98,8 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
           ),
           ErrorText(_error),
           const SizedBox(height: 20),
-          NasehButton(
+          SubmitButton(
             label: 'سجّل الاسترجاع',
-            variant: NasehButtonVariant.brand,
             loading: _saving,
             onPressed: _submit,
           ),

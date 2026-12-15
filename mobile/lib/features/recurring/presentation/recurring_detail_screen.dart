@@ -10,6 +10,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
@@ -69,23 +70,11 @@ class _RecurringDetailScreenState extends ConsumerState<RecurringDetailScreen> {
   }
 
   Future<void> _delete(Recurring item) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('تمسح ${item.name}؟'),
-        content: const Text('العمليات اللي اتسجلت قبل كده هتفضل زي ما هي.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
-            child: const Text('امسحها'),
-          ),
-        ],
-      ),
+    final confirmed = await showNasehConfirm(
+      context,
+      title: 'تمسح ${item.name}؟',
+      message: 'العمليات اللي اتسجلت قبل كده هتفضل زي ما هي.',
+      confirmLabel: 'امسحها',
     );
     if (confirmed != true) return;
     await _run((actions) async {
@@ -281,7 +270,6 @@ class _PayActions extends StatelessWidget {
         if (!item.finished) ...[
           NasehButton(
             label: 'ادفع',
-            variant: NasehButtonVariant.brand,
             icon: Lucide.check,
             onPressed: busy ? null : onPay,
           ),

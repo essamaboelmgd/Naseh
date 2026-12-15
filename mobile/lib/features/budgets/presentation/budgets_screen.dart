@@ -291,7 +291,6 @@ class _EmptyBudgets extends StatelessWidget {
       body: 'حدّد حد للأكل أو المواصلات أو أي فئة، وهنقولك لو قربت تعدّيه.',
       action: NasehButton(
         label: 'اعمل أول ميزانية',
-        variant: NasehButtonVariant.brand,
         icon: Lucide.plus,
         onPressed: () => showBudgetSheet(context),
       ),

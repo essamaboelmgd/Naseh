@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/tokens.g.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_fields.dart';
@@ -73,13 +72,12 @@ class _SettleSheetState extends ConsumerState<SettleSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(widget.title, style: NasehTextStyles.h2),
-            const SizedBox(height: 6),
-            Text(
-              widget.message,
-              style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
+            SheetHeader(
+              title: widget.title,
+              subtitle: widget.message,
+              padding: const EdgeInsets.only(bottom: 16),
+              onClose: () => Navigator.pop(context),
             ),
-            const SizedBox(height: 20),
             if (loaded == null)
               AsyncBody(
                 error: accounts.hasError ? errorMessage(accounts.error!) : null,
@@ -103,9 +101,8 @@ class _SettleSheetState extends ConsumerState<SettleSheet> {
                 onChanged: (id) => setState(() => _accountId = id),
               ),
               const SizedBox(height: 20),
-              NasehButton(
+              SubmitButton(
                 label: widget.confirmLabel,
-                variant: NasehButtonVariant.brand,
                 onPressed: () =>
                     Navigator.pop(context, SettleChoice(_accountId)),
               ),

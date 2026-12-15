@@ -3,9 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/planning_models.dart';
@@ -117,8 +116,11 @@ class _PaySheetState extends ConsumerState<PaySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('ادفع ${widget.item.name}', style: NasehTextStyles.h2),
-            const SizedBox(height: 20),
+            SheetHeader(
+              title: 'ادفع ${widget.item.name}',
+              padding: const EdgeInsets.only(bottom: 16),
+              onClose: () => Navigator.pop(context),
+            ),
             if (loaded == null)
               AsyncBody(
                 error: accounts.hasError ? errorMessage(accounts.error!) : null,
@@ -145,12 +147,7 @@ class _PaySheetState extends ConsumerState<PaySheet> {
               ),
               ErrorText(_serverError),
               const SizedBox(height: 20),
-              NasehButton(
-                label: 'ادفع',
-                variant: NasehButtonVariant.brand,
-                loading: _saving,
-                onPressed: _submit,
-              ),
+              SubmitButton(label: 'ادفع', loading: _saving, onPressed: _submit),
             ],
           ],
         ),

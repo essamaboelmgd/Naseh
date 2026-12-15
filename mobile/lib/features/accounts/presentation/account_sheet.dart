@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_chip.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
@@ -150,23 +149,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         heightFactor: 1,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      editing ? 'تعديل الحساب' : 'حساب جديد',
-                      style: NasehTextStyles.h2,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'اقفل',
-                    onPressed: () => Navigator.pop(context),
-                    icon: const LucideIcon(Lucide.close),
-                  ),
-                ],
-              ),
+            SheetHeader(
+              title: editing ? 'تعديل الحساب' : 'حساب جديد',
+              onClose: () => Navigator.pop(context),
             ),
             Expanded(
               child: ListView(
@@ -256,9 +241,8 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                       error: _errors[AccountField.minPaymentPercent],
                     ),
                   ],
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('متحسبوش في إجمالي فلوسي'),
+                  SwitchRow(
+                    title: 'متحسبوش في إجمالي فلوسي',
                     value: _form.excludeFromTotal,
                     onChanged: (value) => setState(
                       () =>
@@ -271,9 +255,8 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-              child: NasehButton(
+              child: SubmitButton(
                 label: editing ? 'احفظ' : 'ضيف الحساب',
-                variant: NasehButtonVariant.brand,
                 loading: _saving,
                 onPressed: _submit,
               ),
@@ -298,27 +281,11 @@ class _KindChips extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final kind in accountGroupOrder)
-          ChoiceChip(
-            avatar: LucideIcon(
-              accountKindIcon(kind),
-              size: 18,
-              color: kind == selected ? Colors.white : NasehColors.ink600,
-            ),
-            label: Text(accountKindLabels[kind]!),
+          NasehChip(
+            icon: accountKindIcon(kind),
+            label: accountKindLabels[kind]!,
             selected: kind == selected,
-            showCheckmark: false,
-            onSelected: (_) => onSelected(kind),
-            selectedColor: NasehColors.ink900,
-            backgroundColor: NasehColors.bgSurface,
-            side: BorderSide(
-              color: kind == selected
-                  ? NasehColors.ink900
-                  : NasehColors.lineDefault,
-            ),
-            shape: const StadiumBorder(),
-            labelStyle: NasehTextStyles.captionMedium.copyWith(
-              color: kind == selected ? Colors.white : NasehColors.ink900,
-            ),
+            onTap: () => onSelected(kind),
           ),
       ],
     );
@@ -344,13 +311,9 @@ class _InstitutionDropdown extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         FieldLabel(label),
-        DropdownButtonFormField<String>(
-          key: ValueKey(selected),
-          initialValue: choices.any((i) => i.code == selected)
-              ? selected
-              : null,
-          isExpanded: true,
-          hint: const Text('اختار (اختياري)'),
+        NasehDropdown<String>(
+          value: choices.any((i) => i.code == selected) ? selected : null,
+          hint: 'اختار (اختياري)',
           items: [
             for (final institution in choices)
               DropdownMenuItem(
@@ -384,14 +347,11 @@ class _CurrencyPicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const FieldLabel('العملة'),
-        SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: [
-            for (final code in accountCurrencies)
-              ButtonSegment(value: code, label: Text(code), enabled: enabled),
-          ],
-          selected: {selected},
-          onSelectionChanged: (value) => onSelected(value.first),
+        NasehSegments<String>(
+          options: {for (final code in accountCurrencies) code: code},
+          selected: selected,
+          enabled: enabled,
+          onSelected: onSelected,
         ),
       ],
     );

@@ -7,7 +7,7 @@ import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
@@ -125,13 +125,13 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('سجّل سداد', style: NasehTextStyles.h2),
-            const SizedBox(height: 4),
-            Text(
-              'الباقي ${formatMoney(debt.remaining, currency: debt.currency)}',
-              style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
+            SheetHeader(
+              title: 'سجّل سداد',
+              subtitle:
+                  'الباقي ${formatMoney(debt.remaining, currency: debt.currency)}',
+              padding: const EdgeInsets.only(bottom: 16),
+              onClose: () => Navigator.pop(context),
             ),
-            const SizedBox(height: 20),
             LabeledField(
               label: 'المبلغ',
               controller: _amount,
@@ -179,7 +179,7 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
               borderRadius: BorderRadius.circular(NasehRadius.sm),
               child: InputDecorator(
                 decoration: const InputDecoration(
-                  suffixIcon: LucideIcon(Lucide.calendar, size: 20),
+                  suffixIcon: FieldIcon(Lucide.calendar),
                 ),
                 child: Text(
                   DateFormat('EEEE d MMMM y', 'ar_EG').format(_form.date),
@@ -189,12 +189,7 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
             ),
             ErrorText(_serverError),
             const SizedBox(height: 20),
-            NasehButton(
-              label: 'سجّل',
-              variant: NasehButtonVariant.brand,
-              loading: _saving,
-              onPressed: _submit,
-            ),
+            SubmitButton(label: 'سجّل', loading: _saving, onPressed: _submit),
           ],
         ),
       ),

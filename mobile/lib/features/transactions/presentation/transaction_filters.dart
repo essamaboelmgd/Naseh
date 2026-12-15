@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_chip.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/data/finance_models.dart';
 
 const _quickTypes = <(TransactionType?, String, LucideIconData?)>[
@@ -102,25 +103,32 @@ Future<({TransactionType? type})?> showTypeFilter(
     builder: (context) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 16,
-          children: [
-            Text('نوع العملية', style: NasehType.h3),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (type, label) in options)
-                  NasehChip(
-                    label: label,
-                    selected: type == selected,
-                    onTap: () => Navigator.pop(context, (type: type)),
-                  ),
-              ],
-            ),
-          ],
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              SheetHeader(
+                title: 'نوع العملية',
+                padding: EdgeInsets.zero,
+                onClose: () => Navigator.pop(context),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (type, label) in options)
+                    NasehChip(
+                      label: label,
+                      selected: type == selected,
+                      onTap: () => Navigator.pop(context, (type: type)),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ),

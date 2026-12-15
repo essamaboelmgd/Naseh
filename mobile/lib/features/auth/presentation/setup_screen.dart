@@ -5,6 +5,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../accounts/application/account_form.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../soon/coming_soon_screen.dart';
@@ -206,8 +207,8 @@ class _ProfileStep extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         const FieldLabel('العملة الأساسية'),
-        DropdownButtonFormField<String>(
-          initialValue: currency,
+        NasehDropdown<String>(
+          value: currency,
           items: [
             for (final entry in currencies.entries)
               DropdownMenuItem(value: entry.key, child: Text(entry.value)),

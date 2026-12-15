@@ -12,6 +12,7 @@ import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
@@ -632,9 +633,8 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
             : 'مثلاً: طلبات',
       ),
       if (!_wordsOnly)
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('متحسبهاش في إحصائيات الشهر'),
+        SwitchRow(
+          title: 'متحسبهاش في إحصائيات الشهر',
           value: _form.excludeFromStats,
           onChanged: (value) =>
               _update((form) => form.copyWith(excludeFromStats: value)),

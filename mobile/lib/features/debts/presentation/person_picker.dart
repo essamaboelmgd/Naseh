@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
@@ -97,7 +98,7 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                     onChanged: _onChanged,
                     decoration: const InputDecoration(
                       hintText: 'دوّر بالاسم',
-                      prefixIcon: LucideIcon(Lucide.search),
+                      prefixIcon: FieldIcon(Lucide.search),
                     ),
                   ),
                 ],

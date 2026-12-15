@@ -177,7 +177,6 @@ class _EmptyAccounts extends StatelessWidget {
           'ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا.',
       action: NasehButton(
         label: 'ضيف أول حساب',
-        variant: NasehButtonVariant.brand,
         icon: Lucide.plus,
         onPressed: () => showAccountSheet(context),
       ),

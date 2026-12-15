@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/naseh_chip.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 
@@ -105,8 +106,9 @@ class CategoryChips extends StatelessWidget {
           runSpacing: 8,
           children: [
             for (final category in categories)
-              _CategoryChip(
-                category: category.ref,
+              NasehChip(
+                icon: categoryIcon(category.ref.icon),
+                label: category.ref.name,
                 selected: category.id == selectedId,
                 onTap: () => onSelected(category.id),
               ),
@@ -114,41 +116,6 @@ class CategoryChips extends StatelessWidget {
         ),
         FieldError(error),
       ],
-    );
-  }
-}
-
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
-    required this.category,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final CategoryRef category;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = toneColors(category.tone);
-    return ChoiceChip(
-      avatar: LucideIcon(
-        categoryIcon(category.icon),
-        size: 18,
-        color: selected ? Colors.white : colors.foreground,
-      ),
-      label: Text(category.name),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => onTap(),
-      selectedColor: NasehColors.ink900,
-      backgroundColor: colors.background,
-      side: BorderSide.none,
-      shape: const StadiumBorder(),
-      labelStyle: NasehTextStyles.captionMedium.copyWith(
-        color: selected ? Colors.white : NasehColors.ink900,
-      ),
     );
   }
 }
@@ -177,13 +144,10 @@ class AccountDropdown extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         FieldLabel(label),
-        DropdownButtonFormField<String>(
-          initialValue: choices.any((c) => c.id == selectedId)
-              ? selectedId
-              : null,
-          isExpanded: true,
-          hint: Text(hint),
-          decoration: InputDecoration(errorText: error),
+        NasehDropdown<String>(
+          value: choices.any((c) => c.id == selectedId) ? selectedId : null,
+          hint: hint,
+          errorText: error,
           items: [
             for (final choice in choices)
               DropdownMenuItem(

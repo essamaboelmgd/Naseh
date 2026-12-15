@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_chip.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/plan_limit_snack.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
@@ -128,23 +128,11 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
   );
 
   Future<void> _delete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('تمسح الميزانية؟'),
-        content: const Text('العمليات نفسها مش هتتمسح.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
-            child: const Text('امسح الميزانية'),
-          ),
-        ],
-      ),
+    final confirmed = await showNasehConfirm(
+      context,
+      title: 'تمسح الميزانية؟',
+      message: 'العمليات نفسها مش هتتمسح.',
+      confirmLabel: 'امسح الميزانية',
     );
     if (confirmed != true || !mounted) return;
     await _change((actions, id) => actions.deleteBudget(id), deleted: true);
@@ -198,23 +186,9 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
     final editing = _editing != null;
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  editing ? 'تعديل الميزانية' : 'ميزانية جديدة',
-                  style: NasehTextStyles.h2,
-                ),
-              ),
-              IconButton(
-                tooltip: 'اقفل',
-                onPressed: () => Navigator.pop(context),
-                icon: const LucideIcon(Lucide.close),
-              ),
-            ],
-          ),
+        SheetHeader(
+          title: editing ? 'تعديل الميزانية' : 'ميزانية جديدة',
+          onClose: () => Navigator.pop(context),
         ),
         Expanded(
           child: ListView(
@@ -238,18 +212,11 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
               ),
               const SizedBox(height: 16),
               const FieldLabel('كل قد إيه'),
-              SegmentedButton<BudgetPeriod>(
-                showSelectedIcon: false,
-                segments: [
-                  for (final period in BudgetPeriod.values)
-                    ButtonSegment(
-                      value: period,
-                      label: Text(budgetPeriodLabels[period]!),
-                    ),
-                ],
-                selected: {_form.period},
-                onSelectionChanged: (selected) =>
-                    _update((form) => form.copyWith(period: selected.first)),
+              NasehSegments<BudgetPeriod>(
+                options: budgetPeriodLabels,
+                selected: _form.period,
+                onSelected: (period) =>
+                    _update((form) => form.copyWith(period: period)),
               ),
               const SizedBox(height: 16),
               _CategoryPicker(
@@ -302,9 +269,8 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-          child: NasehButton(
+          child: SubmitButton(
             label: editing ? 'احفظ' : 'ضيف الميزانية',
-            variant: NasehButtonVariant.brand,
             loading: _saving,
             onPressed: _submit,
           ),
@@ -340,27 +306,11 @@ class _CategoryPicker extends StatelessWidget {
           runSpacing: 8,
           children: [
             for (final category in categories)
-              FilterChip(
-                avatar: LucideIcon(
-                  categoryIcon(category.ref.icon),
-                  size: 18,
-                  color: selected.contains(category.id)
-                      ? Colors.white
-                      : toneColors(category.ref.tone).foreground,
-                ),
-                label: Text(category.ref.name),
+              NasehChip(
+                icon: categoryIcon(category.ref.icon),
+                label: category.ref.name,
                 selected: selected.contains(category.id),
-                showCheckmark: false,
-                onSelected: (_) => onToggle(category.id),
-                selectedColor: NasehColors.ink900,
-                backgroundColor: toneColors(category.ref.tone).background,
-                side: BorderSide.none,
-                shape: const StadiumBorder(),
-                labelStyle: NasehTextStyles.captionMedium.copyWith(
-                  color: selected.contains(category.id)
-                      ? Colors.white
-                      : NasehColors.ink900,
-                ),
+                onTap: () => onToggle(category.id),
               ),
           ],
         ),

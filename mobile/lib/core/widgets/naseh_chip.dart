@@ -67,27 +67,34 @@ class NasehSegments<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onSelected,
+    this.enabled = true,
   });
 
   final Map<T, String> options;
   final T selected;
   final ValueChanged<T> onSelected;
 
+  /// Greys the track out and ignores taps.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: NasehColors.bgSoft,
-        borderRadius: BorderRadius.circular(NasehRadius.pill),
-      ),
-      child: Row(
-        children: [
-          for (final (index, entry) in options.entries.indexed) ...[
-            if (index > 0) const SizedBox(width: 2),
-            Expanded(child: _segment(entry.key, entry.value)),
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: NasehColors.bgSoft,
+          borderRadius: BorderRadius.circular(NasehRadius.pill),
+        ),
+        child: Row(
+          children: [
+            for (final (index, entry) in options.entries.indexed) ...[
+              if (index > 0) const SizedBox(width: 2),
+              Expanded(child: _segment(entry.key, entry.value)),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -101,7 +108,7 @@ class NasehSegments<T> extends StatelessWidget {
         color: active ? NasehColors.bgSurface : Colors.transparent,
         shape: const StadiumBorder(),
         child: InkWell(
-          onTap: () => onSelected(value),
+          onTap: enabled ? () => onSelected(value) : null,
           customBorder: const StadiumBorder(),
           child: Container(
             height: 33,

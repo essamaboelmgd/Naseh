@@ -6,6 +6,7 @@ import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_toggle.dart';
 import '../../soon/coming_soon_screen.dart';
@@ -53,6 +54,7 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           shrinkWrap: true,
           children: [
+            const SheetHeader(title: 'العملة الأساسية'),
             for (final entry in currencies.entries)
               ListTile(
                 title: Text(entry.value),

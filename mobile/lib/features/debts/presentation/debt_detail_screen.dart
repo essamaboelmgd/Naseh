@@ -10,6 +10,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
@@ -57,23 +58,11 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   }
 
   Future<bool> _confirm(String title, String message, String action) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
-            child: Text(action),
-          ),
-        ],
-      ),
+    final confirmed = await showNasehConfirm(
+      context,
+      title: title,
+      message: message,
+      confirmLabel: action,
     );
     return confirmed == true && mounted;
   }
@@ -130,7 +119,6 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                 if (!detail.debt.isSettled)
                   NasehButton(
                     label: 'سجّل سداد',
-                    variant: NasehButtonVariant.brand,
                     icon: Lucide.check,
                     onPressed: _busy ? null : () => _record(detail.debt),
                   ),

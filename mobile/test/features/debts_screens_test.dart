@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/core/theme/app_theme.dart';
+import 'package:naseh/core/widgets/naseh_chip.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
 import 'package:naseh/features/debts/presentation/debt_detail_screen.dart';
 import 'package:naseh/features/debts/presentation/debts_screen.dart';
@@ -180,7 +181,7 @@ void main() {
       expect(find.text('الصنف'), findsNWidgets(2));
 
       await press(tester, find.byKey(const ValueKey('assign-i0-me')));
-      final chip = tester.widget<FilterChip>(
+      final chip = tester.widget<NasehChip>(
         find.byKey(const ValueKey('assign-i0-me')),
       );
       expect(chip.selected, isTrue);

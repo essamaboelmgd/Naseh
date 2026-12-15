@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/naseh_button.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../data/finance_models.dart';
 import 'finance_style.dart';
@@ -189,21 +190,47 @@ class AsyncBody extends StatelessWidget {
     if (error == null) {
       return const Padding(
         padding: EdgeInsets.all(48),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(
+          child: SizedBox.square(
+            dimension: 28,
+            child: CircularProgressIndicator(strokeWidth: 3),
+          ),
+        ),
       );
     }
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
         children: [
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: NasehColors.danger50,
+              shape: BoxShape.circle,
+            ),
+            child: const LucideIcon(
+              Lucide.alert,
+              size: 26,
+              color: NasehColors.danger500,
+            ),
+          ),
+          const SizedBox(height: 12),
           Text(
             error!,
             textAlign: TextAlign.center,
-            style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
+            style: NasehType.body.copyWith(color: NasehColors.ink600),
           ),
           if (onRetry != null) ...[
-            const SizedBox(height: 12),
-            TextButton(onPressed: onRetry, child: const Text('جرّب تاني')),
+            const SizedBox(height: 16),
+            NasehButton(
+              label: 'جرّب تاني',
+              variant: NasehButtonVariant.secondary,
+              size: NasehButtonSize.medium,
+              expand: false,
+              onPressed: onRetry,
+            ),
           ],
         ],
       ),

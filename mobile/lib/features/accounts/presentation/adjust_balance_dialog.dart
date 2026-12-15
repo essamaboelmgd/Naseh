@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/naseh_button.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/data/finance_models.dart';
 
@@ -63,43 +66,60 @@ class _AdjustBalanceDialogState extends ConsumerState<_AdjustBalanceDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('عدّل الرصيد'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'اكتب الرصيد الحقيقي اللي في ${widget.account.name} دلوقتي. '
-            'الفرق هيتسجل كتعديل، ومش هيتحسب صرف ولا دخل.',
-            style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _balance,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(
-              decimal: true,
-              signed: true,
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('عدّل الرصيد', style: NasehType.h2),
+            const SizedBox(height: 8),
+            Text(
+              'اكتب الرصيد الحقيقي اللي في ${widget.account.name} دلوقتي. '
+              'الفرق هيتسجل كتعديل، ومش هيتحسب صرف ولا دخل.',
+              style: NasehType.body.copyWith(color: NasehColors.ink600),
             ),
-            decoration: InputDecoration(
-              labelText: 'الرصيد الحقيقي',
-              errorText: _error,
-              suffixText: currencyLabel(widget.account.currency),
+            const SizedBox(height: 16),
+            const FieldLabel('الرصيد الحقيقي'),
+            TextField(
+              controller: _balance,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
+              ),
+              decoration: InputDecoration(
+                errorText: _error,
+                suffixText: currencyLabel(widget.account.currency),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 20),
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: NasehButton(
+                    label: 'احفظ الرصيد',
+                    size: NasehButtonSize.medium,
+                    loading: _saving,
+                    onPressed: _save,
+                  ),
+                ),
+                Expanded(
+                  child: NasehButton(
+                    label: 'إلغاء',
+                    size: NasehButtonSize.medium,
+                    variant: NasehButtonVariant.secondary,
+                    onPressed: _saving ? null : () => Navigator.pop(context),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context),
-          child: const Text('إلغاء'),
-        ),
-        TextButton(
-          onPressed: _saving ? null : _save,
-          child: const Text('احفظ الرصيد'),
-        ),
-      ],
     );
   }
 }

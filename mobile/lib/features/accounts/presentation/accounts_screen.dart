@@ -247,7 +247,6 @@ class _EmptyAccounts extends StatelessWidget {
           'حساب البنك اللي بييجي عليه المرتب، أو فودافون كاش، أو الكاش اللي في جيبك.',
       action: NasehButton(
         label: 'حساب جديد',
-        variant: NasehButtonVariant.brand,
         icon: Lucide.plus,
         onPressed: () => showAccountSheet(context),
       ),

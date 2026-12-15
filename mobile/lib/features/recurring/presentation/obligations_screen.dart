@@ -236,7 +236,6 @@ class _EmptyRecurring extends StatelessWidget {
       body: 'ضيف الفواتير والاشتراكات والأقساط، وهنفكّرك قبل ميعادها.',
       action: NasehButton(
         label: 'دفعة جديدة',
-        variant: NasehButtonVariant.brand,
         icon: Lucide.plus,
         onPressed: () => showRecurringForm(context),
       ),

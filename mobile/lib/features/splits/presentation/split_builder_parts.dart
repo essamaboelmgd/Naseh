@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../debts/presentation/debt_style.dart';
 import '../../debts/presentation/debt_widgets.dart';
@@ -283,21 +284,11 @@ class ItemEditor extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final p in participants)
-                FilterChip(
+                NasehChip(
                   key: ValueKey('assign-${item.key}-${p.key}'),
-                  label: Text(p.name),
+                  label: p.name,
                   selected: item.assignees.contains(p.key),
-                  showCheckmark: false,
-                  onSelected: (_) => _toggle(p.key),
-                  selectedColor: NasehColors.ink900,
-                  backgroundColor: NasehColors.bgSurface,
-                  side: BorderSide.none,
-                  shape: const StadiumBorder(),
-                  labelStyle: NasehTextStyles.captionMedium.copyWith(
-                    color: item.assignees.contains(p.key)
-                        ? Colors.white
-                        : NasehColors.ink900,
-                  ),
+                  onTap: () => _toggle(p.key),
                 ),
             ],
           ),

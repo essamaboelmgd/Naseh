@@ -12,6 +12,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../debts/presentation/debt_widgets.dart';
@@ -62,23 +63,11 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
   }
 
   Future<bool> _confirm(String title, String message, String action) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
-            child: Text(action),
-          ),
-        ],
-      ),
+    final confirmed = await showNasehConfirm(
+      context,
+      title: title,
+      message: message,
+      confirmLabel: action,
     );
     return confirmed == true && mounted;
   }

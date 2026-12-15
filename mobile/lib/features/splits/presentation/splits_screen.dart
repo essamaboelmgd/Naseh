@@ -41,9 +41,9 @@ class SplitsScreen extends ConsumerWidget {
               title: 'قسّم فاتورة',
               subtitle: 'اقسم الحساب على صحابك، وهنتابع مين دفع.',
             ),
+            const SizedBox(height: 16),
             NasehButton(
               label: 'فاتورة جديدة',
-              variant: NasehButtonVariant.brand,
               icon: Lucide.plus,
               onPressed: () => context.push('/splits/new'),
             ),

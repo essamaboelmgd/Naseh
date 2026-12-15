@@ -60,8 +60,14 @@ Goldens do not draw the phone status bar.
 
 ## No Figma frame
 
-These inherit the shared card, sheet, dialog, button, field, chip and pill
-styles, but have no frame of their own. They need a design pass.
+These have no frame of their own. They were restyled to the Components page
+and the rhythm of B1, B4, C7 and D2, and each is drawn at 390x844 in
+`mobile/test/goldens/design_x_*.png` (`design_extra_golden_test.dart`, with
+fixtures shaped like the frames'). Regenerate with:
+
+```sh
+cd mobile && flutter test test/goldens/design_extra_golden_test.dart --update-goldens
+```
 
 - Phone, code, PIN lock, and the name and currency step that opens setup (before A8)
 - «قريبًا» screen, including the «ناصح» tab
@@ -74,6 +80,21 @@ styles, but have no frame of their own. They need a design pass.
 - Transaction filter sheet, refund sheet, the edit form of a transaction or transfer
 - Extra home panels and the empty home
 - Delete and confirm dialogs, snack bars, date pickers
+
+What was made consistent (shared pieces in `core/widgets/sheet_parts.dart`,
+`naseh_chip.dart` and the theme):
+
+- Main action of every form and sheet is the ink button with a check (`SubmitButton`), as in B4 and C7; empty-state buttons are ink too. Green stays for the premium trial and the statement share.
+- `SheetHeader`: title, optional line, round soft close button (replaces the bare icon button).
+- `showNasehConfirm`: one dialog (radius 24, ink title, danger and secondary buttons) for every delete or confirm; the adjust-balance dialog uses the same layout.
+- `NasehSegments` (now with `enabled`) replaces the Material segmented buttons; `NasehChip` replaces filter and choice chips (category, account kind, assignees), so chips are white with a hairline and ink when selected.
+- `NasehDropdown` (soft field, Lucide chevron, rounded menu) and `FieldIcon` (20px icon centred in the field) replace default dropdowns and oversized field icons.
+- `SwitchRow` uses the design's 46x28 toggle instead of the Material switch.
+- Theme: slider (brand track, 22px thumb), snack bar without elevation, loading spinner sized 28, error state with the alert circle and a retry button (`AsyncBody`).
+- The currency picker has a sheet header; the type filter sheet is full width.
+
+Still plain: date pickers are the Material picker themed by `datePickerTheme`
+(radius 24, white); the account and person pickers are simple lists.
 
 ## Tokens
 
