@@ -7,14 +7,14 @@ describe('dueLabel', () => {
     expect(dueLabel(0)).toBe('النهارده');
     expect(dueLabel(1)).toBe('بكرة');
     expect(dueLabel(2)).toBe('بعد يومين');
-    expect(dueLabel(3)).toBe('بعد ٣ أيام');
-    expect(dueLabel(15)).toBe('بعد ١٥ يوم');
+    expect(dueLabel(3)).toBe('بعد 3 أيام');
+    expect(dueLabel(15)).toBe('بعد 15 يوم');
   });
 
   it('words overdue days', () => {
     expect(dueLabel(-1)).toBe('متأخر يوم');
     expect(dueLabel(-2)).toBe('متأخر يومين');
-    expect(dueLabel(-5)).toBe('متأخر ٥ أيام');
+    expect(dueLabel(-5)).toBe('متأخر 5 أيام');
   });
 });
 
@@ -38,6 +38,6 @@ describe('grouping', () => {
       remainingAmount: 0,
       progressPercent: 25,
     };
-    expect(installmentText(installment, 12)).toBe('٣ من ١٢');
+    expect(installmentText(installment, 12)).toBe('3 من 12');
   });
 });

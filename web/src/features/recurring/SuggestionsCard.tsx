@@ -37,7 +37,6 @@ export function SuggestionsCard({
             <Money value={suggestion.amount} currency={suggestion.currency} />
             <Button
               size="sm"
-              variant="brand"
               onClick={() => {
                 onFollow(suggestion);
               }}

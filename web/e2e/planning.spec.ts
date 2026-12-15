@@ -1,9 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoHorizontalOverflow, signIn, snapshot, uniquePhone } from './helpers';
-
-async function openFromNav(page: Page, name: string) {
-  await page.getByRole('navigation').getByRole('link', { name }).filter({ visible: true }).click();
-}
+import {
+  completeSetup,
+  expectNoHorizontalOverflow,
+  openSecondary,
+  signIn,
+  snapshot,
+  uniquePhone,
+} from './helpers';
 
 async function addAccount(
   page: Page,
@@ -46,14 +49,12 @@ async function addRecurring(
 test('budgets, recurring payments and credit cards work end to end', async ({ page }, info) => {
   const project = info.project.name;
   await signIn(page, uniquePhone(project));
-  await page.getByLabel('اسمك').fill('منى');
-  await page.getByRole('button', { name: 'يلا بينا' }).click();
-  await expect(page.getByRole('heading', { name: /منى/ })).toBeVisible();
+  await completeSetup(page, 'منى');
 
   await page.goto('/accounts');
   await addAccount(page, 'كاش', 'المحفظة', '5000');
 
-  await openFromNav(page, 'الميزانيات');
+  await openSecondary(page, 'الميزانيات');
   await expect(page.getByText('لسه معندكش ميزانيات')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'budgets-empty', project);
@@ -79,18 +80,18 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await expect(page.getByRole('heading', { name: 'الميزانيات' })).toBeVisible();
   await snapshot(page, 'home-planning', project);
 
-  await openFromNav(page, 'الميزانيات');
-  await expect(page.getByRole('meter', { name: 'الأكل ٢٠٪' })).toBeVisible();
+  await openSecondary(page, 'الميزانيات');
+  await expect(page.getByRole('meter', { name: 'الأكل 20%' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'budgets', project);
   await page.getByRole('link', { name: /الأكل/ }).click();
   await page.waitForURL(/\/budgets\/.+/);
   await expect(page.getByRole('heading', { name: 'الأكل' })).toBeVisible();
-  await expect(page.getByText('آخر ٦ فترات')).toBeVisible();
+  await expect(page.getByText('آخر 6 فترات')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'budget-detail', project);
 
-  await openFromNav(page, 'المدفوعات');
+  await openSecondary(page, 'المدفوعات');
   await expect(page.getByText('لسه مفيش مدفوعات متكررة')).toBeVisible();
   await snapshot(page, 'recurring-empty', project);
   await page.getByRole('button', { name: 'دفعة جديدة' }).click();
@@ -111,7 +112,7 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await page.goto('/transactions');
   await expect(page.getByRole('button', { name: /كهربا/ })).toBeVisible();
   await page.goto('/accounts');
-  await expect(page.getByText('٤٬٥٠٠').first()).toBeVisible();
+  await expect(page.getByText('4,500').first()).toBeVisible();
 
   await page.goto('/recurring');
   await page.getByRole('link', { name: 'كهربا' }).click();
@@ -121,14 +122,14 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await page.getByRole('button', { name: 'تراجع' }).click();
   await expect(page.getByText('لسه مفيش دفعات اتسجلت.')).toBeVisible();
   await page.goto('/accounts');
-  await expect(page.getByText('٤٬٨٠٠').first()).toBeVisible();
+  await expect(page.getByText('4,800').first()).toBeVisible();
 
   await page.goto('/recurring');
   await addRecurring(page, 'قسط', 'ثلاجة', '500', '3');
   const installment = page.getByRole('listitem').filter({ hasText: 'ثلاجة' });
-  await expect(installment.getByText('٠ من ٣')).toBeVisible();
+  await expect(installment.getByText('0 من 3')).toBeVisible();
   await installment.getByRole('button', { name: 'اتدفع برّه' }).click();
-  await expect(installment.getByText('١ من ٣')).toBeVisible();
+  await expect(installment.getByText('1 من 3')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'recurring-installment', project);
 
@@ -146,7 +147,7 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await page.getByRole('link', { name: /فيزا/ }).click();
   await expect(page.getByRole('heading', { name: 'فيزا' })).toBeVisible();
   const summary = page.getByLabel('ملخص الكارت');
-  await expect(summary.getByText('مستخدم ١٠٪ من الحد')).toBeVisible();
+  await expect(summary.getByText('مستخدم 10% من الحد')).toBeVisible();
   await expect(summary.getByText('الحد الأدنى للسداد')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'card-detail', project);
@@ -154,7 +155,8 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   const transfer = page.getByRole('dialog');
   await expect(transfer.getByLabel('إلى حساب')).toContainText('فيزا');
   await expect(transfer.getByLabel('المبلغ', { exact: true })).toHaveValue('1000');
-  await transfer.getByRole('button', { name: 'إلغاء' }).click();
+  await page.keyboard.press('Escape');
+  await expect(transfer).toBeHidden();
 
   await page.goto('/more');
   await expectNoHorizontalOverflow(page);

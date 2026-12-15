@@ -1,27 +1,38 @@
-import { LayoutDashboard, ListChecks, ScrollText, Shield, Tags, Users } from 'lucide-react';
+import { LayoutDashboard, ScrollText, Tags, Users } from 'lucide-react';
 import { Link } from 'react-router';
-import { AppShell, type NavItem } from '@/components/layout/AppShell';
+import { AppShell, type BottomItem } from '@/components/layout/AppShell';
 import { Badge } from '@/components/ui/Badge';
 import { useMe } from '@/features/auth/session-hooks';
-import { APP_NAV } from './nav';
 import { RecordProvider } from '@/features/transactions/RecordProvider';
+import { useRecord } from '@/features/transactions/record-context';
+import { APP_BOTTOM_NAV, APP_NAV } from './nav';
 
-const ADMIN_NAV: NavItem[] = [
-  { to: '/admin', label: 'نظرة عامة', icon: LayoutDashboard, end: true },
+const ADMIN_NAV: BottomItem[] = [
+  { to: '/admin', label: 'نظرة عامة', icon: LayoutDashboard },
   { to: '/admin/users', label: 'المستخدمين', icon: Users },
   { to: '/admin/plans', label: 'الخطط', icon: Tags },
   { to: '/admin/audit', label: 'السجل', icon: ScrollText },
 ];
 
-export function UserShell() {
+function AppFrame() {
   const me = useMe();
-  const isAdmin = me.data?.user.role === 'ADMIN';
+  const record = useRecord();
+  return (
+    <AppShell
+      nav={APP_NAV}
+      bottomNav={APP_BOTTOM_NAV}
+      onRecord={() => {
+        record();
+      }}
+      adminLink={me.data?.user.role === 'ADMIN' ? true : undefined}
+    />
+  );
+}
+
+export function UserShell() {
   return (
     <RecordProvider>
-      <AppShell
-        nav={APP_NAV}
-        footerLink={isAdmin ? { to: '/admin', label: 'الأدمن', icon: Shield } : undefined}
-      />
+      <AppFrame />
     </RecordProvider>
   );
 }
@@ -30,7 +41,8 @@ export function AdminShell() {
   return (
     <AppShell
       nav={ADMIN_NAV}
-      footerLink={{ to: '/', label: 'التطبيق', icon: ListChecks, end: true }}
+      bottomNav={ADMIN_NAV}
+      adminLink={false}
       badge={<Badge tone="info">أدمن</Badge>}
     />
   );

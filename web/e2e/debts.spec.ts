@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  completeSetup,
   expectNoHorizontalOverflow,
   openSecondary,
   signIn,
@@ -45,9 +46,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   test.setTimeout(150_000);
   const project = info.project.name;
   await signIn(page, uniquePhone(project));
-  await page.getByLabel('اسمك').fill('منى');
-  await page.getByRole('button', { name: 'يلا بينا' }).click();
-  await expect(page.getByRole('heading', { name: /منى/ })).toBeVisible();
+  await completeSetup(page, 'منى');
   await addCashAccount(page, 'المحفظة', '5000');
 
   await page.goto('/');
@@ -69,17 +68,17 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await addDebt(page, { direction: 'ليك', person: 'سلمى', amount: '500', account: 'المحفظة' });
   const salma = page.getByTestId('person-group').filter({ hasText: 'سلمى' });
   await expect(salma).toBeVisible();
-  await expect(salma.getByText('٥٠٠').first()).toBeVisible();
+  await expect(salma.getByText('500').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'debts', project);
-  await expectBalance(page, '٤٬٥٠٠');
+  await expectBalance(page, '4,500');
 
   await page.goto('/transactions');
   await expect(page.getByRole('button', { name: /سلفة لـسلمى/ })).toBeVisible();
   await page.getByRole('button', { name: /سلفة لـسلمى/ }).click();
   const detailPanel = page.getByLabel('تفاصيل العملية');
   await expect(detailPanel.getByRole('link', { name: 'افتح الدين' })).toBeVisible();
-  await expect(detailPanel.getByRole('button', { name: 'مسح' })).toHaveCount(0);
+  await expect(detailPanel.getByRole('button', { name: 'امسح' })).toHaveCount(0);
   await snapshot(page, 'transaction-debt', project);
   await detailPanel.getByRole('link', { name: 'افتح الدين' }).click();
 
@@ -97,7 +96,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
     'aria-valuenow',
     '40',
   );
-  await expectBalance(page, '٤٬٧٠٠');
+  await expectBalance(page, '4,700');
 
   await page.goBack();
   await page.getByRole('button', { name: 'سجّل سداد' }).click();
@@ -112,7 +111,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await expect(page.getByText('اتسدد', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'سجّل سداد' })).toHaveCount(0);
   await snapshot(page, 'debt-settled', project);
-  await expectBalance(page, '٥٬٠٠٠');
+  await expectBalance(page, '5,000');
 
   await page.goto('/debts');
   await expect(page.getByTestId('person-group').filter({ hasText: 'سلمى' })).toHaveCount(0);
@@ -176,8 +175,8 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await page.getByLabel('دفعت من حساب').selectOption({ label: 'المحفظة' });
   const preview = page.getByLabel('معاينة الأنصبة');
   await expect(preview.getByRole('listitem')).toHaveCount(3);
-  await expect(preview.getByText('٩٠٠').first()).toBeVisible();
-  await expect(preview.getByText('٣٠٠')).toHaveCount(3);
+  await expect(preview.getByText('900').first()).toBeVisible();
+  await expect(preview.getByText('300')).toHaveCount(3);
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'split-builder', project);
 
@@ -195,7 +194,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   const splitUrl = page.url();
   const link = await page.getByLabel('لينك المشاركة').inputValue();
   expect(link).toMatch(new RegExp(`^${new URL(page.url()).origin}/s/.+`));
-  await expectBalance(page, '٤٬١٠٠');
+  await expectBalance(page, '4,100');
 
   await page.goto('/debts');
   await expect(page.getByTestId('person-group').filter({ hasText: 'سارة' })).toBeVisible();

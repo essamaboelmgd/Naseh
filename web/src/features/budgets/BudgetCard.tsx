@@ -41,7 +41,7 @@ export function BudgetCard({ budget }: { budget: Budget }) {
             </span>
           )}
           <span>
-            {daysLeftLabel(budget.daysLeft)} · {formatCount(budget.percent)}٪
+            {daysLeftLabel(budget.daysLeft)} · {formatCount(budget.percent)}%
           </span>
         </div>
       </Card>

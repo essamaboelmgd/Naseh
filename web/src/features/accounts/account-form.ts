@@ -95,16 +95,16 @@ function boundedInt(text: string, min: number, max: number): number | null {
 export function validateAccount(state: AccountFormState): AccountFormErrors {
   const errors: AccountFormErrors = {};
   if (state.name.trim().length < 2) errors.name = 'اكتب اسم للحساب.';
-  if (state.last4 && !/^\d{4}$/.test(state.last4)) errors.last4 = 'آخر ٤ أرقام بس.';
+  if (state.last4 && !/^\d{4}$/.test(state.last4)) errors.last4 = 'آخر 4 أرقام بس.';
   if (signedPounds(state.openingBalance) === null) errors.openingBalance = 'اكتب رقم صحيح.';
   if (state.kind === 'CREDIT_CARD' && state.creditLimit && parsePounds(state.creditLimit) === null)
     errors.creditLimit = 'اكتب الحد الائتماني رقم.';
   if (state.kind === 'CREDIT_CARD') {
     const blankOrBad = (text: string, max: number) =>
       text.trim() !== '' && boundedInt(text, 1, max) === null;
-    if (blankOrBad(state.statementDay, MAX_CARD_DAY)) errors.statementDay = 'يوم من ١ لـ ٢٨.';
-    if (blankOrBad(state.dueDay, MAX_CARD_DAY)) errors.dueDay = 'يوم من ١ لـ ٢٨.';
-    if (blankOrBad(state.minPaymentPercent, 100)) errors.minPaymentPercent = 'نسبة من ١ لـ ١٠٠.';
+    if (blankOrBad(state.statementDay, MAX_CARD_DAY)) errors.statementDay = 'يوم من 1 لـ 28.';
+    if (blankOrBad(state.dueDay, MAX_CARD_DAY)) errors.dueDay = 'يوم من 1 لـ 28.';
+    if (blankOrBad(state.minPaymentPercent, 100)) errors.minPaymentPercent = 'نسبة من 1 لـ 100.';
   }
   return errors;
 }

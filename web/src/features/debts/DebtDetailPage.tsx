@@ -102,7 +102,6 @@ export function DebtDetailPage() {
 
             {!settled && (
               <Button
-                variant="brand"
                 icon={<HandCoins className="size-5" />}
                 onClick={() => {
                   setPaying(true);

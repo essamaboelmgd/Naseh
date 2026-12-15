@@ -1,14 +1,26 @@
-import { useMutation } from '@tanstack/react-query';
+import { ChevronLeft } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate } from 'react-router';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Field';
 import { Logo } from '@/components/ui/Logo';
 import { PageSpinner } from '@/components/ui/Spinner';
-import { messageFor, postMeOnboarding, unwrap } from '@/lib/api/client';
+import { currencyLabel } from '@/features/finance/labels';
 import { CURRENCIES, SALARY_DAYS } from '@/features/settings/options';
-import { useMe, useSetMe } from './session-hooks';
+import { messageFor } from '@/lib/api/client';
+import { formatAmount } from '@/lib/format';
+import { AccountPicker } from './AccountPicker';
+import {
+  draftError,
+  draftOf,
+  selectedChoices,
+  typedTotal,
+  type Drafts,
+} from './onboarding-accounts';
+import { useMe } from './session-hooks';
+import { SetupCard } from './SetupCard';
+import { useFinishSetup } from './use-finish-setup';
 
 export function OnboardingPage() {
   const me = useMe();
@@ -17,89 +29,155 @@ export function OnboardingPage() {
   return <OnboardingForm initialName={me.data?.user.name ?? ''} />;
 }
 
+const STEPS = [
+  {
+    title: 'نتعرّف عليك',
+    description: 'قولنا نناديك بإيه وبتتعامل بأنهي عملة.',
+    note: '',
+  },
+  {
+    title: 'فلوسك فين؟',
+    description:
+      'اختار البنوك والمحافظ اللي معاك وحط رصيدها التقريبي. ناصح هيظبطه من الرسايل بعدين.',
+    note: ' · تقدر تكمل بعدين',
+  },
+  {
+    title: 'مرتبك بينزل إمتى؟',
+    description: 'ناصح بيحسب الشهر من يوم مرتبك، عشان «تقدر تصرف كام» يطلع مظبوط.',
+    note: ' · تقدر تكمل بعدين',
+  },
+] as const;
+
 function OnboardingForm({ initialName }: { initialName: string }) {
+  const [step, setStep] = useState(0);
   const [name, setName] = useState(initialName);
   const [currency, setCurrency] = useState('EGP');
   const [salaryDay, setSalaryDay] = useState('');
-  const setMe = useSetMe();
-  const navigate = useNavigate();
-
-  const save = useMutation({
-    mutationFn: () =>
-      unwrap(
-        postMeOnboarding({
-          body: {
-            name: name.trim(),
-            currency: currency as 'EGP',
-            salaryDay: salaryDay ? Number(salaryDay) : null,
-          },
-        }),
-      ),
-    onSuccess: async (data) => {
-      setMe(data);
-      await navigate('/', { replace: true });
-    },
-  });
+  const [drafts, setDrafts] = useState<Drafts>({});
+  const [accountError, setAccountError] = useState<string | null>(null);
+  const finish = useFinishSetup();
+  const current = STEPS[step] ?? STEPS[0];
+  const last = step === STEPS.length - 1;
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    save.mutate();
+    const invalid = selectedChoices(drafts)
+      .map((choice) => draftError(choice, draftOf(drafts, choice.key)))
+      .find(Boolean);
+    if (step === 1 && invalid) {
+      setAccountError(invalid);
+      return;
+    }
+    if (!last) {
+      setStep(step + 1);
+      return;
+    }
+    finish.mutate({ name, currency, salaryDay, drafts });
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-10 px-5 py-8">
-      <Logo />
-      <div className="flex flex-col gap-2">
-        <p className="text-caption-medium text-brand-600">خطوة واحدة وخلاص</p>
-        <h1 className="text-h1">نتعرّف عليك</h1>
-        <p className="text-body text-ink-600">
-          ناصح بيحسب الشهر من يوم مرتبك، عشان «تقدر تصرف كام» يطلع مظبوط.
+    <div className="flex min-h-dvh flex-col gap-7 px-4 pt-4 pb-10 sm:px-8 sm:pt-8">
+      <header className="flex items-center justify-end gap-6 sm:py-[22px]">
+        <Logo lockup />
+        <p className="text-caption-medium text-ink-600">
+          خطوة {step + 1} من {STEPS.length}
+          {current.note}
         </p>
-      </div>
-      <form onSubmit={submit} className="flex flex-col gap-5">
-        <Input
-          label="اسمك"
-          name="name"
-          autoComplete="given-name"
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-          required
-          minLength={2}
-          maxLength={60}
-          autoFocus
-        />
-        <Select
-          label="العملة الأساسية"
-          name="currency"
-          value={currency}
-          onChange={(event) => {
-            setCurrency(event.target.value);
-          }}
-          options={CURRENCIES}
-        />
-        <Select
-          label="مرتبك بينزل يوم كام؟"
-          name="salaryDay"
-          hint="لو دخلك مش ثابت سيبها زي ما هي."
-          value={salaryDay}
-          onChange={(event) => {
-            setSalaryDay(event.target.value);
-          }}
-          options={SALARY_DAYS}
-        />
-        <ErrorNote message={save.error ? messageFor(save.error) : null} />
-        <Button
-          type="submit"
-          size="lg"
-          block
-          loading={save.isPending}
-          disabled={name.trim().length < 2}
-        >
-          يلا بينا
-        </Button>
-      </form>
+      </header>
+
+      <main>
+        <form onSubmit={submit} noValidate>
+          <SetupCard
+            step={step + 1}
+            steps={STEPS.length}
+            title={current.title}
+            description={current.description}
+          >
+            {step === 0 && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="اسمك"
+                  name="name"
+                  autoComplete="given-name"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                  }}
+                  maxLength={60}
+                  autoFocus
+                />
+                <Select
+                  label="العملة الأساسية"
+                  name="currency"
+                  value={currency}
+                  onChange={(event) => {
+                    setCurrency(event.target.value);
+                  }}
+                  options={CURRENCIES}
+                />
+              </div>
+            )}
+
+            {step === 1 && (
+              <AccountPicker
+                drafts={drafts}
+                currency={currency}
+                onChange={(key, draft) => {
+                  setAccountError(null);
+                  setDrafts((previous) => ({ ...previous, [key]: draft }));
+                }}
+              />
+            )}
+
+            {step === 2 && (
+              <div className="max-w-[340px]">
+                <Select
+                  label="مرتبك بينزل يوم كام؟"
+                  name="salaryDay"
+                  hint="لو دخلك مش ثابت سيبها زي ما هي."
+                  value={salaryDay}
+                  onChange={(event) => {
+                    setSalaryDay(event.target.value);
+                  }}
+                  options={SALARY_DAYS}
+                />
+              </div>
+            )}
+
+            <ErrorNote message={accountError ?? (finish.error ? messageFor(finish.error) : null)} />
+
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              {step === 1 && (
+                <p className="me-auto basis-full text-h3 sm:basis-auto">
+                  إجمالي فلوسك: {formatAmount(typedTotal(drafts))} {currencyLabel(currency)}
+                </p>
+              )}
+              {step > 0 && (
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  disabled={finish.isPending}
+                  onClick={() => {
+                    setAccountError(null);
+                    setStep(step - 1);
+                  }}
+                >
+                  رجوع
+                </Button>
+              )}
+              <Button
+                type="submit"
+                size="lg"
+                icon={<ChevronLeft aria-hidden />}
+                loading={finish.isPending}
+                disabled={name.trim().length < 2}
+              >
+                {last ? 'يلا بينا' : 'التالي'}
+              </Button>
+            </div>
+          </SetupCard>
+        </form>
+      </main>
     </div>
   );
 }

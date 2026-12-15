@@ -1,13 +1,16 @@
+/** Egyptian Arabic words with Western digits, the way the designs write numbers. */
+export const LOCALE = 'ar-EG-u-nu-latn';
+
 const PIASTRES_PER_POUND = 100;
 
-const moneyFormat = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
-const dateFormat = new Intl.DateTimeFormat('ar-EG', {
+const moneyFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+const dateFormat = new Intl.DateTimeFormat(LOCALE, {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 });
-const shortDate = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short' });
-const countFormat = new Intl.NumberFormat('ar-EG');
+const shortDate = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
+const countFormat = new Intl.NumberFormat(LOCALE);
 
 export const formatPiastres = (piastres: number, currency = 'ج.م') =>
   `${moneyFormat.format(piastres / PIASTRES_PER_POUND)} ${currency}`;
@@ -29,8 +32,8 @@ export function formatPhone(e164: string | null) {
 }
 
 const ARABIC_DIGITS = /[٠-٩]/g;
-const timeFormat = new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit' });
-const dayFormat = new Intl.DateTimeFormat('ar-EG', {
+const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit' });
+const dayFormat = new Intl.DateTimeFormat(LOCALE, {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
@@ -39,7 +42,7 @@ const dayFormat = new Intl.DateTimeFormat('ar-EG', {
 /** Amount without the currency, for big numbers that carry the currency separately. */
 export const formatAmount = (piastres: number) => moneyFormat.format(piastres / PIASTRES_PER_POUND);
 
-/** "185" or "١٨٥٫٥" → piastres. Returns null for anything that is not a positive amount. */
+/** "185" or "185.5" → piastres. Returns null for anything that is not a positive amount. */
 export function parsePounds(text: string): number | null {
   const normalized = text
     .trim()
@@ -53,9 +56,22 @@ export function parsePounds(text: string): number | null {
 
 export const toPoundsText = (piastres: number) => String(piastres / PIASTRES_PER_POUND);
 
-export const formatTime = (iso: string) => timeFormat.format(new Date(iso));
+/** "2:40م", with the day period attached to the time. */
+export const formatTime = (iso: string) =>
+  timeFormat.format(new Date(iso)).replace(/\s(?=[صم]$)/, '');
 
-/** "النهارده" / "امبارح" / "الأحد ١٤ ديسمبر". */
+const monthName = new Intl.DateTimeFormat(LOCALE, { month: 'long' });
+const monthTitle = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
+
+export const formatMonthName = (iso: string) => monthName.format(new Date(iso));
+
+export const formatMonth = (date: Date) => monthTitle.format(date);
+
+/** "14 ديس", the short form the tables use. */
+export const formatDayShortMonth = (iso: string) =>
+  `${new Date(iso).getDate()} ${formatMonthName(iso).slice(0, 3)}`;
+
+/** "النهارده" / "امبارح" / "الأحد 14 ديسمبر". */
 export function formatDay(iso: string, now = new Date()) {
   const date = new Date(iso);
   const days = Math.round(
@@ -66,9 +82,28 @@ export function formatDay(iso: string, now = new Date()) {
   return dayFormat.format(date);
 }
 
+/** "الأحد 14 ديسمبر". */
+export const formatWeekday = (iso: string) => dayFormat.format(new Date(iso)).replace('،', '');
+
+/** "النهارده · الأحد 14 ديسمبر", the heading over one day of transactions. */
+export function formatShortDayName(iso: string, now = new Date()) {
+  const label = formatDay(iso, now);
+  const full = formatWeekday(iso);
+  return label === 'النهارده' || label === 'امبارح' ? `${label} · ${full}` : full;
+}
+
 /** Value for <input type="datetime-local"> in the browser's time zone. */
 export function toLocalInput(iso: string) {
   const date = new Date(iso);
   const offset = date.getTimezoneOffset() * 60_000;
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+}
+
+/** "12 ديسمبر". */
+export const formatDayMonth = (iso: string) => `${new Date(iso).getDate()} ${formatMonthName(iso)}`;
+
+/** "النهارده" / "امبارح" / "12 ديسمبر", for one-line row captions. */
+export function formatRelativeDay(iso: string, now = new Date()) {
+  const label = formatDay(iso, now);
+  return label === 'النهارده' || label === 'امبارح' ? label : formatDayMonth(iso);
 }

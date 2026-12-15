@@ -10,7 +10,7 @@ export const KIND_LABEL: Record<Recurring['kind'], string> = {
 export const FREQUENCY_LABEL: Record<Recurring['frequency'], string> = {
   WEEKLY: 'كل أسبوع',
   MONTHLY: 'كل شهر',
-  QUARTERLY: 'كل ٣ شهور',
+  QUARTERLY: 'كل 3 شهور',
   YEARLY: 'كل سنة',
 };
 
@@ -29,7 +29,7 @@ export const STATUS_TONE: Record<Recurring['status'], 'neutral' | 'warning' | 'd
     FINISHED: 'brand',
   };
 
-/** "يوم", "يومين", "٣ أيام", "١٢ يوم". */
+/** "يوم", "يومين", "3 أيام", "12 يوم". */
 export function daysWord(days: number) {
   if (days === 1) return 'يوم';
   if (days === 2) return 'يومين';
@@ -37,7 +37,7 @@ export function daysWord(days: number) {
   return `${formatCount(days)} يوم`;
 }
 
-/** "النهارده", "بكرة", "بعد ٣ أيام", "متأخر يومين". */
+/** "النهارده", "بكرة", "بعد 3 أيام", "متأخر يومين". */
 export function dueLabel(daysUntilDue: number) {
   if (daysUntilDue < 0) return `متأخر ${daysWord(-daysUntilDue)}`;
   if (daysUntilDue === 0) return 'النهارده';

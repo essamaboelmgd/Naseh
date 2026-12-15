@@ -37,7 +37,7 @@ export function MergeDialog({ person, onMerged, onClose }: MergeDialogProps) {
           <Button variant="ghost" onClick={onClose}>
             إلغاء
           </Button>
-          <Button variant="brand" loading={merge.isPending} onClick={submit}>
+          <Button loading={merge.isPending} onClick={submit}>
             ادمج
           </Button>
         </>

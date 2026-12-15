@@ -14,7 +14,6 @@ import {
   House,
   Landmark,
   PawPrint,
-  PiggyBank,
   Plane,
   ReceiptText,
   Repeat,
@@ -64,7 +63,7 @@ export const ACCOUNT_ICONS: Record<Account['kind'], LucideIcon> = {
   WALLET: Wallet,
   CASH: Banknote,
   CREDIT_CARD: CreditCard,
-  SAVINGS: PiggyBank,
+  SAVINGS: Landmark,
 };
 
 export const ACCOUNT_TONES: Record<Account['kind'], Tone> = {
@@ -72,5 +71,5 @@ export const ACCOUNT_TONES: Record<Account['kind'], Tone> = {
   WALLET: 'green',
   CASH: 'gray',
   CREDIT_CARD: 'violet',
-  SAVINGS: 'amber',
+  SAVINGS: 'blue',
 };

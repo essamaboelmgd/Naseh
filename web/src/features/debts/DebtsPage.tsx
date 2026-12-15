@@ -1,7 +1,8 @@
 import { CheckSquare, HandCoins, Plus, Users } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button-style';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { PageHeader } from '@/components/layout/AppShell';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -96,10 +97,7 @@ export function DebtsPage() {
         description="اللي ليك واللي عليك، ومين دفع ومين لسه."
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to="/people"
-              className="inline-flex h-11 items-center gap-2 rounded-pill border border-line-default bg-bg-surface px-5 text-body-strong hover:bg-bg-soft"
-            >
+            <Link to="/people" className={buttonClass({ variant: 'secondary' })}>
               <Users className="size-5" aria-hidden />
               الناس
             </Link>
@@ -187,7 +185,6 @@ export function DebtsPage() {
         >
           <span className="text-body-strong">{formatCount(selected.size)} محدد</span>
           <Button
-            variant="brand"
             size="sm"
             className="ms-auto"
             onClick={() => {

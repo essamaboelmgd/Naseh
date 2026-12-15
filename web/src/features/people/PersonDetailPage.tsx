@@ -8,6 +8,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button-style';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ErrorNote } from '@/components/ui/Alert';
@@ -132,7 +133,6 @@ export function PersonDetailPage() {
             <div className="flex flex-wrap gap-2">
               {owedToMe && (
                 <Button
-                  variant="brand"
                   size="sm"
                   icon={<HandCoins className="size-4" />}
                   onClick={() => {
@@ -194,7 +194,7 @@ export function PersonDetailPage() {
         <Card className="flex flex-col gap-2 p-4">
           <Link
             to={`/people/${data.id}/statement`}
-            className="inline-flex h-11 items-center gap-2 rounded-pill px-5 text-body-strong hover:bg-ink-900/5"
+            className={buttonClass({ variant: 'ghost', className: 'justify-start' })}
           >
             <FileText className="size-5" aria-hidden />
             كشف حساب

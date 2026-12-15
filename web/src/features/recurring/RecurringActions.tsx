@@ -24,7 +24,6 @@ export function RecurringActions({ item, showUndo = false }: RecurringActionsPro
           <>
             <Button
               size="sm"
-              variant="brand"
               onClick={() => {
                 setPaying(true);
               }}

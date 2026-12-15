@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
-import { PageHeader } from '@/components/layout/AppShell';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';

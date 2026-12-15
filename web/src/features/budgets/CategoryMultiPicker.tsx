@@ -1,4 +1,5 @@
 import type { Category } from '@/lib/api/client';
+import { chipClass } from '@/components/ui/chip-style';
 import { cn } from '@/lib/cn';
 import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
 import { TONE_CLASSES } from '@/features/finance/tones';
@@ -31,17 +32,11 @@ export function CategoryMultiPicker({ categories, value, onToggle, error }: Prop
               onClick={() => {
                 onToggle(category.id);
               }}
-              className={cn(
-                'inline-flex h-10 items-center gap-2 rounded-pill border ps-1.5 pe-3.5 text-caption-medium transition-colors',
-                active
-                  ? 'border-ink-900 bg-ink-900 text-white'
-                  : 'border-line-default bg-bg-surface text-ink-900 hover:border-ink-400',
-                category.parentId && 'text-caption',
-              )}
+              className={chipClass(active, cn('ps-1.5', category.parentId && 'font-normal'))}
             >
               <span
                 className={cn(
-                  'grid size-7 place-items-center rounded-full [&_svg]:size-3.5',
+                  'grid size-6 place-items-center rounded-full [&_svg]:size-3.5',
                   active ? 'bg-white/15 text-white' : TONE_CLASSES[category.tone],
                 )}
                 aria-hidden

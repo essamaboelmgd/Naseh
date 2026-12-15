@@ -1,7 +1,8 @@
-import { ChevronLeft, Search } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
+import { SearchField } from '@/components/ui/SearchField';
 import { Link } from 'react-router';
-import { PageHeader } from '@/components/layout/AppShell';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -15,7 +16,7 @@ import { STATUS_LABELS } from './labels';
 
 const PAGE_SIZE = 20;
 const filterClass =
-  'h-11 rounded-sm border border-line-default bg-bg-surface px-3 text-body focus:border-ink-900 focus:outline-none';
+  'h-[46px] rounded-sm border border-line-default bg-bg-surface px-3 text-body focus:border-brand-500 focus:outline-none';
 
 export function UsersPage() {
   const [search, setSearch] = useState('');
@@ -40,23 +41,16 @@ export function UsersPage() {
         description={users.data ? `${formatCount(users.data.meta.total)} مستخدم` : undefined}
       />
       <div className="mb-5 flex flex-col gap-3 md:flex-row">
-        <label className="relative flex-1">
-          <span className="sr-only">بحث</span>
-          <Search
-            className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-ink-400"
-            aria-hidden
-          />
-          <input
-            type="search"
-            placeholder="ابحث بالاسم أو الرقم أو الإيميل"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            className={`${filterClass} w-full ps-9`}
-          />
-        </label>
+        <SearchField
+          label="بحث"
+          className="flex-1"
+          placeholder="ابحث بالاسم أو الرقم أو الإيميل"
+          value={search}
+          onChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+        />
         <div className="grid grid-cols-2 gap-3 md:flex">
           <select
             aria-label="الخطة"

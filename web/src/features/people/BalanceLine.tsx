@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 
 type Line = Pick<DebtBalance, 'net' | 'currency'>;
 
-/** «ليك ٥٠٠» or «عليك ٣٠٠», one line per currency. */
+/** «ليك 500» or «عليك 300», one line per currency. */
 export function BalanceLine({ net, currency }: Line) {
   if (net === 0) return <span className="text-caption text-ink-600">متساوي</span>;
   const direction = net > 0 ? 'LENT' : 'BORROWED';

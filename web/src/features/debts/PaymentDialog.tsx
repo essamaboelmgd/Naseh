@@ -50,7 +50,7 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
           <Button variant="ghost" onClick={onClose}>
             إلغاء
           </Button>
-          <Button variant="brand" loading={pay.isPending} onClick={submit}>
+          <Button loading={pay.isPending} onClick={submit}>
             سجّل السداد
           </Button>
         </>

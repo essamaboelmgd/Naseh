@@ -33,7 +33,7 @@ export function AdjustDialog({ account, onClose }: { account: Account; onClose: 
           <Button variant="ghost" onClick={onClose}>
             إلغاء
           </Button>
-          <Button variant="brand" loading={adjust.isPending} onClick={submit}>
+          <Button loading={adjust.isPending} onClick={submit}>
             احفظ الرصيد
           </Button>
         </>

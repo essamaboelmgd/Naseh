@@ -1,16 +1,18 @@
-import { ChevronLeft, LogOut, Shield } from 'lucide-react';
+import { ChevronLeft, LogOut, PiggyBank, Shield, HandCoins } from 'lucide-react';
 import { Link } from 'react-router';
-import { PageHeader } from '@/components/layout/AppShell';
+import { ACCOUNT_MENU } from '@/app/nav';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
-import { APP_NAV } from '@/app/nav';
 import { useMe, useSignOut } from '@/features/auth/session-hooks';
 
-/** What does not fit in the phone's bottom bar. */
+/** The phone's way to everything without a tab, opened from the avatar on the home screen. */
 export function MorePage() {
   const me = useMe();
   const signOut = useSignOut();
   const links = [
-    ...APP_NAV.filter((item) => item.secondary),
+    { to: '/budgets', label: 'الميزانيات', icon: PiggyBank },
+    { to: '/debts', label: 'الديون', icon: HandCoins },
+    ...ACCOUNT_MENU.flatMap((item) => (item.to ? [{ ...item, to: item.to }] : [])),
     ...(me.data?.user.role === 'ADMIN' ? [{ to: '/admin', label: 'الأدمن', icon: Shield }] : []),
   ];
   return (

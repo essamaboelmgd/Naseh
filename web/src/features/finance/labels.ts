@@ -62,5 +62,5 @@ export function signedAmount(transaction: Transaction, accountId?: string) {
 
 export function formatSigned(value: number) {
   if (value === 0) return formatAmount(0);
-  return `${value > 0 ? '+' : '−'}${formatAmount(Math.abs(value))}`;
+  return `${value > 0 ? '+' : '−'} ${formatAmount(Math.abs(value))}`;
 }

@@ -45,3 +45,36 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The green hero surface: Figma gradient brand/400 to brand/500. */
+@utility bg-hero {
+  background-image: linear-gradient(149deg, var(--color-brand-400) 0%, var(--color-brand-500) 71%);
+}
+
+/* On phones the recording sheet's fields are rows of one soft list, label beside value. */
+@media (width < 640px) {
+  .sheet-list {
+    gap: 0;
+    padding: 4px;
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-soft);
+  }
+
+  .sheet-list [data-field] {
+    flex-flow: row wrap;
+    align-items: center;
+    padding-inline-start: 12px;
+  }
+
+  .sheet-list [data-field] > label {
+    flex-shrink: 0;
+    color: var(--color-ink-600);
+  }
+
+  .sheet-list [data-field] > div {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    background: transparent;
+  }
+}

@@ -80,7 +80,7 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
           <Button variant="ghost" onClick={onClose}>
             إلغاء
           </Button>
-          <Button variant="brand" loading={pending} onClick={submit}>
+          <Button loading={pending} onClick={submit}>
             {debt ? 'احفظ' : 'ضيف الدين'}
           </Button>
         </>

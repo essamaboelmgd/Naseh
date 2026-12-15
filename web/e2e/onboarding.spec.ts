@@ -23,10 +23,21 @@ test('a new user signs in, sets up, starts a trial and signs out', async ({ page
   await snapshot(page, 'setup', info.project.name);
 
   await page.getByLabel('اسمك').fill('منى');
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await expect(page.getByRole('heading', { name: 'فلوسك فين؟' })).toBeVisible();
+  await page.getByRole('checkbox', { name: 'نقدي' }).check();
+  await page.getByLabel('رصيد نقدي').fill('3200');
+  await page.getByRole('checkbox', { name: 'CIB' }).check();
+  await page.getByLabel('رصيد CIB').fill('8200');
+  await expect(page.getByText('إجمالي فلوسك: 11,400')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'setup-accounts', info.project.name);
+  await page.getByRole('button', { name: 'التالي' }).click();
   await page.getByLabel('مرتبك بينزل يوم كام؟').selectOption('25');
   await page.getByRole('button', { name: 'يلا بينا' }).click();
 
   await expect(page.getByRole('heading', { name: /منى/ })).toBeVisible();
+  await expect(page.getByText('8,200').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'home', info.project.name);
 

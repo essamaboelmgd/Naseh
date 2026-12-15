@@ -7,7 +7,7 @@ import { formatCount } from '@/lib/format';
 export function DebtsCard({ debts, currency }: { debts: Dashboard['debts']; currency: string }) {
   const empty = debts.lent === 0 && debts.borrowed === 0;
   return (
-    <Card className="p-6">
+    <Card className="p-5">
       <CardHeader
         title="الديون"
         action={

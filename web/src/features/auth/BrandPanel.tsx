@@ -1,46 +1,74 @@
 import { Check, MessageSquareText } from 'lucide-react';
-import { Logo } from '@/components/ui/Logo';
+import { PhoneArt } from './PhoneArt';
 
+const floating =
+  'absolute flex animate-rise flex-col gap-1.5 rounded-[18px] bg-white p-3.5 shadow-float';
+
+/** Illustration only: the figures are the design's example, not anyone's money. */
 export function BrandPanel() {
   return (
-    <aside className="relative hidden overflow-hidden rounded-[32px] bg-linear-135 from-brand-400 to-brand-700 p-12 text-white lg:flex lg:flex-col">
-      <div aria-hidden className="absolute -top-24 -left-24 size-80 rounded-full bg-white/10" />
-      <div aria-hidden className="absolute -right-20 -bottom-32 size-96 rounded-full bg-white/5" />
+    <div className="hidden p-4 lg:block">
+      <aside className="relative h-full min-h-[760px] overflow-hidden rounded-[32px] bg-[linear-gradient(140deg,var(--color-brand-400)_0%,var(--color-brand-700)_71%)] text-white">
+        <div
+          aria-hidden
+          className="absolute -top-[140px] -right-28 size-[520px] rounded-full bg-white/8"
+        />
+        <div
+          aria-hidden
+          className="absolute top-[560px] -left-[120px] size-[400px] rounded-full bg-white/8"
+        />
 
-      <Logo tone="light" className="relative" />
+        <div className="relative flex flex-col gap-4 px-8 pt-14 xl:px-14">
+          <h2 className="text-[34px] leading-[1.25] font-bold tracking-[-0.02em] xl:text-[46px]">
+            مصاريفك بتتسجل لوحدها،
+            <br />
+            وانت مطمّن.
+          </h2>
+          <p className="max-w-[460px] text-[16px] leading-[1.6] text-white/85">
+            ناصح بيقرا رسايل البنك والمحفظة، وبيقولك كل يوم تقدر تصرف كام من غير ما تكتب حاجة.
+          </p>
+        </div>
 
-      <div className="relative mt-auto flex flex-col gap-4">
-        <h2 className="text-[44px] leading-[1.2] font-bold text-balance">
-          مصاريفك بتتسجل لوحدها،
-          <br />
-          وانت مطمّن.
-        </h2>
-        <p className="max-w-md text-[17px] leading-relaxed text-white/80">
-          ناصح بيقرا رسايل البنك، يسجّل ويصنّف، ويقولك كل يوم تقدر تصرف كام لحد المرتب.
-        </p>
-      </div>
-
-      <div className="relative mt-10 flex max-w-sm flex-col gap-3" aria-hidden>
-        <div className="flex animate-rise items-start gap-3 rounded-md bg-white p-4 text-ink-900 shadow-float">
-          <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-info-50 text-info-500">
-            <MessageSquareText className="size-4" />
-          </span>
-          <div dir="ltr" className="text-left">
-            <p className="text-micro text-ink-600">CIB · SMS</p>
-            <p className="text-caption-medium">Card 7713 charged EGP 185.00 at TALABAT</p>
+        <div
+          aria-hidden
+          dir="ltr"
+          className="absolute top-[330px] left-1/2 h-[560px] w-[768px] origin-top -translate-x-1/2 scale-[0.68] xl:scale-90 min-[90rem]:scale-100"
+        >
+          <PhoneArt />
+          <div dir="rtl" className={`${floating} top-[90px] left-9 w-[250px] text-ink-900`}>
+            <p className="flex items-center gap-1.5 text-micro text-ink-600">
+              <MessageSquareText className="size-3.5" />
+              رسالة من CIB · دلوقتي
+            </p>
+            <p dir="ltr" className="text-caption-medium">
+              Card 7713 charged EGP 185.00 at TALABAT
+            </p>
+          </div>
+          <div
+            dir="rtl"
+            className="absolute top-[230px] left-[472px] flex animate-rise items-center gap-2.5 rounded-pill bg-ink-900 py-3 ps-3.5 pe-4 whitespace-nowrap shadow-float [animation-delay:120ms]"
+          >
+            <span className="grid size-6 place-items-center rounded-full bg-brand-500">
+              <Check className="size-3.5" strokeWidth={3} />
+            </span>
+            <span className="text-body-strong">اتسجلت: طلبات · 185 ج.م</span>
+            <span className="text-caption-medium text-brand-400">تراجع</span>
+          </div>
+          <div
+            dir="rtl"
+            className={`${floating} top-[310px] left-14 w-[200px] text-ink-900 [animation-delay:240ms]`}
+          >
+            <p className="text-caption-medium text-ink-600">تقدر تصرف النهارده</p>
+            <p className="flex items-end gap-1">
+              <span className="text-number-l">420</span>
+              <span className="text-caption-medium text-ink-600">ج.م</span>
+            </p>
+            <span className="h-1.5 rounded-pill bg-bg-soft">
+              <span className="block h-full w-[70%] rounded-pill bg-brand-500" />
+            </span>
           </div>
         </div>
-        <div className="flex animate-rise items-center gap-2.5 self-start rounded-pill bg-ink-900 py-2.5 ps-3 pe-4 [animation-delay:120ms]">
-          <span className="grid size-6 place-items-center rounded-full bg-brand-500">
-            <Check className="size-3.5" strokeWidth={3} />
-          </span>
-          <span className="text-caption-medium">اتسجلت: طلبات · 185 ج.م</span>
-        </div>
-        <div className="flex animate-rise items-center justify-between rounded-md bg-accent-500 px-5 py-4 text-ink-900 shadow-float [animation-delay:240ms]">
-          <span className="text-body-strong">تقدر تصرف النهارده</span>
-          <span className="tabular text-number-m">420 ج.م</span>
-        </div>
-      </div>
-    </aside>
+      </aside>
+    </div>
   );
 }

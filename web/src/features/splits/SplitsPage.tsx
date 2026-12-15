@@ -1,7 +1,8 @@
 import { Plus, Receipt } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button-style';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { PageHeader } from '@/components/layout/AppShell';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -19,10 +20,7 @@ export function SplitsPage() {
   const splits = useSplits(page);
 
   const newButton = (
-    <Link
-      to="/splits/new"
-      className="inline-flex h-11 items-center gap-2 rounded-pill bg-ink-900 px-5 text-body-strong text-white hover:bg-ink-900/90"
-    >
+    <Link to="/splits/new" className={buttonClass({})}>
       <Plus className="size-5" aria-hidden />
       تقسيم جديد
     </Link>

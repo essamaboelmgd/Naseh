@@ -68,7 +68,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
           <Button variant="ghost" onClick={onClose}>
             إلغاء
           </Button>
-          <Button variant="brand" loading={mutation.isPending} onClick={submit}>
+          <Button loading={mutation.isPending} onClick={submit}>
             {budget ? 'احفظ' : 'ضيف الميزانية'}
           </Button>
         </>
@@ -122,7 +122,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
         <Input
           label="نبّهني لما أوصل لـ"
           inputMode="numeric"
-          addon="٪"
+          addon="%"
           value={state.alertPercent}
           error={errors.alertPercent}
           onChange={(event) => {

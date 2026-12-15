@@ -1,13 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { adminPhone, expectNoHorizontalOverflow, signIn, snapshot, uniquePhone } from './helpers';
+import {
+  adminPhone,
+  completeSetup,
+  expectNoHorizontalOverflow,
+  signIn,
+  snapshot,
+  uniquePhone,
+} from './helpers';
 
 test('the admin grants a plan and suspends a user', async ({ browser }, info) => {
   const customerPage = await browser.newPage();
   const customerPhone = uniquePhone(info.project.name);
   await signIn(customerPage, customerPhone);
-  await customerPage.getByLabel('اسمك').fill(`كريم ${info.project.name}`);
-  await customerPage.getByRole('button', { name: 'يلا بينا' }).click();
-  await expect(customerPage.getByRole('heading', { name: /كريم/ })).toBeVisible();
+  await completeSetup(customerPage, `كريم ${info.project.name}`);
 
   const page = await browser.newPage();
   await signIn(page, adminPhone(info.project.name));
@@ -54,9 +59,7 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
 
 test('regular users cannot open the admin console', async ({ page }, info) => {
   await signIn(page, uniquePhone(info.project.name));
-  await page.getByLabel('اسمك').fill('مستخدم');
-  await page.getByRole('button', { name: 'يلا بينا' }).click();
-  await expect(page.getByRole('heading', { name: /مستخدم/ })).toBeVisible();
+  await completeSetup(page, 'مستخدم');
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/$/);
 });

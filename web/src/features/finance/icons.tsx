@@ -5,8 +5,9 @@ import { ACCOUNT_ICONS, ACCOUNT_TONES, CATEGORY_ICONS } from './icon-maps';
 import { TONE_CLASSES, type Tone } from './tones';
 
 const SIZES = {
-  sm: 'size-9 rounded-[10px] [&_svg]:size-4',
-  md: 'size-11 rounded-sm [&_svg]:size-5',
+  sm: 'size-9 rounded-xs [&_svg]:size-4',
+  md: 'size-10 rounded-sm [&_svg]:size-5',
+  lg: 'size-14 rounded-field [&_svg]:size-6',
 };
 
 interface BadgeIconProps {

@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { chipClass } from '@/components/ui/chip-style';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
-import { cn } from '@/lib/cn';
 import { newItem, toggleAssignee, type ItemDraft, type ParticipantDraft } from './split-form';
 
 interface ItemsEditorProps {
@@ -66,12 +66,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
                     onClick={() => {
                       update(item.key, toggleAssignee(item, participant.key));
                     }}
-                    className={cn(
-                      'h-8 rounded-pill border px-3 text-caption-medium transition-colors',
-                      on
-                        ? 'border-brand-500 bg-brand-50 text-brand-600'
-                        : 'border-line-default text-ink-600 hover:border-ink-400',
-                    )}
+                    className={chipClass(on)}
                   >
                     {participant.name}
                   </button>

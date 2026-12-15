@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
 
 export function UpcomingCard({ items }: { items: Dashboard['upcoming'] }) {
   return (
-    <Card className="p-6">
+    <Card className="p-5">
       <CardHeader
         title="مدفوعات جاية"
         action={

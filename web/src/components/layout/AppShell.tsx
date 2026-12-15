@@ -1,156 +1,121 @@
-import { Ellipsis, LogOut, type LucideIcon } from 'lucide-react';
+import { Bell, Plus, Search, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
-import { useMe, useSignOut } from '@/features/auth/session-hooks';
 import { cn } from '@/lib/cn';
-import { formatPhone } from '@/lib/format';
+import { AccountMenu } from './AccountMenu';
+import { isActive, type NavMatch } from './nav-match';
 
-export interface NavItem {
-  to: string;
+export interface NavItem extends NavMatch {
   label: string;
+}
+
+export interface BottomItem extends NavItem {
   icon: LucideIcon;
-  end?: boolean;
-  /** Moves to the "المزيد" tab on small screens. */
-  secondary?: boolean;
 }
 
 interface AppShellProps {
   nav: readonly NavItem[];
-  footerLink?: NavItem | undefined;
+  bottomNav: readonly BottomItem[];
+  /** Puts the record button in the middle of the phone bar. */
+  onRecord?: () => void;
+  adminLink?: boolean;
   badge?: ReactNode;
 }
 
-export function AppShell({ nav, footerLink, badge }: AppShellProps) {
-  const me = useMe();
-  const signOut = useSignOut();
-  const user = me.data?.user;
+const circle =
+  'grid size-10 place-items-center rounded-full border border-line-default bg-bg-surface text-ink-900 hover:bg-bg-soft';
+
+export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShellProps) {
   const { pathname } = useLocation();
-  const secondary = nav.filter((item) => item.secondary);
-  const barItems = [
-    ...nav.filter((item) => !item.secondary),
-    ...(secondary.length ? [] : footerLink ? [footerLink] : []),
-  ];
-  const moreActive = pathname === '/more' || secondary.some((item) => pathname.startsWith(item.to));
-  const initial = user?.name?.trim().charAt(0) ?? 'ن';
+  const half = onRecord ? Math.ceil(bottomNav.length / 2) : bottomNav.length;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_minmax(0,1fr)] print:block">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-e border-line-default bg-bg-surface px-4 py-6 lg:flex print:hidden">
-        <div className="flex items-center justify-between px-3">
-          <Logo />
+    <div className="flex min-h-dvh flex-col pb-28 lg:pb-0">
+      <header className="hidden items-center justify-between gap-4 px-8 py-4 lg:flex print:hidden">
+        <div className="flex w-52 items-center gap-3">
+          <Link to="/" aria-label="ناصح">
+            <Logo />
+          </Link>
           {badge}
         </div>
-        <nav aria-label="القائمة الرئيسية" className="flex flex-col gap-1">
-          {nav.map((item) => (
-            <SideLink key={item.to} item={item} />
-          ))}
+        <nav
+          aria-label="القائمة الرئيسية"
+          className="flex items-center gap-1 rounded-pill border border-line-default bg-bg-surface p-1"
+        >
+          {nav.map((item) => {
+            const active = isActive(item, pathname);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex h-[37px] items-center rounded-pill px-4 whitespace-nowrap transition-colors',
+                  active
+                    ? 'bg-ink-900 text-body-strong text-white'
+                    : 'text-caption-medium text-ink-600 hover:text-ink-900',
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="mt-auto flex flex-col gap-1">
-          {footerLink && <SideLink item={footerLink} />}
-          <div className="mt-3 flex items-center gap-3 rounded-md bg-bg-soft p-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-500 text-body-strong text-white">
-              {initial}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-body-strong">{user?.name ?? 'أهلاً'}</p>
-              <p className="truncate text-micro text-ink-600" dir="ltr">
-                {user?.phone ? formatPhone(user.phone) : (user?.email ?? '')}
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label="خروج"
-              onClick={() => void signOut()}
-              className="grid size-9 place-items-center rounded-full text-ink-600 hover:bg-bg-surface hover:text-danger-500"
-            >
-              <LogOut className="size-4" />
-            </button>
-          </div>
+        <div className="flex w-52 items-center justify-end gap-2.5">
+          <Link to="/transactions" state={{ search: true }} aria-label="دوّر" className={circle}>
+            <Search className="size-5" aria-hidden />
+          </Link>
+          <Link to="/notifications" aria-label="التنبيهات" className={circle}>
+            <Bell className="size-5" aria-hidden />
+          </Link>
+          <AccountMenu adminLink={adminLink} />
         </div>
-      </aside>
+      </header>
 
-      <div className="flex min-h-dvh flex-col pb-20 lg:pb-0">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line-default bg-bg-canvas/90 px-5 py-3 backdrop-blur lg:hidden print:hidden">
-          <Logo className="[&_svg]:size-8" />
-          {badge}
-        </header>
-        <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-6 lg:px-10 lg:py-10 print:max-w-none print:p-0">
-          <Outlet />
-        </main>
-      </div>
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 pt-5 lg:px-8 lg:pb-10 print:max-w-none print:p-0">
+        <Outlet />
+      </main>
 
       <nav
         aria-label="القائمة"
-        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line-default bg-bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
+        className="fixed inset-x-[18px] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 mx-auto flex h-[68px] max-w-[420px] items-center rounded-pill border border-line-default bg-bg-surface px-2 shadow-float lg:hidden print:hidden"
       >
-        {barItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end ?? false}
-            className={({ isActive }) =>
-              cn(
-                'flex h-16 flex-1 flex-col items-center justify-center gap-1 text-micro transition-colors',
-                isActive ? 'text-ink-900' : 'text-ink-400',
-              )
-            }
-          >
-            <item.icon className="size-5" aria-hidden />
-            {item.label}
-          </NavLink>
+        {bottomNav.slice(0, half).map((item) => (
+          <BottomLink key={item.to} item={item} active={isActive(item, pathname)} />
         ))}
-        {secondary.length > 0 && (
-          <NavLink
-            to="/more"
-            className={cn(
-              'flex h-16 flex-1 flex-col items-center justify-center gap-1 text-micro transition-colors',
-              moreActive ? 'text-ink-900' : 'text-ink-400',
-            )}
-          >
-            <Ellipsis className="size-5" aria-hidden />
-            المزيد
-          </NavLink>
+        {onRecord && (
+          <div className="flex flex-1 justify-center">
+            <button
+              type="button"
+              aria-label="سجّل عملية"
+              onClick={onRecord}
+              className="grid size-[50px] place-items-center rounded-full bg-ink-900 text-white"
+            >
+              <Plus className="size-6" aria-hidden />
+            </button>
+          </div>
         )}
+        {bottomNav.slice(half).map((item) => (
+          <BottomLink key={item.to} item={item} active={isActive(item, pathname)} />
+        ))}
       </nav>
     </div>
   );
 }
 
-function SideLink({ item }: { item: NavItem }) {
+function BottomLink({ item, active }: { item: BottomItem; active: boolean }) {
   return (
-    <NavLink
+    <Link
       to={item.to}
-      end={item.end ?? false}
-      className={({ isActive }) =>
-        cn(
-          'flex h-11 items-center gap-3 rounded-sm px-3 text-body-strong transition-colors',
-          isActive ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-bg-soft hover:text-ink-900',
-        )
-      }
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'flex h-full flex-1 flex-col items-center justify-center gap-1 text-micro whitespace-nowrap',
+        active ? 'font-semibold text-ink-900' : 'text-ink-400',
+      )}
     >
-      <item.icon className="size-5" aria-hidden />
+      <item.icon className="size-6" aria-hidden />
       {item.label}
-    </NavLink>
-  );
-}
-
-export function PageHeader({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description?: string;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-h1">{title}</h1>
-        {description && <p className="text-body text-ink-600">{description}</p>}
-      </div>
-      {action}
-    </div>
+    </Link>
   );
 }

@@ -44,7 +44,7 @@ export function validateBudget(state: BudgetFormState): BudgetFormErrors {
   if (state.name.trim().length < 2) errors.name = 'اكتب اسم للميزانية.';
   if (parsePounds(state.amount) === null) errors.amount = 'اكتب مبلغ أكبر من صفر.';
   if (state.categoryIds.length === 0) errors.categoryIds = 'اختار فئة واحدة على الأقل.';
-  if (alertOf(state.alertPercent) === null) errors.alertPercent = 'اكتب نسبة من ١ لـ ١٠٠.';
+  if (alertOf(state.alertPercent) === null) errors.alertPercent = 'اكتب نسبة من 1 لـ 100.';
   return errors;
 }
 

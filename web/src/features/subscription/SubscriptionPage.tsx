@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { PageHeader } from '@/components/layout/AppShell';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';

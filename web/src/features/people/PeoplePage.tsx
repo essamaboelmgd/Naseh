@@ -1,7 +1,8 @@
-import { Plus, Search, Users } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import { useState } from 'react';
+import { SearchField } from '@/components/ui/SearchField';
 import { Link, useNavigate } from 'react-router';
-import { PageHeader } from '@/components/layout/AppShell';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -37,22 +38,12 @@ export function PeoplePage() {
     <>
       <PageHeader title="الناس" description="اللي بتتعامل معاهم في الفلوس." action={addButton} />
       <div className="flex flex-col gap-6">
-        <label className="relative block">
-          <span className="sr-only">دوّر بالاسم</span>
-          <Search
-            className="pointer-events-none absolute inset-y-0 start-4 my-auto size-5 text-ink-400"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={search}
-            placeholder="دوّر بالاسم أو اسم تاني"
-            onChange={(event) => {
-              setSearch(event.target.value);
-            }}
-            className="h-12 w-full rounded-pill border border-line-default bg-bg-surface ps-12 pe-4 text-body placeholder:text-ink-400 focus:border-ink-900 focus:outline-none"
-          />
-        </label>
+        <SearchField
+          label="دوّر بالاسم"
+          value={search}
+          placeholder="دوّر بالاسم أو اسم تاني"
+          onChange={setSearch}
+        />
 
         {people.isError ? (
           <ErrorNote message={messageFor(people.error)} />

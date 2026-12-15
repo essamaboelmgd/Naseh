@@ -1,0 +1,87 @@
+import type { LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { cn } from '@/lib/cn';
+
+export interface MenuItem {
+  label: string;
+  icon: LucideIcon;
+  to?: string;
+  onSelect?: () => void;
+  danger?: boolean;
+}
+
+interface MenuProps {
+  label: string;
+  trigger: ReactNode;
+  triggerClassName: string;
+  items: readonly MenuItem[];
+  header?: ReactNode;
+}
+
+const itemClass =
+  'flex h-11 w-full items-center gap-3 rounded-sm px-3 text-body-strong hover:bg-bg-soft';
+
+/** A small card of links that opens under its trigger. */
+export function Menu({ label, trigger, triggerClassName, items, header }: MenuProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      const escape = event instanceof KeyboardEvent && event.key === 'Escape';
+      const outside = event.type === 'pointerdown' && !ref.current?.contains(event.target as Node);
+      if (escape || outside) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((current) => !current);
+        }}
+        className={triggerClassName}
+      >
+        {trigger}
+      </button>
+      {open && (
+        <div className="absolute end-0 top-full z-30 mt-2 flex w-60 flex-col rounded-md border border-line-default bg-bg-surface p-2 shadow-float">
+          {header}
+          {items.map((item) => {
+            const content = (
+              <>
+                <item.icon className="size-[18px]" aria-hidden />
+                {item.label}
+              </>
+            );
+            const className = cn(itemClass, item.danger && 'text-danger-500');
+            const select = () => {
+              setOpen(false);
+              item.onSelect?.();
+            };
+            return item.to ? (
+              <Link key={item.label} to={item.to} className={className} onClick={select}>
+                {content}
+              </Link>
+            ) : (
+              <button key={item.label} type="button" className={className} onClick={select}>
+                {content}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

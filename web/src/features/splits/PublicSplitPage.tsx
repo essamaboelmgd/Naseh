@@ -90,9 +90,9 @@ function SplitBody({ split, claiming, error, onClaim }: SplitBodyProps) {
         <Money value={split.total} currency={split.currency} size="xl" />
         {(split.taxPercent > 0 || split.servicePercent > 0) && (
           <p className="text-caption text-ink-600">
-            {split.taxPercent > 0 && `شامل ضريبة ${formatCount(split.taxPercent)}٪`}
+            {split.taxPercent > 0 && `شامل ضريبة ${formatCount(split.taxPercent)}%`}
             {split.taxPercent > 0 && split.servicePercent > 0 && ' و'}
-            {split.servicePercent > 0 && `خدمة ${formatCount(split.servicePercent)}٪`}
+            {split.servicePercent > 0 && `خدمة ${formatCount(split.servicePercent)}%`}
           </p>
         )}
       </Card>
@@ -143,7 +143,6 @@ function SplitBody({ split, claiming, error, onClaim }: SplitBodyProps) {
                 <Money value={participant.share} currency={split.currency} />
                 {!done && (
                   <Button
-                    variant="brand"
                     size="sm"
                     loading={claiming}
                     aria-label={`حوّلت ${participant.name}`}

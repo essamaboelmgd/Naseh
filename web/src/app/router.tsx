@@ -17,6 +17,9 @@ import { DebtsPage } from '@/features/debts/DebtsPage';
 import { PeoplePage } from '@/features/people/PeoplePage';
 import { PersonDetailPage } from '@/features/people/PersonDetailPage';
 import { StatementPage } from '@/features/people/StatementPage';
+import { ComingSoonPage } from '@/features/soon/ComingSoonPage';
+import { SOON_TOPICS } from '@/features/soon/topics';
+import { PublicSoonPage } from '@/features/soon/PublicSoonPage';
 import { PublicSplitPage } from '@/features/splits/PublicSplitPage';
 import { SplitBuilderPage } from '@/features/splits/SplitBuilderPage';
 import { SplitDetailPage } from '@/features/splits/SplitDetailPage';
@@ -39,6 +42,7 @@ export const router = createBrowserRouter([
     ),
   },
   { path: '/s/:token', element: <PublicSplitPage /> },
+  { path: '/soon/:topic', element: <PublicSoonPage /> },
   {
     path: '/setup',
     element: (
@@ -78,6 +82,16 @@ export const router = createBrowserRouter([
           { path: 'more', element: <MorePage /> },
           { path: 'subscription', element: <SubscriptionPage /> },
           { path: 'settings', element: <SettingsPage /> },
+          { path: 'plan', element: <ComingSoonPage topic={SOON_TOPICS.plan} /> },
+          { path: 'net-worth', element: <ComingSoonPage topic={SOON_TOPICS.netWorth} /> },
+          { path: 'naseh', element: <ComingSoonPage topic={SOON_TOPICS.naseh} /> },
+          {
+            path: 'notifications',
+            element: <ComingSoonPage topic={SOON_TOPICS.notifications} />,
+          },
+          { path: 'export', element: <ComingSoonPage topic={SOON_TOPICS.export} /> },
+          { path: 'import', element: <ComingSoonPage topic={SOON_TOPICS.import} /> },
+          { path: 'capture', element: <ComingSoonPage topic={SOON_TOPICS.capture} /> },
         ],
       },
       {

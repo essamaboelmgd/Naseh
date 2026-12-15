@@ -42,9 +42,33 @@ export async function snapshot(page: Page, name: string, projectName: string) {
   });
 }
 
-/** Subscription and settings sit behind the "المزيد" tab on small screens. */
+/** Desktop has top tabs and an avatar menu; phones go home, then behind the avatar. */
 export async function openSecondary(page: Page, name: string) {
-  const more = page.getByRole('link', { name: 'المزيد' });
-  if (await more.isVisible()) await more.click();
-  await page.getByRole('link', { name }).filter({ visible: true }).first().click();
+  const account = page.getByRole('button', { name: 'حسابك' });
+  if (await account.isVisible()) {
+    const tab = page
+      .getByRole('navigation', { name: 'القائمة الرئيسية' })
+      .getByRole('link', { name, exact: true });
+    if (await tab.isVisible()) {
+      await tab.click();
+      return;
+    }
+    await account.click();
+  } else {
+    await page
+      .getByRole('navigation', { name: 'القائمة', exact: true })
+      .getByRole('link', { name: 'الرئيسية' })
+      .click();
+    await page.getByRole('link', { name: 'المزيد' }).click();
+  }
+  await page.getByRole('link', { name, exact: true }).filter({ visible: true }).first().click();
+}
+
+/** Walks the three setup steps, skipping the accounts and the salary day. */
+export async function completeSetup(page: Page, name: string) {
+  await page.getByLabel('اسمك').fill(name);
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await page.getByRole('button', { name: 'يلا بينا' }).click();
+  await expect(page.getByRole('heading', { name: new RegExp(name) })).toBeVisible();
 }

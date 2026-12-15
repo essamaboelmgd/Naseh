@@ -34,7 +34,7 @@ describe('debt labels', () => {
   it('words the due date from the days left', () => {
     expect(debtDueLabel({ status: 'OPEN', daysUntilDue: null })).toBe('من غير ميعاد');
     expect(debtDueLabel({ status: 'OPEN', daysUntilDue: 0 })).toBe('ميعاده النهارده');
-    expect(debtDueLabel({ status: 'OPEN', daysUntilDue: 3 })).toBe('بعد ٣ أيام');
+    expect(debtDueLabel({ status: 'OPEN', daysUntilDue: 3 })).toBe('بعد 3 أيام');
     expect(debtDueLabel({ status: 'OVERDUE', daysUntilDue: -2 })).toBe('متأخر يومين');
     expect(debtDueLabel({ status: 'SETTLED', daysUntilDue: -2 })).toBe('اتسدد');
   });

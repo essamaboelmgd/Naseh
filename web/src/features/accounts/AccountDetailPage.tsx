@@ -83,7 +83,7 @@ export function AccountDetailPage() {
               <div>
                 <AreaChart
                   values={history.map((point) => point.balance)}
-                  label="الرصيد آخر ٣٠ يوم"
+                  label="الرصيد آخر 30 يوم"
                 />
                 {first && last && (
                   <div dir="ltr" className="mt-2 flex justify-between text-micro text-ink-400">

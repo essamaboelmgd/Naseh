@@ -36,7 +36,7 @@ export const DIRECTION_TONE: Record<DebtDirection, string> = {
 
 type DueFields = Pick<Debt, 'status' | 'daysUntilDue'>;
 
-/** "من غير ميعاد", "النهارده", "بعد ٣ أيام", "متأخر يومين". */
+/** "من غير ميعاد", "النهارده", "بعد 3 أيام", "متأخر يومين". */
 export function debtDueLabel(debt: DueFields) {
   if (debt.status === 'SETTLED') return 'اتسدد';
   const days = debt.daysUntilDue;

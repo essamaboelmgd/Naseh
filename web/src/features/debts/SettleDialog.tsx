@@ -39,7 +39,6 @@ export function SettleDialog({
             إلغاء
           </Button>
           <Button
-            variant="brand"
             loading={pending}
             onClick={() => {
               onSubmit(accountId || null);

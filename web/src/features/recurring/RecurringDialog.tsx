@@ -77,7 +77,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
           <Button variant="ghost" onClick={onClose}>
             إلغاء
           </Button>
-          <Button variant="brand" loading={mutation.isPending} onClick={submit}>
+          <Button loading={mutation.isPending} onClick={submit}>
             {item ? 'احفظ' : 'ضيف الدفعة'}
           </Button>
         </>

@@ -17,8 +17,8 @@ export function BudgetBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.min(100, budget.percent)}
-      aria-label={`${budget.name} ${formatCount(budget.percent)}٪`}
-      className={cn('overflow-hidden rounded-pill bg-bg-soft', tall ? 'h-3' : 'h-2')}
+      aria-label={`${budget.name} ${formatCount(budget.percent)}%`}
+      className={cn('overflow-hidden rounded-pill bg-bg-soft', tall ? 'h-2.5' : 'h-1.5')}
     >
       <div
         className={cn('h-full rounded-pill transition-[width]', STATUS_BAR[budget.status])}

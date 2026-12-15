@@ -1,6 +1,6 @@
 import { PiggyBank, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { PageHeader } from '@/components/layout/AppShell';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -67,7 +67,7 @@ export function BudgetsPage() {
                 style={{ width: `${Math.min(100, percent)}%` }}
               />
             </div>
-            <span className="text-caption text-ink-600">{formatCount(percent)}٪ اتصرف</span>
+            <span className="text-caption text-ink-600">{formatCount(percent)}% اتصرف</span>
           </Card>
           <div className="grid gap-4 md:grid-cols-2">
             {list.map((budget) => (

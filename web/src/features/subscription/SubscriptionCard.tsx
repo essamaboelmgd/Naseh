@@ -21,11 +21,11 @@ export function SubscriptionCard({
 
   return (
     <Card className={paid ? 'border-transparent bg-ink-900 text-white' : ''}>
-      <div className="flex flex-col gap-5 p-6">
+      <div className="flex flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <span
-              className={`grid size-11 place-items-center rounded-sm ${paid ? 'bg-brand-500' : 'bg-accent-50 text-[#9A6B00]'}`}
+              className={`grid size-10 place-items-center rounded-sm ${paid ? 'bg-brand-500' : 'bg-accent-50 text-warning-700'}`}
             >
               {paid ? <Crown className="size-5" /> : <Sparkles className="size-5" />}
             </span>

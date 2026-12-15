@@ -55,11 +55,7 @@ export function AreaChart({ values, variant = 'brand', label, className, slots }
       >
         <defs>
           <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-            <stop
-              offset="0%"
-              stopColor={stroke}
-              stopOpacity={variant === 'onBrand' ? 0.35 : 0.25}
-            />
+            <stop offset="0%" stopColor={stroke} stopOpacity={variant === 'onBrand' ? 0.3 : 0.18} />
             <stop offset="100%" stopColor={stroke} stopOpacity={0} />
           </linearGradient>
         </defs>
@@ -73,7 +69,7 @@ export function AreaChart({ values, variant = 'brand', label, className, slots }
               d={line}
               fill="none"
               stroke={stroke}
-              strokeWidth={3}
+              strokeWidth={2.5}
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />
@@ -84,7 +80,7 @@ export function AreaChart({ values, variant = 'brand', label, className, slots }
         <span
           aria-hidden
           className={cn(
-            'absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px]',
+            'absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px]',
             variant === 'onBrand' ? 'border-white bg-brand-500' : 'bg-white',
           )}
           style={{

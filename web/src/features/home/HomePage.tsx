@@ -1,29 +1,25 @@
-import { Plus, WalletCards } from 'lucide-react';
+import { WalletCards } from 'lucide-react';
 import { Link } from 'react-router';
-import { PageHeader } from '@/components/layout/AppShell';
 import { ErrorNote } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
-import { Card, CardHeader } from '@/components/ui/Card';
+import { buttonClass } from '@/components/ui/button-style';
+import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useMe } from '@/features/auth/session-hooks';
 import { useDashboard } from '@/features/finance/hooks';
 import { SubscriptionCard } from '@/features/subscription/SubscriptionCard';
-import { Money } from '@/features/finance/Money';
 import { useRecord } from '@/features/transactions/record-context';
-import { TransactionRow } from '@/features/transactions/TransactionRow';
-import { messageFor } from '@/lib/api/client';
+import { messageFor, type Dashboard, type Subscription } from '@/lib/api/client';
+import { AccountsStrip } from './AccountsStrip';
 import { BudgetsCard } from './BudgetsCard';
 import { DebtsCard } from './DebtsCard';
-import { SpendingHero } from './SpendingHero';
+import { HeroCard } from './HeroCard';
+import { HomeHeader, HomeTopBar } from './HomeHeader';
+import { RecentCard } from './RecentCard';
+import { AdvisorSoon, GoalsSoon, SafeToSpendSoon } from './SoonCards';
+import { StatPanels } from './StatPanels';
 import { TopCategories } from './TopCategories';
 import { UpcomingCard } from './UpcomingCard';
-
-function greeting(hour: number) {
-  if (hour < 12) return 'صباح الخير';
-  if (hour < 18) return 'نهارك سعيد';
-  return 'مساء الخير';
-}
 
 export function HomePage() {
   const me = useMe();
@@ -32,94 +28,101 @@ export function HomePage() {
   if (!me.data || dashboard.isPending) return <PageSpinner />;
   if (dashboard.isError) return <ErrorNote message={messageFor(dashboard.error)} />;
   const data = dashboard.data;
+  const name = me.data.user.name ?? '';
   const hasAccounts = data.accounts.accounts.length > 0;
-  const subscription = <SubscriptionCard subscription={me.data.subscription} compact />;
 
   return (
-    <>
-      <PageHeader
-        title={`${greeting(new Date().getHours())}، ${me.data.user.name ?? ''}`}
-        description="ده ملخص فلوسك الشهر ده."
-        action={
-          hasAccounts && (
-            <Button
-              icon={<Plus className="size-5" />}
-              onClick={() => {
+    <div className="flex flex-col gap-5">
+      <HomeHeader
+        name={name}
+        onRecord={
+          hasAccounts
+            ? () => {
                 record();
-              }}
-            >
-              سجّل عملية
-            </Button>
-          )
+              }
+            : null
         }
       />
-      {!hasAccounts ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <Card>
-            <EmptyState
-              icon={<WalletCards className="size-6" />}
-              title="لسه مفيش حسابات"
-              body="ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا."
-            />
-            <div className="flex justify-center pb-8">
-              <Link to="/accounts" className="text-body-strong text-brand-600 hover:underline">
+      {hasAccounts ? (
+        <Overview data={data} name={name} subscription={me.data.subscription} />
+      ) : (
+        <NoAccounts name={name} subscription={me.data.subscription} />
+      )}
+    </div>
+  );
+}
+
+function Overview({
+  data,
+  name,
+  subscription,
+}: {
+  data: Dashboard;
+  name: string;
+  subscription: Subscription;
+}) {
+  return (
+    <>
+      <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_460px]">
+        <div className="max-lg:bg-hero max-lg:-mx-5 max-lg:-mt-10 lg:contents">
+          <HomeTopBar name={name} />
+          <HeroCard dashboard={data} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 max-lg:relative max-lg:-mx-5 max-lg:-mt-6 max-lg:rounded-t-lg max-lg:bg-bg-canvas max-lg:px-5 max-lg:pt-3 lg:contents">
+          <span
+            aria-hidden
+            className="mx-auto h-[5px] w-10 rounded-pill bg-line-default lg:hidden"
+          />
+          <div className="flex min-w-0 flex-col lg:order-3 [&>*]:flex-1">
+            <AccountsStrip accounts={data.accounts.accounts} />
+          </div>
+          <div className="flex flex-col gap-4 lg:order-2 lg:gap-5">
+            <SafeToSpendSoon />
+            <StatPanels dashboard={data} />
+            <AdvisorSoon />
+          </div>
+          <div className="flex flex-col lg:order-4 [&>*]:flex-1">
+            <BudgetsCard budgets={data.budgets} periodEnd={data.period.end} />
+          </div>
+          <div className="flex min-w-0 flex-col lg:order-5 [&>*]:flex-1">
+            <RecentCard transactions={data.recent} />
+          </div>
+          <div className="flex flex-col lg:order-6 [&>*]:flex-1">
+            <GoalsSoon />
+          </div>
+        </div>
+      </div>
+      <div className="grid items-start gap-4 md:grid-cols-2 lg:gap-5 xl:grid-cols-4">
+        <UpcomingCard items={data.upcoming} />
+        <DebtsCard debts={data.debts} currency={data.currency} />
+        <TopCategories dashboard={data} />
+        <SubscriptionCard subscription={subscription} compact />
+      </div>
+    </>
+  );
+}
+
+function NoAccounts({ name, subscription }: { name: string; subscription: Subscription }) {
+  return (
+    <>
+      <div className="max-lg:bg-hero max-lg:-mx-5 max-lg:-mt-10 max-lg:pb-5 lg:hidden">
+        <HomeTopBar name={name} />
+      </div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_460px]">
+        <Card>
+          <EmptyState
+            icon={<WalletCards className="size-6" />}
+            title="لسه مفيش حسابات"
+            body="ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا."
+            action={
+              <Link to="/accounts" className={buttonClass({ className: 'mt-3' })}>
                 ضيف أول حساب
               </Link>
-            </div>
-          </Card>
-          {subscription}
-        </div>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-6">
-            <SpendingHero dashboard={data} />
-            <Card className="p-6">
-              <CardHeader
-                title="آخر العمليات"
-                action={
-                  <Link
-                    to="/transactions"
-                    className="text-caption-medium text-brand-600 hover:underline"
-                  >
-                    كل العمليات
-                  </Link>
-                }
-              />
-              <div className="mt-3 -mx-3">
-                {data.recent.length === 0 ? (
-                  <p className="px-3 py-6 text-body text-ink-600">لسه مسجلتش عمليات الشهر ده.</p>
-                ) : (
-                  data.recent.map((transaction) => (
-                    <TransactionRow key={transaction.id} transaction={transaction} />
-                  ))
-                )}
-              </div>
-            </Card>
-          </div>
-          <div className="flex flex-col gap-6">
-            <Card className="grid grid-cols-2 gap-4 p-6">
-              <div className="flex flex-col gap-1">
-                <span className="text-caption text-ink-600">دخل الشهر</span>
-                <Money
-                  value={data.income.total}
-                  currency={data.currency}
-                  size="m"
-                  className="text-brand-600"
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-caption text-ink-600">كل حساباتك</span>
-                <Money value={data.accounts.summary.total} currency={data.currency} size="m" />
-              </div>
-            </Card>
-            <UpcomingCard items={data.upcoming} />
-            <BudgetsCard budgets={data.budgets} />
-            <DebtsCard debts={data.debts} currency={data.currency} />
-            <TopCategories dashboard={data} />
-            {subscription}
-          </div>
-        </div>
-      )}
+            }
+          />
+        </Card>
+        <SubscriptionCard subscription={subscription} compact />
+      </div>
     </>
   );
 }

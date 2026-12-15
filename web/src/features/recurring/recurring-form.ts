@@ -73,7 +73,7 @@ export function validateRecurring(state: RecurringFormState, paidCount = 0): Rec
   if (parsePounds(state.amount) === null) errors.amount = 'اكتب مبلغ أكبر من صفر.';
   if (!isDateKey(state.nextDueDate)) errors.nextDueDate = 'اختار تاريخ الاستحقاق.';
   const remind = wholeNumber(state.remindDaysBefore);
-  if (remind === null || remind > MAX_REMIND_DAYS) errors.remindDaysBefore = 'من ٠ لـ ٣٠ يوم.';
+  if (remind === null || remind > MAX_REMIND_DAYS) errors.remindDaysBefore = 'من 0 لـ 30 يوم.';
   if (state.kind === 'INSTALLMENT') {
     const total = wholeNumber(state.totalInstallments);
     if (total === null || total < 1 || total > MAX_INSTALLMENTS) {

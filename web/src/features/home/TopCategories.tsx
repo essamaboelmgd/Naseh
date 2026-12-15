@@ -20,7 +20,7 @@ const BAR_TONES: Record<string, string> = {
 export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
   const entries = dashboard.topCategories;
   return (
-    <Card className="p-6">
+    <Card className="p-5">
       <CardHeader title="صرفت على إيه" description="أكبر الفئات الشهر ده" />
       {entries.length === 0 ? (
         <p className="mt-6 text-body text-ink-600">لما تسجّل مصروفات هتظهر هنا مقسمة على الفئات.</p>
@@ -40,7 +40,7 @@ export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={share}
-                  aria-label={`${category.name} ${formatCount(share)}٪`}
+                  aria-label={`${category.name} ${formatCount(share)}%`}
                 >
                   <div
                     className={`h-full rounded-pill ${BAR_TONES[category.tone] ?? 'bg-ink-400'}`}

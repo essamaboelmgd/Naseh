@@ -3,10 +3,10 @@ import { formatAmount } from '@/lib/format';
 import { currencyLabel, formatSigned } from './labels';
 
 const SIZES = {
-  xl: { number: 'text-number-xl', currency: 'text-h3' },
-  l: { number: 'text-number-l', currency: 'text-caption-medium' },
-  m: { number: 'text-number-m', currency: 'text-micro' },
-  s: { number: 'text-body-strong', currency: 'text-micro' },
+  xl: { number: 'text-number-xl', currency: 'text-h2 text-ink-600' },
+  l: { number: 'text-number-l tracking-[-0.01em]', currency: 'text-caption-medium text-ink-600' },
+  m: { number: 'text-number-m', currency: 'text-caption-medium text-ink-600' },
+  s: { number: 'text-body-strong', currency: 'text-body-strong' },
 };
 
 interface MoneyProps {
@@ -14,24 +14,29 @@ interface MoneyProps {
   currency?: string;
   size?: keyof typeof SIZES;
   signed?: boolean;
+  /** Reads as one Arabic sentence, sign first from the right, as the transaction lists write it. */
+  inline?: boolean;
   className?: string;
 }
 
-/** A number with its currency set smaller beside it, the way the designs show money. */
+/** A number with its currency beside it, the way the designs show money. */
 export function Money({
   value,
   currency = 'EGP',
   size = 's',
   signed = false,
+  inline = false,
   className,
 }: MoneyProps) {
-  const tone = signed ? (value > 0 ? 'text-brand-600' : value < 0 ? 'text-ink-900' : '') : '';
+  const tone = signed && value > 0 ? 'text-brand-600' : '';
   return (
-    <span className={cn('inline-flex items-baseline gap-1 tabular', tone, className)}>
-      <span dir="ltr" className={SIZES[size].number}>
+    <span
+      className={cn('tabular inline-flex items-baseline gap-1 whitespace-nowrap', tone, className)}
+    >
+      <span dir={inline ? undefined : 'ltr'} className={SIZES[size].number}>
         {signed ? formatSigned(value) : formatAmount(value)}
       </span>
-      <span className={cn(SIZES[size].currency, 'opacity-70')}>{currencyLabel(currency)}</span>
+      <span className={SIZES[size].currency}>{currencyLabel(currency)}</span>
     </span>
   );
 }

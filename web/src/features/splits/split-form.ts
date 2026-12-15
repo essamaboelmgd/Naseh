@@ -142,8 +142,8 @@ export function validateSplit(state: SplitFormState, now = new Date()): SplitFor
   if (state.title.trim() === '') errors.title = 'اكتب اسم للحساب، مثلاً «عشا الجمعة».';
   if (!isDateKey(state.date)) errors.date = 'اختار تاريخ صح.';
   else if (state.date > todayKey(now)) errors.date = 'التاريخ ده لسه مجاش.';
-  if (parsePercent(state.taxPercent) === null) errors.taxPercent = 'من ٠ لـ ٣٠٪.';
-  if (parsePercent(state.servicePercent) === null) errors.servicePercent = 'من ٠ لـ ٣٠٪.';
+  if (parsePercent(state.taxPercent) === null) errors.taxPercent = 'من 0 لـ 30%.';
+  if (parsePercent(state.servicePercent) === null) errors.servicePercent = 'من 0 لـ 30%.';
   if (state.participants.length < MIN_PARTICIPANTS) {
     errors.participants = 'ضيف شخص واحد على الأقل غيرك.';
   }
@@ -163,7 +163,7 @@ function validateItems(state: SplitFormState): string | undefined {
     if (item.name.trim() === '') return 'كل صنف لازم له اسم.';
     if (parsePounds(item.price) === null) return `اكتب سعر «${item.name.trim()}».`;
     if (quantity === null || quantity < 1 || quantity > MAX_QUANTITY) {
-      return `عدد «${item.name.trim()}» من ١ لـ ${String(MAX_QUANTITY)}.`;
+      return `عدد «${item.name.trim()}» من 1 لـ ${String(MAX_QUANTITY)}.`;
     }
     if (item.assignees.length === 0) return `اختار مين بياكل «${item.name.trim()}».`;
   }

@@ -1,6 +1,6 @@
 import { CalendarDays, List, Plus, Repeat } from 'lucide-react';
 import { useState } from 'react';
-import { PageHeader } from '@/components/layout/AppShell';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';

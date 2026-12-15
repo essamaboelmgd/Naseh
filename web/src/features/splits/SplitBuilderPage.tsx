@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { PageHeader } from '@/components/layout/AppShell';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
@@ -36,7 +36,11 @@ export function SplitBuilderPage() {
   const accounts = useAccounts();
   const categories = useCategories();
   const create = useCreateSplit();
-  const [state, setState] = useState<SplitFormState>(() => initialSplitState());
+  const prefill = useLocation().state as Partial<SplitFormState> | null;
+  const [state, setState] = useState<SplitFormState>(() => ({
+    ...initialSplitState(),
+    ...prefill,
+  }));
   const [errors, setErrors] = useState<SplitFormErrors>({});
 
   const set = <K extends keyof SplitFormState>(key: K, value: SplitFormState[K]) => {
@@ -162,7 +166,7 @@ export function SplitBuilderPage() {
               label="الضريبة"
               inputMode="decimal"
               placeholder="0"
-              addon="٪"
+              addon="%"
               value={state.taxPercent}
               error={errors.taxPercent}
               onChange={(event) => {
@@ -173,7 +177,7 @@ export function SplitBuilderPage() {
               label="الخدمة"
               inputMode="decimal"
               placeholder="0"
-              addon="٪"
+              addon="%"
               value={state.servicePercent}
               error={errors.servicePercent}
               onChange={(event) => {
@@ -235,7 +239,7 @@ export function SplitBuilderPage() {
           </div>
 
           <MutationError error={create.error} />
-          <Button variant="brand" size="lg" loading={create.isPending} onClick={submit}>
+          <Button size="lg" loading={create.isPending} onClick={submit}>
             اعمل التقسيم
           </Button>
         </Card>

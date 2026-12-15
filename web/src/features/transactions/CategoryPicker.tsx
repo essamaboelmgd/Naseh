@@ -1,11 +1,18 @@
-import type { Category } from '@/lib/api/client';
-import { cn } from '@/lib/cn';
+import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { chipClass } from '@/components/ui/chip-style';
 import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
-import { TONE_CLASSES } from '@/features/finance/tones';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import type { Category } from '@/lib/api/client';
+import { NewCategory } from './NewCategory';
+
+const PHONE_CHOICES = 6;
 
 interface CategoryPickerProps {
   categories: readonly Category[];
+  kind: Category['kind'];
   value: string | null;
+  error?: string | undefined;
   onChange: (id: string) => void;
 }
 
@@ -18,45 +25,74 @@ function ordered(categories: readonly Category[]) {
   ]);
 }
 
-export function CategoryPicker({ categories, value, onChange }: CategoryPickerProps) {
+export function CategoryPicker({ categories, kind, value, error, onChange }: CategoryPickerProps) {
+  const [adding, setAdding] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const phone = useMediaQuery('(max-width: 639px)');
+  const all = ordered(categories);
+  const short = phone && !expanded;
+  const shown = short
+    ? all.filter((category, index) => index < PHONE_CHOICES || category.id === value)
+    : all;
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-body-strong">الفئة</legend>
+    <div className="flex flex-col gap-[18px] max-sm:gap-2.5">
+      <div className="flex items-center justify-between">
+        <span className="text-caption-medium max-sm:text-h3">الفئة</span>
+        {phone && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => {
+              setExpanded((current) => !current);
+            }}
+            className="text-caption-medium text-brand-600"
+          >
+            {expanded ? 'أقل' : 'كل الفئات'}
+          </button>
+        )}
+      </div>
       <div role="radiogroup" aria-label="الفئة" className="flex flex-wrap gap-2">
-        {ordered(categories).map((category) => {
+        {shown.map((category) => {
           const Icon = CATEGORY_ICONS[category.icon];
-          const active = category.id === value;
           return (
             <button
               key={category.id}
               type="button"
               role="radio"
-              aria-checked={active}
+              aria-checked={category.id === value}
               onClick={() => {
                 onChange(category.id);
               }}
-              className={cn(
-                'inline-flex h-10 items-center gap-2 rounded-pill border ps-1.5 pe-3.5 text-caption-medium transition-colors',
-                active
-                  ? 'border-ink-900 bg-ink-900 text-white'
-                  : 'border-line-default bg-bg-surface text-ink-900 hover:border-ink-400',
-                category.parentId && 'text-caption',
-              )}
+              className={chipClass(category.id === value)}
             >
-              <span
-                className={cn(
-                  'grid size-7 place-items-center rounded-full [&_svg]:size-3.5',
-                  active ? 'bg-white/15 text-white' : TONE_CLASSES[category.tone],
-                )}
-                aria-hidden
-              >
-                <Icon />
-              </span>
+              <Icon aria-hidden />
               {category.name}
             </button>
           );
         })}
+        <button
+          type="button"
+          hidden={short}
+          aria-expanded={adding}
+          onClick={() => {
+            setAdding((current) => !current);
+          }}
+          className={chipClass(false)}
+        >
+          <Plus aria-hidden />
+          فئة
+        </button>
       </div>
-    </fieldset>
+      {adding && (
+        <NewCategory
+          kind={kind}
+          onCreated={(id) => {
+            setAdding(false);
+            onChange(id);
+          }}
+        />
+      )}
+      {error && <p className="text-caption text-danger-500">{error}</p>}
+    </div>
   );
 }

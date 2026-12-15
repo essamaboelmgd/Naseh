@@ -5,9 +5,9 @@ export function ErrorNote({ message }: { message: string | null }) {
   return (
     <p
       role="alert"
-      className="flex items-center gap-2 rounded-sm bg-danger-50 px-4 py-3 text-caption-medium text-danger-500"
+      className="flex items-center gap-2.5 rounded-field bg-danger-50 px-4 py-3 text-caption-medium text-danger-500"
     >
-      <CircleAlert className="size-4 shrink-0" aria-hidden />
+      <CircleAlert className="size-[18px] shrink-0" aria-hidden />
       {message}
     </p>
   );

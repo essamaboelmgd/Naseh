@@ -74,12 +74,12 @@ export function BudgetDetailPage() {
                   <Money value={budget.dailyAllowance} size="s" className="text-ink-900" /> في اليوم
                 </span>
               )}
-              <span>{formatCount(budget.percent)}٪</span>
+              <span>{formatCount(budget.percent)}%</span>
             </div>
           </Card>
 
           <Card className="p-6">
-            <CardHeader title="آخر ٦ فترات" description="الخط المتقطع هو الحد." />
+            <CardHeader title="آخر 6 فترات" description="الخط المتقطع هو الحد." />
             <div className="mt-6">
               <HistoryBars periods={history} />
             </div>

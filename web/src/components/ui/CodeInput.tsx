@@ -84,8 +84,10 @@ export function CodeInput({
             event.target.select();
           }}
           className={cn(
-            'tabular h-14 w-full min-w-0 rounded-sm border bg-bg-surface text-center text-number-m transition-colors focus:border-ink-900 focus:outline-none',
-            invalid ? 'border-danger-500 text-danger-500' : 'border-line-default',
+            'tabular h-[52px] w-full min-w-0 rounded-field border-[1.5px] text-center text-number-m transition-colors focus:border-brand-500 focus:bg-bg-surface focus:outline-none',
+            invalid
+              ? 'border-danger-500 bg-danger-50 text-danger-500'
+              : 'border-transparent bg-bg-soft',
           )}
         />
       ))}

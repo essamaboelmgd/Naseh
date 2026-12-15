@@ -5,6 +5,8 @@ interface SegmentedProps<T extends string> {
   onChange: (value: T) => void;
   options: readonly { value: T; label: string }[];
   label: string;
+  /** Stretches the segments across the whole row. */
+  block?: boolean;
 }
 
 export function Segmented<T extends string>({
@@ -12,12 +14,13 @@ export function Segmented<T extends string>({
   onChange,
   options,
   label,
+  block = false,
 }: SegmentedProps<T>) {
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex rounded-pill border border-line-default bg-bg-surface p-1"
+      className={cn('rounded-pill bg-bg-soft p-1', block ? 'flex' : 'inline-flex self-start')}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -31,8 +34,11 @@ export function Segmented<T extends string>({
               onChange(option.value);
             }}
             className={cn(
-              'h-9 rounded-pill px-4 text-caption-medium transition-colors',
-              active ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900',
+              'h-[33px] rounded-pill px-4 whitespace-nowrap transition-colors',
+              block && 'flex-1',
+              active
+                ? 'bg-bg-surface text-body-strong text-ink-900'
+                : 'text-caption-medium text-ink-600 hover:text-ink-900',
             )}
           >
             {option.label}

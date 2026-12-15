@@ -1,0 +1,143 @@
+import { ListFilter, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { ErrorNote } from '@/components/ui/Alert';
+import { Card } from '@/components/ui/Card';
+import { Dialog } from '@/components/ui/Dialog';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Spinner } from '@/components/ui/Spinner';
+import type { useTransactions } from '@/features/finance/hooks';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { messageFor, type Transaction } from '@/lib/api/client';
+import { formatAmount, formatCount, formatDate } from '@/lib/format';
+import { Pager } from './Pager';
+import { TransactionDays } from './TransactionDays';
+import { TransactionDetail } from './TransactionDetail';
+import { TransactionTable } from './TransactionTable';
+
+interface TransactionResultsProps {
+  result: ReturnType<typeof useTransactions>;
+  page: number;
+  pageSize: number;
+  onPage: (page: number) => void;
+  narrowed: boolean;
+  picked: ReadonlySet<string> | null;
+  onPick: (transaction: Transaction) => void;
+}
+
+type Page = NonNullable<TransactionResultsProps['result']['data']>;
+
+type ListingProps = Omit<TransactionResultsProps, 'result' | 'narrowed'> & { data: Page };
+
+export function TransactionResults({ result, narrowed, ...rest }: TransactionResultsProps) {
+  if (result.isPending) {
+    return (
+      <Card className="grid h-60 place-items-center">
+        <Spinner className="size-6 text-brand-500" />
+      </Card>
+    );
+  }
+  if (result.isError) return <ErrorNote message={messageFor(result.error)} />;
+  const data = result.data;
+  return (
+    <>
+      <HistoryNotice history={data.history} />
+      {data.items.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<ListFilter className="size-6" />}
+            title={narrowed ? 'مفيش عمليات بالشروط دي' : 'مفيش عمليات في الفترة دي'}
+            body={
+              narrowed
+                ? 'جرّب تشيل فلتر أو تدوّر بكلمة تانية.'
+                : 'سجّل مصروف أو دخل، أو اختار شهر تاني.'
+            }
+          />
+        </Card>
+      ) : (
+        <Listing data={data} {...rest} />
+      )}
+    </>
+  );
+}
+
+function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps) {
+  const desktop = useMediaQuery('(min-width: 1024px)');
+  const sidePanel = useMediaQuery('(min-width: 1280px)');
+  // Undefined until the user chooses: the side panel then shows the newest transaction.
+  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
+  const fallback = sidePanel && openId === undefined ? data.items[0] : undefined;
+  const open = data.items.find((item) => item.id === openId) ?? fallback ?? null;
+  const close = () => {
+    setOpenId(null);
+  };
+  const selection = {
+    items: data.items,
+    openId: open?.id ?? null,
+    onOpen: (item: Transaction) => {
+      setOpenId(item.id);
+    },
+    picked,
+    onPick,
+  };
+
+  return (
+    <div className="flex items-start gap-5">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        {!desktop && <Totals totals={data.totals} />}
+        <Card className="overflow-hidden max-lg:contents">
+          {desktop ? <TransactionTable {...selection} /> : <TransactionDays {...selection} />}
+          <Pager
+            page={page}
+            pages={Math.max(1, Math.ceil(data.total / pageSize))}
+            shown={data.items.length}
+            total={data.total}
+            onPage={onPage}
+          />
+        </Card>
+      </div>
+      {sidePanel && open && (
+        <Card className="sticky top-5 w-[400px] shrink-0 p-[22px]">
+          <TransactionDetail transaction={open} onClose={close} titled />
+        </Card>
+      )}
+      {!sidePanel && (
+        <Dialog open={open !== null} title="تفاصيل العملية" onClose={close}>
+          {open && <TransactionDetail transaction={open} onClose={close} />}
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+function Totals({ totals }: { totals: Page['totals'] }) {
+  return (
+    <div className="grid grid-cols-2 gap-2.5">
+      <Card className="flex flex-col gap-1 p-3.5">
+        <span className="text-caption text-ink-600">دخل</span>
+        <span className="tabular text-number-m">{formatAmount(totals.income)}</span>
+      </Card>
+      <Card className="flex flex-col gap-1 p-3.5">
+        <span className="text-caption text-ink-600">صرف</span>
+        <span className="tabular text-number-m">{formatAmount(totals.spending)}</span>
+      </Card>
+    </div>
+  );
+}
+
+function HistoryNotice({ history }: { history: Page['history'] }) {
+  if (history.hiddenCount === 0) return null;
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md bg-accent-50 px-4 py-3">
+      <p className="flex items-center gap-2 text-caption-medium">
+        <Sparkles className="size-4 text-warning-700" aria-hidden />
+        فيه {formatCount(history.hiddenCount)} عملية أقدم من{' '}
+        {history.limitedFrom ? formatDate(history.limitedFrom) : '90 يوم'}. الخطة المجانية بتعرض آخر
+        90 يوم.
+      </p>
+      <Link to="/subscription" className="text-caption-medium text-brand-600 hover:underline">
+        اعرض كل التاريخ
+      </Link>
+    </div>
+  );
+}

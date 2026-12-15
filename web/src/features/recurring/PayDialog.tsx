@@ -43,7 +43,7 @@ export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => v
           <Button variant="ghost" onClick={onClose}>
             إلغاء
           </Button>
-          <Button variant="brand" loading={pay.isPending} onClick={submit}>
+          <Button loading={pay.isPending} onClick={submit}>
             ادفع
           </Button>
         </>

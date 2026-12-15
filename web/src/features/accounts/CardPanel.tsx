@@ -51,7 +51,7 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
             />
           </div>
           <span className="text-caption text-ink-600">
-            مستخدم {formatCount(utilization)}٪ من الحد
+            مستخدم {formatCount(utilization)}% من الحد
           </span>
         </div>
       )}
@@ -76,7 +76,6 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
         </Row>
       </dl>
       <Button
-        variant="brand"
         disabled={account.archived}
         onClick={() => {
           onPay(card.owed);

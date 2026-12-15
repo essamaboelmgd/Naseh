@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 interface DialogProps {
@@ -9,11 +9,22 @@ interface DialogProps {
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  /** The Figma recording sheet: a tall sheet on phones, with the title left to screen readers. */
+  phoneSheet?: boolean;
 }
 
 /** Native <dialog>: focus trapping, Esc and the backdrop come from the browser. */
-export function Dialog({ open, onClose, title, children, footer, className }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  className,
+  phoneSheet = false,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -25,36 +36,50 @@ export function Dialog({ open, onClose, title, children, footer, className }: Di
   return (
     <dialog
       ref={ref}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
       className={cn(
-        'm-auto max-h-[92dvh] w-[min(560px,calc(100vw-24px))] overflow-hidden rounded-lg bg-bg-surface p-0 text-ink-900 shadow-float',
-        'backdrop:bg-ink-900/40 backdrop:backdrop-blur-[2px]',
+        'm-auto max-h-[92dvh] w-[min(600px,calc(100vw-24px))] overflow-hidden rounded-lg bg-bg-surface p-0 text-ink-900 shadow-float',
+        'backdrop:bg-ink-900/45',
         'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none',
+        phoneSheet && 'max-sm:h-[88dvh]',
         className,
       )}
     >
       {open && (
-        <div className="flex max-h-[92dvh] flex-col">
-          <header className="flex items-center justify-between gap-4 px-6 pt-6 pb-4">
-            <h2 id="dialog-title" className="text-h2">
+        <div className={cn('flex max-h-[92dvh] flex-col', phoneSheet && 'max-sm:h-full')}>
+          <span
+            aria-hidden
+            className="mx-auto mt-2.5 h-1.5 w-10 rounded-pill bg-line-default sm:hidden"
+          />
+          <header
+            className={cn(
+              'flex items-center justify-between gap-4 px-5 pt-3 pb-[18px] sm:px-7 sm:pt-7',
+              phoneSheet && 'max-sm:sr-only',
+            )}
+          >
+            <h2 id={titleId} className="text-h2">
               {title}
             </h2>
             <button
               type="button"
               aria-label="اقفل"
               onClick={onClose}
-              className="grid size-9 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-ink-900"
+              className="grid size-10 place-items-center rounded-full text-ink-900 hover:bg-bg-soft"
             >
               <X className="size-5" />
             </button>
           </header>
-          <div className="flex-1 overflow-y-auto px-6 pb-6">{children}</div>
+          <div
+            className={cn('flex-1 overflow-y-auto px-5 pb-5 sm:px-7', phoneSheet && 'max-sm:pt-4')}
+          >
+            {children}
+          </div>
           {footer && (
-            <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-line-default px-6 py-4">
+            <footer className="flex flex-wrap items-center justify-end gap-2.5 px-5 pb-5 sm:px-7 sm:pb-7">
               {footer}
             </footer>
           )}

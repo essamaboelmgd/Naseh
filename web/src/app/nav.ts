@@ -1,25 +1,47 @@
 import {
-  ArrowLeftRight,
   CalendarClock,
   CreditCard,
-  HandCoins,
   House,
-  PiggyBank,
+  List,
+  MessageSquare,
   Receipt,
   Settings,
+  Target,
+  Users,
   WalletCards,
 } from 'lucide-react';
-import type { NavItem } from '@/components/layout/AppShell';
+import type { MenuItem } from '@/components/layout/Menu';
+import type { BottomItem, NavItem } from '@/components/layout/AppShell';
 
-/** `secondary` items sit behind the "المزيد" tab on small screens. */
+/** The desktop tabs, in the order of the Figma top navigation. */
 export const APP_NAV: NavItem[] = [
-  { to: '/', label: 'الرئيسية', icon: House, end: true },
-  { to: '/transactions', label: 'العمليات', icon: ArrowLeftRight },
+  { to: '/', label: 'الرئيسية', also: ['/accounts'] },
+  { to: '/transactions', label: 'العمليات' },
+  { to: '/budgets', label: 'الميزانيات' },
+  { to: '/plan', label: 'الخطة' },
+  { to: '/net-worth', label: 'صافي الثروة' },
+  { to: '/debts', label: 'الديون', also: ['/people'] },
+];
+
+/** The phone tab bar; the record button sits between the two halves. */
+export const APP_BOTTOM_NAV: BottomItem[] = [
+  { to: '/', label: 'الرئيسية', icon: House, also: ['/accounts', '/more'] },
+  { to: '/transactions', label: 'العمليات', icon: List },
+  {
+    to: '/plan',
+    label: 'الخطة',
+    icon: Target,
+    also: ['/budgets', '/recurring', '/debts', '/people', '/splits'],
+  },
+  { to: '/naseh', label: 'ناصح', icon: MessageSquare },
+];
+
+/** Everything without a tab of its own, behind the avatar. */
+export const ACCOUNT_MENU: MenuItem[] = [
   { to: '/accounts', label: 'الحسابات', icon: WalletCards },
-  { to: '/budgets', label: 'الميزانيات', icon: PiggyBank },
   { to: '/recurring', label: 'المدفوعات', icon: CalendarClock },
-  { to: '/debts', label: 'الديون', icon: HandCoins, secondary: true },
-  { to: '/splits', label: 'تقسيم فاتورة', icon: Receipt, secondary: true },
-  { to: '/subscription', label: 'الاشتراك', icon: CreditCard, secondary: true },
-  { to: '/settings', label: 'الإعدادات', icon: Settings, secondary: true },
+  { to: '/splits', label: 'تقسيم فاتورة', icon: Receipt },
+  { to: '/people', label: 'الأشخاص', icon: Users },
+  { to: '/subscription', label: 'الاشتراك', icon: CreditCard },
+  { to: '/settings', label: 'الإعدادات', icon: Settings },
 ];

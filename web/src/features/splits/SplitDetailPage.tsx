@@ -66,8 +66,8 @@ export function SplitDetailPage() {
             {(split.taxAmount > 0 || split.serviceAmount > 0) && (
               <p className="text-caption text-ink-600">
                 الحساب {formatAmount(split.subtotal)}
-                {split.taxAmount > 0 && ` + ضريبة ${formatCount(split.taxPercent)}٪`}
-                {split.serviceAmount > 0 && ` + خدمة ${formatCount(split.servicePercent)}٪`}
+                {split.taxAmount > 0 && ` + ضريبة ${formatCount(split.taxPercent)}%`}
+                {split.serviceAmount > 0 && ` + خدمة ${formatCount(split.servicePercent)}%`}
               </p>
             )}
           </Card>

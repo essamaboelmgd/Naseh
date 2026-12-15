@@ -1,4 +1,5 @@
 import { Copy, RefreshCw, Share2 } from 'lucide-react';
+import { controlClass } from '@/components/ui/field-style';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { MutationError } from '@/features/finance/MutationError';
@@ -46,7 +47,7 @@ export function ShareLink({ path, title, regenerating, error, onRegenerate }: Sh
         onFocus={(event) => {
           event.currentTarget.select();
         }}
-        className="h-11 w-full rounded-sm border border-line-default bg-bg-soft px-3 text-caption"
+        className={controlClass(false, 'text-caption')}
       />
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" icon={<Copy className="size-4" />} onClick={copy}>

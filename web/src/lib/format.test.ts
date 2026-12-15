@@ -3,8 +3,8 @@ import { daysUntil, formatDay, formatPhone, formatPiastres, parsePounds } from '
 
 describe('format', () => {
   it('turns piastres into pounds with Arabic digits', () => {
-    expect(formatPiastres(59900)).toBe('٥٩٩ ج.م');
-    expect(formatPiastres(1050)).toBe('١٠٫٥ ج.م');
+    expect(formatPiastres(59900)).toBe('599 ج.م');
+    expect(formatPiastres(1050)).toBe('10.5 ج.م');
   });
 
   it('shows Egyptian numbers in local form', () => {
