@@ -9,3 +9,26 @@ export const currencySchema = z.string().regex(/^[A-Z]{3}$/, 'Use a 3-letter cur
 
 /** Sums stay far below 2^53, so a plain number is safe in JSON. */
 export const toNumber = (value: bigint | null | undefined): number => Number(value ?? 0n);
+
+const MAX_AMOUNT_BIG = BigInt(MAX_AMOUNT);
+
+/** Integer division that rounds half away from zero. The denominator must be positive. */
+export function divRound(numerator: bigint, denominator: bigint): bigint {
+  if (denominator <= 0n) throw new RangeError('The denominator must be positive');
+  const magnitude = numerator < 0n ? -numerator : numerator;
+  const quotient = (2n * magnitude + denominator) / (2n * denominator);
+  return numerator < 0n ? -quotient : quotient;
+}
+
+/** A change as basis points of its baseline (550 is 5.50%); null without a positive baseline. */
+export function ratioBp(part: bigint, baseline: bigint): number | null {
+  if (baseline <= 0n) return null;
+  return Number(divRound(part * 10_000n, baseline));
+}
+
+/** Keeps a computed amount inside what a JSON number carries exactly. */
+export function clampAmount(value: bigint): bigint {
+  if (value > MAX_AMOUNT_BIG) return MAX_AMOUNT_BIG;
+  if (value < -MAX_AMOUNT_BIG) return -MAX_AMOUNT_BIG;
+  return value;
+}

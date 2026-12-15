@@ -63,22 +63,26 @@ model User {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  identities    Identity[]
-  sessions      Session[]
-  subscriptions Subscription[]
-  accounts      Account[]
-  categories    Category[]
-  transactions  Transaction[]
-  budgets       Budget[]
-  recurring     RecurringPayment[]
-  people        Person[]
-  debts         Debt[]
-  splits        SplitBill[]
-  goals         Goal[]
-  planSettings  PlanSettings?
-  healthSnaps   HealthSnapshot[]
-  adminActions  AuditLog[]         @relation("actor")
-  auditEntries  AuditLog[]         @relation("target")
+  identities        Identity[]
+  sessions          Session[]
+  subscriptions     Subscription[]
+  accounts          Account[]
+  categories        Category[]
+  transactions      Transaction[]
+  budgets           Budget[]
+  recurring         RecurringPayment[]
+  people            Person[]
+  debts             Debt[]
+  splits            SplitBill[]
+  goals             Goal[]
+  planSettings      PlanSettings?
+  healthSnaps       HealthSnapshot[]
+  adminActions      AuditLog[]         @relation("actor")
+  auditEntries      AuditLog[]         @relation("target")
+  holdings          Holding[]
+  priceAlerts       PriceAlert[]
+  priceAlertEvents  PriceAlertEvent[]
+  netWorthSnapshots NetWorthSnapshot[]
 
   @@index([createdAt])
 }
@@ -643,4 +647,165 @@ model HealthSnapshot {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, periodStart])
+}
+
+enum HoldingKind {
+  GOLD
+  STOCK
+  CERTIFICATE
+  REAL_ESTATE
+  CRYPTO
+  OTHER
+}
+
+enum GoldForm {
+  GRAMS
+  POUND
+}
+
+enum PayoutFrequency {
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUAL
+  ANNUAL
+  AT_MATURITY
+}
+
+enum TradeType {
+  BUY
+  SELL
+}
+
+enum PriceKind {
+  GOLD
+  STOCK
+  CRYPTO
+}
+
+enum AlertDirection {
+  ABOVE
+  BELOW
+}
+
+/// Something the user owns. `quantity` is scaled by 10^8 (grams, pounds, shares, coins);
+/// `costBasis` is the total paid in piastres, so the average cost is never stored.
+/// Certificates keep their terms in the certificate columns and use `principal` as cost.
+/// Real estate and other assets are valued by hand (`manualValue`).
+model Holding {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @db.Uuid
+  kind            HoldingKind
+  name            String?
+  symbol          String?
+  karat           Int?             @db.SmallInt
+  goldForm        GoldForm?
+  quantity        BigInt?
+  costBasis       BigInt?
+  manualValue     BigInt?
+  valueUpdatedAt  DateTime?
+  principal       BigInt?
+  annualRateBp    Int?
+  startDate       DateTime?
+  endDate         DateTime?
+  payoutFrequency PayoutFrequency?
+  note            String?
+  closedAt        DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trades HoldingTrade[]
+
+  @@index([userId, closedAt])
+}
+
+/// A purchase or sale on a quantity-based holding. `amount` is the total paid or received.
+/// `realizedProfit` is set on sales: proceeds minus the cost of the units sold.
+model HoldingTrade {
+  id             String    @id @default(uuid()) @db.Uuid
+  holdingId      String    @db.Uuid
+  type           TradeType
+  quantity       BigInt
+  amount         BigInt
+  realizedProfit BigInt?
+  occurredAt     DateTime
+  createdAt      DateTime  @default(now())
+
+  holding Holding @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+
+  @@index([holdingId, occurredAt(sort: Desc)])
+}
+
+/// Every price ever recorded. The latest row per instrument is the current price.
+/// GOLD keeps one base price per gram of 24 karat (symbol "24") and an optional price per
+/// gold pound (symbol "POUND"); the other karats are derived on read. `price` is piastres
+/// per unit: gram, pound, share or whole coin.
+model PriceQuote {
+  id        String    @id @default(uuid()) @db.Uuid
+  kind      PriceKind
+  symbol    String
+  name      String?
+  price     BigInt
+  asOf      DateTime
+  source    String
+  createdAt DateTime  @default(now())
+
+  @@unique([kind, symbol, asOf])
+  @@index([kind, symbol, asOf(sort: Desc)])
+}
+
+model PriceAlert {
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @db.Uuid
+  kind           PriceKind
+  symbol         String
+  direction      AlertDirection
+  target         BigInt
+  enabled        Boolean        @default(true)
+  triggeredAt    DateTime?
+  triggeredPrice BigInt?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events PriceAlertEvent[]
+
+  @@index([userId])
+  @@index([kind, symbol, enabled])
+}
+
+/// One row each time an alert fires. Push delivery (phase 10) marks `deliveredAt`.
+model PriceAlertEvent {
+  id          String         @id @default(uuid()) @db.Uuid
+  alertId     String         @db.Uuid
+  userId      String         @db.Uuid
+  kind        PriceKind
+  symbol      String
+  direction   AlertDirection
+  target      BigInt
+  price       BigInt
+  occurredAt  DateTime       @default(now())
+  deliveredAt DateTime?
+
+  alert PriceAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt(sort: Desc)])
+  @@index([deliveredAt])
+}
+
+/// Net worth at the end of one Cairo day, kept for the growth chart. Today's row is
+/// rewritten whenever the user reads their net worth and by the daily snapshot job.
+model NetWorthSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  day         DateTime @db.Date
+  netWorth    BigInt
+  assets      BigInt
+  liabilities BigInt
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
 }

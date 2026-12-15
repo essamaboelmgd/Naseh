@@ -7,6 +7,7 @@ export const planLimitsSchema = z
     accounts: quota,
     budgets: quota,
     goals: quota,
+    holdings: quota,
     bankSenders: quota,
     aiQuestionsPerMonth: quota,
     familyMembers: z.number().int().positive(),
