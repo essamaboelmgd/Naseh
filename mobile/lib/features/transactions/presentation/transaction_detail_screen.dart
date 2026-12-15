@@ -115,7 +115,7 @@ class _Header extends StatelessWidget {
         transactionBadge(transaction, size: 56),
         const SizedBox(height: 16),
         Text(
-          transactionTypeLabels[transaction.type]!,
+          transactionTypeLabel(transaction),
           style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
         ),
         Text(transactionTitle(transaction), style: NasehTextStyles.h2),
@@ -145,6 +145,7 @@ class _Facts extends StatelessWidget {
       ('التاريخ', '${_date.format(moment)} · ${_time.format(moment)}'),
       (t.type == TransactionType.transfer ? 'من' : 'الحساب', t.account.name),
       if (t.toAccount != null) ('إلى', t.toAccount!.name),
+      if (t.debt != null) ('الشخص', t.debt!.personName),
       if (t.category != null) ('الفئة', t.category!.name),
       if (t.fee > 0) ('الرسوم', '${formatAmount(t.fee)} $currency'),
       if (t.toAmount != null && t.toAccount != null)
@@ -206,6 +207,27 @@ class _Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final debt = transaction.debt;
+    if (transaction.isDebt) {
+      return Column(
+        children: [
+          Text(
+            'العملية دي تبع دين، عدّلها من الديون.',
+            textAlign: TextAlign.center,
+            style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+          ),
+          if (debt != null) ...[
+            const SizedBox(height: 12),
+            NasehButton(
+              label: 'افتح الدين',
+              variant: NasehButtonVariant.brand,
+              icon: Icons.open_in_new,
+              onPressed: () => context.push('/debts/${debt.id}'),
+            ),
+          ],
+        ],
+      );
+    }
     return Column(
       children: [
         NasehButton(

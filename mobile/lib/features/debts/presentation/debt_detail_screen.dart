@@ -1,0 +1,372 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/money.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../finance/application/finance_actions.dart';
+import '../../finance/application/finance_providers.dart';
+import '../../finance/data/debt_models.dart';
+import '../../finance/presentation/finance_style.dart';
+import '../../finance/presentation/finance_widgets.dart';
+import 'debt_payment_sheet.dart';
+import 'debt_sheet.dart';
+import 'debt_style.dart';
+import 'debt_widgets.dart';
+
+final _day = DateFormat('EEEE d MMMM y', 'ar_EG');
+final _shortDay = DateFormat('d MMM y', 'ar_EG');
+
+class DebtDetailScreen extends ConsumerStatefulWidget {
+  const DebtDetailScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  ConsumerState<DebtDetailScreen> createState() => _DebtDetailScreenState();
+}
+
+class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _run(
+    Future<void> Function(FinanceActions actions) action,
+  ) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action(ref.read(financeActionsProvider));
+      if (mounted) setState(() => _busy = false);
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = error.message;
+        });
+      }
+    }
+  }
+
+  Future<bool> _confirm(String title, String message, String action) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true && mounted;
+  }
+
+  Future<void> _record(Debt debt) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await showDebtPaymentSheet(context, debt);
+    if (saved == true) {
+      messenger.showSnackBar(const SnackBar(content: Text('اتسجّل السداد.')));
+    }
+  }
+
+  Future<void> _deletePayment(DebtPayment payment) async {
+    final confirmed = await _confirm(
+      'تمسح السداد ده؟',
+      'المبلغ هيرجع للدين، ورصيد الحساب هيتعدّل.',
+      'امسحه',
+    );
+    if (!confirmed || !mounted) return;
+    await _run((actions) => actions.deleteDebtPayment(widget.id, payment.id));
+  }
+
+  Future<void> _deleteDebt(Debt debt) async {
+    final confirmed = await _confirm(
+      'تمسح الدين ده؟',
+      'الدين وسداداته وعملياته هيتمسحوا.',
+      'امسحه',
+    );
+    if (!confirmed || !mounted) return;
+    final router = GoRouter.of(context);
+    await _run((actions) async {
+      await actions.deleteDebt(debt.id);
+      router.pop();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(debtDetailProvider(widget.id));
+    final detail = async.value;
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: detail == null
+          ? AsyncBody(
+              error: async.hasError ? errorMessage(async.error!) : null,
+              onRetry: () => ref.invalidate(debtDetailProvider(widget.id)),
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              children: [
+                _Summary(debt: detail.debt),
+                const SizedBox(height: 16),
+                if (!detail.debt.isSettled)
+                  NasehButton(
+                    label: 'سجّل سداد',
+                    variant: NasehButtonVariant.brand,
+                    icon: Icons.check,
+                    onPressed: _busy ? null : () => _record(detail.debt),
+                  ),
+                ErrorText(_error),
+                const SizedBox(height: 16),
+                _Payments(
+                  payments: detail.payments,
+                  currency: detail.debt.currency,
+                  onDelete: _deletePayment,
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.edit_outlined),
+                        title: const Text('تعديل الدين'),
+                        onTap: () =>
+                            showDebtSheet(context, editing: detail.debt),
+                      ),
+                      ListTile(
+                        enabled: !_busy,
+                        leading: const Icon(
+                          Icons.delete_outline,
+                          color: NasehColors.danger500,
+                        ),
+                        title: Text(
+                          'امسح',
+                          style: NasehTextStyles.body.copyWith(
+                            color: NasehColors.danger500,
+                          ),
+                        ),
+                        onTap: () => _deleteDebt(detail.debt),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _Summary extends StatelessWidget {
+  const _Summary({required this.debt});
+
+  final Debt debt;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = debtDirectionColor(debt.direction);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              onTap: () => context.push('/people/${debt.person.id}'),
+              borderRadius: BorderRadius.circular(NasehRadius.sm),
+              child: Row(
+                children: [
+                  PersonAvatar(name: debt.person.name, size: 48),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(debt.person.name, style: NasehTextStyles.h2),
+                        Text(
+                          '${debtDirectionLabels[debt.direction]!} · ${debt.title}',
+                          style: NasehTextStyles.caption.copyWith(color: color),
+                        ),
+                      ],
+                    ),
+                  ),
+                  DebtStatusPill(status: debt.status),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const QuietText('الباقي'),
+            MoneyText(
+              debt.remaining,
+              currency: debt.currency,
+              style: NasehTextStyles.numberXl,
+              color: debt.isSettled ? NasehColors.ink400 : color,
+            ),
+            const SizedBox(height: 16),
+            ShareBar(share: debt.paidPercent.toDouble(), color: color),
+            const SizedBox(height: 8),
+            QuietText(
+              'اتدفع ${formatMoney(debt.paid, currency: debt.currency)} '
+              'من ${formatMoney(debt.amount, currency: debt.currency)}',
+            ),
+            const SizedBox(height: 16),
+            FactRow(
+              label: 'التاريخ',
+              value: _day.format(debt.occurredAt.toLocal()),
+            ),
+            FactRow(
+              label: 'الميعاد',
+              value: debt.dueAt == null
+                  ? 'من غير ميعاد'
+                  : '${_day.format(debt.dueAt!.toLocal())} · ${debtDueText(debt)}',
+            ),
+            if (debt.account != null)
+              FactRow(label: 'الحساب', value: debt.account!.name),
+            if (debt.groupName != null)
+              FactRow(label: 'المجموعة', value: debt.groupName!),
+            if (debt.note != null && debt.note!.isNotEmpty)
+              FactRow(label: 'ملاحظة', value: debt.note!),
+            FactRow(
+              label: 'صافي الثروة',
+              value: debt.includeInNetWorth ? 'محسوب' : 'مش محسوب',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Payments extends StatelessWidget {
+  const _Payments({
+    required this.payments,
+    required this.currency,
+    required this.onDelete,
+  });
+
+  final List<DebtPayment> payments;
+  final String currency;
+  final ValueChanged<DebtPayment> onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('السداد', style: NasehTextStyles.h3),
+            const SizedBox(height: 8),
+            if (payments.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: QuietText('لسه ما اتسدّدش حاجة.'),
+              )
+            else
+              for (final payment in payments)
+                _PaymentRow(
+                  payment: payment,
+                  currency: currency,
+                  onDelete: () => onDelete(payment),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentRow extends StatelessWidget {
+  const _PaymentRow({
+    required this.payment,
+    required this.currency,
+    required this.onDelete,
+  });
+
+  final DebtPayment payment;
+  final String currency;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final transactionId = payment.transactionId;
+    return Dismissible(
+      key: ValueKey('payment-${payment.id}'),
+      direction: DismissDirection.horizontal,
+      confirmDismiss: (_) async {
+        onDelete();
+        return false;
+      },
+      background: const _SwipeBackground(),
+      child: InkWell(
+        onTap: transactionId == null
+            ? null
+            : () => context.push('/transactions/$transactionId'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.check_circle,
+                size: 20,
+                color: NasehColors.brand500,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _shortDay.format(payment.occurredAt.toLocal()),
+                      style: NasehTextStyles.bodyStrong,
+                    ),
+                    QuietText(payment.account?.name ?? 'من غير حساب'),
+                  ],
+                ),
+              ),
+              MoneyText(payment.amount, currency: currency),
+              IconButton(
+                tooltip: 'امسح السداد',
+                visualDensity: VisualDensity.compact,
+                onPressed: onDelete,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 20,
+                  color: NasehColors.ink400,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwipeBackground extends StatelessWidget {
+  const _SwipeBackground();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    alignment: AlignmentDirectional.centerEnd,
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    color: NasehColors.danger50,
+    child: const Icon(Icons.delete_outline, color: NasehColors.danger500),
+  );
+}

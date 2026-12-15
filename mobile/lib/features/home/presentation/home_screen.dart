@@ -14,6 +14,7 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../subscription/presentation/plan_card.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import 'budgets_card.dart';
+import 'debts_card.dart';
 import 'home_shell.dart';
 import 'spending_hero.dart';
 import 'top_categories.dart';
@@ -96,6 +97,10 @@ class HomeScreen extends ConsumerWidget {
       if (data.budgets.isNotEmpty) ...[
         const SizedBox(height: 16),
         BudgetsCard(budgets: data.budgets),
+      ],
+      if (!data.debts.isEmpty) ...[
+        const SizedBox(height: 16),
+        DebtsCard(debts: data.debts, currency: data.currency),
       ],
       const SizedBox(height: 16),
       TopCategories(dashboard: data),

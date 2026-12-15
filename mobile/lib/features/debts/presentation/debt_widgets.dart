@@ -1,0 +1,149 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/money.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/status_pill.dart';
+import '../../finance/data/debt_models.dart';
+import '../../finance/presentation/finance_widgets.dart';
+import 'debt_style.dart';
+
+/// One debt in a list: what it is for, when it is due and what is left.
+class DebtTile extends StatelessWidget {
+  const DebtTile({
+    super.key,
+    required this.debt,
+    this.selecting = false,
+    this.selected = false,
+    this.onToggle,
+    this.onLongPress,
+  });
+
+  final Debt debt;
+
+  /// While true a tap toggles the selection instead of opening the debt.
+  final bool selecting;
+  final bool selected;
+  final VoidCallback? onToggle;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = debt.isSettled ? debt.amount : debt.remaining;
+    return InkWell(
+      onTap: selecting ? onToggle : () => context.push('/debts/${debt.id}'),
+      onLongPress: onLongPress,
+      borderRadius: BorderRadius.circular(NasehRadius.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+        child: Row(
+          children: [
+            if (selecting) ...[
+              Checkbox(value: selected, onChanged: (_) => onToggle?.call()),
+              const SizedBox(width: 4),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    debt.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: NasehTextStyles.bodyStrong,
+                  ),
+                  Text(
+                    debtDueText(debt),
+                    style: NasehTextStyles.caption.copyWith(
+                      color: debt.status == DebtStatus.overdue
+                          ? NasehColors.danger500
+                          : NasehColors.ink600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                MoneyText(
+                  shown,
+                  currency: debt.currency,
+                  color: debt.isSettled
+                      ? NasehColors.ink400
+                      : debtDirectionColor(debt.direction),
+                ),
+                if (debt.status == DebtStatus.partial)
+                  Text(
+                    'من ${formatAmount(debt.amount)}',
+                    style: NasehTextStyles.micro.copyWith(
+                      color: NasehColors.ink600,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A coloured pill for a debt's status.
+class DebtStatusPill extends StatelessWidget {
+  const DebtStatusPill({super.key, required this.status});
+
+  final DebtStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = debtStatusColor(status);
+    return StatusPill(
+      label: debtStatusLabels[status]!,
+      color: color,
+      background: color.withValues(alpha: 0.12),
+    );
+  }
+}
+
+/// A line of small grey text with a label, used under headers.
+class QuietText extends StatelessWidget {
+  const QuietText(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+  );
+}
+
+/// Label and value on one row, for the facts under a header.
+class FactRow extends StatelessWidget {
+  const FactRow({super.key, required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          QuietText(label),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: NasehTextStyles.bodyStrong,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

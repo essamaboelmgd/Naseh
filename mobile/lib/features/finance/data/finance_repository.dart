@@ -1,9 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import 'debt_filter.dart';
+import 'debt_models.dart';
 import 'finance_models.dart';
 import 'planning_models.dart';
+import 'split_models.dart';
 import 'transaction_filter.dart';
+
+/// The most splits one request asks for; older ones are out of the list.
+const splitsPageSize = 100;
 
 List<T> _items<T>(Json body, String key, T Function(Json json) parse) =>
     (body[key]! as List<Object?>)
@@ -139,6 +145,93 @@ class FinanceRepository {
 
   Future<RecurringAction> undoRecurring(String id) async =>
       RecurringAction.fromJson(await _api.post('/recurring/$id/undo'));
+
+  Future<PersonList> people({String query = ''}) async => PersonList.fromJson(
+    await _api.get('/people', query: {'q': ?(query.isEmpty ? null : query)}),
+  );
+
+  Future<Person> person(String id) async =>
+      Person.fromJson(await _api.get('/people/$id'));
+
+  Future<Person> createPerson(Json body) async =>
+      Person.fromJson(await _api.post('/people', body));
+
+  Future<Person> updatePerson(String id, Json body) async =>
+      Person.fromJson(await _api.patch('/people/$id', body));
+
+  Future<void> deletePerson(String id) => _api.delete('/people/$id');
+
+  Future<Person> mergePerson(String id, String intoId) async =>
+      Person.fromJson(await _api.post('/people/$id/merge', {'intoId': intoId}));
+
+  Future<PersonStatement> personStatement(String id) async =>
+      PersonStatement.fromJson(await _api.get('/people/$id/statement'));
+
+  Future<SettleResult> settlePerson(
+    String id, {
+    required DebtDirection direction,
+    String? accountId,
+  }) async => SettleResult.fromJson(
+    await _api.post('/people/$id/settle', {
+      'direction': direction.api,
+      'accountId': ?accountId,
+    }),
+  );
+
+  Future<DebtList> debts(DebtFilter filter) async =>
+      DebtList.fromJson(await _api.get('/debts', query: filter.toQuery()));
+
+  Future<DebtDetail> debtDetail(String id) async =>
+      DebtDetail.fromJson(await _api.get('/debts/$id'));
+
+  Future<List<DebtGroup>> debtGroups() async =>
+      _items(await _api.get('/debts/groups'), 'groups', DebtGroup.fromJson);
+
+  Future<DebtDetail> createDebt(Json body) async =>
+      DebtDetail.fromJson(await _api.post('/debts', body));
+
+  Future<DebtDetail> updateDebt(String id, Json body) async =>
+      DebtDetail.fromJson(await _api.patch('/debts/$id', body));
+
+  Future<void> deleteDebt(String id) => _api.delete('/debts/$id');
+
+  Future<DebtDetail> payDebt(String id, Json body) async =>
+      DebtDetail.fromJson(await _api.post('/debts/$id/payments', body));
+
+  Future<void> deleteDebtPayment(String id, String paymentId) =>
+      _api.delete('/debts/$id/payments/$paymentId');
+
+  Future<SettleResult> settleDebts(
+    List<String> ids, {
+    String? accountId,
+  }) async => SettleResult.fromJson(
+    await _api.post('/debts/settle', {'ids': ids, 'accountId': ?accountId}),
+  );
+
+  Future<SplitList> splits() async => SplitList.fromJson(
+    await _api.get('/splits', query: {'page': 1, 'pageSize': splitsPageSize}),
+  );
+
+  Future<SplitDetail> splitDetail(String id) async =>
+      SplitDetail.fromJson(await _api.get('/splits/$id'));
+
+  Future<SplitDetail> createSplit(Json body) async =>
+      SplitDetail.fromJson(await _api.post('/splits', body));
+
+  Future<void> deleteSplit(String id) => _api.delete('/splits/$id');
+
+  Future<SplitDetail> regenerateSplitToken(String id) async =>
+      SplitDetail.fromJson(await _api.post('/splits/$id/token'));
+
+  Future<SplitDetail> settleParticipant(
+    String id,
+    String participantId, {
+    String? accountId,
+  }) async => SplitDetail.fromJson(
+    await _api.post('/splits/$id/participants/$participantId/settle', {
+      'accountId': ?accountId,
+    }),
+  );
 }
 
 final financeRepositoryProvider = Provider<FinanceRepository>(

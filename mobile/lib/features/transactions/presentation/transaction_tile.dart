@@ -32,6 +32,7 @@ class TransactionTile extends StatelessWidget {
     final amount = transaction.signedAmount(accountId: accountId);
     final flag = switch (transaction.type) {
       TransactionType.refund => 'استرجاع',
+      _ when transaction.isDebt => 'دين',
       _ when transaction.refundedAmount > 0 => 'اترجع جزء',
       _ => null,
     };

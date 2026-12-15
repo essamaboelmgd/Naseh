@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../data/debt_models.dart';
 import '../data/finance_models.dart';
 import '../data/finance_repository.dart';
 import '../data/planning_models.dart';
+import '../data/split_models.dart';
 import 'finance_providers.dart';
 
 /// Every change to the user's money goes through here, so each screen
@@ -34,7 +36,15 @@ class FinanceActions {
       ..invalidate(budgetDetailProvider)
       ..invalidate(recurringListProvider)
       ..invalidate(recurringDetailProvider)
-      ..invalidate(recurringSuggestionsProvider);
+      ..invalidate(recurringSuggestionsProvider)
+      ..invalidate(peopleProvider)
+      ..invalidate(personProvider)
+      ..invalidate(personStatementProvider)
+      ..invalidate(debtsProvider)
+      ..invalidate(debtDetailProvider)
+      ..invalidate(debtGroupsProvider)
+      ..invalidate(splitsProvider)
+      ..invalidate(splitDetailProvider);
   }
 
   Future<Transaction> createTransaction(Json body) =>
@@ -90,6 +100,59 @@ class FinanceActions {
 
   Future<RecurringAction> undoRecurring(String id) =>
       _write((repo) => repo.undoRecurring(id));
+
+  Future<Person> createPerson(Json body) =>
+      _write((repo) => repo.createPerson(body));
+
+  Future<Person> updatePerson(String id, Json body) =>
+      _write((repo) => repo.updatePerson(id, body));
+
+  Future<void> deletePerson(String id) =>
+      _write((repo) => repo.deletePerson(id));
+
+  Future<Person> mergePerson(String id, String intoId) =>
+      _write((repo) => repo.mergePerson(id, intoId));
+
+  Future<SettleResult> settlePerson(
+    String id, {
+    required DebtDirection direction,
+    String? accountId,
+  }) => _write(
+    (repo) => repo.settlePerson(id, direction: direction, accountId: accountId),
+  );
+
+  Future<DebtDetail> createDebt(Json body) =>
+      _write((repo) => repo.createDebt(body));
+
+  Future<DebtDetail> updateDebt(String id, Json body) =>
+      _write((repo) => repo.updateDebt(id, body));
+
+  Future<void> deleteDebt(String id) => _write((repo) => repo.deleteDebt(id));
+
+  Future<DebtDetail> payDebt(String id, Json body) =>
+      _write((repo) => repo.payDebt(id, body));
+
+  Future<void> deleteDebtPayment(String id, String paymentId) =>
+      _write((repo) => repo.deleteDebtPayment(id, paymentId));
+
+  Future<SettleResult> settleDebts(List<String> ids, {String? accountId}) =>
+      _write((repo) => repo.settleDebts(ids, accountId: accountId));
+
+  Future<SplitDetail> createSplit(Json body) =>
+      _write((repo) => repo.createSplit(body));
+
+  Future<void> deleteSplit(String id) => _write((repo) => repo.deleteSplit(id));
+
+  Future<SplitDetail> regenerateSplitToken(String id) =>
+      _write((repo) => repo.regenerateSplitToken(id));
+
+  Future<SplitDetail> settleParticipant(
+    String id,
+    String participantId, {
+    String? accountId,
+  }) => _write(
+    (repo) => repo.settleParticipant(id, participantId, accountId: accountId),
+  );
 }
 
 final financeActionsProvider = Provider<FinanceActions>(FinanceActions.new);

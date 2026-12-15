@@ -48,10 +48,13 @@ class ApiException implements Exception {
     'FUTURE_DATE': 'التاريخ ده لسه مجاش.',
     'SAME_ACCOUNT': 'اختار حسابين مختلفين.',
     'ARCHIVED': 'الحساب أو الفئة دي مؤرشفة.',
-    'ABOVE_REMAINING': 'المبلغ أكبر من اللي فاضل يترجع.',
     'CURRENCY_MISMATCH': 'الحساب ده بعملة تانية.',
     'BELOW_PAID': 'العدد أقل من اللي اتدفع.',
     'NOT_ALLOWED': 'الحقل ده مش للنوع ده.',
+    'ABOVE_REMAINING': 'المبلغ أكبر من الباقي.',
+    'HAS_DEBTS': 'الشخص ده عليه ديون، امسحها الأول.',
+    'SAME_PERSON': 'اختار شخص تاني.',
+    'MANAGED_BY_DEBT': 'العملية دي تبع دين، عدّلها من الديون.',
   };
 }
 

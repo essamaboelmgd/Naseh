@@ -107,6 +107,16 @@ IconBadge transactionBadge(Transaction transaction, {double size = 44}) =>
         tone: 'green',
         size: size,
       ),
+      TransactionType.debtOut => IconBadge(
+        icon: Icons.north_east,
+        tone: 'orange',
+        size: size,
+      ),
+      TransactionType.debtIn => IconBadge(
+        icon: Icons.south_west,
+        tone: 'teal',
+        size: size,
+      ),
       _ =>
         transaction.category == null
             ? IconBadge(icon: Icons.more_horiz, tone: 'gray', size: size)

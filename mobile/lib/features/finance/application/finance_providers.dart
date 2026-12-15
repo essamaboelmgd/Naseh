@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/debt_filter.dart';
+import '../data/debt_models.dart';
 import '../data/finance_models.dart';
 import '../data/finance_repository.dart';
 import '../data/planning_models.dart';
+import '../data/split_models.dart';
 import '../data/transaction_filter.dart';
 
 /// A failed load shows its error at once; the screen's retry button asks again.
@@ -159,5 +162,49 @@ final recurringDetailProvider = FutureProvider.autoDispose
 final recurringSuggestionsProvider =
     FutureProvider.autoDispose<List<RecurringSuggestion>>(
       (ref) => ref.watch(financeRepositoryProvider).recurringSuggestions(),
+      retry: noRetry,
+    );
+
+/// The people matching a search; an empty query lists everyone.
+final peopleProvider = FutureProvider.autoDispose.family<PersonList, String>(
+  (ref, query) => ref.watch(financeRepositoryProvider).people(query: query),
+  retry: noRetry,
+);
+
+final personProvider = FutureProvider.autoDispose.family<Person, String>(
+  (ref, id) => ref.watch(financeRepositoryProvider).person(id),
+  retry: noRetry,
+);
+
+final personStatementProvider = FutureProvider.autoDispose
+    .family<PersonStatement, String>(
+      (ref, id) => ref.watch(financeRepositoryProvider).personStatement(id),
+      retry: noRetry,
+    );
+
+final debtsProvider = FutureProvider.autoDispose.family<DebtList, DebtFilter>(
+  (ref, filter) => ref.watch(financeRepositoryProvider).debts(filter),
+  retry: noRetry,
+);
+
+final debtDetailProvider = FutureProvider.autoDispose
+    .family<DebtDetail, String>(
+      (ref, id) => ref.watch(financeRepositoryProvider).debtDetail(id),
+      retry: noRetry,
+    );
+
+final debtGroupsProvider = FutureProvider.autoDispose<List<DebtGroup>>(
+  (ref) => ref.watch(financeRepositoryProvider).debtGroups(),
+  retry: noRetry,
+);
+
+final splitsProvider = FutureProvider.autoDispose<SplitList>(
+  (ref) => ref.watch(financeRepositoryProvider).splits(),
+  retry: noRetry,
+);
+
+final splitDetailProvider = FutureProvider.autoDispose
+    .family<SplitDetail, String>(
+      (ref, id) => ref.watch(financeRepositoryProvider).splitDetail(id),
       retry: noRetry,
     );

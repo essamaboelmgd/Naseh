@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart' show Fake;
 import 'package:naseh/core/network/api_client.dart';
+import 'package:naseh/features/finance/data/debt_filter.dart';
+import 'package:naseh/features/finance/data/debt_models.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
+import 'package:naseh/features/finance/data/split_models.dart';
 import 'package:naseh/features/finance/data/planning_models.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/finance/data/transaction_filter.dart';
 
+import 'debt_fixtures.dart';
 import 'planning_fixtures.dart';
 
 Json accountJson({
@@ -230,6 +234,12 @@ Json dashboardJson({
   'recent': recent ?? sampleTransactions(),
   'upcoming': upcoming ?? sampleRecurring().take(3).toList(),
   'budgets': budgets ?? sampleBudgets(),
+  'debts': {
+    'lent': 210000,
+    'borrowed': 300000,
+    'net': -90000,
+    'overdueCount': 1,
+  },
 };
 
 Json emptyDashboardJson() => {
@@ -253,10 +263,12 @@ class FakeFinance extends Fake implements FinanceRepository {
     List<Json>? budgets,
     List<Json>? recurring,
     List<Json>? suggestions,
+    List<Json>? debts,
     this.pageSize = transactionsPageSize,
   }) : budgetData = budgets ?? sampleBudgets(),
        recurringData = recurring ?? sampleRecurring(),
        suggestionData = suggestions ?? const [],
+       debtData = debts ?? sampleDebts(),
        dashboardData = dashboard ?? dashboardJson(),
        accountData = accounts ?? sampleAccounts(),
        categoryData = categories ?? sampleCategories(),
@@ -269,6 +281,11 @@ class FakeFinance extends Fake implements FinanceRepository {
   final List<Json> budgetData;
   final List<Json> recurringData;
   final List<Json> suggestionData;
+  final List<Json> debtData;
+  final payments = <(String, Json)>[];
+  final settledDebts = <List<String>>[];
+  final settledPeople = <(String, DebtDirection)>[];
+  final createdSplits = <Json>[];
   final int pageSize;
 
   final createdBudgets = <Json>[];
@@ -408,6 +425,79 @@ class FakeFinance extends Fake implements FinanceRepository {
   Future<RecurringAction> undoRecurring(String id) async {
     recurringActions.add('undo:$id');
     return _action(id);
+  }
+
+  @override
+  Future<DebtList> debts(DebtFilter filter) async => DebtList.fromJson(
+    debtListJson([
+      for (final json in debtData)
+        if ((filter.direction == null ||
+                json['direction'] == filter.direction!.api) &&
+            (filter.personId == null ||
+                (json['person']! as Json)['id'] == filter.personId))
+          json,
+    ]),
+  );
+
+  @override
+  Future<DebtDetail> debtDetail(String id) async => DebtDetail.fromJson(
+    debtDetailJson(debtData.firstWhere((json) => json['id'] == id)),
+  );
+
+  @override
+  Future<List<DebtGroup>> debtGroups() async => const [];
+
+  @override
+  Future<DebtDetail> payDebt(String id, Json body) async {
+    payments.add((id, body));
+    return debtDetail(id);
+  }
+
+  @override
+  Future<SettleResult> settleDebts(
+    List<String> ids, {
+    String? accountId,
+  }) async {
+    settledDebts.add(ids);
+    return SettleResult(count: ids.length, totals: const []);
+  }
+
+  @override
+  Future<Person> person(String id) async => Person.fromJson(personJson());
+
+  @override
+  Future<PersonList> people({String query = ''}) async => PersonList.fromJson({
+    'people': [personJson(), personJson(id: 'per-sara', name: 'سارة')],
+  });
+
+  @override
+  Future<PersonStatement> personStatement(String id) async =>
+      PersonStatement.fromJson(statementJson());
+
+  @override
+  Future<SettleResult> settlePerson(
+    String id, {
+    required DebtDirection direction,
+    String? accountId,
+  }) async {
+    settledPeople.add((id, direction));
+    return const SettleResult(count: 2, totals: []);
+  }
+
+  @override
+  Future<SplitList> splits() async => SplitList.fromJson({
+    'items': [splitSummaryJson()],
+    'meta': {'page': 1, 'pageSize': 100, 'total': 1},
+  });
+
+  @override
+  Future<SplitDetail> splitDetail(String id) async =>
+      SplitDetail.fromJson(splitDetailJson());
+
+  @override
+  Future<SplitDetail> createSplit(Json body) async {
+    createdSplits.add(body);
+    return SplitDetail.fromJson(splitDetailJson());
   }
 
   RecurringAction _action(String id) => RecurringAction.fromJson(

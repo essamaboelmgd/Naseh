@@ -1,4 +1,5 @@
 import '../../../core/network/api_client.dart' show Json;
+import 'debt_models.dart';
 import 'json_helpers.dart';
 import 'planning_models.dart';
 
@@ -22,7 +23,9 @@ enum TransactionType {
   income('INCOME'),
   transfer('TRANSFER'),
   refund('REFUND'),
-  adjustment('ADJUSTMENT');
+  adjustment('ADJUSTMENT'),
+  debtOut('DEBT_OUT'),
+  debtIn('DEBT_IN');
 
   const TransactionType(this.api);
 
@@ -283,6 +286,7 @@ class Transaction {
     required this.account,
     required this.toAccount,
     required this.category,
+    required this.debt,
     required this.title,
     required this.note,
     required this.occurredAt,
@@ -304,6 +308,7 @@ class Transaction {
     category: json['category'] == null
         ? null
         : CategoryRef.fromJson(jsonMap(json['category'])),
+    debt: json['debt'] == null ? null : DebtRef.fromJson(jsonMap(json['debt'])),
     title: json['title'] as String?,
     note: json['note'] as String?,
     occurredAt: DateTime.parse(json['occurredAt']! as String),
@@ -320,6 +325,9 @@ class Transaction {
   final AccountRef account;
   final AccountRef? toAccount;
   final CategoryRef? category;
+
+  /// Set on the transactions a debt created.
+  final DebtRef? debt;
   final String? title;
   final String? note;
   final DateTime occurredAt;
@@ -328,11 +336,15 @@ class Transaction {
 
   int get refundable => amount - refundedAmount;
 
+  /// Debt transactions follow their debt, so they cannot be edited here.
+  bool get isDebt =>
+      type == TransactionType.debtOut || type == TransactionType.debtIn;
+
   bool get canRefund => type == TransactionType.expense && refundable > 0;
 
   /// Money in is positive, money out is negative, as the owner of [accountId] sees it.
   int signedAmount({String? accountId}) => switch (type) {
-    TransactionType.expense => -amount,
+    TransactionType.expense || TransactionType.debtOut => -amount,
     TransactionType.transfer =>
       accountId != null && toAccount?.id == accountId
           ? (toAmount ?? amount)
@@ -493,6 +505,7 @@ class Dashboard {
     required this.recent,
     required this.upcoming,
     required this.budgets,
+    required this.debts,
   });
 
   factory Dashboard.fromJson(Json json) => Dashboard(
@@ -506,6 +519,9 @@ class Dashboard {
     recent: jsonList(json['recent'], Transaction.fromJson),
     upcoming: jsonListOrEmpty(json['upcoming'], Recurring.fromJson),
     budgets: jsonListOrEmpty(json['budgets'], Budget.fromJson),
+    debts: json['debts'] == null
+        ? DebtsOverview.none
+        : DebtsOverview.fromJson(jsonMap(json['debts'])),
   );
 
   final String currency;
@@ -522,6 +538,7 @@ class Dashboard {
 
   /// The budgets that are the most used.
   final List<Budget> budgets;
+  final DebtsOverview debts;
 
   bool get hasAccounts => accounts.accounts.isNotEmpty;
 }

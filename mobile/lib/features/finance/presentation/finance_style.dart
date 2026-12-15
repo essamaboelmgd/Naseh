@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/tokens.g.dart';
+import '../data/debt_models.dart';
 import '../data/finance_models.dart';
 
 const _categoryIcons = {
@@ -100,7 +101,25 @@ const transactionTypeLabels = {
   TransactionType.transfer: 'تحويل',
   TransactionType.refund: 'استرجاع',
   TransactionType.adjustment: 'تعديل رصيد',
+  TransactionType.debtOut: 'دين طالع',
+  TransactionType.debtIn: 'دين داخل',
 };
+
+const debtDirectionLabels = {
+  DebtDirection.lent: 'ليك',
+  DebtDirection.borrowed: 'عليك',
+};
+
+/// What a debt transaction did: lent money, repaid it, borrowed or got repaid.
+String transactionTypeLabel(Transaction transaction) {
+  final direction = transaction.debt?.direction;
+  if (direction == null) return transactionTypeLabels[transaction.type]!;
+  final out = transaction.type == TransactionType.debtOut;
+  return switch (direction) {
+    DebtDirection.lent => out ? 'سلّفت' : 'استلمت',
+    DebtDirection.borrowed => out ? 'سدّدت' : 'استلفت',
+  };
+}
 
 String maskedNumber(String last4) => '*** $last4';
 
@@ -110,6 +129,9 @@ String transactionTitle(Transaction transaction) {
   return switch (transaction.type) {
     TransactionType.transfer => 'تحويل لـ${transaction.toAccount?.name ?? ''}',
     TransactionType.adjustment => 'تعديل الرصيد',
+    TransactionType.debtOut || TransactionType.debtIn =>
+      '${transactionTypeLabel(transaction)} ${transaction.debt?.personName ?? ''}'
+          .trim(),
     _ => transaction.category?.name ?? transactionTypeLabels[transaction.type]!,
   };
 }
