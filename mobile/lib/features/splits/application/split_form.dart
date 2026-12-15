@@ -288,7 +288,7 @@ SplitErrors validateSplit(SplitDraft draft) {
   } else if (parsePiastres(draft.subtotal) == null) {
     errors[SplitField.subtotal] = 'اكتب إجمالي الفاتورة.';
   }
-  const percentError = 'اكتب نسبة من ٠ لـ ٣٠.';
+  const percentError = 'اكتب نسبة من 0 لـ 30.';
   if (parseBasisPoints(draft.taxPercent) == null) {
     errors[SplitField.tax] = percentError;
   }

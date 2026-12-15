@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
@@ -106,7 +107,7 @@ class _PersonSheetState extends ConsumerState<PersonSheet> {
                   IconButton(
                     tooltip: 'اقفل',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: const LucideIcon(Lucide.close),
                   ),
                 ],
               ),

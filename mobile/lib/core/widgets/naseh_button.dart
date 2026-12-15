@@ -1,16 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../icons/lucide_icon.dart';
+import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 
-enum NasehButtonVariant { primary, brand, secondary, danger }
+enum NasehButtonVariant { primary, brand, secondary, soft, danger }
 
-/// Pill button from the design system. Shows a spinner and ignores taps while [loading].
+enum NasehButtonSize {
+  large(height: 52, padding: 24, radius: NasehShape.field, icon: 20),
+  medium(height: 44, padding: 18, radius: NasehRadius.sm, icon: 18),
+  small(height: 34, padding: 12, radius: NasehShape.buttonS, icon: 16);
+
+  const NasehButtonSize({
+    required this.height,
+    required this.padding,
+    required this.radius,
+    required this.icon,
+  });
+
+  final double height;
+  final double padding;
+  final double radius;
+  final double icon;
+}
+
+/// Button from the design system. Shows a spinner and ignores taps while [loading].
 class NasehButton extends StatelessWidget {
   const NasehButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.variant = NasehButtonVariant.primary,
+    this.size = NasehButtonSize.large,
     this.loading = false,
     this.icon,
     this.expand = true,
@@ -19,8 +40,9 @@ class NasehButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final NasehButtonVariant variant;
+  final NasehButtonSize size;
   final bool loading;
-  final IconData? icon;
+  final LucideIconData? icon;
   final bool expand;
 
   @override
@@ -32,6 +54,7 @@ class NasehButton extends StatelessWidget {
         NasehColors.bgSurface,
         NasehColors.ink900,
       ),
+      NasehButtonVariant.soft => (NasehColors.brand50, NasehColors.brand600),
       NasehButtonVariant.danger => (
         NasehColors.danger50,
         NasehColors.danger500,
@@ -50,19 +73,31 @@ class NasehButton extends StatelessWidget {
         disabledForegroundColor: foreground.withValues(
           alpha: loading ? 1 : 0.8,
         ),
-        minimumSize: const Size(0, 56),
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        textStyle: NasehTextStyles.h3,
-        shape: const StadiumBorder(),
+        minimumSize: Size(0, size.height),
+        maximumSize: Size(double.infinity, size.height),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.standard,
+        // A stretched button centres its label, so it can spare the padding.
+        padding: EdgeInsets.symmetric(
+          horizontal: expand && size != NasehButtonSize.large
+              ? 8
+              : size.padding,
+        ),
+        textStyle: size == NasehButtonSize.small
+            ? NasehType.captionMedium
+            : NasehType.bodyStrong,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(size.radius),
+        ),
         side: variant == NasehButtonVariant.secondary
             ? const BorderSide(color: NasehColors.lineDefault)
             : null,
       ),
       child: loading
           ? SizedBox.square(
-              dimension: 22,
+              dimension: size.icon,
               child: CircularProgressIndicator(
-                strokeWidth: 2.5,
+                strokeWidth: 2,
                 color: foreground,
               ),
             )
@@ -70,7 +105,7 @@ class NasehButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20),
+                  LucideIcon(icon!, size: size.icon),
                   const SizedBox(width: 8),
                 ],
                 Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),

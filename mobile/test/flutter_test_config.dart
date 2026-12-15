@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
+import 'package:naseh/core/format/format.dart';
 
 /// Loads the real fonts so golden images show Arabic text instead of boxes.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('ar_EG');
+  await initializeFormatting();
   await _loadFont('Readex Pro', [
     'assets/fonts/ReadexPro-Regular.ttf',
     'assets/fonts/ReadexPro-Medium.ttf',

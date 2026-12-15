@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -49,7 +50,7 @@ class BudgetsTab extends ConsumerWidget {
             NasehButton(
               label: 'ميزانية جديدة',
               variant: NasehButtonVariant.secondary,
-              icon: Icons.add,
+              icon: Lucide.plus,
               onPressed: () => showBudgetSheet(context),
             ),
           ],
@@ -196,10 +197,7 @@ class _EmptyBudgets extends StatelessWidget {
                 color: NasehColors.brand50,
                 borderRadius: BorderRadius.circular(NasehRadius.md),
               ),
-              child: const Icon(
-                Icons.pie_chart_outline,
-                color: NasehColors.brand600,
-              ),
+              child: const LucideIcon(Lucide.pie, color: NasehColors.brand600),
             ),
             const SizedBox(height: 14),
             const Text('لسه مفيش ميزانيات', style: NasehTextStyles.h3),
@@ -213,7 +211,7 @@ class _EmptyBudgets extends StatelessWidget {
             NasehButton(
               label: 'اعمل أول ميزانية',
               variant: NasehButtonVariant.brand,
-              icon: Icons.add,
+              icon: Lucide.plus,
               onPressed: () => showBudgetSheet(context),
             ),
           ],

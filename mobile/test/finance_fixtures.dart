@@ -116,9 +116,9 @@ Json accountListJson(List<Json> accounts) => {
 };
 
 /// Midnight today plus [hour]:[minute], so day groups never depend on the clock.
-DateTime today(int hour, int minute, {int daysAgo = 0}) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day - daysAgo, hour, minute);
+DateTime today(int hour, int minute, {int daysAgo = 0, DateTime? now}) {
+  final day = now ?? DateTime.now();
+  return DateTime(day.year, day.month, day.day - daysAgo, hour, minute);
 }
 
 final cardJson = accountJson(
@@ -152,8 +152,11 @@ List<Json> sampleCategories() => [
   ),
 ];
 
-List<Json> sampleTransactions() => [
-  transactionJson(id: 'tx-1', occurredAt: today(14, 30)),
+List<Json> sampleTransactions({DateTime? now}) => [
+  transactionJson(
+    id: 'tx-1',
+    occurredAt: today(14, 30, now: now),
+  ),
   transactionJson(
     id: 'tx-2',
     title: 'أوبر',
@@ -164,7 +167,7 @@ List<Json> sampleTransactions() => [
       icon: 'car',
       tone: 'blue',
     ),
-    occurredAt: today(9, 5),
+    occurredAt: today(9, 5, now: now),
   ),
   transactionJson(
     id: 'tx-3',
@@ -177,7 +180,7 @@ List<Json> sampleTransactions() => [
       icon: 'briefcase',
       tone: 'green',
     ),
-    occurredAt: today(10, 0, daysAgo: 1),
+    occurredAt: today(10, 0, daysAgo: 1, now: now),
   ),
 ];
 
@@ -255,6 +258,12 @@ Json emptyDashboardJson() => {
 
 /// A repository that answers from memory and remembers what was written.
 class FakeFinance extends Fake implements FinanceRepository {
+  @override
+  Future<TransferFee> transferFee({
+    required String accountId,
+    required int amount,
+  }) async => const TransferFee(fee: 500, rule: 'INSTAPAY');
+
   FakeFinance({
     Json? dashboard,
     List<Json>? accounts,

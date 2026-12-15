@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/planning_models.dart';
@@ -21,7 +22,7 @@ const recurringKindPlurals = {
 const frequencyLabels = {
   RecurringFrequency.weekly: 'كل أسبوع',
   RecurringFrequency.monthly: 'كل شهر',
-  RecurringFrequency.quarterly: 'كل ٣ شهور',
+  RecurringFrequency.quarterly: 'كل 3 شهور',
   RecurringFrequency.yearly: 'كل سنة',
 };
 
@@ -32,9 +33,9 @@ const occurrenceLabels = {
 };
 
 const _kindIcons = {
-  RecurringKind.bill: Icons.receipt_long_outlined,
-  RecurringKind.subscription: Icons.autorenew,
-  RecurringKind.installment: Icons.payments_outlined,
+  RecurringKind.bill: Lucide.receipt,
+  RecurringKind.subscription: Lucide.repeat,
+  RecurringKind.installment: Lucide.cash,
 };
 
 const _kindTones = {
@@ -57,7 +58,7 @@ Color recurringColor(RecurringStatus status) => switch (status) {
 String recurringDueText(Recurring item) =>
     item.finished ? 'خلص' : dueLabel(item.daysUntilDue);
 
-/// "٣ من ١٢", or null when this is not an installment plan.
+/// "3 من 12", or null when this is not an installment plan.
 String? installmentProgressText(Recurring item) {
   final progress = item.installment;
   if (progress == null) return null;

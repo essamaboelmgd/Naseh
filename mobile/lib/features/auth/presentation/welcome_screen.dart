@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/naseh_button.dart';
@@ -104,8 +105,8 @@ class _SmsPreview extends StatelessWidget {
               color: NasehColors.info50,
               borderRadius: BorderRadius.circular(NasehRadius.sm),
             ),
-            child: const Icon(
-              Icons.sms_outlined,
+            child: const LucideIcon(
+              Lucide.sms,
               size: 18,
               color: NasehColors.info500,
             ),

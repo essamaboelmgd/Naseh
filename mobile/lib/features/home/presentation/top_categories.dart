@@ -1,12 +1,12 @@
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/format.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_card.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
-
-final _count = NumberFormat.decimalPattern('ar_EG');
 
 class TopCategories extends StatelessWidget {
   const TopCategories({super.key, required this.dashboard});
@@ -16,30 +16,25 @@ class TopCategories extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entries = dashboard.topCategories;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('صرفت على إيه', style: NasehTextStyles.h3),
+    return NasehCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('صرفت على إيه', style: NasehType.h3),
+          Text(
+            'أكبر الفئات الشهر ده',
+            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+          ),
+          const SizedBox(height: 16),
+          if (entries.isEmpty)
             Text(
-              'أكبر الفئات الشهر ده',
-              style: NasehTextStyles.caption.copyWith(
-                color: NasehColors.ink600,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (entries.isEmpty)
-              Text(
-                'لما تسجّل مصروفات هتظهر هنا مقسمة على الفئات.',
-                style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
-              )
-            else
-              for (final entry in entries)
-                _CategoryRow(entry: entry, currency: dashboard.currency),
-          ],
-        ),
+              'لما تسجّل مصروفات هتظهر هنا مقسمة على الفئات.',
+              style: NasehType.body.copyWith(color: NasehColors.ink600),
+            )
+          else
+            for (final entry in entries)
+              _CategoryRow(entry: entry, currency: dashboard.currency),
+        ],
       ),
     );
   }
@@ -58,11 +53,11 @@ class _CategoryRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         children: [
-          IconBadge.category(category, size: 36),
+          IconBadge.category(category),
           const SizedBox(width: 12),
           Expanded(
             child: Semantics(
-              label: '${category.name} ${_count.format(entry.share.round())}٪',
+              label: '${category.name} ${formatCount(entry.share.round())}%',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -72,7 +67,7 @@ class _CategoryRow extends StatelessWidget {
                         child: Text(
                           category.name,
                           overflow: TextOverflow.ellipsis,
-                          style: NasehTextStyles.bodyStrong,
+                          style: NasehType.bodyStrong,
                         ),
                       ),
                       MoneyText(entry.total, currency: currency),

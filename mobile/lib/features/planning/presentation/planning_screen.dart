@@ -1,16 +1,18 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../budgets/presentation/budgets_tab.dart';
 import '../../debts/presentation/debts_tab.dart';
-import '../../home/presentation/home_shell.dart';
 import '../../recurring/presentation/recurring_tab.dart';
 
 /// The planning hub: budgets, recurring payments and debts, one tab each.
 class PlanningScreen extends StatefulWidget {
   const PlanningScreen({super.key, this.initialTab = 0});
 
+  static const recurringTab = 1;
   static const debtsTab = 2;
 
   /// Which tab to show, so a link can open the debts straight away.
@@ -45,53 +47,48 @@ class _PlanningScreenState extends State<PlanningScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: ListenableBuilder(
-          listenable: _controller,
-          builder: (context, _) => AppBar(
-            actions: [
-              if (_controller.index == PlanningScreen.debtsTab)
-                TextButton.icon(
-                  onPressed: () => context.push('/splits'),
-                  icon: const Icon(Icons.call_split, size: 20),
-                  label: const Text('قسّم فاتورة'),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) => PageHeader(
+                  title: 'الخطة',
+                  subtitle: 'حدود صرفك ومدفوعاتك وديونك.',
+                  actions: [
+                    if (_controller.index == PlanningScreen.debtsTab)
+                      NasehIconButton(
+                        icon: Lucide.split,
+                        tooltip: 'قسّم فاتورة',
+                        onPressed: () => context.push('/splits'),
+                      ),
+                  ],
                 ),
-            ],
-          ),
-        ),
-      ),
-      body: Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: TabHeader(
-              title: 'التخطيط',
-              subtitle: 'حدود صرفك ومدفوعاتك وديونك.',
+              ),
             ),
-          ),
-          TabBar(
-            controller: _controller,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelStyle: NasehTextStyles.bodyStrong,
-            unselectedLabelStyle: NasehTextStyles.body,
-            labelColor: NasehColors.ink900,
-            unselectedLabelColor: NasehColors.ink600,
-            indicatorColor: NasehColors.brand500,
-            tabs: const [
-              Tab(text: 'الميزانيات'),
-              Tab(text: 'المدفوعات المتكررة'),
-              Tab(text: 'الديون'),
-            ],
-          ),
-          Expanded(
-            child: TabBarView(
+            TabBar(
               controller: _controller,
-              children: const [BudgetsTab(), RecurringTab(), DebtsTab()],
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+              tabs: const [
+                Tab(text: 'الميزانيات'),
+                Tab(text: 'المدفوعات المتكررة'),
+                Tab(text: 'الديون'),
+              ],
             ),
-          ),
-        ],
+            Expanded(
+              child: TabBarView(
+                controller: _controller,
+                children: const [BudgetsTab(), RecurringTab(), DebtsTab()],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

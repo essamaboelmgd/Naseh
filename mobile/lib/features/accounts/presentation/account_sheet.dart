@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
@@ -162,7 +163,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                   IconButton(
                     tooltip: 'اقفل',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: const LucideIcon(Lucide.close),
                   ),
                 ],
               ),
@@ -197,7 +198,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                     label: editing ? 'الرصيد الافتتاحي' : 'الرصيد دلوقتي',
                     controller: _balance,
                     number: true,
-                    hint: '٠',
+                    hint: '0',
                     helper: _form.isCard
                         ? 'لو عليك فلوس اكتبها بالسالب.'
                         : null,
@@ -214,7 +215,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                   if (_form.kind != AccountKind.cash) ...[
                     const SizedBox(height: 16),
                     LabeledField(
-                      label: 'آخر ٤ أرقام',
+                      label: 'آخر 4 أرقام',
                       controller: _last4,
                       hint: 'اختياري',
                       maxLength: 4,
@@ -234,7 +235,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                       label: 'يوم كشف الحساب',
                       controller: _statementDay,
                       number: true,
-                      hint: 'اختياري، من ١ لـ ٢٨',
+                      hint: 'اختياري، من 1 لـ 28',
                       error: _errors[AccountField.statementDay],
                     ),
                     const SizedBox(height: 16),
@@ -242,7 +243,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                       label: 'يوم السداد',
                       controller: _dueDay,
                       number: true,
-                      hint: 'اختياري، من ١ لـ ٢٨',
+                      hint: 'اختياري، من 1 لـ 28',
                       error: _errors[AccountField.dueDay],
                     ),
                     const SizedBox(height: 16),
@@ -250,7 +251,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                       label: 'الحد الأدنى للسداد',
                       controller: _minPayment,
                       number: true,
-                      hint: 'الافتراضي ٥',
+                      hint: 'الافتراضي 5',
                       suffix: '%',
                       error: _errors[AccountField.minPaymentPercent],
                     ),
@@ -298,7 +299,7 @@ class _KindChips extends StatelessWidget {
       children: [
         for (final kind in accountGroupOrder)
           ChoiceChip(
-            avatar: Icon(
+            avatar: LucideIcon(
               accountKindIcon(kind),
               size: 18,
               color: kind == selected ? Colors.white : NasehColors.ink600,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/application/finance_providers.dart';
@@ -96,7 +97,7 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                     onChanged: _onChanged,
                     decoration: const InputDecoration(
                       hintText: 'دوّر بالاسم',
-                      prefixIcon: Icon(Icons.search),
+                      prefixIcon: LucideIcon(Lucide.search),
                     ),
                   ),
                 ],
@@ -108,8 +109,8 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                 children: [
                   if (widget.allowNew && typed.isNotEmpty && !exact)
                     ListTile(
-                      leading: const Icon(
-                        Icons.person_add_alt_1_outlined,
+                      leading: const LucideIcon(
+                        Lucide.user,
                         color: NasehColors.brand600,
                       ),
                       title: Text('ضيف "$typed"'),

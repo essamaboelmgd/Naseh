@@ -28,7 +28,7 @@ const budgetPeriodLabels = {
   BudgetPeriod.monthly: 'شهري',
 };
 
-/// "باقي ٣٠٠ ج.م · ٥٠ ج.م في اليوم", or how far over the limit it is.
+/// "باقي 300 ج.م · 50 ج.م في اليوم", or how far over the limit it is.
 String budgetRemainingLine(Budget budget) {
   if (budget.isOver) {
     return 'عديت الحد بـ ${formatMoney(-budget.remaining)}';

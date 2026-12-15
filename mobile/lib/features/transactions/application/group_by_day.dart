@@ -28,7 +28,7 @@ List<DayGroup> groupByDay(List<Transaction> transactions) {
   return groups;
 }
 
-/// "النهارده" / "امبارح" / "الأحد ١٤ ديسمبر".
+/// "النهارده · الأحد 14 ديسمبر" / "أمس" / "السبت 12 ديسمبر".
 String dayLabel(DateTime day, {DateTime? now}) {
   final today = _dayOf(now ?? DateTime.now());
   final days = DateTime.utc(
@@ -36,7 +36,7 @@ String dayLabel(DateTime day, {DateTime? now}) {
     today.month,
     today.day,
   ).difference(DateTime.utc(day.year, day.month, day.day)).inDays;
-  if (days == 0) return 'النهارده';
-  if (days == 1) return 'امبارح';
-  return DateFormat('EEEE d MMMM', 'ar_EG').format(day);
+  if (days == 1) return 'أمس';
+  final date = DateFormat('EEEE d MMMM', 'ar_EG').format(day);
+  return days == 0 ? 'النهارده · $date' : date;
 }

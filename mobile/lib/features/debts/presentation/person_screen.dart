@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
@@ -144,7 +146,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
     final debts = ref.watch(debtsProvider(DebtFilter(personId: widget.id)));
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: person == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
@@ -328,7 +330,7 @@ class _SettleActions extends StatelessWidget {
           NasehButton(
             label: both ? 'استلم كل اللي ليك' : 'سدد الكل',
             variant: NasehButtonVariant.brand,
-            icon: Icons.check,
+            icon: Lucide.check,
             onPressed: busy ? null : () => onSettle(DebtDirection.lent),
           ),
         if (both) const SizedBox(height: 8),
@@ -338,7 +340,7 @@ class _SettleActions extends StatelessWidget {
             variant: both
                 ? NasehButtonVariant.secondary
                 : NasehButtonVariant.brand,
-            icon: Icons.check,
+            icon: Lucide.check,
             onPressed: busy ? null : () => onSettle(DebtDirection.borrowed),
           ),
       ],
@@ -373,7 +375,7 @@ class _DebtsCard extends StatelessWidget {
                 ),
                 TextButton.icon(
                   onPressed: () => showDebtSheet(context, person: person.ref),
-                  icon: const Icon(Icons.add, size: 18),
+                  icon: const LucideIcon(Lucide.plus, size: 18),
                   label: const Text('دين جديد'),
                 ),
               ],
@@ -439,26 +441,26 @@ class _ManageActions extends StatelessWidget {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.receipt_long_outlined),
+            leading: const LucideIcon(Lucide.receipt),
             title: const Text('كشف حساب'),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const LucideIcon(Lucide.chevronLeft),
             onTap: () => context.push('/people/${person.id}/statement'),
           ),
           ListTile(
-            leading: const Icon(Icons.edit_outlined),
+            leading: const LucideIcon(Lucide.edit),
             title: const Text('تعديل البيانات'),
             onTap: () => showPersonSheet(context, person),
           ),
           ListTile(
             enabled: !busy,
-            leading: const Icon(Icons.merge_type),
+            leading: const LucideIcon(Lucide.link),
             title: const Text('ضمّه لشخص تاني'),
             onTap: onMerge,
           ),
           ListTile(
             enabled: !busy,
-            leading: const Icon(
-              Icons.delete_outline,
+            leading: const LucideIcon(
+              Lucide.trash,
               color: NasehColors.danger500,
             ),
             title: Text(

@@ -92,7 +92,8 @@ void main() {
     expect(find.text('اكتبه تاني للتأكيد'), findsOneWidget);
     await typePin(tester, '482913');
 
-    expect(find.textContaining('منى'), findsOneWidget);
+    // The home header greets with the name's initial.
+    expect(find.text('م'), findsOneWidget);
     expect(find.text('ابدأ التجربة المجانية'), findsOneWidget);
     expect(storage.values['naseh.pin'], 'plain:482913');
   });

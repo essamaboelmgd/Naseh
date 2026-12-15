@@ -54,7 +54,7 @@ void main() {
     await phone(tester);
     await tester.pumpWidget(
       testApp(
-        HomeScreen(clock: () => DateTime(2026, 12, 14, 9)),
+        const HomeScreen(),
         overrides: [
           meProvider.overrideWithValue(testMe()),
           financeRepositoryProvider.overrideWithValue(

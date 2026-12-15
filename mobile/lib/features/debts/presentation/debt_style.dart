@@ -28,7 +28,7 @@ Color debtStatusColor(DebtStatus status) => switch (status) {
   DebtStatus.overdue => NasehColors.danger500,
 };
 
-/// "اتسدد", "من غير ميعاد", "بعد ٣ أيام" or "متأخر يومين".
+/// "اتسدد", "من غير ميعاد", "بعد 3 أيام" or "متأخر يومين".
 String debtDueText(Debt debt) {
   if (debt.isSettled) return debtStatusLabels[DebtStatus.settled]!;
   final days = debt.daysUntilDue;
@@ -86,7 +86,7 @@ class PersonAvatar extends StatelessWidget {
   }
 }
 
-/// "٣ ديون" style counts.
+/// "3 ديون" style counts.
 String debtCount(int count) => switch (count) {
   1 => 'دين واحد',
   2 => 'دينين',

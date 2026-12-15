@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -85,7 +87,7 @@ class _BudgetDetailScreenState extends ConsumerState<BudgetDetailScreen> {
     final detail = async.value;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: detail == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
@@ -170,7 +172,7 @@ class _Summary extends StatelessWidget {
               children: [
                 for (final category in budget.categories)
                   Chip(
-                    avatar: Icon(
+                    avatar: LucideIcon(
                       categoryIcon(category.icon),
                       size: 16,
                       color: toneColors(category.tone).foreground,
@@ -208,7 +210,7 @@ class _History extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('آخر ٦ فترات', style: NasehTextStyles.h3),
+            const Text('آخر 6 فترات', style: NasehTextStyles.h3),
             const SizedBox(height: 16),
             SizedBox(
               height: _barsHeight + 24,
@@ -339,16 +341,14 @@ class _Actions extends StatelessWidget {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.edit_outlined),
+            leading: const LucideIcon(Lucide.edit),
             title: const Text('تعديل الميزانية'),
             onTap: () => showBudgetSheet(context, editing: budget),
           ),
           ListTile(
             enabled: !busy,
-            leading: Icon(
-              budget.archived
-                  ? Icons.unarchive_outlined
-                  : Icons.archive_outlined,
+            leading: LucideIcon(
+              budget.archived ? Lucide.archiveRestore : Lucide.archive,
             ),
             title: Text(
               budget.archived ? 'رجّعها من الأرشيف' : 'أرشف الميزانية',
@@ -357,8 +357,8 @@ class _Actions extends StatelessWidget {
           ),
           ListTile(
             enabled: !busy,
-            leading: const Icon(
-              Icons.delete_outline,
+            leading: const LucideIcon(
+              Lucide.trash,
               color: NasehColors.danger500,
             ),
             title: Text(

@@ -1,37 +1,39 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../data/debt_models.dart';
 import '../data/finance_models.dart';
 
 const _categoryIcons = {
-  'food': Icons.restaurant,
-  'cart': Icons.shopping_cart_outlined,
-  'bag': Icons.shopping_bag_outlined,
-  'car': Icons.directions_car_outlined,
-  'bolt': Icons.bolt,
-  'home': Icons.home_outlined,
-  'heart': Icons.favorite_border,
-  'book': Icons.menu_book_outlined,
-  'game': Icons.sports_esports_outlined,
-  'phone': Icons.smartphone,
-  'gift': Icons.card_giftcard,
-  'repeat': Icons.repeat,
-  'receipt': Icons.receipt_long_outlined,
-  'dots': Icons.more_horiz,
-  'bank': Icons.account_balance_outlined,
-  'briefcase': Icons.work_outline,
-  'chart': Icons.show_chart,
-  'coffee': Icons.local_cafe_outlined,
-  'plane': Icons.flight_outlined,
-  'shirt': Icons.checkroom,
-  'baby': Icons.child_care,
-  'paw': Icons.pets,
-  'tools': Icons.build_outlined,
-  'sparkles': Icons.auto_awesome_outlined,
+  'food': Lucide.food,
+  'cart': Lucide.cart,
+  'bag': Lucide.bag,
+  'car': Lucide.car,
+  'bolt': Lucide.bolt,
+  'home': Lucide.home,
+  'heart': Lucide.heart,
+  'book': Lucide.book,
+  'game': Lucide.game,
+  'phone': Lucide.phone,
+  'gift': Lucide.gift,
+  'repeat': Lucide.repeat,
+  'receipt': Lucide.receipt,
+  'dots': Lucide.more,
+  'bank': Lucide.bank,
+  'briefcase': Lucide.briefcase,
+  'chart': Lucide.chart,
+  'coffee': Lucide.coffee,
+  'plane': Lucide.plane,
+  'shirt': Lucide.shirt,
+  'baby': Lucide.baby,
+  'paw': Lucide.paw,
+  'tools': Lucide.tools,
+  'sparkles': Lucide.spark,
 };
 
-IconData categoryIcon(String key) => _categoryIcons[key] ?? Icons.more_horiz;
+LucideIconData categoryIcon(String key) => _categoryIcons[key] ?? Lucide.tag;
 
 class ToneColors {
   const ToneColors(this.background, this.foreground);
@@ -40,26 +42,36 @@ class ToneColors {
   final Color foreground;
 }
 
+/// The CategoryIcon tones of the Components page, by the API's tone names.
 const _tones = {
-  'green': ToneColors(NasehColors.brand50, NasehColors.brand600),
+  'green': ToneColors(NasehColors.brand50, NasehColors.brand500),
   'blue': ToneColors(NasehColors.info50, NasehColors.info500),
-  'orange': ToneColors(NasehColors.orange50, NasehColors.orange500),
-  'amber': ToneColors(NasehColors.warning50, NasehColors.warning500),
-  'pink': ToneColors(NasehColors.pink50, NasehColors.pink500),
-  'violet': ToneColors(NasehColors.violet50, NasehColors.violet500),
-  'teal': ToneColors(NasehColors.teal50, NasehColors.teal500),
+  'orange': ToneColors(NasehColors.orange50, NasehExtraColors.food),
+  'amber': ToneColors(NasehColors.warning50, NasehExtraColors.transport),
+  'pink': ToneColors(NasehExtraColors.shoppingSoft, NasehExtraColors.shopping),
+  'violet': ToneColors(NasehExtraColors.billsSoft, NasehExtraColors.bills),
+  'teal': ToneColors(NasehExtraColors.funSoft, NasehExtraColors.fun),
   'red': ToneColors(NasehColors.danger50, NasehColors.danger500),
-  'gray': ToneColors(NasehColors.bgSoft, NasehColors.ink600),
+  'gray': ToneColors(NasehColors.bgSoft, NasehColors.ink900),
 };
 
 ToneColors toneColors(String tone) => _tones[tone] ?? _tones['gray']!;
 
-IconData accountKindIcon(AccountKind kind) => switch (kind) {
-  AccountKind.bank => Icons.account_balance_outlined,
-  AccountKind.wallet => Icons.account_balance_wallet_outlined,
-  AccountKind.cash => Icons.payments_outlined,
-  AccountKind.creditCard => Icons.credit_card,
-  AccountKind.savings => Icons.savings_outlined,
+LucideIconData accountKindIcon(AccountKind kind) => switch (kind) {
+  AccountKind.bank => Lucide.bank,
+  AccountKind.wallet => Lucide.wallet,
+  AccountKind.cash => Lucide.cash,
+  AccountKind.creditCard => Lucide.card,
+  AccountKind.savings => Lucide.savings,
+};
+
+/// The icon tone of each kind of account, as on the design's account cards.
+const accountKindTones = {
+  AccountKind.bank: 'blue',
+  AccountKind.wallet: 'green',
+  AccountKind.cash: 'gray',
+  AccountKind.creditCard: 'violet',
+  AccountKind.savings: 'amber',
 };
 
 const accountKindLabels = {

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/record/presentation/record_sheet.dart';
+import 'package:naseh/features/record/presentation/transfer_screen.dart';
 
 import '../finance_fixtures.dart';
 import '../helpers.dart';
@@ -34,7 +35,7 @@ void main() {
   testWidgets('an empty amount and no category show errors', (tester) async {
     await openSheet(tester);
 
-    await tester.tap(find.text('سجّل').last);
+    await tester.tap(find.textContaining('سجّل').last);
     await tester.pumpAndSettle();
 
     expect(find.text('اكتب مبلغ أكبر من صفر.'), findsOneWidget);
@@ -50,7 +51,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '١٨٥');
     await tester.tap(find.text('أكل وشرب'));
     await tester.pump();
-    await tester.tap(find.text('سجّل').last);
+    await tester.tap(find.textContaining('سجّل').last);
     await tester.pumpAndSettle();
 
     expect(find.text('اكتب مبلغ أكبر من صفر.'), findsNothing);
@@ -74,17 +75,54 @@ void main() {
     expect(find.text('أكل وشرب'), findsNothing);
   });
 
-  testWidgets('a transfer asks for the destination account', (tester) async {
+  testWidgets('switching to a transfer opens the transfer screen', (
+    tester,
+  ) async {
     await openSheet(tester);
 
     await tester.tap(find.text('تحويل'));
     await tester.pumpAndSettle();
+
+    expect(find.byType(TransferScreen), findsOneWidget);
+    expect(find.text('من'), findsOneWidget);
+    expect(find.text('إلى'), findsOneWidget);
+  });
+
+  testWidgets('a transfer fills in the fee the server suggests', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    await tester.tap(find.text('تحويل'));
+    await tester.pumpAndSettle();
+
     await tester.enterText(find.byType(TextField).first, '50');
-    await tester.tap(find.text('سجّل').last);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('حوّل'));
+    await tester.pumpAndSettle();
+
+    expect(fake.created.single['amount'], 5000);
+    expect(fake.created.single['fee'], 500);
+  });
+
+  testWidgets('a transfer asks for the destination account', (tester) async {
+    usePhoneScreen(tester);
+    await tester.pumpWidget(
+      testApp(
+        const TransferScreen(),
+        overrides: [
+          financeRepositoryProvider.overrideWithValue(
+            FakeFinance(accounts: [accountJson()]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, '50');
+    await tester.tap(find.textContaining('حوّل'));
     await tester.pumpAndSettle();
 
     expect(find.text('اختار الحساب اللي هتحوّل له.'), findsOneWidget);
-    expect(find.text('اختار فئة.'), findsNothing);
-    expect(find.text('استخدم رسوم إنستاباي'), findsOneWidget);
   });
 }

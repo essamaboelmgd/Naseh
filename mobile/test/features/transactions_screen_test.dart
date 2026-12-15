@@ -29,9 +29,12 @@ void main() {
 
     test('labels today, yesterday, then the weekday and date', () {
       final now = DateTime(2026, 12, 14, 12);
-      expect(dayLabel(DateTime(2026, 12, 14), now: now), 'النهارده');
-      expect(dayLabel(DateTime(2026, 12, 13), now: now), 'امبارح');
-      expect(dayLabel(DateTime(2026, 12, 10), now: now), 'الخميس ١٠ ديسمبر');
+      expect(
+        dayLabel(DateTime(2026, 12, 14), now: now),
+        'النهارده · الاثنين 14 ديسمبر',
+      );
+      expect(dayLabel(DateTime(2026, 12, 13), now: now), 'أمس');
+      expect(dayLabel(DateTime(2026, 12, 10), now: now), 'الخميس 10 ديسمبر');
     });
   });
 
@@ -48,8 +51,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('النهارده'), findsOneWidget);
-      expect(find.text('امبارح'), findsOneWidget);
+      expect(find.textContaining('النهارده'), findsOneWidget);
+      expect(find.text('أمس'), findsOneWidget);
       expect(find.byType(TransactionTile), findsNWidgets(3));
       expect(find.text('طلبات'), findsOneWidget);
       expect(find.text('أوبر'), findsOneWidget);
@@ -68,7 +71,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('فيه ١٢ عملية أقدم من'), findsOneWidget);
+      expect(find.textContaining('فيه 12 عملية أقدم من'), findsOneWidget);
       expect(find.text('اعرض كل التاريخ'), findsOneWidget);
     });
 

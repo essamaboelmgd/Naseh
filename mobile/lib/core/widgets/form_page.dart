@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../icons/lucide_icon.dart';
 import '../theme/tokens.g.dart';
+import 'naseh_app_bar.dart';
 
 /// Layout for the sign-in and setup steps: heading, scrolling body,
 /// and the main action pinned above the keyboard.
@@ -27,7 +29,7 @@ class FormPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: showBack),
+      appBar: NasehAppBar(showBack: showBack ? null : false),
       body: SafeArea(
         top: false,
         child: Column(
@@ -106,8 +108,8 @@ class ErrorText extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.error_outline,
+            const LucideIcon(
+              Lucide.alert,
               size: 18,
               color: NasehColors.danger500,
             ),

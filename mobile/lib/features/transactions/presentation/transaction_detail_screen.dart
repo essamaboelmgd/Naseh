@@ -1,23 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_card.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_sheet.dart';
+import '../../soon/coming_soon_screen.dart';
 import 'refund_sheet.dart';
-
-final _date = DateFormat('d MMMM y', 'ar_EG');
-final _time = DateFormat.jm('ar_EG');
+import 'transaction_facts.dart';
 
 class TransactionDetailScreen extends ConsumerStatefulWidget {
   const TransactionDetailScreen({super.key, required this.id});
@@ -77,24 +80,47 @@ class _TransactionDetailScreenState
     final transaction = async.value;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: NasehAppBar(
+        title: 'تفاصيل العملية',
+        action: transaction == null || transaction.isDebt
+            ? null
+            : NasehIconButton(
+                icon: Lucide.edit,
+                tooltip: 'تعديل',
+                onPressed: () => showRecordSheet(context, editing: transaction),
+              ),
+      ),
       body: transaction == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
               onRetry: () => ref.invalidate(transactionProvider(widget.id)),
             )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          : Column(
               children: [
-                _Header(transaction: transaction),
-                const SizedBox(height: 20),
-                _Facts(transaction: transaction),
-                ErrorText(_error),
-                const SizedBox(height: 20),
-                _Actions(
-                  transaction: transaction,
-                  deleting: _deleting,
-                  onDelete: _confirmDelete,
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                    children: [
+                      _Header(transaction: transaction),
+                      const SizedBox(height: 16),
+                      TransactionFacts(transaction: transaction),
+                      const SizedBox(height: 16),
+                      const _OriginalMessage(),
+                      ErrorText(_error),
+                    ],
+                  ),
+                ),
+                SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.only(bottom: 34),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _Actions(
+                      transaction: transaction,
+                      deleting: _deleting,
+                      onDelete: _confirmDelete,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -109,86 +135,76 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final amount = transaction.signedAmount();
+    final color = switch (transaction.type) {
+      TransactionType.transfer => NasehColors.ink600,
+      _ when amount > 0 => NasehColors.brand600,
+      _ => NasehColors.ink900,
+    };
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 16,
       children: [
-        transactionBadge(transaction, size: 56),
-        const SizedBox(height: 16),
+        transactionBadge(transaction, size: 64),
         Text(
-          transactionTypeLabel(transaction),
-          style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+          transactionTitle(transaction),
+          textAlign: TextAlign.center,
+          style: NasehType.h2,
         ),
-        Text(transactionTitle(transaction), style: NasehTextStyles.h2),
-        const SizedBox(height: 8),
-        MoneyText(
-          transaction.signedAmount(),
-          currency: transaction.currency,
-          style: NasehTextStyles.numberL,
-          signed: true,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            spacing: 8,
+            children: [
+              Text(
+                formatSigned(amount),
+                textDirection: TextDirection.ltr,
+                style: NasehType.display.copyWith(color: color),
+              ),
+              Text(
+                currencyLabel(transaction.currency),
+                style: NasehType.h3.copyWith(color: NasehColors.ink600),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-class _Facts extends StatelessWidget {
-  const _Facts({required this.transaction});
-
-  final Transaction transaction;
+/// Holds the place of the bank message until capture arrives.
+class _OriginalMessage extends StatelessWidget {
+  const _OriginalMessage();
 
   @override
   Widget build(BuildContext context) {
-    final t = transaction;
-    final currency = currencyLabel(t.currency);
-    final moment = t.occurredAt.toLocal();
-    final rows = <(String, String)>[
-      ('التاريخ', '${_date.format(moment)} · ${_time.format(moment)}'),
-      (t.type == TransactionType.transfer ? 'من' : 'الحساب', t.account.name),
-      if (t.toAccount != null) ('إلى', t.toAccount!.name),
-      if (t.debt != null) ('الشخص', t.debt!.personName),
-      if (t.category != null) ('الفئة', t.category!.name),
-      if (t.fee > 0) ('الرسوم', '${formatAmount(t.fee)} $currency'),
-      if (t.toAmount != null && t.toAccount != null)
-        ('وصل', formatAmount(t.toAmount!)),
-      if (t.refundedAmount > 0)
-        ('اترجع منها', '${formatAmount(t.refundedAmount)} $currency'),
-      if (t.excludeFromStats) ('الإحصائيات', 'مش محسوبة'),
-      if (t.note != null && t.note!.isNotEmpty) ('ملاحظة', t.note!),
-    ];
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0)
-                const Divider(height: 1, color: NasehColors.lineDefault),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      rows[i].$1,
-                      style: NasehTextStyles.body.copyWith(
-                        color: NasehColors.ink600,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        rows[i].$2,
-                        textAlign: TextAlign.end,
-                        style: NasehTextStyles.bodyStrong,
-                      ),
-                    ),
-                  ],
+    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    return NasehCard(
+      radius: NasehShape.tile,
+      color: NasehColors.bgSoft,
+      bordered: false,
+      padding: const EdgeInsets.all(14),
+      onTap: () => context.push(SoonFeature.capture.location),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          Row(
+            spacing: 6,
+            children: [
+              const LucideIcon(Lucide.sms, size: 16, color: NasehColors.ink600),
+              Text(
+                'الرسالة الأصلية',
+                style: NasehType.captionMedium.copyWith(
+                  color: NasehColors.ink600,
                 ),
               ),
             ],
-          ],
-        ),
+          ),
+          Text('قريبًا: رسالة البنك هتظهر هنا.', style: muted),
+        ],
       ),
     );
   }
@@ -210,50 +226,53 @@ class _Actions extends StatelessWidget {
     final debt = transaction.debt;
     if (transaction.isDebt) {
       return Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
         children: [
           Text(
             'العملية دي تبع دين، عدّلها من الديون.',
             textAlign: TextAlign.center,
-            style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+            style: NasehType.caption.copyWith(color: NasehColors.ink600),
           ),
-          if (debt != null) ...[
-            const SizedBox(height: 12),
+          if (debt != null)
             NasehButton(
               label: 'افتح الدين',
               variant: NasehButtonVariant.brand,
-              icon: Icons.open_in_new,
+              icon: Lucide.externalLink,
               onPressed: () => context.push('/debts/${debt.id}'),
             ),
-          ],
         ],
       );
     }
-    return Column(
-      children: [
+    final buttons = [
+      if (transaction.type == TransactionType.expense)
         NasehButton(
-          label: 'تعديل',
+          label: 'قسّمها',
           variant: NasehButtonVariant.secondary,
-          icon: Icons.edit_outlined,
-          onPressed: () => showRecordSheet(context, editing: transaction),
+          size: NasehButtonSize.medium,
+          icon: Lucide.users,
+          onPressed: () => context.push('/splits/new'),
         ),
-        if (transaction.canRefund) ...[
-          const SizedBox(height: 10),
-          NasehButton(
-            label: 'استرجاع',
-            variant: NasehButtonVariant.secondary,
-            icon: Icons.undo,
-            onPressed: () => showRefundSheet(context, transaction),
-          ),
-        ],
-        const SizedBox(height: 10),
+      if (transaction.canRefund)
         NasehButton(
-          label: 'مسح',
-          variant: NasehButtonVariant.danger,
-          icon: Icons.delete_outline,
-          loading: deleting,
-          onPressed: onDelete,
+          label: 'استرجاع',
+          variant: NasehButtonVariant.secondary,
+          size: NasehButtonSize.medium,
+          icon: Lucide.repeat,
+          onPressed: () => showRefundSheet(context, transaction),
         ),
-      ],
+      NasehButton(
+        label: 'امسح',
+        variant: NasehButtonVariant.danger,
+        size: NasehButtonSize.medium,
+        icon: Lucide.trash,
+        loading: deleting,
+        onPressed: onDelete,
+      ),
+    ];
+    return Row(
+      spacing: 10,
+      children: [for (final button in buttons) Expanded(child: button)],
     );
   }
 }

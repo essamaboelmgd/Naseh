@@ -11,6 +11,7 @@ class LineChart extends StatelessWidget {
     this.fromZero = true,
     this.height = 100,
     this.semanticLabel,
+    this.hole = Colors.white,
   });
 
   final List<int> values;
@@ -19,6 +20,9 @@ class LineChart extends StatelessWidget {
   final bool fromZero;
   final double height;
   final String? semanticLabel;
+
+  /// Fills the ring that marks the latest value.
+  final Color hole;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +38,7 @@ class LineChart extends StatelessWidget {
             color: color,
             slots: slots,
             fromZero: fromZero,
+            hole: hole,
           ),
         ),
       ),
@@ -47,8 +52,10 @@ class LineChartPainter extends CustomPainter {
     required this.color,
     required this.slots,
     required this.fromZero,
+    required this.hole,
   });
 
+  final Color hole;
   final List<int> values;
   final Color color;
   final int? slots;
@@ -62,8 +69,11 @@ class LineChartPainter extends CustomPainter {
     final points = _points(size);
 
     final line = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final point in points.skip(1)) {
-      line.lineTo(point.dx, point.dy);
+    for (var i = 1; i < points.length; i++) {
+      final from = points[i - 1];
+      final to = points[i];
+      final middle = (from.dx + to.dx) / 2;
+      line.cubicTo(middle, from.dy, middle, to.dy, to.dx, to.dy);
     }
     final area = Path.from(line)
       ..lineTo(points.last.dx, size.height)
@@ -89,7 +99,15 @@ class LineChartPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       )
-      ..drawCircle(points.last, 4, Paint()..color = color);
+      ..drawCircle(points.last, 5, Paint()..color = hole)
+      ..drawCircle(
+        points.last,
+        5,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
   }
 
   List<Offset> _points(Size size) {
@@ -115,6 +133,7 @@ class LineChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(LineChartPainter old) =>
       old.color != color ||
+      old.hole != hole ||
       old.slots != slots ||
       old.fromZero != fromZero ||
       !_sameValues(old.values, values);

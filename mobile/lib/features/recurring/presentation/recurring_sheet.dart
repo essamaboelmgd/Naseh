@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
@@ -228,7 +229,7 @@ class _RecurringBodyState extends ConsumerState<_RecurringBody> {
               IconButton(
                 tooltip: 'اقفل',
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
+                icon: const LucideIcon(Lucide.close),
               ),
             ],
           ),
@@ -282,7 +283,7 @@ class _RecurringBodyState extends ConsumerState<_RecurringBody> {
         label: _form.isInstallment ? 'قيمة القسط' : 'المبلغ',
         controller: _amount,
         number: true,
-        hint: '٠',
+        hint: '0',
         suffix: 'ج.م',
         error: _errors[RecurringField.amount],
       ),
@@ -292,7 +293,7 @@ class _RecurringBodyState extends ConsumerState<_RecurringBody> {
           label: 'عدد الأقساط',
           controller: _total,
           number: true,
-          hint: 'مثلاً: ١٢',
+          hint: 'مثلاً: 12',
           error: _errors[RecurringField.totalInstallments],
         ),
       ],
@@ -350,7 +351,7 @@ class _RecurringBodyState extends ConsumerState<_RecurringBody> {
         borderRadius: BorderRadius.circular(NasehRadius.sm),
         child: InputDecorator(
           decoration: const InputDecoration(
-            suffixIcon: Icon(Icons.calendar_today_outlined, size: 20),
+            suffixIcon: LucideIcon(Lucide.calendar, size: 20),
           ),
           child: Text(
             DateFormat('EEEE d MMMM y', 'ar_EG').format(_form.nextDueDate),

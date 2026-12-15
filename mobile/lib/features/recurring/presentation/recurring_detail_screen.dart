@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -99,7 +101,7 @@ class _RecurringDetailScreenState extends ConsumerState<RecurringDetailScreen> {
     final detail = async.value;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: detail == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
@@ -280,7 +282,7 @@ class _PayActions extends StatelessWidget {
           NasehButton(
             label: 'ادفع',
             variant: NasehButtonVariant.brand,
-            icon: Icons.check,
+            icon: Lucide.check,
             onPressed: busy ? null : onPay,
           ),
           const SizedBox(height: 8),
@@ -309,7 +311,7 @@ class _PayActions extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: busy ? null : onUndo,
-              icon: const Icon(Icons.undo),
+              icon: const LucideIcon(Lucide.undo),
               label: const Text('تراجع'),
             ),
           ),
@@ -370,8 +372,8 @@ class _OccurrenceRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            Icon(
-              skipped ? Icons.remove_circle_outline : Icons.check_circle,
+            LucideIcon(
+              skipped ? Lucide.close : Lucide.tasks,
               size: 20,
               color: skipped ? NasehColors.ink400 : NasehColors.brand500,
             ),
@@ -418,14 +420,14 @@ class _ManageActions extends StatelessWidget {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.edit_outlined),
+            leading: const LucideIcon(Lucide.edit),
             title: const Text('تعديل البيانات'),
             onTap: () => showRecurringSheet(context, editing: item),
           ),
           ListTile(
             enabled: !busy,
-            leading: const Icon(
-              Icons.delete_outline,
+            leading: const LucideIcon(
+              Lucide.trash,
               color: NasehColors.danger500,
             ),
             title: Text(

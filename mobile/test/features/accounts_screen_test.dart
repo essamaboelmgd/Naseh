@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:naseh/features/accounts/presentation/account_card.dart';
 import 'package:naseh/features/accounts/presentation/accounts_screen.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
@@ -26,7 +27,7 @@ void main() {
     expect(find.byType(AccountCard), findsNWidgets(3));
     expect(find.text('كارت CIB'), findsOneWidget);
     expect(find.text('*** 4821'), findsOneWidget);
-    expect(find.text('مستخدم ١٢٬٠٠٠ من ٥٠٬٠٠٠'), findsOneWidget);
+    expect(find.text('مستخدم 12,000 من 50,000'), findsOneWidget);
   });
 
   testWidgets('a credit card without a limit shows no usage bar', (
@@ -36,7 +37,9 @@ void main() {
     final card = Account.fromJson(
       accountJson(kind: 'CREDIT_CARD', balance: -5000),
     );
-    await tester.pumpWidget(testApp(AccountCard(account: card)));
+    await tester.pumpWidget(
+      testApp(Scaffold(body: AccountCard(account: card))),
+    );
 
     expect(find.textContaining('مستخدم'), findsNothing);
   });

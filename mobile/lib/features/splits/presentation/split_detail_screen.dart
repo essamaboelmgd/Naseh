@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
@@ -135,7 +137,7 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
     final split = async.value;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: split == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
@@ -167,7 +169,7 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
                 NasehButton(
                   label: 'امسح الفاتورة',
                   variant: NasehButtonVariant.danger,
-                  icon: Icons.delete_outline,
+                  icon: Lucide.trash,
                   onPressed: _busy ? null : _delete,
                 ),
               ],
@@ -189,7 +191,7 @@ class _Summary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const IconBadge(icon: Icons.call_split, tone: 'violet', size: 48),
+            const IconBadge(icon: Lucide.split, tone: 'violet', size: 48),
             const SizedBox(height: 12),
             Text(split.title, style: NasehTextStyles.h2),
             QuietText(_day.format(split.occurredAt.toLocal())),
@@ -420,7 +422,7 @@ class _ShareCard extends StatelessWidget {
             NasehButton(
               label: 'انسخ الرابط',
               variant: NasehButtonVariant.secondary,
-              icon: Icons.copy_outlined,
+              icon: Lucide.copy,
               onPressed: onCopy,
             ),
             Align(

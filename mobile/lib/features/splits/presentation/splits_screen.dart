@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -11,7 +13,6 @@ import '../../debts/presentation/debt_widgets.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/split_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
-import '../../home/presentation/home_shell.dart';
 
 final _day = DateFormat('d MMMM y', 'ar_EG');
 
@@ -24,7 +25,7 @@ class SplitsScreen extends ConsumerWidget {
     final async = ref.watch(splitsProvider);
     final data = async.value;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(splitsProvider);
@@ -36,14 +37,14 @@ class SplitsScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
-            const TabHeader(
+            const PageHeader(
               title: 'قسّم فاتورة',
               subtitle: 'اقسم الحساب على صحابك، وهنتابع مين دفع.',
             ),
             NasehButton(
               label: 'فاتورة جديدة',
               variant: NasehButtonVariant.brand,
-              icon: Icons.add,
+              icon: Lucide.plus,
               onPressed: () => context.push('/splits/new'),
             ),
             const SizedBox(height: 16),
@@ -87,7 +88,7 @@ class _SplitCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const IconBadge(icon: Icons.call_split, tone: 'violet'),
+                    const IconBadge(icon: Lucide.split, tone: 'violet'),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -142,7 +143,10 @@ class _EmptySplits extends StatelessWidget {
                 color: NasehColors.violet50,
                 borderRadius: BorderRadius.circular(NasehRadius.md),
               ),
-              child: const Icon(Icons.call_split, color: NasehColors.violet500),
+              child: const LucideIcon(
+                Lucide.split,
+                color: NasehColors.violet500,
+              ),
             ),
             const SizedBox(height: 14),
             const Text('لسه مقسمتش فواتير', style: NasehTextStyles.h3),

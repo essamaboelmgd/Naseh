@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
@@ -139,7 +140,7 @@ class ParticipantsSection extends StatelessWidget {
               ),
             if (participants.length < maxParticipants)
               ActionChip(
-                avatar: const Icon(Icons.add, size: 18),
+                avatar: const LucideIcon(Lucide.plus, size: 18),
                 label: const Text('ضيف شخص'),
                 onPressed: onAdd,
                 backgroundColor: NasehColors.bgSurface,
@@ -191,7 +192,7 @@ class ItemsSection extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: onAdd,
-              icon: const Icon(Icons.add, size: 18),
+              icon: const LucideIcon(Lucide.plus, size: 18),
               label: const Text('ضيف صنف'),
             ),
           ),
@@ -248,10 +249,7 @@ class ItemEditor extends StatelessWidget {
               IconButton(
                 tooltip: 'شيل الصنف',
                 onPressed: onRemove,
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: NasehColors.ink400,
-                ),
+                icon: const LucideIcon(Lucide.trash, color: NasehColors.ink400),
               ),
             ],
           ),
@@ -264,7 +262,7 @@ class ItemEditor extends StatelessWidget {
                   key: ValueKey('item-price-${item.key}'),
                   label: 'السعر',
                   initialValue: item.price,
-                  hint: '٠',
+                  hint: '0',
                   suffix: 'ج.م',
                   number: true,
                   onChanged: (value) => onChanged(item.copyWith(price: value)),
@@ -322,7 +320,7 @@ class _QuantityStepper extends StatelessWidget {
         IconButton.outlined(
           tooltip: 'قلّل العدد',
           onPressed: quantity > 1 ? () => onChanged(quantity - 1) : null,
-          icon: const Icon(Icons.remove),
+          icon: const LucideIcon(Lucide.close),
         ),
         SizedBox(
           width: 32,
@@ -337,7 +335,7 @@ class _QuantityStepper extends StatelessWidget {
           onPressed: quantity < maxQuantity
               ? () => onChanged(quantity + 1)
               : null,
-          icon: const Icon(Icons.add),
+          icon: const LucideIcon(Lucide.plus),
         ),
       ],
     );

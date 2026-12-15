@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/presentation/setup_screen.dart';
-import '../../home/presentation/home_shell.dart';
 import '../../lock/data/biometrics.dart';
 import '../../lock/data/pin_store.dart';
 
@@ -53,7 +54,10 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 title: Text(entry.value),
                 trailing: entry.key == current
-                    ? const Icon(Icons.check, color: NasehColors.brand500)
+                    ? const LucideIcon(
+                        Lucide.check,
+                        color: NasehColors.brand500,
+                      )
                     : null,
                 onTap: () => Navigator.pop(context, entry.key),
               ),
@@ -77,11 +81,11 @@ class SettingsScreen extends ConsumerWidget {
     final biometric = ref.watch(_biometricStateProvider).value;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: [
-          const TabHeader(title: 'الإعدادات'),
+          const PageHeader(title: 'الإعدادات'),
           Card(
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(
@@ -108,20 +112,20 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.workspace_premium_outlined),
+                  leading: const LucideIcon(Lucide.crown),
                   title: const Text('الاشتراك'),
-                  trailing: const Icon(Icons.chevron_left),
+                  trailing: const LucideIcon(Lucide.chevronLeft),
                   onTap: () => context.push('/subscription'),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.payments_outlined),
+                  leading: const LucideIcon(Lucide.cash),
                   title: const Text('العملة الأساسية'),
                   trailing: Text(currencies[user.currency] ?? user.currency),
                   onTap: () => _pickCurrency(context, ref, user.currency),
                 ),
                 if (biometric != null && biometric.$1)
                   SwitchListTile(
-                    secondary: const Icon(Icons.fingerprint),
+                    secondary: const LucideIcon(Lucide.finger),
                     title: const Text('افتح بالبصمة'),
                     value: biometric.$2,
                     onChanged: (enabled) async {
@@ -138,7 +142,7 @@ class SettingsScreen extends ConsumerWidget {
           NasehButton(
             label: 'اخرج',
             variant: NasehButtonVariant.secondary,
-            icon: Icons.logout,
+            icon: Lucide.logout,
             onPressed: () => _guard(
               context,
               () => ref.read(sessionProvider.notifier).signOut(),

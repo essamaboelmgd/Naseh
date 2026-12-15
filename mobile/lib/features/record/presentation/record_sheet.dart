@@ -2,18 +2,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/detail_row.dart';
+import '../../../core/widgets/naseh_card.dart';
+import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/data/finance_repository.dart';
+import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../application/record_form.dart';
+import 'account_picker.dart';
 import 'record_fields.dart';
+import 'record_parts.dart';
+import 'transfer_screen.dart';
 
 const _typeLabels = {
   RecordType.expense: 'مصروف',
@@ -21,7 +30,10 @@ const _typeLabels = {
   RecordType.transfer: 'تحويل',
 };
 
-/// Opens the full-height sheet to record a transaction, or to edit [editing].
+/// How much of the page stays visible above the sheet.
+const _peek = 56.0;
+
+/// Opens the sheet to record a transaction, or to edit [editing].
 Future<void> showRecordSheet(
   BuildContext context, {
   String? accountId,
@@ -29,19 +41,35 @@ Future<void> showRecordSheet(
   RecordType? type,
   String? toAccountId,
   int? amount,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (_) => RecordSheet(
-    accountId: accountId,
-    editing: editing,
-    type: type,
-    toAccountId: toAccountId,
-    amount: amount,
-  ),
-);
+  DateTime? now,
+}) {
+  if (editing == null && type == RecordType.transfer) {
+    return showTransferScreen(
+      context,
+      fromId: accountId,
+      toId: toAccountId,
+      amount: amount,
+      now: now,
+    );
+  }
+  final media = MediaQueryData.fromView(View.of(context));
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    constraints: BoxConstraints(
+      maxHeight: media.size.height - media.viewPadding.top - _peek,
+    ),
+    builder: (_) => RecordSheet(
+      accountId: accountId,
+      editing: editing,
+      type: type,
+      toAccountId: toAccountId,
+      amount: amount,
+      now: now,
+    ),
+  );
+}
 
 class RecordSheet extends ConsumerWidget {
   const RecordSheet({
@@ -138,6 +166,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
   final _note = TextEditingController();
 
   RecordErrors _errors = const {};
+  var _more = false;
   String? _serverError;
   String? _feeHint;
   bool _saving = false;
@@ -186,6 +215,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
           id: account.id,
           name: account.name,
           currency: account.currency,
+          balance: account.balance,
         ),
     ];
     for (final ref in [_editing?.account, _editing?.toAccount]) {
@@ -238,6 +268,77 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
       _form = change(_snapshot());
       if (clear != null) _errors = {..._errors}..remove(clear);
     });
+  }
+
+  /// A new transfer has its own screen, which takes over from the sheet.
+  void _selectType(RecordType type) {
+    if (type != RecordType.transfer) {
+      _update((form) => form.copyWith(type: type, categoryId: ''));
+      return;
+    }
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final fromId = _form.accountId;
+    final amount = parsePiastres(_amount.text);
+    Navigator.pop(context);
+    showTransferScreen(
+      navigator.context,
+      fromId: fromId.isEmpty ? null : fromId,
+      amount: amount,
+      now: widget.now,
+    );
+  }
+
+  Future<void> _pickAccount({required bool destination}) async {
+    final id = await showAccountPicker(
+      context,
+      title: destination ? 'إلى حساب' : 'من حساب',
+      choices: _choices,
+      selectedId: destination ? _form.toAccountId : _form.accountId,
+    );
+    if (id == null || !mounted) return;
+    _update(
+      (form) => destination
+          ? form.copyWith(toAccountId: id)
+          : form.copyWith(accountId: id),
+      clear: destination ? RecordField.toAccount : RecordField.account,
+    );
+  }
+
+  String _accountValue(AccountChoice? choice) {
+    if (choice == null) return 'اختار حساب';
+    final balance = choice.balance;
+    return balance == null
+        ? choice.name
+        : '${choice.name} · ${formatAmount(balance)}';
+  }
+
+  String get _dateValue {
+    final date = _form.occurredAt;
+    final now = widget.now ?? DateTime.now();
+    final time = formatTime(date);
+    if (DateUtils.isSameDay(date, now)) return 'النهارده $time';
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    if (DateUtils.isSameDay(date, yesterday)) return 'أمس $time';
+    return DateFormat('EEEE d MMMM', 'ar_EG').format(date);
+  }
+
+  /// The budget that covers the chosen category, for a new expense.
+  Budget? _budget() {
+    if (_editing != null || _form.type != RecordType.expense) return null;
+    final budgets = ref.watch(budgetsProvider).value?.budgets ?? const [];
+    return budgets
+        .where(
+          (budget) => budget.categories.any((c) => c.id == _form.categoryId),
+        )
+        .firstOrNull;
+  }
+
+  String get _submitLabel {
+    if (_editing != null) return 'احفظ التعديل';
+    final amount = parsePiastres(_amount.text);
+    if (amount == null) return 'سجّل';
+    final currency = _choice(_form.accountId)?.currency ?? 'EGP';
+    return 'سجّل ${formatMoney(amount, currency: currency)}';
   }
 
   Future<void> _pickDate() async {
@@ -355,102 +456,76 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  editing ? 'تعديل العملية' : 'سجّل عملية',
-                  style: NasehTextStyles.h2,
-                ),
-              ),
-              IconButton(
-                tooltip: 'اقفل',
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-        ),
+        const SizedBox(height: 10),
+        const SheetHandle(),
+        const SizedBox(height: 16),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            children: [
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            children: _spaced([
+              if (editing) Text('تعديل العملية', style: NasehType.h2),
               if (_choices.isEmpty)
                 const ErrorText(
                   'ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.',
                 ),
               if (!_wordsOnly) ..._moneyFields(from, to),
-              const SizedBox(height: 16),
-              LabeledField(
-                label: 'الاسم',
-                controller: _title,
-                maxLength: 60,
-                hint: _form.type == RecordType.income
-                    ? 'مثلاً: مرتب ديسمبر'
-                    : 'مثلاً: طلبات',
-              ),
-              const SizedBox(height: 16),
-              _DateRow(date: _form.occurredAt, onTap: _pickDate),
-              const SizedBox(height: 16),
-              LabeledField(
-                label: 'ملاحظة',
-                controller: _note,
-                maxLength: 280,
-                hint: 'اختياري',
-                lines: 2,
-              ),
-              if (!_wordsOnly)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('متحسبهاش في إحصائيات الشهر'),
-                  value: _form.excludeFromStats,
-                  onChanged: (value) =>
-                      _update((form) => form.copyWith(excludeFromStats: value)),
-                ),
-              ErrorText(_serverError),
-            ],
+              _panel(from, to),
+              if (_form.isTransfer && !_wordsOnly) ..._transferFields(from, to),
+              if (!editing) const CaptureShortcuts(),
+              ..._extraFields(),
+              if (_serverError != null) ErrorText(_serverError),
+            ]),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-          child: NasehButton(
-            label: editing ? 'احفظ التعديل' : 'سجّل',
-            variant: NasehButtonVariant.brand,
-            loading: _saving,
-            onPressed: _choices.isEmpty ? null : _submit,
+        SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 30),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: NasehButton(
+              label: _submitLabel,
+              icon: Lucide.check,
+              loading: _saving,
+              onPressed: _choices.isEmpty ? null : _submit,
+            ),
           ),
         ),
       ],
     );
   }
 
+  static List<Widget> _spaced(List<Widget> children) => [
+    for (final (index, child) in children.indexed) ...[
+      if (index > 0) const SizedBox(height: 16),
+      child,
+    ],
+  ];
+
   List<Widget> _moneyFields(AccountChoice? from, AccountChoice? to) {
-    final editing = _editing != null;
-    final needsToAmount = _needsToAmount(_form);
+    final budget = _budget();
     return [
-      if (!editing)
-        SegmentedButton<RecordType>(
-          showSelectedIcon: false,
-          segments: [
-            for (final type in RecordType.values)
-              ButtonSegment(value: type, label: Text(_typeLabels[type]!)),
-          ],
-          selected: {_form.type},
-          onSelectionChanged: (selected) => _update(
-            (form) => form.copyWith(type: selected.first, categoryId: ''),
-          ),
+      if (_editing == null)
+        NasehSegments<RecordType>(
+          options: _typeLabels,
+          selected: _form.type,
+          onSelected: _selectType,
         ),
-      const SizedBox(height: 20),
-      AmountField(
-        controller: _amount,
-        currency: from?.currency ?? 'EGP',
-        error: _errors[RecordField.amount],
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          children: [
+            HeroAmountField(
+              controller: _amount,
+              currency: from?.currency ?? 'EGP',
+              error: _errors[RecordField.amount],
+              onChanged: (_) => setState(() {}),
+            ),
+            if (budget != null) BudgetHint(budget: budget),
+          ],
+        ),
       ),
-      const SizedBox(height: 20),
       if (!_form.isTransfer)
-        CategoryChips(
+        CategoryPicker(
           categories: _categoriesFor(_form.type),
           selectedId: _form.categoryId,
           error: _errors[RecordField.category],
@@ -459,87 +534,111 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
             clear: RecordField.category,
           ),
         ),
-      if (!_form.isTransfer) const SizedBox(height: 16),
-      AccountDropdown(
-        label: _form.isTransfer ? 'من حساب' : 'الحساب',
-        choices: _choices,
-        selectedId: _form.accountId,
-        error: _errors[RecordField.account],
-        onChanged: (id) => _update(
-          (form) => form.copyWith(accountId: id),
-          clear: RecordField.account,
-        ),
-      ),
-      if (_form.isTransfer) ...[
-        const SizedBox(height: 16),
-        AccountDropdown(
-          label: 'إلى حساب',
-          choices: _choices,
-          selectedId: _form.toAccountId,
-          error: _errors[RecordField.toAccount],
-          onChanged: (id) => _update(
-            (form) => form.copyWith(toAccountId: id),
-            clear: RecordField.toAccount,
+    ];
+  }
+
+  Widget _panel(AccountChoice? from, AccountChoice? to) {
+    final errors = [
+      _errors[RecordField.account],
+      _errors[RecordField.toAccount],
+    ].nonNulls;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        NasehCard(
+          color: NasehColors.bgSoft,
+          bordered: false,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          child: Column(
+            children: [
+              if (!_wordsOnly)
+                DetailRow(
+                  icon: Lucide.wallet,
+                  label: 'من',
+                  value: _accountValue(from),
+                  verticalPadding: 12,
+                  onTap: () => _pickAccount(destination: false),
+                ),
+              if (!_wordsOnly && _form.isTransfer)
+                DetailRow(
+                  icon: Lucide.wallet,
+                  label: 'إلى',
+                  value: _accountValue(to),
+                  verticalPadding: 12,
+                  onTap: () => _pickAccount(destination: true),
+                ),
+              DetailRow(
+                icon: Lucide.calendar,
+                label: 'امتى',
+                value: _dateValue,
+                verticalPadding: 12,
+                onTap: _pickDate,
+              ),
+              NoteRow(controller: _note),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
+        for (final error in errors) ErrorText(error),
+      ],
+    );
+  }
+
+  List<Widget> _transferFields(AccountChoice? from, AccountChoice? to) => [
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         LabeledField(
           label: 'رسوم التحويل',
           controller: _fee,
           number: true,
-          hint: '٠',
+          hint: '0',
           helper: _feeHint,
           error: _errors[RecordField.fee],
           suffix: currencyLabel(from?.currency ?? 'EGP'),
         ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            onPressed: _loadingFee ? null : _suggestFee,
-            child: const Text('استخدم رسوم إنستاباي'),
-          ),
+        TextButton(
+          onPressed: _loadingFee ? null : _suggestFee,
+          child: const Text('استخدم رسوم إنستاباي'),
         ),
-        if (needsToAmount) ...[
-          const SizedBox(height: 8),
-          LabeledField(
-            label: 'المبلغ اللي وصل',
-            controller: _toAmount,
-            number: true,
-            error: _errors[RecordField.toAmount],
-            suffix: currencyLabel(to?.currency ?? 'EGP'),
-          ),
-        ],
       ],
+    ),
+    if (_needsToAmount(_form))
+      LabeledField(
+        label: 'المبلغ اللي وصل',
+        controller: _toAmount,
+        number: true,
+        error: _errors[RecordField.toAmount],
+        suffix: currencyLabel(to?.currency ?? 'EGP'),
+      ),
+  ];
+
+  /// The name and the statistics switch, which most records never need.
+  List<Widget> _extraFields() {
+    if (_editing == null && !_more) {
+      return [
+        TextButton(
+          onPressed: () => setState(() => _more = true),
+          child: const Text('تفاصيل أكتر'),
+        ),
+      ];
+    }
+    return [
+      LabeledField(
+        label: 'الاسم',
+        controller: _title,
+        maxLength: 60,
+        hint: _form.type == RecordType.income
+            ? 'مثلاً: مرتب ديسمبر'
+            : 'مثلاً: طلبات',
+      ),
+      if (!_wordsOnly)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('متحسبهاش في إحصائيات الشهر'),
+          value: _form.excludeFromStats,
+          onChanged: (value) =>
+              _update((form) => form.copyWith(excludeFromStats: value)),
+        ),
     ];
-  }
-}
-
-class _DateRow extends StatelessWidget {
-  const _DateRow({required this.date, required this.onTap});
-
-  final DateTime date;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const FieldLabel('التاريخ'),
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(NasehRadius.sm),
-          child: InputDecorator(
-            decoration: const InputDecoration(
-              suffixIcon: Icon(Icons.calendar_today_outlined, size: 20),
-            ),
-            child: Text(
-              DateFormat('EEEE d MMMM y', 'ar_EG').format(date),
-              style: NasehTextStyles.body,
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }

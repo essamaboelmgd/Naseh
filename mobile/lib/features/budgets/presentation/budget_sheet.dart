@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -158,7 +159,7 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
               IconButton(
                 tooltip: 'اقفل',
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
+                icon: const LucideIcon(Lucide.close),
               ),
             ],
           ),
@@ -179,7 +180,7 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
                 label: 'الحد',
                 controller: _amount,
                 number: true,
-                hint: '٠',
+                hint: '0',
                 suffix: 'ج.م',
                 error: _errors[BudgetField.amount],
               ),
@@ -262,7 +263,7 @@ class _CategoryPicker extends StatelessWidget {
           children: [
             for (final category in categories)
               FilterChip(
-                avatar: Icon(
+                avatar: LucideIcon(
                   categoryIcon(category.ref.icon),
                   size: 18,
                   color: selected.contains(category.id)

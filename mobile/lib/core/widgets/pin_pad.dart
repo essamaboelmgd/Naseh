@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../icons/lucide_icon.dart';
 import '../theme/tokens.g.dart';
 
 /// Dots showing how many PIN digits were entered.
@@ -92,8 +93,8 @@ class PinPad extends StatelessWidget {
                         label: 'افتح بالبصمة',
                         enabled: enabled,
                         onTap: onBiometric!,
-                        child: const Icon(
-                          Icons.fingerprint,
+                        child: const LucideIcon(
+                          Lucide.finger,
                           size: 30,
                           color: NasehColors.brand600,
                         ),
@@ -105,8 +106,8 @@ class PinPad extends StatelessWidget {
                   label: 'امسح',
                   enabled: enabled,
                   onTap: onBackspace,
-                  child: const Icon(
-                    Icons.backspace_outlined,
+                  child: const LucideIcon(
+                    Lucide.backspace,
                     size: 24,
                     color: NasehColors.ink600,
                   ),

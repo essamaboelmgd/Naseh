@@ -1,8 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../data/finance_models.dart';
 import 'finance_style.dart';
@@ -13,7 +13,11 @@ class MoneyText extends StatelessWidget {
     this.piastres, {
     super.key,
     this.currency = 'EGP',
-    this.style = NasehTextStyles.bodyStrong,
+    this.style = const TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      height: 1.5,
+    ),
     this.color,
     this.signed = false,
   });
@@ -28,6 +32,7 @@ class MoneyText extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = color ?? NasehColors.ink900;
     final toneColor = signed && piastres > 0 ? NasehColors.brand600 : resolved;
+    final large = (style.fontSize ?? 14) >= 28;
     final label = Text(
       signed ? formatSigned(piastres) : formatAmount(piastres),
       textDirection: TextDirection.ltr,
@@ -39,12 +44,11 @@ class MoneyText extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         label,
-        const SizedBox(width: 4),
+        SizedBox(width: large ? 8 : 4),
         Text(
           currencyLabel(currency),
-          style: NasehTextStyles.micro.copyWith(
-            color: toneColor.withValues(alpha: 0.7),
-            fontSize: math.min(16, math.max(11, (style.fontSize ?? 14) * 0.45)),
+          style: (large ? NasehType.h3 : style).copyWith(
+            color: large && color == null ? NasehColors.ink600 : toneColor,
           ),
         ),
       ],
@@ -57,13 +61,13 @@ class IconBadge extends StatelessWidget {
     super.key,
     required this.icon,
     required this.tone,
-    this.size = 44,
+    this.size = 40,
   });
 
   factory IconBadge.category(
     CategoryRef category, {
     Key? key,
-    double size = 44,
+    double size = 40,
   }) => IconBadge(
     key: key,
     icon: categoryIcon(category.icon),
@@ -71,7 +75,7 @@ class IconBadge extends StatelessWidget {
     size: size,
   );
 
-  final IconData icon;
+  final LucideIconData icon;
   final String tone;
   final double size;
 
@@ -83,43 +87,44 @@ class IconBadge extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: colors.background,
-        borderRadius: BorderRadius.circular(size * 0.32),
+        borderRadius: BorderRadius.circular(size * 0.3),
       ),
-      child: Icon(icon, color: colors.foreground, size: size * 0.5),
+      alignment: Alignment.center,
+      child: LucideIcon(icon, color: colors.foreground, size: size * 0.5),
     );
   }
 }
 
-IconBadge transactionBadge(Transaction transaction, {double size = 44}) =>
+IconBadge transactionBadge(Transaction transaction, {double size = 40}) =>
     switch (transaction.type) {
       TransactionType.transfer => IconBadge(
-        icon: Icons.swap_horiz,
-        tone: 'blue',
+        icon: Lucide.swap,
+        tone: 'gray',
         size: size,
       ),
       TransactionType.adjustment => IconBadge(
-        icon: Icons.tune,
+        icon: Lucide.sliders,
         tone: 'gray',
         size: size,
       ),
       TransactionType.refund => IconBadge(
-        icon: Icons.undo,
+        icon: Lucide.undo,
         tone: 'green',
         size: size,
       ),
       TransactionType.debtOut => IconBadge(
-        icon: Icons.north_east,
+        icon: Lucide.arrowUp,
         tone: 'orange',
         size: size,
       ),
       TransactionType.debtIn => IconBadge(
-        icon: Icons.south_west,
+        icon: Lucide.arrowDown,
         tone: 'teal',
         size: size,
       ),
       _ =>
         transaction.category == null
-            ? IconBadge(icon: Icons.more_horiz, tone: 'gray', size: size)
+            ? IconBadge(icon: Lucide.tag, tone: 'gray', size: size)
             : IconBadge.category(transaction.category!, size: size),
     };
 
@@ -129,25 +134,33 @@ class ShareBar extends StatelessWidget {
     required this.share,
     required this.color,
     this.track = NasehColors.bgSoft,
+    this.height = 6,
   });
 
   /// 0 to 100.
   final double share;
   final Color color;
   final Color track;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
-    final fraction = (share.clamp(2, 100)) / 100;
+    final fraction = share <= 0 ? 0.0 : (share.clamp(2, 100)) / 100;
     return ClipRRect(
       borderRadius: BorderRadius.circular(NasehRadius.pill),
       child: Stack(
         children: [
-          Container(height: 6, color: track),
+          Container(height: height, color: track),
           FractionallySizedBox(
             widthFactor: fraction,
             alignment: AlignmentDirectional.centerStart,
-            child: Container(height: 6, color: color),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(NasehRadius.pill),
+              ),
+              child: SizedBox(height: height),
+            ),
           ),
         ],
       ),

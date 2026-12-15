@@ -77,6 +77,7 @@ Widget testApp(Widget child, {List<Override> overrides = const []}) =>
     ProviderScope(
       overrides: overrides,
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         locale: const Locale('ar', 'EG'),
         supportedLocales: const [Locale('ar', 'EG')],

@@ -106,7 +106,7 @@ AccountErrors validateAccount(AccountForm form) {
     errors[AccountField.name] = 'اكتب اسم للحساب.';
   }
   if (form.last4.isNotEmpty && !_last4.hasMatch(form.last4)) {
-    errors[AccountField.last4] = 'آخر ٤ أرقام بس.';
+    errors[AccountField.last4] = 'آخر 4 أرقام بس.';
   }
   if (form.openingPiastres == null) {
     errors[AccountField.openingBalance] = 'اكتب رقم صحيح.';
@@ -118,13 +118,13 @@ AccountErrors validateAccount(AccountForm form) {
   }
   if (form.isCard) {
     if (!_validOptional(form.statementDay, maxCardDay)) {
-      errors[AccountField.statementDay] = 'يوم من ١ لـ $maxCardDay.';
+      errors[AccountField.statementDay] = 'يوم من 1 لـ $maxCardDay.';
     }
     if (!_validOptional(form.dueDay, maxCardDay)) {
-      errors[AccountField.dueDay] = 'يوم من ١ لـ $maxCardDay.';
+      errors[AccountField.dueDay] = 'يوم من 1 لـ $maxCardDay.';
     }
     if (!_validOptional(form.minPaymentPercent, 100)) {
-      errors[AccountField.minPaymentPercent] = 'نسبة من ١ لـ ١٠٠.';
+      errors[AccountField.minPaymentPercent] = 'نسبة من 1 لـ 100.';
     }
   }
   return errors;

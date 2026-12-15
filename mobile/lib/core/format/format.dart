@@ -1,10 +1,18 @@
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 
-final _pounds = NumberFormat.decimalPattern('ar_EG')..maximumFractionDigits = 2;
-final _count = NumberFormat.decimalPattern('ar_EG');
+final _pounds = NumberFormat.decimalPattern('en')..maximumFractionDigits = 2;
+final _count = NumberFormat.decimalPattern('en');
 final _date = DateFormat('d MMMM y', 'ar_EG');
 
-/// Integer piastres to "٥٩٩ ج.م", the same output as the web app.
+/// Arabic month and day names with Western digits, as the design writes them.
+/// Must run before the first date is formatted.
+Future<void> initializeFormatting() async {
+  await initializeDateFormatting('ar_EG');
+  DateFormat.useNativeDigitsByDefaultFor('ar_EG', false);
+}
+
+/// Integer piastres to "599 ج.م", the same output as the web app.
 String formatPiastres(int piastres) => '${_pounds.format(piastres / 100)} ج.م';
 
 String formatDate(DateTime date) => _date.format(date.toLocal());
@@ -22,8 +30,8 @@ int daysUntil(DateTime end, {DateTime? now}) {
   return diff.isNegative ? 0 : (diff.inHours / 24).ceil();
 }
 
-/// A whole number in Arabic digits: 12 → "١٢".
+/// A whole number with grouping: 1200 → "1,200".
 String formatCount(int value) => _count.format(value);
 
-/// 80 → "٨٠٪".
-String formatPercent(int value) => '${formatCount(value)}٪';
+/// 80 → "80%".
+String formatPercent(int value) => '${formatCount(value)}%';

@@ -1,7 +1,10 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_card.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../debts/presentation/debt_style.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
@@ -15,69 +18,44 @@ class DebtsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        onTap: () => context.go('/planning?tab=debts'),
-        borderRadius: BorderRadius.circular(NasehRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return NasehCard(
+      onTap: () => context.go('/planning?tab=debts'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text('الديون', style: NasehTextStyles.h3),
-                  ),
-                  if (debts.overdueCount > 0)
-                    _OverduePill(count: debts.overdueCount),
-                ],
+              Expanded(child: Text('الديون', style: NasehType.h3)),
+              if (debts.overdueCount > 0)
+                StatusPill(
+                  label: 'متأخر ${debtCount(debts.overdueCount)}',
+                  color: NasehColors.danger500,
+                  background: NasehColors.danger50,
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _Side(
+                  label: 'ليك',
+                  value: debts.lent,
+                  currency: currency,
+                  color: NasehColors.brand600,
+                ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _Side(
-                      label: 'ليك',
-                      value: debts.lent,
-                      currency: currency,
-                      color: NasehColors.brand600,
-                    ),
-                  ),
-                  Expanded(
-                    child: _Side(
-                      label: 'عليك',
-                      value: debts.borrowed,
-                      currency: currency,
-                      color: NasehColors.danger500,
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: _Side(
+                  label: 'عليك',
+                  value: debts.borrowed,
+                  currency: currency,
+                  color: NasehColors.danger500,
+                ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OverduePill extends StatelessWidget {
-  const _OverduePill({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: NasehColors.danger50,
-        borderRadius: BorderRadius.circular(NasehRadius.pill),
-      ),
-      child: Text(
-        'متأخر ${debtCount(count)}',
-        style: NasehTextStyles.micro.copyWith(color: NasehColors.danger500),
+        ],
       ),
     );
   }
@@ -103,7 +81,7 @@ class _Side extends StatelessWidget {
       children: [
         Text(
           label,
-          style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+          style: NasehType.caption.copyWith(color: NasehColors.ink600),
         ),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -111,7 +89,7 @@ class _Side extends StatelessWidget {
           child: MoneyText(
             value,
             currency: currency,
-            style: NasehTextStyles.numberM,
+            style: NasehType.numberM,
             color: color,
           ),
         ),

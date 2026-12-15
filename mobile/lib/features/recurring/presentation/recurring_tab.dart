@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
@@ -62,7 +63,7 @@ class _RecurringTabState extends ConsumerState<RecurringTab> {
             NasehButton(
               label: 'دفعة جديدة',
               variant: NasehButtonVariant.secondary,
-              icon: Icons.add,
+              icon: Lucide.plus,
               onPressed: () => showRecurringSheet(context),
             ),
           ],
@@ -253,10 +254,7 @@ class _SuggestionsBanner extends ConsumerWidget {
             children: [
               const Row(
                 children: [
-                  Icon(
-                    Icons.auto_awesome_outlined,
-                    color: NasehColors.brand600,
-                  ),
+                  LucideIcon(Lucide.spark, color: NasehColors.brand600),
                   SizedBox(width: 8),
                   Text('لقينا اشتراكات بتتكرر', style: NasehTextStyles.h3),
                 ],
@@ -326,8 +324,8 @@ class _EmptyRecurring extends StatelessWidget {
                   color: NasehColors.brand50,
                   borderRadius: BorderRadius.circular(NasehRadius.md),
                 ),
-                child: const Icon(
-                  Icons.event_repeat_outlined,
+                child: const LucideIcon(
+                  Lucide.repeat,
                   color: NasehColors.brand600,
                 ),
               ),

@@ -16,6 +16,8 @@ import '../helpers.dart';
 /// Phone-sized renders of the phase 2 screens, with the same sample data each run.
 /// Regenerate with `flutter test --update-goldens --tags golden`.
 void main() {
+  final day = DateTime(2026, 12, 14, 18);
+
   Future<void> show(WidgetTester tester, Widget screen) async {
     usePhoneScreen(tester);
     await tester.pumpWidget(
@@ -23,7 +25,9 @@ void main() {
         screen,
         overrides: [
           meProvider.overrideWithValue(testMe()),
-          financeRepositoryProvider.overrideWithValue(FakeFinance()),
+          financeRepositoryProvider.overrideWithValue(
+            FakeFinance(transactions: sampleTransactions(now: day)),
+          ),
         ],
       ),
     );
@@ -31,7 +35,7 @@ void main() {
   }
 
   testWidgets('home with data', (tester) async {
-    await show(tester, HomeScreen(clock: () => DateTime(2026, 12, 14, 9)));
+    await show(tester, const HomeScreen());
     await expectLater(
       find.byType(HomeScreen),
       matchesGoldenFile('home_data.png'),
@@ -39,7 +43,7 @@ void main() {
   });
 
   testWidgets('transactions', (tester) async {
-    await show(tester, const TransactionsScreen());
+    await show(tester, TransactionsScreen(clock: () => day));
     await expectLater(
       find.byType(TransactionsScreen),
       matchesGoldenFile('transactions.png'),

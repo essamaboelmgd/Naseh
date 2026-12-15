@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/core/format/format.dart';
 
 void main() {
-  test('shows whole pounds without piastres, in Arabic digits', () {
-    expect(formatPiastres(59900), '٥٩٩ ج.م');
-    expect(formatPiastres(0), '٠ ج.م');
+  test('shows whole pounds without piastres, in Western digits', () {
+    expect(formatPiastres(59900), '599 ج.م');
+    expect(formatPiastres(0), '0 ج.م');
   });
 
   test('keeps piastres when there are some', () {
-    expect(formatPiastres(1050), '١٠٫٥ ج.م');
+    expect(formatPiastres(1050), '10.5 ج.م');
   });
 
   test('formats Egyptian numbers the way people write them', () {

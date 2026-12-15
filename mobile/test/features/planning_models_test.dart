@@ -161,18 +161,18 @@ void main() {
       expect(dueLabel(1), 'بكرة');
     });
 
-    test('counts days ahead in Arabic digits', () {
+    test('counts days ahead in Western digits', () {
       expect(dueLabel(2), 'بعد يومين');
-      expect(dueLabel(3), 'بعد ٣ أيام');
-      expect(dueLabel(10), 'بعد ١٠ أيام');
-      expect(dueLabel(15), 'بعد ١٥ يوم');
+      expect(dueLabel(3), 'بعد 3 أيام');
+      expect(dueLabel(10), 'بعد 10 أيام');
+      expect(dueLabel(15), 'بعد 15 يوم');
     });
 
     test('says how late an overdue payment is', () {
       expect(dueLabel(-1), 'متأخر يوم');
       expect(dueLabel(-2), 'متأخر يومين');
-      expect(dueLabel(-5), 'متأخر ٥ أيام');
-      expect(dueLabel(-30), 'متأخر ٣٠ يوم');
+      expect(dueLabel(-5), 'متأخر 5 أيام');
+      expect(dueLabel(-30), 'متأخر 30 يوم');
     });
   });
 

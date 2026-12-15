@@ -1,35 +1,53 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/money.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 
-String _subtitle(Transaction transaction) {
-  final time = DateFormat.jm('ar_EG').format(transaction.occurredAt.toLocal());
-  final parts = [
-    if (transaction.type == TransactionType.transfer)
-      '${transaction.account.name} ← ${transaction.toAccount?.name ?? ''}'
-    else
-      transaction.account.name,
-    time,
-  ];
-  return parts.join(' · ');
+final _date = DateFormat('d MMMM', 'ar_EG');
+
+String _shortDay(DateTime moment, DateTime now) {
+  final day = DateUtils.dateOnly(moment.toLocal());
+  final today = DateUtils.dateOnly(now);
+  if (day == today) return 'النهارده';
+  if (day == DateTime(today.year, today.month, today.day - 1)) return 'أمس';
+  return _date.format(day);
 }
 
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.transaction, this.accountId});
+  const TransactionTile({
+    super.key,
+    required this.transaction,
+    this.accountId,
+    this.now,
+  });
 
   final Transaction transaction;
 
   /// Set on an account's own list, so transfers read from that account's side.
   final String? accountId;
 
+  /// Which day counts as today on an account's list.
+  final DateTime? now;
+
+  /// An account's own list shows the day, as its account is already known.
+  String get _subtitle => [
+    if (transaction.type != TransactionType.transfer)
+      ?transaction.category?.name,
+    if (accountId == null) ...[
+      transaction.account.name,
+      formatTime(transaction.occurredAt),
+    ] else
+      _shortDay(transaction.occurredAt, now ?? DateTime.now()),
+  ].join(' · ');
+
   @override
   Widget build(BuildContext context) {
-    final amount = transaction.signedAmount(accountId: accountId);
     final flag = switch (transaction.type) {
       TransactionType.refund => 'استرجاع',
       _ when transaction.isDebt => 'دين',
@@ -39,9 +57,8 @@ class TransactionTile extends StatelessWidget {
 
     return InkWell(
       onTap: () => context.push('/transactions/${transaction.id}'),
-      borderRadius: BorderRadius.circular(NasehRadius.sm),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
             transactionBadge(transaction),
@@ -49,33 +66,41 @@ class TransactionTile extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
                 children: [
                   Text(
                     transactionTitle(transaction),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: NasehTextStyles.bodyStrong,
+                    style: NasehType.bodyStrong,
                   ),
                   Text(
-                    _subtitle(transaction),
+                    _subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: NasehTextStyles.caption.copyWith(
+                    style: NasehType.caption.copyWith(
                       color: NasehColors.ink600,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                MoneyText(amount, currency: transaction.currency, signed: true),
+                MoneyText(
+                  transaction.signedAmount(accountId: accountId),
+                  currency: transaction.currency,
+                  signed: true,
+                  color: transaction.type == TransactionType.transfer
+                      ? NasehColors.ink600
+                      : null,
+                ),
                 if (flag != null)
                   Text(
                     flag,
-                    style: NasehTextStyles.micro.copyWith(
+                    style: NasehType.micro.copyWith(
                       color: NasehColors.brand600,
                     ),
                   ),

@@ -22,6 +22,7 @@ import '../../features/lock/presentation/unlock_screen.dart';
 import '../../features/planning/presentation/planning_screen.dart';
 import '../../features/recurring/presentation/recurring_detail_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/soon/coming_soon_screen.dart';
 import '../../features/splits/presentation/split_builder_screen.dart';
 import '../../features/splits/presentation/split_detail_screen.dart';
 import '../../features/splits/presentation/splits_screen.dart';
@@ -94,7 +95,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _, shell) => HomeShell(shell: shell),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => const HomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'accounts',
+                    builder: (_, _) => const AccountsScreen(),
+                  ),
+                ],
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [
@@ -109,9 +121,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/planning',
                 builder: (_, state) => PlanningScreen(
-                  initialTab: state.uri.queryParameters['tab'] == 'debts'
-                      ? PlanningScreen.debtsTab
-                      : 0,
+                  initialTab: switch (state.uri.queryParameters['tab']) {
+                    'recurring' => PlanningScreen.recurringTab,
+                    'debts' => PlanningScreen.debtsTab,
+                    _ => 0,
+                  },
                 ),
               ),
             ],
@@ -119,12 +133,27 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/accounts',
-                builder: (_, _) => const AccountsScreen(),
+                path: '/naseh',
+                builder: (_, _) =>
+                    const ComingSoonScreen(feature: SoonFeature.naseh),
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/accounts/:id/transactions',
+        builder: (_, state) =>
+            TransactionsScreen(accountId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/soon/:feature',
+        builder: (_, state) => ComingSoonScreen(
+          feature: SoonFeature.values.firstWhere(
+            (feature) => feature.slug == state.pathParameters['feature'],
+            orElse: () => SoonFeature.naseh,
+          ),
+        ),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(

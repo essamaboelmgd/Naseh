@@ -9,6 +9,7 @@ import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/finance/presentation/finance_widgets.dart';
 import 'package:naseh/features/planning/presentation/planning_screen.dart';
 import 'package:naseh/features/recurring/presentation/recurring_detail_screen.dart';
+import 'package:naseh/features/record/presentation/transfer_screen.dart';
 import 'package:naseh/features/recurring/presentation/recurring_tab.dart';
 
 import '../finance_fixtures.dart';
@@ -54,10 +55,10 @@ void main() {
     ) async {
       await show(tester, const Scaffold(body: BudgetsTab()));
 
-      expect(find.textContaining('باقي ٢٬٥٠٠ ج.م'), findsOneWidget);
+      expect(find.textContaining('باقي 2,500 ج.م'), findsOneWidget);
       expect(find.textContaining('في اليوم'), findsWidgets);
-      expect(find.text('عديت الحد بـ ١٥٠ ج.م'), findsOneWidget);
-      expect(find.text('فاضل ١٧ يوم'), findsWidgets);
+      expect(find.text('عديت الحد بـ 150 ج.م'), findsOneWidget);
+      expect(find.text('فاضل 17 يوم'), findsWidgets);
     });
 
     testWidgets('no budgets shows the empty state', (tester) async {
@@ -107,8 +108,8 @@ void main() {
     ) async {
       await show(tester, const BudgetDetailScreen(id: 'bud-fun'));
 
-      expect(find.text('١٣٠٪'), findsOneWidget);
-      expect(find.text('عديت الحد بـ ١٥٠ ج.م'), findsOneWidget);
+      expect(find.text('130%'), findsOneWidget);
+      expect(find.text('عديت الحد بـ 150 ج.م'), findsOneWidget);
       expect(find.text('طلبات'), findsOneWidget);
       expect(find.text('أرشف الميزانية', skipOffstage: false), findsOneWidget);
     });
@@ -118,13 +119,13 @@ void main() {
     testWidgets('groups the payments into sections', (tester) async {
       await show(tester, const Scaffold(body: RecurringTab()));
 
-      expect(find.text('متأخر (١)'), findsOneWidget);
-      expect(find.text('الأسبوع ده (١)'), findsOneWidget);
-      expect(find.text('بعدين (٢)'), findsOneWidget);
+      expect(find.text('متأخر (1)'), findsOneWidget);
+      expect(find.text('الأسبوع ده (1)'), findsOneWidget);
+      expect(find.text('بعدين (2)'), findsOneWidget);
       expect(find.text('متأخر يومين'), findsOneWidget);
-      expect(find.text('بعد ٣ أيام'), findsOneWidget);
-      expect(find.text('٣ من ١٢ · قسط الموبايل'), findsNothing);
-      expect(find.textContaining('٣ من ١٢'), findsOneWidget);
+      expect(find.text('بعد 3 أيام'), findsOneWidget);
+      expect(find.text('3 من 12 · قسط الموبايل'), findsNothing);
+      expect(find.textContaining('3 من 12'), findsOneWidget);
     });
 
     testWidgets('a filter chip narrows the list to one kind', (tester) async {
@@ -198,7 +199,7 @@ void main() {
     ) async {
       await show(tester, const RecurringDetailScreen(id: 'rec-phone'));
 
-      expect(find.textContaining('٣ من ١٢'), findsOneWidget);
+      expect(find.textContaining('3 من 12'), findsOneWidget);
       expect(find.text('اتدفعت'), findsOneWidget);
       expect(find.text('اتخطّت'), findsOneWidget);
     });
@@ -212,9 +213,9 @@ void main() {
 
       expect(find.text('الكارت'), findsOneWidget);
       expect(find.text('عليك'), findsOneWidget);
-      expect(find.text('استخدمت ٢٤٪'), findsOneWidget);
+      expect(find.text('استخدمت 24%'), findsOneWidget);
       expect(find.textContaining('المتاح'), findsOneWidget);
-      expect(find.textContaining('٢٧ يوم'), findsOneWidget);
+      expect(find.textContaining('27 يوم'), findsOneWidget);
       expect(find.text('الحد الأدنى للسداد'), findsOneWidget);
       expect(find.text('ادفع الكارت'), findsOneWidget);
     });
@@ -234,7 +235,7 @@ void main() {
       await tester.tap(find.text('ادفع الكارت'));
       await tester.pumpAndSettle();
 
-      expect(find.text('إلى حساب'), findsOneWidget);
+      expect(find.byType(TransferScreen), findsOneWidget);
       expect(find.text('كارت CIB'), findsWidgets);
     });
   });

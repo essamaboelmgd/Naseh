@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
@@ -12,11 +13,13 @@ class AccountChoice {
     required this.id,
     required this.name,
     required this.currency,
+    this.balance,
   });
 
   final String id;
   final String name;
   final String currency;
+  final int? balance;
 }
 
 class FieldError extends StatelessWidget {
@@ -61,7 +64,7 @@ class AmountField extends StatelessWidget {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: NasehTextStyles.numberXl,
           decoration: InputDecoration(
-            hintText: '٠',
+            hintText: '0',
             hintStyle: NasehTextStyles.numberXl.copyWith(
               color: NasehColors.ink400,
             ),
@@ -130,7 +133,7 @@ class _CategoryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = toneColors(category.tone);
     return ChoiceChip(
-      avatar: Icon(
+      avatar: LucideIcon(
         categoryIcon(category.icon),
         size: 18,
         color: selected ? Colors.white : colors.foreground,

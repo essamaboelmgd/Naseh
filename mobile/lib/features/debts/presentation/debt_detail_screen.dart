@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -114,7 +116,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     final detail = async.value;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: detail == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
@@ -129,7 +131,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                   NasehButton(
                     label: 'سجّل سداد',
                     variant: NasehButtonVariant.brand,
-                    icon: Icons.check,
+                    icon: Lucide.check,
                     onPressed: _busy ? null : () => _record(detail.debt),
                   ),
                 ErrorText(_error),
@@ -144,15 +146,15 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                   child: Column(
                     children: [
                       ListTile(
-                        leading: const Icon(Icons.edit_outlined),
+                        leading: const LucideIcon(Lucide.edit),
                         title: const Text('تعديل الدين'),
                         onTap: () =>
                             showDebtSheet(context, editing: detail.debt),
                       ),
                       ListTile(
                         enabled: !_busy,
-                        leading: const Icon(
-                          Icons.delete_outline,
+                        leading: const LucideIcon(
+                          Lucide.trash,
                           color: NasehColors.danger500,
                         ),
                         title: Text(
@@ -322,8 +324,8 @@ class _PaymentRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             children: [
-              const Icon(
-                Icons.check_circle,
+              const LucideIcon(
+                Lucide.tasks,
                 size: 20,
                 color: NasehColors.brand500,
               ),
@@ -345,8 +347,8 @@ class _PaymentRow extends StatelessWidget {
                 tooltip: 'امسح السداد',
                 visualDensity: VisualDensity.compact,
                 onPressed: onDelete,
-                icon: const Icon(
-                  Icons.delete_outline,
+                icon: const LucideIcon(
+                  Lucide.trash,
                   size: 20,
                   color: NasehColors.ink400,
                 ),
@@ -367,6 +369,6 @@ class _SwipeBackground extends StatelessWidget {
     alignment: AlignmentDirectional.centerEnd,
     padding: const EdgeInsets.symmetric(horizontal: 16),
     color: NasehColors.danger50,
-    child: const Icon(Icons.delete_outline, color: NasehColors.danger500),
+    child: const LucideIcon(Lucide.trash, color: NasehColors.danger500),
   );
 }

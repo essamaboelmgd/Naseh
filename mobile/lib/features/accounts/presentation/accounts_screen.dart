@@ -1,10 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_card.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
@@ -12,8 +18,6 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
 import 'account_card.dart';
 import 'account_sheet.dart';
-
-final _count = NumberFormat.decimalPattern('ar_EG');
 
 class AccountsScreen extends ConsumerStatefulWidget {
   const AccountsScreen({super.key});
@@ -32,215 +36,201 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     final data = async.value;
 
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          TextButton.icon(
-            onPressed: () => showAccountSheet(context),
-            icon: const Icon(Icons.add),
-            label: const Text('حساب جديد'),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(provider);
-          await ref
-              .read(provider.future)
-              .then<void>((_) {}, onError: (Object _) {});
-        },
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            const TabHeader(
-              title: 'الحسابات',
-              subtitle: 'البنوك والمحافظ والكاش، وكل واحد فيه كام.',
-            ),
-            if (data == null)
-              AsyncBody(
-                error: async.hasError ? errorMessage(async.error!) : null,
-                onRetry: () => ref.invalidate(provider),
-              )
-            else if (data.accounts.isEmpty && !_showArchived)
-              const _EmptyAccounts()
-            else ...[
-              _TotalCard(summary: data.summary),
-              for (final kind in accountGroupOrder)
-                ..._group(kind, data.accounts),
-            ],
-            if (data != null && (data.accounts.isNotEmpty || _showArchived))
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(
-                  'اعرض الحسابات المؤرشفة',
-                  style: NasehTextStyles.caption.copyWith(
-                    color: NasehColors.ink600,
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(provider);
+            await ref
+                .read(provider.future)
+                .then<void>((_) {}, onError: (Object _) {});
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, bottomNavClearance),
+            children: [
+              PageHeader(
+                title: 'حساباتك',
+                actions: [
+                  NasehIconButton(
+                    icon: Lucide.plus,
+                    tooltip: 'حساب جديد',
+                    style: NasehIconStyle.ink,
+                    onPressed: () => showAccountSheet(context),
                   ),
-                ),
-                value: _showArchived,
-                onChanged: (value) =>
-                    setState(() => _showArchived = value ?? false),
+                ],
               ),
-          ],
+              const SizedBox(height: 14),
+              if (data == null)
+                AsyncBody(
+                  error: async.hasError ? errorMessage(async.error!) : null,
+                  onRetry: () => ref.invalidate(provider),
+                )
+              else if (data.accounts.isEmpty && !_showArchived)
+                const _EmptyAccounts()
+              else ...[
+                _TotalCard(list: data),
+                for (final kind in accountGroupOrder) ..._group(kind, data),
+              ],
+              if (data != null && (data.accounts.isNotEmpty || _showArchived))
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(
+                    'اعرض الحسابات المؤرشفة',
+                    style: NasehType.caption.copyWith(
+                      color: NasehColors.ink600,
+                    ),
+                  ),
+                  value: _showArchived,
+                  onChanged: (value) =>
+                      setState(() => _showArchived = value ?? false),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  List<Widget> _group(AccountKind kind, List<Account> all) {
+  List<Widget> _group(AccountKind kind, AccountList list) {
     final accounts = [
-      for (final account in all)
+      for (final account in list.accounts)
         if (account.kind == kind) account,
     ];
     if (accounts.isEmpty) return const [];
+    final total = list.summary.byKind
+        .where((entry) => entry.kind == kind)
+        .firstOrNull;
+    final style = NasehType.captionMedium.copyWith(color: NasehColors.ink600);
     return [
-      const SizedBox(height: 24),
-      Text(accountGroupLabels[kind]!, style: NasehTextStyles.h3),
-      const SizedBox(height: 12),
-      for (final account in accounts) ...[
-        AccountCard(account: account),
-        const SizedBox(height: 12),
-      ],
-    ];
-  }
-}
-
-class _TotalCard extends StatelessWidget {
-  const _TotalCard({required this.summary});
-
-  final AccountsSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final positive = [
-      for (final entry in summary.byKind)
-        if (entry.total > 0) entry,
-    ];
-    final positiveTotal = positive.fold<int>(0, (sum, e) => sum + e.total);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _label('كل فلوسك'),
-                      MoneyText(
-                        summary.total,
-                        currency: summary.currency,
-                        style: NasehTextStyles.numberXl,
-                      ),
-                      for (final other in summary.otherCurrencies)
-                        MoneyText(
-                          other.total,
-                          currency: other.currency,
-                          color: NasehColors.ink600,
-                        ),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    _label('من أول الشهر'),
-                    MoneyText(
-                      summary.changeThisPeriod,
-                      currency: summary.currency,
-                      style: NasehTextStyles.numberM,
-                      signed: true,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            if (positiveTotal > 0) ...[
-              const SizedBox(height: 20),
-              _KindBar(entries: positive, total: positiveTotal),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 16,
-                runSpacing: 8,
-                children: [
-                  for (final entry in positive)
-                    _LegendItem(entry: entry, total: positiveTotal),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _label(String text) => Text(
-    text,
-    style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
-  );
-}
-
-class _KindBar extends StatelessWidget {
-  const _KindBar({required this.entries, required this.total});
-
-  final List<KindTotal> entries;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(NasehRadius.pill),
-      child: SizedBox(
-        height: 12,
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 18, 4, 14),
         child: Row(
           children: [
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) const SizedBox(width: 2),
-              Expanded(
-                flex: (entries[i].total * 1000 ~/ total).clamp(1, 1000),
-                child: ColoredBox(color: accountGroupColors[entries[i].kind]!),
+            Expanded(child: Text(accountGroupLabels[kind]!, style: style)),
+            if (total != null)
+              Text(
+                formatMoney(total.total, currency: list.summary.currency),
+                style: style,
               ),
-            ],
           ],
         ),
+      ),
+      NasehCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        child: Column(
+          children: [
+            for (final account in accounts) AccountCard(account: account),
+          ],
+        ),
+      ),
+    ];
+  }
+}
+
+/// Everything the user has, on the brand gradient.
+class _TotalCard extends StatelessWidget {
+  const _TotalCard({required this.list});
+
+  final AccountList list;
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = list.summary;
+    final change = summary.changeThisPeriod;
+    final white = NasehType.bodyStrong.copyWith(color: Colors.white);
+    final count = list.accounts.where((a) => !a.archived).length;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(NasehShape.dialog),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [NasehColors.brand400, NasehColors.brand500],
+          stops: [0, 0.714],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('إجمالي فلوسك', style: white),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: 8,
+              children: [
+                Text(
+                  formatAmount(summary.total),
+                  textDirection: TextDirection.ltr,
+                  style: NasehType.display.copyWith(color: Colors.white),
+                ),
+                Text(currencyLabel(summary.currency), style: white),
+              ],
+            ),
+          ),
+          for (final other in summary.otherCurrencies)
+            Text(
+              formatMoney(other.total, currency: other.currency),
+              style: white,
+            ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              _Glass(label: accountCount(count)),
+              if (change != 0)
+                _Glass(
+                  icon: change > 0 ? Lucide.arrowUp : Lucide.arrowDown,
+                  label: '${formatSigned(change)} الشهر ده',
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.entry, required this.total});
+/// "4 حسابات", following Arabic number agreement.
+String accountCount(int count) => switch (count) {
+  1 => 'حساب واحد',
+  2 => 'حسابين',
+  >= 3 && <= 10 => '$count حسابات',
+  _ => '$count حساب',
+};
 
-  final KindTotal entry;
-  final int total;
+class _Glass extends StatelessWidget {
+  const _Glass({required this.label, this.icon});
+
+  final String label;
+  final LucideIconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final percent = _count.format((entry.total / total * 100).round());
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: accountGroupColors[entry.kind],
-            shape: BoxShape.circle,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: const ShapeDecoration(
+        color: Color(0x33FFFFFF),
+        shape: StadiumBorder(),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          if (icon != null) LucideIcon(icon!, size: 14, color: Colors.white),
+          Text(
+            label,
+            style: NasehType.captionMedium.copyWith(color: Colors.white),
           ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          '${accountGroupLabels[entry.kind]!} · $percent٪',
-          style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -250,27 +240,16 @@ class _EmptyAccounts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const Text('ضيف أول حساب', style: NasehTextStyles.h3),
-            const SizedBox(height: 6),
-            Text(
-              'حساب البنك اللي بييجي عليه المرتب، أو فودافون كاش، أو الكاش اللي في جيبك.',
-              textAlign: TextAlign.center,
-              style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
-            ),
-            const SizedBox(height: 20),
-            NasehButton(
-              label: 'حساب جديد',
-              variant: NasehButtonVariant.brand,
-              icon: Icons.add,
-              onPressed: () => showAccountSheet(context),
-            ),
-          ],
-        ),
+    return EmptyState(
+      icon: Lucide.wallet,
+      title: 'ضيف أول حساب',
+      body:
+          'حساب البنك اللي بييجي عليه المرتب، أو فودافون كاش، أو الكاش اللي في جيبك.',
+      action: NasehButton(
+        label: 'حساب جديد',
+        variant: NasehButtonVariant.brand,
+        icon: Lucide.plus,
+        onPressed: () => showAccountSheet(context),
       ),
     );
   }

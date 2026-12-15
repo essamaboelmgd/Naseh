@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
@@ -141,7 +142,7 @@ class _DebtsTabState extends ConsumerState<DebtsTab> {
                   NasehButton(
                     label: 'دين جديد',
                     variant: NasehButtonVariant.secondary,
-                    icon: Icons.add,
+                    icon: Lucide.plus,
                     onPressed: () =>
                         showDebtSheet(context, direction: _direction),
                   ),
@@ -174,7 +175,7 @@ class _HighDebtWarning extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.warning_amber_rounded, color: NasehColors.warning500),
+              LucideIcon(Lucide.alert, color: NasehColors.warning500),
               SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -432,7 +433,7 @@ class _SelectionBar extends StatelessWidget {
             label:
                 'سدد المحدد (${formatCount(chosen.length)}) · ${formatMoney(total)}',
             variant: NasehButtonVariant.brand,
-            icon: Icons.check,
+            icon: Lucide.check,
             onPressed: onSettle,
           ),
         ),
@@ -462,8 +463,8 @@ class _EmptyDebts extends StatelessWidget {
                   color: NasehColors.brand50,
                   borderRadius: BorderRadius.circular(NasehRadius.md),
                 ),
-                child: const Icon(
-                  Icons.handshake_outlined,
+                child: const LucideIcon(
+                  Lucide.users,
                   color: NasehColors.brand600,
                 ),
               ),

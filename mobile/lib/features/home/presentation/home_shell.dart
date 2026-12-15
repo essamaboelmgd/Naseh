@@ -1,8 +1,15 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
+import 'dart:math' as math;
 
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../record/presentation/record_sheet.dart';
+
+/// Space a tab's scroll view leaves at its end so the floating bar covers nothing.
+const bottomNavClearance = 120.0;
 
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.shell});
@@ -15,106 +22,92 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: shell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: NasehColors.bgSurface,
-          border: Border(top: BorderSide(color: NasehColors.lineDefault)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 68,
-            child: Row(
-              children: [
-                _NavItem(
-                  icon: Icons.home_outlined,
-                  selectedIcon: Icons.home_rounded,
-                  label: 'الرئيسية',
-                  selected: shell.currentIndex == 0,
-                  onTap: () => _open(0),
-                ),
-                _NavItem(
-                  icon: Icons.receipt_long_outlined,
-                  selectedIcon: Icons.receipt_long,
-                  label: 'العمليات',
-                  selected: shell.currentIndex == 1,
-                  onTap: () => _open(1),
-                ),
-                Expanded(
-                  child: _RecordButton(onTap: () => showRecordSheet(context)),
-                ),
-                _NavItem(
-                  icon: Icons.event_note_outlined,
-                  selectedIcon: Icons.event_note,
-                  label: 'التخطيط',
-                  selected: shell.currentIndex == 2,
-                  onTap: () => _open(2),
-                ),
-                _NavItem(
-                  icon: Icons.account_balance_wallet_outlined,
-                  selectedIcon: Icons.account_balance_wallet,
-                  label: 'الحسابات',
-                  selected: shell.currentIndex == 3,
-                  onTap: () => _open(3),
-                ),
-              ],
-            ),
-          ),
-        ),
+      bottomNavigationBar: NasehBottomNav(
+        current: shell.currentIndex,
+        onSelect: _open,
+        onRecord: () => showRecordSheet(context),
       ),
     );
   }
 }
 
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
+/// The floating bar of the design: four tabs around the record button.
+class NasehBottomNav extends StatelessWidget {
+  const NasehBottomNav({
+    super.key,
+    required this.current,
+    required this.onSelect,
+    required this.onRecord,
   });
 
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+  final int current;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onRecord;
+
+  static const _tabs = [
+    (Lucide.home, 'الرئيسية'),
+    (Lucide.list, 'العمليات'),
+    (Lucide.target, 'الخطة'),
+    (Lucide.chat, 'ناصح'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? NasehColors.ink900 : NasehColors.ink600;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        excludeSemantics: true,
-        child: InkResponse(
-          onTap: onTap,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+    final inset = MediaQuery.viewPaddingOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(18, 0, 18, math.max(22, inset + 8)),
+      child: Container(
+        height: 68,
+        padding: const EdgeInsets.symmetric(horizontal: 19),
+        decoration: BoxDecoration(
+          color: NasehColors.bgSurface,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: NasehColors.lineDefault),
+          boxShadow: NasehShadows.nav,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: selected ? NasehColors.brand50 : Colors.transparent,
-                  borderRadius: BorderRadius.circular(NasehRadius.pill),
-                ),
-                child: Icon(
-                  selected ? selectedIcon : icon,
-                  color: color,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(label, style: NasehTextStyles.micro.copyWith(color: color)),
+              _tab(0),
+              _tab(1),
+              _RecordButton(onTap: onRecord),
+              _tab(2),
+              _tab(3),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(int index) {
+    final (icon, label) = _tabs[index];
+    final selected = index == current;
+    final color = selected ? NasehColors.ink900 : NasehColors.ink400;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: () => onSelect(index),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LucideIcon(icon, size: 22, color: color),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: NasehType.micro.copyWith(
+                color: color,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -132,47 +125,19 @@ class _RecordButton extends StatelessWidget {
       button: true,
       label: 'سجّل عملية',
       excludeSemantics: true,
-      child: Center(
-        child: Material(
-          color: NasehColors.brand500,
-          shape: const CircleBorder(),
-          child: InkWell(
-            onTap: onTap,
-            customBorder: const CircleBorder(),
-            child: const SizedBox.square(
-              dimension: 52,
-              child: Icon(Icons.add, color: Colors.white, size: 28),
+      child: Material(
+        color: NasehColors.ink900,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: const SizedBox.square(
+            dimension: 50,
+            child: Center(
+              child: LucideIcon(Lucide.plus, size: 24, color: Colors.white),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Large title + subtitle at the top of each tab.
-class TabHeader extends StatelessWidget {
-  const TabHeader({super.key, required this.title, this.subtitle});
-
-  final String title;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: NasehTextStyles.h1),
-          if (subtitle != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              subtitle!,
-              style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
-            ),
-          ],
-        ],
       ),
     );
   }

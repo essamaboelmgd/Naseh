@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
@@ -194,7 +195,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
                   IconButton(
                     tooltip: 'اقفل',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: const LucideIcon(Lucide.close),
                   ),
                 ],
               ),
@@ -231,7 +232,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
             errorText: _errors[DebtField.person],
             suffixIcon: editing
                 ? null
-                : const Icon(Icons.person_search_outlined, size: 20),
+                : const LucideIcon(Lucide.search, size: 20),
           ),
           child: Text(
             _form.personName.isEmpty ? 'اختار أو ضيف شخص' : _form.personName,
@@ -270,7 +271,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         label: 'المبلغ',
         controller: _amount,
         number: true,
-        hint: '٠',
+        hint: '0',
         suffix: 'ج.م',
         error: _errors[DebtField.amount],
       ),
@@ -364,11 +365,11 @@ class _DueDateField extends StatelessWidget {
           child: InputDecorator(
             decoration: InputDecoration(
               suffixIcon: picked == null
-                  ? const Icon(Icons.calendar_today_outlined, size: 20)
+                  ? const LucideIcon(Lucide.calendar, size: 20)
                   : IconButton(
                       tooltip: 'شيل الميعاد',
                       onPressed: onClear,
-                      icon: const Icon(Icons.close, size: 20),
+                      icon: const LucideIcon(Lucide.close, size: 20),
                     ),
             ),
             child: Text(

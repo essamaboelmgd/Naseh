@@ -44,16 +44,16 @@ void main() {
   });
 
   group('formatting', () {
-    test('writes pounds in Arabic digits with a currency', () {
-      expect(formatMoney(18500), '١٨٥ ج.م');
-      expect(formatMoney(120050), '١٬٢٠٠٫٥ ج.م');
-      expect(formatMoney(5000, currency: 'USD'), r'٥٠ $');
+    test('writes pounds in Western digits with a currency', () {
+      expect(formatMoney(18500), '185 ج.م');
+      expect(formatMoney(120050), '1,200.5 ج.م');
+      expect(formatMoney(5000, currency: 'USD'), r'50 $');
     });
 
     test('signs money in and out', () {
-      expect(formatSigned(5000), '+٥٠');
-      expect(formatSigned(-5000), '−٥٠');
-      expect(formatSigned(0), '٠');
+      expect(formatSigned(5000), '+ 50');
+      expect(formatSigned(-5000), '− 50');
+      expect(formatSigned(0), '0');
     });
 
     test('turns piastres back into editable text', () {

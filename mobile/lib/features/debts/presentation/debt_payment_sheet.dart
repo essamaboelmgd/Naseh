@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -178,7 +179,7 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
               borderRadius: BorderRadius.circular(NasehRadius.sm),
               child: InputDecorator(
                 decoration: const InputDecoration(
-                  suffixIcon: Icon(Icons.calendar_today_outlined, size: 20),
+                  suffixIcon: LucideIcon(Lucide.calendar, size: 20),
                 ),
                 child: Text(
                   DateFormat('EEEE d MMMM y', 'ar_EG').format(_form.date),

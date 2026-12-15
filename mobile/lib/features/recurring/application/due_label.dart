@@ -2,7 +2,7 @@ import '../../../core/format/format.dart';
 
 const _fewDaysMax = 10;
 
-/// "يوم", "يومين", "٣ أيام" or "١٢ يوم".
+/// "يوم", "يومين", "3 أيام" or "12 يوم".
 String dayCount(int days) => switch (days) {
   1 => 'يوم',
   2 => 'يومين',
@@ -10,7 +10,7 @@ String dayCount(int days) => switch (days) {
   _ => '${formatCount(days)} يوم',
 };
 
-/// "النهارده", "بكرة", "بعد ٣ أيام" or "متأخر يومين".
+/// "النهارده", "بكرة", "بعد 3 أيام" or "متأخر يومين".
 String dueLabel(int daysUntilDue) {
   if (daysUntilDue == 0) return 'النهارده';
   if (daysUntilDue == 1) return 'بكرة';

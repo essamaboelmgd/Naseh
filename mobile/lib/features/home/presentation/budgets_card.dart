@@ -2,10 +2,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_card.dart';
 import '../../budgets/presentation/budget_style.dart';
 import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../recurring/application/due_label.dart';
 
 /// The most used budgets, shown on the home screen.
 class BudgetsCard extends StatelessWidget {
@@ -15,26 +19,26 @@ class BudgetsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text('الميزانيات', style: NasehTextStyles.h3),
+    return NasehCard(
+      child: Column(
+        spacing: 14,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('الميزانيات', style: NasehType.h3)),
+              InkWell(
+                onTap: () => context.go('/planning'),
+                child: Text(
+                  '${dayCount(budgets.first.daysLeft)} فاضلين',
+                  style: NasehType.captionMedium.copyWith(
+                    color: NasehColors.ink600,
+                  ),
                 ),
-                TextButton(
-                  onPressed: () => context.go('/planning'),
-                  child: const Text('الكل'),
-                ),
-              ],
-            ),
-            for (final budget in budgets) _BudgetRow(budget: budget),
-          ],
-        ),
+              ),
+            ],
+          ),
+          for (final budget in budgets) _BudgetRow(budget: budget),
+        ],
       ),
     );
   }
@@ -47,39 +51,51 @@ class _BudgetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = budgetColor(budget.status);
+    final category = budget.categories.firstOrNull;
     return InkWell(
       onTap: () => context.push('/budgets/${budget.id}'),
-      borderRadius: BorderRadius.circular(NasehRadius.sm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      child: Row(
+        spacing: 12,
+        children: [
+          if (category != null)
+            IconBadge.category(category)
+          else
+            const IconBadge(icon: Lucide.pie, tone: 'gray'),
+          Expanded(
+            child: Column(
+              spacing: 6,
               children: [
-                Expanded(
-                  child: Text(
-                    budget.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: NasehTextStyles.bodyStrong,
-                  ),
+                Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        budget.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: NasehType.bodyStrong,
+                      ),
+                    ),
+                    Text(
+                      '${formatAmount(budget.spent)} / '
+                      '${formatAmount(budget.amount)}',
+                      textDirection: TextDirection.ltr,
+                      style: NasehType.captionMedium.copyWith(
+                        color: budget.isOver
+                            ? NasehColors.danger500
+                            : NasehColors.ink600,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  '${formatAmount(budget.spent)} / ${formatMoney(budget.amount)}',
-                  style: NasehTextStyles.caption.copyWith(
-                    color: budget.isOver
-                        ? NasehColors.danger500
-                        : NasehColors.ink600,
-                  ),
+                ShareBar(
+                  share: budget.percent.toDouble(),
+                  color: budgetColor(budget.status),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            ShareBar(share: budget.percent.toDouble(), color: color),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

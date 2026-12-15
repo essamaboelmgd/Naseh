@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/pin_pad.dart';
@@ -92,8 +93,8 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                   color: NasehColors.brand50,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.lock_outline,
+                child: const LucideIcon(
+                  Lucide.lock,
                   color: NasehColors.brand600,
                   size: 28,
                 ),
@@ -144,8 +145,8 @@ class _BiometricOffer extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.fingerprint,
+            const LucideIcon(
+              Lucide.finger,
               size: 48,
               color: NasehColors.brand500,
             ),

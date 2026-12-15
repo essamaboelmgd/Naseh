@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
@@ -128,7 +129,7 @@ class _Panel extends StatelessWidget {
           NasehButton(
             label: 'ادفع الكارت',
             variant: NasehButtonVariant.brand,
-            icon: Icons.credit_score,
+            icon: Lucide.card,
             onPressed: () => showRecordSheet(
               context,
               type: RecordType.transfer,

@@ -1,29 +1,44 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../icons/lucide_icon.dart';
+import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 
-/// A small coloured label for a status.
+/// The design's badge: a small coloured label for a status.
 class StatusPill extends StatelessWidget {
   const StatusPill({
     super.key,
     required this.label,
     required this.color,
     required this.background,
+    this.icon,
   });
 
   final String label;
   final Color color;
   final Color background;
+  final LucideIconData? icon;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(NasehRadius.pill),
       ),
-      child: Text(label, style: NasehTextStyles.micro.copyWith(color: color)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            LucideIcon(icon!, size: 12, color: color),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(label, style: NasehType.micro.copyWith(color: color)),
+          ),
+        ],
+      ),
     );
   }
 }

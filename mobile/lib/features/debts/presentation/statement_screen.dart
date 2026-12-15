@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -24,7 +26,7 @@ class StatementScreen extends ConsumerWidget {
     final async = ref.watch(personStatementProvider(id));
     final statement = async.value;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: statement == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
@@ -142,7 +144,7 @@ class _EntryRow extends StatelessWidget {
       child: Row(
         children: [
           IconBadge(
-            icon: isDebt ? Icons.receipt_long_outlined : Icons.check,
+            icon: isDebt ? Lucide.receipt : Lucide.check,
             tone: isDebt ? 'orange' : 'green',
             size: 36,
           ),

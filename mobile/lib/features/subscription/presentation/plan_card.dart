@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../auth/application/session_controller.dart';
 import '../data/plan_copy.dart';
@@ -72,7 +75,7 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: paid ? NasehColors.ink900 : NasehColors.bgSurface,
-        borderRadius: BorderRadius.circular(NasehRadius.lg),
+        borderRadius: BorderRadius.circular(NasehShape.card),
         border: paid ? null : Border.all(color: NasehColors.lineDefault),
       ),
       child: Column(
@@ -86,8 +89,8 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
                   color: paid ? NasehColors.brand500 : NasehColors.accent50,
                   borderRadius: BorderRadius.circular(NasehRadius.sm),
                 ),
-                child: Icon(
-                  paid ? Icons.workspace_premium : Icons.auto_awesome_outlined,
+                child: LucideIcon(
+                  paid ? Lucide.crown : Lucide.spark,
                   color: paid ? Colors.white : NasehColors.warning500,
                 ),
               ),
@@ -98,21 +101,26 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
                   children: [
                     Text(
                       'خطتك الحالية',
-                      style: NasehTextStyles.caption.copyWith(color: muted),
+                      style: NasehType.caption.copyWith(color: muted),
                     ),
                     Text(
                       planNames[subscription.planCode]!,
-                      style: NasehTextStyles.h2.copyWith(color: foreground),
+                      style: NasehType.h2.copyWith(color: foreground),
                     ),
                   ],
                 ),
               ),
-              if (subscription.isTrial) const _Pill('تجربة'),
+              if (subscription.isTrial)
+                const StatusPill(
+                  label: 'تجربة',
+                  color: NasehColors.ink900,
+                  background: NasehColors.accent50,
+                ),
             ],
           ),
           if (status.isNotEmpty) ...[
             const SizedBox(height: 14),
-            Text(status, style: NasehTextStyles.body.copyWith(color: muted)),
+            Text(status, style: NasehType.body.copyWith(color: muted)),
           ],
           const SizedBox(height: 16),
           if (!paid && subscription.trialAvailable)
@@ -152,23 +160,4 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
       ),
     );
   }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: NasehColors.accent50,
-      borderRadius: BorderRadius.circular(NasehRadius.pill),
-    ),
-    child: Text(
-      label,
-      style: NasehTextStyles.micro.copyWith(color: NasehColors.ink900),
-    ),
-  );
 }

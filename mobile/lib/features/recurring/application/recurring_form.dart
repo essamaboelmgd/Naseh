@@ -101,7 +101,7 @@ RecurringErrors validateRecurring(RecurringForm form) {
   }
   if (form.isInstallment && form.installmentCount == null) {
     errors[RecurringField.totalInstallments] =
-        'اكتب عدد الأقساط، من ١ لـ $maxInstallments.';
+        'اكتب عدد الأقساط، من 1 لـ $maxInstallments.';
   }
   return errors;
 }

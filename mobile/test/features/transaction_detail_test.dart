@@ -51,11 +51,11 @@ void main() {
     await openDetail(tester);
 
     expect(find.text('طلبات'), findsOneWidget);
-    expect(find.text('−١٨٥'), findsOneWidget);
+    expect(find.text('− 185'), findsOneWidget);
     expect(find.text('حساب المرتب'), findsOneWidget);
-    expect(find.text('تعديل'), findsOneWidget);
+    expect(find.byTooltip('تعديل'), findsOneWidget);
     expect(find.text('استرجاع'), findsOneWidget);
-    expect(find.text('مسح'), findsOneWidget);
+    expect(find.text('امسح'), findsOneWidget);
   });
 
   testWidgets('asks before deleting, then goes back to the list', (
@@ -63,7 +63,7 @@ void main() {
   ) async {
     await openDetail(tester);
 
-    await tester.tap(find.text('مسح'));
+    await tester.tap(find.text('امسح'));
     await tester.pumpAndSettle();
     expect(find.text('تمسح العملية؟'), findsOneWidget);
     expect(fake.deleted, isEmpty);

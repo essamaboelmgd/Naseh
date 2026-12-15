@@ -1,11 +1,15 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
-import '../../../core/widgets/logo.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_card.dart';
 import '../../accounts/presentation/account_sheet.dart';
 import '../../auth/application/session_controller.dart';
 import '../../finance/application/finance_providers.dart';
@@ -15,18 +19,15 @@ import '../../subscription/presentation/plan_card.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import 'budgets_card.dart';
 import 'debts_card.dart';
+import 'home_accounts.dart';
+import 'home_hero.dart';
 import 'home_shell.dart';
-import 'spending_hero.dart';
+import 'safe_to_spend_card.dart';
 import 'top_categories.dart';
 import 'upcoming_card.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, this.clock = DateTime.now});
-
-  /// Where the greeting reads the time from.
-  final DateTime Function() clock;
-
-  String _greeting(DateTime now) => now.hour < 12 ? 'صباح الخير' : 'مساء الخير';
+  const HomeScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
     ref.invalidate(dashboardProvider);
@@ -45,138 +46,85 @@ class HomeScreen extends ConsumerWidget {
     final data = dashboard.value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Logo(size: 30),
-        actions: [
-          IconButton(
-            tooltip: 'الإعدادات',
-            onPressed: () => context.push('/settings'),
-            icon: const Icon(Icons.settings_outlined),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => _refresh(ref),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            TabHeader(
-              title: '${_greeting(clock())}، ${user.name ?? ''}',
-              subtitle: 'ده ملخص فلوسك الشهر ده.',
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: RefreshIndicator(
+          onRefresh: () => _refresh(ref),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HomeHero(
+                  name: user.name,
+                  dashboard: data != null && data.hasAccounts ? data : null,
+                ),
+                _Sheet(
+                  children: [
+                    if (data == null)
+                      _inset(
+                        AsyncBody(
+                          error: dashboard.hasError
+                              ? errorMessage(dashboard.error!)
+                              : null,
+                          onRetry: () => ref.invalidate(dashboardProvider),
+                        ),
+                      )
+                    else
+                      ..._content(context, data),
+                    _inset(const CurrentPlanCard(showDetailsLink: true)),
+                  ],
+                ),
+              ],
             ),
-            if (data != null)
-              ..._content(context, data)
-            else
-              AsyncBody(
-                error: dashboard.hasError
-                    ? errorMessage(dashboard.error!)
-                    : null,
-                onRetry: () => ref.invalidate(dashboardProvider),
-              ),
-            const SizedBox(height: 16),
-            const CurrentPlanCard(showDetailsLink: true),
-          ],
+          ),
         ),
       ),
     );
   }
 
+  static Widget _inset(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20),
+    child: child,
+  );
+
   List<Widget> _content(BuildContext context, Dashboard data) {
-    if (!data.hasAccounts) return [const _EmptyAccounts()];
+    if (!data.hasAccounts) return [_inset(const _EmptyAccounts())];
     return [
-      SpendingHero(dashboard: data),
-      const SizedBox(height: 12),
-      _MiniCards(data: data),
-      const SizedBox(height: 16),
-      _RecentCard(data: data),
-      if (data.upcoming.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        UpcomingCard(items: data.upcoming),
-      ],
-      if (data.budgets.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        BudgetsCard(budgets: data.budgets),
-      ],
-      if (!data.debts.isEmpty) ...[
-        const SizedBox(height: 16),
-        DebtsCard(debts: data.debts, currency: data.currency),
-      ],
-      const SizedBox(height: 16),
-      TopCategories(dashboard: data),
+      HomeAccounts(accounts: data.accounts.accounts),
+      _inset(const SafeToSpendCard()),
+      if (data.budgets.isNotEmpty) _inset(BudgetsCard(budgets: data.budgets)),
+      _inset(_RecentCard(data: data)),
+      if (data.upcoming.isNotEmpty) _inset(UpcomingCard(items: data.upcoming)),
+      if (!data.debts.isEmpty)
+        _inset(DebtsCard(debts: data.debts, currency: data.currency)),
+      _inset(TopCategories(dashboard: data)),
     ];
   }
 }
 
-class _MiniCards extends StatelessWidget {
-  const _MiniCards({required this.data});
+/// The canvas panel that rides up over the bottom of the gradient.
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.children});
 
-  final Dashboard data;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _Mini(
-            label: 'دخل الشهر',
-            value: data.income.total,
-            currency: data.currency,
-            color: NasehColors.brand600,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _Mini(
-            label: 'كل حساباتك',
-            value: data.accounts.summary.total,
-            currency: data.currency,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Mini extends StatelessWidget {
-  const _Mini({
-    required this.label,
-    required this.value,
-    required this.currency,
-    this.color,
-  });
-
-  final String label;
-  final int value;
-  final String currency;
-  final Color? color;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return Transform.translate(
+      offset: const Offset(0, -HomeHero.overlap),
+      child: Container(
+        padding: const EdgeInsets.only(top: 10, bottom: bottomNavClearance),
+        decoration: const BoxDecoration(
+          color: NasehColors.bgCanvas,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(NasehShape.sheet),
+          ),
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: NasehTextStyles.caption.copyWith(
-                color: NasehColors.ink600,
-              ),
-            ),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: MoneyText(
-                value,
-                currency: currency,
-                style: NasehTextStyles.numberM,
-                color: color,
-              ),
-            ),
-          ],
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 18,
+          children: [const SheetHandle(), ...children],
         ),
       ),
     );
@@ -190,38 +138,28 @@ class _RecentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text('آخر العمليات', style: NasehTextStyles.h3),
-                ),
-                TextButton(
-                  onPressed: () => context.go('/transactions'),
-                  child: const Text('كل العمليات'),
-                ),
-              ],
-            ),
-            if (data.recent.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  'لسه مسجلتش عمليات الشهر ده.',
-                  style: NasehTextStyles.body.copyWith(
-                    color: NasehColors.ink600,
-                  ),
-                ),
-              )
-            else
-              for (final transaction in data.recent)
-                TransactionTile(transaction: transaction),
-          ],
-        ),
+    return NasehCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: 'آخر العمليات',
+            action: 'كل العمليات',
+            onTap: () => context.go('/transactions'),
+          ),
+          const SizedBox(height: 6),
+          if (data.recent.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'لسه مسجلتش عمليات الشهر ده.',
+                style: NasehType.body.copyWith(color: NasehColors.ink600),
+              ),
+            )
+          else
+            for (final transaction in data.recent)
+              TransactionTile(transaction: transaction),
+        ],
       ),
     );
   }
@@ -232,39 +170,16 @@ class _EmptyAccounts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: NasehColors.brand50,
-                borderRadius: BorderRadius.circular(NasehRadius.md),
-              ),
-              child: const Icon(
-                Icons.account_balance_wallet_outlined,
-                color: NasehColors.brand600,
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text('لسه مفيش حسابات', style: NasehTextStyles.h3),
-            const SizedBox(height: 6),
-            Text(
-              'ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا.',
-              textAlign: TextAlign.center,
-              style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
-            ),
-            const SizedBox(height: 20),
-            NasehButton(
-              label: 'ضيف أول حساب',
-              variant: NasehButtonVariant.brand,
-              icon: Icons.add,
-              onPressed: () => showAccountSheet(context),
-            ),
-          ],
-        ),
+    return EmptyState(
+      icon: Lucide.wallet,
+      title: 'لسه مفيش حسابات',
+      body:
+          'ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا.',
+      action: NasehButton(
+        label: 'ضيف أول حساب',
+        variant: NasehButtonVariant.brand,
+        icon: Lucide.plus,
+        onPressed: () => showAccountSheet(context),
       ),
     );
   }

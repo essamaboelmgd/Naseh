@@ -58,7 +58,7 @@ void main() {
       expect(find.text('سلفة الإيجار'), findsOneWidget);
       expect(find.text('غدا'), findsOneWidget);
       expect(find.text('دينين'), findsOneWidget);
-      expect(find.text('قسّم فاتورة'), findsOneWidget);
+      expect(find.byTooltip('قسّم فاتورة'), findsOneWidget);
       expect(find.textContaining('الديون اللي عليك كبيرة'), findsOneWidget);
     });
 
@@ -81,7 +81,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('سلفة الإيجار'));
       await press(tester, find.text('كشف الدكتور'));
-      await press(tester, find.textContaining('سدد المحدد (٢)'));
+      await press(tester, find.textContaining('سدد المحدد (2)'));
       expect(find.text('من غير حساب'), findsWidgets);
 
       await tester.tap(find.text('سدد').last);
@@ -106,7 +106,7 @@ void main() {
     await show(tester, const SplitsScreen());
 
     expect(find.text('عشا الجمعة'), findsOneWidget);
-    expect(find.textContaining('سدّد ١ من ٣'), findsOneWidget);
+    expect(find.textContaining('سدّد 1 من 3'), findsOneWidget);
   });
 
   group('debt detail', () {
@@ -116,7 +116,7 @@ void main() {
       expect(find.text('الباقي'), findsOneWidget);
       await tester.tap(find.text('سجّل سداد'));
       await tester.pumpAndSettle();
-      expect(find.text('الباقي ٣٠٠ ج.م'), findsOneWidget);
+      expect(find.text('الباقي 300 ج.م'), findsOneWidget);
 
       await tester.tap(find.text('سجّل').last);
       await tester.pumpAndSettle();
@@ -153,8 +153,8 @@ void main() {
     await show(tester, const StatementScreen(id: 'per-ali'));
 
     expect(find.text('كشف حساب علي'), findsOneWidget);
-    expect(find.text('+١٬٣٠٠'), findsWidgets);
-    expect(find.text('+٨٠٠'), findsOneWidget);
+    expect(find.text('+ 1,300'), findsWidgets);
+    expect(find.text('+ 800'), findsOneWidget);
   });
 
   group('debt transactions', () {
@@ -238,7 +238,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(1), '200');
       await tester.pumpAndSettle();
-      expect(find.text('١٠٠'), findsWidgets);
+      expect(find.text('100'), findsWidgets);
 
       await tester.tap(find.text('احفظ الفاتورة'));
       await tester.pumpAndSettle();

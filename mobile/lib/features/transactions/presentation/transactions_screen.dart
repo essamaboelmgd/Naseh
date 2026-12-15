@@ -2,32 +2,43 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/format/format.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/naseh_card.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/data/transaction_filter.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
+import '../../soon/coming_soon_screen.dart';
 import '../application/group_by_day.dart';
+import 'transaction_filters.dart';
 import 'transaction_tile.dart';
-
-const _typeChips = <(TransactionType?, String)>[
-  (null, 'الكل'),
-  (TransactionType.expense, 'مصروفات'),
-  (TransactionType.income, 'دخل'),
-  (TransactionType.transfer, 'تحويلات'),
-  (TransactionType.refund, 'استرجاع'),
-];
 
 const _searchDelay = Duration(milliseconds: 400);
 const _loadMoreDistance = 400.0;
 
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({
+    super.key,
+    this.clock = DateTime.now,
+    this.accountId,
+  });
+
+  /// Narrows the list to one account.
+  final String? accountId;
+
+  /// Decides which day is called today.
+  final DateTime Function() clock;
 
   @override
   ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -36,7 +47,9 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   final _scroll = ScrollController();
   Timer? _debounce;
-  TransactionFilter _filter = const TransactionFilter();
+  late TransactionFilter _filter = TransactionFilter(
+    accountId: widget.accountId,
+  );
 
   @override
   void initState() {
@@ -66,110 +79,83 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     });
   }
 
+  void _select(TransactionType? type) =>
+      setState(() => _filter = _filter.copyWith(type: () => type));
+
+  Future<void> _openFilter() async {
+    final picked = await showTypeFilter(context, _filter.type);
+    if (picked != null && mounted) _select(picked.type);
+  }
+
   @override
   Widget build(BuildContext context) {
     final transactions = ref.watch(transactionsProvider(_filter));
     final list = transactions.value;
 
     return Scaffold(
-      appBar: AppBar(),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const TabHeader(
-                  title: 'العمليات',
-                  subtitle: 'كل فلوس دخلت أو خرجت، بالتاريخ.',
-                ),
-                _TypeChips(
-                  selected: _filter.type,
-                  onSelected: (type) => setState(
-                    () => _filter = _filter.copyWith(type: () => type),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+              child: Column(
+                spacing: 14,
+                children: [
+                  PageHeader(
+                    title: widget.accountId == null
+                        ? 'العمليات'
+                        : 'عمليات الحساب',
+                    actions: [
+                      NasehIconButton(
+                        icon: Lucide.filter,
+                        tooltip: 'فلترة',
+                        onPressed: _openFilter,
+                      ),
+                      NasehIconButton(
+                        icon: Lucide.calendar,
+                        tooltip: 'فلترة بالتاريخ',
+                        onPressed: () =>
+                            context.push(SoonFeature.dateFilter.location),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  onChanged: _search,
-                  textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    hintText: 'دوّر بالاسم أو الملاحظة أو المبلغ',
-                    prefixIcon: Icon(Icons.search),
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
+                  TransactionSearchField(onChanged: _search),
+                  TypeChips(selected: _filter.type, onSelected: _select),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async {
-                ref.invalidate(transactionsProvider(_filter));
-                await ref
-                    .read(transactionsProvider(_filter).future)
-                    .then<void>((_) {}, onError: (Object _) {});
-              },
-              child: list == null
-                  ? ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      children: [
-                        AsyncBody(
-                          error: transactions.hasError
-                              ? errorMessage(transactions.error!)
-                              : null,
-                          onRetry: () =>
-                              ref.invalidate(transactionsProvider(_filter)),
-                        ),
-                      ],
-                    )
-                  : _List(
-                      list: list,
-                      filtered: _filter.isActive,
-                      controller: _scroll,
-                    ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  ref.invalidate(transactionsProvider(_filter));
+                  await ref
+                      .read(transactionsProvider(_filter).future)
+                      .then<void>((_) {}, onError: (Object _) {});
+                },
+                child: list == null
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          AsyncBody(
+                            error: transactions.hasError
+                                ? errorMessage(transactions.error!)
+                                : null,
+                            onRetry: () =>
+                                ref.invalidate(transactionsProvider(_filter)),
+                          ),
+                        ],
+                      )
+                    : _List(
+                        list: list,
+                        now: widget.clock(),
+                        filtered: _filter.isActive,
+                        controller: _scroll,
+                      ),
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TypeChips extends StatelessWidget {
-  const _TypeChips({required this.selected, required this.onSelected});
-
-  final TransactionType? selected;
-  final ValueChanged<TransactionType?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _typeChips.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, index) {
-          final (type, label) = _typeChips[index];
-          final active = type == selected;
-          return ChoiceChip(
-            label: Text(label),
-            selected: active,
-            showCheckmark: false,
-            onSelected: (_) => onSelected(type),
-            selectedColor: NasehColors.ink900,
-            backgroundColor: NasehColors.bgSurface,
-            side: BorderSide(
-              color: active ? NasehColors.ink900 : NasehColors.lineDefault,
-            ),
-            shape: const StadiumBorder(),
-            labelStyle: NasehTextStyles.captionMedium.copyWith(
-              color: active ? Colors.white : NasehColors.ink600,
-            ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
@@ -178,11 +164,13 @@ class _TypeChips extends StatelessWidget {
 class _List extends StatelessWidget {
   const _List({
     required this.list,
+    required this.now,
     required this.filtered,
     required this.controller,
   });
 
   final TransactionList list;
+  final DateTime now;
   final bool filtered;
   final ScrollController controller;
 
@@ -191,25 +179,28 @@ class _List extends StatelessWidget {
     final groups = groupByDay(list.items);
     final banner = list.history.hiddenCount > 0;
 
+    final header = [
+      TotalsTiles(totals: list.totals),
+      if (banner) _HistoryBanner(history: list.history),
+    ];
+    const padding = EdgeInsets.fromLTRB(20, 0, 20, bottomNavClearance);
+
     if (groups.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        children: [
-          if (banner) _HistoryBanner(history: list.history),
-          _Empty(filtered: filtered),
-        ],
+        padding: padding,
+        children: [...header, _Empty(filtered: filtered)].map(_spaced).toList(),
       );
     }
 
     return ListView.builder(
       controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      itemCount: groups.length + 1 + (banner ? 1 : 0),
+      padding: padding,
+      itemCount: header.length + groups.length + 1,
       itemBuilder: (context, index) {
-        if (banner && index == 0) return _HistoryBanner(history: list.history);
-        final position = banner ? index - 1 : index;
+        if (index < header.length) return _spaced(header[index]);
+        final position = index - header.length;
         if (position == groups.length) {
           return list.loadingMore
               ? const Padding(
@@ -218,46 +209,44 @@ class _List extends StatelessWidget {
                 )
               : const SizedBox.shrink();
         }
-        return _DaySection(group: groups[position]);
+        return _spaced(_DaySection(group: groups[position], now: now));
       },
     );
   }
+
+  static Widget _spaced(Widget child) =>
+      Padding(padding: const EdgeInsets.only(bottom: 14), child: child);
 }
 
 class _DaySection extends StatelessWidget {
-  const _DaySection({required this.group});
+  const _DaySection({required this.group, required this.now});
 
   final DayGroup group;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-            child: Text(
-              dayLabel(group.day),
-              style: NasehTextStyles.captionMedium.copyWith(
-                color: NasehColors.ink600,
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+          child: Text(
+            dayLabel(group.day, now: now),
+            style: NasehType.captionMedium.copyWith(color: NasehColors.ink600),
           ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Column(
-                children: [
-                  for (final transaction in group.items)
-                    TransactionTile(transaction: transaction),
-                ],
-              ),
-            ),
+        ),
+        NasehCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          child: Column(
+            children: [
+              for (final transaction in group.items)
+                TransactionTile(transaction: transaction),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -269,29 +258,26 @@ class _HistoryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = NumberFormat.decimalPattern(
-      'ar_EG',
-    ).format(history.hiddenCount);
+    final count = formatCount(history.hiddenCount);
     final since = history.limitedFrom == null
-        ? '٩٠ يوم'
+        ? '90 يوم'
         : DateFormat(
             'd MMMM y',
             'ar_EG',
           ).format(history.limitedFrom!.toLocal());
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: NasehColors.accent50,
-        borderRadius: BorderRadius.circular(NasehRadius.sm),
+        borderRadius: BorderRadius.circular(NasehShape.tile),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'فيه $count عملية أقدم من $since. الخطة المجانية بتعرض آخر ٩٠ يوم.',
-            style: NasehTextStyles.captionMedium,
+            'فيه $count عملية أقدم من $since. الخطة المجانية بتعرض آخر 90 يوم.',
+            style: NasehType.captionMedium,
           ),
           TextButton(
             onPressed: () => context.push('/subscription'),
@@ -315,24 +301,12 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
-      child: Column(
-        children: [
-          Text(
-            filtered ? 'مفيش عمليات بالشروط دي' : 'لسه مسجلتش ولا عملية',
-            style: NasehTextStyles.h3,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            filtered
-                ? 'جرّب تشيل فلتر أو تدوّر بكلمة تانية.'
-                : 'سجّل أول مصروف أو دخل، وهيظهر هنا بالتاريخ.',
-            textAlign: TextAlign.center,
-            style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
-          ),
-        ],
-      ),
+    return EmptyState(
+      icon: filtered ? Lucide.search : Lucide.receipt,
+      title: filtered ? 'مفيش عمليات بالشروط دي' : 'لسه مسجلتش ولا عملية',
+      body: filtered
+          ? 'جرّب تشيل فلتر أو تدوّر بكلمة تانية.'
+          : 'سجّل أول مصروف أو دخل، وهيظهر هنا بالتاريخ.',
     );
   }
 }

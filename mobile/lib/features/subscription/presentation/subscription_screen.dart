@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../auth/application/session_controller.dart';
-import '../../home/presentation/home_shell.dart';
 import '../data/plan_copy.dart';
 import '../data/subscription_models.dart';
 import '../data/subscription_repository.dart';
@@ -27,7 +28,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final current = ref.watch(meProvider).subscription.planCode;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const NasehAppBar(),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(plansProvider);
@@ -36,7 +37,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
-            const TabHeader(
+            const PageHeader(
               title: 'الاشتراك',
               subtitle: 'ادفع بس لما ناصح يوفرلك أكتر من تمنه.',
             ),
@@ -170,8 +171,8 @@ class _PlanTile extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.check,
+                  const LucideIcon(
+                    Lucide.check,
                     size: 16,
                     color: NasehColors.brand500,
                   ),

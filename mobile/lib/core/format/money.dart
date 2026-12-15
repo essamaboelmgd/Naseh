@@ -2,20 +2,28 @@ import 'package:intl/intl.dart' show NumberFormat;
 
 const _maxPiastres = 1000000000000;
 const _currencyLabels = {'EGP': 'ج.م', 'USD': r'$', 'EUR': '€', 'SAR': 'ر.س'};
-final _number = NumberFormat.decimalPattern('ar_EG')..maximumFractionDigits = 2;
+final _number = NumberFormat.decimalPattern('en')..maximumFractionDigits = 2;
 
 String currencyLabel(String code) => _currencyLabels[code] ?? code;
 
-/// Integer piastres to "١٬٢٠٠٫٥" with no currency.
+/// Integer piastres to "1,200.5" with no currency.
 String formatAmount(int piastres) => _number.format(piastres / 100);
+
+/// "2:40م", the design's way of writing a time.
+String formatTime(DateTime moment) {
+  final local = moment.toLocal();
+  final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+  final minute = local.minute.toString().padLeft(2, '0');
+  return '$hour:$minute${local.hour < 12 ? 'ص' : 'م'}';
+}
 
 String formatMoney(int piastres, {String currency = 'EGP'}) =>
     '${formatAmount(piastres)} ${currencyLabel(currency)}';
 
-/// "+٥٠" for money in, "−٥٠" for money out, "٠" for nothing.
+/// "+ 50" for money in, "− 50" for money out, "0" for nothing.
 String formatSigned(int piastres) {
   if (piastres == 0) return formatAmount(0);
-  return '${piastres > 0 ? '+' : '−'}${formatAmount(piastres.abs())}';
+  return '${piastres > 0 ? '+' : '−'} ${formatAmount(piastres.abs())}';
 }
 
 /// Piastres as plain text for an input: 18550 → "185.5".
