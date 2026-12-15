@@ -42,6 +42,10 @@ const dayFormat = new Intl.DateTimeFormat(LOCALE, {
 /** Amount without the currency, for big numbers that carry the currency separately. */
 export const formatAmount = (piastres: number) => moneyFormat.format(piastres / PIASTRES_PER_POUND);
 
+/** Whole pounds, for a daily allowance where piastres would only be noise. */
+export const formatWholeAmount = (piastres: number) =>
+  moneyFormat.format(Math.round(piastres / PIASTRES_PER_POUND));
+
 /** "185" or "185.5" → piastres. Returns null for anything that is not a positive amount. */
 export function parsePounds(text: string): number | null {
   const normalized = text

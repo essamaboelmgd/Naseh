@@ -2,19 +2,13 @@ import { PiggyBank } from 'lucide-react';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { BudgetBar } from '@/features/budgets/BudgetBar';
+import { daysRemainingLabel } from '@/features/budgets/budget-status';
 import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
 import { IconBadge } from '@/features/finance/icons';
 import type { Dashboard } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { daysUntil, formatAmount, formatCount } from '@/lib/format';
+import { daysUntil, formatAmount } from '@/lib/format';
 import { SectionHeader } from './SectionHeader';
-
-function daysRemaining(end: string) {
-  const days = daysUntil(end);
-  if (days <= 1) return 'آخر يوم';
-  if (days === 2) return 'يومين فاضلين';
-  return `${formatCount(days)} ${days <= 10 ? 'أيام' : 'يوم'} فاضلين`;
-}
 
 export function BudgetsCard({
   budgets,
@@ -28,7 +22,9 @@ export function BudgetsCard({
       <SectionHeader
         title="الميزانيات"
         action={
-          <Link to="/budgets">{budgets.length > 0 ? daysRemaining(periodEnd) : 'ضيف ميزانية'}</Link>
+          <Link to="/budgets">
+            {budgets.length > 0 ? daysRemainingLabel(daysUntil(periodEnd)) : 'ضيف ميزانية'}
+          </Link>
         }
       />
       {budgets.length === 0 ? (

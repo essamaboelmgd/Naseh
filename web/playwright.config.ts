@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const API_PORT = 4100;
+const API_PORT = Number(process.env.E2E_API_PORT ?? 4100);
 const WEB_PORT = 4173;
 
 export default defineConfig({

@@ -61,7 +61,7 @@ export function BudgetDetailPage() {
                 من <Money value={budget.amount} size="m" className="text-ink-900" />
               </span>
             </div>
-            <BudgetBar budget={budget} tall />
+            <BudgetBar budget={budget} size="lg" />
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-600">
               {over ? (
                 <span className="inline-flex items-baseline gap-1 text-danger-500">

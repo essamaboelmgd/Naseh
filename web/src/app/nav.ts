@@ -1,6 +1,7 @@
 import {
   CalendarClock,
   CreditCard,
+  Crown,
   House,
   List,
   MessageSquare,
@@ -18,7 +19,7 @@ export const APP_NAV: NavItem[] = [
   { to: '/', label: 'الرئيسية', also: ['/accounts'] },
   { to: '/transactions', label: 'العمليات' },
   { to: '/budgets', label: 'الميزانيات' },
-  { to: '/plan', label: 'الخطة' },
+  { to: '/plan', label: 'الخطة', also: ['/recurring'] },
   { to: '/net-worth', label: 'صافي الثروة' },
   { to: '/debts', label: 'الديون', also: ['/people'] },
 ];
@@ -39,9 +40,10 @@ export const APP_BOTTOM_NAV: BottomItem[] = [
 /** Everything without a tab of its own, behind the avatar. */
 export const ACCOUNT_MENU: MenuItem[] = [
   { to: '/accounts', label: 'الحسابات', icon: WalletCards },
+  { to: '/cards', label: 'بطاقات الائتمان', icon: CreditCard },
   { to: '/recurring', label: 'المدفوعات', icon: CalendarClock },
   { to: '/splits', label: 'تقسيم فاتورة', icon: Receipt },
   { to: '/people', label: 'الأشخاص', icon: Users },
-  { to: '/subscription', label: 'الاشتراك', icon: CreditCard },
+  { to: '/subscription', label: 'الاشتراك', icon: Crown },
   { to: '/settings', label: 'الإعدادات', icon: Settings },
 ];

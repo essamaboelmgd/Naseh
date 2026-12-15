@@ -1,3 +1,4 @@
+import { CardsPage } from '@/features/cards/CardsPage';
 import { createBrowserRouter, Outlet } from 'react-router';
 import { AdminShell, NotFound, UserShell } from './shells';
 import { AuditPage } from '@/features/admin/AuditPage';
@@ -67,6 +68,7 @@ export const router = createBrowserRouter([
           { path: 'transactions', element: <TransactionsPage /> },
           { path: 'accounts', element: <AccountsPage /> },
           { path: 'accounts/:id', element: <AccountDetailPage /> },
+          { path: 'cards', element: <CardsPage /> },
           { path: 'budgets', element: <BudgetsPage /> },
           { path: 'budgets/:id', element: <BudgetDetailPage /> },
           { path: 'recurring', element: <RecurringPage /> },

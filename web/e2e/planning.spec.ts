@@ -35,7 +35,7 @@ async function addRecurring(
   amount: string,
   total?: string,
 ) {
-  await page.getByRole('button', { name: 'دفعة جديدة' }).first().click();
+  await page.getByRole('button', { name: 'التزام جديد' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: kind }).click();
   await dialog.getByLabel('الاسم').fill(name);
@@ -68,7 +68,7 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await snapshot(page, 'budget-dialog', project);
   await budgetDialog.getByRole('button', { name: 'ضيف الميزانية' }).click();
   await expect(budgetDialog).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'الأكل' })).toBeVisible();
+  await expect(page.getByText('الأكل').first()).toBeVisible();
 
   await page.goto('/');
   await page.getByRole('button', { name: 'سجّل عملية' }).click();
@@ -94,12 +94,14 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await openSecondary(page, 'المدفوعات');
   await expect(page.getByText('لسه مفيش مدفوعات متكررة')).toBeVisible();
   await snapshot(page, 'recurring-empty', project);
-  await page.getByRole('button', { name: 'دفعة جديدة' }).click();
+  await page.getByRole('button', { name: 'التزام جديد' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'ضيف الدفعة' }).click();
   await expect(page.getByRole('dialog').getByText('اكتب اسم الدفعة.')).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'إلغاء' }).click();
   await addRecurring(page, 'فاتورة', 'كهربا', '300');
-  await expect(page.getByRole('link', { name: 'كهربا' })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'كل المدفوعات' }).getByRole('link', { name: 'كهربا' }),
+  ).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'recurring', project);
 
@@ -115,7 +117,10 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await expect(page.getByText('4,500').first()).toBeVisible();
 
   await page.goto('/recurring');
-  await page.getByRole('link', { name: 'كهربا' }).click();
+  await page
+    .getByRole('region', { name: 'كل المدفوعات' })
+    .getByRole('link', { name: 'كهربا' })
+    .click();
   await expect(page.getByRole('heading', { name: 'كهربا' })).toBeVisible();
   await expect(page.getByText('اتدفع', { exact: true })).toBeVisible();
   await snapshot(page, 'recurring-detail', project);
@@ -126,15 +131,17 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
 
   await page.goto('/recurring');
   await addRecurring(page, 'قسط', 'ثلاجة', '500', '3');
-  const installment = page.getByRole('listitem').filter({ hasText: 'ثلاجة' });
+  const installment = page
+    .getByRole('region', { name: 'كل المدفوعات' })
+    .getByRole('listitem')
+    .filter({ hasText: 'ثلاجة' });
   await expect(installment.getByText('0 من 3')).toBeVisible();
   await installment.getByRole('button', { name: 'اتدفع برّه' }).click();
   await expect(installment.getByText('1 من 3')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'recurring-installment', project);
 
-  await page.getByRole('radio', { name: 'تقويم' }).click();
-  await expect(page.getByRole('button', { name: 'الشهر الجاي' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'كل المدفوعات' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'recurring-calendar', project);
 

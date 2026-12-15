@@ -10,6 +10,7 @@ import type { useTransactions } from '@/features/finance/hooks';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { messageFor, type Transaction } from '@/lib/api/client';
 import { formatAmount, formatCount, formatDate } from '@/lib/format';
+import { FirstRunEmpty } from './FirstRunEmpty';
 import { Pager } from './Pager';
 import { TransactionDays } from './TransactionDays';
 import { TransactionDetail } from './TransactionDetail';
@@ -44,15 +45,15 @@ export function TransactionResults({ result, narrowed, ...rest }: TransactionRes
       <HistoryNotice history={data.history} />
       {data.items.length === 0 ? (
         <Card>
-          <EmptyState
-            icon={<ListFilter className="size-6" />}
-            title={narrowed ? 'مفيش عمليات بالشروط دي' : 'مفيش عمليات في الفترة دي'}
-            body={
-              narrowed
-                ? 'جرّب تشيل فلتر أو تدوّر بكلمة تانية.'
-                : 'سجّل مصروف أو دخل، أو اختار شهر تاني.'
-            }
-          />
+          {narrowed ? (
+            <EmptyState
+              icon={<ListFilter className="size-6" />}
+              title="مفيش عمليات بالشروط دي"
+              body="جرّب تشيل فلتر أو تدوّر بكلمة تانية."
+            />
+          ) : (
+            <FirstRunEmpty />
+          )}
         </Card>
       ) : (
         <Listing data={data} {...rest} />

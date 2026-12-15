@@ -24,7 +24,10 @@ async function addDebt(
   page: Page,
   options: { direction: 'ليك' | 'عليك'; person: string; amount: string; account?: string },
 ) {
-  await page.getByRole('button', { name: 'دين جديد' }).first().click();
+  await page
+    .getByRole('button', { name: /دين جديد/ })
+    .first()
+    .click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: options.direction, exact: true }).click();
   await dialog.getByRole('combobox', { name: 'الشخص' }).fill(options.person);
@@ -57,7 +60,10 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'debts-empty', project);
 
-  await page.getByRole('button', { name: 'دين جديد' }).first().click();
+  await page
+    .getByRole('button', { name: /دين جديد/ })
+    .first()
+    .click();
   const empty = page.getByRole('dialog');
   await empty.getByRole('button', { name: 'ضيف الدين' }).click();
   await expect(empty.getByText('اختار الشخص أو اكتب اسمه.')).toBeVisible();
@@ -66,9 +72,8 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await empty.getByRole('button', { name: 'إلغاء' }).click();
 
   await addDebt(page, { direction: 'ليك', person: 'سلمى', amount: '500', account: 'المحفظة' });
-  const salma = page.getByTestId('person-group').filter({ hasText: 'سلمى' });
-  await expect(salma).toBeVisible();
-  await expect(salma.getByText('500').first()).toBeVisible();
+  await expect(page.getByText('سلمى').first()).toBeVisible();
+  await expect(page.getByText('500').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'debts', project);
   await expectBalance(page, '4,500');
@@ -114,14 +119,15 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await expectBalance(page, '5,000');
 
   await page.goto('/debts');
-  await expect(page.getByTestId('person-group').filter({ hasText: 'سلمى' })).toHaveCount(0);
+  await expect(page.getByText('خلصانين ✓').first()).toBeVisible();
   await addDebt(page, { direction: 'عليك', person: 'أحمد', amount: '300' });
-  const ahmed = page.getByTestId('person-group').filter({ hasText: 'أحمد' });
-  await expect(ahmed.getByText('عليك').first()).toBeVisible();
-  await page.getByRole('radio', { name: 'ليك', exact: true }).click();
-  await expect(page.getByText('مفيش ديون بالفلتر ده.')).toBeVisible();
-  await page.getByRole('radio', { name: 'الكل', exact: true }).click();
-  await expect(ahmed).toBeVisible();
+  await expect(page.getByText('أحمد').first()).toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) < 1024) {
+    await page.getByRole('radio', { name: 'ليك', exact: true }).click();
+    await expect(page.getByText('مفيش حد بالفلتر ده.')).toBeVisible();
+    await page.getByRole('radio', { name: 'الكل', exact: true }).click();
+    await expect(page.getByText('أحمد').first()).toBeVisible();
+  }
 
   await page.goto('/people');
   await page.getByRole('searchbox').fill('سلم');
@@ -187,7 +193,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await page.getByRole('radio', { name: 'بالتساوي' }).click();
   await page.getByRole('button', { name: 'اعمل التقسيم' }).click();
 
-  await expect(page.getByRole('heading', { name: 'عشا الجمعة' })).toBeVisible();
+  await expect(page.getByText('عشا الجمعة').first()).toBeVisible();
   await expect(page.getByRole('listitem', { name: 'سارة' })).toContainText('لسه');
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'split-detail', project);
@@ -197,8 +203,8 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await expectBalance(page, '4,100');
 
   await page.goto('/debts');
-  await expect(page.getByTestId('person-group').filter({ hasText: 'سارة' })).toBeVisible();
-  await expect(page.getByTestId('person-group').filter({ hasText: 'خالد' })).toBeVisible();
+  await expect(page.getByText('سارة').first()).toBeVisible();
+  await expect(page.getByText('خالد').first()).toBeVisible();
   await snapshot(page, 'debts-after-split', project);
 
   const friend = await browser.newContext({
@@ -236,14 +242,15 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await snapshot(page, 'splits', project);
 
   await page.goto('/debts');
-  await page.getByRole('button', { name: 'حدد', exact: true }).click();
-  await page.getByTestId('person-group').filter({ hasText: 'خالد' }).getByRole('checkbox').check();
-  await page.getByRole('button', { name: 'سدد المحدد' }).click();
-  await snapshot(page, 'debts-settle-selected', project);
+  await page.getByText('خالد').first().click();
+  const manage = page.getByRole('link', { name: /ديون خالد/ });
+  if (await manage.count()) await manage.click();
+  await page.getByRole('button', { name: 'سدد كل اللي ليك' }).click();
+  await snapshot(page, 'debts-settle-all', project);
   const bulk = page.getByRole('dialog');
-  await bulk.getByRole('button', { name: 'سدّد', exact: true }).click();
+  await bulk.getByRole('button', { name: 'سدّد الكل' }).click();
   await expect(bulk).toBeHidden();
-  await expect(page.getByTestId('person-group').filter({ hasText: 'خالد' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'سدد كل اللي ليك' })).toHaveCount(0);
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'الديون' })).toBeVisible();

@@ -6,76 +6,93 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageSpinner } from '@/components/ui/Spinner';
-import { useBudgets } from '@/features/finance/hooks';
-import { Money } from '@/features/finance/Money';
+import { useBudgets, useDashboard } from '@/features/finance/hooks';
+import { AdvisorSoon } from '@/features/home/SoonCards';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { messageFor } from '@/lib/api/client';
-import { formatCount } from '@/lib/format';
 import { BudgetCard } from './BudgetCard';
 import { BudgetDialog } from './BudgetDialog';
+import { BudgetRows, BudgetsHero } from './BudgetsPhone';
+import { totalsOf } from './budget-totals';
+import { BudgetsSummary } from './BudgetsSummary';
+import { SpendDonut } from './SpendDonut';
+import { periodLine } from './period-line';
 
 export function BudgetsPage() {
   const budgets = useBudgets();
+  const dashboard = useDashboard();
+  const desktop = useMediaQuery('(min-width: 1024px)');
   const [adding, setAdding] = useState(false);
 
-  if (budgets.isPending) return <PageSpinner />;
+  if (budgets.isPending || dashboard.isPending) return <PageSpinner />;
   if (budgets.isError) return <ErrorNote message={messageFor(budgets.error)} />;
+  if (dashboard.isError) return <ErrorNote message={messageFor(dashboard.error)} />;
   const { budgets: list, summary } = budgets.data;
-  const percent =
-    summary.totalBudgeted > 0 ? Math.round((summary.totalSpent / summary.totalBudgeted) * 100) : 0;
-  const addButton = (
-    <Button
-      icon={<Plus className="size-5" />}
-      onClick={() => {
-        setAdding(true);
-      }}
-    >
-      ميزانية جديدة
-    </Button>
-  );
+  const period = periodLine(dashboard.data.period);
+  const totals = totalsOf(list, summary);
+  const add = () => {
+    setAdding(true);
+  };
 
   return (
     <>
-      <PageHeader
-        title="الميزانيات"
-        description="حدّد سقف لكل فئة وشوف فاضل كام."
-        action={list.length > 0 ? addButton : undefined}
-      />
+      <div className="relative">
+        <PageHeader
+          title="الميزانيات"
+          description={list.length > 0 ? period.line : 'حدّد سقف لكل فئة وشوف فاضل كام.'}
+          deskDescription
+          className="max-lg:mb-3.5"
+          action={
+            desktop && (
+              <Button icon={<Plus />} onClick={add}>
+                ميزانية جديدة
+              </Button>
+            )
+          }
+        />
+        {!desktop && (
+          <button
+            type="button"
+            aria-label="ميزانية جديدة"
+            onClick={add}
+            className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
+          >
+            <Plus className="size-5" aria-hidden />
+          </button>
+        )}
+      </div>
+
       {list.length === 0 ? (
         <Card>
           <EmptyState
             icon={<PiggyBank className="size-6" />}
             title="لسه معندكش ميزانيات"
             body="حط حد للأكل أو المواصلات أو أي فئة، وهنقولك لما تقرّب منه."
-            action={addButton}
           />
         </Card>
-      ) : (
-        <div className="flex flex-col gap-6">
-          <Card className="flex flex-col gap-3 p-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <span className="text-caption text-ink-600">صرفت من إجمالي الميزانيات</span>
-                <Money value={summary.totalSpent} size="xl" />
-              </div>
-              <span className="flex items-baseline gap-1 text-caption text-ink-600">
-                من <Money value={summary.totalBudgeted} size="m" className="text-ink-900" />
-              </span>
+      ) : desktop ? (
+        <div className="flex flex-col gap-5">
+          <BudgetsSummary totals={totals} />
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_420px]">
+            <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+              {list.map((budget) => (
+                <BudgetCard key={budget.id} budget={budget} />
+              ))}
             </div>
-            <div className="h-2 overflow-hidden rounded-pill bg-bg-soft">
-              <div
-                className="h-full rounded-pill bg-brand-500"
-                style={{ width: `${Math.min(100, percent)}%` }}
-              />
+            <div className="flex flex-col gap-4">
+              <SpendDonut dashboard={dashboard.data} month={period.month} />
+              <AdvisorSoon />
             </div>
-            <span className="text-caption text-ink-600">{formatCount(percent)}% اتصرف</span>
-          </Card>
-          <div className="grid gap-4 md:grid-cols-2">
-            {list.map((budget) => (
-              <BudgetCard key={budget.id} budget={budget} />
-            ))}
           </div>
         </div>
+      ) : (
+        <div className="flex flex-col gap-3.5">
+          <BudgetsHero totals={totals} month={period.month} daysLeft={period.daysLeft} />
+          <BudgetRows budgets={list} />
+          <AdvisorSoon />
+        </div>
       )}
+
       {adding && (
         <BudgetDialog
           onClose={() => {

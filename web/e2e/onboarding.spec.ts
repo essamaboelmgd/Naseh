@@ -45,12 +45,12 @@ test('a new user signs in, sets up, starts a trial and signs out', async ({ page
   await expect(page.getByText('تجربة', { exact: true })).toBeVisible();
 
   await openSecondary(page, 'الاشتراك');
-  await expect(page.getByRole('heading', { name: 'الخطط' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'خطط ناصح' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'subscription', info.project.name);
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'الخطط' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'خطط ناصح' })).toBeVisible();
 
   await openSecondary(page, 'الإعدادات');
   await page.getByRole('button', { name: 'اخرج من كل الأجهزة' }).click();

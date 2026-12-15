@@ -30,3 +30,17 @@ export function daysLeftLabel(days: number) {
   if (days <= 10) return `فاضل ${formatCount(days)} أيام`;
   return `فاضل ${formatCount(days)} يوم`;
 }
+
+/** The badge on a budget tile: a word while on track, the share used when close, «عدّى» when over. */
+export function tileBadge(budget: Pick<Budget, 'status' | 'percent'>) {
+  if (budget.status === 'OVER') return 'عدّى';
+  if (budget.status === 'NEAR') return `${formatCount(budget.percent)}%`;
+  return 'تمام';
+}
+
+/** «11 يوم فاضلين», the chip over the phone hero. */
+export function daysRemainingLabel(days: number) {
+  if (days <= 1) return 'آخر يوم';
+  if (days === 2) return 'يومين فاضلين';
+  return `${formatCount(days)} ${days <= 10 ? 'أيام' : 'يوم'} فاضلين`;
+}

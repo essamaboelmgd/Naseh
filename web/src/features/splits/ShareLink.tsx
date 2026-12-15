@@ -1,26 +1,21 @@
-import { Copy, RefreshCw, Share2 } from 'lucide-react';
-import { controlClass } from '@/components/ui/field-style';
+import { Link2 } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
 import { MutationError } from '@/features/finance/MutationError';
+
+import { shareUrl } from './share-url';
 
 interface ShareLinkProps {
   path: string;
-  title: string;
   regenerating: boolean;
   error: unknown;
   onRegenerate: () => void;
 }
 
-function shareUrl(path: string) {
-  return `${window.location.origin}${path}`;
-}
-
-export function ShareLink({ path, title, regenerating, error, onRegenerate }: ShareLinkProps) {
+/** The green strip of the design: the public link and a copy button, with the hint under it. */
+export function ShareLink({ path, regenerating, error, onRegenerate }: ShareLinkProps) {
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const url = shareUrl(path);
-  const canShare = typeof navigator.share === 'function';
 
   const copy = () => {
     navigator.clipboard.writeText(url).then(
@@ -36,60 +31,48 @@ export function ShareLink({ path, title, regenerating, error, onRegenerate }: Sh
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-caption text-ink-600">
-        ابعت اللينك ده لأصحابك. من غير ما يسجلوا دخول هيشوفوا نصيبهم ويقدروا يقولوا إنهم حوّلوا.
-      </p>
-      <input
-        readOnly
-        dir="ltr"
-        aria-label="لينك المشاركة"
-        value={url}
-        onFocus={(event) => {
-          event.currentTarget.select();
-        }}
-        className={controlClass(false, 'text-caption')}
-      />
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" icon={<Copy className="size-4" />} onClick={copy}>
-          {copied ? 'اتنسخ' : 'انسخ اللينك'}
-        </Button>
-        {canShare && (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<Share2 className="size-4" />}
-            onClick={() => {
-              navigator.share({ title, url }).catch(() => undefined);
-            }}
-          >
-            شارك
-          </Button>
-        )}
-        {confirming ? (
-          <Button
-            variant="danger"
-            size="sm"
-            loading={regenerating}
-            onClick={() => {
-              onRegenerate();
-              setConfirming(false);
-            }}
-          >
-            أكيد؟ اللينك القديم هيقف
-          </Button>
-        ) : (
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<RefreshCw className="size-4" />}
-            onClick={() => {
-              setConfirming(true);
-            }}
-          >
-            لينك جديد
-          </Button>
-        )}
+      <div className="flex items-center gap-3 rounded-md bg-brand-50 px-4 py-[18px]">
+        <Link2 className="size-5 shrink-0 text-brand-600" aria-hidden />
+        <input
+          readOnly
+          dir="ltr"
+          aria-label="لينك المشاركة"
+          value={url}
+          onFocus={(event) => {
+            event.currentTarget.select();
+          }}
+          className="min-w-0 flex-1 bg-transparent text-body-strong text-brand-600 outline-none"
+        />
+        <button type="button" onClick={copy} className="text-caption-medium text-brand-600">
+          {copied ? 'اتنسخ' : 'انسخ'}
+        </button>
       </div>
+      <p className="px-1 text-caption text-ink-600">
+        اللي معاهوش ناصح يقدر يفتح اللينك ويشوف نصيبه ويدفع بإنستاباي.
+      </p>
+      {confirming ? (
+        <button
+          type="button"
+          disabled={regenerating}
+          onClick={() => {
+            onRegenerate();
+            setConfirming(false);
+          }}
+          className="self-start px-1 text-caption-medium text-danger-500"
+        >
+          أكيد؟ اللينك القديم هيقف
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setConfirming(true);
+          }}
+          className="self-start px-1 text-caption-medium text-ink-600 hover:text-ink-900"
+        >
+          لينك جديد
+        </button>
+      )}
       <MutationError error={error} />
     </div>
   );

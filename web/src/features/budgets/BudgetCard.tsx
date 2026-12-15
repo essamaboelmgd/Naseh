@@ -1,49 +1,38 @@
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { Money } from '@/features/finance/Money';
 import type { Budget } from '@/lib/api/client';
-import { formatCount } from '@/lib/format';
+import { cn } from '@/lib/cn';
+import { formatAmount, formatPiastres, formatWholeAmount } from '@/lib/format';
 import { BudgetBar } from './BudgetBar';
-import { PERIOD_LABEL, STATUS_BADGE, STATUS_LABEL, daysLeftLabel } from './budget-status';
+import { BudgetIcon } from './BudgetIcon';
+import { STATUS_BADGE, tileBadge } from './budget-status';
 
 export function BudgetCard({ budget }: { budget: Budget }) {
-  const over = budget.remaining < 0;
+  const over = budget.status === 'OVER';
   return (
     <Link to={`/budgets/${budget.id}`} className="block">
-      <Card className="flex h-full flex-col gap-4 p-5 transition-colors hover:border-ink-400">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="truncate text-h3">{budget.name}</h2>
-            <span className="truncate text-caption text-ink-600">
-              {PERIOD_LABEL[budget.period]} · {budget.categories.map((c) => c.name).join('، ')}
-            </span>
-          </div>
-          <Badge tone={STATUS_BADGE[budget.status]}>{STATUS_LABEL[budget.status]}</Badge>
+      <Card
+        className={cn(
+          'flex h-full flex-col gap-3 p-[18px] transition-colors',
+          over ? 'border-danger-500!' : 'hover:border-ink-400',
+        )}
+      >
+        <div className="flex items-center gap-2.5">
+          <BudgetIcon budget={budget} />
+          <h2 className="min-w-0 flex-1 truncate text-body-strong">{budget.name}</h2>
+          <Badge tone={STATUS_BADGE[budget.status]}>{tileBadge(budget)}</Badge>
         </div>
-        <div className="flex items-baseline justify-between gap-3">
-          <Money value={budget.spent} size="m" />
-          <span className="flex items-baseline gap-1 text-caption text-ink-600">
-            من <Money value={budget.amount} size="s" className="text-ink-900" />
-          </span>
+        <div className="tabular flex items-end gap-1.5">
+          <span className="text-number-m">{formatAmount(budget.spent)}</span>
+          <span className="text-caption-medium text-ink-600">من {formatAmount(budget.amount)}</span>
         </div>
-        <BudgetBar budget={budget} />
-        <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-ink-600">
-          {over ? (
-            <span className="inline-flex items-baseline gap-1 text-danger-500">
-              زيادة <Money value={-budget.remaining} size="s" />
-            </span>
-          ) : (
-            <span className="inline-flex flex-wrap items-baseline gap-1">
-              باقي <Money value={budget.remaining} size="s" className="text-ink-900" />
-              {' · '}تقدر تصرف{' '}
-              <Money value={budget.dailyAllowance} size="s" className="text-ink-900" /> في اليوم
-            </span>
-          )}
-          <span>
-            {daysLeftLabel(budget.daysLeft)} · {formatCount(budget.percent)}%
-          </span>
-        </div>
+        <BudgetBar budget={budget} size="md" />
+        <p className={cn('tabular text-caption', over ? 'text-danger-500' : 'text-ink-600')}>
+          {over
+            ? `عدّيت بـ ${formatPiastres(-budget.remaining)}`
+            : `فاضل ${formatPiastres(budget.remaining)} · ${formatWholeAmount(budget.dailyAllowance)} في اليوم`}
+        </p>
       </Card>
     </Link>
   );

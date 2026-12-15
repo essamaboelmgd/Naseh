@@ -17,7 +17,6 @@ import {
   patchPeopleById,
   postDebts,
   postDebtsByIdPayments,
-  postDebtsSettle,
   postPeople,
   postPeopleByIdMerge,
   postPeopleByIdSettle,
@@ -74,11 +73,6 @@ export const usePayDebt = () =>
 export const useDeletePayment = () =>
   useFinanceMutation(({ id, paymentId }: { id: string; paymentId: string }) =>
     unwrap(deleteDebtsByIdPaymentsByPaymentId({ path: { id, paymentId } })),
-  );
-
-export const useSettleDebts = () =>
-  useFinanceMutation(({ ids, accountId }: { ids: string[]; accountId: string | null }) =>
-    unwrap(postDebtsSettle({ body: { ids, accountId } })),
   );
 
 export const usePeople = (q: string, includeArchived = false) =>
