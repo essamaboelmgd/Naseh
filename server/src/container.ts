@@ -12,6 +12,7 @@ import { createSmsSender, type SmsSender } from './modules/auth/sms.js';
 import { createTokenService } from './modules/auth/tokens.js';
 import { createCategoryService } from './modules/categories/categories.service.js';
 import { createGoalService } from './modules/goals/goals.service.js';
+import { createHoldingService } from './modules/holdings/holdings.service.js';
 import { createAlertService } from './modules/prices/alerts.service.js';
 import { createPriceUpdates } from './modules/prices/price-updates.js';
 import { createManualPriceSource, type PriceFetcher } from './modules/prices/price-source.js';
@@ -66,6 +67,7 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     fetchers: overrides.priceFetchers ?? [],
     logger,
   });
+  const holdings = createHoldingService({ db, subscriptions, prices: priceBook });
 
   return {
     env,
@@ -89,6 +91,7 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     prices: priceBook,
     priceAlerts: alerts,
     priceUpdates,
+    holdings,
     dashboard: createDashboardService({
       db,
       accounts,
