@@ -148,9 +148,14 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
             : 'NONE';
     const expected = Math.max(base, received);
 
+    const refundedIds = current.flatMap((row) => (row.refundOfId ? [row.refundOfId] : []));
+    const billPayments = await db.recurringOccurrence.findMany({
+      where: { transactionId: { in: [...current.map((row) => row.id), ...refundedIds] } },
+      select: { transactionId: true, recurring: { select: { kind: true } } },
+    });
     const paidKinds = new Map(
-      obligationItems.flatMap((item) =>
-        item.transactionId ? [[item.transactionId, item.kind] as const] : [],
+      billPayments.flatMap((payment) =>
+        payment.transactionId ? [[payment.transactionId, payment.recurring.kind] as const] : [],
       ),
     );
     const paymentKind = (row: (typeof rows)[number]) =>
@@ -210,7 +215,9 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
       obligations: { items: obligationItems, total, paid, unpaid: total - paid },
       goals: goalList,
       goalsPlanned: sum(
-        goalList.filter((goal) => goal.status !== 'DONE').map((goal) => goal.monthlyContribution),
+        goalList
+          .filter((goal) => goal.status !== 'DONE')
+          .map((goal) => Math.min(goal.monthlyContribution, goal.remainingAmount)),
       ),
       contributed: Math.max(0, toNumber(contributed)),
       spending: {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addLocalMonths, dateKey, startOfToday } from '../src/lib/period.js';
+import { addLocalMonths, dateKey, localDate, startOfToday } from '../src/lib/period.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
@@ -14,7 +14,7 @@ async function setup(phone?: string) {
 
 const monthsAhead = (months: number) => {
   const today = startOfToday();
-  return dateKey(addLocalMonths(today, months, 15));
+  return dateKey(addLocalMonths(today, months, localDate(today).day));
 };
 
 const createGoal = (f: Finance, body: Record<string, unknown> = {}) =>

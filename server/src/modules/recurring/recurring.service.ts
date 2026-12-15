@@ -210,17 +210,25 @@ export function createRecurringService({ db, accounts, categories, transactions 
   }
 
   /**
-   * Every payment that falls due inside `period`: the ones already settled, and the ones
-   * still to make (an overdue one counts once, in the period it is paid). Skipped
-   * occurrences are not obligations.
+   * Every payment that belongs to `period`: the ones settled in it, and the ones still to
+   * make (an overdue one counts once, in the period it is still open). A settled bill
+   * belongs to the period its money left in (the date of its transaction), or its due date
+   * when it was paid outside the app, so it is counted exactly once. Skipped occurrences
+   * are not obligations.
    */
   async function obligations(userId: string, period: Period, currency: string) {
     const [settled, rows] = await Promise.all([
       db.recurringOccurrence.findMany({
         where: {
-          dueDate: { gte: period.start, lt: period.end },
           status: { in: [...COUNTED] },
           recurring: { userId, currency },
+          OR: [
+            {
+              transactionId: { not: null },
+              transaction: { occurredAt: { gte: period.start, lt: period.end } },
+            },
+            { transactionId: null, dueDate: { gte: period.start, lt: period.end } },
+          ],
         },
         include: { recurring: true },
         orderBy: { dueDate: 'asc' },
@@ -415,7 +423,9 @@ export function createRecurringService({ db, accounts, categories, transactions 
     transactionId: string | null = null,
   ) {
     const row = await owned(userId, id);
-    const transaction = transactionId ? await transactions.getUnrestricted(userId, transactionId) : null;
+    const transaction = transactionId
+      ? await transactions.getUnrestricted(userId, transactionId)
+      : null;
     return {
       recurring: presentRecurring(row, startOfToday()),
       occurrence: occurrence ? presentOccurrence(occurrence) : null,

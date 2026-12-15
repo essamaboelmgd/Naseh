@@ -50,7 +50,10 @@ describe('unarchiving an account (M-07)', () => {
     try {
       const old = await f.account({ name: 'قديم' });
       await f.account({ name: 'أ' });
-      await f.auth(http.patch(`/v1/accounts/${old}`)).send({ archived: true }).expect(200);
+      await f
+        .auth(http.patch(`/v1/accounts/${old}`))
+        .send({ archived: true })
+        .expect(200);
       await f.account({ name: 'ب' });
 
       const refused = await f

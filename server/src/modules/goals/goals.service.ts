@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
+import { lockRow } from '../../lib/row-lock.js';
 import { dateKey, localDate, parseDateKey, startOfLocalDay } from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
 import type { z } from 'zod';
@@ -298,39 +299,53 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
   }
 
   async function contribute(userId: string, id: string, input: ContributionInput) {
-    const goal = await owned(userId, id);
-    if (goal.archivedAt) invalid('goal', 'ARCHIVED', 'This goal is archived');
+    await owned(userId, id);
     if (input.accountId) await accounts.owned(userId, input.accountId);
     const amount = BigInt(input.amount);
-    if (input.type === 'WITHDRAWAL' && amount > savedOf(goal)) {
-      invalid('amount', 'EXCEEDS_SAVED', 'You cannot withdraw more than what is saved', {
-        saved: toNumber(savedOf(goal)),
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Goal', id);
+      const goal = await tx.goal.findFirstOrThrow({
+        where: { id, userId },
+        include: withEntries,
       });
-    }
-    await db.goalContribution.create({
-      data: {
-        goalId: id,
-        type: input.type,
-        amount,
-        accountId: input.accountId ?? null,
-        note: input.note ?? null,
-        occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
-      },
+      if (goal.archivedAt) invalid('goal', 'ARCHIVED', 'This goal is archived');
+      if (input.type === 'WITHDRAWAL' && amount > savedOf(goal)) {
+        invalid('amount', 'EXCEEDS_SAVED', 'You cannot withdraw more than what is saved', {
+          saved: toNumber(savedOf(goal)),
+        });
+      }
+      await tx.goalContribution.create({
+        data: {
+          goalId: id,
+          type: input.type,
+          amount,
+          accountId: input.accountId ?? null,
+          note: input.note ?? null,
+          occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
+        },
+      });
     });
     await syncCompletion(id);
     return detail(userId, id);
   }
 
   async function removeContribution(userId: string, id: string, contributionId: string) {
-    const goal = await owned(userId, id);
-    const entry = await db.goalContribution.findFirst({
-      where: { id: contributionId, goalId: id },
+    await owned(userId, id);
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Goal', id);
+      const goal = await tx.goal.findFirstOrThrow({
+        where: { id, userId },
+        include: withEntries,
+      });
+      const entry = await tx.goalContribution.findFirst({
+        where: { id: contributionId, goalId: id },
+      });
+      if (!entry) throw new AppError('NOT_FOUND', 'Contribution not found');
+      if (entry.type === 'DEPOSIT' && savedOf(goal) - entry.amount < 0n) {
+        invalid('contribution', 'WITHDRAWN_ALREADY', 'Part of this deposit was already withdrawn');
+      }
+      await tx.goalContribution.delete({ where: { id: contributionId } });
     });
-    if (!entry) throw new AppError('NOT_FOUND', 'Contribution not found');
-    if (entry.type === 'DEPOSIT' && savedOf(goal) - entry.amount < 0n) {
-      invalid('contribution', 'WITHDRAWN_ALREADY', 'Part of this deposit was already withdrawn');
-    }
-    await db.goalContribution.delete({ where: { id: contributionId } });
     await syncCompletion(id);
     return detail(userId, id);
   }
