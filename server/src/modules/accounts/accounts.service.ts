@@ -233,7 +233,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     return presentAccount(account, BigInt(target));
   }
 
-  return { owned, list, detail, card, create, update, remove, adjust };
+  return { owned, balanceOf, list, detail, card, create, update, remove, adjust };
 }
 
 export type AccountService = ReturnType<typeof createAccountService>;

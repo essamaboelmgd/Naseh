@@ -60,6 +60,11 @@ export const recurringListResponse = z
   .object({
     items: z.array(recurringSchema),
     summary: z.object({
+      paidThisMonth: z
+        .number()
+        .int()
+        .describe('EGP occurrences due this calendar month and paid, here or outside'),
+      paidCount: z.number().int().describe('How many occurrences paidThisMonth adds up'),
       monthlyTotal: z.number().int().describe('EGP payments only, finished ones left out'),
       overdueCount: z.number().int(),
       dueThisWeek: z.number().int().describe('Due in the next 7 days, today included'),

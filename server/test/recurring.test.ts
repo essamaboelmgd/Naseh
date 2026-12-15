@@ -273,10 +273,63 @@ describe('status and totals', () => {
     expect(byName['سنوي'].monthlyEquivalent).toBe(100_000);
     expect(body.items[0].name).toBe('متأخر');
     expect(body.summary).toEqual({
+      paidThisMonth: 0,
+      paidCount: 0,
       monthlyTotal: 50_000 + 52_000 + 10_000 + 100_000,
       overdueCount: 1,
       dueThisWeek: 1,
     });
+  });
+});
+
+describe('paid this month', () => {
+  it('adds up the occurrences due this month that were paid here or outside', async () => {
+    const { f, cash } = await setup();
+    const rent = await made(f, { name: 'إيجار', accountId: cash, nextDueDate: inDays(0) });
+    const net = await made(f, { name: 'نت', amount: 30_000, nextDueDate: inDays(0) });
+    await made(f, { name: 'غاز', nextDueDate: inDays(0) });
+    const old = await made(f, { name: 'قديم', accountId: cash, nextDueDate: inDays(-40) });
+
+    await act(f, rent.id, 'pay').expect(201);
+    await act(f, net.id, 'paid-outside').expect(201);
+    await act(f, old.id, 'pay').expect(201);
+
+    const { body } = await f.auth(http.get('/v1/recurring')).expect(200);
+    expect(body.summary).toMatchObject({ paidThisMonth: 80_000, paidCount: 2 });
+  });
+
+  it('follows the kind filter and ignores archived and foreign-currency payments', async () => {
+    const { f, cash } = await setup();
+    const usd = await f.account({ name: 'دولار', currency: 'USD' });
+    const bill = await made(f, { accountId: cash, nextDueDate: inDays(0) });
+    const sub = await made(f, {
+      kind: 'SUBSCRIPTION',
+      name: 'نتفلكس',
+      amount: 20_000,
+      accountId: cash,
+      nextDueDate: inDays(0),
+    });
+    const dollars = await made(f, {
+      name: 'دولار',
+      currency: 'USD',
+      accountId: usd,
+      nextDueDate: inDays(0),
+    });
+    await act(f, bill.id, 'pay').expect(201);
+    await act(f, sub.id, 'pay').expect(201);
+    await act(f, dollars.id, 'pay').expect(201);
+
+    const all = await f.auth(http.get('/v1/recurring')).expect(200);
+    expect(all.body.summary).toMatchObject({ paidThisMonth: 70_000, paidCount: 2 });
+    const subs = await f.auth(http.get('/v1/recurring?kind=SUBSCRIPTION')).expect(200);
+    expect(subs.body.summary).toMatchObject({ paidThisMonth: 20_000, paidCount: 1 });
+
+    await f
+      .auth(http.patch(`/v1/recurring/${sub.id}`))
+      .send({ archived: true })
+      .expect(200);
+    const after = await f.auth(http.get('/v1/recurring')).expect(200);
+    expect(after.body.summary).toMatchObject({ paidThisMonth: 50_000, paidCount: 1 });
   });
 });
 

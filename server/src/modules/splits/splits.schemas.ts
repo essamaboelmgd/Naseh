@@ -111,6 +111,32 @@ export const createSplitBody = z
   })
   .meta({ id: 'CreateSplit' });
 
+export const previewSplitBody = createSplitBody
+  .pick({
+    method: true,
+    subtotal: true,
+    taxPercent: true,
+    servicePercent: true,
+    participants: true,
+    items: true,
+  })
+  .meta({ id: 'PreviewSplit' });
+
+export const splitPreviewResponse = z
+  .object({
+    subtotal: z.number().int(),
+    taxAmount: z.number().int(),
+    serviceAmount: z.number().int(),
+    total: z.number().int(),
+    shares: z.array(
+      z.object({
+        key: z.string().describe('The participant key from the request'),
+        share: z.number().int().describe('Piastres, tax and service included'),
+      }),
+    ),
+  })
+  .meta({ id: 'SplitPreview' });
+
 export const updateSplitBody = z
   .object({ title: z.string().trim().min(1).max(60) })
   .meta({ id: 'UpdateSplit' });

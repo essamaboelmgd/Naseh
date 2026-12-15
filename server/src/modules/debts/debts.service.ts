@@ -1,3 +1,4 @@
+import { accountRefSelect, presentAccountRef } from '../accounts/account-ref.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
@@ -30,16 +31,12 @@ type ListQuery = z.output<typeof listDebtsQuery>;
 const HIGH_DEBT_SHARE_PERCENT = 50;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
-const accountRef = {
-  select: { id: true, name: true, kind: true, institution: true, currency: true },
-} as const;
-
 const include = {
   person: { select: { id: true, name: true } },
-  account: accountRef,
+  account: accountRefSelect,
   payments: {
     orderBy: [{ occurredAt: 'asc' }, { createdAt: 'asc' }],
-    include: { account: accountRef },
+    include: { account: accountRefSelect },
   },
 } satisfies Prisma.DebtInclude;
 
@@ -72,7 +69,7 @@ function presentPayment(payment: Row['payments'][number]) {
     id: payment.id,
     amount: toNumber(payment.amount),
     occurredAt: payment.occurredAt.toISOString(),
-    account: payment.account,
+    account: payment.account ? presentAccountRef(payment.account) : null,
     transactionId: payment.transactionId,
     note: payment.note,
     createdAt: payment.createdAt.toISOString(),
@@ -90,7 +87,7 @@ function present(row: Row, now: Date) {
     note: row.note,
     occurredAt: row.occurredAt.toISOString(),
     dueAt: row.dueAt?.toISOString() ?? null,
-    account: row.account,
+    account: row.account ? presentAccountRef(row.account) : null,
     transactionId: row.transactionId,
     groupName: row.groupName,
     includeInNetWorth: row.includeInNetWorth,

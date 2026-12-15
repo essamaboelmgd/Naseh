@@ -21,6 +21,7 @@ export const accountRefSchema = z
     name: z.string(),
     kind: accountKind,
     institution: z.string().nullable(),
+    numberLast4: z.string().nullable().describe('Last four digits of the account or card number'),
     currency: z.string(),
   })
   .meta({ id: 'AccountRef' });
@@ -70,6 +71,15 @@ export const totalsSchema = z
   })
   .meta({ id: 'Totals' });
 
+export const dayTotalsSchema = z
+  .object({
+    date: z.iso.date().describe('Cairo calendar day'),
+    income: z.number().int(),
+    spending: z.number().int().describe('Expenses and transfer fees, minus refunds'),
+    net: z.number().int().describe('Income minus spending; transfers and debt movements excluded'),
+  })
+  .meta({ id: 'DayTotals' });
+
 export const transactionPageSchema = z
   .object({
     items: z.array(transactionSchema),
@@ -77,6 +87,11 @@ export const transactionPageSchema = z
     pageSize: z.number().int(),
     total: z.number().int(),
     totals: totalsSchema.describe('For every match, not just this page, in the main currency'),
+    days: z
+      .array(dayTotalsSchema)
+      .describe(
+        'One entry per day on this page, newest first: the whole day, in the main currency',
+      ),
     history: z.object({
       limitedFrom: isoDate.nullable().describe('Older transactions need a plan with full history'),
       hiddenCount: z.number().int(),
@@ -142,5 +157,15 @@ export const transferFeeQuery = z.object({
 });
 
 export const transferFeeResponse = z
-  .object({ fee: z.number().int(), rule: z.enum(['INSTAPAY']).nullable() })
+  .object({
+    fee: z.number().int(),
+    rule: z.enum(['INSTAPAY']).nullable(),
+    rateBasisPoints: z.number().int().nullable().describe('Fee rate, 10 means 0.1%'),
+    minFee: z.number().int().nullable().describe('Piastres'),
+    maxFee: z.number().int().nullable().describe('Piastres'),
+    balanceAfter: z
+      .number()
+      .int()
+      .describe('Piastres left in the source account once the amount and fee leave it'),
+  })
   .meta({ id: 'TransferFee' });

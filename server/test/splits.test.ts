@@ -148,6 +148,82 @@ describe('share math', () => {
   });
 });
 
+describe('preview', () => {
+  const preview = (f: Finance, body: Record<string, unknown>) =>
+    f.auth(http.post('/v1/splits/preview')).send(body);
+
+  it('matches what saving the same split produces, without saving anything', async () => {
+    const { f } = await setup();
+    const body = {
+      method: 'ITEMS',
+      taxPercent: 14,
+      servicePercent: 12,
+      participants: people('منى', 'سامي'),
+      items: [
+        { name: 'بيتزا', price: 9_001, assignees: ['منى', 'سامي'] },
+        { name: 'سلطة', price: 3_000, assignees: ['me'] },
+        { name: 'كولا', price: 2_001, quantity: 2, assignees: ['سامي'] },
+      ],
+    };
+    const quoted = (await preview(f, body).expect(200)).body;
+    const saved = (await createSplit(f, body).expect(201)).body;
+
+    expect(quoted).toMatchObject({
+      subtotal: saved.subtotal,
+      taxAmount: saved.taxAmount,
+      serviceAmount: saved.serviceAmount,
+      total: saved.total,
+    });
+    expect(quoted.shares).toEqual(
+      saved.participants.map((p: { name: string; share: number }, index: number) => ({
+        key: body.participants[index]?.key,
+        share: p.share,
+      })),
+    );
+    expect(sum(quoted.shares)).toBe(quoted.total);
+
+    const list = await f.auth(http.get('/v1/splits')).expect(200);
+    expect(list.body.items).toHaveLength(1);
+  });
+
+  it('splits an equal bill with the leftover piastres on the first people', async () => {
+    const { f } = await setup();
+    const { body } = await preview(f, {
+      method: 'EQUAL',
+      subtotal: 100_001,
+      taxPercent: 14,
+      servicePercent: 12,
+      participants: people('أ', 'ب'),
+    }).expect(200);
+    expect(body).toMatchObject({ subtotal: 100_001, taxAmount: 14_000, serviceAmount: 12_000 });
+    expect(body.total).toBe(126_001);
+    expect(body.shares).toEqual([
+      { key: 'me', share: 42_001 },
+      { key: 'أ', share: 42_000 },
+      { key: 'ب', share: 42_000 },
+    ]);
+  });
+
+  it('refuses what saving would refuse, and needs a signed-in user', async () => {
+    const { f } = await setup();
+    const refused = await preview(f, { method: 'EQUAL', participants: people('أ') }).expect(400);
+    expect(refused.body.error.details.reason).toBe('REQUIRED');
+    const oneSided = await preview(f, {
+      method: 'EQUAL',
+      subtotal: 1_000,
+      participants: [
+        { key: 'a', name: 'أ' },
+        { key: 'b', name: 'ب' },
+      ],
+    }).expect(400);
+    expect(oneSided.body.error.details.reason).toBe('ONE_ME_REQUIRED');
+    await http
+      .post('/v1/splits/preview')
+      .send({ method: 'EQUAL', subtotal: 1_000, participants: people('أ') })
+      .expect(401);
+  });
+});
+
 describe('recording money', () => {
   it('records the own share as an expense and the rest as lent money leaving the account', async () => {
     const { f, cash } = await setup();

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { dateKey, startOfToday } from '../src/lib/period.js';
 import { DAY } from '../src/lib/time.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
@@ -95,10 +96,123 @@ describe('recording', () => {
         .auth(http.get(`/v1/transactions/transfer-fee?accountId=${account}&amount=${amount}`))
         .expect(200);
 
-    expect((await quote(instapay, 200_000)).body).toEqual({ fee: 200, rule: 'INSTAPAY' });
+    expect((await quote(instapay, 200_000)).body).toMatchObject({ fee: 200, rule: 'INSTAPAY' });
     expect((await quote(instapay, 10_000)).body.fee).toBe(50);
     expect((await quote(instapay, 9_000_000)).body.fee).toBe(2_000);
-    expect((await quote(bank, 200_000)).body).toEqual({ fee: 0, rule: null });
+    expect((await quote(bank, 200_000)).body).toMatchObject({ fee: 0, rule: null });
+  });
+
+  it('quotes the rate inputs and the source balance once the amount and fee leave', async () => {
+    const { f } = await setup();
+    const instapay = await f.account({
+      kind: 'WALLET',
+      institution: 'instapay',
+      openingBalance: 1_000_000,
+    });
+    const bank = await f.account({ kind: 'BANK', institution: 'cib', openingBalance: 500_000 });
+    const quote = (account: string, amount: number) =>
+      f
+        .auth(http.get(`/v1/transactions/transfer-fee?accountId=${account}&amount=${amount}`))
+        .expect(200);
+
+    expect((await quote(instapay, 200_000)).body).toEqual({
+      fee: 200,
+      rule: 'INSTAPAY',
+      rateBasisPoints: 10,
+      minFee: 50,
+      maxFee: 2_000,
+      balanceAfter: 799_800,
+    });
+    expect((await quote(bank, 600_000)).body).toEqual({
+      fee: 0,
+      rule: null,
+      rateBasisPoints: null,
+      minFee: null,
+      maxFee: null,
+      balanceAfter: -100_000,
+    });
+  });
+
+  it('shows the last four digits of an account on every transaction reference', async () => {
+    const { f } = await setup();
+    const card = await f.account({ kind: 'BANK', institution: 'cib', last4: '4821' });
+    const plain = await f.account({ name: 'محفظة' });
+    const moved = await f
+      .record({ type: 'TRANSFER', accountId: card, toAccountId: plain, amount: 1_000 })
+      .expect(201);
+    expect(moved.body.account.numberLast4).toBe('4821');
+    expect(moved.body.toAccount.numberLast4).toBeNull();
+    const listed = await f.auth(http.get('/v1/transactions')).expect(200);
+    expect(listed.body.items[0].account.numberLast4).toBe('4821');
+  });
+});
+
+describe('daily totals', () => {
+  it('nets income against spending per day and leaves out transfers and debt movements', async () => {
+    const { f, cash } = await setup();
+    const wallet = await f.account({ name: 'محفظة' });
+    const today = startOfToday().getTime();
+    const at = (offsetMs: number) => new Date(today + offsetMs).toISOString();
+    const HOUR = 3_600_000;
+
+    await f.expense(cash, 10_000, 'food', { occurredAt: at(2 * HOUR) });
+    await f.expense(cash, 4_000, 'transport', { occurredAt: at(3 * HOUR) });
+    await f.income(cash, 50_000, 'salary', { occurredAt: at(HOUR) });
+    await f
+      .record({
+        type: 'TRANSFER',
+        accountId: cash,
+        toAccountId: wallet,
+        amount: 99_000,
+        fee: 500,
+        occurredAt: at(HOUR),
+      })
+      .expect(201);
+    await f.expense(cash, 2_000, 'food', { occurredAt: at(-2 * HOUR) });
+    const lent = await f.person('منى');
+    await f.debt(lent, { accountId: cash, amount: 30_000, occurredAt: at(2 * HOUR) });
+
+    const { body } = await f.auth(http.get('/v1/transactions')).expect(200);
+    expect(body.days).toEqual([
+      { date: dateKey(new Date(today)), income: 50_000, spending: 14_500, net: 35_500 },
+      { date: dateKey(new Date(today - 2 * HOUR)), income: 0, spending: 2_000, net: -2_000 },
+    ]);
+    expect(body.totals).toMatchObject({ income: 50_000, spending: 16_500, net: 33_500 });
+  });
+
+  it('totals the whole day even when the page shows only part of it', async () => {
+    const { f, cash } = await setup();
+    const noon = startOfToday().getTime() + 3_600_000;
+    for (const [index, amount] of [1_000, 2_000, 3_000].entries()) {
+      await f.expense(cash, amount, 'food', { occurredAt: new Date(noon + index).toISOString() });
+    }
+    const { body } = await f.auth(http.get('/v1/transactions?pageSize=1')).expect(200);
+    expect(body.items).toHaveLength(1);
+    expect(body.days).toEqual([
+      { date: dateKey(startOfToday()), income: 0, spending: 6_000, net: -6_000 },
+    ]);
+  });
+
+  it('subtracts refunds and counts only the main currency', async () => {
+    const { f, cash } = await setup();
+    const usd = await f.account({ name: 'دولار', currency: 'USD' });
+    const noon = new Date(startOfToday().getTime() + 3_600_000).toISOString();
+    const spent = await f.expense(cash, 10_000, 'food', { occurredAt: noon });
+    await f.expense(usd, 7_000, 'food', { occurredAt: noon });
+    await f
+      .auth(http.post(`/v1/transactions/${spent.id}/refund`))
+      .send({ amount: 3_000, occurredAt: noon })
+      .expect(201);
+    const { body } = await f.auth(http.get('/v1/transactions')).expect(200);
+    expect(body.days).toEqual([
+      { date: dateKey(startOfToday()), income: 0, spending: 7_000, net: -7_000 },
+    ]);
+  });
+
+  it('is empty when nothing matches', async () => {
+    const { f } = await setup();
+    const { body } = await f.auth(http.get('/v1/transactions')).expect(200);
+    expect(body.days).toEqual([]);
   });
 });
 

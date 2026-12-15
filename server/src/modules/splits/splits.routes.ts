@@ -3,6 +3,7 @@ import { idParams } from '../../lib/http/schemas.js';
 import {
   createSplitBody,
   listSplitsQuery,
+  previewSplitBody,
   publicParticipantParams,
   publicSplitSchema,
   publicTokenParams,
@@ -10,6 +11,7 @@ import {
   settleParticipantParams,
   splitDetailSchema,
   splitListResponse,
+  splitPreviewResponse,
   updateSplitBody,
 } from './splits.schemas.js';
 import type { SplitService } from './splits.service.js';
@@ -38,6 +40,16 @@ export function splitEndpoints(splits: SplitService) {
       response: splitDetailSchema,
       status: 201,
       handler: ({ auth, body }) => splits.create(auth.userId, body),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/splits/preview',
+      tag,
+      summary: 'What each person would pay, without saving anything',
+      access: 'user',
+      body: previewSplitBody,
+      response: splitPreviewResponse,
+      handler: ({ body }) => Promise.resolve(splits.preview(body)),
     }),
     endpoint({
       method: 'get',

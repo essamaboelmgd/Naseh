@@ -1,7 +1,9 @@
+import { accountRefSelect, presentAccountRef } from '../accounts/account-ref.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
 import type { Database } from '../../lib/prisma.js';
+import { addLocalDays, dateKey, parseDateKey } from '../../lib/period.js';
 import { DAY, addMs } from '../../lib/time.js';
 import type { z } from 'zod';
 import type { AccountService } from '../accounts/accounts.service.js';
@@ -24,10 +26,6 @@ type CreateInput = z.output<typeof createTransactionBody>;
 type UpdateInput = z.output<typeof updateTransactionBody>;
 type ListQuery = z.output<typeof listTransactionsQuery>;
 
-const accountRef = {
-  select: { id: true, name: true, kind: true, institution: true, currency: true },
-} as const;
-
 const debtRef = {
   select: { id: true, direction: true, person: { select: { name: true } } },
 } as const;
@@ -36,8 +34,8 @@ const DEBT_TYPES = ['DEBT_OUT', 'DEBT_IN'] as const;
 const isDebtMove = (type: string) => type === 'DEBT_OUT' || type === 'DEBT_IN';
 
 const include = {
-  account: accountRef,
-  toAccount: accountRef,
+  account: accountRefSelect,
+  toAccount: accountRefSelect,
   category: true,
   refunds: { select: { amount: true } },
   debt: debtRef,
@@ -74,8 +72,8 @@ function present(row: Row) {
     fee: toNumber(row.fee),
     toAmount: row.toAmount === null ? null : toNumber(row.toAmount),
     currency: row.account.currency,
-    account: row.account,
-    toAccount: row.toAccount,
+    account: presentAccountRef(row.account),
+    toAccount: row.toAccount ? presentAccountRef(row.toAccount) : null,
     category: row.category ? presentCategoryRef(row.category) : null,
     debt: presentDebtRef(row),
     title: row.title,
@@ -175,6 +173,51 @@ export function createTransactionService({
     };
   }
 
+  /** Whole-day totals, in Cairo days, for the days that appear on the page. */
+  async function dayTotalsFor(
+    where: Prisma.TransactionWhereInput,
+    currency: string,
+    pageRows: Row[],
+  ) {
+    const keys = [...new Set(pageRows.map((row) => dateKey(row.occurredAt)))];
+    if (keys.length === 0) return [];
+    const starts = keys.map((key) => parseDateKey(key));
+    const first = new Date(Math.min(...starts.map((d) => d.getTime())));
+    const last = new Date(Math.max(...starts.map((d) => d.getTime())));
+    const rows = await db.transaction.findMany({
+      where: {
+        AND: [
+          where,
+          {
+            excludeFromStats: false,
+            account: { currency },
+            occurredAt: { gte: first, lt: addLocalDays(last, 1) },
+            type: { in: ['INCOME', 'EXPENSE', 'TRANSFER', 'REFUND'] },
+          },
+        ],
+      },
+      select: { type: true, amount: true, fee: true, occurredAt: true },
+    });
+    const sums = new Map(keys.map((key) => [key, { income: 0n, spending: 0n }]));
+    for (const row of rows) {
+      const day = sums.get(dateKey(row.occurredAt));
+      if (!day) continue;
+      if (row.type === 'INCOME') day.income += row.amount;
+      else if (row.type === 'EXPENSE') day.spending += row.amount;
+      else if (row.type === 'TRANSFER') day.spending += row.fee;
+      else day.spending -= row.amount;
+    }
+    return keys.map((date) => {
+      const { income, spending } = sums.get(date) as { income: bigint; spending: bigint };
+      return {
+        date,
+        income: toNumber(income),
+        spending: toNumber(spending),
+        net: toNumber(income - spending),
+      };
+    });
+  }
+
   async function list(userId: string, query: ListQuery) {
     const [user, plan, conditions] = await Promise.all([
       db.user.findUniqueOrThrow({ where: { id: userId }, select: { currency: true } }),
@@ -204,6 +247,7 @@ export function createTransactionService({
         : Promise.resolve(0),
       totalsFor(visible, user.currency),
     ]);
+    const days = await dayTotalsFor(visible, user.currency, rows);
 
     return {
       items: rows.map(present),
@@ -211,6 +255,7 @@ export function createTransactionService({
       pageSize: query.pageSize,
       total,
       totals,
+      days,
       history: { limitedFrom: limitedFrom?.toISOString() ?? null, hiddenCount },
     };
   }
@@ -440,7 +485,9 @@ export function createTransactionService({
 
   async function transferFee(userId: string, accountId: string, amount: number) {
     const account = await accounts.owned(userId, accountId);
-    return suggestedTransferFee(account.institution, amount);
+    const quote = suggestedTransferFee(account.institution, amount);
+    const balance = await accounts.balanceOf(account);
+    return { ...quote, balanceAfter: toNumber(balance - BigInt(amount) - BigInt(quote.fee)) };
   }
 
   return {

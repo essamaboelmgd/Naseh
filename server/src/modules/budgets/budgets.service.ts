@@ -172,6 +172,7 @@ export function createBudgetService({ db, subscriptions, categories, transaction
       summary: {
         totalBudgeted: active.reduce((sum, budget) => sum + budget.amount, 0),
         totalSpent: active.reduce((sum, budget) => sum + budget.spent, 0),
+        dailyAllowance: active.reduce((sum, budget) => sum + budget.dailyAllowance, 0),
       },
     };
   }

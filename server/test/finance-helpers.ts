@@ -6,6 +6,7 @@ interface AccountInput {
   name?: string;
   kind?: string;
   institution?: string;
+  last4?: string;
   currency?: string;
   openingBalance?: number;
   excludeFromTotal?: boolean;

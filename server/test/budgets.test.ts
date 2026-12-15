@@ -78,7 +78,11 @@ describe('budget spending', () => {
       previousSpent: 12_000,
       range: { start: period.start.toISOString(), end: period.end.toISOString() },
     });
-    expect(body.summary).toEqual({ totalBudgeted: 100_000, totalSpent: 45_000 });
+    expect(body.summary).toEqual({
+      totalBudgeted: 100_000,
+      totalSpent: 45_000,
+      dailyAllowance: Math.floor(55_000 / daysLeft),
+    });
   });
 
   it('moves from on track to near to over', async () => {

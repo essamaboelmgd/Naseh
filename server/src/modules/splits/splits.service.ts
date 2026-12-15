@@ -1,3 +1,4 @@
+import { accountRefSelect, presentAccountRef } from '../accounts/account-ref.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
@@ -30,17 +31,17 @@ import type {
 type Client = Prisma.TransactionClient;
 type CreateInput = z.output<typeof createSplitBody>;
 type ListQuery = z.output<typeof listSplitsQuery>;
+type PlanInput = Pick<
+  CreateInput,
+  'method' | 'subtotal' | 'taxPercent' | 'servicePercent' | 'participants' | 'items'
+>;
 
 const TOKEN_BYTES = 16;
 const TRANSACTION_TIMEOUT_MS = 20_000;
 const ANONYMOUS_OWNER = 'صاحب الفاتورة';
 
-const accountRef = {
-  select: { id: true, name: true, kind: true, institution: true, currency: true },
-} as const;
-
 const include = {
-  account: accountRef,
+  account: accountRefSelect,
   category: true,
   participants: { orderBy: { sortOrder: 'asc' } },
   items: { orderBy: { sortOrder: 'asc' }, include: { assignees: true } },
@@ -85,7 +86,7 @@ function presentDetail(row: Row) {
     ...presentFields(row),
     taxAmount: toNumber(tax),
     serviceAmount: toNumber(service),
-    account: row.account,
+    account: row.account ? presentAccountRef(row.account) : null,
     category: row.category ? presentCategoryRef(row.category) : null,
     transactionId: row.transactionId,
     publicToken: row.publicToken,
@@ -126,7 +127,7 @@ function sharesOf(count: number, subtotal: bigint, total: bigint, items: Plan['i
 }
 
 /** All the money math for a new split; throws on input that cannot add up. */
-function plan(input: CreateInput): Plan {
+function plan(input: PlanInput): Plan {
   const keys = input.participants.map((p) => p.key);
   if (new Set(keys).size !== keys.length) {
     invalid('participants', 'DUPLICATE_KEY', 'Each participant needs its own key');
@@ -171,6 +172,21 @@ function plan(input: CreateInput): Plan {
     total,
     shares: sharesOf(input.participants.length, subtotal, total, items),
     items,
+  };
+}
+
+function preview(input: PlanInput) {
+  const split = plan(input);
+  const { tax, service } = charges(split.subtotal, split.taxBasisPoints, split.serviceBasisPoints);
+  return {
+    subtotal: toNumber(split.subtotal),
+    taxAmount: toNumber(tax),
+    serviceAmount: toNumber(service),
+    total: toNumber(split.total),
+    shares: input.participants.map((participant, index) => ({
+      key: participant.key,
+      share: toNumber(split.shares[index] ?? 0n),
+    })),
   };
 }
 
@@ -479,6 +495,7 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
 
   return {
     list,
+    preview,
     create,
     rename,
     regenerateToken,

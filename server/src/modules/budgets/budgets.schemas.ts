@@ -36,6 +36,10 @@ export const budgetListResponse = z
     summary: z.object({
       totalBudgeted: z.number().int(),
       totalSpent: z.number().int(),
+      dailyAllowance: z
+        .number()
+        .int()
+        .describe('Sum of the active budgets daily allowances: what is left over the days left'),
     }),
   })
   .meta({ id: 'BudgetList' });

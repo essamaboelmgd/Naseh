@@ -311,6 +311,10 @@ export type TransactionPage = {
         spending: number;
         net: number;
     };
+    /**
+     * One entry per day on this page, newest first: the whole day, in the main currency
+     */
+    days: Array<DayTotals>;
     history: {
         /**
          * Older transactions need a plan with full history
@@ -355,6 +359,10 @@ export type AccountRef = {
     name: string;
     kind: 'CASH' | 'BANK' | 'WALLET' | 'CREDIT_CARD' | 'SAVINGS';
     institution: string | null;
+    /**
+     * Last four digits of the account or card number
+     */
+    numberLast4: string | null;
     currency: string;
 };
 
@@ -370,6 +378,22 @@ export type DebtRef = {
     id: string;
     personName: string;
     direction: 'LENT' | 'BORROWED';
+};
+
+export type DayTotals = {
+    /**
+     * Cairo calendar day
+     */
+    date: string;
+    income: number;
+    /**
+     * Expenses and transfer fees, minus refunds
+     */
+    spending: number;
+    /**
+     * Income minus spending; transfers and debt movements excluded
+     */
+    net: number;
 };
 
 export type CreateTransaction = {
@@ -392,6 +416,22 @@ export type CreateTransaction = {
 export type TransferFee = {
     fee: number;
     rule: 'INSTAPAY' | null;
+    /**
+     * Fee rate, 10 means 0.1%
+     */
+    rateBasisPoints: number | null;
+    /**
+     * Piastres
+     */
+    minFee: number | null;
+    /**
+     * Piastres
+     */
+    maxFee: number | null;
+    /**
+     * Piastres left in the source account once the amount and fee leave it
+     */
+    balanceAfter: number;
 };
 
 export type BulkResult = {
@@ -436,6 +476,10 @@ export type BudgetList = {
     summary: {
         totalBudgeted: number;
         totalSpent: number;
+        /**
+         * Sum of the active budgets daily allowances: what is left over the days left
+         */
+        dailyAllowance: number;
     };
 };
 
@@ -525,6 +569,14 @@ export type UpdateBudget = {
 export type RecurringList = {
     items: Array<Recurring>;
     summary: {
+        /**
+         * EGP occurrences due this calendar month and paid, here or outside
+         */
+        paidThisMonth: number;
+        /**
+         * How many occurrences paidThisMonth adds up
+         */
+        paidCount: number;
         /**
          * EGP payments only, finished ones left out
          */
@@ -1123,6 +1175,66 @@ export type CreateSplit = {
      * Who paid, when not the user: a borrowed debt
      */
     paidByPersonId?: string | null;
+};
+
+export type SplitPreview = {
+    subtotal: number;
+    taxAmount: number;
+    serviceAmount: number;
+    total: number;
+    shares: Array<{
+        /**
+         * The participant key from the request
+         */
+        key: string;
+        /**
+         * Piastres, tax and service included
+         */
+        share: number;
+    }>;
+};
+
+export type PreviewSplit = {
+    method: 'EQUAL' | 'ITEMS';
+    /**
+     * Required for EQUAL; ITEMS adds up its items
+     */
+    subtotal?: number;
+    /**
+     * 0 to 30, at most two decimals
+     */
+    taxPercent?: number;
+    /**
+     * 0 to 30, at most two decimals
+     */
+    servicePercent?: number;
+    participants: Array<{
+        /**
+         * Your own label; items refer to it
+         */
+        key: string;
+        name: string;
+        personId?: string | null;
+        /**
+         * Exactly one participant is the user
+         */
+        isMe?: boolean;
+    }>;
+    /**
+     * Required for ITEMS
+     */
+    items?: Array<{
+        name: string;
+        /**
+         * Piastres, for one
+         */
+        price: number;
+        quantity?: number;
+        /**
+         * Participant keys
+         */
+        assignees: Array<string>;
+    }>;
 };
 
 export type UpdateSplit = {
@@ -3215,6 +3327,31 @@ export type PostSplitsResponses = {
 };
 
 export type PostSplitsResponse = PostSplitsResponses[keyof PostSplitsResponses];
+
+export type PostSplitsPreviewData = {
+    body?: PreviewSplit;
+    path?: never;
+    query?: never;
+    url: '/v1/splits/preview';
+};
+
+export type PostSplitsPreviewErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostSplitsPreviewError = PostSplitsPreviewErrors[keyof PostSplitsPreviewErrors];
+
+export type PostSplitsPreviewResponses = {
+    /**
+     * Success
+     */
+    200: SplitPreview;
+};
+
+export type PostSplitsPreviewResponse = PostSplitsPreviewResponses[keyof PostSplitsPreviewResponses];
 
 export type DeleteSplitsByIdData = {
     body?: never;

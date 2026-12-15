@@ -1,8 +1,15 @@
+import { accountRefSelect, presentAccountRef } from '../accounts/account-ref.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import type { RecurringOccurrence } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
-import { dateKey, daysBetween, parseDateKey, startOfToday } from '../../lib/period.js';
+import {
+  dateKey,
+  daysBetween,
+  parseDateKey,
+  periodContaining,
+  startOfToday,
+} from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
 import { DAY, addMs } from '../../lib/time.js';
 import type { z } from 'zod';
@@ -35,7 +42,7 @@ type CalendarQuery = z.output<typeof calendarQuery>;
 const COUNTED = ['PAID', 'PAID_OUTSIDE'] as const;
 
 const include = {
-  account: { select: { id: true, name: true, kind: true, institution: true, currency: true } },
+  account: accountRefSelect,
   category: true,
   occurrences: { orderBy: { dueDate: 'desc' }, take: 1 },
   _count: { select: { occurrences: { where: { status: { in: [...COUNTED] } } } } },
@@ -88,7 +95,7 @@ export function presentRecurring(row: Row, today: Date) {
     name: row.name,
     amount,
     currency: row.currency,
-    account: row.account,
+    account: row.account ? presentAccountRef(row.account) : null,
     category: row.category ? presentCategoryRef(row.category) : null,
     frequency: row.frequency,
     nextDueDate: dateKey(row.nextDueDate),
@@ -133,9 +140,26 @@ export function createRecurringService({ db, accounts, categories, transactions 
     const today = startOfToday();
     const items = rows.map((row) => presentRecurring(row, today));
     const live = items.filter((item) => !item.finished);
+    const month = periodContaining(new Date());
+    const paid = await db.recurringOccurrence.aggregate({
+      where: {
+        status: { in: [...COUNTED] },
+        dueDate: { gte: month.start, lt: month.end },
+        recurring: {
+          userId,
+          archivedAt: null,
+          currency: DEFAULT_CURRENCY,
+          ...(kind ? { kind } : {}),
+        },
+      },
+      _sum: { amount: true },
+      _count: true,
+    });
     return {
       items,
       summary: {
+        paidThisMonth: toNumber(paid._sum.amount ?? 0n),
+        paidCount: paid._count,
         monthlyTotal: live
           .filter((item) => item.currency === DEFAULT_CURRENCY)
           .reduce((sum, item) => sum + item.monthlyEquivalent, 0),

@@ -1311,6 +1311,13 @@
             ],
             "description": "For every match, not just this page, in the main currency"
           },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayTotals"
+            },
+            "description": "One entry per day on this page, newest first: the whole day, in the main currency"
+          },
           "history": {
             "type": "object",
             "properties": {
@@ -1338,6 +1345,7 @@
           "pageSize",
           "total",
           "totals",
+          "days",
           "history"
         ]
       },
@@ -1498,6 +1506,13 @@
               "null"
             ]
           },
+          "numberLast4": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last four digits of the account or card number"
+          },
           "currency": {
             "type": "string"
           }
@@ -1507,6 +1522,7 @@
           "name",
           "kind",
           "institution",
+          "numberLast4",
           "currency"
         ]
       },
@@ -1602,6 +1618,33 @@
           "direction"
         ]
       },
+      "DayTotals": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Cairo calendar day"
+          },
+          "income": {
+            "type": "integer"
+          },
+          "spending": {
+            "type": "integer",
+            "description": "Expenses and transfer fees, minus refunds"
+          },
+          "net": {
+            "type": "integer",
+            "description": "Income minus spending; transfers and debt movements excluded"
+          }
+        },
+        "required": [
+          "date",
+          "income",
+          "spending",
+          "net"
+        ]
+      },
       "CreateTransaction": {
         "type": "object",
         "properties": {
@@ -1693,11 +1736,40 @@
               "INSTAPAY",
               null
             ]
+          },
+          "rateBasisPoints": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Fee rate, 10 means 0.1%"
+          },
+          "minFee": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Piastres"
+          },
+          "maxFee": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Piastres"
+          },
+          "balanceAfter": {
+            "type": "integer",
+            "description": "Piastres left in the source account once the amount and fee leave it"
           }
         },
         "required": [
           "fee",
-          "rule"
+          "rule",
+          "rateBasisPoints",
+          "minFee",
+          "maxFee",
+          "balanceAfter"
         ]
       },
       "BulkResult": {
@@ -1845,11 +1917,16 @@
               },
               "totalSpent": {
                 "type": "integer"
+              },
+              "dailyAllowance": {
+                "type": "integer",
+                "description": "Sum of the active budgets daily allowances: what is left over the days left"
               }
             },
             "required": [
               "totalBudgeted",
-              "totalSpent"
+              "totalSpent",
+              "dailyAllowance"
             ]
           }
         },
@@ -2109,6 +2186,14 @@
           "summary": {
             "type": "object",
             "properties": {
+              "paidThisMonth": {
+                "type": "integer",
+                "description": "EGP occurrences due this calendar month and paid, here or outside"
+              },
+              "paidCount": {
+                "type": "integer",
+                "description": "How many occurrences paidThisMonth adds up"
+              },
               "monthlyTotal": {
                 "type": "integer",
                 "description": "EGP payments only, finished ones left out"
@@ -2122,6 +2207,8 @@
               }
             },
             "required": [
+              "paidThisMonth",
+              "paidCount",
               "monthlyTotal",
               "overdueCount",
               "dueThisWeek"
@@ -4118,6 +4205,166 @@
         },
         "required": [
           "title",
+          "method",
+          "participants"
+        ]
+      },
+      "SplitPreview": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "integer"
+          },
+          "taxAmount": {
+            "type": "integer"
+          },
+          "serviceAmount": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "shares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "description": "The participant key from the request"
+                },
+                "share": {
+                  "type": "integer",
+                  "description": "Piastres, tax and service included"
+                }
+              },
+              "required": [
+                "key",
+                "share"
+              ]
+            }
+          }
+        },
+        "required": [
+          "subtotal",
+          "taxAmount",
+          "serviceAmount",
+          "total",
+          "shares"
+        ]
+      },
+      "PreviewSplit": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "EQUAL",
+              "ITEMS"
+            ]
+          },
+          "subtotal": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Required for EQUAL; ITEMS adds up its items"
+          },
+          "taxPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "default": 0,
+            "description": "0 to 30, at most two decimals"
+          },
+          "servicePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "default": 0,
+            "description": "0 to 30, at most two decimals"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "Your own label; items refer to it"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "personId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "isMe": {
+                  "type": "boolean",
+                  "description": "Exactly one participant is the user"
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 30
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "price": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000000,
+                  "description": "Piastres, for one"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 1
+                },
+                "assignees": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "minItems": 1,
+                  "maxItems": 30,
+                  "description": "Participant keys"
+                }
+              },
+              "required": [
+                "name",
+                "price",
+                "assignees"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Required for ITEMS"
+          }
+        },
+        "required": [
           "method",
           "participants"
         ]
@@ -8302,6 +8549,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SplitDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/splits/preview": {
+      "post": {
+        "operationId": "postSplitsPreview",
+        "tags": [
+          "Splits"
+        ],
+        "summary": "What each person would pay, without saving anything",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewSplit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitPreview"
                 }
               }
             }
