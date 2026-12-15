@@ -180,6 +180,10 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     const { archived, openingBalance, creditLimit, ...rest } = input;
     const kind = input.kind ?? current.kind;
     assertCardFieldsAllowed(kind, rest);
+    if (archived === false && current.archivedAt) {
+      const active = await db.account.count({ where: { userId, archivedAt: null } });
+      await subscriptions.assertWithinQuota(userId, 'accounts', active);
+    }
     const cardDefaults =
       kind !== 'CREDIT_CARD'
         ? { statementDay: null, dueDay: null, minPaymentPercent: null }
@@ -211,6 +215,16 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
 
   async function remove(userId: string, id: string) {
     await owned(userId, id);
+    const transfers = await db.transaction.count({
+      where: { type: 'TRANSFER', OR: [{ accountId: id }, { toAccountId: id }] },
+    });
+    if (transfers > 0) {
+      throw new AppError(
+        'CONFLICT',
+        'This account has transfers. Archive it instead; deleting would change the other account',
+        { reason: 'HAS_TRANSFERS', count: transfers },
+      );
+    }
     await db.account.delete({ where: { id } });
   }
 

@@ -143,17 +143,17 @@ describe('accounts', () => {
     expect(refused.body.error.details.reason).toBe('ARCHIVED');
   });
 
-  it('deletes an account with its transactions, transfers into others included', async () => {
+  it('refuses to delete an account that has transfers, so the other account keeps its balance', async () => {
     const { bearer } = await signIn();
     const f = finance(http, bearer);
     const a = await f.account({ openingBalance: 10_000 });
     const b = await f.account({ openingBalance: 0 });
     await f.record({ type: 'TRANSFER', accountId: a, toAccountId: b, amount: 4_000 }).expect(201);
 
-    await f.auth(http.delete(`/v1/accounts/${b}`)).expect(204);
-    expect(await f.balance(a)).toBe(10_000);
-    const list = await f.auth(http.get('/v1/transactions')).expect(200);
-    expect(list.body.total).toBe(0);
+    const refused = await f.auth(http.delete(`/v1/accounts/${b}`)).expect(409);
+    expect(refused.body.error.details.reason).toBe('HAS_TRANSFERS');
+    expect(await f.balance(a)).toBe(6_000);
+    expect(await f.balance(b)).toBe(4_000);
   });
 
   it("never shows or changes another user's account", async () => {
