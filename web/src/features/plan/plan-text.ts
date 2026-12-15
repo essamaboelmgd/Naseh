@@ -1,0 +1,78 @@
+import type { FinancialPlan, HealthComponent } from '@/lib/api/client';
+import { formatCount } from '@/lib/format';
+
+export type Strategy = FinancialPlan['settings']['strategy'];
+export type BucketKey = FinancialPlan['buckets'][number]['key'];
+export type Timeline = FinancialPlan['timeline'][number];
+
+export const BUCKET_LABEL: Record<BucketKey, { title: string; note: string }> = {
+  ESSENTIALS: { title: 'ضروريات', note: 'إيجار، فواتير، مواصلات، أكل البيت' },
+  WANTS: { title: 'رغبات', note: 'خروج، طلبات، تسوق، اشتراكات' },
+  SAVINGS: { title: 'ادخار واستثمار', note: 'طوارئ، أهداف، شهادات' },
+};
+
+export const BUCKET_BAR: Record<BucketKey, string> = {
+  ESSENTIALS: 'bg-info-500',
+  WANTS: 'bg-pink-500',
+  SAVINGS: 'bg-brand-500',
+};
+
+export const COMPONENT_LABEL: Record<HealthComponent['key'], string> = {
+  SAVINGS_RATE: 'الادخار',
+  EMERGENCY_FUND: 'الطوارئ',
+  DEBT_LOAD: 'الديون',
+  FIXED_COSTS: 'الالتزامات',
+  BUDGET_ADHERENCE: 'الميزانيات',
+};
+
+export const STRATEGY_TITLE: Record<Strategy, string> = {
+  RULE_50_30_20: '50 / 30 / 20',
+  PAY_YOURSELF_FIRST: 'ادخر الأول',
+};
+
+export const STRATEGY_NOTE: Record<Strategy, string> = {
+  RULE_50_30_20: 'ضروريات / رغبات / ادخار',
+  PAY_YOURSELF_FIRST: 'حوّل نسبة من المرتب أول ما تقبض',
+};
+
+export const splitLabel = (split: { essentials: number; wants: number; savings: number }) =>
+  `${formatCount(split.essentials)} / ${formatCount(split.wants)} / ${formatCount(split.savings)}`;
+
+/** The value of a pillar as the design writes it: "20%" or "1.5 شهر". */
+export function componentValue(component: HealthComponent) {
+  if (component.value === null) return '—';
+  const rounded = Math.round(component.value * 10) / 10;
+  return component.unit === 'PERCENT' ? `${formatCount(rounded)}%` : `${formatCount(rounded)} شهر`;
+}
+
+export const componentTarget = (component: HealthComponent) =>
+  component.unit === 'PERCENT'
+    ? `${formatCount(component.target)}%`
+    : `${formatCount(component.target)} شهور`;
+
+export const STATUS_TEXT: Record<HealthComponent['status'], string> = {
+  GOOD: 'text-brand-600',
+  FAIR: 'text-warning-700',
+  POOR: 'text-danger-500',
+  UNKNOWN: 'text-ink-600',
+};
+
+export const LABEL_TEXT = {
+  EXCELLENT: 'text-brand-400',
+  GOOD: 'text-brand-400',
+  FAIR: 'text-accent-500',
+  POOR: 'text-danger-500',
+} as const;
+
+export const BAND_COLORS = [
+  'bg-danger-500',
+  'bg-orange-400',
+  'bg-accent-500',
+  'bg-brand-400',
+  'bg-brand-600',
+] as const;
+
+export const deltaText = (delta: number | null) =>
+  delta === null || delta === 0
+    ? null
+    : `${delta > 0 ? '+' : '−'}${formatCount(Math.abs(delta))} من الشهر اللي فات`;

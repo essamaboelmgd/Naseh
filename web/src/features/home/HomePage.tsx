@@ -16,7 +16,9 @@ import { DebtsCard } from './DebtsCard';
 import { HeroCard } from './HeroCard';
 import { HomeHeader, HomeTopBar } from './HomeHeader';
 import { RecentCard } from './RecentCard';
-import { AdvisorSoon, GoalsSoon, SafeToSpendSoon } from './SoonCards';
+import { GoalsCard } from './GoalsCard';
+import { SafeToSpendCard } from './SafeToSpendCard';
+import { AdvisorSoon } from './SoonCards';
 import { StatPanels } from './StatPanels';
 import { TopCategories } from './TopCategories';
 import { UpcomingCard } from './UpcomingCard';
@@ -77,7 +79,7 @@ function Overview({
             <AccountsStrip accounts={data.accounts.accounts} />
           </div>
           <div className="flex flex-col gap-4 lg:order-2 lg:gap-5">
-            <SafeToSpendSoon />
+            <SafeToSpendCard safe={data.safeToSpend} />
             <StatPanels dashboard={data} />
             <AdvisorSoon />
           </div>
@@ -88,7 +90,7 @@ function Overview({
             <RecentCard transactions={data.recent} />
           </div>
           <div className="flex flex-col lg:order-6 [&>*]:flex-1">
-            <GoalsSoon />
+            <GoalsCard goals={data.goals} />
           </div>
         </div>
       </div>

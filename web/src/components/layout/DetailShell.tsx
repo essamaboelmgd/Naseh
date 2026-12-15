@@ -13,6 +13,7 @@ export function DetailShell({
   main,
   aside,
   footer,
+  compactActions = false,
 }: {
   backTo: string;
   backLabel: string;
@@ -20,6 +21,8 @@ export function DetailShell({
   main: ReactNode;
   aside?: ReactNode;
   footer?: ReactNode;
+  /** Keeps a single control beside the back link on phones instead of a full-width row. */
+  compactActions?: boolean;
 }) {
   return (
     <>
@@ -32,7 +35,13 @@ export function DetailShell({
           {backLabel}
         </Link>
         {actions && (
-          <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto max-sm:[&>*]:flex-1">
+          <div
+            className={
+              compactActions
+                ? 'flex items-center gap-2.5'
+                : 'flex w-full flex-wrap items-center gap-2.5 sm:w-auto max-sm:[&>*]:flex-1'
+            }
+          >
             {actions}
           </div>
         )}

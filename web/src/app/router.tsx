@@ -15,6 +15,9 @@ import { BudgetDetailPage } from '@/features/budgets/BudgetDetailPage';
 import { BudgetsPage } from '@/features/budgets/BudgetsPage';
 import { DebtDetailPage } from '@/features/debts/DebtDetailPage';
 import { DebtsPage } from '@/features/debts/DebtsPage';
+import { GoalDetailPage } from '@/features/goals/GoalDetailPage';
+import { GoalsPage } from '@/features/goals/GoalsPage';
+import { PlanPage } from '@/features/plan/PlanPage';
 import { PeoplePage } from '@/features/people/PeoplePage';
 import { PersonDetailPage } from '@/features/people/PersonDetailPage';
 import { StatementPage } from '@/features/people/StatementPage';
@@ -84,7 +87,9 @@ export const router = createBrowserRouter([
           { path: 'more', element: <MorePage /> },
           { path: 'subscription', element: <SubscriptionPage /> },
           { path: 'settings', element: <SettingsPage /> },
-          { path: 'plan', element: <ComingSoonPage topic={SOON_TOPICS.plan} /> },
+          { path: 'plan', element: <PlanPage /> },
+          { path: 'goals', element: <GoalsPage /> },
+          { path: 'goals/:id', element: <GoalDetailPage /> },
           { path: 'net-worth', element: <ComingSoonPage topic={SOON_TOPICS.netWorth} /> },
           { path: 'naseh', element: <ComingSoonPage topic={SOON_TOPICS.naseh} /> },
           {
