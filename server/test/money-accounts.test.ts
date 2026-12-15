@@ -62,7 +62,7 @@ describe('unarchiving an account (M-07)', () => {
         .expect(402);
       expect(refused.body.error.code).toBe('PLAN_LIMIT_REACHED');
     } finally {
-      await db.plan.update({ where: { code: 'FREE' }, data: { limits: limits as object } });
+      await db.plan.update({ where: { code: 'FREE' }, data: { limits: limits } });
     }
   });
 });

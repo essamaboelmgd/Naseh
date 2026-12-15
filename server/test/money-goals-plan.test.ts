@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return -- response bodies are untyped JSON that each test asserts field by field */
 import { describe, expect, it } from 'vitest';
 import {
   addLocalDays,
