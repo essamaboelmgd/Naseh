@@ -8,8 +8,8 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 |---|---|---|
 | 1 | Foundation, design system, sign-in, subscriptions core, admin console | ✅ |
 | 2 | Accounts, transactions, home dashboard | ⏳ |
-| 3 | Budgets, obligations, subscriptions tracking, installments, credit cards | ⏳ |
-| 4 | Debts, people ledger, bill splitting (public link) | ⬜ |
+| 3 | Budgets, obligations, subscriptions tracking, installments, credit cards | ✅ |
+| 4 | Debts, people ledger, bill splitting (public link) | ⏳ |
 | 5 | Goals, financial plan, health score, safe-to-spend | ⬜ |
 | 6 | Net worth: gold, EGX stocks, certificates, real estate, crypto, price alerts | ⬜ |
 | 7 | Smart capture: Android SMS, iOS Shortcuts link, statement import, receipts, voice | ⬜ |
@@ -18,6 +18,14 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 10 | Family, tasks and appointments, daily review and streak, push notifications | ⬜ |
 | 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
 | 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
+
+## Phase 4 scope
+
+Owner test guide: [PHASE-4-TESTING.md](PHASE-4-TESTING.md).
+
+- **Server** — people ledger with aliases and merge, debts with partial payments and settle all/selected, bill splits with a public share link; debt money moves balances without counting as spending.
+- **Web** — debts, people, printable statement, split builder, public `/s/:token` page.
+- **Mobile** — debts tab in planning, person and statement screens, split builder.
 
 ## Phase 3 scope
 
