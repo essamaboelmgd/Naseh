@@ -82,6 +82,7 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
 
   await openSecondary(page, 'الميزانيات');
   await expect(page.getByRole('meter', { name: 'الأكل 20%' })).toBeVisible();
+  await expect(page.getByText(/في اليوم|يومي: تقدر تصرف/).first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'budgets', project);
   await page.getByRole('link', { name: /الأكل/ }).click();
@@ -117,6 +118,11 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await expect(page.getByText('4,500').first()).toBeVisible();
 
   await page.goto('/recurring');
+  if (project === 'desktop') {
+    await expect(page.getByText('اتدفع', { exact: true })).toBeVisible();
+  } else {
+    await expect(page.getByRole('progressbar', { name: 'اتدفع من التزامات الشهر' })).toBeVisible();
+  }
   await page
     .getByRole('region', { name: 'كل المدفوعات' })
     .getByRole('link', { name: 'كهربا' })

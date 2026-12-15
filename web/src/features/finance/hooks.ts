@@ -96,13 +96,12 @@ export const useTransactions = (filters: TransactionFilters) =>
 
 export const useTransferFee = (accountId: string | null, amount: number | null) =>
   useQuery({
-    queryKey: ['transfer-fee', accountId, amount],
+    queryKey: [FINANCE, 'transfer-fee', accountId, amount],
     queryFn: () =>
       unwrap(
         getTransactionsTransferFee({ query: { accountId: accountId ?? '', amount: amount ?? 0 } }),
       ),
     enabled: Boolean(accountId && amount),
-    staleTime: Infinity,
   });
 
 export function useFinanceMutation<Input, Output>(mutationFn: (input: Input) => Promise<Output>) {

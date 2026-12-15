@@ -2,15 +2,30 @@ import { Input, Select } from '@/components/ui/Field';
 import { useTransferFee } from '@/features/finance/hooks';
 import { ACCOUNT_ICONS } from '@/features/finance/icon-maps';
 import { currencyLabel } from '@/features/finance/labels';
-import type { Account } from '@/lib/api/client';
-import { formatAmount, toPoundsText } from '@/lib/format';
+import type { Account, TransferFee } from '@/lib/api/client';
+import { formatAmount, formatPercent, toPoundsText } from '@/lib/format';
 import { DateField } from './DateField';
 import type { TransactionForm } from './use-transaction-form';
+
+const BASIS_POINTS_PER_PERCENT = 100;
 
 const option = (account: Account) => ({
   value: account.id,
   label: `${account.name} · ${formatAmount(account.balance)} ${currencyLabel(account.currency)}`,
 });
+
+/** "إنستاباي بياخد 0.1% (من 0.5 لحد 20 ج.م): 5 ج.م على المبلغ ده." */
+function feeNote(quote: TransferFee) {
+  const rate =
+    quote.rateBasisPoints === null
+      ? ''
+      : ` ${formatPercent(quote.rateBasisPoints / BASIS_POINTS_PER_PERCENT)}`;
+  const bounds =
+    quote.minFee !== null && quote.maxFee !== null
+      ? ` (من ${toPoundsText(quote.minFee)} لحد ${toPoundsText(quote.maxFee)} ج.م)`
+      : '';
+  return `إنستاباي بياخد${rate}${bounds}: ${toPoundsText(quote.fee)} ج.م على المبلغ ده.`;
+}
 
 const CHOOSE = { value: '', label: 'اختار حساب' };
 
@@ -56,9 +71,9 @@ export function AccountFields({ form }: { form: TransactionForm }) {
 }
 
 function TransferFields({ form }: { form: TransactionForm }) {
-  const { state, set, errors, accountId, amount, needsToAmount, to } = form;
-  const fee = useTransferFee(accountId, amount);
-  const suggested = fee.data?.rule === 'INSTAPAY' ? fee.data.fee : 0;
+  const { state, set, errors, accountId, amount, needsToAmount, to, from } = form;
+  const quote = useTransferFee(accountId, amount).data;
+  const suggested = quote?.rule === 'INSTAPAY' ? quote.fee : 0;
   return (
     <>
       <div className="flex flex-col gap-1.5">
@@ -72,9 +87,9 @@ function TransferFields({ form }: { form: TransactionForm }) {
             set('fee', event.target.value);
           }}
         />
-        {suggested > 0 && (
+        {quote && suggested > 0 && (
           <p className="text-caption text-ink-600">
-            إنستاباي بياخد {toPoundsText(suggested)} ج.م على المبلغ ده.{' '}
+            {feeNote(quote)}{' '}
             {state.fee === '' && (
               <button
                 type="button"
@@ -86,6 +101,14 @@ function TransferFields({ form }: { form: TransactionForm }) {
                 استخدم رسوم إنستاباي
               </button>
             )}
+          </p>
+        )}
+        {quote && (
+          <p className="text-caption text-ink-600" data-testid="balance-after">
+            فاضل بعد التحويل{' '}
+            <span className="tabular text-body-strong text-ink-900">
+              {formatAmount(quote.balanceAfter)} {currencyLabel(from?.currency ?? 'EGP')}
+            </span>
           </p>
         )}
       </div>

@@ -11,7 +11,7 @@ export interface Totals {
 
 export function totalsOf(
   budgets: Budget[],
-  summary: { totalBudgeted: number; totalSpent: number },
+  summary: { totalBudgeted: number; totalSpent: number; dailyAllowance: number },
 ) {
   const { totalBudgeted: budgeted, totalSpent: spent } = summary;
   return {
@@ -19,7 +19,7 @@ export function totalsOf(
     spent,
     percent: budgeted > 0 ? Math.round((spent / budgeted) * 100) : 0,
     remaining: budgeted - spent,
-    perDay: budgets.reduce((sum, budget) => sum + budget.dailyAllowance, 0),
+    perDay: summary.dailyAllowance,
     over: budgets.filter((budget) => budget.status === 'OVER'),
   };
 }

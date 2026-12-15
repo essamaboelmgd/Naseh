@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { previewSplit } from './split-math';
 import {
   addParticipant,
   initialSplitState,
   newItem,
   parsePercent,
-  previewOf,
   removeParticipant,
   toCreateSplitBody,
   toggleAssignee,
+  toPreviewBody,
   validateSplit,
   type SplitFormState,
 } from './split-form';
@@ -21,70 +20,6 @@ function dinner(overrides: Partial<SplitFormState> = {}): SplitFormState {
   state = addParticipant(state, 'سارة');
   return { ...state, title: 'عشا', amount: '900', ...overrides };
 }
-
-describe('split math', () => {
-  it('divides an equal split and hands the spare piastres to the first people', () => {
-    const preview = previewSplit({
-      participantCount: 3,
-      subtotal: 10_000,
-      items: null,
-      taxPercent: 0,
-      servicePercent: 0,
-    });
-    expect(preview.shares).toEqual([3334, 3333, 3333]);
-    expect(preview.shares.reduce((a, b) => a + b)).toBe(10_000);
-  });
-
-  it('adds tax and service on top, and every share still sums to the total', () => {
-    const preview = previewSplit({
-      participantCount: 3,
-      subtotal: 90_000,
-      items: null,
-      taxPercent: 14,
-      servicePercent: 12,
-    });
-    expect(preview).toMatchObject({ tax: 12_600, service: 10_800, total: 113_400 });
-    expect(preview.shares).toEqual([37_800, 37_800, 37_800]);
-  });
-
-  it('scales each person’s items with the charges and keeps the sum exact', () => {
-    const preview = previewSplit({
-      participantCount: 2,
-      subtotal: 0,
-      items: [
-        { price: 10_000, quantity: 1, assignees: [0] },
-        { price: 5_001, quantity: 1, assignees: [0, 1] },
-        { price: 3_333, quantity: 2, assignees: [1] },
-      ],
-      taxPercent: 14,
-      servicePercent: 12,
-    });
-    expect(preview.subtotal).toBe(21_667);
-    expect(preview.shares.reduce((a, b) => a + b)).toBe(preview.total);
-    expect(preview.shares[0]).toBeGreaterThan(preview.shares[1] ?? 0);
-  });
-
-  it('copes with no participants or items assigned to nobody', () => {
-    expect(
-      previewSplit({
-        participantCount: 0,
-        subtotal: 100,
-        items: null,
-        taxPercent: 0,
-        servicePercent: 0,
-      }).shares,
-    ).toEqual([]);
-    expect(
-      previewSplit({
-        participantCount: 2,
-        subtotal: 0,
-        items: [{ price: 100, quantity: 1, assignees: [] }],
-        taxPercent: 0,
-        servicePercent: 0,
-      }).shares,
-    ).toEqual([0, 0]);
-  });
-});
 
 describe('split form', () => {
   it('starts with only the user in it, so a bill needs someone else', () => {
@@ -133,9 +68,8 @@ describe('split form', () => {
     expect(toggleAssignee(newItem(['me']), 'me').assignees).toEqual([]);
   });
 
-  it('previews three equal shares of 900 and builds the body for the server', () => {
+  it('builds the body for the server', () => {
     const state = dinner({ accountId: 'a1' });
-    expect(previewOf(state).shares).toEqual([30_000, 30_000, 30_000]);
     const body = toCreateSplitBody(state, now);
     expect(body).toMatchObject({
       title: 'عشا',
@@ -166,6 +100,40 @@ describe('split form', () => {
     expect(body).not.toHaveProperty('subtotal');
     expect(body).not.toHaveProperty('accountId');
     expect(body.occurredAt).toBeDefined();
-    expect(previewOf(state).total).toBe(30_000);
+  });
+});
+
+describe('preview body', () => {
+  it('is empty until there are two people and an amount to split', () => {
+    expect(toPreviewBody(initialSplitState(now))).toBeNull();
+    expect(toPreviewBody(dinner({ amount: '' }))).toBeNull();
+    expect(toPreviewBody({ ...dinner(), participants: [dinner().participants[0]!] })).toBeNull();
+  });
+
+  it('sends an equal split with the typed charges and nothing else to price it', () => {
+    const body = toPreviewBody(dinner({ taxPercent: '14', servicePercent: '٢٫٥' }));
+    expect(body).toMatchObject({
+      method: 'EQUAL',
+      subtotal: 90_000,
+      taxPercent: 14,
+      servicePercent: 2.5,
+    });
+    expect(body?.participants.map((entry) => entry.name)).toEqual(['أنا', 'أحمد', 'سارة']);
+    expect(body).not.toHaveProperty('items');
+    expect(body).not.toHaveProperty('title');
+  });
+
+  it('treats a charge that is not a valid percentage as none instead of failing', () => {
+    expect(toPreviewBody(dinner({ taxPercent: '40' }))).toMatchObject({ taxPercent: 0 });
+  });
+
+  it('leaves out items that are not filled in yet, and is empty when none are', () => {
+    const half = { ...newItem(['me']), name: 'برجر' };
+    const done = { ...newItem(['me']), name: 'بيتزا', price: '200', quantity: '2' };
+    const nobody = { ...newItem([]), name: 'مياه', price: '10' };
+    expect(toPreviewBody(dinner({ method: 'ITEMS', items: [half, nobody] }))).toBeNull();
+    const body = toPreviewBody(dinner({ method: 'ITEMS', items: [half, done, nobody] }));
+    expect(body?.items).toEqual([{ name: 'بيتزا', price: 20_000, quantity: 2, assignees: ['me'] }]);
+    expect(body).not.toHaveProperty('subtotal');
   });
 });

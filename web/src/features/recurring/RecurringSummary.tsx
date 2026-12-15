@@ -4,7 +4,7 @@ import type { Recurring, RecurringList } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatCount } from '@/lib/format';
 import { dueLabel } from './recurring-labels';
-import { HOME_CURRENCY } from './recurring-totals';
+import { HOME_CURRENCY, paidNote } from './recurring-totals';
 
 function subscriptionsOf(items: readonly Recurring[]) {
   const active = items.filter(
@@ -22,11 +22,14 @@ export function RecurringSummary({
   summary,
   month,
   unpaid,
+  unpaidCount,
 }: {
   items: readonly Recurring[];
   summary: RecurringList['summary'];
   month: string;
   unpaid: number;
+  /** Payments still to make this month, once the calendar has loaded. */
+  unpaidCount: number | undefined;
 }) {
   const next = items
     .filter((item) => item.status !== 'FINISHED')
@@ -38,13 +41,11 @@ export function RecurringSummary({
         <Money value={summary.monthlyTotal} size="l" className="gap-1.5" />
       </StatPanel>
       <StatPanel
-        label="الأسبوع ده"
-        note={
-          summary.overdueCount > 0 ? `${formatCount(summary.overdueCount)} متأخر` : 'مفيش متأخر'
-        }
-        noteClassName={summary.overdueCount > 0 ? 'text-danger-500' : 'text-brand-600'}
+        label="اتدفع"
+        note={paidNote(summary.paidCount, unpaidCount)}
+        noteClassName="text-brand-600"
       >
-        <p className="tabular text-number-l">{formatCount(summary.dueThisWeek)} دفعة</p>
+        <Money value={summary.paidThisMonth} size="l" className="gap-1.5 text-brand-600" />
       </StatPanel>
       <StatPanel label="لسه" note={next && `أقربها ${next.name} ${dueLabel(next.daysUntilDue)}`}>
         <Money value={unpaid} size="l" className={cn('gap-1.5')} />

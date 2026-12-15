@@ -8,7 +8,9 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Spinner } from '@/components/ui/Spinner';
 import type { useTransactions } from '@/features/finance/hooks';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { formatSigned } from '@/features/finance/labels';
 import { messageFor, type Transaction } from '@/lib/api/client';
+import { cn } from '@/lib/cn';
 import { formatAmount, formatCount, formatDate } from '@/lib/format';
 import { FirstRunEmpty } from './FirstRunEmpty';
 import { Pager } from './Pager';
@@ -87,7 +89,11 @@ function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps)
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         {!desktop && <Totals totals={data.totals} />}
         <Card className="overflow-hidden max-lg:contents">
-          {desktop ? <TransactionTable {...selection} /> : <TransactionDays {...selection} />}
+          {desktop ? (
+            <TransactionTable {...selection} />
+          ) : (
+            <TransactionDays {...selection} days={data.days} />
+          )}
           <Pager
             page={page}
             pages={Math.max(1, Math.ceil(data.total / pageSize))}
@@ -113,7 +119,7 @@ function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps)
 
 function Totals({ totals }: { totals: Page['totals'] }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5">
+    <div className="grid grid-cols-3 gap-2.5">
       <Card className="flex flex-col gap-1 p-3.5">
         <span className="text-caption text-ink-600">دخل</span>
         <span className="tabular text-number-m">{formatAmount(totals.income)}</span>
@@ -121,6 +127,15 @@ function Totals({ totals }: { totals: Page['totals'] }) {
       <Card className="flex flex-col gap-1 p-3.5">
         <span className="text-caption text-ink-600">صرف</span>
         <span className="tabular text-number-m">{formatAmount(totals.spending)}</span>
+      </Card>
+      <Card className="flex flex-col gap-1 p-3.5">
+        <span className="text-caption text-ink-600">صافي</span>
+        <span
+          dir="ltr"
+          className={cn('tabular text-start text-number-m', totals.net > 0 && 'text-brand-600')}
+        >
+          {formatSigned(totals.net)}
+        </span>
       </Card>
     </div>
   );

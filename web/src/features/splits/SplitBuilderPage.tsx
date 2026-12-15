@@ -13,13 +13,14 @@ import { useCreateSplit } from '@/features/debts/hooks';
 import { ItemsEditor } from './ItemsEditor';
 import { ParticipantsEditor } from './ParticipantsEditor';
 import { SharePreview } from './SharePreview';
+import { useSplitPreview } from './use-split-preview';
 import {
   addParticipant,
   hasErrors,
   initialSplitState,
-  previewOf,
   removeParticipant,
   toCreateSplitBody,
+  toPreviewBody,
   validateSplit,
   type SplitFormErrors,
   type SplitFormState,
@@ -59,7 +60,7 @@ export function SplitBuilderPage() {
     });
   };
 
-  const preview = previewOf(state);
+  const { preview, pending } = useSplitPreview(toPreviewBody(state));
   const expenseCategories = (categories.data?.categories ?? []).filter(
     (category) => category.kind === 'EXPENSE' && !category.archived,
   );
@@ -245,7 +246,7 @@ export function SplitBuilderPage() {
         </Card>
 
         <div className="lg:sticky lg:top-6">
-          <SharePreview preview={preview} names={state.participants.map((entry) => entry.name)} />
+          <SharePreview preview={preview} participants={state.participants} pending={pending} />
         </div>
       </div>
     </>

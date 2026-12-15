@@ -1,7 +1,6 @@
-import type { CreateSplit } from '@/lib/api/client';
+import type { CreateSplit, PreviewSplit } from '@/lib/api/client';
 import { fromDateKey, isDateKey, todayKey } from '@/lib/date-key';
 import { parsePounds } from '@/lib/format';
-import { previewSplit, type SplitPreview } from './split-math';
 
 export type SplitMethod = CreateSplit['method'];
 
@@ -172,28 +171,39 @@ function validateItems(state: SplitFormState): string | undefined {
 
 export const hasErrors = (errors: SplitFormErrors) => Object.values(errors).some(Boolean);
 
-/** Items that are not filled in yet count as nothing, so the preview works while typing. */
-export function previewOf(state: SplitFormState): SplitPreview {
-  const positions = new Map(state.participants.map((entry, index) => [entry.key, index]));
-  const items =
-    state.method === 'ITEMS'
-      ? state.items.flatMap((item) => {
-          const price = parsePounds(item.price);
-          const quantity = wholeNumber(item.quantity);
-          if (price === null || quantity === null || quantity < 1) return [];
-          const assignees = item.assignees
-            .flatMap((key) => positions.get(key) ?? [])
-            .sort((a, b) => a - b);
-          return [{ price, quantity, assignees }];
-        })
-      : null;
-  return previewSplit({
-    participantCount: state.participants.length,
-    subtotal: parsePounds(state.amount) ?? 0,
-    items,
+/** The preview is not asked for until the bill could be saved: two people and something to split. */
+const MIN_PREVIEW_PARTICIPANTS = 2;
+
+/**
+ * What to send the server to price the bill while it is typed. Items that are not filled in yet
+ * are left out, so a half-written bill still previews; null when there is nothing to price.
+ */
+export function toPreviewBody(state: SplitFormState): PreviewSplit | null {
+  if (state.participants.length < MIN_PREVIEW_PARTICIPANTS) return null;
+  const body: PreviewSplit = {
+    method: state.method,
     taxPercent: parsePercent(state.taxPercent) ?? 0,
     servicePercent: parsePercent(state.servicePercent) ?? 0,
+    participants: state.participants.map((entry) => ({
+      key: entry.key,
+      name: entry.name.trim() || ME_NAME,
+      isMe: entry.isMe,
+    })),
+  };
+  if (state.method === 'EQUAL') {
+    const subtotal = parsePounds(state.amount);
+    if (subtotal === null) return null;
+    return { ...body, subtotal };
+  }
+  const items = state.items.flatMap((item) => {
+    const price = parsePounds(item.price);
+    const quantity = wholeNumber(item.quantity);
+    const complete =
+      price !== null && quantity !== null && quantity >= 1 && quantity <= MAX_QUANTITY;
+    if (!complete || item.assignees.length === 0) return [];
+    return [{ name: item.name.trim() || 'صنف', price, quantity, assignees: item.assignees }];
   });
+  return items.length === 0 ? null : { ...body, items };
 }
 
 export function toCreateSplitBody(state: SplitFormState, now = new Date()): CreateSplit {

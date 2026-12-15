@@ -15,6 +15,9 @@ const countFormat = new Intl.NumberFormat(LOCALE);
 export const formatPiastres = (piastres: number, currency = 'ج.م') =>
   `${moneyFormat.format(piastres / PIASTRES_PER_POUND)} ${currency}`;
 
+/** 0.1 → "0.1%". */
+export const formatPercent = (percent: number) => `${moneyFormat.format(percent)}%`;
+
 export const formatCount = (value: number) => countFormat.format(value);
 
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));

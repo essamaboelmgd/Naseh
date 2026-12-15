@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, isDateKey, monthEnd, monthStart, toDateKey, todayKey } from './date-key';
+import {
+  addDays,
+  cairoDateKey,
+  isDateKey,
+  monthEnd,
+  monthStart,
+  toDateKey,
+  todayKey,
+} from './date-key';
 
 describe('date keys', () => {
   it('formats a local date without shifting the day', () => {
@@ -17,5 +25,10 @@ describe('date keys', () => {
     expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
     expect(monthStart(2026, 1)).toBe('2026-02-01');
     expect(monthEnd(2026, 1)).toBe('2026-02-28');
+  });
+
+  it('names the Cairo day of an instant, whatever the browser zone', () => {
+    expect(cairoDateKey('2026-12-14T10:30:00.000Z')).toBe('2026-12-14');
+    expect(cairoDateKey('2026-12-14T22:30:00.000Z')).toBe('2026-12-15');
   });
 });

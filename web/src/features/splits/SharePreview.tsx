@@ -1,22 +1,29 @@
 import { Card } from '@/components/ui/Card';
 import { Money } from '@/features/finance/Money';
-import type { SplitPreview } from './split-math';
+import type { SplitPreview } from '@/lib/api/client';
 
 interface SharePreviewProps {
-  preview: SplitPreview;
-  names: readonly string[];
+  /** The server's answer; nothing until the bill can be priced. */
+  preview: SplitPreview | undefined;
+  participants: readonly { key: string; name: string }[];
+  pending?: boolean;
 }
 
-/** Display only: the server works the shares out again when the bill is saved. */
-export function SharePreview({ preview, names }: SharePreviewProps) {
+/** Display only: the numbers come from the server, the same ones it saves with the bill. */
+export function SharePreview({ preview, participants, pending = false }: SharePreviewProps) {
+  const shares = new Map(preview?.shares.map((entry) => [entry.key, entry.share]));
   return (
-    <Card className="flex flex-col gap-4 p-5" aria-label="معاينة الأنصبة">
+    <Card
+      className="flex flex-col gap-4 p-5"
+      aria-label="معاينة الأنصبة"
+      aria-busy={pending || undefined}
+    >
       <h2 className="text-h3">معاينة الأنصبة</h2>
       <ul className="flex flex-col divide-y divide-line-default">
-        {names.map((name, index) => (
-          <li key={`${name}-${String(index)}`} className="flex items-center justify-between py-2.5">
+        {participants.map(({ key, name }) => (
+          <li key={key} className="flex items-center justify-between py-2.5">
             <span className="text-body">{name}</span>
-            <Money value={preview.shares[index] ?? 0} />
+            <Money value={shares.get(key) ?? 0} />
           </li>
         ))}
       </ul>
@@ -24,29 +31,29 @@ export function SharePreview({ preview, names }: SharePreviewProps) {
         <div className="flex justify-between">
           <dt>قبل الضريبة والخدمة</dt>
           <dd>
-            <Money value={preview.subtotal} />
+            <Money value={preview?.subtotal ?? 0} />
           </dd>
         </div>
-        {preview.tax > 0 && (
+        {preview && preview.taxAmount > 0 && (
           <div className="flex justify-between">
             <dt>الضريبة</dt>
             <dd>
-              <Money value={preview.tax} />
+              <Money value={preview.taxAmount} />
             </dd>
           </div>
         )}
-        {preview.service > 0 && (
+        {preview && preview.serviceAmount > 0 && (
           <div className="flex justify-between">
             <dt>الخدمة</dt>
             <dd>
-              <Money value={preview.service} />
+              <Money value={preview.serviceAmount} />
             </dd>
           </div>
         )}
         <div className="flex justify-between text-ink-900">
           <dt className="text-body-strong">الإجمالي</dt>
           <dd>
-            <Money value={preview.total} size="m" />
+            <Money value={preview?.total ?? 0} size="m" />
           </dd>
         </div>
       </dl>

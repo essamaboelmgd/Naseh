@@ -4,10 +4,11 @@ import {
   TYPE_LABEL,
   currencyLabel,
   formatSigned,
+  maskedNumber,
   signedAmount,
   transactionTitle,
 } from '@/features/finance/labels';
-import type { Transaction } from '@/lib/api/client';
+import type { AccountRef, Transaction } from '@/lib/api/client';
 import { formatAmount, formatTime, formatWeekday } from '@/lib/format';
 import { BudgetFact } from './BudgetFact';
 import { DetailActions } from './DetailActions';
@@ -70,14 +71,32 @@ function Summary({ transaction }: { transaction: Transaction }) {
   );
 }
 
+function AccountName({ account }: { account: AccountRef }) {
+  const number = maskedNumber(account.numberLast4);
+  return (
+    <>
+      {account.name}
+      {number && (
+        <span dir="ltr" className="ms-1.5 font-normal text-ink-600">
+          {number}
+        </span>
+      )}
+    </>
+  );
+}
+
 function Facts({ transaction }: { transaction: Transaction }) {
   const money = (value: number) => `${formatAmount(value)} ${currencyLabel(transaction.currency)}`;
   return (
     <dl className="flex flex-col">
       <Fact label={transaction.type === 'TRANSFER' ? 'من' : 'الحساب'}>
-        {transaction.account.name}
+        <AccountName account={transaction.account} />
       </Fact>
-      {transaction.toAccount && <Fact label="إلى">{transaction.toAccount.name}</Fact>}
+      {transaction.toAccount && (
+        <Fact label="إلى">
+          <AccountName account={transaction.toAccount} />
+        </Fact>
+      )}
       {transaction.category && <Fact label="الفئة">{transaction.category.name}</Fact>}
       <Fact label="التاريخ">
         {formatWeekday(transaction.occurredAt)} · {formatTime(transaction.occurredAt)}

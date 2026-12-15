@@ -20,7 +20,7 @@ import { MonthCalendar } from './MonthCalendar';
 import { RecurringDialog } from './RecurringDialog';
 import { RecurringHero, DayStrip, RecurringRows } from './RecurringPhone';
 import { RecurringRow } from './RecurringRow';
-import { unpaidThisMonth } from './recurring-totals';
+import { unpaidCountThisMonth, unpaidThisMonth } from './recurring-totals';
 import { RecurringSummary } from './RecurringSummary';
 import { SuggestionsCard } from './SuggestionsCard';
 import { UpcomingPanel } from './UpcomingPanel';
@@ -132,6 +132,7 @@ export function RecurringPage() {
                   summary={summary}
                   month={month}
                   unpaid={unpaidThisMonth(calendar.data)}
+                  unpaidCount={unpaidCountThisMonth(calendar.data)}
                 />
                 <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
                   <MonthCalendar />
@@ -142,6 +143,7 @@ export function RecurringPage() {
               <>
                 <RecurringHero
                   monthly={summary.monthlyTotal}
+                  paid={summary.paidThisMonth}
                   month={month}
                   soon={items.filter((item) => item.status === 'DUE_SOON').length}
                 />

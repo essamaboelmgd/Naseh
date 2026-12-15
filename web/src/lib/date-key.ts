@@ -9,6 +9,16 @@ export const toDateKey = (date: Date) =>
 
 export const todayKey = (now = new Date()) => toDateKey(now);
 
+const cairoDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Africa/Cairo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** The Cairo calendar day of an instant: the day the API groups its per-day totals by. */
+export const cairoDateKey = (iso: string) => cairoDay.format(new Date(iso));
+
 export function fromDateKey(key: string) {
   const [year = 0, month = 1, day = 1] = key.split('-').map(Number);
   return new Date(year, month - 1, day);

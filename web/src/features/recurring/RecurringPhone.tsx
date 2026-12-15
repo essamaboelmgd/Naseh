@@ -6,7 +6,7 @@ import { IconBadge } from '@/features/finance/icons';
 import { Money } from '@/features/finance/Money';
 import type { Recurring, RecurringCalendar } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatCount } from '@/lib/format';
+import { formatAmount, formatCount } from '@/lib/format';
 import { addDays, fromDateKey, todayKey } from '@/lib/date-key';
 import { KIND_ICON, KIND_TONE } from './kind-icons';
 import { dueLabel, installmentText } from './recurring-labels';
@@ -17,10 +17,12 @@ const WEEKDAY_NAMES = ['أحد', 'اتنين', 'تلات', 'أربع', 'خميس
 /** What the month's payments add up to, with how many are close. */
 export function RecurringHero({
   monthly,
+  paid,
   month,
   soon,
 }: {
   monthly: number;
+  paid: number;
   month: string;
   soon: number;
 }) {
@@ -36,6 +38,22 @@ export function RecurringHero({
         )}
       </div>
       <Money value={monthly} size="l" className="gap-1.5" />
+      <div
+        role="progressbar"
+        aria-label="اتدفع من التزامات الشهر"
+        aria-valuemin={0}
+        aria-valuemax={monthly}
+        aria-valuenow={Math.min(paid, monthly)}
+        className="h-2 w-full overflow-hidden rounded-pill bg-bg-soft"
+      >
+        <div
+          className="h-full rounded-pill bg-brand-500"
+          style={{ width: `${monthly > 0 ? Math.min(100, (paid / monthly) * 100) : 0}%` }}
+        />
+      </div>
+      <p className="tabular text-caption text-ink-600">
+        دفعت {formatAmount(paid)} من {formatAmount(monthly)}
+      </p>
     </Card>
   );
 }
