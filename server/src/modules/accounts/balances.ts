@@ -1,6 +1,8 @@
 import { Prisma } from '../../generated/prisma/client.js';
 import type { Database } from '../../lib/prisma.js';
 
+type Queryable = Pick<Database, '$queryRaw'>;
+
 /**
  * How a transaction moves money. Keep the SQL below and `effectOn` in step:
  * EXPENSE   -amount            on the account
@@ -35,7 +37,7 @@ export function effectOn(tx: MovingTransaction, accountId: string): bigint {
 
 /** Net movement per account for one user, optionally only from `since`. */
 export async function movements(
-  db: Database,
+  db: Queryable,
   userId: string,
   since?: Date,
 ): Promise<Map<string, bigint>> {

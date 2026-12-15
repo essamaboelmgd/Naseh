@@ -33,7 +33,6 @@ const SUGGESTION_WINDOW_DAYS = 180;
 const OCCURRENCES_SHOWN = 200;
 const PROJECTION_LIMIT = 400;
 const WEEK_DAYS = 7;
-const DEFAULT_CURRENCY = 'EGP';
 
 type CreateInput = z.output<typeof createRecurringBody>;
 type UpdateInput = z.output<typeof updateRecurringBody>;
@@ -143,7 +142,16 @@ export function createRecurringService({ db, accounts, categories, transactions 
     return row;
   }
 
+  async function mainCurrency(userId: string) {
+    const user = await db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { currency: true },
+    });
+    return user.currency;
+  }
+
   async function list(userId: string, kind?: Row['kind']) {
+    const currency = await mainCurrency(userId);
     const rows = await db.recurringPayment.findMany({
       where: { userId, archivedAt: null, ...(kind ? { kind } : {}) },
       include,
@@ -160,7 +168,7 @@ export function createRecurringService({ db, accounts, categories, transactions 
         recurring: {
           userId,
           archivedAt: null,
-          currency: DEFAULT_CURRENCY,
+          currency,
           ...(kind ? { kind } : {}),
         },
       },
@@ -173,7 +181,7 @@ export function createRecurringService({ db, accounts, categories, transactions 
         paidThisMonth: toNumber(paid._sum.amount ?? 0n),
         paidCount: paid._count,
         monthlyTotal: live
-          .filter((item) => item.currency === DEFAULT_CURRENCY)
+          .filter((item) => item.currency === currency)
           .reduce((sum, item) => sum + item.monthlyEquivalent, 0),
         overdueCount: live.filter((item) => item.status === 'OVERDUE').length,
         dueThisWeek: live.filter((item) => item.daysUntilDue >= 0 && item.daysUntilDue < WEEK_DAYS)
@@ -312,7 +320,7 @@ export function createRecurringService({ db, accounts, categories, transactions 
     const account = input.accountId ? await checkAccount(userId, input.accountId) : null;
     if (input.categoryId) await checkCategory(userId, input.categoryId);
     checkInstallments(input.kind, input.totalInstallments, 0);
-    const currency = input.currency ?? account?.currency ?? DEFAULT_CURRENCY;
+    const currency = input.currency ?? account?.currency ?? (await mainCurrency(userId));
     if (account && account.currency !== currency) {
       invalid('currency', 'CURRENCY_MISMATCH', "Different from the account's currency");
     }

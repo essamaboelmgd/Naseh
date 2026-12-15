@@ -16,13 +16,20 @@ import type { CategoryService } from '../categories/categories.service.js';
 import { presentCategoryRef } from '../categories/categories.service.js';
 import { FEES_CATEGORY } from '../categories/defaults.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
-import { FREE_HISTORY_DAYS, type TransactionService } from '../transactions/transactions.service.js';
+import {
+  FREE_HISTORY_DAYS,
+  type TransactionService,
+} from '../transactions/transactions.service.js';
 import { DAY, addMs } from '../../lib/time.js';
 import type { createBudgetBody, updateBudgetBody } from './budgets.schemas.js';
 
-const BUDGET_CURRENCY = 'EGP';
 const HISTORY_PERIODS = 6;
 const DETAIL_TRANSACTIONS = 20;
+
+interface UserContext {
+  salaryDay: number;
+  currency: string;
+}
 
 type CreateInput = z.output<typeof createBudgetBody>;
 type UpdateInput = z.output<typeof updateBudgetBody>;
@@ -90,11 +97,16 @@ export function createBudgetService({ db, subscriptions, categories, transaction
     return { categoryIds: [...ids], includesFees: fees ? ids.has(fees.id) : false };
   }
 
-  function matching(userId: string, categoryIds: string[], includesFees: boolean) {
+  function matching(
+    userId: string,
+    categoryIds: string[],
+    includesFees: boolean,
+    currency: string,
+  ) {
     const where: Prisma.TransactionWhereInput = {
       userId,
       excludeFromStats: false,
-      account: { currency: BUDGET_CURRENCY },
+      account: { currency },
       OR: [
         { type: 'EXPENSE', categoryId: { in: categoryIds } },
         { type: 'REFUND', refundOf: { categoryId: { in: categoryIds }, excludeFromStats: false } },
@@ -104,14 +116,15 @@ export function createBudgetService({ db, subscriptions, categories, transaction
     return where;
   }
 
-  async function compute(userId: string, budget: BudgetRow, salaryDay: number, now: Date) {
+  async function compute(userId: string, budget: BudgetRow, user: UserContext, now: Date) {
+    const { salaryDay, currency } = user;
     const chosen = budget.categories.map((entry) => entry.category);
     const { categoryIds, includesFees } = await scope(userId, chosen);
     const [current, previous] = periodsOf(budget, salaryDay, now, 2) as [Period, Period];
     const rows = await db.transaction.findMany({
       where: {
         AND: [
-          matching(userId, categoryIds, includesFees),
+          matching(userId, categoryIds, includesFees, currency),
           { occurredAt: { gte: previous.start, lt: current.end } },
         ],
       },
@@ -145,18 +158,18 @@ export function createBudgetService({ db, subscriptions, categories, transaction
     };
   }
 
-  async function userSalaryDay(userId: string) {
+  async function userContext(userId: string): Promise<UserContext> {
     const user = await db.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { salaryDay: true },
+      select: { salaryDay: true, currency: true },
     });
-    return user.salaryDay ?? 1;
+    return { salaryDay: user.salaryDay ?? 1, currency: user.currency };
   }
 
   async function presentAll(userId: string, rows: BudgetRow[]) {
-    const salaryDay = await userSalaryDay(userId);
+    const user = await userContext(userId);
     const now = new Date();
-    const computed = await Promise.all(rows.map((row) => compute(userId, row, salaryDay, now)));
+    const computed = await Promise.all(rows.map((row) => compute(userId, row, user, now)));
     return computed.map(({ match: _match, ...budget }) => budget);
   }
 
@@ -186,16 +199,16 @@ export function createBudgetService({ db, subscriptions, categories, transaction
 
   async function detail(userId: string, id: string) {
     const row = await owned(userId, id);
-    const salaryDay = await userSalaryDay(userId);
+    const user = await userContext(userId);
     const now = new Date();
-    const { match, ...budget } = await compute(userId, row, salaryDay, now);
+    const { match, ...budget } = await compute(userId, row, user, now);
 
-    const periods = periodsOf(row, salaryDay, now, HISTORY_PERIODS).reverse();
+    const periods = periodsOf(row, user.salaryDay, now, HISTORY_PERIODS).reverse();
     const first = periods[0] as Period;
     const rows = await db.transaction.findMany({
       where: {
         AND: [
-          matching(userId, match.categoryIds, match.includesFees),
+          matching(userId, match.categoryIds, match.includesFees, user.currency),
           { occurredAt: { gte: first.start, lt: match.current.end } },
         ],
       },
@@ -217,7 +230,7 @@ export function createBudgetService({ db, subscriptions, categories, transaction
       transactions: await transactions.matching(
         {
           AND: [
-            matching(userId, match.categoryIds, match.includesFees),
+            matching(userId, match.categoryIds, match.includesFees, user.currency),
             { occurredAt: { gte: match.current.start, lt: match.current.end } },
           ],
         },

@@ -66,3 +66,16 @@ describe('unarchiving an account (M-07)', () => {
     }
   });
 });
+
+describe('adjusting a balance (M-04)', () => {
+  it('lands on the target even when requests race', async () => {
+    const { bearer } = await signIn();
+    const f = finance(http, bearer);
+    const cash = await f.account({ openingBalance: 100_000 });
+    const targets = [250_000, 250_000, 250_000, 250_000];
+    await Promise.all(
+      targets.map((balance) => f.auth(http.post(`/v1/accounts/${cash}/adjust`)).send({ balance })),
+    );
+    expect(await f.balance(cash)).toBe(250_000);
+  });
+});

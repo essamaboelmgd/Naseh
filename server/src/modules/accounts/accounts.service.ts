@@ -1,6 +1,7 @@
 import type { Account } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
+import { lockRow } from '../../lib/row-lock.js';
 import { addLocalDays, dateKey, periodContaining } from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
@@ -60,8 +61,8 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     return account;
   }
 
-  async function balanceOf(account: Account) {
-    const moved = await movements(db, account.userId);
+  async function balanceOf(account: Account, client: Pick<Database, '$queryRaw'> = db) {
+    const moved = await movements(client, account.userId);
     return account.openingBalance + (moved.get(account.id) ?? 0n);
   }
 
@@ -230,9 +231,11 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
 
   async function adjust(userId: string, id: string, target: number) {
     const account = await owned(userId, id);
-    const difference = BigInt(target) - (await balanceOf(account));
-    if (difference !== 0n) {
-      await db.transaction.create({
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Account', id);
+      const difference = BigInt(target) - (await balanceOf(account, tx));
+      if (difference === 0n) return;
+      await tx.transaction.create({
         data: {
           userId,
           type: 'ADJUSTMENT',
@@ -243,7 +246,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
           excludeFromStats: true,
         },
       });
-    }
+    });
     return presentAccount(account, BigInt(target));
   }
 
