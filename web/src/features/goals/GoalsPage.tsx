@@ -9,7 +9,7 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { AdvisorSoon } from '@/features/home/SoonCards';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { messageFor, type Goal } from '@/lib/api/client';
-import { formatAmount, formatCount } from '@/lib/format';
+import { formatAmount } from '@/lib/format';
 import { ContributionDialog } from './ContributionDialog';
 import { GoalCard } from './GoalCard';
 import { GoalDialog } from './GoalDialog';
@@ -19,6 +19,7 @@ import { LastCompletedCard } from './LastCompletedCard';
 import { NearestGoalCard } from './NearestGoalCard';
 import { RecentContributions } from './RecentContributions';
 import { useGoals } from './hooks';
+import { goalsLabel } from './goal-text';
 
 export function GoalsPage() {
   const goals = useGoals();
@@ -38,7 +39,7 @@ export function GoalsPage() {
 
   const description =
     summary.activeCount > 0
-      ? `بتحوّش ${formatAmount(summary.plannedMonthly)} ج.م في الشهر على ${formatCount(summary.activeCount)} أهداف`
+      ? `بتحوّش ${formatAmount(summary.plannedMonthly)} ج.م في الشهر على ${goalsLabel(summary.activeCount)}`
       : 'حدّد هدف وابدأ حوّش له كل شهر.';
 
   return (

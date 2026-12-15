@@ -21,6 +21,13 @@ export function monthsLabel(months: number) {
   return `${formatCount(months)} ${months <= 10 ? 'شهور' : 'شهر'}`;
 }
 
+/** "هدف واحد", "هدفين", "3 أهداف" or "12 هدف". */
+export function goalsLabel(count: number) {
+  if (count === 1) return 'هدف واحد';
+  if (count === 2) return 'هدفين';
+  return `${formatCount(count)} ${count <= 10 ? 'أهداف' : 'هدف'}`;
+}
+
 /** Whole months the planned contributions beat the deadline by; null when there is no gap to show. */
 export function monthsAhead(goal: Pick<Goal, 'monthsLeft' | 'etaMonths'>): number | null {
   if (goal.monthsLeft === null || goal.etaMonths === null) return null;

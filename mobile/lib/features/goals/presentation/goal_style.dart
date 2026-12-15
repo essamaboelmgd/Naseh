@@ -60,6 +60,14 @@ String monthCount(int months) => switch (months) {
   _ => '${formatCount(months)} شهر',
 };
 
+/// "هدف واحد", "هدفين", "3 أهداف" or "12 هدف".
+String goalCount(int goals) => switch (goals) {
+  1 => 'هدف واحد',
+  2 => 'هدفين',
+  <= 10 => '${formatCount(goals)} أهداف',
+  _ => '${formatCount(goals)} هدف',
+};
+
 /// One line under a goal's bar: what to set aside, or why it is late.
 String goalHint(Goal goal) {
   if (goal.isDone) return 'الهدف اتحقق';

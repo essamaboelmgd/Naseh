@@ -7,10 +7,10 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | # | Phase | Status |
 |---|---|---|
 | 1 | Foundation, design system, sign-in, subscriptions core, admin console | ✅ |
-| 2 | Accounts, transactions, home dashboard | ⏳ |
+| 2 | Accounts, transactions, home dashboard | ✅ |
 | 3 | Budgets, obligations, subscriptions tracking, installments, credit cards | ✅ |
 | 4 | Debts, people ledger, bill splitting (public link) | ⏳ |
-| 5 | Goals, financial plan, health score, safe-to-spend | ⬜ |
+| 5 | Goals, financial plan, health score, safe-to-spend | ⏳ |
 | 6 | Net worth: gold, EGX stocks, certificates, real estate, crypto, price alerts | ⬜ |
 | 7 | Smart capture: Android SMS, iOS Shortcuts link, statement import, receipts, voice | ⬜ |
 | 8 | Ask Naseh (Gemini on the server, confirm-then-execute, undo) | ⬜ |
@@ -18,6 +18,15 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 10 | Family, tasks and appointments, daily review and streak, push notifications | ⬜ |
 | 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
 | 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
+
+## Phase 5 scope
+
+Owner test guide: [PHASE-5-TESTING.md](PHASE-5-TESTING.md).
+
+- **Server** — goals with deposits, withdrawals, completion, archive and the free-plan quota of 2; financial plan (strategy, expected income, emergency fund, timeline); health score; safe-to-spend.
+- **Web** — goals list and detail, plan, health score and safe-to-spend on home.
+- **Mobile** — goals and plan screens, health score and safe-to-spend on home.
+- **Known gaps** — goal deposits do not move account balances (envelope model); «اسأل ناصح» and share banners are «قريبًا»; the debts pillar amount and plan updated-date have no API field.
 
 ## Phase 4 scope
 
