@@ -51,6 +51,7 @@ class RecordSheet extends ConsumerWidget {
     this.type,
     this.toAccountId,
     this.amount,
+    this.now,
   });
 
   final String? accountId;
@@ -60,6 +61,9 @@ class RecordSheet extends ConsumerWidget {
   final RecordType? type;
   final String? toAccountId;
   final int? amount;
+
+  /// Fixes the date of a new record, so screenshots do not change daily.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,6 +92,7 @@ class RecordSheet extends ConsumerWidget {
         type: type,
         toAccountId: toAccountId,
         amount: amount,
+        now: now,
       );
     }
 
@@ -107,6 +112,7 @@ class _RecordBody extends ConsumerStatefulWidget {
     required this.type,
     required this.toAccountId,
     required this.amount,
+    required this.now,
   });
 
   final List<Account> accounts;
@@ -116,6 +122,7 @@ class _RecordBody extends ConsumerStatefulWidget {
   final RecordType? type;
   final String? toAccountId;
   final int? amount;
+  final DateTime? now;
 
   @override
   ConsumerState<_RecordBody> createState() => _RecordBodyState();
@@ -148,7 +155,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
         ? RecordForm.editing(editing)
         : RecordForm(
             type: widget.type ?? RecordType.expense,
-            occurredAt: DateTime.now(),
+            occurredAt: widget.now ?? DateTime.now(),
             accountId: widget.accountId ?? _defaultSourceId(),
             toAccountId: widget.toAccountId ?? '',
             amount: widget.amount == null ? '' : toInputText(widget.amount!),

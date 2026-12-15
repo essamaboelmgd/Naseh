@@ -55,7 +55,7 @@ void main() {
   });
 
   testWidgets('record sheet', (tester) async {
-    await show(tester, const Scaffold(body: RecordSheet()));
+    await show(tester, Scaffold(body: RecordSheet(now: DateTime(2026, 1, 15))));
     await expectLater(
       find.byType(RecordSheet),
       matchesGoldenFile('record_sheet.png'),
