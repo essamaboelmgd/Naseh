@@ -12,12 +12,14 @@ class StatusPill extends StatelessWidget {
     required this.color,
     required this.background,
     this.icon,
+    this.trailingIcon,
   });
 
   final String label;
   final Color color;
   final Color background;
   final LucideIconData? icon;
+  final LucideIconData? trailingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +39,10 @@ class StatusPill extends StatelessWidget {
           Flexible(
             child: Text(label, style: NasehType.micro.copyWith(color: color)),
           ),
+          if (trailingIcon != null) ...[
+            const SizedBox(width: 3),
+            LucideIcon(trailingIcon!, size: 11, color: color),
+          ],
         ],
       ),
     );

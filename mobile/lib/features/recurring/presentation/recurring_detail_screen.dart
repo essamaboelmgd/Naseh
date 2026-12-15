@@ -17,7 +17,7 @@ import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../application/due_label.dart';
 import 'pay_sheet.dart';
-import 'recurring_sheet.dart';
+import 'recurring_form_screen.dart';
 import 'recurring_style.dart';
 
 final _day = DateFormat('EEEE d MMMM y', 'ar_EG');
@@ -422,7 +422,7 @@ class _ManageActions extends StatelessWidget {
           ListTile(
             leading: const LucideIcon(Lucide.edit),
             title: const Text('تعديل البيانات'),
-            onTap: () => showRecurringSheet(context, editing: item),
+            onTap: () => showRecurringForm(context, editing: item),
           ),
           ListTile(
             enabled: !busy,

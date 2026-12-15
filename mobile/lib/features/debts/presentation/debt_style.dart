@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/debt_models.dart';
-import '../../finance/presentation/finance_style.dart';
 import '../../recurring/application/due_label.dart';
 
 const debtStatusLabels = {
@@ -43,13 +43,27 @@ String debtDirectionPhrase(DebtDirection direction) => switch (direction) {
 
 String statementEntryLabel(StatementEntry entry) =>
     switch ((entry.kind, entry.direction)) {
-      (StatementKind.debt, DebtDirection.lent) => 'سلّفته',
-      (StatementKind.debt, DebtDirection.borrowed) => 'استلفت منه',
+      (StatementKind.debt, DebtDirection.lent) => 'سلفة',
+      (StatementKind.debt, DebtDirection.borrowed) => 'استلفت',
       (StatementKind.payment, DebtDirection.lent) => 'رجّع',
       (StatementKind.payment, DebtDirection.borrowed) => 'سدّدت',
     };
 
-const _avatarTones = ['green', 'blue', 'orange', 'violet', 'teal', 'pink'];
+/// Whether a statement line raises what the other person owes the user.
+bool statementRaisesBalance(StatementEntry entry) =>
+    (entry.direction == DebtDirection.lent) ==
+    (entry.kind == StatementKind.debt);
+
+/// Solid avatar colours, picked by a name's first letter.
+const _avatarColors = [
+  NasehColors.warning500,
+  NasehExtraColors.fun,
+  NasehExtraColors.shopping,
+  NasehExtraColors.avatarBlue,
+  NasehExtraColors.bills,
+  NasehExtraColors.food,
+  NasehColors.brand500,
+];
 
 /// A round badge with the first letter of a name.
 class PersonAvatar extends StatelessWidget {
@@ -60,25 +74,20 @@ class PersonAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final letter = name.trim().isEmpty
-        ? '؟'
-        : String.fromCharCode(name.trim().runes.first);
-    final colors = toneColors(
-      _avatarTones[name.runes.fold(0, (sum, r) => sum + r) %
-          _avatarTones.length],
-    );
+    final first = name.trim().isEmpty ? null : name.trim().runes.first;
+    final letter = first == null ? '؟' : String.fromCharCode(first);
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: colors.background,
+        color: _avatarColors[(first ?? 0) % _avatarColors.length],
         shape: BoxShape.circle,
       ),
       child: Text(
         letter,
         style: NasehTextStyles.h3.copyWith(
-          color: colors.foreground,
+          color: Colors.white,
           fontSize: math.max(12, size * 0.4),
         ),
       ),

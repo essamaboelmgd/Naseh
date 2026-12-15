@@ -31,11 +31,15 @@ class MoneyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolved = color ?? NasehColors.ink900;
-    final toneColor = signed && piastres > 0 ? NasehColors.brand600 : resolved;
+    final toneColor = signed && piastres > 0 && color == null
+        ? NasehColors.brand600
+        : resolved;
     final large = (style.fontSize ?? 14) >= 28;
     final label = Text(
       signed ? formatSigned(piastres) : formatAmount(piastres),
-      textDirection: TextDirection.ltr,
+      // Figma reads a signed amount right to left: the sign sits on the far
+      // side of the number from the currency.
+      textDirection: signed ? TextDirection.rtl : TextDirection.ltr,
       style: style.copyWith(color: toneColor),
     );
     return Row(

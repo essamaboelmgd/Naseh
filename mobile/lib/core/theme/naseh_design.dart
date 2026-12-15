@@ -35,6 +35,10 @@ abstract final class NasehExtraColors {
   static const billsSoft = Color(0xFFEDE9FE);
   static const fun = Color(0xFF0284C7);
   static const funSoft = Color(0xFFE0F2FE);
+  static const avatarBlue = Color(0xFF2F5BEA);
+
+  /// Behind the paper sheet of a shared statement.
+  static const paperBackdrop = Color(0xFFE6E9E8);
 
   /// Dims the page behind a sheet or dialog.
   static const scrim = Color(0x8005130A);

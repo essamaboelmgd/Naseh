@@ -1,7 +1,10 @@
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../finance/data/debt_models.dart';
@@ -141,6 +144,72 @@ class FactRow extends StatelessWidget {
               textAlign: TextAlign.end,
               style: NasehTextStyles.bodyStrong,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final _lineDay = DateFormat('d MMM', 'ar_EG');
+
+/// One line of an account statement: what happened, the change and the balance after it.
+class StatementRow extends StatelessWidget {
+  const StatementRow({super.key, required this.entry, required this.currency});
+
+  final StatementEntry entry;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDebt = entry.kind == StatementKind.debt;
+    final raises = statementRaisesBalance(entry);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        spacing: 12,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: isDebt ? NasehColors.bgSoft : NasehColors.brand50,
+              borderRadius: BorderRadius.circular(NasehRadius.sm),
+            ),
+            child: LucideIcon(
+              isDebt ? Lucide.arrowUp : Lucide.arrowDown,
+              size: 20,
+              color: isDebt ? NasehColors.ink600 : NasehColors.brand600,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 1,
+              children: [
+                Text(statementEntryLabel(entry), style: NasehType.bodyStrong),
+                Text(
+                  _lineDay.format(entry.date.toLocal()),
+                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: 1,
+            children: [
+              MoneyText(
+                raises ? entry.amount : -entry.amount,
+                currency: currency,
+                signed: true,
+                color: isDebt ? NasehColors.ink900 : NasehColors.brand600,
+              ),
+              Text(
+                'الرصيد ${formatAmount(entry.runningBalance)}',
+                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+              ),
+            ],
           ),
         ],
       ),

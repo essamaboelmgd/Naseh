@@ -19,7 +19,7 @@ class DebtsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NasehCard(
-      onTap: () => context.go('/planning?tab=debts'),
+      onTap: () => context.go('/debts'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

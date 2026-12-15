@@ -160,12 +160,13 @@ class AccountShortcuts extends StatelessWidget {
   }
 }
 
-enum AccountAction { edit, archive, delete }
+enum AccountAction { edit, archive, delete, record, transfer, adjust }
 
 Future<AccountAction?> showAccountMenu(
   BuildContext context,
   Account account, {
   required bool busy,
+  bool withShortcuts = false,
 }) => showModalBottomSheet<AccountAction>(
   context: context,
   showDragHandle: true,
@@ -177,7 +178,9 @@ Future<AccountAction?> showAccountMenu(
       String label, {
       Color color = NasehColors.ink900,
     }) => ListTile(
-      enabled: action == AccountAction.edit || !busy,
+      enabled: action != AccountAction.archive && action != AccountAction.delete
+          ? true
+          : !busy,
       leading: LucideIcon(icon, color: color),
       title: Text(label, style: NasehType.bodyStrong.copyWith(color: color)),
       onTap: () => Navigator.pop(context, action),
@@ -189,6 +192,13 @@ Future<AccountAction?> showAccountMenu(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (withShortcuts) ...[
+              if (!account.archived) ...[
+                item(AccountAction.record, Lucide.plus, 'سجل'),
+                item(AccountAction.transfer, Lucide.swap, 'تحويل'),
+              ],
+              item(AccountAction.adjust, Lucide.edit, 'تعديل الرصيد'),
+            ],
             item(AccountAction.edit, Lucide.edit, 'تعديل البيانات'),
             item(
               AccountAction.archive,

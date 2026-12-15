@@ -2,9 +2,13 @@
 library;
 
 import 'package:naseh/core/network/api_client.dart';
+import 'package:naseh/features/finance/data/debt_filter.dart';
+import 'package:naseh/features/finance/data/debt_models.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
+import 'package:naseh/features/finance/data/planning_models.dart';
 import 'package:naseh/features/finance/data/transaction_filter.dart';
 
+import 'debt_fixtures.dart';
 import 'finance_fixtures.dart';
 import 'planning_fixtures.dart';
 
@@ -48,6 +52,32 @@ final designVodafone = accountJson(
   last4: '7710',
   balance: 315000,
 );
+
+final designCard = accountJson(
+  id: 'acc-card',
+  name: 'CIB Visa Platinum',
+  kind: 'CREDIT_CARD',
+  last4: '7713',
+  balance: -860000,
+  creditLimit: 4000000,
+);
+
+/// Frame D7: 8,600 used of 40,000, due on 22 December.
+List<Json> designCardTransactions() => [
+  for (final (id, title, amount, category, day) in [
+    ('tx-c1', 'أمازون مصر', 235000, designShopping, 12),
+    ('tx-c2', 'شل أوت', 60000, designTransport, 10),
+    ('tx-c3', 'قسط 0% · B.TECH', 145000, designBills, 1),
+  ])
+    transactionJson(
+      id: id,
+      title: title,
+      amount: amount,
+      category: category,
+      account: designCard,
+      occurredAt: DateTime(2026, 12, day, 12),
+    ),
+];
 
 List<Json> designAccounts() => [
   designBank,
@@ -96,6 +126,124 @@ Json designDashboard() {
           'spending': running[i] * 1000,
           'income': 0,
         },
+    ],
+  };
+}
+
+/// The five budgets of frame C1.
+List<Json> designMonthBudgets() => [
+  for (final (id, name, category, amount, spent, status) in [
+    ('bud-car', 'مواصلات', designTransport, 100000, 108000, 'OVER'),
+    ('bud-food', 'أكل وطلبات', designFood, 250000, 205000, 'NEAR'),
+    ('bud-bills', 'فواتير', designBills, 90000, 60000, 'ON_TRACK'),
+    ('bud-fun', 'ترفيه', designFun, 85000, 38000, 'ON_TRACK'),
+    ('bud-shop', 'تسوق', designShopping, 95000, 22000, 'ON_TRACK'),
+  ])
+    budgetJson(
+      id: id,
+      name: name,
+      amount: amount,
+      spent: spent,
+      status: status,
+      daysLeft: 11,
+      categories: [category],
+    ),
+];
+
+/// The four obligations of frame C6.
+List<Json> designRecurring() => [
+  for (final (id, kind, name, amount, status, days, date, category) in [
+    ('net', 'BILL', 'النت · WE', 45000, 'DUE_SOON', 3, '12-17', designBills),
+    (
+      'netflix',
+      'SUBSCRIPTION',
+      'Netflix',
+      24000,
+      'UPCOMING',
+      5,
+      '12-19',
+      designFun,
+    ),
+    (
+      'phone',
+      'INSTALLMENT',
+      'قسط الموبايل',
+      118000,
+      'UPCOMING',
+      11,
+      '12-25',
+      _category('cat-phone', 'موبايل', 'phone', 'pink'),
+    ),
+    (
+      'rent',
+      'BILL',
+      'الإيجار',
+      153000,
+      'UPCOMING',
+      18,
+      '01-01',
+      _category('cat-rent', 'إيجار', 'home', 'green'),
+    ),
+  ])
+    recurringJson(
+      id: 'rec-$id',
+      kind: kind,
+      name: name,
+      amount: amount,
+      status: status,
+      daysUntilDue: days,
+      nextDueDate: '${date.startsWith('01') ? 2027 : 2026}-$date',
+      totalInstallments: kind == 'INSTALLMENT' ? 12 : null,
+      installment: kind == 'INSTALLMENT'
+          ? installmentJson(paid: 6, remaining: 6, amount: amount)
+          : null,
+      lastOccurrence: id == 'rent'
+          ? occurrenceJson(dueDate: '2026-12-01', amount: amount)
+          : null,
+    )..['category'] = category,
+];
+
+/// The four people of frame D1.
+List<Json> designPeople() => [
+  for (final (id, name, lent, borrowed) in [
+    ('per-ahmed', 'أحمد سامي', 250000, 0),
+    ('per-mona', 'منى خالد', 50000, 0),
+    ('per-karim', 'كريم (الشغل)', 0, 120000),
+    ('per-omar', 'عمر', 0, 0),
+  ])
+    personJson(id: id, name: name, lent: lent, borrowed: borrowed)
+      ..['debtCount'] = 1,
+];
+
+/// Frame D3: three lines from 20 November to 13 December.
+Json designStatement(String id) {
+  Json entry(String date, String kind, int amount, int balance) => {
+    'date': '${date}T10:00:00.000Z',
+    'kind': kind,
+    'direction': 'LENT',
+    'title': 'سلفة',
+    'amount': amount,
+    'currency': 'EGP',
+    'runningBalance': balance,
+  };
+  return {
+    'person': {'id': id, 'name': 'أحمد سامي'},
+    'currencies': [
+      {
+        'currency': 'EGP',
+        'entries': [
+          entry('2026-11-01', 'DEBT', 300000, 300000),
+          entry('2026-12-05', 'PAYMENT', 100000, 200000),
+          entry('2026-12-13', 'DEBT', 50000, 250000),
+        ],
+        'totals': {
+          'lent': 350000,
+          'borrowed': 0,
+          'receivedBack': 100000,
+          'paidBack': 0,
+          'balance': 250000,
+        },
+      },
     ],
   };
 }
@@ -161,30 +309,34 @@ List<Json> designAccountTransactions() => [
 
 /// The frame's month: 12,000 in, 8,420 out.
 class DesignFinance extends FakeFinance {
-  DesignFinance()
-    : super(
-        dashboard: designDashboard(),
-        accounts: designAccounts(),
-        budgets: designBudgets(),
-        transactions: designTransactions(),
-        categories: [
-          for (final category in [
-            designBills,
-            designTransport,
-            designFood,
-            designHealth,
-            designFun,
-            designShopping,
-          ])
-            categoryJson(
-              id: category['id']! as String,
-              name: category['name']! as String,
-              icon: category['icon']! as String,
-              tone: category['tone']! as String,
-            ),
-          categoryJson(id: 'cat-gift', name: 'هدايا', icon: 'gift'),
-        ],
-      );
+  DesignFinance({
+    List<Json>? budgets,
+    super.recurring,
+    super.debts,
+    super.suggestions,
+  }) : super(
+         dashboard: designDashboard(),
+         accounts: designAccounts(),
+         budgets: budgets ?? designBudgets(),
+         transactions: designTransactions(),
+         categories: [
+           for (final category in [
+             designBills,
+             designTransport,
+             designFood,
+             designHealth,
+             designFun,
+             designShopping,
+           ])
+             categoryJson(
+               id: category['id']! as String,
+               name: category['name']! as String,
+               icon: category['icon']! as String,
+               tone: category['tone']! as String,
+             ),
+           categoryJson(id: 'cat-gift', name: 'هدايا', icon: 'gift'),
+         ],
+       );
 
   @override
   Future<AccountList> accounts({bool includeArchived = false}) async =>
@@ -206,7 +358,7 @@ class DesignFinance extends FakeFinance {
   @override
   Future<AccountDetail> accountDetail(String id) async =>
       AccountDetail.fromJson({
-        'account': designBank,
+        'account': id == 'acc-card' ? designCard : designBank,
         'history': [
           for (final (day, balance) in const [
             830,
@@ -224,6 +376,90 @@ class DesignFinance extends FakeFinance {
       });
 
   @override
+  Future<BudgetDetail> budgetDetail(String id) async => BudgetDetail.fromJson({
+    'budget': budgetData.firstWhere((json) => json['id'] == id),
+    'history': [
+      for (final (month, spent) in const [
+        (9, 0),
+        (10, 290000),
+        (11, 185000),
+        (12, 205000),
+      ])
+        {
+          'start': DateTime.utc(2026, month).toIso8601String(),
+          'end': DateTime.utc(2026, month + 1).toIso8601String(),
+          'spent': spent,
+          'amount': 250000,
+        },
+    ],
+    'transactions': [
+      for (final (id, title, amount, category, day) in [
+        ('tx-b1', 'طلبات', 132000, designFood, 12),
+        ('tx-b2', 'كافيه ستاربكس', 41000, designFood, 9),
+        ('tx-b3', 'كارفور ماركت', 32000, designShopping, 4),
+      ])
+        transactionJson(
+          id: id,
+          title: title,
+          amount: amount,
+          category: category,
+          account: designWallet,
+          occurredAt: today(14, 40, daysAgo: 14 - day, now: designDay),
+        ),
+    ],
+  });
+
+  @override
+  Future<RecurringList> recurringList({RecurringKind? kind}) async =>
+      RecurringList.fromJson({
+        'items': recurringData,
+        'summary': {
+          'monthlyTotal': 340000,
+          'overdueCount': 0,
+          'dueThisWeek': 2,
+        },
+      });
+
+  @override
+  Future<PersonList> people({String query = ''}) async =>
+      PersonList.fromJson({'people': designPeople()});
+
+  @override
+  Future<CardSummary> cardSummary(String accountId) async =>
+      CardSummary.fromJson({
+        'owed': 860000,
+        'creditLimit': 4000000,
+        'available': 3140000,
+        'utilizationPercent': 22,
+        'statementDate': '2026-12-01',
+        'dueDate': '2026-12-22',
+        'daysUntilDue': 7,
+        'minimumPayment': 43000,
+      });
+
+  @override
+  Future<Person> person(String id) async => Person.fromJson(
+    personJson(id: id, name: 'أحمد علي', lent: 250000)..['debtCount'] = 3,
+  );
+
+  @override
+  Future<PersonStatement> personStatement(String id) async =>
+      PersonStatement.fromJson(designStatement(id));
+
+  @override
+  Future<DebtList> debts(DebtFilter filter) async => DebtList.fromJson({
+    ...debtListJson(const []),
+    'summary': {
+      'currency': 'EGP',
+      'lent': 300000,
+      'borrowed': 120000,
+      'net': 180000,
+      'overdueCount': 0,
+      'highDebt': false,
+    },
+  });
+
+  @override
   Future<TransferFee> transferFee({
     required String accountId,
     required int amount,
@@ -234,11 +470,11 @@ class DesignFinance extends FakeFinance {
     TransactionFilter filter, {
     int page = 1,
   }) async => TransactionPage.fromJson({
-    ...transactionPageJson(
-      filter.accountId == null
-          ? designTransactions()
-          : designAccountTransactions(),
-    ),
+    ...transactionPageJson(switch (filter.accountId) {
+      null => designTransactions(),
+      'acc-card' => designCardTransactions(),
+      _ => designAccountTransactions(),
+    }),
     'totals': {
       'currency': 'EGP',
       'income': 1200000,

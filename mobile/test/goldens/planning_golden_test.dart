@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naseh/features/accounts/presentation/account_detail_screen.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
 import 'package:naseh/features/budgets/presentation/budget_detail_screen.dart';
+import 'package:naseh/features/budgets/presentation/budgets_screen.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
-import 'package:naseh/features/planning/presentation/planning_screen.dart';
+import 'package:naseh/features/recurring/presentation/obligations_screen.dart';
 import 'package:naseh/features/recurring/presentation/recurring_detail_screen.dart';
 
 import '../finance_fixtures.dart';
@@ -34,9 +35,9 @@ void main() {
   }
 
   testWidgets('budgets', (tester) async {
-    await show(tester, const PlanningScreen());
+    await show(tester, const BudgetsScreen());
     await expectLater(
-      find.byType(PlanningScreen),
+      find.byType(BudgetsScreen),
       matchesGoldenFile('budgets.png'),
     );
   });
@@ -50,11 +51,9 @@ void main() {
   });
 
   testWidgets('recurring payments', (tester) async {
-    await show(tester, const PlanningScreen());
-    await tester.tap(find.text('المدفوعات المتكررة'));
-    await tester.pumpAndSettle();
+    await show(tester, const ObligationsScreen());
     await expectLater(
-      find.byType(PlanningScreen),
+      find.byType(ObligationsScreen),
       matchesGoldenFile('recurring.png'),
     );
   });

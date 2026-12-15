@@ -4,13 +4,12 @@ import 'package:naseh/core/theme/tokens.g.dart';
 import 'package:naseh/features/accounts/presentation/account_detail_screen.dart';
 import 'package:naseh/features/budgets/presentation/budget_detail_screen.dart';
 import 'package:naseh/features/budgets/presentation/budget_sheet.dart';
-import 'package:naseh/features/budgets/presentation/budgets_tab.dart';
+import 'package:naseh/features/budgets/presentation/budgets_screen.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/finance/presentation/finance_widgets.dart';
-import 'package:naseh/features/planning/presentation/planning_screen.dart';
 import 'package:naseh/features/recurring/presentation/recurring_detail_screen.dart';
 import 'package:naseh/features/record/presentation/transfer_screen.dart';
-import 'package:naseh/features/recurring/presentation/recurring_tab.dart';
+import 'package:naseh/features/recurring/presentation/obligations_screen.dart';
 
 import '../finance_fixtures.dart';
 import '../helpers.dart';
@@ -40,31 +39,27 @@ void main() {
 
   group('budgets', () {
     testWidgets('each card is coloured by its status', (tester) async {
-      await show(tester, const Scaffold(body: BudgetsTab()));
+      await show(tester, const BudgetsScreen());
 
       expect(barColor(tester, 'bud-food'), NasehColors.brand500);
       expect(barColor(tester, 'bud-transport'), NasehColors.warning500);
       expect(barColor(tester, 'bud-fun'), NasehColors.danger500);
-      expect(find.text('ماشي كويس'), findsOneWidget);
-      expect(find.text('قربت'), findsOneWidget);
-      expect(find.text('عديت الحد'), findsOneWidget);
     });
 
-    testWidgets('a card shows what is left and the daily allowance', (
+    testWidgets('a card shows what was spent against its limit', (
       tester,
     ) async {
-      await show(tester, const Scaffold(body: BudgetsTab()));
+      await show(tester, const BudgetsScreen());
 
-      expect(find.textContaining('باقي 2,500 ج.م'), findsOneWidget);
-      expect(find.textContaining('في اليوم'), findsWidgets);
-      expect(find.text('عديت الحد بـ 150 ج.م'), findsOneWidget);
-      expect(find.text('فاضل 17 يوم'), findsWidgets);
+      expect(find.text('1,500 / 4,000'), findsOneWidget);
+      expect(find.text('880 / 1,000'), findsOneWidget);
+      expect(find.textContaining('صرفت من ميزانية'), findsOneWidget);
     });
 
     testWidgets('no budgets shows the empty state', (tester) async {
       await show(
         tester,
-        const Scaffold(body: BudgetsTab()),
+        const BudgetsScreen(),
         finance: FakeFinance(budgets: const []),
       );
 
@@ -103,33 +98,39 @@ void main() {
       expect(fake.createdBudgets.single['categoryIds'], ['cat-food']);
     });
 
-    testWidgets('the detail shows the ring, six periods and transactions', (
+    testWidgets('the detail shows the overspend, history and transactions', (
       tester,
     ) async {
       await show(tester, const BudgetDetailScreen(id: 'bud-fun'));
 
       expect(find.text('130%'), findsOneWidget);
-      expect(find.text('عديت الحد بـ 150 ج.م'), findsOneWidget);
+      expect(find.textContaining('عديت الحد بـ'), findsOneWidget);
       expect(find.text('طلبات'), findsOneWidget);
-      expect(find.text('أرشف الميزانية', skipOffstage: false), findsOneWidget);
+      expect(find.byTooltip('تعديل الميزانية'), findsOneWidget);
+    });
+
+    testWidgets('archiving lives in the edit sheet', (tester) async {
+      await show(tester, const BudgetDetailScreen(id: 'bud-fun'));
+
+      await tester.tap(find.byTooltip('تعديل الميزانية'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('أرشف الميزانية'), findsOneWidget);
     });
   });
 
   group('recurring', () {
-    testWidgets('groups the payments into sections', (tester) async {
-      await show(tester, const Scaffold(body: RecurringTab()));
+    testWidgets('lists the payments with when each is due', (tester) async {
+      await show(tester, const ObligationsScreen());
 
-      expect(find.text('متأخر (1)'), findsOneWidget);
-      expect(find.text('الأسبوع ده (1)'), findsOneWidget);
-      expect(find.text('بعدين (2)'), findsOneWidget);
-      expect(find.text('متأخر يومين'), findsOneWidget);
-      expect(find.text('بعد 3 أيام'), findsOneWidget);
-      expect(find.text('3 من 12 · قسط الموبايل'), findsNothing);
+      expect(find.text('بتدفع كل شهر'), findsOneWidget);
+      expect(find.text('فاتورة الكهرباء'), findsOneWidget);
+      expect(find.text('قسط الموبايل'), findsOneWidget);
       expect(find.textContaining('3 من 12'), findsOneWidget);
     });
 
     testWidgets('a filter chip narrows the list to one kind', (tester) async {
-      await show(tester, const Scaffold(body: RecurringTab()));
+      await show(tester, const ObligationsScreen());
 
       await tester.tap(find.text('أقساط'));
       await tester.pumpAndSettle();
@@ -143,7 +144,7 @@ void main() {
     ) async {
       await show(
         tester,
-        const Scaffold(body: RecurringTab()),
+        const ObligationsScreen(),
         finance: FakeFinance(suggestions: [suggestionJson()]),
       );
 
@@ -152,7 +153,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('سبوتيفاي'), findsWidgets);
-      await tester.tap(find.text('ضيف الدفعة'));
+      await tester.tap(find.text('احفظ الالتزام'));
       await tester.pumpAndSettle();
 
       final body = fake.createdRecurring.single;
@@ -211,19 +212,18 @@ void main() {
     ) async {
       await show(tester, const AccountDetailScreen(id: 'acc-card'));
 
-      expect(find.text('الكارت'), findsOneWidget);
-      expect(find.text('عليك'), findsOneWidget);
-      expect(find.text('استخدمت 24%'), findsOneWidget);
-      expect(find.textContaining('المتاح'), findsOneWidget);
-      expect(find.textContaining('27 يوم'), findsOneWidget);
-      expect(find.text('الحد الأدنى للسداد'), findsOneWidget);
-      expect(find.text('ادفع الكارت'), findsOneWidget);
+      expect(find.text('بطاقاتك'), findsOneWidget);
+      expect(find.text('مستخدم'), findsOneWidget);
+      expect(find.text('من حد'), findsOneWidget);
+      expect(find.text('آخر ميعاد للسداد: 10 يناير'), findsOneWidget);
+      expect(find.textContaining('الحد الأدنى'), findsOneWidget);
+      expect(find.text('سدّد'), findsOneWidget);
     });
 
     testWidgets('a bank account has no card panel', (tester) async {
       await show(tester, const AccountDetailScreen(id: 'acc-1'));
 
-      expect(find.text('الكارت'), findsNothing);
+      expect(find.text('مستخدم'), findsNothing);
     });
 
     testWidgets('pay card opens the record sheet as a transfer to it', (
@@ -231,27 +231,11 @@ void main() {
     ) async {
       await show(tester, const AccountDetailScreen(id: 'acc-card'));
 
-      await tester.ensureVisible(find.text('ادفع الكارت'));
-      await tester.tap(find.text('ادفع الكارت'));
+      await tester.tap(find.text('سدّد'));
       await tester.pumpAndSettle();
 
       expect(find.byType(TransferScreen), findsOneWidget);
       expect(find.text('كارت CIB'), findsWidgets);
     });
-  });
-
-  testWidgets('the planning tabs switch between budgets and payments', (
-    tester,
-  ) async {
-    await show(tester, const PlanningScreen());
-
-    expect(find.text('صرفت من ميزانياتك'), findsOneWidget);
-    expect(find.text('بتدفع كل شهر'), findsNothing);
-
-    await tester.tap(find.text('المدفوعات المتكررة'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('بتدفع كل شهر'), findsOneWidget);
-    expect(find.text('صرفت من ميزانياتك'), findsNothing);
   });
 }

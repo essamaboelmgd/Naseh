@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
 import 'package:naseh/features/debts/presentation/debt_detail_screen.dart';
+import 'package:naseh/features/debts/presentation/debts_screen.dart';
 import 'package:naseh/features/debts/presentation/statement_screen.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
-import 'package:naseh/features/planning/presentation/planning_screen.dart';
 import 'package:naseh/features/splits/presentation/split_builder_screen.dart';
 import 'package:naseh/features/splits/presentation/split_detail_screen.dart';
 
@@ -32,13 +32,8 @@ void main() {
   }
 
   testWidgets('debts tab', (tester) async {
-    await show(tester, const PlanningScreen());
-    await tester.tap(find.text('الديون'));
-    await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(PlanningScreen),
-      matchesGoldenFile('debts.png'),
-    );
+    await show(tester, const DebtsScreen());
+    await expectLater(find.byType(DebtsScreen), matchesGoldenFile('debts.png'));
   });
 
   testWidgets('debt detail', (tester) async {

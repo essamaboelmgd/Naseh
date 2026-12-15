@@ -1,21 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/widgets/naseh_app_bar.dart';
-import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/logo.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../soon/coming_soon_screen.dart';
 import 'debt_style.dart';
-import 'debt_widgets.dart';
 
-final _day = DateFormat('d MMM y', 'ar_EG');
+final _short = DateFormat('dd/MM', 'ar_EG');
+final _long = DateFormat('d MMMM y', 'ar_EG');
 
-/// Every debt and payment with one person, with the balance after each line.
+/// The statement of an account with one person, laid out as the sheet that
+/// gets shared with them.
 class StatementScreen extends ConsumerWidget {
   const StatementScreen({super.key, required this.id});
 
@@ -26,171 +33,179 @@ class StatementScreen extends ConsumerWidget {
     final async = ref.watch(personStatementProvider(id));
     final statement = async.value;
     return Scaffold(
-      appBar: const NasehAppBar(),
+      backgroundColor: NasehExtraColors.paperBackdrop,
+      appBar: NasehAppBar(
+        title: 'كشف حساب',
+        action: NasehIconButton(
+          icon: Lucide.download,
+          tooltip: 'حفظ PDF',
+          onPressed: () => context.push(SoonFeature.statementShare.location),
+        ),
+      ),
       body: statement == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
               onRetry: () => ref.invalidate(personStatementProvider(id)),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 34),
               children: [
-                Text(
-                  'كشف حساب ${statement.person.name}',
-                  style: NasehTextStyles.h1,
-                ),
-                const SizedBox(height: 16),
-                if (statement.currencies.isEmpty)
-                  const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: QuietText('مفيش حركات لسه.')),
+                for (final currency in statement.currencies)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _Document(
+                      person: statement.person,
+                      currency: currency,
                     ),
                   ),
-                for (final currency in statement.currencies)
-                  _CurrencySection(currency: currency),
+                if (statement.currencies.isEmpty)
+                  Text(
+                    'مفيش حركات لسه.',
+                    textAlign: TextAlign.center,
+                    style: NasehType.body.copyWith(color: NasehColors.ink600),
+                  ),
+                const SizedBox(height: 14),
+                NasehButton(
+                  label: 'ابعته على واتساب',
+                  variant: NasehButtonVariant.brand,
+                  icon: Lucide.send,
+                  onPressed: () =>
+                      context.push(SoonFeature.statementShare.location),
+                ),
+                const SizedBox(height: 14),
+                NasehButton(
+                  label: 'حفظ PDF',
+                  variant: NasehButtonVariant.secondary,
+                  icon: Lucide.download,
+                  onPressed: () =>
+                      context.push(SoonFeature.statementShare.location),
+                ),
               ],
             ),
     );
   }
 }
 
-class _CurrencySection extends StatelessWidget {
-  const _CurrencySection({required this.currency});
+class _Document extends StatelessWidget {
+  const _Document({required this.person, required this.currency});
 
+  final PersonRef person;
   final StatementCurrency currency;
 
   @override
   Widget build(BuildContext context) {
-    final totals = currency.totals;
-    final code = currency.currency;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final entries = currency.entries;
+    final balance = currency.totals.balance;
+    final muted = NasehType.micro.copyWith(color: NasehColors.ink600);
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: NasehColors.bgSurface,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 20,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Row(
+            spacing: 8,
             children: [
-              const QuietText('الرصيد'),
-              MoneyText(
-                totals.balance,
-                currency: code,
-                style: NasehTextStyles.numberL,
-                signed: true,
-                color: totals.balance < 0 ? NasehColors.danger500 : null,
+              const LogoMark(size: 28),
+              Expanded(
+                child: Text('كشف حساب · ${person.name}', style: NasehType.h3),
               ),
-              const SizedBox(height: 8),
-              _Total(label: 'سلّفته', value: totals.lent, currency: code),
-              _Total(
-                label: 'رجّعلك',
-                value: totals.receivedBack,
-                currency: code,
-              ),
-              _Total(
-                label: 'استلفت منه',
-                value: totals.borrowed,
-                currency: code,
-              ),
-              _Total(label: 'سدّدتله', value: totals.paidBack, currency: code),
-              const Divider(height: 24, color: NasehColors.lineDefault),
-              for (final entry in currency.entries)
-                _EntryRow(entry: entry, currency: code),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Total extends StatelessWidget {
-  const _Total({
-    required this.label,
-    required this.value,
-    required this.currency,
-  });
-
-  final String label;
-  final int value;
-  final String currency;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Expanded(child: QuietText(label)),
-          MoneyText(value, currency: currency),
+          if (entries.isNotEmpty)
+            Text(
+              'من ${_long.format(entries.first.date.toLocal())} '
+              'لـ ${_long.format(entries.last.date.toLocal())} · اتعمل بـ ناصح',
+              style: NasehType.caption.copyWith(color: NasehColors.ink600),
+            ),
+          const _Rule(),
+          Row(
+            children: [
+              Expanded(child: Text('البيان', style: muted)),
+              Expanded(child: Text('المبلغ', style: muted)),
+              Expanded(child: Text('الرصيد', style: muted)),
+            ],
+          ),
+          for (final entry in entries) _Line(entry: entry),
+          const _Rule(),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  balance == 0
+                      ? 'خلصتوا حسابكم'
+                      : balance > 0
+                      ? 'الصافي: ${person.name} عليه'
+                      : 'الصافي: عليك لـ${person.name}',
+                  style: NasehType.bodyStrong,
+                ),
+              ),
+              MoneyText(
+                balance.abs(),
+                currency: currency.currency,
+                color: balance < 0
+                    ? NasehColors.danger500
+                    : NasehColors.brand600,
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _EntryRow extends StatelessWidget {
-  const _EntryRow({required this.entry, required this.currency});
+class _Rule extends StatelessWidget {
+  const _Rule();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Divider(height: 1, thickness: 1, color: NasehColors.lineDefault);
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.entry});
 
   final StatementEntry entry;
-  final String currency;
 
   @override
   Widget build(BuildContext context) {
-    final isDebt = entry.kind == StatementKind.debt;
-    final towardsUser = (entry.direction == DebtDirection.lent) == isDebt;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          IconBadge(
-            icon: isDebt ? Lucide.receipt : Lucide.check,
-            tone: isDebt ? 'orange' : 'green',
-            size: 36,
+    final change = statementRaisesBalance(entry)
+        ? formatAmount(entry.amount)
+        : '− ${formatAmount(entry.amount)}';
+    final cell = NasehType.captionMedium.copyWith(color: NasehColors.ink900);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            '${_short.format(entry.date.toLocal())} · '
+            '${statementEntryLabel(entry)}',
+            style: NasehType.caption.copyWith(color: NasehColors.ink900),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: NasehTextStyles.bodyStrong,
-                ),
-                QuietText(
-                  '${statementEntryLabel(entry)} · ${_day.format(entry.date.toLocal())}',
-                ),
-              ],
-            ),
+        ),
+        Expanded(
+          child: Text(change, textDirection: TextDirection.rtl, style: cell),
+        ),
+        Expanded(
+          child: Text(
+            formatAmount(entry.runningBalance),
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.start,
+            style: cell,
           ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              MoneyText(
-                towardsUser ? entry.amount : -entry.amount,
-                currency: currency,
-                signed: true,
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const QuietText('الرصيد '),
-                  Text(
-                    formatSigned(entry.runningBalance),
-                    textDirection: TextDirection.ltr,
-                    style: NasehTextStyles.caption.copyWith(
-                      color: NasehColors.ink600,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

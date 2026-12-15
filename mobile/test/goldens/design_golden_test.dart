@@ -6,11 +6,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:naseh/features/accounts/presentation/account_detail_screen.dart';
 import 'package:naseh/features/accounts/presentation/accounts_screen.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
+import 'package:naseh/features/budgets/presentation/budget_detail_screen.dart';
+import 'package:naseh/features/budgets/presentation/budgets_screen.dart';
+import 'package:naseh/features/debts/presentation/debts_screen.dart';
+import 'package:naseh/features/debts/presentation/person_screen.dart';
+import 'package:naseh/features/debts/presentation/statement_screen.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
+import 'package:naseh/features/finance/data/planning_models.dart';
 import 'package:naseh/features/home/presentation/home_screen.dart';
 import 'package:naseh/features/home/presentation/home_shell.dart';
 import 'package:naseh/features/record/presentation/record_sheet.dart';
 import 'package:naseh/features/record/presentation/transfer_screen.dart';
+import 'package:naseh/features/recurring/application/recurring_form.dart';
+import 'package:naseh/features/recurring/presentation/obligations_screen.dart';
+import 'package:naseh/features/recurring/presentation/recurring_form_screen.dart';
 import 'package:naseh/features/transactions/presentation/transaction_detail_screen.dart';
 import 'package:naseh/features/transactions/presentation/transactions_screen.dart';
 
@@ -138,6 +147,83 @@ void main() {
       pushed: true,
     );
     await expectGolden('b7_account_detail');
+  });
+
+  testWidgets('C1 budgets', (tester) async {
+    await show(
+      tester,
+      const BudgetsScreen(),
+      finance: DesignFinance(budgets: designMonthBudgets()),
+      tab: 2,
+    );
+    await expectGolden('c1_budgets');
+  });
+
+  testWidgets('C2 budget detail', (tester) async {
+    await show(
+      tester,
+      const BudgetDetailScreen(id: 'bud-food'),
+      finance: DesignFinance(budgets: designMonthBudgets()),
+      pushed: true,
+    );
+    await expectGolden('c2_budget_detail');
+  });
+
+  testWidgets('C6 obligations', (tester) async {
+    await show(
+      tester,
+      ObligationsScreen(clock: () => designDay),
+      finance: DesignFinance(recurring: designRecurring()),
+      tab: 2,
+    );
+    await expectGolden('c6_obligations');
+  });
+
+  testWidgets('C7 add obligation', (tester) async {
+    await show(
+      tester,
+      RecurringFormScreen(
+        prefill: RecurringForm(
+          kind: RecurringKind.subscription,
+          amount: '240',
+          accountId: 'acc-bank',
+          nextDueDate: DateTime(2026, 12, 19),
+        ),
+      ),
+      pushed: true,
+    );
+    tester
+        .state<EditableTextState>(find.byType(EditableText).at(1))
+        .widget
+        .focusNode
+        .requestFocus();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await expectGolden('c7_add_obligation');
+  });
+
+  testWidgets('D1 debts and people', (tester) async {
+    await show(tester, const DebtsScreen(), tab: 0);
+    await expectGolden('d1_debts');
+  });
+
+  testWidgets('D2 person', (tester) async {
+    await show(tester, const PersonScreen(id: 'per-ahmed'), pushed: true);
+    await expectGolden('d2_person');
+  });
+
+  testWidgets('D3 statement', (tester) async {
+    await show(tester, const StatementScreen(id: 'per-ahmed'), pushed: true);
+    await expectGolden('d3_statement');
+  });
+
+  testWidgets('D7 credit card', (tester) async {
+    await show(
+      tester,
+      AccountDetailScreen(id: 'acc-card', clock: () => designDay),
+      pushed: true,
+    );
+    await expectGolden('d7_credit_card');
   });
 }
 

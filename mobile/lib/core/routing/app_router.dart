@@ -11,7 +11,9 @@ import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/accounts/presentation/account_detail_screen.dart';
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/budgets/presentation/budget_detail_screen.dart';
+import '../../features/budgets/presentation/budgets_screen.dart';
 import '../../features/debts/presentation/debt_detail_screen.dart';
+import '../../features/debts/presentation/debts_screen.dart';
 import '../../features/debts/presentation/person_screen.dart';
 import '../../features/debts/presentation/statement_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
@@ -19,7 +21,7 @@ import '../../features/home/presentation/home_shell.dart';
 import '../../features/lock/application/lock_controller.dart';
 import '../../features/lock/presentation/pin_setup_screen.dart';
 import '../../features/lock/presentation/unlock_screen.dart';
-import '../../features/planning/presentation/planning_screen.dart';
+import '../../features/recurring/presentation/obligations_screen.dart';
 import '../../features/recurring/presentation/recurring_detail_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/soon/coming_soon_screen.dart';
@@ -104,6 +106,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'accounts',
                     builder: (_, _) => const AccountsScreen(),
                   ),
+                  GoRoute(
+                    path: 'debts',
+                    builder: (_, _) => const DebtsScreen(),
+                  ),
                 ],
               ),
             ],
@@ -120,13 +126,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/planning',
-                builder: (_, state) => PlanningScreen(
-                  initialTab: switch (state.uri.queryParameters['tab']) {
-                    'recurring' => PlanningScreen.recurringTab,
-                    'debts' => PlanningScreen.debtsTab,
-                    _ => 0,
-                  },
-                ),
+                builder: (_, _) => const BudgetsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'obligations',
+                    builder: (_, _) => const ObligationsScreen(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -166,7 +172,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             RecurringDetailScreen(id: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/debts', redirect: (_, _) => '/planning?tab=debts'),
       GoRoute(
         path: '/debts/:id',
         builder: (_, state) =>

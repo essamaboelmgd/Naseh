@@ -20,7 +20,7 @@ class UpcomingCard extends StatelessWidget {
           SectionHeader(
             title: 'مدفوعات جاية',
             action: 'الكل',
-            onTap: () => context.go('/planning?tab=recurring'),
+            onTap: () => context.go('/planning/obligations'),
           ),
           const SizedBox(height: 6),
           for (final item in items) RecurringTile(item: item),

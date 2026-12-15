@@ -4,10 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/core/theme/app_theme.dart';
 import 'package:naseh/features/debts/presentation/debt_detail_screen.dart';
+import 'package:naseh/features/debts/presentation/debts_screen.dart';
 import 'package:naseh/features/debts/presentation/person_screen.dart';
 import 'package:naseh/features/debts/presentation/statement_screen.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
-import 'package:naseh/features/planning/presentation/planning_screen.dart';
 import 'package:naseh/features/splits/presentation/split_builder_screen.dart';
 import 'package:naseh/features/splits/presentation/split_detail_screen.dart';
 import 'package:naseh/features/splits/presentation/splits_screen.dart';
@@ -42,60 +42,38 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openDebtsTab(WidgetTester tester) async {
-    await show(tester, const PlanningScreen());
-    await tester.tap(find.text('الديون'));
-    await tester.pumpAndSettle();
-  }
+  group('debts screen', () {
+    testWidgets('lists the people with what they owe and the totals', (
+      tester,
+    ) async {
+      await show(tester, const DebtsScreen());
 
-  group('debts tab', () {
-    testWidgets('lists what people owe, grouped by person', (tester) async {
-      await openDebtsTab(tester);
-
+      expect(find.text('ليك عند الناس'), findsOneWidget);
+      expect(find.text('عليك للناس'), findsOneWidget);
       expect(find.text('علي'), findsOneWidget);
-      expect(find.text('سارة'), findsOneWidget);
-      expect(find.text('عمر'), findsNothing);
-      expect(find.text('سلفة الإيجار'), findsOneWidget);
-      expect(find.text('غدا'), findsOneWidget);
-      expect(find.text('دينين'), findsOneWidget);
-      expect(find.byTooltip('قسّم فاتورة'), findsOneWidget);
+      expect(find.byTooltip('دين جديد'), findsOneWidget);
+      expect(find.text('فواتير متقسمة'), findsOneWidget);
       expect(find.textContaining('الديون اللي عليك كبيرة'), findsOneWidget);
     });
 
-    testWidgets('the other segment shows what the user owes', (tester) async {
-      await openDebtsTab(tester);
+    testWidgets('a chip narrows the list to people the user owes', (
+      tester,
+    ) async {
+      await show(tester, const DebtsScreen());
 
       await tester.tap(find.text('عليك').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('عمر'), findsOneWidget);
       expect(find.text('علي'), findsNothing);
-    });
-
-    testWidgets('settling the selected debts calls the repository', (
-      tester,
-    ) async {
-      await openDebtsTab(tester);
-
-      await tester.tap(find.text('تحديد'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('سلفة الإيجار'));
-      await press(tester, find.text('كشف الدكتور'));
-      await press(tester, find.textContaining('سدد المحدد (2)'));
-      expect(find.text('من غير حساب'), findsWidgets);
-
-      await tester.tap(find.text('سدد').last);
-      await tester.pumpAndSettle();
-
-      expect(fake.settledDebts.single, ['debt-1', 'debt-3']);
+      expect(find.text('مفيش حد هنا.'), findsOneWidget);
     });
   });
 
   testWidgets('a person screen settles everything they owe', (tester) async {
     await show(tester, const PersonScreen(id: 'per-ali'));
 
-    expect(find.text('ألو'), findsOneWidget);
-    await press(tester, find.text('سدد الكل'));
+    expect(find.text('علي عليه ليك'), findsOneWidget);
+    await press(tester, find.text('سجّل سداد'));
     await press(tester, find.text('سجّل الاستلام'));
 
     expect(fake.settledPeople.single.$1, 'per-ali');
@@ -152,9 +130,10 @@ void main() {
   testWidgets('a statement shows the running balance', (tester) async {
     await show(tester, const StatementScreen(id: 'per-ali'));
 
-    expect(find.text('كشف حساب علي'), findsOneWidget);
-    expect(find.text('+ 1,300'), findsWidgets);
-    expect(find.text('+ 800'), findsOneWidget);
+    expect(find.text('كشف حساب · علي'), findsOneWidget);
+    expect(find.text('1,300'), findsWidgets);
+    expect(find.text('800'), findsOneWidget);
+    expect(find.text('الصافي: علي عليه'), findsOneWidget);
   });
 
   group('debt transactions', () {

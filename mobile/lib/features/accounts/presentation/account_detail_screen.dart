@@ -17,7 +17,10 @@ import '../../finance/data/transaction_filter.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import 'account_detail_parts.dart';
+import '../../record/application/record_form.dart';
+import '../../record/presentation/record_sheet.dart';
 import 'account_sheet.dart';
+import 'adjust_balance_dialog.dart';
 import 'card_summary_panel.dart';
 
 const _recentLimit = 10;
@@ -90,7 +93,12 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
   }
 
   Future<void> _openMenu(Account account) async {
-    final action = await showAccountMenu(context, account, busy: _busy);
+    final action = await showAccountMenu(
+      context,
+      account,
+      busy: _busy,
+      withShortcuts: account.isCreditCard,
+    );
     if (action == null || !mounted) return;
     switch (action) {
       case AccountAction.edit:
@@ -102,6 +110,16 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
         );
       case AccountAction.delete:
         await _delete();
+      case AccountAction.record:
+        await showRecordSheet(context, accountId: account.id);
+      case AccountAction.transfer:
+        await showRecordSheet(
+          context,
+          accountId: account.id,
+          type: RecordType.transfer,
+        );
+      case AccountAction.adjust:
+        await showAdjustBalanceDialog(context, account);
     }
   }
 
@@ -112,9 +130,19 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
 
     return Scaffold(
       appBar: NasehAppBar(
-        title: detail?.account.name ?? '',
+        title: detail == null
+            ? ''
+            : detail.account.isCreditCard
+            ? 'بطاقاتك'
+            : detail.account.name,
         action: detail == null
             ? null
+            : detail.account.isCreditCard
+            ? NasehIconButton(
+                icon: Lucide.plus,
+                tooltip: 'ضيف حساب',
+                onPressed: () => showAccountSheet(context),
+              )
             : NasehIconButton(
                 icon: Lucide.more,
                 tooltip: 'خيارات الحساب',
@@ -129,16 +157,23 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
               children: [
-                BalanceCard(detail: detail),
-                const SizedBox(height: 14),
-                AccountShortcuts(account: detail.account),
-                ErrorText(_error),
-                if (detail.account.isCreditCard) ...[
+                if (detail.account.isCreditCard)
+                  GestureDetector(
+                    onLongPress: () => _openMenu(detail.account),
+                    child: CardSummaryPanel(account: detail.account),
+                  )
+                else ...[
+                  BalanceCard(detail: detail),
                   const SizedBox(height: 14),
-                  CardSummaryPanel(account: detail.account),
+                  AccountShortcuts(account: detail.account),
                 ],
+                ErrorText(_error),
                 const SizedBox(height: 14),
-                _Recent(accountId: widget.id, now: widget.clock()),
+                _Recent(
+                  accountId: widget.id,
+                  now: widget.clock(),
+                  isCard: detail.account.isCreditCard,
+                ),
               ],
             ),
     );
@@ -146,10 +181,15 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
 }
 
 class _Recent extends ConsumerWidget {
-  const _Recent({required this.accountId, required this.now});
+  const _Recent({
+    required this.accountId,
+    required this.now,
+    required this.isCard,
+  });
 
   final String accountId;
   final DateTime now;
+  final bool isCard;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -162,8 +202,8 @@ class _Recent extends ConsumerWidget {
       spacing: 14,
       children: [
         SectionHeader(
-          title: 'عمليات الحساب',
-          action: 'عرض الكل',
+          title: isCard ? 'عمليات البطاقة' : 'عمليات الحساب',
+          action: isCard ? 'الكل' : 'عرض الكل',
           onTap: () => context.push('/accounts/$accountId/transactions'),
         ),
         if (items == null)

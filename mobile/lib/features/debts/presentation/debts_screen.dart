@@ -1,0 +1,415 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/format.dart';
+import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/theme/naseh_design.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/advisor_tip.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/widgets/naseh_card.dart';
+import '../../../core/widgets/naseh_chip.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
+import '../../finance/application/finance_providers.dart';
+import '../../finance/data/debt_filter.dart';
+import '../../finance/data/debt_models.dart';
+import '../../finance/presentation/finance_widgets.dart';
+import '../../home/presentation/home_shell.dart';
+import '../../soon/coming_soon_screen.dart';
+import 'debt_sheet.dart';
+import 'debt_style.dart';
+
+enum _PeopleFilter {
+  all('الكل'),
+  lent('ليك'),
+  borrowed('عليك'),
+  settled('خلصانين');
+
+  const _PeopleFilter(this.label);
+
+  final String label;
+
+  bool matches(Person person) {
+    final net = person.balance.net;
+    return switch (this) {
+      all => true,
+      lent => net > 0,
+      borrowed => net < 0,
+      settled => net == 0,
+    };
+  }
+}
+
+/// Everyone the user owes or is owed by, with the total each way.
+class DebtsScreen extends ConsumerStatefulWidget {
+  const DebtsScreen({super.key});
+
+  @override
+  ConsumerState<DebtsScreen> createState() => _DebtsScreenState();
+}
+
+class _DebtsScreenState extends ConsumerState<DebtsScreen> {
+  _PeopleFilter _filter = _PeopleFilter.all;
+  bool _searching = false;
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final people = ref.watch(peopleProvider(_query));
+    final summary = ref.watch(debtsProvider(const DebtFilter())).value?.summary;
+    final list = people.value?.people;
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref
+              ..invalidate(peopleProvider)
+              ..invalidate(debtsProvider);
+            await ref
+                .read(peopleProvider(_query).future)
+                .then<void>((_) {}, onError: (Object _) {});
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, bottomNavClearance),
+            children: [
+              PageHeader(
+                title: 'الديون والناس',
+                actions: [
+                  NasehIconButton(
+                    icon: Lucide.plus,
+                    tooltip: 'دين جديد',
+                    style: NasehIconStyle.ink,
+                    onPressed: () =>
+                        showDebtSheet(context, direction: DebtDirection.lent),
+                  ),
+                  NasehIconButton(
+                    icon: _searching ? Lucide.close : Lucide.search,
+                    tooltip: 'دوّر على شخص',
+                    onPressed: () => setState(() {
+                      _searching = !_searching;
+                      if (!_searching) _query = '';
+                    }),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              if (_searching) ...[
+                TextField(
+                  autofocus: true,
+                  onChanged: (value) => setState(() => _query = value.trim()),
+                  decoration: const InputDecoration(
+                    hintText: 'دوّر بالاسم',
+                    prefixIcon: Icon(Icons.search),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
+              if (list == null)
+                AsyncBody(
+                  error: people.hasError ? errorMessage(people.error!) : null,
+                  onRetry: () => ref.invalidate(peopleProvider(_query)),
+                )
+              else
+                ..._content(context, list, summary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _content(
+    BuildContext context,
+    List<Person> everyone,
+    DebtSummary? summary,
+  ) {
+    if (everyone.isEmpty && _query.isEmpty) {
+      return [const _EmptyPeople()];
+    }
+    final shown = [
+      for (final person in everyone)
+        if (_filter.matches(person)) person,
+    ];
+    return [
+      if (summary != null) ...[
+        _Totals(summary: summary, people: everyone),
+        const SizedBox(height: 14),
+      ],
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final filter in _PeopleFilter.values)
+            NasehChip(
+              label: filter.label,
+              selected: filter == _filter,
+              onTap: () => setState(() => _filter = filter),
+            ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      NasehCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        child: shown.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'مفيش حد هنا.',
+                  style: NasehType.body.copyWith(color: NasehColors.ink600),
+                ),
+              )
+            : Column(
+                children: [
+                  for (final person in shown) _PersonRow(person: person),
+                ],
+              ),
+      ),
+      if (summary != null && summary.highDebt) ...[
+        const SizedBox(height: 14),
+        const _HighDebtWarning(),
+      ],
+      const SizedBox(height: 14),
+      AdvisorTip(
+        body: 'قريبًا هيفكّرك ناصح بالديون المتأخرة.',
+        onTap: () => context.push(SoonFeature.naseh.location),
+      ),
+      const SizedBox(height: 14),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          onPressed: () => context.push('/splits'),
+          child: const Text('فواتير متقسمة'),
+        ),
+      ),
+    ];
+  }
+}
+
+class _Totals extends StatelessWidget {
+  const _Totals({required this.summary, required this.people});
+
+  final DebtSummary summary;
+  final List<Person> people;
+
+  @override
+  Widget build(BuildContext context) {
+    final owedTo = people.where((p) => p.balance.net > 0).length;
+    final owing = people.where((p) => p.balance.net < 0).length;
+    return Row(
+      spacing: 10,
+      children: [
+        Expanded(
+          child: _TotalCard(
+            label: 'ليك عند الناس',
+            value: summary.lent,
+            currency: summary.currency,
+            color: NasehColors.brand600,
+            footer: owedTo == 0 ? 'مفيش حد' : 'عند ${_people(owedTo)}',
+          ),
+        ),
+        Expanded(
+          child: _TotalCard(
+            label: 'عليك للناس',
+            value: summary.borrowed,
+            currency: summary.currency,
+            color: NasehColors.danger500,
+            footer: owing == 0 ? 'مفيش حد' : 'لـ${_people(owing)}',
+          ),
+        ),
+      ],
+    );
+  }
+
+  static String _people(int count) =>
+      count == 1 ? 'شخص واحد' : '${formatCount(count)} أشخاص';
+}
+
+class _TotalCard extends StatelessWidget {
+  const _TotalCard({
+    required this.label,
+    required this.value,
+    required this.currency,
+    required this.color,
+    required this.footer,
+  });
+
+  final String label;
+  final int value;
+  final String currency;
+  final Color color;
+  final String footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    return SizedBox(
+      width: double.infinity,
+      child: NasehCard(
+        radius: 18,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
+          children: [
+            Text(label, style: muted),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 6,
+              children: [
+                Text(
+                  formatAmount(value),
+                  textDirection: TextDirection.ltr,
+                  style: NasehType.numberM.copyWith(color: color),
+                ),
+                Text(
+                  currencyLabel(currency),
+                  style: NasehType.captionMedium.copyWith(
+                    color: NasehColors.ink600,
+                  ),
+                ),
+              ],
+            ),
+            Text(footer, style: muted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({required this.person});
+
+  final Person person;
+
+  @override
+  Widget build(BuildContext context) {
+    final net = person.balance.net;
+    final settled = net == 0;
+    final color = settled
+        ? NasehColors.ink600
+        : net > 0
+        ? NasehColors.brand600
+        : NasehColors.danger500;
+    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    return InkWell(
+      key: ValueKey('person-${person.id}'),
+      onTap: () => context.push('/people/${person.id}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          spacing: 12,
+          children: [
+            PersonAvatar(name: person.name),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 1,
+                children: [
+                  Text(person.name, style: NasehType.bodyStrong),
+                  Row(
+                    spacing: 3,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          settled && person.debtCount > 0
+                              ? 'خلصتوا حسابكم'
+                              : _count(person.debtCount),
+                          style: muted,
+                        ),
+                      ),
+                      if (settled && person.debtCount > 0)
+                        const LucideIcon(
+                          Lucide.check,
+                          size: 12,
+                          color: NasehColors.ink600,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 1,
+              children: [
+                Text(
+                  formatMoney(net.abs(), currency: person.balance.currency),
+                  style: NasehType.bodyStrong.copyWith(color: color),
+                ),
+                Text(
+                  settled
+                      ? 'خلصان'
+                      : net > 0
+                      ? 'ليك'
+                      : 'عليك',
+                  style: muted,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _count(int count) => count == 0
+      ? 'من غير ديون'
+      : count == 1
+      ? 'دين واحد'
+      : '${debtCount(count)} مفتوحين';
+}
+
+class _HighDebtWarning extends StatelessWidget {
+  const _HighDebtWarning();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: NasehCard(
+        color: NasehColors.warning50,
+        bordered: false,
+        child: Row(
+          spacing: 12,
+          children: [
+            const LucideIcon(Lucide.alert, color: NasehColors.warning500),
+            Expanded(
+              child: Text(
+                'الديون اللي عليك كبيرة بالنسبة لدخلك. ابدأ بسداد الأكبر.',
+                style: NasehType.bodyStrong,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyPeople extends StatelessWidget {
+  const _EmptyPeople();
+
+  @override
+  Widget build(BuildContext context) {
+    return EmptyState(
+      icon: Lucide.users,
+      title: 'مفيش ديون',
+      body: 'سجّل اللي سلّفته أو استلفته، وهنفكّرك بيه.',
+      action: Builder(
+        builder: (context) => TextButton(
+          onPressed: () =>
+              showDebtSheet(context, direction: DebtDirection.lent),
+          child: const Text('دين جديد'),
+        ),
+      ),
+    );
+  }
+}

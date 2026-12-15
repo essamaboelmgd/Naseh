@@ -19,9 +19,10 @@ import '../../record/presentation/record_fields.dart';
 import '../application/budget_form.dart';
 import 'budget_style.dart';
 
-/// Opens the sheet to add a budget, or to edit [editing].
-Future<void> showBudgetSheet(BuildContext context, {Budget? editing}) =>
-    showModalBottomSheet<void>(
+/// Opens the sheet to add a budget, or to edit [editing]. Completes with true
+/// when the budget was deleted.
+Future<bool?> showBudgetSheet(BuildContext context, {Budget? editing}) =>
+    showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -97,6 +98,57 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
 
   void _update(BudgetForm Function(BudgetForm form) change) =>
       setState(() => _form = change(_snapshot()));
+
+  Future<void> _change(
+    Future<void> Function(FinanceActions actions, String id) action, {
+    required bool deleted,
+  }) async {
+    setState(() {
+      _saving = true;
+      _serverError = null;
+    });
+    final navigator = Navigator.of(context);
+    try {
+      await action(ref.read(financeActionsProvider), _editing!.id);
+      navigator.pop(deleted);
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _serverError = error.message;
+        });
+      }
+    }
+  }
+
+  Future<void> _archive() => _change(
+    (actions, id) =>
+        actions.updateBudget(id, {'archived': !_editing!.archived}),
+    deleted: false,
+  );
+
+  Future<void> _delete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تمسح الميزانية؟'),
+        content: const Text('العمليات نفسها مش هتتمسح.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
+            child: const Text('امسح الميزانية'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _change((actions, id) => actions.deleteBudget(id), deleted: true);
+  }
 
   List<Category> get _choices => [
     for (final category in widget.categories)
@@ -219,6 +271,32 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
                 ),
               ),
               ErrorText(_serverError),
+              if (editing) ...[
+                const SizedBox(height: 16),
+                Row(
+                  spacing: 10,
+                  children: [
+                    Expanded(
+                      child: NasehButton(
+                        label: _editing!.archived
+                            ? 'رجّعها من الأرشيف'
+                            : 'أرشف الميزانية',
+                        variant: NasehButtonVariant.secondary,
+                        size: NasehButtonSize.medium,
+                        onPressed: _saving ? null : _archive,
+                      ),
+                    ),
+                    Expanded(
+                      child: NasehButton(
+                        label: 'امسح الميزانية',
+                        variant: NasehButtonVariant.danger,
+                        size: NasehButtonSize.medium,
+                        onPressed: _saving ? null : _delete,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

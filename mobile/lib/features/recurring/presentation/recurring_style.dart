@@ -26,6 +26,16 @@ const frequencyLabels = {
   RecurringFrequency.yearly: 'كل سنة',
 };
 
+const frequencyAdjectives = {
+  RecurringFrequency.weekly: 'أسبوعي',
+  RecurringFrequency.monthly: 'شهري',
+  RecurringFrequency.quarterly: 'ربع سنوي',
+  RecurringFrequency.yearly: 'سنوي',
+};
+
+/// Indexed by [DateTime.weekday] - 1.
+const weekdayNames = ['اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت', 'أحد'];
+
 const occurrenceLabels = {
   OccurrenceStatus.paid: 'اتدفعت',
   OccurrenceStatus.paidOutside: 'اتدفعت برّه',
@@ -44,7 +54,7 @@ const _kindTones = {
   RecurringKind.installment: 'orange',
 };
 
-IconBadge recurringBadge(RecurringKind kind, {double size = 44}) =>
+IconBadge recurringBadge(RecurringKind kind, {double size = 40}) =>
     IconBadge(icon: _kindIcons[kind]!, tone: _kindTones[kind]!, size: size);
 
 Color recurringColor(RecurringStatus status) => switch (status) {
@@ -52,6 +62,13 @@ Color recurringColor(RecurringStatus status) => switch (status) {
   RecurringStatus.dueSoon => NasehColors.warning500,
   RecurringStatus.upcoming => NasehColors.ink600,
   RecurringStatus.finished => NasehColors.brand600,
+};
+
+Color recurringTint(RecurringStatus status) => switch (status) {
+  RecurringStatus.overdue => NasehColors.danger50,
+  RecurringStatus.dueSoon => NasehColors.warning50,
+  RecurringStatus.upcoming => NasehColors.bgSoft,
+  RecurringStatus.finished => NasehColors.brand50,
 };
 
 /// "النهارده", "متأخر يومين", or "خلص" once every installment is paid.

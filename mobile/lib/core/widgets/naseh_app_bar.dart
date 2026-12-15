@@ -7,13 +7,23 @@ import 'naseh_icon_button.dart';
 
 /// Back button, centred title and one optional action, as in the design.
 class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const NasehAppBar({super.key, this.title = '', this.action, this.showBack});
+  const NasehAppBar({
+    super.key,
+    this.title = '',
+    this.action,
+    this.showBack,
+    this.balanced = true,
+  });
 
   final String title;
   final Widget? action;
 
   /// Defaults to whether there is anywhere to go back to.
   final bool? showBack;
+
+  /// Keeps the title centred on the page when there is no action. Some frames
+  /// let it centre in the room beside the back button instead.
+  final bool balanced;
 
   static const _side = 40.0;
 
@@ -50,8 +60,10 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
                 style: NasehType.h2.copyWith(color: NasehColors.ink900),
               ),
             ),
-            const SizedBox(width: 12),
-            action ?? const SizedBox(width: _side),
+            if (action != null || balanced) ...[
+              const SizedBox(width: 12),
+              action ?? const SizedBox(width: _side),
+            ],
           ],
         ),
       ),

@@ -6,17 +6,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/icons/lucide_icon.dart';
-import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/naseh_card.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_filter.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../soon/coming_soon_screen.dart';
 import 'debt_sheet.dart';
 import 'debt_style.dart';
 import 'debt_widgets.dart';
@@ -139,46 +142,138 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
     ),
   );
 
+  Future<void> _openMenu(Person person) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const LucideIcon(Lucide.edit),
+            title: const Text('تعديل البيانات'),
+            onTap: () {
+              Navigator.pop(sheet);
+              showPersonSheet(context, person);
+            },
+          ),
+          ListTile(
+            enabled: !_busy,
+            leading: const LucideIcon(Lucide.link),
+            title: const Text('ضمّه لشخص تاني'),
+            onTap: () {
+              Navigator.pop(sheet);
+              _merge(person);
+            },
+          ),
+          ListTile(
+            enabled: !_busy,
+            leading: const LucideIcon(
+              Lucide.trash,
+              color: NasehColors.danger500,
+            ),
+            title: Text(
+              'امسح',
+              style: NasehType.body.copyWith(color: NasehColors.danger500),
+            ),
+            onTap: () {
+              Navigator.pop(sheet);
+              _delete(person);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(personProvider(widget.id));
     final person = async.value;
+    final statement = ref.watch(personStatementProvider(widget.id)).value;
     final debts = ref.watch(debtsProvider(DebtFilter(personId: widget.id)));
 
     return Scaffold(
-      appBar: const NasehAppBar(),
+      appBar: NasehAppBar(
+        title: person?.name ?? '',
+        action: person == null
+            ? null
+            : NasehIconButton(
+                icon: Lucide.more,
+                tooltip: 'المزيد',
+                onPressed: () => _openMenu(person),
+              ),
+      ),
       body: person == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
               onRetry: () => ref.invalidate(personProvider(widget.id)),
             )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          : Column(
               children: [
-                _Header(person: person),
-                const SizedBox(height: 16),
-                _SettleActions(
-                  person: person,
-                  busy: _busy,
-                  onSettle: (direction) => _settle(person, direction),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                    children: [
+                      _Header(person: person),
+                      const SizedBox(height: 14),
+                      _Actions(
+                        onRemind: () =>
+                            context.push(SoonFeature.notifications.location),
+                        onStatement: () =>
+                            context.push('/people/${person.id}/statement'),
+                        onSettle: _busy ? null : () => _settleAll(person),
+                        onLend: () => showDebtSheet(
+                          context,
+                          person: person.ref,
+                          direction: DebtDirection.lent,
+                        ),
+                      ),
+                      ErrorText(_error),
+                      const SizedBox(height: 14),
+                      const SectionHeader(title: 'سجل الحساب'),
+                      const SizedBox(height: 14),
+                      _History(statement: statement),
+                      if (debts.value case final list?
+                          when list.items.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        const SectionHeader(title: 'الديون'),
+                        const SizedBox(height: 14),
+                        NasehCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 2,
+                          ),
+                          child: Column(
+                            children: [
+                              for (final debt in list.items)
+                                DebtTile(debt: debt),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                ErrorText(_error),
-                const SizedBox(height: 16),
-                _DebtsCard(
-                  person: person,
-                  debts: debts.value?.items,
-                  failed: debts.hasError,
-                ),
-                const SizedBox(height: 16),
-                _ManageActions(
-                  person: person,
-                  busy: _busy,
-                  onMerge: () => _merge(person),
-                  onDelete: () => _delete(person),
+                _BottomBar(
+                  onLend: () => showDebtSheet(
+                    context,
+                    person: person.ref,
+                    direction: DebtDirection.lent,
+                  ),
+                  onSettle: _busy ? null : () => _settleAll(person),
                 ),
               ],
             ),
     );
+  }
+
+  Future<void> _settleAll(Person person) {
+    final balance = person.balance;
+    final direction = balance.lent >= balance.borrowed
+        ? DebtDirection.lent
+        : DebtDirection.borrowed;
+    return _settle(person, direction);
   }
 }
 
@@ -190,288 +285,190 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final balance = person.balance;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final net = balance.net;
+    final color = net == 0
+        ? NasehColors.ink600
+        : net > 0
+        ? NasehColors.brand600
+        : NasehColors.danger500;
+    final caption = net == 0
+        ? 'خلصتوا حسابكم'
+        : net > 0
+        ? '${person.name} عليه ليك'
+        : 'عليك لـ${person.name}';
+    return Column(
+      spacing: 14,
+      children: [
+        PersonAvatar(name: person.name, size: 56),
+        Text(
+          caption,
+          style: NasehType.body.copyWith(color: NasehColors.ink600),
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 8,
           children: [
-            Row(
-              children: [
-                PersonAvatar(name: person.name, size: 56),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(person.name, style: NasehTextStyles.h2),
-                      if (person.phone != null)
-                        QuietText(formatPhone(person.phone)),
-                    ],
-                  ),
-                ),
-              ],
+            Text(
+              formatAmount(net.abs()),
+              textDirection: TextDirection.ltr,
+              style: NasehType.display.copyWith(color: color),
             ),
-            if (person.aliases.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final alias in person.aliases)
-                    Chip(
-                      label: Text(alias),
-                      backgroundColor: NasehColors.bgSoft,
-                      side: BorderSide.none,
-                      shape: const StadiumBorder(),
-                      labelStyle: NasehTextStyles.captionMedium,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                ],
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                currencyLabel(balance.currency),
+                style: NasehType.h3.copyWith(color: NasehColors.ink600),
               ),
-            ],
-            const SizedBox(height: 20),
-            const QuietText('الصافي'),
-            MoneyText(
-              balance.net,
-              currency: balance.currency,
-              style: NasehTextStyles.numberL,
-              signed: true,
-              color: balance.net < 0 ? NasehColors.danger500 : null,
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _Amount(
-                    label: 'ليك',
-                    value: balance.lent,
-                    currency: balance.currency,
-                    color: NasehColors.brand600,
-                  ),
-                ),
-                Expanded(
-                  child: _Amount(
-                    label: 'عليك',
-                    value: balance.borrowed,
-                    currency: balance.currency,
-                    color: NasehColors.danger500,
-                  ),
-                ),
-              ],
-            ),
-            for (final other in balance.otherCurrencies)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: QuietText(
-                  'وبعملة ${currencyLabel(other.currency)}: '
-                  'ليك ${formatAmount(other.lent)} · عليك ${formatAmount(other.borrowed)}',
-                ),
-              ),
-            if (person.note != null && person.note!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              QuietText(person.note!),
-            ],
           ],
         ),
-      ),
+        for (final other in balance.otherCurrencies)
+          Text(
+            'وبعملة ${currencyLabel(other.currency)}: '
+            'ليك ${formatAmount(other.lent)} · عليك ${formatAmount(other.borrowed)}',
+            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+          ),
+        if (person.note != null && person.note!.isNotEmpty)
+          Text(
+            person.note!,
+            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+          ),
+      ],
     );
   }
 }
 
-class _Amount extends StatelessWidget {
-  const _Amount({
+class _Actions extends StatelessWidget {
+  const _Actions({
+    required this.onRemind,
+    required this.onStatement,
+    required this.onSettle,
+    required this.onLend,
+  });
+
+  final VoidCallback onRemind;
+  final VoidCallback onStatement;
+  final VoidCallback? onSettle;
+  final VoidCallback onLend;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 10,
+      children: [
+        _Action(
+          label: 'فكّره',
+          icon: Lucide.send,
+          style: NasehIconStyle.brandSoft,
+          onTap: onRemind,
+        ),
+        _Action(label: 'كشف PDF', icon: Lucide.download, onTap: onStatement),
+        _Action(label: 'سداد', icon: Lucide.arrowDown, onTap: onSettle),
+        _Action(
+          label: 'سلفة',
+          icon: Lucide.arrowUp,
+          style: NasehIconStyle.ink,
+          onTap: onLend,
+        ),
+      ],
+    );
+  }
+}
+
+class _Action extends StatelessWidget {
+  const _Action({
     required this.label,
-    required this.value,
-    required this.currency,
-    required this.color,
+    required this.icon,
+    required this.onTap,
+    this.style = NasehIconStyle.white,
   });
 
   final String label;
-  final int value;
-  final String currency;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      QuietText(label),
-      MoneyText(
-        value,
-        currency: currency,
-        style: NasehTextStyles.numberM,
-        color: color,
-      ),
-    ],
-  );
-}
-
-class _SettleActions extends StatelessWidget {
-  const _SettleActions({
-    required this.person,
-    required this.busy,
-    required this.onSettle,
-  });
-
-  final Person person;
-  final bool busy;
-  final ValueChanged<DebtDirection> onSettle;
+  final LucideIconData icon;
+  final VoidCallback? onTap;
+  final NasehIconStyle style;
 
   @override
   Widget build(BuildContext context) {
-    final lent = person.balance.lent > 0;
-    final borrowed = person.balance.borrowed > 0;
-    if (!lent && !borrowed) return const SizedBox.shrink();
-    final both = lent && borrowed;
-    return Column(
-      children: [
-        if (lent)
-          NasehButton(
-            label: both ? 'استلم كل اللي ليك' : 'سدد الكل',
-            variant: NasehButtonVariant.brand,
-            icon: Lucide.check,
-            onPressed: busy ? null : () => onSettle(DebtDirection.lent),
-          ),
-        if (both) const SizedBox(height: 8),
-        if (borrowed)
-          NasehButton(
-            label: both ? 'سدد كل اللي عليك' : 'سدد الكل',
-            variant: both
-                ? NasehButtonVariant.secondary
-                : NasehButtonVariant.brand,
-            icon: Lucide.check,
-            onPressed: busy ? null : () => onSettle(DebtDirection.borrowed),
-          ),
-      ],
-    );
-  }
-}
-
-class _DebtsCard extends StatelessWidget {
-  const _DebtsCard({
-    required this.person,
-    required this.debts,
-    required this.failed,
-  });
-
-  final Person person;
-  final List<Debt>? debts;
-  final bool failed;
-
-  @override
-  Widget build(BuildContext context) {
-    final list = debts;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text('الديون', style: NasehTextStyles.h3),
-                ),
-                TextButton.icon(
-                  onPressed: () => showDebtSheet(context, person: person.ref),
-                  icon: const LucideIcon(Lucide.plus, size: 18),
-                  label: const Text('دين جديد'),
-                ),
-              ],
-            ),
-            if (list == null)
-              AsyncBody(error: failed ? 'مقدرناش نحمّل الديون.' : null)
-            else if (list.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: QuietText('مفيش ديون مسجّلة.'),
-              )
-            else
-              for (final debt in list) _DebtRow(debt: debt),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DebtRow extends StatelessWidget {
-  const _DebtRow({required this.debt});
-
-  final Debt debt;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DebtTile(debt: debt),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
-          child: Row(
-            children: [
-              QuietText(debtDirectionPhrase(debt.direction)),
-              const SizedBox(width: 8),
-              DebtStatusPill(status: debt.status),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ManageActions extends StatelessWidget {
-  const _ManageActions({
-    required this.person,
-    required this.busy,
-    required this.onMerge,
-    required this.onDelete,
-  });
-
-  final Person person;
-  final bool busy;
-  final VoidCallback onMerge;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
+    return Expanded(
       child: Column(
+        spacing: 6,
         children: [
-          ListTile(
-            leading: const LucideIcon(Lucide.receipt),
-            title: const Text('كشف حساب'),
-            trailing: const LucideIcon(Lucide.chevronLeft),
-            onTap: () => context.push('/people/${person.id}/statement'),
+          NasehIconButton(
+            icon: icon,
+            tooltip: label,
+            style: style,
+            size: 48,
+            onPressed: onTap,
           ),
-          ListTile(
-            leading: const LucideIcon(Lucide.edit),
-            title: const Text('تعديل البيانات'),
-            onTap: () => showPersonSheet(context, person),
-          ),
-          ListTile(
-            enabled: !busy,
-            leading: const LucideIcon(Lucide.link),
-            title: const Text('ضمّه لشخص تاني'),
-            onTap: onMerge,
-          ),
-          ListTile(
-            enabled: !busy,
-            leading: const LucideIcon(
-              Lucide.trash,
-              color: NasehColors.danger500,
+          Text(label, style: NasehType.captionMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class _History extends StatelessWidget {
+  const _History({required this.statement});
+
+  final PersonStatement? statement;
+
+  @override
+  Widget build(BuildContext context) {
+    final currency = statement?.currencies.firstOrNull;
+    final entries = currency?.entries.reversed.toList() ?? const [];
+    return SizedBox(
+      width: double.infinity,
+      child: NasehCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        child: entries.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  statement == null ? '...' : 'مفيش حركات لسه.',
+                  style: NasehType.body.copyWith(color: NasehColors.ink600),
+                ),
+              )
+            : Column(
+                children: [
+                  for (final entry in entries)
+                    StatementRow(entry: entry, currency: currency!.currency),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.onLend, required this.onSettle});
+
+  final VoidCallback onLend;
+  final VoidCallback? onSettle;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 34),
+        child: Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: NasehButton(label: 'سجّل سلفة', onPressed: onLend),
             ),
-            title: Text(
-              'امسح',
-              style: NasehTextStyles.body.copyWith(
-                color: NasehColors.danger500,
+            Expanded(
+              child: NasehButton(
+                label: 'سجّل سداد',
+                icon: Lucide.arrowDown,
+                variant: NasehButtonVariant.secondary,
+                onPressed: onSettle,
               ),
             ),
-            onTap: onDelete,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

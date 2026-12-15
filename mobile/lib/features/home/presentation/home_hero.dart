@@ -186,7 +186,7 @@ class _HeroTabs extends StatelessWidget {
             'صافي الثروة',
             () => context.push(SoonFeature.netWorth.location),
           ),
-          _tab('المدفوعات', () => context.go('/planning?tab=recurring')),
+          _tab('المدفوعات', () => context.go('/planning/obligations')),
         ],
       ),
     );
