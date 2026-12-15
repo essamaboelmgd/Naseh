@@ -1,4 +1,5 @@
 import type { Account, Transaction } from '@/lib/api/client';
+import { debtMovementTitle } from '@/features/debts/debt-labels';
 import { formatAmount } from '@/lib/format';
 
 export const ACCOUNT_KIND_LABEL: Record<Account['kind'], string> = {
@@ -25,8 +26,8 @@ export const TYPE_LABEL: Record<Transaction['type'], string> = {
   TRANSFER: 'تحويل',
   REFUND: 'استرجاع',
   ADJUSTMENT: 'تعديل رصيد',
-  DEBT_OUT: 'سلفة طالعة',
-  DEBT_IN: 'سلفة داخلة',
+  DEBT_OUT: 'دين',
+  DEBT_IN: 'دين',
 };
 
 const CURRENCY_LABEL: Record<string, string> = { EGP: 'ج.م', USD: '$', EUR: '€', SAR: 'ر.س' };
@@ -35,6 +36,9 @@ export const currencyLabel = (code: string) => CURRENCY_LABEL[code] ?? code;
 export const maskedNumber = (last4: string | null) => (last4 ? `*** ${last4}` : null);
 
 export function transactionTitle(transaction: Transaction) {
+  if ((transaction.type === 'DEBT_OUT' || transaction.type === 'DEBT_IN') && transaction.debt) {
+    return debtMovementTitle(transaction.type, transaction.debt);
+  }
   if (transaction.title) return transaction.title;
   if (transaction.type === 'TRANSFER') return `تحويل لـ${transaction.toAccount?.name ?? ''}`;
   if (transaction.type === 'ADJUSTMENT') return 'تعديل الرصيد';
@@ -45,6 +49,7 @@ export function transactionTitle(transaction: Transaction) {
 export function signedAmount(transaction: Transaction, accountId?: string) {
   switch (transaction.type) {
     case 'EXPENSE':
+    case 'DEBT_OUT':
       return -transaction.amount;
     case 'TRANSFER':
       return accountId && transaction.toAccount?.id === accountId

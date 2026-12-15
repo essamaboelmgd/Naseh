@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Ellipsis, Scale, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, Ellipsis, HandCoins, Scale, type LucideIcon } from 'lucide-react';
 import type { Account, Transaction } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { ACCOUNT_ICONS, ACCOUNT_TONES, CATEGORY_ICONS } from './icon-maps';
@@ -43,6 +43,15 @@ export function TransactionIcon({
   }
   if (transaction.type === 'ADJUSTMENT') {
     return <IconBadge icon={Scale} tone="gray" size={size ?? 'md'} />;
+  }
+  if (transaction.type === 'DEBT_OUT' || transaction.type === 'DEBT_IN') {
+    return (
+      <IconBadge
+        icon={HandCoins}
+        tone={transaction.type === 'DEBT_OUT' ? 'amber' : 'teal'}
+        size={size ?? 'md'}
+      />
+    );
   }
   const category = transaction.category;
   return category ? (

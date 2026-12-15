@@ -1,0 +1,249 @@
+import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { PageHeader } from '@/components/layout/AppShell';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Input, Select } from '@/components/ui/Field';
+import { Segmented } from '@/components/ui/Segmented';
+import { useAccounts, useCategories } from '@/features/finance/hooks';
+import { MutationError } from '@/features/finance/MutationError';
+import { todayKey } from '@/lib/date-key';
+import { useCreateSplit } from '@/features/debts/hooks';
+import { ItemsEditor } from './ItemsEditor';
+import { ParticipantsEditor } from './ParticipantsEditor';
+import { SharePreview } from './SharePreview';
+import {
+  addParticipant,
+  hasErrors,
+  initialSplitState,
+  previewOf,
+  removeParticipant,
+  toCreateSplitBody,
+  validateSplit,
+  type SplitFormErrors,
+  type SplitFormState,
+  type SplitMethod,
+} from './split-form';
+
+const METHODS: { value: SplitMethod; label: string }[] = [
+  { value: 'EQUAL', label: 'بالتساوي' },
+  { value: 'ITEMS', label: 'بالأصناف' },
+];
+
+export function SplitBuilderPage() {
+  const navigate = useNavigate();
+  const accounts = useAccounts();
+  const categories = useCategories();
+  const create = useCreateSplit();
+  const [state, setState] = useState<SplitFormState>(() => initialSplitState());
+  const [errors, setErrors] = useState<SplitFormErrors>({});
+
+  const set = <K extends keyof SplitFormState>(key: K, value: SplitFormState[K]) => {
+    setState((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
+  };
+
+  const submit = () => {
+    const found = validateSplit(state);
+    setErrors(found);
+    if (hasErrors(found)) return;
+    create.mutate(toCreateSplitBody(state), {
+      onSuccess: (split) => {
+        void navigate(`/splits/${split.id}`);
+      },
+    });
+  };
+
+  const preview = previewOf(state);
+  const expenseCategories = (categories.data?.categories ?? []).filter(
+    (category) => category.kind === 'EXPENSE' && !category.archived,
+  );
+  const mainAccounts = (accounts.data?.accounts ?? []).filter(
+    (account) => account.currency === 'EGP',
+  );
+
+  return (
+    <>
+      <Link
+        to="/splits"
+        className="mb-6 inline-flex items-center gap-2 text-caption-medium text-ink-600 hover:text-ink-900"
+      >
+        <ArrowRight className="size-4" aria-hidden />
+        تقسيم الفواتير
+      </Link>
+      <PageHeader title="تقسيم فاتورة جديد" description="اكتب الحساب ووزّعه على اللي كان معاك." />
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Card className="flex flex-col gap-6 p-6">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+            <Input
+              label="اسم الحساب"
+              placeholder="مثلاً: عشا الجمعة"
+              value={state.title}
+              error={errors.title}
+              maxLength={60}
+              onChange={(event) => {
+                set('title', event.target.value);
+              }}
+            />
+            <Input
+              label="التاريخ"
+              type="date"
+              max={todayKey()}
+              value={state.date}
+              error={errors.date}
+              onChange={(event) => {
+                set('date', event.target.value);
+              }}
+            />
+          </div>
+
+          <Segmented
+            label="طريقة التقسيم"
+            value={state.method}
+            onChange={(method) => {
+              set('method', method);
+            }}
+            options={METHODS}
+          />
+
+          <ParticipantsEditor
+            participants={state.participants}
+            error={errors.participants}
+            onAdd={(name, personId) => {
+              setState((current) => {
+                const next = addParticipant(current, name, personId);
+                const added = next.participants.at(-1);
+                if (next === current || !added) return next;
+                return {
+                  ...next,
+                  items: next.items.map((item) => ({
+                    ...item,
+                    assignees:
+                      item.assignees.length === current.participants.length
+                        ? [...item.assignees, added.key]
+                        : item.assignees,
+                  })),
+                };
+              });
+              setErrors((current) => ({ ...current, participants: undefined }));
+            }}
+            onRemove={(key) => {
+              setState((current) => removeParticipant(current, key));
+            }}
+          />
+
+          {state.method === 'EQUAL' ? (
+            <Input
+              label="مبلغ الحساب"
+              inputMode="decimal"
+              placeholder="0"
+              addon="ج.م"
+              value={state.amount}
+              error={errors.amount}
+              onChange={(event) => {
+                set('amount', event.target.value);
+              }}
+            />
+          ) : (
+            <ItemsEditor
+              items={state.items}
+              participants={state.participants}
+              error={errors.items}
+              onChange={(items) => {
+                set('items', items);
+              }}
+            />
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="الضريبة"
+              inputMode="decimal"
+              placeholder="0"
+              addon="٪"
+              value={state.taxPercent}
+              error={errors.taxPercent}
+              onChange={(event) => {
+                set('taxPercent', event.target.value);
+              }}
+            />
+            <Input
+              label="الخدمة"
+              inputMode="decimal"
+              placeholder="0"
+              addon="٪"
+              value={state.servicePercent}
+              error={errors.servicePercent}
+              onChange={(event) => {
+                set('servicePercent', event.target.value);
+              }}
+            />
+          </div>
+
+          <div className="flex flex-col gap-4 border-t border-line-default pt-5">
+            <label className="flex items-center gap-3 text-body">
+              <input
+                type="checkbox"
+                className="size-5 accent-brand-500"
+                checked={state.paidByMe}
+                onChange={(event) => {
+                  set('paidByMe', event.target.checked);
+                }}
+              />
+              أنا اللي دفعت الحساب
+            </label>
+            {state.paidByMe && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Select
+                  label="دفعت من حساب"
+                  hint="نصيبك بس هيتسجل مصروف."
+                  value={state.accountId}
+                  options={[
+                    { value: '', label: 'من غير حساب' },
+                    ...mainAccounts.map((account) => ({ value: account.id, label: account.name })),
+                  ]}
+                  onChange={(event) => {
+                    set('accountId', event.target.value);
+                  }}
+                />
+                <Select
+                  label="فئة نصيبك"
+                  value={state.categoryId}
+                  options={[
+                    { value: '', label: 'من غير فئة' },
+                    ...expenseCategories.map((entry) => ({ value: entry.id, label: entry.name })),
+                  ]}
+                  onChange={(event) => {
+                    set('categoryId', event.target.value);
+                  }}
+                />
+              </div>
+            )}
+            <label className="flex items-center gap-3 text-body">
+              <input
+                type="checkbox"
+                className="size-5 accent-brand-500"
+                checked={state.createPeople}
+                onChange={(event) => {
+                  set('createPeople', event.target.checked);
+                }}
+              />
+              اعمل أشخاص جداد للأسماء
+            </label>
+          </div>
+
+          <MutationError error={create.error} />
+          <Button variant="brand" size="lg" loading={create.isPending} onClick={submit}>
+            اعمل التقسيم
+          </Button>
+        </Card>
+
+        <div className="lg:sticky lg:top-6">
+          <SharePreview preview={preview} names={state.participants.map((entry) => entry.name)} />
+        </div>
+      </div>
+    </>
+  );
+}

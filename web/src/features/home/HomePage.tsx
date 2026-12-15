@@ -14,6 +14,7 @@ import { useRecord } from '@/features/transactions/record-context';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { messageFor } from '@/lib/api/client';
 import { BudgetsCard } from './BudgetsCard';
+import { DebtsCard } from './DebtsCard';
 import { SpendingHero } from './SpendingHero';
 import { TopCategories } from './TopCategories';
 import { UpcomingCard } from './UpcomingCard';
@@ -113,6 +114,7 @@ export function HomePage() {
             </Card>
             <UpcomingCard items={data.upcoming} />
             <BudgetsCard budgets={data.budgets} />
+            <DebtsCard debts={data.debts} currency={data.currency} />
             <TopCategories dashboard={data} />
             {subscription}
           </div>

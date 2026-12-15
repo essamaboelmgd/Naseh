@@ -53,7 +53,7 @@ import {
 } from '@/lib/api/client';
 
 /** Every money query lives under this key, so one write refreshes all of them. */
-const FINANCE = 'finance';
+export const FINANCE = 'finance';
 
 export type TransactionFilters = NonNullable<GetTransactionsData['query']>;
 
@@ -105,7 +105,7 @@ export const useTransferFee = (accountId: string | null, amount: number | null) 
     staleTime: Infinity,
   });
 
-function useFinanceMutation<Input, Output>(mutationFn: (input: Input) => Promise<Output>) {
+export function useFinanceMutation<Input, Output>(mutationFn: (input: Input) => Promise<Output>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,

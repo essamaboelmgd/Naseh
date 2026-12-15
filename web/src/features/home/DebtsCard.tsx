@@ -1,0 +1,47 @@
+import { Link } from 'react-router';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { Money } from '@/features/finance/Money';
+import type { Dashboard } from '@/lib/api/client';
+import { formatCount } from '@/lib/format';
+
+export function DebtsCard({ debts, currency }: { debts: Dashboard['debts']; currency: string }) {
+  const empty = debts.lent === 0 && debts.borrowed === 0;
+  return (
+    <Card className="p-6">
+      <CardHeader
+        title="الديون"
+        action={
+          <Link to="/debts" className="text-caption-medium text-brand-600 hover:underline">
+            {empty ? 'سجّل دين' : 'شوف الكل'}
+          </Link>
+        }
+      />
+      {empty ? (
+        <p className="mt-4 text-body text-ink-600">مفيش ديون ليك ولا عليك دلوقتي.</p>
+      ) : (
+        <>
+          <div className="mt-4 grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1">
+              <span className="text-caption text-ink-600">ليك</span>
+              <Money value={debts.lent} currency={currency} size="m" className="text-brand-600" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-caption text-ink-600">عليك</span>
+              <Money
+                value={debts.borrowed}
+                currency={currency}
+                size="m"
+                className="text-danger-500"
+              />
+            </div>
+          </div>
+          {debts.overdueCount > 0 && (
+            <p className="mt-4 text-caption-medium text-danger-500">
+              {formatCount(debts.overdueCount)} متأخر عن ميعاده
+            </p>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}

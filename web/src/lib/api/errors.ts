@@ -46,12 +46,20 @@ const REASONS: Record<string, string> = {
   ARCHIVED: 'الحساب أو الفئة دي مؤرشفة.',
   KIND_MISMATCH: 'الفئة دي مش من النوع ده.',
   BELOW_REFUNDED: 'المبلغ أقل من اللي اترجع منه.',
-  ABOVE_REMAINING: 'المبلغ أكبر من اللي فاضل يترجع.',
+  ABOVE_REMAINING: 'المبلغ أكبر من اللي فاضل.',
   NOT_EDITABLE: 'العملية دي يتعدل فيها الاسم والملاحظة والتاريخ بس.',
   CURRENCY_MISMATCH: 'الحساب ده بعملة تانية.',
-  BELOW_PAID: 'العدد أقل من اللي اتدفع.',
+  BELOW_PAID: 'ده أقل من اللي اتدفع بالفعل.',
   NOT_ALLOWED: 'الحقل ده مش للنوع ده.',
   REQUIRED: 'الحقل ده مطلوب.',
+  HAS_DEBTS: 'الشخص ده لسه عليه ديون. سدّدها الأول أو ادمجه في شخص تاني.',
+  SAME_PERSON: 'اختار شخص تاني تدمج فيه.',
+  MANAGED_BY_DEBT: 'العملية دي تابعة لدين. عدّلها أو امسحها من صفحة الدين.',
+  ONE_ME_REQUIRED: 'لازم تكون إنت واحد من المشتركين.',
+  DUPLICATE_KEY: 'فيه مشترك مكرر.',
+  UNKNOWN_PARTICIPANT: 'فيه صنف متوزع على حد مش موجود.',
+  MISMATCH: 'مجموع الأصناف مش مطابق للمبلغ.',
+  PRECISION: 'النسبة تبقى بكسرين عشريين بالكتير.',
 };
 
 const MESSAGES: Record<string, string> = {

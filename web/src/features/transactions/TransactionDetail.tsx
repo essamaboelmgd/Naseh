@@ -1,5 +1,6 @@
-import { Pencil, RotateCcw, Trash2, X } from 'lucide-react';
+import { HandCoins, Pencil, RotateCcw, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
@@ -138,54 +139,69 @@ export function TransactionDetail({ transaction, onClose }: TransactionDetailPro
 
       <ErrorNote message={error ? messageFor(error) : null} />
 
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<Pencil className="size-4" />}
-          onClick={() => {
-            record({ editing: transaction });
-          }}
-        >
-          تعديل
-        </Button>
-        {canRefund && !refunding && (
+      {transaction.debt ? (
+        <div className="flex flex-col gap-3 rounded-md bg-bg-soft p-4">
+          <p className="text-caption text-ink-600">
+            العملية دي تابعة لدين، فبتتعدل أو بتتمسح من صفحة الدين.
+          </p>
+          <Link
+            to={`/debts/${transaction.debt.id}`}
+            className="inline-flex h-9 items-center gap-1.5 self-start rounded-pill border border-line-default bg-bg-surface px-4 text-caption-medium hover:bg-bg-soft"
+          >
+            <HandCoins className="size-4" aria-hidden />
+            افتح الدين
+          </Link>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
             size="sm"
-            icon={<RotateCcw className="size-4" />}
+            icon={<Pencil className="size-4" />}
             onClick={() => {
-              setRefunding(true);
+              record({ editing: transaction });
             }}
           >
-            استرجاع
+            تعديل
           </Button>
-        )}
-        {confirming ? (
-          <Button
-            variant="danger"
-            size="sm"
-            loading={remove.isPending}
-            onClick={() => {
-              remove.mutate(transaction.id, { onSuccess: onClose });
-            }}
-          >
-            أكيد، امسحها
-          </Button>
-        ) : (
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<Trash2 className="size-4" />}
-            className="text-danger-500"
-            onClick={() => {
-              setConfirming(true);
-            }}
-          >
-            مسح
-          </Button>
-        )}
-      </div>
+          {canRefund && !refunding && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<RotateCcw className="size-4" />}
+              onClick={() => {
+                setRefunding(true);
+              }}
+            >
+              استرجاع
+            </Button>
+          )}
+          {confirming ? (
+            <Button
+              variant="danger"
+              size="sm"
+              loading={remove.isPending}
+              onClick={() => {
+                remove.mutate(transaction.id, { onSuccess: onClose });
+              }}
+            >
+              أكيد، امسحها
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Trash2 className="size-4" />}
+              className="text-danger-500"
+              onClick={() => {
+                setConfirming(true);
+              }}
+            >
+              مسح
+            </Button>
+          )}
+        </div>
+      )}
     </article>
   );
 }

@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
+import { Input, Select } from '@/components/ui/Field';
+import { useAccounts } from '@/features/finance/hooks';
+import { currencyLabel } from '@/features/finance/labels';
+import { MutationError } from '@/features/finance/MutationError';
+import type { DebtDetail } from '@/lib/api/client';
+import { todayKey } from '@/lib/date-key';
+import { usePayDebt } from './hooks';
+import {
+  initialPaymentState,
+  toPayBody,
+  validatePayment,
+  type PaymentFormErrors,
+  type PaymentFormState,
+} from './payment-form';
+
+export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: () => void }) {
+  const accounts = useAccounts();
+  const pay = usePayDebt();
+  const usable = (accounts.data?.accounts ?? []).filter(
+    (account) => account.currency === debt.currency,
+  );
+  const [state, setState] = useState<PaymentFormState>(() =>
+    initialPaymentState(debt.remaining, debt.account?.id ?? ''),
+  );
+  const [errors, setErrors] = useState<PaymentFormErrors>({});
+  const lent = debt.direction === 'LENT';
+
+  const set = <K extends keyof PaymentFormState>(key: K, value: PaymentFormState[K]) => {
+    setState((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
+  };
+
+  const submit = () => {
+    const found = validatePayment(state, debt.remaining);
+    setErrors(found);
+    if (Object.values(found).some(Boolean)) return;
+    pay.mutate({ id: debt.id, body: toPayBody(state) }, { onSuccess: onClose });
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title="سجّل سداد"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            إلغاء
+          </Button>
+          <Button variant="brand" loading={pay.isPending} onClick={submit}>
+            سجّل السداد
+          </Button>
+        </>
+      }
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <Input
+          label="المبلغ"
+          inputMode="decimal"
+          addon={currencyLabel(debt.currency)}
+          value={state.amount}
+          error={errors.amount}
+          className="text-number-m tabular"
+          onChange={(event) => {
+            set('amount', event.target.value);
+          }}
+        />
+        <Select
+          label={lent ? 'استلمتها في حساب' : 'سدّدتها من حساب'}
+          value={state.accountId}
+          options={[
+            { value: '', label: 'من غير حساب' },
+            ...usable.map((account) => ({ value: account.id, label: account.name })),
+          ]}
+          onChange={(event) => {
+            set('accountId', event.target.value);
+          }}
+        />
+        <Input
+          label="التاريخ"
+          type="date"
+          max={todayKey()}
+          value={state.date}
+          error={errors.date}
+          onChange={(event) => {
+            set('date', event.target.value);
+          }}
+        />
+        <Input
+          label="ملاحظة"
+          placeholder="اختياري"
+          maxLength={280}
+          value={state.note}
+          onChange={(event) => {
+            set('note', event.target.value);
+          }}
+        />
+        <MutationError error={pay.error} />
+        <button type="submit" hidden />
+      </form>
+    </Dialog>
+  );
+}

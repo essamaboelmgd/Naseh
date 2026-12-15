@@ -12,6 +12,15 @@ import { AccountDetailPage } from '@/features/accounts/AccountDetailPage';
 import { AccountsPage } from '@/features/accounts/AccountsPage';
 import { BudgetDetailPage } from '@/features/budgets/BudgetDetailPage';
 import { BudgetsPage } from '@/features/budgets/BudgetsPage';
+import { DebtDetailPage } from '@/features/debts/DebtDetailPage';
+import { DebtsPage } from '@/features/debts/DebtsPage';
+import { PeoplePage } from '@/features/people/PeoplePage';
+import { PersonDetailPage } from '@/features/people/PersonDetailPage';
+import { StatementPage } from '@/features/people/StatementPage';
+import { PublicSplitPage } from '@/features/splits/PublicSplitPage';
+import { SplitBuilderPage } from '@/features/splits/SplitBuilderPage';
+import { SplitDetailPage } from '@/features/splits/SplitDetailPage';
+import { SplitsPage } from '@/features/splits/SplitsPage';
 import { MorePage } from '@/features/more/MorePage';
 import { RecurringDetailPage } from '@/features/recurring/RecurringDetailPage';
 import { RecurringPage } from '@/features/recurring/RecurringPage';
@@ -29,6 +38,7 @@ export const router = createBrowserRouter([
       </PublicOnly>
     ),
   },
+  { path: '/s/:token', element: <PublicSplitPage /> },
   {
     path: '/setup',
     element: (
@@ -57,6 +67,14 @@ export const router = createBrowserRouter([
           { path: 'budgets/:id', element: <BudgetDetailPage /> },
           { path: 'recurring', element: <RecurringPage /> },
           { path: 'recurring/:id', element: <RecurringDetailPage /> },
+          { path: 'debts', element: <DebtsPage /> },
+          { path: 'debts/:id', element: <DebtDetailPage /> },
+          { path: 'people', element: <PeoplePage /> },
+          { path: 'people/:id', element: <PersonDetailPage /> },
+          { path: 'people/:id/statement', element: <StatementPage /> },
+          { path: 'splits', element: <SplitsPage /> },
+          { path: 'splits/new', element: <SplitBuilderPage /> },
+          { path: 'splits/:id', element: <SplitDetailPage /> },
           { path: 'more', element: <MorePage /> },
           { path: 'subscription', element: <SubscriptionPage /> },
           { path: 'settings', element: <SettingsPage /> },

@@ -35,8 +35,8 @@ export function AppShell({ nav, footerLink, badge }: AppShellProps) {
   const initial = user?.name?.trim().charAt(0) ?? 'ن';
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-e border-line-default bg-bg-surface px-4 py-6 lg:flex">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_minmax(0,1fr)] print:block">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-e border-line-default bg-bg-surface px-4 py-6 lg:flex print:hidden">
         <div className="flex items-center justify-between px-3">
           <Logo />
           {badge}
@@ -71,18 +71,18 @@ export function AppShell({ nav, footerLink, badge }: AppShellProps) {
       </aside>
 
       <div className="flex min-h-dvh flex-col pb-20 lg:pb-0">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line-default bg-bg-canvas/90 px-5 py-3 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line-default bg-bg-canvas/90 px-5 py-3 backdrop-blur lg:hidden print:hidden">
           <Logo className="[&_svg]:size-8" />
           {badge}
         </header>
-        <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-6 lg:px-10 lg:py-10">
+        <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-6 lg:px-10 lg:py-10 print:max-w-none print:p-0">
           <Outlet />
         </main>
       </div>
 
       <nav
         aria-label="القائمة"
-        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line-default bg-bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line-default bg-bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         {barItems.map((item) => (
           <NavLink
