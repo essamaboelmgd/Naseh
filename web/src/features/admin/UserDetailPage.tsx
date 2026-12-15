@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 import { Link, useParams } from 'react-router';
-import { ErrorNote } from '@/components/ui/Alert';
+import { ErrorNote, PageError } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -21,7 +21,7 @@ export function UserDetailPage() {
   const me = useMe();
 
   if (detail.isPending) return <PageSpinner />;
-  if (detail.isError) return <ErrorNote message={messageFor(detail.error)} />;
+  if (detail.isError) return <PageError message={messageFor(detail.error)} />;
 
   const { user, subscription, history, activeSessions, audit } = detail.data;
   const isSelf = me.data?.user.id === user.id;

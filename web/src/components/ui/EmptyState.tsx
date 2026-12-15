@@ -31,7 +31,7 @@ export function EmptyState({
       <p className={cn('text-ink-600', large ? 'max-w-lg text-body' : 'max-w-sm text-caption')}>
         {body}
       </p>
-      {action}
+      {action && <div className="mt-3">{action}</div>}
     </div>
   );
 }

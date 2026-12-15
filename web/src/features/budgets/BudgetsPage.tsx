@@ -1,7 +1,7 @@
 import { PiggyBank, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -25,8 +25,8 @@ export function BudgetsPage() {
   const [adding, setAdding] = useState(false);
 
   if (budgets.isPending || dashboard.isPending) return <PageSpinner />;
-  if (budgets.isError) return <ErrorNote message={messageFor(budgets.error)} />;
-  if (dashboard.isError) return <ErrorNote message={messageFor(dashboard.error)} />;
+  if (budgets.isError) return <PageError message={messageFor(budgets.error)} />;
+  if (dashboard.isError) return <PageError message={messageFor(dashboard.error)} />;
   const { budgets: list, summary } = budgets.data;
   const period = periodLine(dashboard.data.period);
   const totals = totalsOf(list, summary);

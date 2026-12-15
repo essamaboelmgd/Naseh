@@ -1,6 +1,6 @@
 import { ArrowRight, Printer } from 'lucide-react';
 import { Link, useParams } from 'react-router';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
@@ -15,7 +15,7 @@ export function StatementPage() {
   const statement = usePersonStatement(id);
 
   if (statement.isPending) return <PageSpinner />;
-  if (statement.isError) return <ErrorNote message={messageFor(statement.error)} />;
+  if (statement.isError) return <PageError message={messageFor(statement.error)} />;
   const { person, currencies } = statement.data;
 
   return (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
@@ -15,7 +15,7 @@ export function AuditPage() {
   const audit = useAudit(page);
 
   if (audit.isPending) return <PageSpinner />;
-  if (audit.isError) return <ErrorNote message={messageFor(audit.error)} />;
+  if (audit.isError) return <PageError message={messageFor(audit.error)} />;
   const pages = Math.max(1, Math.ceil(audit.data.meta.total / audit.data.meta.pageSize));
 
   return (

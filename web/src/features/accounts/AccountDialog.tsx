@@ -77,7 +77,7 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
       title={account ? 'تعديل الحساب' : 'حساب جديد'}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose}>
             إلغاء
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>

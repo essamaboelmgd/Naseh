@@ -2,7 +2,7 @@ import { Send, X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { buttonClass } from '@/components/ui/button-style';
@@ -35,7 +35,7 @@ export function SplitDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (detail.isPending) return <PageSpinner />;
-  if (detail.isError) return <ErrorNote message={messageFor(detail.error)} />;
+  if (detail.isError) return <PageError message={messageFor(detail.error)} />;
   const split = detail.data;
 
   const link = shareUrl(split.publicUrlPath);

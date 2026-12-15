@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { DayField } from '@/components/ui/DayField';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
@@ -92,14 +93,13 @@ export function SplitBuilderPage() {
                 set('title', event.target.value);
               }}
             />
-            <Input
+            <DayField
               label="التاريخ"
-              type="date"
-              max={todayKey()}
               value={state.date}
               error={errors.date}
-              onChange={(event) => {
-                set('date', event.target.value);
+              max={todayKey()}
+              onChange={(value) => {
+                set('date', value);
               }}
             />
           </div>

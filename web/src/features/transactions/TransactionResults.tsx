@@ -1,7 +1,7 @@
 import { ListFilter, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -40,7 +40,7 @@ export function TransactionResults({ result, narrowed, ...rest }: TransactionRes
       </Card>
     );
   }
-  if (result.isError) return <ErrorNote message={messageFor(result.error)} />;
+  if (result.isError) return <PageError message={messageFor(result.error)} />;
   const data = result.data;
   return (
     <>

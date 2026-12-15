@@ -1,8 +1,8 @@
-import { ChevronLeft, LogOut, PiggyBank, Shield, HandCoins } from 'lucide-react';
-import { Link } from 'react-router';
+import { LogOut, PiggyBank, Shield, HandCoins } from 'lucide-react';
 import { ACCOUNT_MENU } from '@/app/nav';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
+import { MenuRow } from '@/components/ui/MenuRow';
 import { useMe, useSignOut } from '@/features/auth/session-hooks';
 
 /** The phone's way to everything without a tab, opened from the avatar on the home screen. */
@@ -18,20 +18,18 @@ export function MorePage() {
   return (
     <>
       <PageHeader title="المزيد" />
-      <Card className="flex flex-col divide-y divide-line-default">
+      <Card className="flex flex-col divide-y divide-line-default overflow-hidden lg:max-w-xl">
         {links.map((item) => (
-          <Link key={item.to} to={item.to} className="flex h-14 items-center gap-3 px-5">
-            <item.icon className="size-5 text-ink-600" aria-hidden />
-            <span className="flex-1 text-body-strong">{item.label}</span>
-            <ChevronLeft className="size-4 text-ink-400" aria-hidden />
-          </Link>
+          <MenuRow key={item.to} to={item.to} label={item.label} icon={item.icon} />
         ))}
         <button
           type="button"
           onClick={() => void signOut()}
-          className="flex h-14 items-center gap-3 px-5 text-start text-danger-500"
+          className="flex h-16 items-center gap-3 px-5 text-start text-danger-500 hover:bg-danger-50"
         >
-          <LogOut className="size-5" aria-hidden />
+          <span className="grid size-10 place-items-center rounded-full bg-danger-50">
+            <LogOut className="size-5" aria-hidden />
+          </span>
           <span className="text-body-strong">خروج</span>
         </button>
       </Card>

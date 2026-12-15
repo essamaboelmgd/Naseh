@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { ErrorNote } from '@/components/ui/Alert';
+import { ErrorNote, PageError } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -27,7 +27,7 @@ export function SubscriptionPage() {
 
   if (me.isPending || plans.isPending) return <PageSpinner />;
   if (!me.data || !plans.data)
-    return <ErrorNote message="مقدرناش نجيب بيانات الاشتراك. جرّب تاني." />;
+    return <PageError message="مقدرناش نجيب بيانات الاشتراك. جرّب تاني." />;
 
   const subscription = me.data.subscription;
   const actionError = cancel.error ?? resume.error;

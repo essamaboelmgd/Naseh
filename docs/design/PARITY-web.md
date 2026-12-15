@@ -42,6 +42,21 @@ These use the shared components and tokens, so they follow the design language, 
 - Refund form, bulk selection bar, category creation inside the record dialog
 - Empty, loading and error states
 
+### Restyled to the Figma language
+
+Compared at 1440 and 390 against the Components page and W3/W5/W7/W11. Each fix is a shared piece, not per-screen CSS.
+
+- **Detail pages** (account, budget, recurring, debt, person): new `components/layout/DetailShell`. The back link and the actions (secondary buttons, danger last) sit in one header row, as the W11 header does, instead of a plain-text actions card; the main card and the secondary cards sit in two columns; on phones the actions stretch to full-width buttons.
+- **Dialogs and sheets**: `Dialog` footer buttons are 52 px with the field radius; every cancel is the bordered secondary button (was bare text), matching W5.
+- **Dates**: new `components/ui/DayField` («15 ديسمبر 2026» with the calendar icon, western digits) replaces the browser's `mm/dd/yyyy` input in the debt, payment, recurring and split forms.
+- **Admin overview**: KPI tiles use the shared `StatGrid` and `StatPanel`.
+- **«المزيد» and «قريبًا» link lists**: new `components/ui/MenuRow` (tinted icon tile, label, chevron); the list is no longer stretched across the desktop width.
+- **Empty states**: the action button has its own gap under the text.
+- **Error states**: whole-page load failures use the new `PageError` (the empty-state card with a warning tile) instead of a stray red line.
+- **Search fields**: the browser's blue clear cross is hidden.
+
+Still plain by design: the loading spinner (no skeleton in the design), the statement print view (printed, not styled), and the public split page, whose header and cards already follow the shared card and button styles.
+
 The colours these add on top of the Figma set are the status tints already in the tokens (info, danger, warning).
 
 ## API gaps

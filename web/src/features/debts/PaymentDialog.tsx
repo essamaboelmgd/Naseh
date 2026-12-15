@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DayField } from '@/components/ui/DayField';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Select } from '@/components/ui/Field';
@@ -47,7 +48,7 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
       title="سجّل سداد"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose}>
             إلغاء
           </Button>
           <Button loading={pay.isPending} onClick={submit}>
@@ -86,14 +87,13 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
             set('accountId', event.target.value);
           }}
         />
-        <Input
+        <DayField
           label="التاريخ"
-          type="date"
-          max={todayKey()}
           value={state.date}
           error={errors.date}
-          onChange={(event) => {
-            set('date', event.target.value);
+          max={todayKey()}
+          onChange={(value) => {
+            set('date', value);
           }}
         />
         <Input

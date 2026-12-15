@@ -35,7 +35,7 @@ export function SettleDialog({
       title={title}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose}>
             إلغاء
           </Button>
           <Button

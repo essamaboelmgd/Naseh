@@ -1,9 +1,10 @@
-import { ArrowRight, HandCoins, Pencil, Trash2, X } from 'lucide-react';
+import { HandCoins, Pencil, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { DetailShell } from '@/components/layout/DetailShell';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Money } from '@/features/finance/Money';
@@ -35,171 +36,170 @@ export function DebtDetailPage() {
   const [confirmPayment, setConfirmPayment] = useState<string | null>(null);
 
   if (detail.isPending) return <PageSpinner />;
-  if (detail.isError) return <ErrorNote message={messageFor(detail.error)} />;
+  if (detail.isError) return <PageError message={messageFor(detail.error)} />;
   const debt = detail.data;
   const settled = debt.status === 'SETTLED';
 
   return (
     <>
-      <Link
-        to="/debts"
-        className="mb-6 inline-flex items-center gap-2 text-caption-medium text-ink-600 hover:text-ink-900"
-      >
-        <ArrowRight className="size-4" aria-hidden />
-        الديون
-      </Link>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-6">
-          <Card className="flex flex-col gap-5 p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex flex-col gap-1">
-                <h1 className="text-h2">{debt.title}</h1>
-                <span className="text-caption text-ink-600">
-                  <span className={DIRECTION_TONE[debt.direction]}>
-                    {DIRECTION_LABEL[debt.direction]}
+      <DetailShell
+        backTo="/debts"
+        backLabel="الديون"
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              icon={<Pencil className="size-5" />}
+              onClick={() => {
+                setEditing(true);
+              }}
+            >
+              تعديل الدين
+            </Button>
+            <Button
+              variant={confirmDelete ? 'danger' : 'secondary'}
+              className="text-danger-500"
+              loading={remove.isPending}
+              icon={<Trash2 className="size-5" />}
+              onClick={() => {
+                if (!confirmDelete) {
+                  setConfirmDelete(true);
+                  return;
+                }
+                remove.mutateAsync(debt.id).then(
+                  () => navigate('/debts'),
+                  () => undefined,
+                );
+              }}
+            >
+              {confirmDelete ? 'أكيد؟ هيتمسح هو وسداده' : 'امسح الدين'}
+            </Button>
+          </>
+        }
+        main={
+          <>
+            <Card className="flex flex-col gap-5 p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-col gap-1">
+                  <h1 className="text-h2">{debt.title}</h1>
+                  <span className="text-caption text-ink-600">
+                    <span className={DIRECTION_TONE[debt.direction]}>
+                      {DIRECTION_LABEL[debt.direction]}
+                    </span>
+                    {' · '}
+                    <Link to={`/people/${debt.person.id}`} className="hover:underline">
+                      {debt.person.name}
+                    </Link>
+                    {debt.groupName && ` · ${debt.groupName}`}
                   </span>
-                  {' · '}
-                  <Link to={`/people/${debt.person.id}`} className="hover:underline">
-                    {debt.person.name}
-                  </Link>
-                  {debt.groupName && ` · ${debt.groupName}`}
-                </span>
+                </div>
+                <Badge tone={STATUS_TONE[debt.status]}>{STATUS_LABEL[debt.status]}</Badge>
               </div>
-              <Badge tone={STATUS_TONE[debt.status]}>{STATUS_LABEL[debt.status]}</Badge>
-            </div>
 
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <span className="text-caption text-ink-600">لسه فاضل</span>
-                <Money value={debt.remaining} currency={debt.currency} size="xl" />
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                  <span className="text-caption text-ink-600">لسه فاضل</span>
+                  <Money value={debt.remaining} currency={debt.currency} size="xl" />
+                </div>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-caption text-ink-600">إجمالي الدين</span>
+                  <Money value={debt.amount} currency={debt.currency} size="m" />
+                </div>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                <span className="text-caption text-ink-600">إجمالي الدين</span>
-                <Money value={debt.amount} currency={debt.currency} size="m" />
-              </div>
-            </div>
 
-            <div className="flex flex-col gap-2">
-              <DebtProgress debt={debt} label="نسبة السداد" className="h-3" />
-              <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-600">
-                <span className="inline-flex items-baseline gap-1">
-                  اتسدد <Money value={debt.paid} currency={debt.currency} size="s" />
-                </span>
-                <span>{debtDueLabel(debt)}</span>
+              <div className="flex flex-col gap-2">
+                <DebtProgress debt={debt} label="نسبة السداد" className="h-3" />
+                <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-600">
+                  <span className="inline-flex items-baseline gap-1">
+                    اتسدد <Money value={debt.paid} currency={debt.currency} size="s" />
+                  </span>
+                  <span>{debtDueLabel(debt)}</span>
+                </div>
               </div>
-            </div>
 
-            <dl className="divide-y divide-line-default border-y border-line-default text-body">
-              <Fact label="اتسجل">{formatDate(debt.occurredAt)}</Fact>
-              {debt.dueAt && (
-                <Fact label="ميعاد السداد">{formatKeyLong(toDateKey(new Date(debt.dueAt)))}</Fact>
+              <dl className="divide-y divide-line-default border-y border-line-default text-body">
+                <Fact label="اتسجل">{formatDate(debt.occurredAt)}</Fact>
+                {debt.dueAt && (
+                  <Fact label="ميعاد السداد">{formatKeyLong(toDateKey(new Date(debt.dueAt)))}</Fact>
+                )}
+                {debt.account && <Fact label="الحساب">{debt.account.name}</Fact>}
+                <Fact label="صافي الثروة">{debt.includeInNetWorth ? 'محسوب' : 'مش محسوب'}</Fact>
+                {debt.note && <Fact label="ملاحظة">{debt.note}</Fact>}
+              </dl>
+
+              {!settled && (
+                <Button
+                  icon={<HandCoins className="size-5" />}
+                  onClick={() => {
+                    setPaying(true);
+                  }}
+                >
+                  سجّل سداد
+                </Button>
               )}
-              {debt.account && <Fact label="الحساب">{debt.account.name}</Fact>}
-              <Fact label="صافي الثروة">{debt.includeInNetWorth ? 'محسوب' : 'مش محسوب'}</Fact>
-              {debt.note && <Fact label="ملاحظة">{debt.note}</Fact>}
-            </dl>
-
-            {!settled && (
-              <Button
-                icon={<HandCoins className="size-5" />}
-                onClick={() => {
-                  setPaying(true);
-                }}
-              >
-                سجّل سداد
-              </Button>
-            )}
-          </Card>
-
-          <Card className="p-6">
-            <CardHeader title="السداد" />
-            {debt.payments.length === 0 ? (
-              <p className="mt-4 text-body text-ink-600">لسه مفيش سداد اتسجل.</p>
-            ) : (
-              <ul className="mt-3 flex flex-col divide-y divide-line-default">
-                {debt.payments.map((payment) => (
-                  <li key={payment.id} className="flex items-center gap-3 py-3">
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-body-strong">{formatDate(payment.occurredAt)}</span>
-                      <span className="truncate text-caption text-ink-600">
-                        {[payment.account?.name, payment.note].filter(Boolean).join(' · ') ||
-                          'من غير حساب'}
-                      </span>
-                    </div>
-                    <Money value={payment.amount} currency={debt.currency} />
-                    {confirmPayment === payment.id ? (
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        loading={removePayment.isPending}
-                        onClick={() => {
-                          removePayment.mutate(
-                            { id: debt.id, paymentId: payment.id },
-                            {
-                              onSuccess: () => {
-                                setConfirmPayment(null);
+            </Card>
+          </>
+        }
+        aside={
+          <>
+            <Card className="p-6">
+              <CardHeader title="السداد" />
+              {debt.payments.length === 0 ? (
+                <p className="mt-4 text-body text-ink-600">لسه مفيش سداد اتسجل.</p>
+              ) : (
+                <ul className="mt-3 flex flex-col divide-y divide-line-default">
+                  {debt.payments.map((payment) => (
+                    <li key={payment.id} className="flex items-center gap-3 py-3">
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-body-strong">{formatDate(payment.occurredAt)}</span>
+                        <span className="truncate text-caption text-ink-600">
+                          {[payment.account?.name, payment.note].filter(Boolean).join(' · ') ||
+                            'من غير حساب'}
+                        </span>
+                      </div>
+                      <Money value={payment.amount} currency={debt.currency} />
+                      {confirmPayment === payment.id ? (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          loading={removePayment.isPending}
+                          onClick={() => {
+                            removePayment.mutate(
+                              { id: debt.id, paymentId: payment.id },
+                              {
+                                onSuccess: () => {
+                                  setConfirmPayment(null);
+                                },
                               },
-                            },
-                          );
-                        }}
-                      >
-                        أكيد؟ امسحه
-                      </Button>
-                    ) : (
-                      <button
-                        type="button"
-                        aria-label={`امسح سداد ${formatDate(payment.occurredAt)}`}
-                        onClick={() => {
-                          setConfirmPayment(payment.id);
-                        }}
-                        className="grid size-9 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-danger-500"
-                      >
-                        <X className="size-4" />
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="mt-3">
-              <MutationError error={removePayment.error} />
-            </div>
-          </Card>
-        </div>
-
-        <Card className="flex flex-col gap-2 p-4">
-          <Button
-            variant="ghost"
-            className="justify-start"
-            icon={<Pencil className="size-5" />}
-            onClick={() => {
-              setEditing(true);
-            }}
-          >
-            تعديل الدين
-          </Button>
-          <Button
-            variant={confirmDelete ? 'danger' : 'ghost'}
-            className="justify-start text-danger-500"
-            loading={remove.isPending}
-            icon={<Trash2 className="size-5" />}
-            onClick={() => {
-              if (!confirmDelete) {
-                setConfirmDelete(true);
-                return;
-              }
-              remove.mutateAsync(debt.id).then(
-                () => navigate('/debts'),
-                () => undefined,
-              );
-            }}
-          >
-            {confirmDelete ? 'أكيد؟ هيتمسح هو وسداده' : 'امسح الدين'}
-          </Button>
-          <MutationError error={remove.error} />
-        </Card>
-      </div>
+                            );
+                          }}
+                        >
+                          أكيد؟ امسحه
+                        </Button>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`امسح سداد ${formatDate(payment.occurredAt)}`}
+                          onClick={() => {
+                            setConfirmPayment(payment.id);
+                          }}
+                          className="grid size-9 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-danger-500"
+                        >
+                          <X className="size-4" />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-3">
+                <MutationError error={removePayment.error} />
+              </div>
+            </Card>
+          </>
+        }
+        footer={<MutationError error={remove.error} />}
+      />
 
       {editing && (
         <DebtDialog

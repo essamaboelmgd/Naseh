@@ -1,18 +1,10 @@
-import {
-  ArrowRight,
-  FileText,
-  GitMerge,
-  HandCoins,
-  Pencil,
-  Phone,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { FileText, GitMerge, HandCoins, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import { buttonClass } from '@/components/ui/button-style';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ErrorNote } from '@/components/ui/Alert';
+import { ErrorNote, PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { DetailShell } from '@/components/layout/DetailShell';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { DebtDialog } from '@/features/debts/DebtDialog';
@@ -76,7 +68,7 @@ export function PersonDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (person.isPending) return <PageSpinner />;
-  if (person.isError) return <ErrorNote message={messageFor(person.error)} />;
+  if (person.isError) return <PageError message={messageFor(person.error)} />;
   const data = person.data;
   const balances = [data.balance, ...data.balance.otherCurrencies];
   const owedToMe = balances.some((entry) => entry.lent > 0);
@@ -84,162 +76,160 @@ export function PersonDetailPage() {
 
   return (
     <>
-      <Link
-        to="/people"
-        className="mb-6 inline-flex items-center gap-2 text-caption-medium text-ink-600 hover:text-ink-900"
-      >
-        <ArrowRight className="size-4" aria-hidden />
-        الناس
-      </Link>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-6">
-          <Card className="flex flex-col gap-5 p-6">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-50 text-h2 text-brand-600"
-              >
-                {data.name.trim().charAt(0)}
-              </span>
-              <div className="flex min-w-0 flex-col gap-1">
-                <h1 className="truncate text-h2">{data.name}</h1>
-                {data.phone && (
-                  <span className="flex items-center gap-1.5 text-caption text-ink-600" dir="ltr">
-                    <Phone className="size-3.5" aria-hidden />
-                    {formatPhone(data.phone)}
-                  </span>
+      <DetailShell
+        backTo="/people"
+        backLabel="الناس"
+        actions={
+          <>
+            <Link
+              to={`/people/${data.id}/statement`}
+              className={buttonClass({ variant: 'secondary' })}
+            >
+              <FileText className="size-5" aria-hidden />
+              كشف حساب
+            </Link>
+            <Button
+              variant="secondary"
+              icon={<Pencil className="size-5" />}
+              onClick={() => {
+                setEditing(true);
+              }}
+            >
+              تعديل
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<GitMerge className="size-5" />}
+              onClick={() => {
+                setMerging(true);
+              }}
+            >
+              ادمجه في شخص تاني
+            </Button>
+            <Button
+              variant={confirmDelete ? 'danger' : 'secondary'}
+              className="text-danger-500"
+              loading={remove.isPending}
+              icon={<Trash2 className="size-5" />}
+              onClick={() => {
+                if (!confirmDelete) {
+                  setConfirmDelete(true);
+                  return;
+                }
+                remove.mutateAsync(data.id).then(
+                  () => navigate('/people'),
+                  () => undefined,
+                );
+              }}
+            >
+              {confirmDelete ? 'أكيد؟ هيتمسح' : 'امسح الشخص'}
+            </Button>
+          </>
+        }
+        main={
+          <>
+            <Card className="flex flex-col gap-5 p-6">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-50 text-h2 text-brand-600"
+                >
+                  {data.name.trim().charAt(0)}
+                </span>
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h1 className="truncate text-h2">{data.name}</h1>
+                  {data.phone && (
+                    <span className="flex items-center gap-1.5 text-caption text-ink-600" dir="ltr">
+                      <Phone className="size-3.5" aria-hidden />
+                      {formatPhone(data.phone)}
+                    </span>
+                  )}
+                </div>
+              </div>
+              {data.aliases.length > 0 && (
+                <ul className="flex flex-wrap gap-2" aria-label="الأسماء التانية">
+                  {data.aliases.map((alias) => (
+                    <li
+                      key={alias}
+                      className="inline-flex h-8 items-center rounded-pill bg-bg-soft px-3 text-caption-medium"
+                    >
+                      {alias}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {data.note && <p className="text-body text-ink-600">{data.note}</p>}
+              <div className="flex flex-col gap-4 border-t border-line-default pt-5">
+                {balances.map((balance, index) => (
+                  <BalanceRow key={balance.currency} balance={balance} primary={index === 0} />
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {owedToMe && (
+                  <Button
+                    size="sm"
+                    icon={<HandCoins className="size-4" />}
+                    onClick={() => {
+                      setSettling('LENT');
+                    }}
+                  >
+                    سدد كل اللي ليك
+                  </Button>
+                )}
+                {owedByMe && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<HandCoins className="size-4" />}
+                    onClick={() => {
+                      setSettling('BORROWED');
+                    }}
+                  >
+                    سدد كل اللي عليك
+                  </Button>
                 )}
               </div>
-            </div>
-            {data.aliases.length > 0 && (
-              <ul className="flex flex-wrap gap-2" aria-label="الأسماء التانية">
-                {data.aliases.map((alias) => (
-                  <li
-                    key={alias}
-                    className="inline-flex h-8 items-center rounded-pill bg-bg-soft px-3 text-caption-medium"
+            </Card>
+          </>
+        }
+        aside={
+          <>
+            <Card className="p-6">
+              <CardHeader
+                title="الديون"
+                action={
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<Plus className="size-4" />}
+                    onClick={() => {
+                      setLending(true);
+                    }}
                   >
-                    {alias}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {data.note && <p className="text-body text-ink-600">{data.note}</p>}
-            <div className="flex flex-col gap-4 border-t border-line-default pt-5">
-              {balances.map((balance, index) => (
-                <BalanceRow key={balance.currency} balance={balance} primary={index === 0} />
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {owedToMe && (
-                <Button
-                  size="sm"
-                  icon={<HandCoins className="size-4" />}
-                  onClick={() => {
-                    setSettling('LENT');
-                  }}
-                >
-                  سدد كل اللي ليك
-                </Button>
+                    دين جديد
+                  </Button>
+                }
+              />
+              {debts.isPending ? (
+                <p className="mt-4 text-body text-ink-600">جاري التحميل…</p>
+              ) : debts.isError ? (
+                <div className="mt-4">
+                  <ErrorNote message={messageFor(debts.error)} />
+                </div>
+              ) : debts.data.items.length === 0 ? (
+                <p className="mt-4 text-body text-ink-600">مفيش ديون مع {data.name} لسه.</p>
+              ) : (
+                <ul className="-mx-4 mt-2 divide-y divide-line-default">
+                  {debts.data.items.map((debt) => (
+                    <DebtRow key={debt.id} debt={debt} />
+                  ))}
+                </ul>
               )}
-              {owedByMe && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<HandCoins className="size-4" />}
-                  onClick={() => {
-                    setSettling('BORROWED');
-                  }}
-                >
-                  سدد كل اللي عليك
-                </Button>
-              )}
-            </div>
-          </Card>
-
-          <Card className="p-6">
-            <CardHeader
-              title="الديون"
-              action={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<Plus className="size-4" />}
-                  onClick={() => {
-                    setLending(true);
-                  }}
-                >
-                  دين جديد
-                </Button>
-              }
-            />
-            {debts.isPending ? (
-              <p className="mt-4 text-body text-ink-600">جاري التحميل…</p>
-            ) : debts.isError ? (
-              <div className="mt-4">
-                <ErrorNote message={messageFor(debts.error)} />
-              </div>
-            ) : debts.data.items.length === 0 ? (
-              <p className="mt-4 text-body text-ink-600">مفيش ديون مع {data.name} لسه.</p>
-            ) : (
-              <ul className="-mx-4 mt-2 divide-y divide-line-default">
-                {debts.data.items.map((debt) => (
-                  <DebtRow key={debt.id} debt={debt} />
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
-
-        <Card className="flex flex-col gap-2 p-4">
-          <Link
-            to={`/people/${data.id}/statement`}
-            className={buttonClass({ variant: 'ghost', className: 'justify-start' })}
-          >
-            <FileText className="size-5" aria-hidden />
-            كشف حساب
-          </Link>
-          <Button
-            variant="ghost"
-            className="justify-start"
-            icon={<Pencil className="size-5" />}
-            onClick={() => {
-              setEditing(true);
-            }}
-          >
-            تعديل
-          </Button>
-          <Button
-            variant="ghost"
-            className="justify-start"
-            icon={<GitMerge className="size-5" />}
-            onClick={() => {
-              setMerging(true);
-            }}
-          >
-            ادمجه في شخص تاني
-          </Button>
-          <Button
-            variant={confirmDelete ? 'danger' : 'ghost'}
-            className="justify-start text-danger-500"
-            loading={remove.isPending}
-            icon={<Trash2 className="size-5" />}
-            onClick={() => {
-              if (!confirmDelete) {
-                setConfirmDelete(true);
-                return;
-              }
-              remove.mutateAsync(data.id).then(
-                () => navigate('/people'),
-                () => undefined,
-              );
-            }}
-          >
-            {confirmDelete ? 'أكيد؟ هيتمسح' : 'امسح الشخص'}
-          </Button>
-          <MutationError error={remove.error} />
-        </Card>
-      </div>
+            </Card>
+          </>
+        }
+        footer={<MutationError error={remove.error} />}
+      />
 
       {editing && (
         <PersonDialog

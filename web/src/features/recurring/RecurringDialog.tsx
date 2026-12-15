@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DayField } from '@/components/ui/DayField';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Select } from '@/components/ui/Field';
@@ -74,7 +75,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
       title={item ? 'تعديل الدفعة' : 'دفعة متكررة جديدة'}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose}>
             إلغاء
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
@@ -171,13 +172,12 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
               set('frequency', event.target.value as Recurring['frequency']);
             }}
           />
-          <Input
+          <DayField
             label="الاستحقاق الجاي"
-            type="date"
             value={state.nextDueDate}
             error={errors.nextDueDate}
-            onChange={(event) => {
-              set('nextDueDate', event.target.value);
+            onChange={(value) => {
+              set('nextDueDate', value);
             }}
           />
         </div>

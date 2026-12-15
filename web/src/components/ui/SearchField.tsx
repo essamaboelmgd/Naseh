@@ -20,7 +20,7 @@ export function SearchField({ label, onChange, className, ...rest }: SearchField
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="h-[46px] w-full rounded-sm border border-line-default bg-bg-surface ps-12 pe-4 text-body placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
+        className="h-[46px] w-full rounded-sm border border-line-default bg-bg-surface ps-12 pe-4 text-body placeholder:text-ink-400 focus:border-brand-500 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         {...rest}
       />
     </label>

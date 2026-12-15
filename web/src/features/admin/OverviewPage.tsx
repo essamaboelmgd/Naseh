@@ -1,7 +1,8 @@
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
+import { StatGrid, StatPanel } from '@/components/ui/StatPanel';
 import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
@@ -17,7 +18,7 @@ const PLAN_COLORS = {
 export function OverviewPage() {
   const overview = useOverview();
   if (overview.isPending) return <PageSpinner />;
-  if (overview.isError) return <ErrorNote message={messageFor(overview.error)} />;
+  if (overview.isError) return <PageError message={messageFor(overview.error)} />;
 
   const { totals, plans, trialing, signupsByDay } = overview.data;
   const kpis = [
@@ -35,14 +36,13 @@ export function OverviewPage() {
     <>
       <PageHeader title="نظرة عامة" description="الأرقام دي لحظية من قاعدة البيانات." />
       <div className="flex flex-col gap-6">
-        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatGrid>
           {kpis.map((kpi) => (
-            <Card key={kpi.label} className="flex flex-col gap-2 p-5">
-              <dt className="text-caption text-ink-600">{kpi.label}</dt>
-              <dd className="tabular text-number-l">{formatCount(kpi.value)}</dd>
-            </Card>
+            <StatPanel key={kpi.label} label={kpi.label}>
+              <p className="tabular text-number-l">{formatCount(kpi.value)}</p>
+            </StatPanel>
           ))}
-        </dl>
+        </StatGrid>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <Card className="flex flex-col gap-6 p-6">

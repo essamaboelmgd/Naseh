@@ -1,6 +1,6 @@
 import { WalletCards } from 'lucide-react';
 import { Link } from 'react-router';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { buttonClass } from '@/components/ui/button-style';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -26,7 +26,7 @@ export function HomePage() {
   const dashboard = useDashboard();
   const record = useRecord();
   if (!me.data || dashboard.isPending) return <PageSpinner />;
-  if (dashboard.isError) return <ErrorNote message={messageFor(dashboard.error)} />;
+  if (dashboard.isError) return <PageError message={messageFor(dashboard.error)} />;
   const data = dashboard.data;
   const name = me.data.user.name ?? '';
   const hasAccounts = data.accounts.accounts.length > 0;

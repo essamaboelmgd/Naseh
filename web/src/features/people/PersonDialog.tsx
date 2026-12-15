@@ -62,7 +62,7 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
       title={person ? 'تعديل الشخص' : 'شخص جديد'}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose}>
             إلغاء
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>

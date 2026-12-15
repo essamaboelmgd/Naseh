@@ -79,7 +79,7 @@ export function Dialog({
             {children}
           </div>
           {footer && (
-            <footer className="flex flex-wrap items-center justify-end gap-2.5 px-5 pb-5 sm:px-7 sm:pb-7">
+            <footer className="flex flex-wrap items-center justify-end gap-2.5 px-5 pb-5 sm:px-7 sm:pb-7 [&>button]:h-[52px] [&>button]:rounded-field [&>button]:px-6 max-sm:[&>button]:flex-1">
               {footer}
             </footer>
           )}

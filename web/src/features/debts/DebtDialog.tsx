@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DayField } from '@/components/ui/DayField';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Select } from '@/components/ui/Field';
@@ -77,7 +78,7 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
       title={debt ? 'تعديل الدين' : 'دين جديد'}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose}>
             إلغاء
           </Button>
           <Button loading={pending} onClick={submit}>
@@ -166,13 +167,12 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
           }}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input
+          <DayField
             label="ميعاد السداد"
-            type="date"
             value={state.dueDate}
             error={errors.dueDate}
-            onChange={(event) => {
-              set('dueDate', event.target.value);
+            onChange={(value) => {
+              set('dueDate', value);
             }}
           />
           <Input

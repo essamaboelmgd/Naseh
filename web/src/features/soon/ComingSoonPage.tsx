@@ -1,6 +1,6 @@
-import { ChevronLeft, Clock, type LucideIcon } from 'lucide-react';
-import { Link } from 'react-router';
+import { Clock, type LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { MenuRow } from '@/components/ui/MenuRow';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { SoonTopic } from './topics';
 
@@ -23,11 +23,7 @@ export function ComingSoonPage({ topic }: { topic: SoonTopic }) {
       {topic.links && (
         <Card className="flex flex-col divide-y divide-line-default">
           {topic.links.map((link) => (
-            <Link key={link.to} to={link.to} className="flex h-14 items-center gap-3 px-5">
-              <link.icon className="size-5 text-ink-600" aria-hidden />
-              <span className="flex-1 text-body-strong">{link.label}</span>
-              <ChevronLeft className="size-4 text-ink-400" aria-hidden />
-            </Link>
+            <MenuRow key={link.to} to={link.to} label={link.label} icon={link.icon} />
           ))}
         </Card>
       )}

@@ -1,7 +1,7 @@
 import { ArrowLeftRight, Plus, WalletCards } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -23,7 +23,7 @@ export function AccountsPage() {
   const desktop = useMediaQuery('(min-width: 1024px)');
 
   if (accounts.isPending) return <PageSpinner />;
-  if (accounts.isError) return <ErrorNote message={messageFor(accounts.error)} />;
+  if (accounts.isError) return <PageError message={messageFor(accounts.error)} />;
   const { accounts: list } = accounts.data;
   const add = () => {
     setAdding(true);

@@ -2,7 +2,7 @@ import { HandCoins, Plus, Search, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { buttonClass } from '@/components/ui/button-style';
 import { Card } from '@/components/ui/Card';
@@ -39,8 +39,8 @@ export function DebtsPage() {
   const debts = useDebts({});
 
   if (people.isPending || debts.isPending) return <PageSpinner />;
-  if (people.isError) return <ErrorNote message={messageFor(people.error)} />;
-  if (debts.isError) return <ErrorNote message={messageFor(debts.error)} />;
+  if (people.isError) return <PageError message={messageFor(people.error)} />;
+  if (debts.isError) return <PageError message={messageFor(debts.error)} />;
   const everyone = people.data.people;
   const { items, summary } = debts.data;
   const sorted = sortPeople(

@@ -3,7 +3,7 @@ import { buttonClass } from '@/components/ui/button-style';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -27,7 +27,7 @@ export function SplitsPage() {
   );
 
   if (splits.isPending) return <PageSpinner />;
-  if (splits.isError) return <ErrorNote message={messageFor(splits.error)} />;
+  if (splits.isError) return <PageError message={messageFor(splits.error)} />;
   const { items, meta } = splits.data;
   const pages = Math.max(1, Math.ceil(meta.total / PAGE_SIZE));
 

@@ -65,7 +65,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
       title={budget ? 'تعديل الميزانية' : 'ميزانية جديدة'}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" size="lg" onClick={onClose}>
             إلغاء
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>

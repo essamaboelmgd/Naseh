@@ -1,7 +1,7 @@
 import { CalendarDays, List, Plus, Repeat, Search } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -53,7 +53,7 @@ export function RecurringPage() {
   const [dialog, setDialog] = useState<{ preset?: Partial<RecurringFormState> } | null>(null);
 
   if (recurring.isPending) return <PageSpinner />;
-  if (recurring.isError) return <ErrorNote message={messageFor(recurring.error)} />;
+  if (recurring.isError) return <PageError message={messageFor(recurring.error)} />;
   const { items, summary } = recurring.data;
   const open = items
     .filter((item) => item.status !== 'FINISHED')

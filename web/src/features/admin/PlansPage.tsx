@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { ErrorNote, PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
@@ -16,7 +16,7 @@ const toPiastres = (pounds: string) => Math.round(Number(pounds) * 100);
 export function PlansPage() {
   const plans = usePlans();
   if (plans.isPending) return <PageSpinner />;
-  if (plans.isError) return <ErrorNote message={messageFor(plans.error)} />;
+  if (plans.isError) return <PageError message={messageFor(plans.error)} />;
   const free = plans.data.plans.find((plan) => plan.code === 'FREE');
 
   return (
