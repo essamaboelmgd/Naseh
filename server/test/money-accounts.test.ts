@@ -1,3 +1,4 @@
+import type { Prisma } from '../src/generated/prisma/client.js';
 import { describe, expect, it } from 'vitest';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
@@ -45,7 +46,7 @@ describe('unarchiving an account (M-07)', () => {
     const { bearer } = await signIn();
     const f = finance(http, bearer);
     const free = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
-    const limits = free.limits as Record<string, unknown>;
+    const limits = free.limits as Prisma.InputJsonObject;
     await db.plan.update({ where: { code: 'FREE' }, data: { limits: { ...limits, accounts: 2 } } });
     try {
       const old = await f.account({ name: 'قديم' });
@@ -62,7 +63,7 @@ describe('unarchiving an account (M-07)', () => {
         .expect(402);
       expect(refused.body.error.code).toBe('PLAN_LIMIT_REACHED');
     } finally {
-      await db.plan.update({ where: { code: 'FREE' }, data: { limits: limits } });
+      await db.plan.update({ where: { code: 'FREE' }, data: { limits } });
     }
   });
 });

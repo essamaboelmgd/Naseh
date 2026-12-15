@@ -26,7 +26,7 @@ export interface Progress {
 /** Whole months from today to the end of the deadline day, never negative; the deadline day itself still has one. */
 export function monthsUntil(deadline: Date, now: Date): number {
   const days = daysBetween(startOfToday(now), deadline);
-  return days < 0 ? 0 : Math.max(1, Math.ceil((days + 1) / AVERAGE_MONTH_DAYS));
+  return days < 0 ? 0 : Math.max(1, Math.ceil(days / AVERAGE_MONTH_DAYS));
 }
 
 /**

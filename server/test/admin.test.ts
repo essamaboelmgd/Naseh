@@ -214,7 +214,7 @@ describe('finance activity', () => {
       transactionsLast7Days: 1,
       budgets: 1,
       recurring: 1,
-      debts: 1,
+      debts: 2,
       splits: 1,
     });
 
@@ -227,8 +227,8 @@ describe('finance activity', () => {
       transactions: 1,
       budgets: 1,
       recurring: 1,
-      debts: 1,
-      people: 1,
+      debts: 2,
+      people: 2,
     });
   });
 });
