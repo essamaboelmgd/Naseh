@@ -16,6 +16,7 @@ import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
 import { categoryEndpoints } from './modules/categories/categories.routes.js';
 import { goalEndpoints } from './modules/goals/goals.routes.js';
+import { priceEndpoints } from './modules/prices/prices.routes.js';
 import { healthEndpoints } from './modules/health/health.routes.js';
 import { planEndpoints } from './modules/plan/plan.routes.js';
 import { debtEndpoints } from './modules/debts/debts.routes.js';
@@ -106,6 +107,7 @@ export function createApp(container: Container) {
         ...goalEndpoints(container.goals),
         ...planEndpoints(container.plan),
         ...healthEndpoints(container.health),
+        ...priceEndpoints(container.prices, container.priceAlerts),
         ...dashboardEndpoints(container.dashboard),
       ],
       guards,

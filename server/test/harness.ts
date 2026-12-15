@@ -56,7 +56,7 @@ export function useTestApp(overrides: Record<string, string> = {}) {
     sms.sent.length = 0;
     google.identities.clear();
     await db.$executeRawUnsafe(
-      'TRUNCATE "AuditLog", "Subscription", "Session", "Identity", "OtpChallenge", "User" CASCADE',
+      'TRUNCATE "AuditLog", "PriceQuote", "Subscription", "Session", "Identity", "OtpChallenge", "User" CASCADE',
     );
   });
 

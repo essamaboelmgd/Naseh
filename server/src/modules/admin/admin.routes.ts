@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { endpoint } from '../../lib/http/endpoint.js';
 import { idParams, pagination } from '../../lib/http/schemas.js';
+import { priceListResponse, setPricesBody, setPricesResponse } from '../prices/prices.schemas.js';
 import { plansResponse, planCode } from '../subscriptions/subscriptions.schemas.js';
 import {
   adminUserDetail,
@@ -78,6 +79,25 @@ export function adminEndpoints(admin: AdminService) {
       query: pagination,
       response: auditListResponse,
       handler: ({ query }) => admin.auditLog(query.page, query.pageSize),
+    }),
+    endpoint({
+      method: 'get',
+      path: '/prices',
+      tag,
+      summary: 'Every manually priced instrument with its latest price and age',
+      access: 'admin',
+      response: priceListResponse,
+      handler: () => admin.listPrices(),
+    }),
+    endpoint({
+      method: 'put',
+      path: '/prices',
+      tag,
+      summary: 'Set gold, stock or crypto prices; price alerts are checked straight away',
+      access: 'admin',
+      body: setPricesBody,
+      response: setPricesResponse,
+      handler: ({ auth, body }) => admin.setPrices(auth.userId, body),
     }),
     endpoint({
       method: 'patch',

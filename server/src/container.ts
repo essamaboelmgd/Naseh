@@ -12,6 +12,10 @@ import { createSmsSender, type SmsSender } from './modules/auth/sms.js';
 import { createTokenService } from './modules/auth/tokens.js';
 import { createCategoryService } from './modules/categories/categories.service.js';
 import { createGoalService } from './modules/goals/goals.service.js';
+import { createAlertService } from './modules/prices/alerts.service.js';
+import { createPriceUpdates } from './modules/prices/price-updates.js';
+import { createManualPriceSource, type PriceFetcher } from './modules/prices/price-source.js';
+import { createPriceBook } from './modules/prices/prices.service.js';
 import { createHealthService } from './modules/health/health.service.js';
 import { createPlanService } from './modules/plan/plan.service.js';
 import { createPositionService } from './modules/plan/position.js';
@@ -27,6 +31,8 @@ import { createUserService } from './modules/users/users.service.js';
 export interface Overrides {
   sms?: SmsSender;
   google?: IdTokenVerifier;
+  /** Live price feeds; none ship by default, so prices are entered by hand from the admin console. */
+  priceFetchers?: readonly PriceFetcher[];
 }
 
 export function createContainer(env: Env, db: Database, logger: Logger, overrides: Overrides = {}) {
@@ -52,6 +58,14 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
   const position = createPositionService({ db, recurring, goals });
   const health = createHealthService({ db, position, budgets, debts });
   const plan = createPlanService({ db, position, health, budgets });
+  const priceBook = createPriceBook({ db, source: createManualPriceSource(db) });
+  const alerts = createAlertService(db, priceBook);
+  const priceUpdates = createPriceUpdates({
+    book: priceBook,
+    alerts,
+    fetchers: overrides.priceFetchers ?? [],
+    logger,
+  });
 
   return {
     env,
@@ -72,6 +86,9 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     goals,
     health,
     plan,
+    prices: priceBook,
+    priceAlerts: alerts,
+    priceUpdates,
     dashboard: createDashboardService({
       db,
       accounts,
@@ -82,7 +99,13 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
       goals,
       plan,
     }),
-    admin: createAdminService({ db, subscriptions, sessions }),
+    admin: createAdminService({
+      db,
+      subscriptions,
+      sessions,
+      prices: priceBook,
+      priceUpdates,
+    }),
   };
 }
 

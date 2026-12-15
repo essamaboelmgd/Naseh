@@ -1,8 +1,12 @@
+import type { z } from 'zod';
 import type { Database } from '../../lib/prisma.js';
 import type { Prisma, PlanCode, User } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { DAY, addMs } from '../../lib/time.js';
 import type { SessionStore } from '../auth/sessions.js';
+import type { PriceUpdates } from '../prices/price-updates.js';
+import type { PriceBook } from '../prices/prices.service.js';
+import type { setPricesBody } from '../prices/prices.schemas.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
 import { presentUser } from '../users/users.presenter.js';
 
@@ -21,11 +25,13 @@ interface Deps {
   db: Database;
   subscriptions: SubscriptionService;
   sessions: SessionStore;
+  prices: PriceBook;
+  priceUpdates: PriceUpdates;
 }
 
 const toDateKey = (date: Date) => date.toISOString().slice(0, 10);
 
-export function createAdminService({ db, subscriptions, sessions }: Deps) {
+export function createAdminService({ db, subscriptions, sessions, prices, priceUpdates }: Deps) {
   const liveWhere = (now: Date): Prisma.SubscriptionWhereInput => ({
     ...LIVE,
     currentPeriodEnd: { gt: now },
@@ -302,7 +308,38 @@ export function createAdminService({ db, subscriptions, sessions }: Deps) {
     return subscriptions.listPlans();
   }
 
-  return { overview, listUsers, userDetail, updateUser, grantSubscription, auditLog, updatePlan };
+  const listPrices = () => prices.list();
+
+  async function setPrices(actorId: string, input: z.output<typeof setPricesBody>) {
+    const now = new Date();
+    const result = await priceUpdates.publishManual(
+      input.prices.map((entry) => ({
+        kind: entry.kind,
+        symbol: entry.symbol,
+        name: 'name' in entry ? (entry.name ?? null) : null,
+        price: BigInt(entry.price),
+        asOf: entry.asOf ? new Date(entry.asOf) : now,
+      })),
+    );
+    await audit(actorId, 'prices.set', null, {
+      count: input.prices.length,
+      instruments: input.prices.map((entry) => `${entry.kind}:${entry.symbol}`),
+      alertsTriggered: result.alertsTriggered,
+    });
+    return result;
+  }
+
+  return {
+    overview,
+    listUsers,
+    userDetail,
+    updateUser,
+    grantSubscription,
+    auditLog,
+    updatePlan,
+    listPrices,
+    setPrices,
+  };
 }
 
 export type AdminService = ReturnType<typeof createAdminService>;
