@@ -106,7 +106,7 @@ export const createSplitBody = z
     createPeople: z
       .boolean()
       .default(false)
-      .describe('Add participants without personId to the people list so they can owe money'),
+      .describe('Reuse a saved person with the same name as a participant without personId; otherwise a new person is added'),
     paidByPersonId: z.uuid().nullish().describe('Who paid, when not the user: a borrowed debt'),
   })
   .meta({ id: 'CreateSplit' });

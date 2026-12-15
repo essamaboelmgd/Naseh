@@ -318,15 +318,22 @@ describe('debt status and editing', () => {
 });
 
 describe('deleting and settling', () => {
-  it('deleting a debt removes every transaction it made and restores the balance', async () => {
+  it('refuses to delete a debt with repayments that moved money, then deletes it once they are undone', async () => {
     const { f, cash, friend } = await setup();
     const debt = await f.debt(friend, { amount: 200_000, accountId: cash });
-    await f
+    const paid = await f
       .auth(http.post(`/v1/debts/${debt.id}/payments`))
       .send({ amount: 50_000, accountId: cash })
       .expect(201);
     expect(await f.balance(cash)).toBe(850_000);
 
+    const refused = await f.auth(http.delete(`/v1/debts/${debt.id}`)).expect(409);
+    expect(refused.body.error.details.reason).toBe('HAS_PAYMENTS');
+    expect(await f.balance(cash)).toBe(850_000);
+
+    await f
+      .auth(http.delete(`/v1/debts/${debt.id}/payments/${paid.body.payments[0].id}`))
+      .expect(200);
     await f.auth(http.delete(`/v1/debts/${debt.id}`)).expect(204);
     expect(await f.balance(cash)).toBe(1_000_000);
     expect((await f.auth(http.get('/v1/transactions')).expect(200)).body.total).toBe(0);

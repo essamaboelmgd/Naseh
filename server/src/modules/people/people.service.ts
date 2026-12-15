@@ -30,7 +30,7 @@ function invalid(field: string, reason: string, message: string): never {
   throw new AppError('VALIDATION_FAILED', message, { field, reason });
 }
 
-function present(row: Row) {
+function present(row: Row, mainCurrency: string) {
   return {
     id: row.id,
     name: row.name,
@@ -39,7 +39,7 @@ function present(row: Row) {
     aliases: row.aliases.map((alias) => alias.name),
     archived: row.archivedAt !== null,
     debtCount: row.debts.length,
-    balance: presentBalance(row.debts),
+    balance: presentBalance(row.debts, mainCurrency),
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -69,6 +69,14 @@ const matches = (row: Row, q: string) =>
   [row.name, ...row.aliases.map((alias) => alias.name)].some((name) => foldText(name).includes(q));
 
 export function createPeopleService(db: Database) {
+  async function mainCurrency(userId: string) {
+    const user = await db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { currency: true },
+    });
+    return user.currency;
+  }
+
   async function ownedRow(userId: string, id: string) {
     const row = await db.person.findFirst({ where: { id, userId }, include });
     if (!row) throw new AppError('NOT_FOUND', 'Person not found');
@@ -88,7 +96,12 @@ export function createPeopleService(db: Database) {
       orderBy: { name: 'asc' },
     });
     const q = query.q ? foldText(query.q) : null;
-    return { people: rows.filter((row) => q === null || matches(row, q)).map(present) };
+    const currency = await mainCurrency(userId);
+    return {
+      people: rows
+        .filter((row) => q === null || matches(row, q))
+        .map((row) => present(row, currency)),
+    };
   }
 
   async function create(userId: string, input: CreateInput) {
@@ -104,7 +117,7 @@ export function createPeopleService(db: Database) {
       },
       include,
     });
-    return present(row);
+    return present(row, await mainCurrency(userId));
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
@@ -130,7 +143,7 @@ export function createPeopleService(db: Database) {
       },
       include,
     });
-    return present(row);
+    return present(row, await mainCurrency(userId));
   }
 
   async function remove(userId: string, id: string) {
@@ -160,7 +173,7 @@ export function createPeopleService(db: Database) {
       db.personAlias.createMany({ data: incoming.map((name) => ({ personId: intoId, name })) }),
       db.person.delete({ where: { id } }),
     ]);
-    return present(await ownedRow(userId, intoId));
+    return present(await ownedRow(userId, intoId), await mainCurrency(userId));
   }
 
   async function statement(userId: string, id: string, query: StatementQuery) {
@@ -274,7 +287,8 @@ export function createPeopleService(db: Database) {
     statement,
     owned,
     findByName,
-    get: async (userId: string, id: string) => present(await ownedRow(userId, id)),
+    get: async (userId: string, id: string) =>
+      present(await ownedRow(userId, id), await mainCurrency(userId)),
   };
 }
 

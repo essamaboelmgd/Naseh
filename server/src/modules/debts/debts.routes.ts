@@ -83,7 +83,7 @@ export function debtEndpoints(debts: DebtService) {
       method: 'delete',
       path: '/debts/:id',
       tag,
-      summary: 'Delete a debt, its payments and the transactions they created',
+      summary: 'Delete a debt; refused while repayments moved money',
       access: 'user',
       params: idParams,
       response: null,

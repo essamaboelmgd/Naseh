@@ -115,7 +115,11 @@ export function createTransactionService({
   accounts,
   categories,
 }: Dependencies) {
-  async function owned(userId: string, id: string, client: Prisma.TransactionClient | Database = db) {
+  async function owned(
+    userId: string,
+    id: string,
+    client: Prisma.TransactionClient | Database = db,
+  ) {
     const row = await client.transaction.findFirst({ where: { id, userId }, include });
     if (!row) throw new AppError('NOT_FOUND', 'Transaction not found');
     return row;
@@ -229,8 +233,7 @@ export function createTransactionService({
       else if (row.type === 'EXPENSE') day.spending += row.amount;
       else if (row.type === 'TRANSFER') {
         if (!feeAccountId || row.accountId === feeAccountId) day.spending += row.fee;
-      }
-      else day.spending -= row.amount;
+      } else day.spending -= row.amount;
     }
     return keys.map((date) => {
       const { income, spending } = sums.get(date) as { income: bigint; spending: bigint };
@@ -410,7 +413,7 @@ export function createTransactionService({
 
   async function update(userId: string, id: string, input: UpdateInput) {
     const current = await owned(userId, id);
-    if (isDebtMove(current.type)) {
+    if (isDebtMove(current.type) || current.debtPayment) {
       invalid('type', 'NOT_ALLOWED', 'Change the debt instead; its money movement follows it');
     }
     if (current.type === 'REFUND' || current.type === 'ADJUSTMENT') {
@@ -489,7 +492,7 @@ export function createTransactionService({
 
   async function remove(userId: string, id: string) {
     const current = await owned(userId, id);
-    if (isDebtMove(current.type)) {
+    if (isDebtMove(current.type) || current.debtPayment) {
       throw new AppError(
         'CONFLICT',
         'This movement belongs to a debt. Delete the debt or payment',
@@ -549,8 +552,19 @@ export function createTransactionService({
   }
 
   async function bulkDelete(userId: string, ids: string[]) {
+    const splits = await db.splitBill.findMany({
+      where: { userId, transactionId: { in: ids } },
+      select: { transactionId: true },
+    });
+    const managed = new Set(splits.map((split) => split.transactionId));
     const { count } = await db.transaction.deleteMany({
-      where: { userId, id: { in: ids }, type: { notIn: [...DEBT_TYPES] } },
+      where: {
+        userId,
+        id: { in: ids.filter((id) => !managed.has(id)) },
+        type: { notIn: [...DEBT_TYPES] },
+        debtPayment: { is: null },
+        occurrences: { none: {} },
+      },
     });
     return { count };
   }

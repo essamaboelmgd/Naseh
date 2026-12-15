@@ -2,11 +2,13 @@ import { accountRefSelect, presentAccountRef } from '../accounts/account-ref.js'
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
+import { lockRow } from '../../lib/row-lock.js';
 import { addLocalDays, daysBetween, parseDateKey, startOfToday } from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
 import { DAY } from '../../lib/time.js';
 import type { z } from 'zod';
 import type { AccountService } from '../accounts/accounts.service.js';
+import { OTHER_CATEGORY } from '../categories/defaults.js';
 import type { PeopleService } from '../people/people.service.js';
 import type {
   createDebtBody,
@@ -14,13 +16,7 @@ import type {
   payDebtBody,
   updateDebtBody,
 } from './debts.schemas.js';
-import {
-  MAIN_CURRENCY,
-  outstandingByCurrency,
-  paidOf,
-  remainingOf,
-  type DebtDirection,
-} from './ledger.js';
+import { outstandingByCurrency, paidOf, remainingOf, type DebtDirection } from './ledger.js';
 
 type Client = Prisma.TransactionClient;
 type CreateInput = z.output<typeof createDebtBody>;
@@ -112,6 +108,14 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     return row;
   }
 
+  async function mainCurrency(client: Client | Database, userId: string) {
+    const user = await client.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { currency: true },
+    });
+    return user.currency;
+  }
+
   async function usableAccount(
     client: Client,
     userId: string,
@@ -166,7 +170,7 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
         personId: person.id,
         direction: input.direction,
         amount: BigInt(input.amount),
-        currency: input.currency ?? account?.currency ?? MAIN_CURRENCY,
+        currency: input.currency ?? account?.currency ?? (await mainCurrency(client, userId)),
         title: input.title,
         note: input.note || null,
         occurredAt,
@@ -180,8 +184,13 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     });
   }
 
-  /** Adds one payment. Without an amount it pays what is left. */
+  /**
+   * Adds one payment. Without an amount it pays what is left. Repaying the user's own share
+   * of a bill someone else paid is spending, so that payment is an expense, not a debt move.
+   */
   async function payIn(client: Client, userId: string, debtId: string, input: PayInput) {
+    await ownedRow(client, userId, debtId);
+    await lockRow(client, 'Debt', debtId);
     const debt = await ownedRow(client, userId, debtId);
     const remaining = remainingOf(debt);
     if (remaining === 0n) throw new AppError('CONFLICT', 'This debt is already settled');
@@ -197,15 +206,27 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
     assertNotFuture('occurredAt', occurredAt);
 
+    const ownShare =
+      account && debt.direction === 'BORROWED'
+        ? await client.splitParticipant.findFirst({
+            where: { debtId, isMe: true },
+            select: { split: { select: { categoryId: true } } },
+          })
+        : null;
+    const fallback =
+      ownShare && !ownShare.split.categoryId
+        ? await client.category.findFirst({ where: { userId, key: OTHER_CATEGORY.EXPENSE } })
+        : null;
     const transaction = account
       ? await client.transaction.create({
           data: {
             userId,
-            type: movementType(debt.direction, true),
+            type: ownShare ? 'EXPENSE' : movementType(debt.direction, true),
             accountId: account.id,
             amount,
             title: debt.title,
-            note: input.note || null,
+            note: input.note || (fallback ? debt.title : null),
+            categoryId: ownShare ? (ownShare.split.categoryId ?? fallback?.id ?? null) : null,
             occurredAt,
           },
         })
@@ -222,12 +243,23 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     });
   }
 
-  /** Deletes debts with their payments and every transaction they created. */
+  /** Deletes debts and the transaction that created them; refuses while payments moved money. */
   async function removeIn(client: Client, userId: string, ids: readonly string[]) {
     const rows = await client.debt.findMany({
       where: { userId, id: { in: [...ids] } },
       select: { id: true, transactionId: true, payments: { select: { transactionId: true } } },
     });
+    const received = rows.reduce(
+      (count, row) => count + row.payments.filter((p) => p.transactionId !== null).length,
+      0,
+    );
+    if (received > 0) {
+      throw new AppError(
+        'CONFLICT',
+        'This debt has payments that moved money. Remove the payments first',
+        { reason: 'HAS_PAYMENTS', count: received },
+      );
+    }
     const transactionIds = rows
       .flatMap((row) => [row.transactionId, ...row.payments.map((p) => p.transactionId)])
       .filter((id): id is string => id !== null);
@@ -246,18 +278,20 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
       db.debt.findMany({ where: { userId }, include }),
       accounts.list(userId),
     ]);
-    const counted = outstandingByCurrency(rows.filter((row) => row.includeInNetWorth));
-    const main = counted.get(MAIN_CURRENCY) ?? { lent: 0n, borrowed: 0n };
+    const currency = accountList.summary.currency;
+    const mainRows = rows.filter((row) => row.currency === currency);
+    const counted = outstandingByCurrency(mainRows.filter((row) => row.includeInNetWorth));
+    const main = counted.get(currency) ?? { lent: 0n, borrowed: 0n };
     const positive = accountList.accounts
-      .filter((a) => a.currency === MAIN_CURRENCY && !a.excludeFromTotal && a.balance > 0)
+      .filter((a) => a.currency === currency && !a.excludeFromTotal && a.balance > 0)
       .reduce((sum, a) => sum + BigInt(a.balance), 0n);
     return {
-      currency: MAIN_CURRENCY,
+      currency,
       lent: toNumber(main.lent),
       borrowed: toNumber(main.borrowed),
       net: toNumber(main.lent - main.borrowed),
-      overdueCount: rows.filter((row) => statusOf(row, now) === 'OVERDUE').length,
-      overdueBorrowedCount: rows.filter(
+      overdueCount: mainRows.filter((row) => statusOf(row, now) === 'OVERDUE').length,
+      overdueBorrowedCount: mainRows.filter(
         (row) => row.direction === 'BORROWED' && statusOf(row, now) === 'OVERDUE',
       ).length,
       highDebt: main.borrowed * 100n > positive * BigInt(HIGH_DEBT_SHARE_PERCENT),
@@ -287,6 +321,7 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
       where: { userId, groupName: { not: null } },
       include,
     });
+    const currency = await mainCurrency(db, userId);
     const byName = new Map<string, Row[]>();
     for (const row of rows) {
       if (row.groupName) byName.set(row.groupName, [...(byName.get(row.groupName) ?? []), row]);
@@ -294,7 +329,7 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     return {
       groups: [...byName]
         .map(([name, debts]) => {
-          const main = outstandingByCurrency(debts).get(MAIN_CURRENCY);
+          const main = outstandingByCurrency(debts).get(currency);
           return {
             name,
             lent: toNumber(main?.lent),
@@ -313,13 +348,15 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
 
   async function update(userId: string, id: string, input: UpdateInput) {
     const current = await ownedRow(db, userId, id);
-    if (input.amount !== undefined && BigInt(input.amount) < paidOf(current)) {
-      invalid('amount', 'BELOW_PAID', 'Lower than what was already paid', {
-        paid: toNumber(paidOf(current)),
-      });
-    }
     const dueAt = parseDue(input.dueAt);
     await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Debt', id);
+      const fresh = await ownedRow(tx, userId, id);
+      if (input.amount !== undefined && BigInt(input.amount) < paidOf(fresh)) {
+        invalid('amount', 'BELOW_PAID', 'Lower than what was already paid', {
+          paid: toNumber(paidOf(fresh)),
+        });
+      }
       await tx.debt.update({
         where: { id },
         data: {

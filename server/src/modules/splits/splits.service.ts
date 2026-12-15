@@ -1,7 +1,7 @@
 import { accountRefSelect, presentAccountRef } from '../accounts/account-ref.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
-import { toNumber } from '../../lib/money.js';
+import { MAX_AMOUNT, toNumber } from '../../lib/money.js';
 import type { Database } from '../../lib/prisma.js';
 import { randomToken } from '../../lib/crypto.js';
 import { DAY } from '../../lib/time.js';
@@ -10,7 +10,6 @@ import type { CategoryService } from '../categories/categories.service.js';
 import { presentCategoryRef } from '../categories/categories.service.js';
 import { OTHER_CATEGORY } from '../categories/defaults.js';
 import type { DebtService } from '../debts/debts.service.js';
-import { MAIN_CURRENCY } from '../debts/ledger.js';
 import type { PeopleService } from '../people/people.service.js';
 import {
   baseShares,
@@ -55,7 +54,7 @@ function invalid(field: string, reason: string, message: string): never {
 
 const percentOf = (basisPoints: number) => basisPoints / 100;
 
-function presentFields(row: Row) {
+function presentFields(row: Row, currency: string) {
   return {
     id: row.id,
     title: row.title,
@@ -64,26 +63,26 @@ function presentFields(row: Row) {
     taxPercent: percentOf(row.taxBasisPoints),
     servicePercent: percentOf(row.serviceBasisPoints),
     total: toNumber(row.total),
-    currency: MAIN_CURRENCY,
+    currency,
     method: row.method,
     paidByMe: row.paidByMe,
     createdAt: row.createdAt.toISOString(),
   };
 }
 
-function presentSummary(row: Row) {
+function presentSummary(row: Row, currency: string) {
   return {
-    ...presentFields(row),
+    ...presentFields(row, currency),
     participantCount: row.participants.length,
     claimedCount: row.participants.filter((p) => p.claimedPaidAt).length,
     settledCount: row.participants.filter((p) => p.settledAt).length,
   };
 }
 
-function presentDetail(row: Row) {
+function presentDetail(row: Row, currency: string) {
   const { tax, service } = charges(row.subtotal, row.taxBasisPoints, row.serviceBasisPoints);
   return {
-    ...presentFields(row),
+    ...presentFields(row, currency),
     taxAmount: toNumber(tax),
     serviceAmount: toNumber(service),
     account: row.account ? presentAccountRef(row.account) : null,
@@ -165,6 +164,9 @@ function plan(input: PlanInput): Plan {
   }
 
   const { total } = charges(subtotal, taxBasisPoints, serviceBasisPoints);
+  if (subtotal > BigInt(MAX_AMOUNT) || total > BigInt(MAX_AMOUNT)) {
+    invalid('subtotal', 'TOO_LARGE', 'This bill is larger than the app accepts');
+  }
   return {
     subtotal,
     taxBasisPoints,
@@ -198,6 +200,14 @@ interface Dependencies {
 }
 
 export function createSplitService({ db, debts, people, categories }: Dependencies) {
+  async function currencyOf(userId: string) {
+    const user = await db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { currency: true },
+    });
+    return user.currency;
+  }
+
   async function ownedRow(userId: string, id: string) {
     const row = await db.splitBill.findFirst({ where: { id, userId }, include });
     if (!row) throw new AppError('NOT_FOUND', 'Split not found');
@@ -210,8 +220,8 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
       const account = await db.account.findFirst({ where: { id: input.accountId, userId } });
       if (!account) throw new AppError('NOT_FOUND', 'Account not found');
       if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
-      if (account.currency !== MAIN_CURRENCY) {
-        invalid('accountId', 'CURRENCY_MISMATCH', 'Bills are split in EGP');
+      if (account.currency !== (await currencyOf(userId))) {
+        invalid('accountId', 'CURRENCY_MISMATCH', 'Bills are split in your main currency');
       }
     }
     if (input.categoryId) {
@@ -229,17 +239,18 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
     if (found !== new Set(personIds).size) throw new AppError('NOT_FOUND', 'Person not found');
   }
 
-  /** The person a participant owes, created from their name when allowed. */
+  /** The person a participant owes. Without a saved one, they are created from their label; `reuseByName` picks an existing person with that name instead. */
   async function personFor(
     client: Client,
     userId: string,
     participant: { name: string; personId?: string | null | undefined },
-    createPeople: boolean,
-  ): Promise<string | null> {
+    reuseByName: boolean,
+  ): Promise<string> {
     if (participant.personId) return participant.personId;
-    if (!createPeople) return null;
-    const existing = await people.findByName(userId, participant.name);
-    if (existing) return existing.id;
+    if (reuseByName) {
+      const existing = await people.findByName(userId, participant.name);
+      if (existing) return existing.id;
+    }
     const created = await client.person.create({ data: { userId, name: participant.name } });
     return created.id;
   }
@@ -323,15 +334,15 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
         }
 
         let transactionId: string | null = null;
+        let ownShare = 0n;
         for (const [index, participant] of input.participants.entries()) {
           const row = created[index];
           const share = split.shares[index] ?? 0n;
           if (!row || share === 0n) continue;
 
           if (participant.isMe) {
-            if (input.paidByMe && input.accountId) {
-              transactionId = await ownExpense(tx, userId, input, share);
-            } else if (!input.paidByMe && input.paidByPersonId) {
+            ownShare = share;
+            if (!input.paidByMe && input.paidByPersonId) {
               const debt = await debts.recordIn(tx, userId, {
                 personId: input.paidByPersonId,
                 direction: 'BORROWED',
@@ -348,7 +359,6 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
           }
           if (!input.paidByMe) continue;
           const personId = await personFor(tx, userId, participant, input.createPeople);
-          if (!personId) continue;
           const debt = await debts.recordIn(tx, userId, {
             personId,
             direction: 'LENT',
@@ -362,6 +372,9 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
             data: { debtId: debt.id, personId },
           });
         }
+        if (input.paidByMe && input.accountId && ownShare > 0n) {
+          transactionId = await ownExpense(tx, userId, input, ownShare);
+        }
         if (transactionId) {
           await tx.splitBill.update({ where: { id: bill.id }, data: { transactionId } });
         }
@@ -369,10 +382,11 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
       },
       { timeout: TRANSACTION_TIMEOUT_MS },
     );
-    return presentDetail(await ownedRow(userId, id));
+    return presentDetail(await ownedRow(userId, id), await currencyOf(userId));
   }
 
   async function list(userId: string, query: ListQuery) {
+    const currency = await currencyOf(userId);
     const [total, rows] = await Promise.all([
       db.splitBill.count({ where: { userId } }),
       db.splitBill.findMany({
@@ -384,7 +398,7 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
       }),
     ]);
     return {
-      items: rows.map(presentSummary),
+      items: rows.map((row) => presentSummary(row, currency)),
       meta: { page: query.page, pageSize: query.pageSize, total },
     };
   }
@@ -392,13 +406,13 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
   async function rename(userId: string, id: string, input: z.output<typeof updateSplitBody>) {
     await ownedRow(userId, id);
     await db.splitBill.update({ where: { id }, data: { title: input.title } });
-    return presentDetail(await ownedRow(userId, id));
+    return presentDetail(await ownedRow(userId, id), await currencyOf(userId));
   }
 
   async function regenerateToken(userId: string, id: string) {
     await ownedRow(userId, id);
     await db.splitBill.update({ where: { id }, data: { publicToken: randomToken(TOKEN_BYTES) } });
-    return presentDetail(await ownedRow(userId, id));
+    return presentDetail(await ownedRow(userId, id), await currencyOf(userId));
   }
 
   async function remove(userId: string, id: string) {
@@ -438,13 +452,13 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
         data: { settledAt: new Date() },
       });
     }
-    return presentDetail(await ownedRow(userId, id));
+    return presentDetail(await ownedRow(userId, id), await currencyOf(userId));
   }
 
   async function publicRow(token: string) {
     const row = await db.splitBill.findUnique({
       where: { publicToken: token },
-      include: { ...include, user: { select: { name: true } } },
+      include: { ...include, user: { select: { name: true, currency: true } } },
     });
     if (!row) throw new AppError('NOT_FOUND', 'This link is not valid');
     return row;
@@ -455,7 +469,7 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
       title: row.title,
       occurredAt: row.occurredAt.toISOString(),
       total: toNumber(row.total),
-      currency: MAIN_CURRENCY,
+      currency: row.user.currency,
       taxPercent: percentOf(row.taxBasisPoints),
       servicePercent: percentOf(row.serviceBasisPoints),
       method: row.method,
@@ -503,7 +517,8 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
     settleParticipant,
     viewPublic,
     claimPublic,
-    get: async (userId: string, id: string) => presentDetail(await ownedRow(userId, id)),
+    get: async (userId: string, id: string) =>
+      presentDetail(await ownedRow(userId, id), await currencyOf(userId)),
   };
 }
 

@@ -288,7 +288,7 @@ describe('recording money', () => {
     expect(response.body.participants[1].personId).toBe(existing);
   });
 
-  it('skips the debt for a participant without a person unless people may be created', async () => {
+  it('lends to a participant without a saved person too, taking the whole bill from the account', async () => {
     const { f, cash } = await setup();
     const known = await f.person('منى');
     const response = await createSplit(f, {
@@ -303,9 +303,9 @@ describe('recording money', () => {
     }).expect(201);
     const [, withPerson, without] = response.body.participants;
     expect(withPerson.debtId).not.toBeNull();
-    expect(without.debtId).toBeNull();
-    expect((await f.auth(http.get('/v1/people')).expect(200)).body.people).toHaveLength(1);
-    expect(await f.balance(cash)).toBe(1_000_000 - 30_000 - 30_000);
+    expect(without.debtId).not.toBeNull();
+    expect((await f.auth(http.get('/v1/people')).expect(200)).body.people).toHaveLength(2);
+    expect(await f.balance(cash)).toBe(1_000_000 - 90_000);
   });
 
   it('moves no money without an account and, when someone else paid, records what the user owes', async () => {
@@ -423,7 +423,7 @@ describe('managing a split', () => {
       .expect(400);
   });
 
-  it('deleting a split removes its debts, payments and expense', async () => {
+  it('deleting a split removes its debts and expense, once repayments are undone', async () => {
     const { f, cash } = await setup();
     const created = await createSplit(f, {
       method: 'EQUAL',
@@ -436,6 +436,13 @@ describe('managing a split', () => {
     await f
       .auth(http.post(`/v1/splits/${created.body.id}/participants/${mona.id}/settle`))
       .send({ accountId: cash })
+      .expect(200);
+
+    const refused = await f.auth(http.delete(`/v1/splits/${created.body.id}`)).expect(409);
+    expect(refused.body.error.details.reason).toBe('HAS_PAYMENTS');
+    const debt = await f.auth(http.get(`/v1/debts/${mona.debtId}`)).expect(200);
+    await f
+      .auth(http.delete(`/v1/debts/${mona.debtId}/payments/${debt.body.payments[0].id}`))
       .expect(200);
 
     await f.auth(http.delete(`/v1/splits/${created.body.id}`)).expect(204);

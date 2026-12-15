@@ -1,7 +1,5 @@
 import { toNumber } from '../../lib/money.js';
 
-export const MAIN_CURRENCY = 'EGP';
-
 export type DebtDirection = 'LENT' | 'BORROWED';
 
 export interface LedgerDebt {
@@ -43,14 +41,14 @@ const present = (entry: Outstanding) => ({
 });
 
 /** Main-currency totals plus one entry for every other currency that still has a balance. */
-export function presentBalance(debts: readonly LedgerDebt[]) {
+export function presentBalance(debts: readonly LedgerDebt[], mainCurrency: string) {
   const totals = outstandingByCurrency(debts);
-  const main = totals.get(MAIN_CURRENCY) ?? { lent: 0n, borrowed: 0n };
+  const main = totals.get(mainCurrency) ?? { lent: 0n, borrowed: 0n };
   return {
-    currency: MAIN_CURRENCY,
+    currency: mainCurrency,
     ...present(main),
     otherCurrencies: [...totals]
-      .filter(([currency, entry]) => currency !== MAIN_CURRENCY && (entry.lent || entry.borrowed))
+      .filter(([currency, entry]) => currency !== mainCurrency && (entry.lent || entry.borrowed))
       .map(([currency, entry]) => ({ currency, ...present(entry) })),
   };
 }
