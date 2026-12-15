@@ -11,6 +11,10 @@ import { createSessionStore } from './modules/auth/sessions.js';
 import { createSmsSender, type SmsSender } from './modules/auth/sms.js';
 import { createTokenService } from './modules/auth/tokens.js';
 import { createCategoryService } from './modules/categories/categories.service.js';
+import { createGoalService } from './modules/goals/goals.service.js';
+import { createHealthService } from './modules/health/health.service.js';
+import { createPlanService } from './modules/plan/plan.service.js';
+import { createPositionService } from './modules/plan/position.js';
 import { createDebtService } from './modules/debts/debts.service.js';
 import { createPeopleService } from './modules/people/people.service.js';
 import { createSplitService } from './modules/splits/splits.service.js';
@@ -44,6 +48,10 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
   const people = createPeopleService(db);
   const debts = createDebtService({ db, people, accounts });
   const splits = createSplitService({ db, debts, people, categories });
+  const goals = createGoalService({ db, subscriptions, accounts });
+  const position = createPositionService({ db, recurring, goals });
+  const health = createHealthService({ db, position, budgets, debts });
+  const plan = createPlanService({ db, position, health, budgets });
 
   return {
     env,
@@ -61,7 +69,19 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     people,
     debts,
     splits,
-    dashboard: createDashboardService({ db, accounts, transactions, budgets, recurring, debts }),
+    goals,
+    health,
+    plan,
+    dashboard: createDashboardService({
+      db,
+      accounts,
+      transactions,
+      budgets,
+      recurring,
+      debts,
+      goals,
+      plan,
+    }),
     admin: createAdminService({ db, subscriptions, sessions }),
   };
 }

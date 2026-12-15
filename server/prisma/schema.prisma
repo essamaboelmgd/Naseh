@@ -74,6 +74,9 @@ model User {
   people        Person[]
   debts         Debt[]
   splits        SplitBill[]
+  goals         Goal[]
+  planSettings  PlanSettings?
+  healthSnaps   HealthSnapshot[]
   adminActions  AuditLog[]         @relation("actor")
   auditEntries  AuditLog[]         @relation("target")
 
@@ -223,6 +226,7 @@ model Account {
   debts        Debt[]
   splits       SplitBill[]
   payments     DebtPayment[]
+  goalEntries  GoalContribution[]
 
   @@index([userId])
 }
@@ -554,4 +558,89 @@ model SplitItemAssignee {
 
   @@id([itemId, participantId])
   @@index([participantId])
+}
+
+enum GoalKind {
+  EMERGENCY
+  CUSTOM
+}
+
+enum ContributionType {
+  DEPOSIT
+  WITHDRAWAL
+}
+
+enum PlanStrategy {
+  RULE_50_30_20
+  PAY_YOURSELF_FIRST
+}
+
+/// The saved amount is never stored: it is deposits minus withdrawals.
+/// `monthlyContribution` is what the user plans to put aside each month; the plan
+/// and the safe-to-spend figure reserve it before anything else is spendable.
+model Goal {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String    @db.Uuid
+  kind                GoalKind  @default(CUSTOM)
+  name                String
+  icon                String
+  tone                String
+  targetAmount        BigInt
+  monthlyContribution BigInt    @default(0)
+  deadline            DateTime?
+  priority            Boolean   @default(false)
+  note                String?
+  completedAt         DateTime?
+  archivedAt          DateTime?
+  sortOrder           Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@index([userId])
+}
+
+/// A deposit or withdrawal on a goal. `accountId` only records where the money came
+/// from or went to; it does not move the account balance.
+model GoalContribution {
+  id         String           @id @default(uuid()) @db.Uuid
+  goalId     String           @db.Uuid
+  type       ContributionType
+  amount     BigInt
+  accountId  String?          @db.Uuid
+  note       String?
+  occurredAt DateTime
+  createdAt  DateTime         @default(now())
+
+  goal    Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([goalId, occurredAt(sort: Desc)])
+  @@index([accountId])
+}
+
+model PlanSettings {
+  userId          String       @id @db.Uuid
+  strategy        PlanStrategy @default(RULE_50_30_20)
+  savingsPercent  Int          @default(20) @db.SmallInt
+  expectedIncome  BigInt?
+  emergencyMonths Int          @default(3) @db.SmallInt
+  updatedAt       DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// The health score of one salary-day period, kept so the next period can show the change.
+model HealthSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  periodStart DateTime
+  score       Int      @db.SmallInt
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodStart])
 }

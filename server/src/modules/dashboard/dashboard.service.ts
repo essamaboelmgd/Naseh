@@ -5,15 +5,19 @@ import type { Database } from '../../lib/prisma.js';
 import type { AccountService } from '../accounts/accounts.service.js';
 import { presentCategoryRef } from '../categories/categories.service.js';
 import { FEES_CATEGORY } from '../categories/defaults.js';
+import type { GoalService } from '../goals/goals.service.js';
+import type { PlanService } from '../plan/plan.service.js';
 import type { DebtService } from '../debts/debts.service.js';
 import type { BudgetService } from '../budgets/budgets.service.js';
 import type { RecurringService } from '../recurring/recurring.service.js';
+import { STAT_TYPES, statContribution } from '../transactions/stats.js';
 import type { TransactionService } from '../transactions/transactions.service.js';
 
 const TOP_CATEGORIES = 5;
 const RECENT = 6;
 const UPCOMING = 5;
 const BUDGETS_SHOWN = 3;
+const GOALS_SHOWN = 3;
 
 interface StatRow {
   type: string;
@@ -21,22 +25,6 @@ interface StatRow {
   fee: bigint;
   categoryId: string | null;
   occurredAt: Date;
-}
-
-/** What a row adds to spending and income. Refunds lower spending; fees count as spending. */
-function contribution(row: StatRow) {
-  switch (row.type) {
-    case 'EXPENSE':
-      return { spending: row.amount, income: 0n };
-    case 'REFUND':
-      return { spending: -row.amount, income: 0n };
-    case 'TRANSFER':
-      return { spending: row.fee, income: 0n };
-    case 'INCOME':
-      return { spending: 0n, income: row.amount };
-    default:
-      return { spending: 0n, income: 0n };
-  }
 }
 
 const percentChange = (total: bigint, previous: bigint) =>
@@ -49,6 +37,8 @@ interface Dependencies {
   budgets: BudgetService;
   recurring: RecurringService;
   debts: DebtService;
+  goals: GoalService;
+  plan: PlanService;
 }
 
 export function createDashboardService({
@@ -58,6 +48,8 @@ export function createDashboardService({
   budgets,
   recurring,
   debts,
+  goals,
+  plan,
 }: Dependencies) {
   async function overview(userId: string) {
     const now = new Date();
@@ -75,32 +67,43 @@ export function createDashboardService({
       ),
     );
 
-    const [rows, categories, accountList, recent, upcoming, topBudgets, debtSummary] =
-      await Promise.all([
-        db.transaction.findMany({
-          where: {
-            userId,
-            excludeFromStats: false,
-            account: { currency: user.currency },
-            occurredAt: { gte: previous.start, lt: period.end },
-            type: { in: ['EXPENSE', 'REFUND', 'TRANSFER', 'INCOME'] },
-          },
-          select: { type: true, amount: true, fee: true, categoryId: true, occurredAt: true },
-        }),
-        db.category.findMany({ where: { userId } }),
-        accounts.list(userId),
-        transactions.recent(userId, RECENT),
-        recurring.upcoming(userId, UPCOMING),
-        budgets.mostUsed(userId, BUDGETS_SHOWN),
-        debts.summary(userId),
-      ]);
+    const [
+      rows,
+      categories,
+      accountList,
+      recent,
+      upcoming,
+      topBudgets,
+      debtSummary,
+      goalPreview,
+      safeToSpend,
+    ] = await Promise.all([
+      db.transaction.findMany({
+        where: {
+          userId,
+          excludeFromStats: false,
+          account: { currency: user.currency },
+          occurredAt: { gte: previous.start, lt: period.end },
+          type: { in: [...STAT_TYPES] },
+        },
+        select: { type: true, amount: true, fee: true, categoryId: true, occurredAt: true },
+      }),
+      db.category.findMany({ where: { userId } }),
+      accounts.list(userId),
+      transactions.recent(userId, RECENT),
+      recurring.upcoming(userId, UPCOMING),
+      budgets.mostUsed(userId, BUDGETS_SHOWN),
+      debts.summary(userId),
+      goals.preview(userId, GOALS_SHOWN),
+      plan.todaySafeToSpend(userId),
+    ]);
 
     const current = rows.filter((row) => row.occurredAt >= period.start);
     const earlier = rows.filter(
       (row) => row.occurredAt < previousCutoff && row.occurredAt < period.start,
     );
     const sum = (list: StatRow[], key: 'spending' | 'income') =>
-      list.reduce((total, row) => total + contribution(row)[key], 0n);
+      list.reduce((total, row) => total + statContribution(row)[key], 0n);
 
     const spending = sum(current, 'spending');
     const income = sum(current, 'income');
@@ -113,7 +116,7 @@ export function createDashboardService({
     for (let day = period.start; day <= now && day < period.end; day = addLocalDays(day, 1)) {
       const next = addLocalDays(day, 1);
       for (const row of current.filter((r) => r.occurredAt >= day && r.occurredAt < next)) {
-        const { spending: s, income: i } = contribution(row);
+        const { spending: s, income: i } = statContribution(row);
         runningSpending += s;
         runningIncome += i;
       }
@@ -149,6 +152,8 @@ export function createDashboardService({
         net: debtSummary.net,
         overdueCount: debtSummary.overdueCount,
       },
+      goals: goalPreview,
+      safeToSpend,
     };
   }
 
@@ -158,7 +163,7 @@ export function createDashboardService({
     const fees = categories.find((category) => category.key === FEES_CATEGORY);
     const totals = new Map<string, bigint>();
     for (const row of rows) {
-      const amount = contribution(row).spending;
+      const amount = statContribution(row).spending;
       const categoryId = row.type === 'TRANSFER' ? fees?.id : row.categoryId;
       if (amount === 0n || !categoryId) continue;
       const category = byId.get(categoryId);

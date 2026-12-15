@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteBudgetsByIdData, DeleteBudgetsByIdErrors, DeleteBudgetsByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteDebtsByIdData, DeleteDebtsByIdErrors, DeleteDebtsByIdPaymentsByPaymentIdData, DeleteDebtsByIdPaymentsByPaymentIdErrors, DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdResponses, DeletePeopleByIdData, DeletePeopleByIdErrors, DeletePeopleByIdResponses, DeleteRecurringByIdData, DeleteRecurringByIdErrors, DeleteRecurringByIdResponses, DeleteSplitsByIdData, DeleteSplitsByIdErrors, DeleteSplitsByIdResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdCardData, GetAccountsByIdCardErrors, GetAccountsByIdCardResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetBudgetsByIdData, GetBudgetsByIdErrors, GetBudgetsByIdResponses, GetBudgetsData, GetBudgetsErrors, GetBudgetsResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDebtsByIdData, GetDebtsByIdErrors, GetDebtsByIdResponses, GetDebtsData, GetDebtsErrors, GetDebtsGroupsData, GetDebtsGroupsErrors, GetDebtsGroupsResponses, GetDebtsResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetMeData, GetMeErrors, GetMeResponses, GetPeopleByIdData, GetPeopleByIdErrors, GetPeopleByIdResponses, GetPeopleByIdStatementData, GetPeopleByIdStatementErrors, GetPeopleByIdStatementResponses, GetPeopleData, GetPeopleErrors, GetPeopleResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetPublicSplitsByTokenData, GetPublicSplitsByTokenErrors, GetPublicSplitsByTokenResponses, GetRecurringByIdData, GetRecurringByIdErrors, GetRecurringByIdResponses, GetRecurringCalendarData, GetRecurringCalendarErrors, GetRecurringCalendarResponses, GetRecurringData, GetRecurringErrors, GetRecurringResponses, GetRecurringSuggestionsData, GetRecurringSuggestionsErrors, GetRecurringSuggestionsResponses, GetSplitsByIdData, GetSplitsByIdErrors, GetSplitsByIdResponses, GetSplitsData, GetSplitsErrors, GetSplitsResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchBudgetsByIdData, PatchBudgetsByIdErrors, PatchBudgetsByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchDebtsByIdData, PatchDebtsByIdErrors, PatchDebtsByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchPeopleByIdData, PatchPeopleByIdErrors, PatchPeopleByIdResponses, PatchRecurringByIdData, PatchRecurringByIdErrors, PatchRecurringByIdResponses, PatchSplitsByIdData, PatchSplitsByIdErrors, PatchSplitsByIdResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostBudgetsData, PostBudgetsErrors, PostBudgetsResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostDebtsByIdPaymentsData, PostDebtsByIdPaymentsErrors, PostDebtsByIdPaymentsResponses, PostDebtsData, PostDebtsErrors, PostDebtsResponses, PostDebtsSettleData, PostDebtsSettleErrors, PostDebtsSettleResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostPeopleByIdMergeData, PostPeopleByIdMergeErrors, PostPeopleByIdMergeResponses, PostPeopleByIdSettleData, PostPeopleByIdSettleErrors, PostPeopleByIdSettleResponses, PostPeopleData, PostPeopleErrors, PostPeopleResponses, PostPublicSplitsByTokenParticipantsByIdClaimData, PostPublicSplitsByTokenParticipantsByIdClaimErrors, PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostRecurringByIdPaidOutsideData, PostRecurringByIdPaidOutsideErrors, PostRecurringByIdPaidOutsideResponses, PostRecurringByIdPayData, PostRecurringByIdPayErrors, PostRecurringByIdPayResponses, PostRecurringByIdSkipData, PostRecurringByIdSkipErrors, PostRecurringByIdSkipResponses, PostRecurringByIdUndoData, PostRecurringByIdUndoErrors, PostRecurringByIdUndoResponses, PostRecurringData, PostRecurringErrors, PostRecurringResponses, PostSplitsByIdParticipantsByPidSettleData, PostSplitsByIdParticipantsByPidSettleErrors, PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdTokenData, PostSplitsByIdTokenErrors, PostSplitsByIdTokenResponses, PostSplitsData, PostSplitsErrors, PostSplitsPreviewData, PostSplitsPreviewErrors, PostSplitsPreviewResponses, PostSplitsResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses } from './types.gen';
+import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteBudgetsByIdData, DeleteBudgetsByIdErrors, DeleteBudgetsByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteDebtsByIdData, DeleteDebtsByIdErrors, DeleteDebtsByIdPaymentsByPaymentIdData, DeleteDebtsByIdPaymentsByPaymentIdErrors, DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdResponses, DeleteGoalsByIdContributionsByContributionIdData, DeleteGoalsByIdContributionsByContributionIdErrors, DeleteGoalsByIdContributionsByContributionIdResponses, DeleteGoalsByIdData, DeleteGoalsByIdErrors, DeleteGoalsByIdResponses, DeletePeopleByIdData, DeletePeopleByIdErrors, DeletePeopleByIdResponses, DeleteRecurringByIdData, DeleteRecurringByIdErrors, DeleteRecurringByIdResponses, DeleteSplitsByIdData, DeleteSplitsByIdErrors, DeleteSplitsByIdResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdCardData, GetAccountsByIdCardErrors, GetAccountsByIdCardResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetBudgetsByIdData, GetBudgetsByIdErrors, GetBudgetsByIdResponses, GetBudgetsData, GetBudgetsErrors, GetBudgetsResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDebtsByIdData, GetDebtsByIdErrors, GetDebtsByIdResponses, GetDebtsData, GetDebtsErrors, GetDebtsGroupsData, GetDebtsGroupsErrors, GetDebtsGroupsResponses, GetDebtsResponses, GetGoalsByIdData, GetGoalsByIdErrors, GetGoalsByIdResponses, GetGoalsData, GetGoalsErrors, GetGoalsResponses, GetHealthScoreData, GetHealthScoreErrors, GetHealthScoreResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetMeData, GetMeErrors, GetMeResponses, GetPeopleByIdData, GetPeopleByIdErrors, GetPeopleByIdResponses, GetPeopleByIdStatementData, GetPeopleByIdStatementErrors, GetPeopleByIdStatementResponses, GetPeopleData, GetPeopleErrors, GetPeopleResponses, GetPlanData, GetPlanErrors, GetPlanResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetPublicSplitsByTokenData, GetPublicSplitsByTokenErrors, GetPublicSplitsByTokenResponses, GetRecurringByIdData, GetRecurringByIdErrors, GetRecurringByIdResponses, GetRecurringCalendarData, GetRecurringCalendarErrors, GetRecurringCalendarResponses, GetRecurringData, GetRecurringErrors, GetRecurringResponses, GetRecurringSuggestionsData, GetRecurringSuggestionsErrors, GetRecurringSuggestionsResponses, GetSafeToSpendData, GetSafeToSpendErrors, GetSafeToSpendResponses, GetSplitsByIdData, GetSplitsByIdErrors, GetSplitsByIdResponses, GetSplitsData, GetSplitsErrors, GetSplitsResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchBudgetsByIdData, PatchBudgetsByIdErrors, PatchBudgetsByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchDebtsByIdData, PatchDebtsByIdErrors, PatchDebtsByIdResponses, PatchGoalsByIdData, PatchGoalsByIdErrors, PatchGoalsByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchPeopleByIdData, PatchPeopleByIdErrors, PatchPeopleByIdResponses, PatchPlanData, PatchPlanErrors, PatchPlanResponses, PatchRecurringByIdData, PatchRecurringByIdErrors, PatchRecurringByIdResponses, PatchSplitsByIdData, PatchSplitsByIdErrors, PatchSplitsByIdResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostBudgetsData, PostBudgetsErrors, PostBudgetsResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostDebtsByIdPaymentsData, PostDebtsByIdPaymentsErrors, PostDebtsByIdPaymentsResponses, PostDebtsData, PostDebtsErrors, PostDebtsResponses, PostDebtsSettleData, PostDebtsSettleErrors, PostDebtsSettleResponses, PostGoalsByIdContributionsData, PostGoalsByIdContributionsErrors, PostGoalsByIdContributionsResponses, PostGoalsData, PostGoalsErrors, PostGoalsResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostPeopleByIdMergeData, PostPeopleByIdMergeErrors, PostPeopleByIdMergeResponses, PostPeopleByIdSettleData, PostPeopleByIdSettleErrors, PostPeopleByIdSettleResponses, PostPeopleData, PostPeopleErrors, PostPeopleResponses, PostPublicSplitsByTokenParticipantsByIdClaimData, PostPublicSplitsByTokenParticipantsByIdClaimErrors, PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostRecurringByIdPaidOutsideData, PostRecurringByIdPaidOutsideErrors, PostRecurringByIdPaidOutsideResponses, PostRecurringByIdPayData, PostRecurringByIdPayErrors, PostRecurringByIdPayResponses, PostRecurringByIdSkipData, PostRecurringByIdSkipErrors, PostRecurringByIdSkipResponses, PostRecurringByIdUndoData, PostRecurringByIdUndoErrors, PostRecurringByIdUndoResponses, PostRecurringData, PostRecurringErrors, PostRecurringResponses, PostSplitsByIdParticipantsByPidSettleData, PostSplitsByIdParticipantsByPidSettleErrors, PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdTokenData, PostSplitsByIdTokenErrors, PostSplitsByIdTokenResponses, PostSplitsData, PostSplitsErrors, PostSplitsPreviewData, PostSplitsPreviewErrors, PostSplitsPreviewResponses, PostSplitsResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -828,6 +828,121 @@ export const postSplitsByIdParticipantsByPidSettle = <ThrowOnError extends boole
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Savings goals with progress, monthly need, ETA and a savings projection
+ */
+export const getGoals = <ThrowOnError extends boolean = false>(options?: Options<GetGoalsData, ThrowOnError>): RequestResult<GetGoalsResponses, GetGoalsErrors, ThrowOnError> => (options?.client ?? client).get<GetGoalsResponses, GetGoalsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goals',
+    ...options
+});
+
+/**
+ * Create a savings goal
+ */
+export const postGoals = <ThrowOnError extends boolean = false>(options?: Options<PostGoalsData, ThrowOnError>): RequestResult<PostGoalsResponses, PostGoalsErrors, ThrowOnError> => (options?.client ?? client).post<PostGoalsResponses, PostGoalsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goals',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a goal and its history
+ */
+export const deleteGoalsById = <ThrowOnError extends boolean = false>(options: Options<DeleteGoalsByIdData, ThrowOnError>): RequestResult<DeleteGoalsByIdResponses, DeleteGoalsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteGoalsByIdResponses, DeleteGoalsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goals/{id}',
+    ...options
+});
+
+/**
+ * One goal with its deposits and withdrawals
+ */
+export const getGoalsById = <ThrowOnError extends boolean = false>(options: Options<GetGoalsByIdData, ThrowOnError>): RequestResult<GetGoalsByIdResponses, GetGoalsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetGoalsByIdResponses, GetGoalsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goals/{id}',
+    ...options
+});
+
+/**
+ * Change, archive or restore a goal
+ */
+export const patchGoalsById = <ThrowOnError extends boolean = false>(options: Options<PatchGoalsByIdData, ThrowOnError>): RequestResult<PatchGoalsByIdResponses, PatchGoalsByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchGoalsByIdResponses, PatchGoalsByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goals/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Deposit into or withdraw from a goal
+ */
+export const postGoalsByIdContributions = <ThrowOnError extends boolean = false>(options: Options<PostGoalsByIdContributionsData, ThrowOnError>): RequestResult<PostGoalsByIdContributionsResponses, PostGoalsByIdContributionsErrors, ThrowOnError> => (options.client ?? client).post<PostGoalsByIdContributionsResponses, PostGoalsByIdContributionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goals/{id}/contributions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Undo a deposit or withdrawal
+ */
+export const deleteGoalsByIdContributionsByContributionId = <ThrowOnError extends boolean = false>(options: Options<DeleteGoalsByIdContributionsByContributionIdData, ThrowOnError>): RequestResult<DeleteGoalsByIdContributionsByContributionIdResponses, DeleteGoalsByIdContributionsByContributionIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteGoalsByIdContributionsByContributionIdResponses, DeleteGoalsByIdContributionsByContributionIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goals/{id}/contributions/{contributionId}',
+    ...options
+});
+
+/**
+ * Monthly plan from the salary day: income, obligations, goals, split, timeline, health
+ */
+export const getPlan = <ThrowOnError extends boolean = false>(options?: Options<GetPlanData, ThrowOnError>): RequestResult<GetPlanResponses, GetPlanErrors, ThrowOnError> => (options?.client ?? client).get<GetPlanResponses, GetPlanErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/plan',
+    ...options
+});
+
+/**
+ * Change the plan strategy, expected income or emergency-fund target
+ */
+export const patchPlan = <ThrowOnError extends boolean = false>(options?: Options<PatchPlanData, ThrowOnError>): RequestResult<PatchPlanResponses, PatchPlanErrors, ThrowOnError> => (options?.client ?? client).patch<PatchPlanResponses, PatchPlanErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/plan',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * What can be spent today, with the figures it comes from
+ */
+export const getSafeToSpend = <ThrowOnError extends boolean = false>(options?: Options<GetSafeToSpendData, ThrowOnError>): RequestResult<GetSafeToSpendResponses, GetSafeToSpendErrors, ThrowOnError> => (options?.client ?? client).get<GetSafeToSpendResponses, GetSafeToSpendErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/safe-to-spend',
+    ...options
+});
+
+/**
+ * Financial health score from 0 to 100, with a reason for each part
+ */
+export const getHealthScore = <ThrowOnError extends boolean = false>(options?: Options<GetHealthScoreData, ThrowOnError>): RequestResult<GetHealthScoreResponses, GetHealthScoreErrors, ThrowOnError> => (options?.client ?? client).get<GetHealthScoreResponses, GetHealthScoreErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/health-score',
+    ...options
 });
 
 /**

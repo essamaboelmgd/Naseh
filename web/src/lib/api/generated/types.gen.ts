@@ -1245,6 +1245,465 @@ export type SettleParticipant = {
     accountId?: string | null;
 };
 
+export type GoalList = {
+    goals: Array<Goal>;
+    summary: {
+        activeCount: number;
+        completedCount: number;
+        totalSaved: number;
+        totalTarget: number;
+        percent: number;
+        /**
+         * Sum of the monthly contributions of active goals
+         */
+        plannedMonthly: number;
+        /**
+         * The unfinished goal closest to its target
+         */
+        nearestId: string | null;
+        lastCompleted: Goal | null;
+        /**
+         * The last 6 months and the next 6 projected, oldest first
+         */
+        series: Array<{
+            /**
+             * YYYY-MM
+             */
+            month: string;
+            /**
+             * Total saved across active goals at the end of the month
+             */
+            saved: number;
+            /**
+             * True for months ahead, assuming the planned contributions
+             */
+            projected: boolean;
+        }>;
+        /**
+         * The latest 5 across all goals
+         */
+        recentContributions: Array<RecentGoalContribution>;
+    };
+};
+
+export type Goal = {
+    id: string;
+    /**
+     * EMERGENCY feeds the emergency-fund part of the health score
+     */
+    kind: 'EMERGENCY' | 'CUSTOM';
+    name: string;
+    icon: 'shield' | 'car' | 'home' | 'gift' | 'laptop' | 'plane' | 'heart' | 'book' | 'phone' | 'ring' | 'baby' | 'tools' | 'game' | 'chart' | 'sparkles';
+    tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+    note: string | null;
+    priority: boolean;
+    /**
+     * Piastres
+     */
+    targetAmount: number;
+    /**
+     * Deposits minus withdrawals
+     */
+    savedAmount: number;
+    remainingAmount: number;
+    /**
+     * 0 to 100
+     */
+    percent: number;
+    /**
+     * What the user plans to set aside each month
+     */
+    monthlyContribution: number;
+    deadline: string | null;
+    /**
+     * Months to the deadline; null without one
+     */
+    monthsLeft: number | null;
+    /**
+     * What to set aside each month to arrive by the deadline; null without one
+     */
+    monthlyNeeded: number | null;
+    /**
+     * monthlyNeeded minus the planned monthlyContribution, never negative
+     */
+    shortfall: number | null;
+    /**
+     * When the planned monthly contribution gets there
+     */
+    etaDate: string | null;
+    etaMonths: number | null;
+    /**
+     * BEHIND: no planned contribution or it arrives after the deadline
+     */
+    status: 'ON_TRACK' | 'BEHIND' | 'DONE';
+    completedAt: string | null;
+    /**
+     * From creation to completion, at least 1
+     */
+    monthsToComplete: number | null;
+    lastContributionAt: string | null;
+    archived: boolean;
+    createdAt: string;
+};
+
+export type RecentGoalContribution = {
+    id: string;
+    goalId: string;
+    type: 'DEPOSIT' | 'WITHDRAWAL';
+    amount: number;
+    account: AccountRef | null;
+    note: string | null;
+    occurredAt: string;
+    createdAt: string;
+    goalName: string;
+    goalIcon: 'shield' | 'car' | 'home' | 'gift' | 'laptop' | 'plane' | 'heart' | 'book' | 'phone' | 'ring' | 'baby' | 'tools' | 'game' | 'chart' | 'sparkles';
+    goalTone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+};
+
+export type CreateGoal = {
+    kind?: 'EMERGENCY' | 'CUSTOM';
+    name: string;
+    icon?: 'shield' | 'car' | 'home' | 'gift' | 'laptop' | 'plane' | 'heart' | 'book' | 'phone' | 'ring' | 'baby' | 'tools' | 'game' | 'chart' | 'sparkles';
+    tone?: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+    note?: string | null;
+    priority?: boolean;
+    targetAmount: number;
+    monthlyContribution?: number;
+    deadline?: string | null;
+};
+
+export type GoalDetail = {
+    goal: Goal;
+    contributions: Array<GoalContribution>;
+};
+
+export type GoalContribution = {
+    id: string;
+    goalId: string;
+    type: 'DEPOSIT' | 'WITHDRAWAL';
+    amount: number;
+    account: AccountRef | null;
+    note: string | null;
+    occurredAt: string;
+    createdAt: string;
+};
+
+export type UpdateGoal = {
+    name?: string;
+    icon?: 'shield' | 'car' | 'home' | 'gift' | 'laptop' | 'plane' | 'heart' | 'book' | 'phone' | 'ring' | 'baby' | 'tools' | 'game' | 'chart' | 'sparkles';
+    tone?: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+    note?: string | null;
+    priority?: boolean;
+    targetAmount?: number;
+    monthlyContribution?: number;
+    deadline?: string | null;
+    archived?: boolean;
+};
+
+export type AddGoalContribution = {
+    type: 'DEPOSIT' | 'WITHDRAWAL';
+    amount: number;
+    /**
+     * Where the money came from or went to; balances are not moved
+     */
+    accountId?: string | null;
+    note?: string | null;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+};
+
+export type FinancialPlan = {
+    currency: string;
+    period: {
+        start: string;
+        end: string;
+        salaryDay: number;
+        daysLeft: number;
+    };
+    settings: {
+        strategy: 'RULE_50_30_20' | 'PAY_YOURSELF_FIRST';
+        /**
+         * Used by PAY_YOURSELF_FIRST
+         */
+        savingsPercent: number;
+        /**
+         * Set by the user; null means derive it
+         */
+        expectedIncome: number | null;
+        /**
+         * Months of spending the emergency fund should cover
+         */
+        emergencyMonths: number;
+    };
+    strategies: Array<{
+        code: 'RULE_50_30_20' | 'PAY_YOURSELF_FIRST';
+        split: {
+            essentials: number;
+            wants: number;
+            savings: number;
+        };
+    }>;
+    income: {
+        /**
+         * Piastres
+         */
+        expected: number;
+        source: 'PLAN' | 'PREVIOUS_PERIOD' | 'RECEIVED' | 'NONE';
+        /**
+         * Piastres
+         */
+        received: number;
+    };
+    obligations: {
+        /**
+         * Piastres
+         */
+        total: number;
+        /**
+         * Piastres
+         */
+        paid: number;
+        /**
+         * Piastres
+         */
+        unpaid: number;
+        percentOfIncome: number | null;
+    };
+    goals: {
+        /**
+         * Piastres
+         */
+        plannedMonthly: number;
+        items: Array<{
+            goalId: string;
+            name: string;
+            icon: 'shield' | 'car' | 'home' | 'gift' | 'laptop' | 'plane' | 'heart' | 'book' | 'phone' | 'ring' | 'baby' | 'tools' | 'game' | 'chart' | 'sparkles';
+            tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+            /**
+             * Piastres
+             */
+            monthlyContribution: number;
+            /**
+             * BEHIND: no planned contribution or it arrives after the deadline
+             */
+            status: 'ON_TRACK' | 'BEHIND' | 'DONE';
+        }>;
+    };
+    budgets: {
+        count: number;
+        /**
+         * Active budgets, weekly ones converted to a month
+         */
+        monthlyTotal: number;
+    };
+    discretionary: {
+        /**
+         * Income minus obligations minus goal contributions
+         */
+        pool: number;
+        /**
+         * Piastres
+         */
+        spent: number;
+        /**
+         * Piastres
+         */
+        remaining: number;
+    };
+    buckets: Array<{
+        key: 'ESSENTIALS' | 'WANTS' | 'SAVINGS';
+        percent: number;
+        /**
+         * Piastres
+         */
+        planned: number;
+        /**
+         * For SAVINGS: net deposits into goals this period
+         */
+        spent: number;
+        status: 'ON_TRACK' | 'OVER' | 'BEHIND';
+    }>;
+    emergency: {
+        goalId: string | null;
+        /**
+         * Piastres
+         */
+        saved: number;
+        /**
+         * The emergency goal target
+         */
+        target: number | null;
+        /**
+         * Months of spending the fund covers
+         */
+        months: number | null;
+        targetMonths: number;
+        /**
+         * Piastres
+         */
+        monthlySpending: number;
+        /**
+         * targetMonths of average monthly spending
+         */
+        recommendedTarget: number;
+        etaDate: string | null;
+    };
+    timeline: Array<{
+        type: 'INCOME' | 'GOALS' | 'OBLIGATION' | 'LEFTOVER';
+        date: string | null;
+        /**
+         * Name of the bill or income; null for GOALS and LEFTOVER
+         */
+        title: string | null;
+        /**
+         * Positive in, negative out; LEFTOVER is the planned pool
+         */
+        amount: number;
+        status: 'DONE' | 'PENDING' | 'OVERDUE' | 'EXPECTED';
+        kind: 'BILL' | 'SUBSCRIPTION' | 'INSTALLMENT' | null;
+        recurringId: string | null;
+    }>;
+    health: HealthScore;
+    insights: Array<{
+        code: string;
+        text: string;
+    }>;
+};
+
+export type HealthScore = {
+    /**
+     * 0 to 100; null when nothing can be judged yet
+     */
+    score: number | null;
+    label: 'EXCELLENT' | 'GOOD' | 'FAIR' | 'POOR' | null;
+    /**
+     * The label in the user locale
+     */
+    labelText: string | null;
+    /**
+     * The score kept from the previous period
+     */
+    previousScore: number | null;
+    /**
+     * score minus previousScore
+     */
+    delta: number | null;
+    period: {
+        start: string;
+        end: string;
+    };
+    components: Array<HealthComponent>;
+    /**
+     * The weakest part, with advice; only while the score is below 80
+     */
+    nextStep: {
+        component: 'SAVINGS_RATE' | 'EMERGENCY_FUND' | 'DEBT_LOAD' | 'FIXED_COSTS' | 'BUDGET_ADHERENCE';
+        message: string;
+    } | null;
+};
+
+export type HealthComponent = {
+    key: 'SAVINGS_RATE' | 'EMERGENCY_FUND' | 'DEBT_LOAD' | 'FIXED_COSTS' | 'BUDGET_ADHERENCE';
+    /**
+     * Share of the total score; all weights add up to 100
+     */
+    weight: number;
+    /**
+     * 0 to 100; null when there is no data to judge it
+     */
+    score: number | null;
+    status: 'GOOD' | 'FAIR' | 'POOR' | 'UNKNOWN';
+    /**
+     * The measured figure, in `unit`
+     */
+    value: number | null;
+    /**
+     * What the user is aiming for, in `unit`
+     */
+    target: number;
+    unit: 'PERCENT' | 'MONTHS';
+    reason: {
+        code: string;
+        /**
+         * One short sentence in the user locale
+         */
+        text: string;
+    };
+};
+
+export type UpdatePlan = {
+    strategy?: 'RULE_50_30_20' | 'PAY_YOURSELF_FIRST';
+    savingsPercent?: number;
+    expectedIncome?: number | null;
+    emergencyMonths?: number;
+};
+
+export type SafeToSpend = {
+    currency: string;
+    period: {
+        start: string;
+        end: string;
+        salaryDay: number;
+        /**
+         * Including today, never below 1
+         */
+        daysLeft: number;
+    };
+    /**
+     * What is left to spend today, never negative
+     */
+    availableToday: number;
+    /**
+     * Today's share: what was left this morning over the days left
+     */
+    dailyAllowance: number;
+    /**
+     * Piastres
+     */
+    spentToday: number;
+    /**
+     * OVER: the whole period budget is used up; NO_INCOME: no income to plan with
+     */
+    status: 'OK' | 'TODAY_USED' | 'OVER' | 'NO_INCOME';
+    inputs: {
+        /**
+         * Piastres
+         */
+        expectedIncome: number;
+        incomeSource: 'PLAN' | 'PREVIOUS_PERIOD' | 'RECEIVED' | 'NONE';
+        /**
+         * Payments due this period, paid or not
+         */
+        obligationsTotal: number;
+        /**
+         * Piastres
+         */
+        obligationsUnpaid: number;
+        /**
+         * Planned monthly contributions to unfinished goals
+         */
+        goalContributions: number;
+        /**
+         * expectedIncome - obligationsTotal - goalContributions; may be negative
+         */
+        pool: number;
+        /**
+         * Everyday spending: expenses that are not obligation payments
+         */
+        spentThisPeriod: number;
+        /**
+         * pool minus spentThisPeriod; negative when over
+         */
+        remaining: number;
+        /**
+         * Piastres
+         */
+        overspent: number;
+    };
+};
+
 export type Dashboard = {
     currency: string;
     period: {
@@ -1300,6 +1759,11 @@ export type Dashboard = {
         net: number;
         overdueCount: number;
     };
+    /**
+     * Up to 3 goals, unfinished first
+     */
+    goals: Array<Goal>;
+    safeToSpend: SafeToSpend;
 };
 
 export type PublicSplit = {
@@ -3488,6 +3952,294 @@ export type PostSplitsByIdParticipantsByPidSettleResponses = {
 };
 
 export type PostSplitsByIdParticipantsByPidSettleResponse = PostSplitsByIdParticipantsByPidSettleResponses[keyof PostSplitsByIdParticipantsByPidSettleResponses];
+
+export type GetGoalsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        includeArchived?: 'true' | 'false';
+    };
+    url: '/v1/goals';
+};
+
+export type GetGoalsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetGoalsError = GetGoalsErrors[keyof GetGoalsErrors];
+
+export type GetGoalsResponses = {
+    /**
+     * Success
+     */
+    200: GoalList;
+};
+
+export type GetGoalsResponse = GetGoalsResponses[keyof GetGoalsResponses];
+
+export type PostGoalsData = {
+    body?: CreateGoal;
+    path?: never;
+    query?: never;
+    url: '/v1/goals';
+};
+
+export type PostGoalsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostGoalsError = PostGoalsErrors[keyof PostGoalsErrors];
+
+export type PostGoalsResponses = {
+    /**
+     * Success
+     */
+    201: Goal;
+};
+
+export type PostGoalsResponse = PostGoalsResponses[keyof PostGoalsResponses];
+
+export type DeleteGoalsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goals/{id}';
+};
+
+export type DeleteGoalsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteGoalsByIdError = DeleteGoalsByIdErrors[keyof DeleteGoalsByIdErrors];
+
+export type DeleteGoalsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteGoalsByIdResponse = DeleteGoalsByIdResponses[keyof DeleteGoalsByIdResponses];
+
+export type GetGoalsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goals/{id}';
+};
+
+export type GetGoalsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetGoalsByIdError = GetGoalsByIdErrors[keyof GetGoalsByIdErrors];
+
+export type GetGoalsByIdResponses = {
+    /**
+     * Success
+     */
+    200: GoalDetail;
+};
+
+export type GetGoalsByIdResponse = GetGoalsByIdResponses[keyof GetGoalsByIdResponses];
+
+export type PatchGoalsByIdData = {
+    body?: UpdateGoal;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goals/{id}';
+};
+
+export type PatchGoalsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchGoalsByIdError = PatchGoalsByIdErrors[keyof PatchGoalsByIdErrors];
+
+export type PatchGoalsByIdResponses = {
+    /**
+     * Success
+     */
+    200: Goal;
+};
+
+export type PatchGoalsByIdResponse = PatchGoalsByIdResponses[keyof PatchGoalsByIdResponses];
+
+export type PostGoalsByIdContributionsData = {
+    body?: AddGoalContribution;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goals/{id}/contributions';
+};
+
+export type PostGoalsByIdContributionsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostGoalsByIdContributionsError = PostGoalsByIdContributionsErrors[keyof PostGoalsByIdContributionsErrors];
+
+export type PostGoalsByIdContributionsResponses = {
+    /**
+     * Success
+     */
+    201: GoalDetail;
+};
+
+export type PostGoalsByIdContributionsResponse = PostGoalsByIdContributionsResponses[keyof PostGoalsByIdContributionsResponses];
+
+export type DeleteGoalsByIdContributionsByContributionIdData = {
+    body?: never;
+    path: {
+        id: string;
+        contributionId: string;
+    };
+    query?: never;
+    url: '/v1/goals/{id}/contributions/{contributionId}';
+};
+
+export type DeleteGoalsByIdContributionsByContributionIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteGoalsByIdContributionsByContributionIdError = DeleteGoalsByIdContributionsByContributionIdErrors[keyof DeleteGoalsByIdContributionsByContributionIdErrors];
+
+export type DeleteGoalsByIdContributionsByContributionIdResponses = {
+    /**
+     * Success
+     */
+    200: GoalDetail;
+};
+
+export type DeleteGoalsByIdContributionsByContributionIdResponse = DeleteGoalsByIdContributionsByContributionIdResponses[keyof DeleteGoalsByIdContributionsByContributionIdResponses];
+
+export type GetPlanData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/plan';
+};
+
+export type GetPlanErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPlanError = GetPlanErrors[keyof GetPlanErrors];
+
+export type GetPlanResponses = {
+    /**
+     * Success
+     */
+    200: FinancialPlan;
+};
+
+export type GetPlanResponse = GetPlanResponses[keyof GetPlanResponses];
+
+export type PatchPlanData = {
+    body?: UpdatePlan;
+    path?: never;
+    query?: never;
+    url: '/v1/plan';
+};
+
+export type PatchPlanErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchPlanError = PatchPlanErrors[keyof PatchPlanErrors];
+
+export type PatchPlanResponses = {
+    /**
+     * Success
+     */
+    200: FinancialPlan;
+};
+
+export type PatchPlanResponse = PatchPlanResponses[keyof PatchPlanResponses];
+
+export type GetSafeToSpendData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/safe-to-spend';
+};
+
+export type GetSafeToSpendErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetSafeToSpendError = GetSafeToSpendErrors[keyof GetSafeToSpendErrors];
+
+export type GetSafeToSpendResponses = {
+    /**
+     * Success
+     */
+    200: SafeToSpend;
+};
+
+export type GetSafeToSpendResponse = GetSafeToSpendResponses[keyof GetSafeToSpendResponses];
+
+export type GetHealthScoreData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/health-score';
+};
+
+export type GetHealthScoreErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetHealthScoreError = GetHealthScoreErrors[keyof GetHealthScoreErrors];
+
+export type GetHealthScoreResponses = {
+    /**
+     * Success
+     */
+    200: HealthScore;
+};
+
+export type GetHealthScoreResponse = GetHealthScoreResponses[keyof GetHealthScoreResponses];
 
 export type GetDashboardData = {
     body?: never;

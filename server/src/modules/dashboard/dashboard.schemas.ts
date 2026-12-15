@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { isoDate } from '../../lib/http/schemas.js';
 import { accountListResponse } from '../accounts/accounts.schemas.js';
 import { budgetSchema } from '../budgets/budgets.schemas.js';
+import { goalSchema } from '../goals/goals.schemas.js';
+import { safeToSpendSchema } from '../plan/plan.schemas.js';
 import { recurringSchema } from '../recurring/recurring.schemas.js';
 import { categoryRefSchema } from '../categories/categories.schemas.js';
 import { transactionSchema } from '../transactions/transactions.schemas.js';
@@ -36,5 +38,7 @@ export const dashboardSchema = z
         overdueCount: z.number().int(),
       })
       .describe('Outstanding debts in the main currency'),
+    goals: z.array(goalSchema).describe('Up to 3 goals, unfinished first'),
+    safeToSpend: safeToSpendSchema,
   })
   .meta({ id: 'Dashboard' });

@@ -9,6 +9,7 @@ import {
   parseDateKey,
   periodContaining,
   startOfToday,
+  type Period,
 } from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
 import { DAY, addMs } from '../../lib/time.js';
@@ -113,6 +114,17 @@ export function presentRecurring(row: Row, today: Date) {
   };
 }
 
+export interface Obligation {
+  recurringId: string;
+  name: string;
+  kind: 'BILL' | 'SUBSCRIPTION' | 'INSTALLMENT';
+  categoryId: string | null;
+  dueDate: Date;
+  amount: number;
+  status: 'PAID' | 'PAID_OUTSIDE' | 'OVERDUE' | 'PENDING';
+  transactionId: string | null;
+}
+
 function invalid(field: string, reason: string, message: string): never {
   throw new AppError('VALIDATION_FAILED', message, { field, reason });
 }
@@ -195,6 +207,72 @@ export function createRecurringService({ db, accounts, categories, transactions 
       recurring: presentRecurring(row, startOfToday()),
       occurrences: occurrences.map(presentOccurrence),
     };
+  }
+
+  /**
+   * Every payment that falls due inside `period`: the ones already settled, and the ones
+   * still to make (an overdue one counts once, in the period it is paid). Skipped
+   * occurrences are not obligations.
+   */
+  async function obligations(userId: string, period: Period, currency: string) {
+    const [settled, rows] = await Promise.all([
+      db.recurringOccurrence.findMany({
+        where: {
+          dueDate: { gte: period.start, lt: period.end },
+          status: { in: [...COUNTED] },
+          recurring: { userId, currency },
+        },
+        include: { recurring: true },
+        orderBy: { dueDate: 'asc' },
+      }),
+      db.recurringPayment.findMany({
+        where: { userId, currency, archivedAt: null, nextDueDate: { lt: period.end } },
+        include,
+      }),
+    ]);
+
+    const today = startOfToday();
+    const entries: Obligation[] = settled.map((occurrence) => ({
+      recurringId: occurrence.recurringId,
+      name: occurrence.recurring.name,
+      kind: occurrence.recurring.kind,
+      categoryId: occurrence.recurring.categoryId,
+      dueDate: occurrence.dueDate,
+      amount: toNumber(occurrence.amount),
+      status: occurrence.status as 'PAID' | 'PAID_OUTSIDE',
+      transactionId: occurrence.transactionId,
+    }));
+
+    for (const row of rows) {
+      const remainingCount =
+        row.totalInstallments === null
+          ? Number.POSITIVE_INFINITY
+          : Math.max(0, row.totalInstallments - paidCountOf(row));
+      let due = row.nextDueDate;
+      let added = 0;
+      for (
+        let guard = 0;
+        due < period.end && added < remainingCount && guard < PROJECTION_LIMIT;
+        guard += 1
+      ) {
+        const overdue = due < period.start;
+        if (!overdue || added === 0) {
+          entries.push({
+            recurringId: row.id,
+            name: row.name,
+            kind: row.kind,
+            categoryId: row.categoryId,
+            dueDate: due,
+            amount: toNumber(row.amount),
+            status: due < today ? 'OVERDUE' : 'PENDING',
+            transactionId: null,
+          });
+          added += 1;
+        }
+        due = advance(due, row.frequency, row.anchorDay);
+      }
+    }
+    return entries.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
   }
 
   async function checkAccount(userId: string, accountId: string) {
@@ -488,6 +566,7 @@ export function createRecurringService({ db, accounts, categories, transactions 
     undo,
     calendar,
     suggestions,
+    obligations,
   };
 }
 

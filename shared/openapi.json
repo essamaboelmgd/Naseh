@@ -4394,6 +4394,1495 @@
           }
         }
       },
+      "GoalList": {
+        "type": "object",
+        "properties": {
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Goal"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "activeCount": {
+                "type": "integer"
+              },
+              "completedCount": {
+                "type": "integer"
+              },
+              "totalSaved": {
+                "type": "integer"
+              },
+              "totalTarget": {
+                "type": "integer"
+              },
+              "percent": {
+                "type": "integer"
+              },
+              "plannedMonthly": {
+                "type": "integer",
+                "description": "Sum of the monthly contributions of active goals"
+              },
+              "nearestId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "The unfinished goal closest to its target"
+              },
+              "lastCompleted": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Goal"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "series": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "description": "YYYY-MM"
+                    },
+                    "saved": {
+                      "type": "integer",
+                      "description": "Total saved across active goals at the end of the month"
+                    },
+                    "projected": {
+                      "type": "boolean",
+                      "description": "True for months ahead, assuming the planned contributions"
+                    }
+                  },
+                  "required": [
+                    "month",
+                    "saved",
+                    "projected"
+                  ]
+                },
+                "description": "The last 6 months and the next 6 projected, oldest first"
+              },
+              "recentContributions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RecentGoalContribution"
+                },
+                "description": "The latest 5 across all goals"
+              }
+            },
+            "required": [
+              "activeCount",
+              "completedCount",
+              "totalSaved",
+              "totalTarget",
+              "percent",
+              "plannedMonthly",
+              "nearestId",
+              "lastCompleted",
+              "series",
+              "recentContributions"
+            ]
+          }
+        },
+        "required": [
+          "goals",
+          "summary"
+        ]
+      },
+      "Goal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "EMERGENCY",
+              "CUSTOM"
+            ],
+            "description": "EMERGENCY feeds the emergency-fund part of the health score"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "shield",
+              "car",
+              "home",
+              "gift",
+              "laptop",
+              "plane",
+              "heart",
+              "book",
+              "phone",
+              "ring",
+              "baby",
+              "tools",
+              "game",
+              "chart",
+              "sparkles"
+            ]
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "blue",
+              "orange",
+              "amber",
+              "pink",
+              "violet",
+              "teal",
+              "red",
+              "gray"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "type": "boolean"
+          },
+          "targetAmount": {
+            "type": "integer",
+            "description": "Piastres"
+          },
+          "savedAmount": {
+            "type": "integer",
+            "description": "Deposits minus withdrawals"
+          },
+          "remainingAmount": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": "integer",
+            "description": "0 to 100"
+          },
+          "monthlyContribution": {
+            "type": "integer",
+            "description": "What the user plans to set aside each month"
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "monthsLeft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Months to the deadline; null without one"
+          },
+          "monthlyNeeded": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "What to set aside each month to arrive by the deadline; null without one"
+          },
+          "shortfall": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "monthlyNeeded minus the planned monthlyContribution, never negative"
+          },
+          "etaDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "When the planned monthly contribution gets there"
+          },
+          "etaMonths": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ON_TRACK",
+              "BEHIND",
+              "DONE"
+            ],
+            "description": "BEHIND: no planned contribution or it arrives after the deadline"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "monthsToComplete": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "From creation to completion, at least 1"
+          },
+          "lastContributionAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "icon",
+          "tone",
+          "note",
+          "priority",
+          "targetAmount",
+          "savedAmount",
+          "remainingAmount",
+          "percent",
+          "monthlyContribution",
+          "deadline",
+          "monthsLeft",
+          "monthlyNeeded",
+          "shortfall",
+          "etaDate",
+          "etaMonths",
+          "status",
+          "completedAt",
+          "monthsToComplete",
+          "lastContributionAt",
+          "archived",
+          "createdAt"
+        ]
+      },
+      "RecentGoalContribution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "DEPOSIT",
+              "WITHDRAWAL"
+            ]
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "goalName": {
+            "type": "string"
+          },
+          "goalIcon": {
+            "type": "string",
+            "enum": [
+              "shield",
+              "car",
+              "home",
+              "gift",
+              "laptop",
+              "plane",
+              "heart",
+              "book",
+              "phone",
+              "ring",
+              "baby",
+              "tools",
+              "game",
+              "chart",
+              "sparkles"
+            ]
+          },
+          "goalTone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "blue",
+              "orange",
+              "amber",
+              "pink",
+              "violet",
+              "teal",
+              "red",
+              "gray"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "goalId",
+          "type",
+          "amount",
+          "account",
+          "note",
+          "occurredAt",
+          "createdAt",
+          "goalName",
+          "goalIcon",
+          "goalTone"
+        ]
+      },
+      "CreateGoal": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "EMERGENCY",
+              "CUSTOM"
+            ],
+            "default": "CUSTOM"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "shield",
+              "car",
+              "home",
+              "gift",
+              "laptop",
+              "plane",
+              "heart",
+              "book",
+              "phone",
+              "ring",
+              "baby",
+              "tools",
+              "game",
+              "chart",
+              "sparkles"
+            ],
+            "default": "sparkles"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "blue",
+              "orange",
+              "amber",
+              "pink",
+              "violet",
+              "teal",
+              "red",
+              "gray"
+            ],
+            "default": "green"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "priority": {
+            "type": "boolean",
+            "default": false
+          },
+          "targetAmount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "monthlyContribution": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000,
+            "default": 0
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        },
+        "required": [
+          "name",
+          "targetAmount"
+        ]
+      },
+      "GoalDetail": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "contributions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalContribution"
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "contributions"
+        ]
+      },
+      "GoalContribution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "DEPOSIT",
+              "WITHDRAWAL"
+            ]
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "goalId",
+          "type",
+          "amount",
+          "account",
+          "note",
+          "occurredAt",
+          "createdAt"
+        ]
+      },
+      "UpdateGoal": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "shield",
+              "car",
+              "home",
+              "gift",
+              "laptop",
+              "plane",
+              "heart",
+              "book",
+              "phone",
+              "ring",
+              "baby",
+              "tools",
+              "game",
+              "chart",
+              "sparkles"
+            ]
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "blue",
+              "orange",
+              "amber",
+              "pink",
+              "violet",
+              "teal",
+              "red",
+              "gray"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "priority": {
+            "type": "boolean"
+          },
+          "targetAmount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "monthlyContribution": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AddGoalContribution": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "DEPOSIT",
+              "WITHDRAWAL"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where the money came from or went to; balances are not moved"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Defaults to now"
+          }
+        },
+        "required": [
+          "type",
+          "amount"
+        ]
+      },
+      "FinancialPlan": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "salaryDay": {
+                "type": "integer"
+              },
+              "daysLeft": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "salaryDay",
+              "daysLeft"
+            ]
+          },
+          "settings": {
+            "type": "object",
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "enum": [
+                  "RULE_50_30_20",
+                  "PAY_YOURSELF_FIRST"
+                ]
+              },
+              "savingsPercent": {
+                "type": "integer",
+                "description": "Used by PAY_YOURSELF_FIRST"
+              },
+              "expectedIncome": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Set by the user; null means derive it"
+              },
+              "emergencyMonths": {
+                "type": "integer",
+                "description": "Months of spending the emergency fund should cover"
+              }
+            },
+            "required": [
+              "strategy",
+              "savingsPercent",
+              "expectedIncome",
+              "emergencyMonths"
+            ]
+          },
+          "strategies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "RULE_50_30_20",
+                    "PAY_YOURSELF_FIRST"
+                  ]
+                },
+                "split": {
+                  "type": "object",
+                  "properties": {
+                    "essentials": {
+                      "type": "integer"
+                    },
+                    "wants": {
+                      "type": "integer"
+                    },
+                    "savings": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "essentials",
+                    "wants",
+                    "savings"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "split"
+              ]
+            }
+          },
+          "income": {
+            "type": "object",
+            "properties": {
+              "expected": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "PLAN",
+                  "PREVIOUS_PERIOD",
+                  "RECEIVED",
+                  "NONE"
+                ]
+              },
+              "received": {
+                "type": "integer",
+                "description": "Piastres"
+              }
+            },
+            "required": [
+              "expected",
+              "source",
+              "received"
+            ]
+          },
+          "obligations": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "paid": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "unpaid": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "percentOfIncome": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "total",
+              "paid",
+              "unpaid",
+              "percentOfIncome"
+            ]
+          },
+          "goals": {
+            "type": "object",
+            "properties": {
+              "plannedMonthly": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "goalId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "shield",
+                        "car",
+                        "home",
+                        "gift",
+                        "laptop",
+                        "plane",
+                        "heart",
+                        "book",
+                        "phone",
+                        "ring",
+                        "baby",
+                        "tools",
+                        "game",
+                        "chart",
+                        "sparkles"
+                      ]
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "green",
+                        "blue",
+                        "orange",
+                        "amber",
+                        "pink",
+                        "violet",
+                        "teal",
+                        "red",
+                        "gray"
+                      ]
+                    },
+                    "monthlyContribution": {
+                      "type": "integer",
+                      "description": "Piastres"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ON_TRACK",
+                        "BEHIND",
+                        "DONE"
+                      ],
+                      "description": "BEHIND: no planned contribution or it arrives after the deadline"
+                    }
+                  },
+                  "required": [
+                    "goalId",
+                    "name",
+                    "icon",
+                    "tone",
+                    "monthlyContribution",
+                    "status"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "plannedMonthly",
+              "items"
+            ]
+          },
+          "budgets": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "monthlyTotal": {
+                "type": "integer",
+                "description": "Active budgets, weekly ones converted to a month"
+              }
+            },
+            "required": [
+              "count",
+              "monthlyTotal"
+            ]
+          },
+          "discretionary": {
+            "type": "object",
+            "properties": {
+              "pool": {
+                "type": "integer",
+                "description": "Income minus obligations minus goal contributions"
+              },
+              "spent": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "remaining": {
+                "type": "integer",
+                "description": "Piastres"
+              }
+            },
+            "required": [
+              "pool",
+              "spent",
+              "remaining"
+            ]
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "ESSENTIALS",
+                    "WANTS",
+                    "SAVINGS"
+                  ]
+                },
+                "percent": {
+                  "type": "integer"
+                },
+                "planned": {
+                  "type": "integer",
+                  "description": "Piastres"
+                },
+                "spent": {
+                  "type": "integer",
+                  "description": "For SAVINGS: net deposits into goals this period"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ON_TRACK",
+                    "OVER",
+                    "BEHIND"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "percent",
+                "planned",
+                "spent",
+                "status"
+              ]
+            }
+          },
+          "emergency": {
+            "type": "object",
+            "properties": {
+              "goalId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "saved": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "target": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "The emergency goal target"
+              },
+              "months": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Months of spending the fund covers"
+              },
+              "targetMonths": {
+                "type": "integer"
+              },
+              "monthlySpending": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "recommendedTarget": {
+                "type": "integer",
+                "description": "targetMonths of average monthly spending"
+              },
+              "etaDate": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            },
+            "required": [
+              "goalId",
+              "saved",
+              "target",
+              "months",
+              "targetMonths",
+              "monthlySpending",
+              "recommendedTarget",
+              "etaDate"
+            ]
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "INCOME",
+                    "GOALS",
+                    "OBLIGATION",
+                    "LEFTOVER"
+                  ]
+                },
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name of the bill or income; null for GOALS and LEFTOVER"
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "Positive in, negative out; LEFTOVER is the planned pool"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "DONE",
+                    "PENDING",
+                    "OVERDUE",
+                    "EXPECTED"
+                  ]
+                },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "BILL",
+                    "SUBSCRIPTION",
+                    "INSTALLMENT",
+                    null
+                  ]
+                },
+                "recurringId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "type",
+                "date",
+                "title",
+                "amount",
+                "status",
+                "kind",
+                "recurringId"
+              ]
+            }
+          },
+          "health": {
+            "$ref": "#/components/schemas/HealthScore"
+          },
+          "insights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "currency",
+          "period",
+          "settings",
+          "strategies",
+          "income",
+          "obligations",
+          "goals",
+          "budgets",
+          "discretionary",
+          "buckets",
+          "emergency",
+          "timeline",
+          "health",
+          "insights"
+        ]
+      },
+      "HealthScore": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "0 to 100; null when nothing can be judged yet"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "EXCELLENT",
+              "GOOD",
+              "FAIR",
+              "POOR",
+              null
+            ]
+          },
+          "labelText": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The label in the user locale"
+          },
+          "previousScore": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The score kept from the previous period"
+          },
+          "delta": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "score minus previousScore"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ]
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthComponent"
+            }
+          },
+          "nextStep": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "component": {
+                "type": "string",
+                "enum": [
+                  "SAVINGS_RATE",
+                  "EMERGENCY_FUND",
+                  "DEBT_LOAD",
+                  "FIXED_COSTS",
+                  "BUDGET_ADHERENCE"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "component",
+              "message"
+            ],
+            "description": "The weakest part, with advice; only while the score is below 80"
+          }
+        },
+        "required": [
+          "score",
+          "label",
+          "labelText",
+          "previousScore",
+          "delta",
+          "period",
+          "components",
+          "nextStep"
+        ]
+      },
+      "HealthComponent": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "SAVINGS_RATE",
+              "EMERGENCY_FUND",
+              "DEBT_LOAD",
+              "FIXED_COSTS",
+              "BUDGET_ADHERENCE"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "description": "Share of the total score; all weights add up to 100"
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "0 to 100; null when there is no data to judge it"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "GOOD",
+              "FAIR",
+              "POOR",
+              "UNKNOWN"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The measured figure, in `unit`"
+          },
+          "target": {
+            "type": "number",
+            "description": "What the user is aiming for, in `unit`"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "PERCENT",
+              "MONTHS"
+            ]
+          },
+          "reason": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string",
+                "description": "One short sentence in the user locale"
+              }
+            },
+            "required": [
+              "code",
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "weight",
+          "score",
+          "status",
+          "value",
+          "target",
+          "unit",
+          "reason"
+        ]
+      },
+      "UpdatePlan": {
+        "type": "object",
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "RULE_50_30_20",
+              "PAY_YOURSELF_FIRST"
+            ]
+          },
+          "savingsPercent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "expectedIncome": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "emergencyMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        }
+      },
+      "SafeToSpend": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "salaryDay": {
+                "type": "integer"
+              },
+              "daysLeft": {
+                "type": "integer",
+                "description": "Including today, never below 1"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "salaryDay",
+              "daysLeft"
+            ]
+          },
+          "availableToday": {
+            "type": "integer",
+            "description": "What is left to spend today, never negative"
+          },
+          "dailyAllowance": {
+            "type": "integer",
+            "description": "Today's share: what was left this morning over the days left"
+          },
+          "spentToday": {
+            "type": "integer",
+            "description": "Piastres"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "TODAY_USED",
+              "OVER",
+              "NO_INCOME"
+            ],
+            "description": "OVER: the whole period budget is used up; NO_INCOME: no income to plan with"
+          },
+          "inputs": {
+            "type": "object",
+            "properties": {
+              "expectedIncome": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "incomeSource": {
+                "type": "string",
+                "enum": [
+                  "PLAN",
+                  "PREVIOUS_PERIOD",
+                  "RECEIVED",
+                  "NONE"
+                ]
+              },
+              "obligationsTotal": {
+                "type": "integer",
+                "description": "Payments due this period, paid or not"
+              },
+              "obligationsUnpaid": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "goalContributions": {
+                "type": "integer",
+                "description": "Planned monthly contributions to unfinished goals"
+              },
+              "pool": {
+                "type": "integer",
+                "description": "expectedIncome - obligationsTotal - goalContributions; may be negative"
+              },
+              "spentThisPeriod": {
+                "type": "integer",
+                "description": "Everyday spending: expenses that are not obligation payments"
+              },
+              "remaining": {
+                "type": "integer",
+                "description": "pool minus spentThisPeriod; negative when over"
+              },
+              "overspent": {
+                "type": "integer",
+                "description": "Piastres"
+              }
+            },
+            "required": [
+              "expectedIncome",
+              "incomeSource",
+              "obligationsTotal",
+              "obligationsUnpaid",
+              "goalContributions",
+              "pool",
+              "spentThisPeriod",
+              "remaining",
+              "overspent"
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "period",
+          "availableToday",
+          "dailyAllowance",
+          "spentToday",
+          "status",
+          "inputs"
+        ]
+      },
       "Dashboard": {
         "type": "object",
         "properties": {
@@ -4558,6 +6047,16 @@
               "overdueCount"
             ],
             "description": "Outstanding debts in the main currency"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Goal"
+            },
+            "description": "Up to 3 goals, unfinished first"
+          },
+          "safeToSpend": {
+            "$ref": "#/components/schemas/SafeToSpend"
           }
         },
         "required": [
@@ -4571,7 +6070,9 @@
           "recent",
           "upcoming",
           "budgets",
-          "debts"
+          "debts",
+          "goals",
+          "safeToSpend"
         ]
       },
       "PublicSplit": {
@@ -8845,6 +10346,501 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SplitDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/goals": {
+      "get": {
+        "operationId": "getGoals",
+        "tags": [
+          "Goals"
+        ],
+        "summary": "Savings goals with progress, monthly need, ETA and a savings projection",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "includeArchived",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postGoals",
+        "tags": [
+          "Goals"
+        ],
+        "summary": "Create a savings goal",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGoal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/goals/{id}": {
+      "get": {
+        "operationId": "getGoalsById",
+        "tags": [
+          "Goals"
+        ],
+        "summary": "One goal with its deposits and withdrawals",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchGoalsById",
+        "tags": [
+          "Goals"
+        ],
+        "summary": "Change, archive or restore a goal",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGoal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteGoalsById",
+        "tags": [
+          "Goals"
+        ],
+        "summary": "Delete a goal and its history",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/goals/{id}/contributions": {
+      "post": {
+        "operationId": "postGoalsByIdContributions",
+        "tags": [
+          "Goals"
+        ],
+        "summary": "Deposit into or withdraw from a goal",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddGoalContribution"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/goals/{id}/contributions/{contributionId}": {
+      "delete": {
+        "operationId": "deleteGoalsByIdContributionsByContributionId",
+        "tags": [
+          "Goals"
+        ],
+        "summary": "Undo a deposit or withdrawal",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "contributionId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan": {
+      "get": {
+        "operationId": "getPlan",
+        "tags": [
+          "Plan"
+        ],
+        "summary": "Monthly plan from the salary day: income, obligations, goals, split, timeline, health",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialPlan"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchPlan",
+        "tags": [
+          "Plan"
+        ],
+        "summary": "Change the plan strategy, expected income or emergency-fund target",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialPlan"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/safe-to-spend": {
+      "get": {
+        "operationId": "getSafeToSpend",
+        "tags": [
+          "Plan"
+        ],
+        "summary": "What can be spent today, with the figures it comes from",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafeToSpend"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/health-score": {
+      "get": {
+        "operationId": "getHealthScore",
+        "tags": [
+          "Plan"
+        ],
+        "summary": "Financial health score from 0 to 100, with a reason for each part",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthScore"
                 }
               }
             }

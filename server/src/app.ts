@@ -15,6 +15,9 @@ import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
 import { categoryEndpoints } from './modules/categories/categories.routes.js';
+import { goalEndpoints } from './modules/goals/goals.routes.js';
+import { healthEndpoints } from './modules/health/health.routes.js';
+import { planEndpoints } from './modules/plan/plan.routes.js';
 import { debtEndpoints } from './modules/debts/debts.routes.js';
 import { peopleEndpoints } from './modules/people/people.routes.js';
 import { publicSplitEndpoints, splitEndpoints } from './modules/splits/splits.routes.js';
@@ -100,6 +103,9 @@ export function createApp(container: Container) {
         ...peopleEndpoints(container.people, container.debts),
         ...debtEndpoints(container.debts),
         ...splitEndpoints(container.splits),
+        ...goalEndpoints(container.goals),
+        ...planEndpoints(container.plan),
+        ...healthEndpoints(container.health),
         ...dashboardEndpoints(container.dashboard),
       ],
       guards,

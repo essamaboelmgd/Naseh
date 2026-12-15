@@ -257,6 +257,9 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
       borrowed: toNumber(main.borrowed),
       net: toNumber(main.lent - main.borrowed),
       overdueCount: rows.filter((row) => statusOf(row, now) === 'OVERDUE').length,
+      overdueBorrowedCount: rows.filter(
+        (row) => row.direction === 'BORROWED' && statusOf(row, now) === 'OVERDUE',
+      ).length,
       highDebt: main.borrowed * 100n > positive * BigInt(HIGH_DEBT_SHARE_PERCENT),
     };
   }
