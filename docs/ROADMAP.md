@@ -2,6 +2,8 @@
 
 Each phase ships server + web + mobile together, with tests, and waits for the owner's go-ahead before the next one starts.
 
+Deploying to your own server (pm2, nginx, Android build): [DEPLOY.md](DEPLOY.md).
+
 Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval · ⬜ not started
 
 | # | Phase | Status |

@@ -26,6 +26,7 @@ const schema = z
       .regex(/^\d{6}$/)
       .optional()
       .or(z.literal('').transform(() => undefined)),
+    SMS_PROVIDER: z.enum(['none', 'log']).default('none'),
     COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('strict'),
     AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(60),
     GOOGLE_CLIENT_IDS: z

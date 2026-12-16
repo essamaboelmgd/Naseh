@@ -1,5 +1,7 @@
 # نشر الويب كملفات static
 
+شرح النشر الكامل (السيرفر بـ pm2 وnginx وبناء APK): [DEPLOY.md](DEPLOY.md).
+
 الويب بيتبني لملفات ثابتة في `web/dist`، وتقدر ترفعها على أي استضافة (cPanel، Nginx، Netlify، Cloudflare Pages…). السيرفر (الـ API) بيشتغل لوحده على دومين أو subdomain تاني.
 
 ## ١. البناء

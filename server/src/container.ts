@@ -43,7 +43,7 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
   const sessions = createSessionStore(db);
   const otp = createOtpService({
     db,
-    sms: overrides.sms ?? createSmsSender(env.NODE_ENV, logger),
+    sms: overrides.sms ?? createSmsSender(env.NODE_ENV, logger, env.SMS_PROVIDER),
     pepper: env.OTP_PEPPER,
     fixedCode: env.OTP_FIXED_CODE,
   });

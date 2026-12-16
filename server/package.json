@@ -10,7 +10,6 @@
     "db:start": "tsx --env-file-if-exists=.env scripts/local-db.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "networth:snapshot": "tsx --env-file-if-exists=.env scripts/snapshot-networth.ts",
     "admin:grant": "tsx --env-file-if-exists=.env scripts/grant-admin.ts",
