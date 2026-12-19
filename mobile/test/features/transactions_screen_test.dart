@@ -74,7 +74,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('فيه 12 عملية أقدم من'), findsOneWidget);
-      expect(find.text('اعرض كل التاريخ'), findsOneWidget);
+      expect(find.text('عرض الكل'), findsOneWidget);
     });
 
     testWidgets('says so when there is nothing to show', (tester) async {

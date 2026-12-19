@@ -37,6 +37,8 @@ describe('parsePounds', () => {
     expect(parsePounds('12,000')).toBe(1_200_000);
     expect(parsePounds('٢٫٥')).toBe(250);
     expect(parsePounds('0.5')).toBe(50);
+    expect(parsePounds('0.29')).toBe(29);
+    expect(parsePounds('999999999999999999999')).toBeNull();
   });
 
   it('refuses empty, zero, negative and over-precise amounts', () => {

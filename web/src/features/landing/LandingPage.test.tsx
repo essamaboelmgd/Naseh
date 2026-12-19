@@ -20,10 +20,9 @@ describe('landing page', () => {
       'aria-expanded',
       'true',
     );
-    expect(screen.getByRole('link', { name: /App Store/ })).toHaveAttribute(
-      'href',
-      '/download?platform=ios',
-    );
+    expect(screen.getAllByRole('link', { name: /App Store/ }).every(
+      (link) => link.getAttribute('href') === '/download?platform=ios',
+    )).toBe(true);
     expect(screen.getAllByRole('link', { name: /ابدأ على الويب/ }).length).toBeGreaterThan(0);
   });
 
@@ -33,10 +32,10 @@ describe('landing page', () => {
         <LandingPage />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'English' })[0] as HTMLElement);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Your money gets tracked');
     expect(screen.getByRole('main')).toHaveAttribute('dir', 'ltr');
-    fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'العربية' })[0] as HTMLElement);
     expect(screen.getByRole('main')).toHaveAttribute('dir', 'rtl');
   });
 });

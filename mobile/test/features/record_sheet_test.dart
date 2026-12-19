@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
+import 'package:naseh/core/storage/secure_store.dart';
 import 'package:naseh/features/record/presentation/record_sheet.dart';
 import 'package:naseh/features/record/presentation/transfer_screen.dart';
 
@@ -112,7 +113,10 @@ void main() {
     await tester.pumpWidget(
       testApp(
         const TransferScreen(),
-        overrides: [financeRepositoryProvider.overrideWithValue(FakeFinance())],
+        overrides: [
+          financeRepositoryProvider.overrideWithValue(FakeFinance()),
+          secureStoreProvider.overrideWithValue(MemorySecureStore()),
+        ],
       ),
     );
     await tester.pumpAndSettle();

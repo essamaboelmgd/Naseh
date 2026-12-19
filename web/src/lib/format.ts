@@ -57,8 +57,10 @@ export function parsePounds(text: string): number | null {
     .replace(/[٬,\s]/g, '')
     .replace('٫', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
-  const piastres = Math.round(Number(normalized) * PIASTRES_PER_POUND);
-  return piastres > 0 ? piastres : null;
+  const [whole = '0', fraction = ''] = normalized.split('.');
+  const piastres = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
+  if (piastres <= 0n || piastres > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  return Number(piastres);
 }
 
 export const toPoundsText = (piastres: number) => String(piastres / PIASTRES_PER_POUND);
