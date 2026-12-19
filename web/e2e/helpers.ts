@@ -9,6 +9,12 @@ const ADMIN_PHONES: Record<string, string> = {
 export function adminPhone(projectName: string) {
   return ADMIN_PHONES[projectName] ?? '01000000001';
 }
+export function pricingAdminPhone(projectName: string) {
+  return (
+    { mobile: '01000000004', tablet: '01000000005', desktop: '01000000006' }[projectName] ??
+    '01000000004'
+  );
+}
 export const FIXED_CODE = '123456';
 
 let counter = 0;
@@ -32,16 +38,22 @@ export async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
-  const elements = overflow <= 0 ? [] : await page.evaluate(() =>
-    [...document.querySelectorAll('body *')]
-      .filter((element) => {
-        const rect = element.getBoundingClientRect();
-        return rect.left < -1 || rect.right > window.innerWidth + 1;
-      })
-      .slice(0, 8)
-      .map((element) => element.outerHTML.slice(0, 180)),
-  );
-  expect(overflow, `page should not scroll sideways ${JSON.stringify(elements)}`).toBeLessThanOrEqual(0);
+  const elements =
+    overflow <= 0
+      ? []
+      : await page.evaluate(() =>
+          [...document.querySelectorAll('body *')]
+            .filter((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.left < -1 || rect.right > window.innerWidth + 1;
+            })
+            .slice(0, 8)
+            .map((element) => element.outerHTML.slice(0, 180)),
+        );
+  expect(
+    overflow,
+    `page should not scroll sideways ${JSON.stringify(elements)}`,
+  ).toBeLessThanOrEqual(0);
 }
 
 export async function snapshot(page: Page, name: string, projectName: string) {

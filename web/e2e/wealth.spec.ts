@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
-  adminPhone,
+  pricingAdminPhone,
   completeSetup,
   expectNoHorizontalOverflow,
   FIXED_CODE,
@@ -46,7 +46,7 @@ test('net worth, gold, a stock, a sale, an alert and the free limit', async ({
   request,
 }, info) => {
   const project = info.project.name;
-  await setPrices(request, adminPhone(project));
+  await setPrices(request, pricingAdminPhone(project));
   await signIn(page, uniquePhone(project));
   await completeSetup(page, 'منى');
 

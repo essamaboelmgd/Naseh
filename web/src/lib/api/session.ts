@@ -22,6 +22,32 @@ function set(next: SessionState) {
   });
 }
 
+async function refreshCookie(): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_URL}/v1/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'X-Client': 'web' },
+      body: '{}',
+    });
+    if (!response.ok) {
+      session.clear();
+      return false;
+    }
+    session.signIn((await response.json()) as AuthSession);
+    return true;
+  } catch {
+    session.clear();
+    return false;
+  }
+}
+
+function refreshAcrossTabs(): Promise<boolean> {
+  const locks = (navigator as { locks?: LockManager }).locks;
+  if (!locks) return refreshCookie();
+  return locks.request(`naseh-refresh:${API_URL}`, refreshCookie).catch(() => refreshCookie());
+}
+
 export const session = {
   apiUrl: API_URL,
   getSnapshot: () => state,
@@ -37,27 +63,9 @@ export const session = {
     set({ status: 'signed-out', accessToken: null });
   },
   refresh: (): Promise<boolean> => {
-    refreshing ??= fetch(`${API_URL}/v1/auth/refresh`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', 'X-Client': 'web' },
-      body: '{}',
-    })
-      .then(async (response) => {
-        if (!response.ok) {
-          session.clear();
-          return false;
-        }
-        session.signIn((await response.json()) as AuthSession);
-        return true;
-      })
-      .catch(() => {
-        session.clear();
-        return false;
-      })
-      .finally(() => {
-        refreshing = null;
-      });
+    refreshing ??= refreshAcrossTabs().finally(() => {
+      refreshing = null;
+    });
     return refreshing;
   },
 };

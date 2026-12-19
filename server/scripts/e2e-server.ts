@@ -8,7 +8,10 @@ import { createLogger } from '../src/lib/logger.js';
 import { createDatabase } from '../src/lib/prisma.js';
 import { startEmbeddedDatabase } from './embedded-db.js';
 
-const ADMIN_PHONES = ['+201000000001', '+201000000002', '+201000000003'];
+const ADMIN_PHONES = [
+  '+201000000001', '+201000000002', '+201000000003',
+  '+201000000004', '+201000000005', '+201000000006',
+];
 const secret = 'e2e'.repeat(16);
 const port = Number(process.env.PORT ?? 4100);
 
