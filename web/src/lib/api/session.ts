@@ -14,6 +14,13 @@ const API_URL = (import.meta.env.VITE_API_URL as string | undefined) || window.l
 let state: SessionState = { status: 'unknown', accessToken: null };
 const listeners = new Set<Listener>();
 let refreshing: Promise<boolean> | null = null;
+let accessExpiresAt = 0;
+let refreshWindowMs = 0;
+
+const configuredEarlySeconds = Number(import.meta.env.VITE_REFRESH_EARLY_SECONDS ?? 30);
+const earlyMs = Number.isFinite(configuredEarlySeconds)
+  ? Math.min(300, Math.max(0, configuredEarlySeconds)) * 1000
+  : 30_000;
 
 function set(next: SessionState) {
   state = next;
@@ -56,10 +63,17 @@ export const session = {
     return () => listeners.delete(listener);
   },
   accessToken: () => state.accessToken,
-  signIn: (auth: Pick<AuthSession, 'accessToken'>) => {
+  shouldRefresh: () =>
+    state.status === 'signed-in' && refreshWindowMs > 0 && Date.now() >= accessExpiresAt - refreshWindowMs,
+  signIn: (auth: Pick<AuthSession, 'accessToken' | 'accessTokenExpiresIn'>) => {
+    const lifetimeMs = Number(auth.accessTokenExpiresIn) * 1000;
+    accessExpiresAt = Number.isFinite(lifetimeMs) && lifetimeMs > 0 ? Date.now() + lifetimeMs : 0;
+    refreshWindowMs = Math.min(earlyMs, Math.max(0, lifetimeMs / 2)) || 0;
     set({ status: 'signed-in', accessToken: auth.accessToken });
   },
   clear: () => {
+    accessExpiresAt = 0;
+    refreshWindowMs = 0;
     set({ status: 'signed-out', accessToken: null });
   },
   refresh: (): Promise<boolean> => {

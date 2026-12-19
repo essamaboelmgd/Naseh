@@ -10,6 +10,7 @@ import { pinoHttp } from 'pino-http';
 import { requestProtection } from './middleware/request-protection.js';
 import type { Container } from './container.js';
 import { AppError } from './lib/errors.js';
+import { DAY } from './lib/time.js';
 import { errorHandler } from './lib/http/error-handler.js';
 import { mountEndpoints } from './lib/http/mount.js';
 import { createAuthGuards } from './middleware/authenticate.js';
@@ -101,6 +102,7 @@ export function createApp(container: Container) {
       authEndpoints(container.auth, {
         secure: env.NODE_ENV === 'production',
         sameSite: env.COOKIE_SAME_SITE,
+        refreshTokenMaxAgeMs: env.REFRESH_TOKEN_TTL_DAYS * DAY,
       }),
       guards,
     ),

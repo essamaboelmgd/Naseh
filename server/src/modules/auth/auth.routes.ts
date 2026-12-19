@@ -2,7 +2,6 @@ import type { Request, Response } from 'express';
 import { AppError } from '../../lib/errors.js';
 import { endpoint } from '../../lib/http/endpoint.js';
 import type { AuthService } from './auth.service.js';
-import { REFRESH_TOKEN_TTL_MS } from './sessions.js';
 import {
   authSession,
   googleBody,
@@ -20,6 +19,7 @@ const tag = 'Auth';
 export interface CookiePolicy {
   secure: boolean;
   sameSite: 'strict' | 'lax' | 'none';
+  refreshTokenMaxAgeMs: number;
 }
 
 const isWebClient = (req: Request) => req.get('x-client') === 'web';
@@ -36,7 +36,7 @@ function deliver(
     secure: cookie.secure,
     sameSite: cookie.sameSite,
     path: COOKIE_PATH,
-    maxAge: REFRESH_TOKEN_TTL_MS,
+    maxAge: cookie.refreshTokenMaxAgeMs,
   });
   const { refreshToken: _omitted, ...rest } = session;
   return rest;

@@ -5,6 +5,9 @@ const NO_RETRY = ['/v1/auth/refresh', '/v1/auth/otp/', '/v1/auth/google', '/v1/a
 
 async function fetchWithRefresh(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const request = new Request(input, init);
+  if (session.shouldRefresh() && await session.refresh()) {
+    request.headers.set('Authorization', `Bearer ${session.accessToken() ?? ''}`);
+  }
   const retry = request.clone();
   const response = await fetch(request);
 

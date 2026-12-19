@@ -2,6 +2,7 @@ import { createCaptureService } from './modules/capture/capture.service.js';
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
 import type { Database } from './lib/prisma.js';
+import { DAY } from './lib/time.js';
 import { createAccountService } from './modules/accounts/accounts.service.js';
 import { createAdminService } from './modules/admin/admin.service.js';
 import { createBudgetService } from './modules/budgets/budgets.service.js';
@@ -40,8 +41,8 @@ export interface Overrides {
 }
 
 export function createContainer(env: Env, db: Database, logger: Logger, overrides: Overrides = {}) {
-  const tokens = createTokenService(env.JWT_SECRET);
-  const sessions = createSessionStore(db);
+  const tokens = createTokenService(env.JWT_SECRET, env.ACCESS_TOKEN_TTL_MINUTES * 60);
+  const sessions = createSessionStore(db, env.REFRESH_TOKEN_TTL_DAYS * DAY);
   const otp = createOtpService({
     db,
     sms: overrides.sms ?? createSmsSender(env.NODE_ENV, logger, env.SMS_PROVIDER),

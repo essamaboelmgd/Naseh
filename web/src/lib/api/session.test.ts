@@ -11,6 +11,19 @@ afterEach(() => {
 });
 
 describe('session refresh', () => {
+  it('refreshes near the server-provided expiry and clears the deadline on logout', () => {
+    vi.useFakeTimers();
+    try {
+      session.signIn({ accessToken: 'token', accessTokenExpiresIn: 120 });
+      expect(session.shouldRefresh()).toBe(false);
+      vi.advanceTimersByTime(91_000);
+      expect(session.shouldRefresh()).toBe(true);
+      session.clear();
+      expect(session.shouldRefresh()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('shares an in-flight refresh and takes a cross-tab lock when available', async () => {
     const fetch = vi.fn().mockResolvedValue({
       ok: true,

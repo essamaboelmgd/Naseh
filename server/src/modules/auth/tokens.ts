@@ -3,7 +3,6 @@ import { AppError } from '../../lib/errors.js';
 
 const ISSUER = 'naseh';
 const AUDIENCE = 'naseh-api';
-export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
 export interface AccessClaims {
   userId: string;
@@ -11,14 +10,16 @@ export interface AccessClaims {
 }
 
 export interface TokenService {
+  readonly accessTokenExpiresIn: number;
   signAccessToken(claims: AccessClaims): Promise<string>;
   verifyAccessToken(token: string): Promise<AccessClaims>;
 }
 
-export function createTokenService(secret: string): TokenService {
+export function createTokenService(secret: string, accessTokenExpiresIn: number): TokenService {
   const key = new TextEncoder().encode(secret);
 
   return {
+    accessTokenExpiresIn,
     signAccessToken: ({ userId, role }) =>
       new SignJWT({ role })
         .setProtectedHeader({ alg: 'HS256' })
@@ -26,7 +27,7 @@ export function createTokenService(secret: string): TokenService {
         .setIssuer(ISSUER)
         .setAudience(AUDIENCE)
         .setIssuedAt()
-        .setExpirationTime(`${ACCESS_TOKEN_TTL_SECONDS}s`)
+        .setExpirationTime(`${accessTokenExpiresIn}s`)
         .sign(key),
 
     async verifyAccessToken(token) {

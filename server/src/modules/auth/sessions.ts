@@ -2,11 +2,9 @@ import { randomUUID } from 'node:crypto';
 import type { Database } from '../../lib/prisma.js';
 import { AppError } from '../../lib/errors.js';
 import { randomToken, sha256 } from '../../lib/crypto.js';
-import { DAY, addMs } from '../../lib/time.js';
+import { addMs } from '../../lib/time.js';
 
-export const REFRESH_TOKEN_TTL_MS = 30 * DAY;
-
-export function createSessionStore(db: Database) {
+export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
   async function create(
     userId: string,
     userAgent: string | undefined,
@@ -19,7 +17,7 @@ export function createSessionStore(db: Database) {
         familyId,
         tokenHash: sha256(refreshToken),
         userAgent: userAgent?.slice(0, 255) ?? null,
-        expiresAt: addMs(new Date(), REFRESH_TOKEN_TTL_MS),
+        expiresAt: addMs(new Date(), refreshTokenTtlMs),
       },
     });
     return refreshToken;

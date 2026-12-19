@@ -7,7 +7,7 @@ import type { IdTokenVerifier } from './google.js';
 import type { OtpService } from './otp.js';
 import type { SessionStore } from './sessions.js';
 import { defaultCategoriesCreate } from '../categories/defaults.js';
-import { ACCESS_TOKEN_TTL_SECONDS, type TokenService } from './tokens.js';
+import type { TokenService } from './tokens.js';
 
 interface AuthServiceDeps {
   db: Database;
@@ -34,7 +34,7 @@ export function createAuthService({ db, otp, sessions, tokens, google }: AuthSer
     ]);
     return {
       accessToken,
-      accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
+      accessTokenExpiresIn: tokens.accessTokenExpiresIn,
       refreshToken,
       isNewUser,
       user: presentUser(user),
@@ -89,7 +89,7 @@ export function createAuthService({ db, otp, sessions, tokens, google }: AuthSer
     }
     return {
       accessToken: await tokens.signAccessToken({ userId: user.id, role: user.role }),
-      accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
+      accessTokenExpiresIn: tokens.accessTokenExpiresIn,
       refreshToken: rotated.refreshToken,
       isNewUser: false,
       user: presentUser(user),

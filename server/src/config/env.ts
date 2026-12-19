@@ -20,6 +20,8 @@ const schema = z
           .filter(Boolean),
       ),
     JWT_SECRET: secret,
+    ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     OTP_PEPPER: secret,
     OTP_FIXED_CODE: z
       .string()
