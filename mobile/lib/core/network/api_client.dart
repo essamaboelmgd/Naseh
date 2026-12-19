@@ -113,9 +113,42 @@ class AuthInterceptor extends QueuedInterceptor {
   static const _retried = 'naseh.retried';
 
   @override
+  Future<void> onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) async {
+    final options = response.requestOptions;
+    final profileWrite =
+        (options.method == 'PATCH' && options.path == '/me') ||
+        (options.method == 'POST' && options.path == '/me/onboarding');
+    final data = response.data;
+    if (profileWrite &&
+        options.data is Map &&
+        (options.data as Map).containsKey('currency')) {
+      if (data is Map && data['user'] is Map) {
+        final revision = (data['user'] as Map)['currencyRevision'];
+        if (revision is int && revision >= 0) {
+          _tokens.currencyRevision = revision;
+        }
+      }
+      await _refresh();
+    }
+    handler.next(response);
+  }
+
+  @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final token = _tokens.accessToken;
     if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    final revision = _tokens.currencyRevision;
+    if (revision != null &&
+        options.method != 'GET' &&
+        options.method != 'HEAD') {
+      options.headers.putIfAbsent(
+        'Currency-Revision',
+        () => revision.toString(),
+      );
+    }
     handler.next(options);
   }
 
@@ -125,6 +158,16 @@ class AuthInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
+    final data = err.response?.data;
+    if (err.response?.statusCode == 409 &&
+        data is Map &&
+        data['error'] is Map &&
+        (data['error'] as Map)['details'] is Map &&
+        ((data['error'] as Map)['details'] as Map)['reason'] ==
+            'STALE_CURRENCY') {
+      await _refresh();
+      return handler.next(err);
+    }
     final unauthorized = err.response?.statusCode == 401;
     if (!unauthorized ||
         options.extra[_retried] == true ||

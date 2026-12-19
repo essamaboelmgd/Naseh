@@ -13,6 +13,7 @@ import '../helpers.dart';
 class FakeServer implements HttpClientAdapter {
   String validToken = 'access-2';
   bool refreshWorks = true;
+  bool staleCurrency = false;
   int refreshCalls = 0;
   final seenTokens = <String?>[];
 
@@ -39,6 +40,15 @@ class FakeServer implements HttpClientAdapter {
       '',
     );
     seenTokens.add(token);
+    if (staleCurrency) {
+      return _json(409, {
+        'error': {
+          'code': 'CONFLICT',
+          'message': 'Currency changed',
+          'details': {'reason': 'STALE_CURRENCY'},
+        },
+      });
+    }
     if (token != validToken) {
       return _json(401, {
         'error': {'code': 'UNAUTHORIZED', 'message': 'expired'},
@@ -85,10 +95,40 @@ void main() {
     expect(await storage.read('naseh.refreshToken'), 'refresh-2');
   });
 
+  test('keeps the form revision when tokens refresh', () async {
+    String token(int revision) {
+      final payload = base64Url.encode(
+        utf8.encode(jsonEncode({'currencyRevision': revision})),
+      );
+      return 'header.$payload.signature';
+    }
+
+    await tokens.clear();
+    await tokens.save(accessToken: token(2));
+    await tokens.save(accessToken: token(3));
+    expect(tokens.currencyRevision, 2);
+    await tokens.clear();
+    expect(tokens.currencyRevision, isNull);
+  });
+
   test('parallel requests share one refresh', () async {
     await Future.wait([api.get('/me'), api.get('/me'), api.get('/me')]);
     expect(server.refreshCalls, 1);
   });
+
+  test(
+    'refreshes a stale currency session without replaying the write',
+    () async {
+      server.staleCurrency = true;
+      await expectLater(
+        api.patch('/me', {'currency': 'USD'}),
+        throwsA(isA<ApiException>().having((e) => e.status, 'status', 409)),
+      );
+      expect(server.seenTokens, ['access-1']);
+      expect(server.refreshCalls, 1);
+      expect(tokens.accessToken, 'access-2');
+    },
+  );
 
   test('ends the session when the refresh token is rejected', () async {
     server.refreshWorks = false;

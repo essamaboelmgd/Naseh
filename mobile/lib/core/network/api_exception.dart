@@ -45,6 +45,10 @@ class ApiException implements Exception {
   };
 
   static const _reasons = {
+    'STALE_CURRENCY':
+        'عملة الحساب الأساسية اتغيرت. اقفل التطبيق وافتحه وراجع العملية.',
+    'CURRENCY_REVISION_REQUIRED': 'اقفل التطبيق وافتحه قبل تسجيل العملية.',
+    'AMOUNT_OUT_OF_RANGE': 'الإجمالي أكبر من الحد اللي نقدر نحسبه بدقة.',
     'NOTE_REQUIRED': 'اكتب الفلوس دي راحت في إيه.',
     'FUTURE_DATE': 'التاريخ ده لسه مجاش.',
     'SAME_ACCOUNT': 'اختار حسابين مختلفين.',
