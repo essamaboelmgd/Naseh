@@ -86,8 +86,9 @@ class _NasehAppState extends ConsumerState<NasehApp> {
   }
 
   Future<void> _openShared() async {
-    if (_draining || ref.read(lockProvider).value != LockStatus.unlocked)
+    if (_draining || ref.read(lockProvider).value != LockStatus.unlocked) {
       return;
+    }
     final session = ref.read(sessionProvider).value;
     if (session is! SignedIn || !session.me.user.onboarded) return;
     final navigator = ref
@@ -105,8 +106,9 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       final current = ref.read(sessionProvider).value;
       if (current is! SignedIn ||
           current.me.user.id != session.me.user.id ||
-          ref.read(lockProvider).value != LockStatus.unlocked)
+          ref.read(lockProvider).value != LockStatus.unlocked) {
         return;
+      }
       opened = true;
       await openSharedCapture(context, text);
     } on PlatformException {

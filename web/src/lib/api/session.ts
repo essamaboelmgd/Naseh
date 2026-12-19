@@ -66,7 +66,7 @@ export const session = {
   shouldRefresh: () =>
     state.status === 'signed-in' && refreshWindowMs > 0 && Date.now() >= accessExpiresAt - refreshWindowMs,
   signIn: (auth: Pick<AuthSession, 'accessToken' | 'accessTokenExpiresIn'>) => {
-    const lifetimeMs = Number(auth.accessTokenExpiresIn) * 1000;
+    const lifetimeMs = auth.accessTokenExpiresIn * 1000;
     accessExpiresAt = Number.isFinite(lifetimeMs) && lifetimeMs > 0 ? Date.now() + lifetimeMs : 0;
     refreshWindowMs = Math.min(earlyMs, Math.max(0, lifetimeMs / 2)) || 0;
     set({ status: 'signed-in', accessToken: auth.accessToken });

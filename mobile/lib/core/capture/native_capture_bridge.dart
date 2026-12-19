@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 
 /// A file explicitly selected by the user. Its bytes remain in memory until

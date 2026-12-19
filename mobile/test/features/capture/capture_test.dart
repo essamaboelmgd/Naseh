@@ -55,7 +55,7 @@ void main() {
     final repo = FakeCapture();
     await tester.pumpWidget(
       testApp(
-        CaptureEditor(source: CaptureSource.receipt),
+        const CaptureEditor(source: CaptureSource.receipt),
         overrides: [
           captureRepositoryProvider.overrideWithValue(repo),
           financeRepositoryProvider.overrideWithValue(FakeFinance()),
