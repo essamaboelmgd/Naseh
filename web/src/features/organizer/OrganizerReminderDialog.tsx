@@ -1,0 +1,91 @@
+import { useId, useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
+import { Input } from '@/components/ui/Field';
+import { MutationError } from '@/features/finance/MutationError';
+import { formatDate, formatTime, toLocalInput } from '@/lib/format';
+import { useOrganizerActions, type OrganizerItem } from './organizer-api';
+
+export function OrganizerReminderDialog({
+  item,
+  onClose,
+}: {
+  item: OrganizerItem;
+  onClose: () => void;
+}) {
+  const { reminder } = useOrganizerActions();
+  const [value, setValue] = useState(item.remindAt ? toLocalInput(item.remindAt) : '');
+  const [error, setError] = useState<string>();
+  const formId = useId();
+  const submit = () => {
+    const time = new Date(value).getTime();
+    if (
+      !Number.isFinite(time) ||
+      time <= Date.now() ||
+      !item.dueAt ||
+      time > Date.parse(item.dueAt)
+    ) {
+      setError('اختار وقت في المستقبل، قبل الميعاد أو وقت الميعاد نفسه.');
+      return;
+    }
+    reminder.mutate(
+      { id: item.id, remindAt: new Date(time).toISOString() },
+      { onSuccess: onClose },
+    );
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title="تذكير بالميعاد"
+      footer={
+        <>
+          {item.remindAt && (
+            <Button
+              variant="danger"
+              disabled={reminder.isPending}
+              onClick={() =>
+                reminder.mutate({ id: item.id, remindAt: null }, { onSuccess: onClose })
+              }
+            >
+              امسح التذكير
+            </Button>
+          )}
+          <Button variant="secondary" onClick={onClose}>
+            إلغاء
+          </Button>
+          <Button type="submit" form={formId} loading={reminder.isPending}>
+            احفظ التذكير
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <p className="text-body text-ink-600">
+          {item.dueAt && `ميعادك ${formatDate(item.dueAt)} · ${formatTime(item.dueAt)}`}
+        </p>
+        <Input
+          label="وقت التذكير"
+          type="datetime-local"
+          dir="ltr"
+          value={value}
+          max={item.dueAt ? toLocalInput(item.dueAt) : undefined}
+          error={error}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setError(undefined);
+          }}
+        />
+        <MutationError error={reminder.error} />
+      </form>
+    </Dialog>
+  );
+}

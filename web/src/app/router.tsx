@@ -1,5 +1,9 @@
 import { CardsPage } from '@/features/cards/CardsPage';
 import { AssistantPage } from '@/features/assistant/AssistantPage';
+import { FamilyPage } from '@/features/family/FamilyPage';
+import { OrganizerPage } from '@/features/organizer/OrganizerPage';
+import { DailyReviewPage } from '@/features/notifications/DailyReviewPage';
+import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { createBrowserRouter, Outlet } from 'react-router';
 import { AdminShell, NotFound, UserShell } from './shells';
 import { AuditPage } from '@/features/admin/AuditPage';
@@ -41,6 +45,7 @@ import { RecurringDetailPage } from '@/features/recurring/RecurringDetailPage';
 import { RecurringPage } from '@/features/recurring/RecurringPage';
 import { HomePage } from '@/features/home/HomePage';
 import { TransactionsPage } from '@/features/transactions/TransactionsPage';
+import { TransactionPage } from '@/features/transactions/TransactionPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { SubscriptionPage } from '@/features/subscription/SubscriptionPage';
 
@@ -77,6 +82,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomePage /> },
           { path: 'transactions', element: <TransactionsPage /> },
+          { path: 'transactions/:id', element: <TransactionPage /> },
           { path: 'accounts', element: <AccountsPage /> },
           { path: 'accounts/:id', element: <AccountDetailPage /> },
           { path: 'cards', element: <CardsPage /> },
@@ -104,10 +110,10 @@ export const router = createBrowserRouter([
           { path: 'holdings/:id', element: <HoldingDetailPage /> },
           { path: 'price-alerts', element: <AlertsPage /> },
           { path: 'naseh', element: <AssistantPage /> },
-          {
-            path: 'notifications',
-            element: <ComingSoonPage topic={SOON_TOPICS.notifications} />,
-          },
+          { path: 'notifications', element: <NotificationsPage /> },
+          { path: 'daily-review', element: <DailyReviewPage /> },
+          { path: 'tasks', element: <OrganizerPage /> },
+          { path: 'family', element: <FamilyPage /> },
           { path: 'export', element: <ComingSoonPage topic={SOON_TOPICS.export} /> },
           { path: 'import', element: <ComingSoonPage topic={SOON_TOPICS.import} /> },
           { path: 'capture', element: <CapturePage /> },

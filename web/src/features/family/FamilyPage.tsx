@@ -1,0 +1,106 @@
+import { Lock, UserPlus, Users } from 'lucide-react';
+import { useState } from 'react';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { PageError } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { PageSpinner } from '@/components/ui/Spinner';
+import { messageFor } from '@/lib/api/client';
+import { useFamily } from './family-api';
+import { FamilyFormDialog } from './FamilyFormDialog';
+import { FamilyBudget, FamilyInvite, FamilyMembers, FamilyRecent } from './FamilyPanels';
+import { FamilySettingsDialog } from './FamilySettingsDialog';
+
+type Dialog = 'create' | 'join' | 'edit' | 'settings' | null;
+
+export function FamilyPage() {
+  const query = useFamily();
+  const [dialog, setDialog] = useState<Dialog>(null);
+  if (query.isPending) return <PageSpinner />;
+  if (query.isError) return <PageError message={messageFor(query.error)} />;
+  const family = query.data.family;
+  const close = () => setDialog(null);
+  const showInvite = () => {
+    const panel = document.getElementById('family-invite');
+    panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    panel?.querySelector('button')?.focus({ preventScroll: true });
+  };
+  return (
+    <div dir="rtl" className="flex flex-col gap-5">
+      {family ? (
+        <>
+          <PageHeader
+            title={family.name}
+            description={`ميزانية البيت المشتركة · ${family.members.length} أعضاء`}
+            deskDescription
+            className="mb-0!"
+            action={
+              <>
+                <Button variant="secondary" icon={<Lock />} onClick={() => setDialog('settings')}>
+                  الصلاحيات
+                </Button>
+                {family.owner && (
+                  <Button icon={<UserPlus />} onClick={showInvite}>
+                    ادعي فرد
+                  </Button>
+                )}
+              </>
+            }
+          />
+          <FamilyBudget family={family} />
+          <FamilyMembers family={family} />
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
+            <FamilyRecent family={family} />
+            {family.owner ? (
+              <FamilyInvite key={family.id} family={family} />
+            ) : (
+              <Card className="flex flex-col gap-3 p-5">
+                <h2 className="text-h3">مشاركة المصاريف</h2>
+                <p className="text-body text-ink-600">
+                  {family.shareSpending
+                    ? 'إنت بتشارك مصاريفك مع العيلة.'
+                    : 'مصاريفك مخفية عن العيلة.'}
+                </p>
+                <Button variant="secondary" onClick={() => setDialog('settings')}>
+                  الصلاحيات
+                </Button>
+              </Card>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <PageHeader
+            title="العيلة"
+            className="mb-0!"
+            action={
+              <>
+                <Button variant="secondary" onClick={() => setDialog('join')}>
+                  انضم لعيلة
+                </Button>
+                <Button onClick={() => setDialog('create')}>اعمل عيلة</Button>
+              </>
+            }
+          />
+          <Card>
+            <EmptyState
+              icon={<Users className="size-6" />}
+              title="ميزانية مشتركة للعيلة"
+              body="اعمل عيلة أو انضم بكود دعوة. مشاركة مصاريفك مقفولة تلقائيًا."
+            />
+          </Card>
+        </>
+      )}
+      {(dialog === 'create' || dialog === 'join') && (
+        <FamilyFormDialog key={dialog} mode={dialog} onClose={close} />
+      )}
+      {dialog === 'edit' && family && (
+        <FamilyFormDialog mode="edit" family={family} onClose={close} />
+      )}
+      {dialog === 'settings' && family && (
+        <FamilySettingsDialog family={family} onClose={close} onEdit={() => setDialog('edit')} />
+      )}
+    </div>
+  );
+}

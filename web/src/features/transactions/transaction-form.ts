@@ -21,7 +21,11 @@ export function initialState(
   accountId: string,
   editing: Transaction | undefined,
   now = new Date(),
-  preset: { toAccountId?: string | undefined; amount?: number | undefined } = {},
+  preset: {
+    toAccountId?: string | undefined;
+    amount?: number | undefined;
+    title?: string | undefined;
+  } = {},
 ): FormState {
   if (!editing) {
     return {
@@ -32,7 +36,7 @@ export function initialState(
       toAmount: '',
       fee: '',
       categoryId: null,
-      title: '',
+      title: preset.title ?? '',
       note: '',
       occurredAt: toLocalInput(now.toISOString()),
       excludeFromStats: false,

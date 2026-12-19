@@ -26,6 +26,7 @@ import { cn } from '@/lib/cn';
 import { formatPhone } from '@/lib/format';
 import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { CURRENCIES, SALARY_DAYS } from './options';
+import { PushSettings } from '@/features/push/PushSettings';
 
 const SECTIONS = [
   { id: 'account', label: 'الحساب', icon: UserIcon },
@@ -139,6 +140,7 @@ export function SettingsPage() {
               </Button>
             </SettingRow>
           </Card>
+          <PushSettings />
           <Card id="data" className="flex scroll-mt-6 flex-col gap-5 p-6">
             <CardHeader title="بياناتك" />
             <SettingRow icon={Download} title="صدّر بياناتك" note="فيه كل عملياتك CSV أو Excel">

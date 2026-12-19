@@ -19,6 +19,7 @@ const safe = (overrides: Partial<SafeToSpend> = {}): SafeToSpend => ({
     obligationsTotal: 0,
     obligationsUnpaid: 0,
     goalContributions: 0,
+    reservations: 0,
     pool: 0,
     spentThisPeriod: 0,
     remaining: 0,

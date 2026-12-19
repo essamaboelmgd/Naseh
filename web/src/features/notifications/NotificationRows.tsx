@@ -1,0 +1,56 @@
+import { Bell, CalendarDays, ChartNoAxesCombined, TriangleAlert } from 'lucide-react';
+import { formatTime } from '@/lib/format';
+
+export interface Notice {
+  id: string;
+  title: string;
+  body: string;
+  kind: 'BUDGET' | 'PRICE' | 'REMINDER' | 'GENERAL';
+  read: boolean;
+  createdAt: string;
+}
+
+const styles = {
+  BUDGET: [TriangleAlert, 'bg-amber-100 text-amber-700'],
+  PRICE: [ChartNoAxesCombined, 'bg-amber-100 text-amber-700'],
+  REMINDER: [CalendarDays, 'bg-violet-100 text-violet-700'],
+  GENERAL: [Bell, 'bg-brand-50 text-brand-700'],
+} as const;
+
+export function NotificationRows({
+  items,
+  onRead,
+}: {
+  items: Notice[];
+  onRead: (id: string) => void;
+}) {
+  return (
+    <div className="flex flex-col">
+      {items.map((item) => {
+        const [Icon, tone] = styles[item.kind];
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onRead(item.id)}
+            className={`flex w-full items-start gap-3 rounded-sm px-2.5 py-3 text-start ${item.read ? '' : 'bg-bg-soft'}`}
+          >
+            <span className={`grid size-10 shrink-0 place-items-center rounded-sm ${tone}`}>
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-body-strong">{item.title}</span>
+              <span className="mt-1 block text-caption text-ink-600">{item.body}</span>
+            </span>
+            <span className="flex shrink-0 flex-col items-center gap-1 text-micro text-ink-400">
+              {formatTime(item.createdAt)}
+              {!item.read && (
+                <span className="size-2 rounded-full bg-brand-500" aria-label="غير مقروء" />
+              )}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

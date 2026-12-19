@@ -1,0 +1,159 @@
+import { useState } from 'react';
+import { ErrorNote } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
+import { Toggle } from '@/components/ui/Toggle';
+import { messageFor, type Family } from '@/lib/api/client';
+import { useFamilyAction, type FamilyAction } from './family-api';
+
+type Confirmation =
+  | { type: 'sharing' | 'leave' | 'delete'; text: string }
+  | { type: 'removeMember'; id: string; text: string };
+
+export function FamilySettingsDialog({
+  family,
+  onClose,
+  onEdit,
+}: {
+  family: Family;
+  onClose: () => void;
+  onEdit: () => void;
+}) {
+  const action = useFamilyAction();
+  const [confirm, setConfirm] = useState<Confirmation | null>(null);
+  const run = (input: FamilyAction, close = false) => {
+    action.mutate(input, {
+      onSuccess: () => {
+        setConfirm(null);
+        if (close) onClose();
+      },
+    });
+  };
+  const confirmAction = () => {
+    if (!confirm) return;
+    if (confirm.type === 'sharing') run({ type: 'sharing', shareSpending: true });
+    else if (confirm.type === 'removeMember') run({ type: 'removeMember', id: confirm.id });
+    else run({ type: confirm.type }, true);
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={confirm ? 'تأكيد' : 'الصلاحيات وإعدادات العيلة'}
+      footer={
+        confirm ? (
+          <>
+            <Button
+              variant="secondary"
+              disabled={action.isPending}
+              onClick={() => {
+                setConfirm(null);
+                action.reset();
+              }}
+            >
+              إلغاء
+            </Button>
+            <Button
+              variant={confirm.type === 'sharing' ? 'brand' : 'danger'}
+              loading={action.isPending}
+              onClick={confirmAction}
+            >
+              أكد
+            </Button>
+          </>
+        ) : (
+          <Button variant="secondary" onClick={onClose}>
+            اقفل
+          </Button>
+        )
+      }
+    >
+      <div className="flex flex-col gap-5">
+        {confirm ? (
+          <p className="text-body">{confirm.text}</p>
+        ) : (
+          <>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-body-strong">مشاركة مصاريفي</h3>
+                <p className="text-caption text-ink-600">
+                  لما تفعّل المشاركة، أعضاء العيلة يقدروا يشوفوا أسماء مصاريفك ومبالغها وتواريخها
+                  وإجماليها في ميزانية البيت. تقدر توقفها في أي وقت.
+                </p>
+              </div>
+              <Toggle
+                label="مشاركة مصاريفي"
+                checked={family.shareSpending}
+                disabled={action.isPending}
+                onChange={(checked) => {
+                  action.reset();
+                  if (checked)
+                    setConfirm({
+                      type: 'sharing',
+                      text: 'هتشارك مصاريفك مع كل أعضاء العيلة. متأكد إنك عايز تفعّل المشاركة؟',
+                    });
+                  else run({ type: 'sharing', shareSpending: false });
+                }}
+              />
+            </div>
+            <section className="flex flex-col gap-2">
+              <h3 className="text-body-strong">أعضاء العيلة</h3>
+              {family.members.map((member) => (
+                <div
+                  key={member.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-bg-soft p-3"
+                >
+                  <span className="text-caption-medium">
+                    {member.name} · {member.shareSpending ? 'بيشارك' : 'مش بيشارك'}
+                  </span>
+                  {family.owner && !member.isMe && (
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => {
+                        action.reset();
+                        setConfirm({
+                          type: 'removeMember',
+                          id: member.id,
+                          text: `تشيل ${member.name} من العيلة؟`,
+                        });
+                      }}
+                    >
+                      شيل العضو
+                    </Button>
+                  )}
+                </div>
+              ))}
+              <p className="text-caption text-ink-600">كل عضو بيتحكم في مشاركة مصاريفه بنفسه.</p>
+            </section>
+            {family.owner && (
+              <Button variant="secondary" onClick={onEdit}>
+                عدّل اسم وميزانية العيلة
+              </Button>
+            )}
+            <Button
+              variant="danger"
+              onClick={() => {
+                action.reset();
+                setConfirm(
+                  family.owner
+                    ? {
+                        type: 'delete',
+                        text: 'حذف العيلة هيشيل كل الأعضاء وينهي الميزانية المشتركة. متأكد؟',
+                      }
+                    : {
+                        type: 'leave',
+                        text: 'هتخرج من العيلة ومصاريفك هتتوقف عن المشاركة معاهم. متأكد؟',
+                      },
+                );
+              }}
+            >
+              {family.owner ? 'احذف العيلة' : 'اخرج من العيلة'}
+            </Button>
+          </>
+        )}
+        {action.error && <ErrorNote message={messageFor(action.error)} />}
+      </div>
+    </Dialog>
+  );
+}

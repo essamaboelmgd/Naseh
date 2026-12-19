@@ -41,7 +41,7 @@ export default defineConfig({
       env: { PORT: String(API_PORT) },
       url: `http://localhost:${API_PORT}/health`,
       timeout: 180_000,
-      reuseExistingServer: false,
+      reuseExistingServer: !process.env.CI && process.env.E2E_REUSE_API === '1',
     },
     {
       command: `npm run build && npx vite preview --port ${WEB_PORT} --strictPort`,

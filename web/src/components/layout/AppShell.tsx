@@ -1,10 +1,11 @@
-import { Bell, Plus, Search, type LucideIcon } from 'lucide-react';
+import { Plus, Search, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
 import { cn } from '@/lib/cn';
 import { AccountMenu } from './AccountMenu';
 import { isActive, type NavMatch } from './nav-match';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 
 export interface NavItem extends NavMatch {
   label: string;
@@ -66,9 +67,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
           <Link to="/transactions" state={{ search: true }} aria-label="دوّر" className={circle}>
             <Search className="size-5" aria-hidden />
           </Link>
-          <Link to="/notifications" aria-label="التنبيهات" className={circle}>
-            <Bell className="size-5" aria-hidden />
-          </Link>
+          {onRecord && <NotificationBell className={circle} />}
           <AccountMenu adminLink={adminLink} />
         </div>
       </header>

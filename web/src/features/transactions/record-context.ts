@@ -9,6 +9,7 @@ export interface RecordRequest {
   /** Starts a transfer into this account, e.g. paying off a credit card. */
   toAccountId?: string;
   amount?: number;
+  title?: string;
   editing?: Transaction;
 }
 

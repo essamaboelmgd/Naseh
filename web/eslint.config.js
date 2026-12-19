@@ -27,4 +27,5 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   { files: ['eslint.config.js'], ...tseslint.configs.disableTypeChecked },
+  { files: ['public/push-sw.js'], ...tseslint.configs.disableTypeChecked },
 );

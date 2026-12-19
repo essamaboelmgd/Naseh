@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
+import { disablePush } from '@/features/push/browser-push';
 import {
   getMe,
   postAuthLogout,
@@ -36,6 +37,7 @@ export function useSignOut() {
   const queryClient = useQueryClient();
   return async (everywhere = false) => {
     try {
+      await disablePush().catch(() => undefined);
       await (everywhere ? postAuthLogoutAll() : postAuthLogout({ body: {} }));
     } finally {
       session.clear();

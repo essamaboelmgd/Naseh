@@ -1,0 +1,255 @@
+import { Link, ReceiptText } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Link as RouterLink } from 'react-router';
+import { ErrorNote } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { currencyLabel } from '@/features/finance/labels';
+import { messageFor, type Family } from '@/lib/api/client';
+import { cn } from '@/lib/cn';
+import { formatAmount, formatPiastres, formatRelativeDay, LOCALE } from '@/lib/format';
+import { familyApi } from './family-api';
+
+const colors = ['bg-ink-900', 'bg-[#d92674]', 'bg-[#7438ef]', 'bg-brand-500'];
+
+export function FamilyBudget({ family }: { family: Family }) {
+  const month = new Intl.DateTimeFormat(LOCALE, { month: 'long', timeZone: 'Africa/Cairo' }).format(
+    new Date(),
+  );
+  const percent = Math.max(0, Math.min(100, family.percent));
+  const currency = currencyLabel(family.currency);
+  return (
+    <section aria-label="ميزانية البيت" className="rounded-lg bg-hero p-6 text-white sm:px-7">
+      <p className="text-body-strong">ميزانية البيت · {month}</p>
+      <div className="mt-1 flex items-end justify-between gap-4">
+        <p className="flex flex-wrap items-baseline gap-2">
+          <strong className="text-[40px] leading-tight sm:text-[48px]">
+            {formatAmount(family.spent)}
+          </strong>
+          <span className="text-body-strong">من {formatPiastres(family.budget, currency)}</span>
+        </p>
+        <div
+          className="hidden shrink-0 items-center -space-x-2 space-x-reverse sm:flex"
+          aria-hidden
+        >
+          {family.members.slice(0, 5).map((member, index) => (
+            <span
+              key={member.id}
+              className={cn(
+                'grid size-10 place-items-center rounded-full border-2 border-white text-h3 text-white',
+                colors[index % colors.length],
+              )}
+            >
+              {Array.from(member.name.trim())[0] ?? 'ع'}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="نسبة الميزانية المستخدمة"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="mt-3 h-3 overflow-hidden rounded-pill bg-white/30"
+      >
+        <div className="h-full rounded-pill bg-white" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="mt-3 text-body">
+        {family.remaining < 0
+          ? `تجاوزت الميزانية بـ ${formatPiastres(Math.abs(family.remaining), currency)}`
+          : `فاضل ${formatPiastres(family.remaining, currency)}`}
+        <span className="opacity-90"> · من المصاريف اللي اتشاركت</span>
+      </p>
+    </section>
+  );
+}
+
+export function FamilyMembers({ family }: { family: Family }) {
+  const members = [...family.members].sort((a, b) => Number(b.owner) - Number(a.owner));
+  return (
+    <section aria-label="أعضاء العيلة" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {members.map((member, index) => (
+        <Card key={member.id} className="min-w-0 p-5">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden
+              className={cn(
+                'grid size-14 shrink-0 place-items-center rounded-full text-h2 text-white',
+                colors[index % colors.length],
+              )}
+            >
+              {Array.from(member.name.trim())[0] ?? 'ع'}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate text-h3">
+                {member.name}
+                {member.isMe ? ' (إنت)' : ''}
+              </h3>
+              <p className="text-caption text-ink-600">{member.owner ? 'مدير العيلة' : 'عضو'}</p>
+            </div>
+            <Badge tone={member.shareSpending ? 'brand' : 'neutral'}>
+              {member.shareSpending ? 'بيشارك' : 'مش بيشارك'}
+            </Badge>
+          </div>
+          <p className="mt-4 text-body-strong">
+            {member.shareSpending
+              ? formatPiastres(member.spent, currencyLabel(family.currency))
+              : 'المصاريف مخفية'}
+          </p>
+          <p className="mt-1 text-caption text-ink-600">
+            {member.shareSpending ? 'المصروف الشهر ده' : 'المشاركة مقفولة'}
+          </p>
+          {member.shareSpending && (
+            <div
+              className="mt-2 h-2 overflow-hidden rounded-pill bg-bg-soft"
+              role="progressbar"
+              aria-label="نسبة من المصاريف المشتركة"
+              aria-valuenow={member.sharePercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="h-full rounded-pill bg-brand-500"
+                style={{ width: `${member.sharePercent}%` }}
+              />
+            </div>
+          )}
+        </Card>
+      ))}
+    </section>
+  );
+}
+
+export function FamilyRecent({ family }: { family: Family }) {
+  const members = new Map(
+    family.members.filter((member) => member.shareSpending).map((member) => [member.id, member]),
+  );
+  const recent = family.recent.filter((entry) => members.has(entry.memberId));
+  return (
+    <Card className="min-w-0 p-5">
+      <h2 className="mb-2 text-h3">آخر مصاريف البيت</h2>
+      {recent.length === 0 ? (
+        <p className="py-4 text-body text-ink-600">لسه مفيش مصاريف مشتركة.</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {recent.map((entry, index) => {
+            const refund = entry.type === 'REFUND';
+            return (
+              <li key={entry.id} className="flex items-center gap-3">
+                <span
+                  className={cn(
+                    'grid size-10 shrink-0 place-items-center rounded-field',
+                    index % 3 === 0
+                      ? 'bg-[#fbe4ef] text-[#d92674]'
+                      : index % 3 === 1
+                        ? 'bg-info-50 text-info-500'
+                        : 'bg-danger-50 text-danger-500',
+                  )}
+                >
+                  <ReceiptText className="size-5" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-body-strong">
+                    {entry.title ?? (refund ? 'استرجاع' : 'مصروف')} ·{' '}
+                    {members.get(entry.memberId)?.name}
+                  </p>
+                  <p className="text-caption text-ink-600">
+                    {refund ? 'استرجاع' : 'مصروف'} · {formatRelativeDay(entry.occurredAt)}
+                  </p>
+                </div>
+                <span className="shrink-0 text-body-strong">
+                  {refund ? '+' : '−'}{' '}
+                  {formatPiastres(entry.amount, currencyLabel(family.currency))}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+export function FamilyInvite({ family }: { family: Family }) {
+  const invite = useMutation({ mutationFn: familyApi.invite });
+  const input = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    if (!invite.data) return;
+    try {
+      await navigator.clipboard.writeText(invite.data.code);
+      setCopied(true);
+    } catch {
+      input.current?.focus();
+      input.current?.select();
+    }
+  };
+  const full = family.members.length >= family.memberLimit;
+  return (
+    <section id="family-invite" className="flex flex-col gap-3 rounded-lg bg-warning-50 p-5">
+      <h2 className="flex items-center gap-2 text-h3">
+        <Link className="size-5" aria-hidden /> ادعي حد لبيتك
+      </h2>
+      <p className="text-body">
+        كود الدعوة صالح 24 ساعة ولمرة واحدة. مشاركة المصاريف اختيارية لكل عضو.
+      </p>
+      {invite.data && (
+        <>
+          <input
+            ref={input}
+            aria-label="كود الدعوة"
+            readOnly
+            dir="ltr"
+            value={invite.data.code}
+            className="w-full rounded-field bg-bg-surface p-3 text-caption"
+          />
+          <p className="text-caption text-ink-600">
+            ينتهي في {formatRelativeDay(invite.data.expiresAt)}
+          </p>
+        </>
+      )}
+      {invite.error && <ErrorNote message={messageFor(invite.error)} />}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          loading={invite.isPending}
+          disabled={full}
+          onClick={() => {
+            setCopied(false);
+            invite.mutate();
+          }}
+        >
+          {invite.data ? 'اعمل كود جديد' : 'اعمل كود دعوة'}
+        </Button>
+        {invite.data && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              void copy();
+            }}
+          >
+            {copied ? 'اتنسخ' : 'انسخ الكود'}
+          </Button>
+        )}
+      </div>
+      {full &&
+        (family.memberLimit <= 1 ? (
+          <p className="text-caption text-ink-600">
+            الدعوات محتاجة خطة العيلة.{' '}
+            <RouterLink className="text-brand-600 underline" to="/subscription">
+              شوف الخطط
+            </RouterLink>
+          </p>
+        ) : (
+          <p className="text-caption text-ink-600">وصلت للحد الأقصى للأعضاء.</p>
+        ))}
+      {invite.data && (
+        <p className="text-caption text-ink-600">الكود الجديد بيلغي أي كود دعوة سابق.</p>
+      )}
+    </section>
+  );
+}

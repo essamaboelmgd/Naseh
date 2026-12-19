@@ -25,6 +25,7 @@ export function useTransactionForm(request: RecordRequest, onDone: () => void) {
     initialState(request.type ?? 'EXPENSE', firstAccount, editing, new Date(), {
       toAccountId: request.toAccountId,
       amount: request.amount,
+      title: request.title,
     }),
   );
   const [errors, setErrors] = useState<FormErrors>({});
