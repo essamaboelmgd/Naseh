@@ -2029,40 +2029,35 @@
           "createdAt"
         ]
       },
-      "CaptureImportResult": {
+      "SmsPreviewResult": {
         "type": "object",
         "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CaptureCandidate"
-            }
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptureInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "duplicateCount": {
-            "type": "integer"
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "UNRECOGNIZED",
+              "AMBIGUOUS",
+              null
+            ]
           }
         },
         "required": [
-          "items",
-          "duplicateCount"
+          "candidate",
+          "reason"
         ]
-      },
-      "CaptureImport": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CaptureInput"
-            },
-            "minItems": 1,
-            "maxItems": 100
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "additionalProperties": false
       },
       "CaptureInput": {
         "type": "object",
@@ -2122,6 +2117,66 @@
           "amount",
           "currency",
           "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "SmsPreviewInput": {
+        "type": "object",
+        "properties": {
+          "sender": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sender",
+          "text",
+          "receivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CaptureImportResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaptureCandidate"
+            }
+          },
+          "duplicateCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "duplicateCount"
+        ]
+      },
+      "CaptureImport": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaptureInput"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "items"
         ],
         "additionalProperties": false
       },
@@ -10821,6 +10876,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CapturePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capture/sms/preview": {
+      "post": {
+        "operationId": "postCaptureSmsPreview",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Preview an explicitly selected bank message without storing its text",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsPreviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsPreviewResult"
                 }
               }
             }

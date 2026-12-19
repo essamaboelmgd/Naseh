@@ -14,6 +14,27 @@ const candidate = {
 };
 
 describe('capture review', () => {
+  it('previews a selected SMS without creating a candidate or moving money', async () => {
+    const body = {
+      sender: 'CIB',
+      text: 'Your card was charged EGP 640.50',
+      receivedAt: '2026-01-15T10:00:00Z',
+    };
+    await http.post('/v1/capture/sms/preview').send(body).expect(401);
+    const session = await signIn();
+    const f = finance(http, session.bearer);
+    const result = await f.auth(http.post('/v1/capture/sms/preview')).send(body).expect(200);
+    expect(result.body.candidate).toMatchObject({
+      source: 'SMS',
+      type: 'EXPENSE',
+      amount: 64050,
+      currency: 'EGP',
+      sender: 'CIB',
+    });
+    expect(await db.captureCandidate.count()).toBe(0);
+    expect(await db.transaction.count()).toBe(0);
+  });
+
   it('stages without money movement, deduplicates per user and confirms exactly once concurrently', async () => {
     await http.get('/v1/capture').expect(401);
     const session = await signIn();

@@ -7,9 +7,12 @@ import {
   captureQuery,
   candidateSchema,
   confirmBody,
+  smsPreviewBody,
+  smsPreviewResult,
   statementBody,
 } from './capture.schemas.js';
 import type { CaptureService } from './capture.service.js';
+import { previewSms } from './sms.js';
 
 const tag = 'Capture';
 
@@ -24,6 +27,16 @@ export function captureEndpoints(capture: CaptureService) {
       query: captureQuery,
       response: capturePage,
       handler: ({ auth, query }) => capture.list(auth.userId, query),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/capture/sms/preview',
+      tag,
+      summary: 'Preview an explicitly selected bank message without storing its text',
+      access: 'user',
+      body: smsPreviewBody,
+      response: smsPreviewResult,
+      handler: ({ body }) => Promise.resolve(previewSms(body)),
     }),
     endpoint({
       method: 'post',

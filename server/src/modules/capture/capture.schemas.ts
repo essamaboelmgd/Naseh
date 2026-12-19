@@ -28,6 +28,20 @@ export const captureImportBody = z
   })
   .strict()
   .meta({ id: 'CaptureImport' });
+export const smsPreviewBody = z
+  .object({
+    sender: z.string().trim().min(1).max(80),
+    text: z.string().trim().min(1).max(4000),
+    receivedAt: isoDate,
+  })
+  .strict()
+  .meta({ id: 'SmsPreviewInput' });
+export const smsPreviewResult = z
+  .object({
+    candidate: z.union([candidateInput, z.null()]),
+    reason: z.enum(['UNRECOGNIZED', 'AMBIGUOUS']).nullable(),
+  })
+  .meta({ id: 'SmsPreviewResult' });
 export const candidateSchema = z
   .object({
     ...fields,

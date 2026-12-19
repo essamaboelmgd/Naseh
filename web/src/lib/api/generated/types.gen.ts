@@ -497,13 +497,9 @@ export type CaptureCandidate = {
     createdAt: string;
 };
 
-export type CaptureImportResult = {
-    items: Array<CaptureCandidate>;
-    duplicateCount: number;
-};
-
-export type CaptureImport = {
-    items: Array<CaptureInput>;
+export type SmsPreviewResult = {
+    candidate: CaptureInput | null;
+    reason: 'UNRECOGNIZED' | 'AMBIGUOUS' | null;
 };
 
 export type CaptureInput = {
@@ -516,6 +512,21 @@ export type CaptureInput = {
     sender?: string;
     accountId?: string;
     externalId?: string;
+};
+
+export type SmsPreviewInput = {
+    sender: string;
+    text: string;
+    receivedAt: string;
+};
+
+export type CaptureImportResult = {
+    items: Array<CaptureCandidate>;
+    duplicateCount: number;
+};
+
+export type CaptureImport = {
+    items: Array<CaptureInput>;
 };
 
 export type CaptureStatement = {
@@ -3636,6 +3647,31 @@ export type GetCaptureResponses = {
 };
 
 export type GetCaptureResponse = GetCaptureResponses[keyof GetCaptureResponses];
+
+export type PostCaptureSmsPreviewData = {
+    body?: SmsPreviewInput;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/sms/preview';
+};
+
+export type PostCaptureSmsPreviewErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureSmsPreviewError = PostCaptureSmsPreviewErrors[keyof PostCaptureSmsPreviewErrors];
+
+export type PostCaptureSmsPreviewResponses = {
+    /**
+     * Success
+     */
+    200: SmsPreviewResult;
+};
+
+export type PostCaptureSmsPreviewResponse = PostCaptureSmsPreviewResponses[keyof PostCaptureSmsPreviewResponses];
 
 export type PostCaptureImportData = {
     body?: CaptureImport;
