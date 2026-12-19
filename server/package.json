@@ -12,6 +12,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "networth:snapshot": "tsx --env-file-if-exists=.env scripts/snapshot-networth.ts",
+    "telegram:webhook": "tsx --env-file-if-exists=.env scripts/telegram-webhook.ts",
+    "telegram:daily": "tsx --env-file-if-exists=.env scripts/telegram-daily.ts",
     "admin:grant": "tsx --env-file-if-exists=.env scripts/grant-admin.ts",
     "openapi": "tsx scripts/write-openapi.ts",
     "lint": "eslint .",

@@ -16,6 +16,7 @@ import { mountEndpoints } from './lib/http/mount.js';
 import { createAuthGuards } from './middleware/authenticate.js';
 import { accountEndpoints } from './modules/accounts/accounts.routes.js';
 import { assistantEndpoints } from './modules/assistant/assistant.routes.js';
+import { telegramEndpoints } from './modules/telegram/telegram.routes.js';
 import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
@@ -86,6 +87,25 @@ export function createApp(container: Container) {
     },
   });
   app.post('/v1/assistant/ask', guards.authenticate, assistantLimiter);
+  const telegramLinkLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: env.NODE_ENV === 'test' ? 1000 : 5,
+    keyGenerator: (_req, res) => (res.locals.auth as { userId: string }).userId,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many Telegram link requests');
+    },
+  });
+  app.post('/v1/telegram/link-code', guards.authenticate, telegramLinkLimiter);
+  app.post('/v1/telegram/webhook', async (req, res) => {
+    if (!container.telegram.authorized(req.get('X-Telegram-Bot-Api-Secret-Token'))) {
+      res.sendStatus(403);
+      return;
+    }
+    await container.telegram.handle(req.body as unknown);
+    res.sendStatus(200);
+  });
 
   const authLimiter = rateLimit({
     windowMs: 10 * 60_000,
@@ -138,6 +158,7 @@ export function createApp(container: Container) {
       [
         ...accountEndpoints(container.accounts),
         ...assistantEndpoints(container.assistant),
+        ...telegramEndpoints(container.telegram),
         ...categoryEndpoints(container.categories),
         ...transactionEndpoints(container.transactions),
         ...captureEndpoints(container.capture),

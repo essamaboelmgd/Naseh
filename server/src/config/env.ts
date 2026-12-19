@@ -32,6 +32,9 @@ const schema = z
       .string()
       .regex(/^[a-zA-Z0-9._-]+$/)
       .default('gemini-3.5-flash-lite'),
+    TELEGRAM_BOT_TOKEN: z.string().trim().default(''),
+    TELEGRAM_WEBHOOK_SECRET: z.string().trim().default(''),
+    TELEGRAM_BOT_USERNAME: z.string().trim().default(''),
     OTP_PEPPER: secret,
     OTP_FIXED_CODE: z
       .string()
@@ -52,6 +55,25 @@ const schema = z
           .filter(Boolean),
       ),
   })
+  .refine(
+    (env) => {
+      const values = [
+        env.TELEGRAM_BOT_TOKEN,
+        env.TELEGRAM_WEBHOOK_SECRET,
+        env.TELEGRAM_BOT_USERNAME,
+      ];
+      return (
+        values.every((value) => !value) ||
+        (/^\d+:[A-Za-z0-9_-]+$/.test(env.TELEGRAM_BOT_TOKEN) &&
+          /^[A-Za-z0-9_-]{32,256}$/.test(env.TELEGRAM_WEBHOOK_SECRET) &&
+          /^[A-Za-z0-9_]{5,32}$/.test(env.TELEGRAM_BOT_USERNAME))
+      );
+    },
+    {
+      error: 'Set all Telegram settings to valid values or leave all empty',
+      path: ['TELEGRAM_BOT_TOKEN'],
+    },
+  )
   .refine((env) => !(env.NODE_ENV === 'production' && env.OTP_FIXED_CODE), {
     error: 'OTP_FIXED_CODE must not be set in production',
     path: ['OTP_FIXED_CODE'],

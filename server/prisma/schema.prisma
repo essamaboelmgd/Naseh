@@ -71,6 +71,8 @@ model User {
   transactions      Transaction[]
   captureCandidates CaptureCandidate[]
   assistantQuestions AssistantQuestion[]
+  telegramConnection TelegramConnection?
+  telegramDrafts TelegramDraft[]
   budgets           Budget[]
   recurring         RecurringPayment[]
   people            Person[]
@@ -87,6 +89,31 @@ model User {
   netWorthSnapshots NetWorthSnapshot[]
 
   @@index([createdAt])
+}
+
+model TelegramConnection {
+  userId    String    @id @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chatId    String?   @unique
+  codeHash  String?   @unique
+  expiresAt DateTime?
+  linkedAt  DateTime?
+  dailyEnabled Boolean @default(false)
+  lastDailyDate String?
+}
+
+model TelegramDraft {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId  String   @db.Uuid
+  categoryId String   @db.Uuid
+  amount     BigInt
+  currency   String
+  title      String
+  expiresAt  DateTime
+
+  @@index([userId, expiresAt])
 }
 
 model Identity {

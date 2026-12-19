@@ -25,5 +25,15 @@ module.exports = {
       env: { NODE_ENV: 'production' },
       time: true,
     },
+    {
+      name: 'naseh-telegram-daily',
+      cwd: '.',
+      script: 'npm',
+      args: 'run telegram:daily -w @naseh/server',
+      interpreter: 'none',
+      autorestart: true,
+      env: { NODE_ENV: 'production' },
+      time: true,
+    },
   ],
 };

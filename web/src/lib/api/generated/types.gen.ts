@@ -335,6 +335,18 @@ export type AssistantAsk = {
     remember?: boolean;
 };
 
+export type TelegramStatus = {
+    configured: boolean;
+    linked: boolean;
+    username: string | null;
+};
+
+export type TelegramLinkCode = {
+    code: string;
+    url: string;
+    expiresAt: string;
+};
+
 export type CategoryList = {
     categories: Array<Category>;
 };
@@ -3502,6 +3514,81 @@ export type PostAssistantByIdUndoResponses = {
 };
 
 export type PostAssistantByIdUndoResponse = PostAssistantByIdUndoResponses[keyof PostAssistantByIdUndoResponses];
+
+export type GetTelegramData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/telegram';
+};
+
+export type GetTelegramErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetTelegramError = GetTelegramErrors[keyof GetTelegramErrors];
+
+export type GetTelegramResponses = {
+    /**
+     * Success
+     */
+    200: TelegramStatus;
+};
+
+export type GetTelegramResponse = GetTelegramResponses[keyof GetTelegramResponses];
+
+export type PostTelegramLinkCodeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/telegram/link-code';
+};
+
+export type PostTelegramLinkCodeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostTelegramLinkCodeError = PostTelegramLinkCodeErrors[keyof PostTelegramLinkCodeErrors];
+
+export type PostTelegramLinkCodeResponses = {
+    /**
+     * Success
+     */
+    200: TelegramLinkCode;
+};
+
+export type PostTelegramLinkCodeResponse = PostTelegramLinkCodeResponses[keyof PostTelegramLinkCodeResponses];
+
+export type DeleteTelegramLinkData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/telegram/link';
+};
+
+export type DeleteTelegramLinkErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteTelegramLinkError = DeleteTelegramLinkErrors[keyof DeleteTelegramLinkErrors];
+
+export type DeleteTelegramLinkResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteTelegramLinkResponse = DeleteTelegramLinkResponses[keyof DeleteTelegramLinkResponses];
 
 export type GetCategoriesData = {
     body?: never;
