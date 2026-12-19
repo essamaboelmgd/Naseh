@@ -1,5 +1,11 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · First mobile release
+
+- Bumped the mobile version to 0.1.2+2 for the signed Android release. The existing v0.1.1 tag points to version 0.1.0 and is preserved.
+- The iOS workflow produces an unsigned inspection archive. Installing on an iPhone still requires Apple signing.
+- Owner feedback is being reviewed from the local screenshots and recordings before product fixes are approved.
+
 ## 2026-12-19 · Codex · Stale currency protection
 
 - Added the `User.currencyRevision` migration and exposed `user.currencyRevision` in profile and session responses. It increments on each actual currency change, including a return to the original currency. Access tokens sign both currency and revision at issuance and refresh.
