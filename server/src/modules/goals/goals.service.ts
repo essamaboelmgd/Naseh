@@ -327,10 +327,7 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
     await db.$transaction(async (tx) => {
       await lockRow(tx, 'User', userId);
       await lockRow(tx, 'Goal', id);
-      const goal = await tx.goal.findFirstOrThrow({
-        where: { id, userId },
-        include: withEntries,
-      });
+      const goal = await owned(userId, id, tx);
       if (goal.archivedAt) invalid('goal', 'ARCHIVED', 'This goal is archived');
       if (input.accountId) {
         await lockRow(tx, 'Account', input.accountId);

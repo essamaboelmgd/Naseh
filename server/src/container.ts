@@ -9,7 +9,7 @@ import { createDailyReviewService } from './modules/daily-review/daily-review.se
 import { createNotificationService } from './modules/notifications/notifications.service.js';
 import { createFamilyService } from './modules/family/family.service.js';
 import { createPushService } from './modules/push/push.service.js';
-import { createGeminiProvider } from './modules/assistant/gemini.js';
+import { createGeminiProvider, type AssistantProvider } from './modules/assistant/gemini.js';
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
 import type { Database } from './lib/prisma.js';
@@ -47,6 +47,7 @@ import { createUserService } from './modules/users/users.service.js';
 export interface Overrides {
   sms?: SmsSender;
   google?: IdTokenVerifier;
+  assistant?: AssistantProvider;
   /** Live price feeds; none ship by default, so prices are entered by hand from the admin console. */
   priceFetchers?: readonly PriceFetcher[];
 }
@@ -155,7 +156,7 @@ export function createContainer(
     assistant: createAssistantService(
       db,
       transactions,
-      createGeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL),
+      overrides.assistant ?? createGeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL),
       dashboard,
     ),
     admin: createAdminService({

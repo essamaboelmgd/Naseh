@@ -117,9 +117,26 @@ describe('goals in the plan (M-09, M-13)', () => {
       .expect(201);
     await f
       .auth(http.post(`/v1/goals/${goal.body.id}/contributions`))
-      .send({ type: 'DEPOSIT', amount: 950_000 })
+      .send({
+        type: 'DEPOSIT',
+        amount: 950_000,
+        occurredAt: new Date(new Date((await safe(f)).period.start).getTime() - 1000).toISOString(),
+      })
       .expect(201);
     expect((await safe(f)).inputs.goalContributions).toBe(50_000);
+  });
+
+  it('keeps deposits made this period reserved after the monthly target is met', async () => {
+    const { f } = await setup();
+    const goal = await f
+      .auth(http.post('/v1/goals'))
+      .send({ name: 'مصيف', targetAmount: 1_000_000, monthlyContribution: 200_000 })
+      .expect(201);
+    await f
+      .auth(http.post(`/v1/goals/${goal.body.id}/contributions`))
+      .send({ type: 'DEPOSIT', amount: 950_000 })
+      .expect(201);
+    expect((await safe(f)).inputs.goalContributions).toBe(950_000);
   });
 
   it('is not behind on its own deadline day, only after it', async () => {

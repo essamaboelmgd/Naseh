@@ -4,7 +4,7 @@ import { decodeJwt } from 'jose';
 import { afterAll, beforeEach, inject } from 'vitest';
 import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
-import { createContainer } from '../src/container.js';
+import { createContainer, type Overrides } from '../src/container.js';
 import { createLogger } from '../src/lib/logger.js';
 import { createDatabase } from '../src/lib/prisma.js';
 import type { IdTokenVerifier, VerifiedIdentity } from '../src/modules/auth/google.js';
@@ -38,7 +38,7 @@ export class FakeGoogle implements IdTokenVerifier {
   }
 }
 
-export function useTestApp(overrides: Record<string, string> = {}) {
+export function useTestApp(overrides: Record<string, string> = {}, services: Overrides = {}) {
   const env = loadEnv({
     NODE_ENV: 'test',
     DATABASE_URL: inject('databaseUrl'),
@@ -50,7 +50,7 @@ export function useTestApp(overrides: Record<string, string> = {}) {
   const db = createDatabase(env.DATABASE_URL);
   const sms = new FakeSms();
   const google = new FakeGoogle();
-  const container = createContainer(env, db, createLogger(env), { sms, google });
+  const container = createContainer(env, db, createLogger(env), { sms, google, ...services });
   const { app } = createApp(container);
   const http = new Proxy(supertest(app), {
     get(target, property, receiver) {

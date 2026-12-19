@@ -6,15 +6,10 @@ import { createGeminiProvider } from '../src/modules/assistant/gemini.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
-const { http, db, signIn, container } = useTestApp();
 const ask = vi.fn<(request: unknown) => Promise<unknown>>();
-const service = createAssistantService(
-  db,
-  container.transactions,
-  { enabled: true, ask },
-  container.dashboard,
-);
-const assistantHttp = supertest(createApp({ ...container, assistant: service }).app);
+const { http, db, signIn, container } = useTestApp({}, { assistant: { enabled: true, ask } });
+const service = container.assistant;
+const assistantHttp = http;
 const input = { message: 'سجل ١٢٥ جنيه أكل', consent: true as const };
 
 async function setup() {
@@ -177,12 +172,13 @@ describe('Ask Naseh', () => {
     );
     await expect(disabled.ask(userId, input)).rejects.toMatchObject({ code: 'PROVIDER_DISABLED' });
     expect(await disabled.context(userId)).toMatchObject({ enabled: false });
-    const context = await http
+    const disabledHttp = supertest(createApp({ ...container, assistant: disabled }).app);
+    const context = await disabledHttp
       .get('/v1/assistant/context')
       .set('Authorization', bearer)
       .expect(200);
     expect(context.body.enabled).toBe(false);
-    await http.post('/v1/assistant/ask').set('Authorization', bearer).send(input).expect(501);
+    await disabledHttp.post('/v1/assistant/ask').set('Authorization', bearer).send(input).expect(501);
   });
 
   it('expires a staged action and validates account availability again', async () => {
