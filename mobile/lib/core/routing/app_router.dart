@@ -31,6 +31,7 @@ import '../../features/recurring/presentation/obligations_screen.dart';
 import '../../features/recurring/presentation/recurring_detail_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/soon/coming_soon_screen.dart';
+import '../../features/assistant/presentation/assistant_screen.dart';
 import '../../features/splits/presentation/split_builder_screen.dart';
 import '../../features/splits/presentation/split_detail_screen.dart';
 import '../../features/splits/presentation/splits_screen.dart';
@@ -162,8 +163,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/naseh',
-                builder: (_, _) =>
-                    const ComingSoonScreen(feature: SoonFeature.naseh),
+                builder: (_, _) => const AssistantScreen(),
               ),
             ],
           ),

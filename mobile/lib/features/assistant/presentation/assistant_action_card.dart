@@ -1,0 +1,148 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../finance/application/finance_providers.dart';
+import '../data/assistant_repository.dart';
+
+class AssistantActionCard extends ConsumerWidget {
+  const AssistantActionCard({
+    super.key,
+    required this.action,
+    required this.busy,
+    required this.discarded,
+    required this.onConfirm,
+    required this.onEdit,
+    required this.onUndo,
+  });
+
+  final AssistantAction action;
+  final bool busy;
+  final bool discarded;
+  final VoidCallback onConfirm;
+  final VoidCallback onEdit;
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final accounts = ref.watch(accountsProvider).asData?.value.accounts;
+    final categories = ref.watch(categoriesProvider).asData?.value;
+    final tx = action.transaction;
+    final account = accounts?.where((a) => a.id == tx.accountId).firstOrNull;
+    final category = categories
+        ?.where((c) => c.id == tx.categoryId)
+        .firstOrNull;
+    final expired = !action.expiresAt.isAfter(DateTime.now());
+    final pending = action.status == AssistantActionStatus.pending;
+    final title = discarded
+        ? 'المقترح اتلغى'
+        : switch (action.status) {
+            AssistantActionStatus.pending =>
+              expired ? 'المقترح انتهى وقته' : 'هسجل دي، تمام؟',
+            AssistantActionStatus.confirmed => 'اتسجلت العملية',
+            AssistantActionStatus.undone => 'اتلغى تسجيل العملية',
+          };
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: const BoxDecoration(
+        color: NasehColors.brand50,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(6),
+          topRight: Radius.circular(20),
+          bottomLeft: Radius.circular(20),
+          bottomRight: Radius.circular(20),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Row(
+            spacing: 6,
+            children: [
+              const LucideIcon(
+                Lucide.check,
+                size: 16,
+                color: NasehColors.brand600,
+              ),
+              Expanded(
+                child: Text(
+                  title,
+                  style: NasehType.bodyStrong.copyWith(
+                    color: NasehColors.brand600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: NasehColors.bgSurface,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(tx.title, style: NasehType.bodyStrong),
+                Text(
+                  '${tx.type == 'EXPENSE' ? 'مصروف' : 'دخل'} · ${formatMoney(tx.amount, currency: tx.currency)}',
+                  style: NasehType.body,
+                ),
+                Text(
+                  '${category?.ref.name ?? 'الفئة غير متاحة'} · ${account?.name ?? 'الحساب غير متاح'}',
+                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                ),
+                Text(
+                  DateFormat('yyyy/MM/dd').format(tx.occurredAt.toLocal()),
+                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                ),
+              ],
+            ),
+          ),
+          if (pending && !discarded && !expired)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                NasehButton(
+                  label: 'سجّل',
+                  icon: Lucide.check,
+                  size: NasehButtonSize.small,
+                  expand: false,
+                  loading: busy,
+                  onPressed: account == null || category == null
+                      ? null
+                      : onConfirm,
+                ),
+                NasehButton(
+                  label: 'عدّل',
+                  variant: NasehButtonVariant.secondary,
+                  size: NasehButtonSize.small,
+                  expand: false,
+                  onPressed: busy ? null : onEdit,
+                ),
+              ],
+            ),
+          if (action.status == AssistantActionStatus.confirmed && !discarded)
+            NasehButton(
+              label: 'تراجع',
+              icon: Lucide.undo,
+              variant: NasehButtonVariant.secondary,
+              size: NasehButtonSize.small,
+              expand: false,
+              loading: busy,
+              onPressed: onUndo,
+            ),
+        ],
+      ),
+    );
+  }
+}
