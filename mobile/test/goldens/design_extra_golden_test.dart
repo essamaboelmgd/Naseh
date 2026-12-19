@@ -255,7 +255,14 @@ void main() {
   });
 
   testWidgets('debt payment sheet', (tester) async {
-    await showOver(tester, (context) => showDebtPaymentSheet(context, debt));
+    await showOver(
+      tester,
+      (context) => showDebtPaymentSheet(
+        context,
+        debt,
+        clock: () => DateTime(2026, 12, 15, 12),
+      ),
+    );
     await expectGolden('debt_payment_sheet');
   });
 

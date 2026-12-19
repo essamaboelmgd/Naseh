@@ -26,6 +26,7 @@ const icons = {
   paw: 'paw-print', tools: 'wrench', sliders: 'sliders-horizontal', undo: 'undo-2',
   archive: 'archive', archiveRestore: 'archive-restore', scale: 'scale', copy: 'copy',
   laptop: 'laptop', ring: 'gem', split: 'split', savings: 'piggy-bank', backspace: 'delete', externalLink: 'external-link',
+  shieldCheck: 'shield-check', bitcoin: 'bitcoin', trendDown: 'trending-down',
 };
 
 const n = Number;

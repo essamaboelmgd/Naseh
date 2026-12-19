@@ -1,0 +1,276 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_chip.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
+import '../../finance/application/wealth_providers.dart';
+import '../../finance/data/wealth_models.dart';
+import '../../finance/presentation/finance_widgets.dart';
+import '../../home/presentation/home_shell.dart';
+import '../../networth/presentation/net_worth_parts.dart';
+import '../../wealth/presentation/add_asset_sheet.dart';
+import '../../wealth/presentation/holding_sheet.dart';
+import '../../wealth/presentation/wealth_style.dart';
+import '../../wealth/presentation/wealth_widgets.dart';
+
+const _tabLabels = {
+  InvestmentTab.all: 'الكل',
+  InvestmentTab.stocks: 'أسهم',
+  InvestmentTab.certificates: 'شهادات',
+  InvestmentTab.crypto: 'كريبتو',
+};
+
+/// D6: stocks, certificates and crypto, what they are worth and earned.
+class InvestmentsScreen extends ConsumerStatefulWidget {
+  const InvestmentsScreen({super.key});
+
+  @override
+  ConsumerState<InvestmentsScreen> createState() => _InvestmentsScreenState();
+}
+
+class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
+  var _tab = InvestmentTab.all;
+
+  HoldingKind? get _tabKind =>
+      _tab.kinds.length == 1 ? _tab.kinds.single : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(investmentsProvider(_tab));
+    final list = async.value;
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(investmentsProvider);
+            await ref
+                .read(investmentsProvider(_tab).future)
+                .then<void>((_) {}, onError: (Object _) {});
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, bottomNavClearance),
+            children: [
+              PageHeader(
+                title: 'استثماراتك',
+                actions: [
+                  NasehIconButton(
+                    icon: Lucide.plus,
+                    tooltip: 'أصل جديد',
+                    style: NasehIconStyle.ink,
+                    onPressed: () => showAddAssetSheet(context, kind: _tabKind),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              NasehSegments<InvestmentTab>(
+                options: _tabLabels,
+                selected: _tab,
+                onSelected: (tab) => setState(() => _tab = tab),
+              ),
+              const SizedBox(height: 14),
+              if (list == null)
+                AsyncBody(
+                  error: async.hasError ? errorMessage(async.error!) : null,
+                  onRetry: () => ref.invalidate(investmentsProvider(_tab)),
+                )
+              else if (list.holdings.isEmpty)
+                EmptyState(
+                  icon: Lucide.trend,
+                  title: 'لسه مفيش استثمارات',
+                  body:
+                      'ضيف أسهم أو شهادة أو كريبتو، وهنتابع قيمتها وعائدها '
+                      'من الأسعار المسجّلة.',
+                  action: NasehButton(
+                    label: 'ضيف أول أصل',
+                    icon: Lucide.plus,
+                    onPressed: () => showAddAssetSheet(context, kind: _tabKind),
+                  ),
+                )
+              else
+                ..._content(context, list),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _content(BuildContext context, HoldingList list) {
+    final summary = list.summary;
+    final stocks = list.ofKind(HoldingKind.stock);
+    final others = [
+      ...list.ofKind(HoldingKind.certificate),
+      ...list.ofKind(HoldingKind.crypto),
+    ];
+    final othersTitle = switch (_tabKind) {
+      HoldingKind.certificate => 'شهادات',
+      HoldingKind.crypto => 'كريبتو',
+      _ => 'شهادات وكريبتو',
+    };
+    void open(Holding holding) => showHoldingSheet(context, holding.id);
+
+    return [
+      InvestmentSummary(summary: summary),
+      if (_tab == InvestmentTab.certificates && summary.monthlyFixedIncome > 0)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: _FixedIncome(amount: summary.monthlyFixedIncome),
+        ),
+      if (stocks.isNotEmpty) ...[
+        _title('أسهم البورصة المصرية'),
+        RowsPanel(
+          children: [
+            for (final holding in stocks)
+              HoldingRow(holding: holding, onTap: () => open(holding)),
+          ],
+        ),
+      ],
+      if (others.isNotEmpty) ...[
+        _title(othersTitle),
+        RowsPanel(
+          children: [
+            for (final holding in others)
+              HoldingRow(holding: holding, onTap: () => open(holding)),
+          ],
+        ),
+      ],
+      if (summary.pricesStale) ...[
+        const SizedBox(height: 14),
+        const WealthNote(
+          icon: Lucide.clock,
+          text: 'بعض الأسعار قديمة، فالقيم ممكن تكون مختلفة شوية.',
+        ),
+      ],
+    ];
+  }
+
+  Widget _title(String text) => Padding(
+    padding: const EdgeInsets.only(top: 18, bottom: 14),
+    child: Text(text, style: NasehType.h3),
+  );
+}
+
+/// The two cards under the tabs: what it is worth and what it earned.
+class InvestmentSummary extends StatelessWidget {
+  const InvestmentSummary({super.key, required this.summary});
+
+  final HoldingsSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final profit = summary.profit;
+    final tone = profit < 0 ? NasehColors.danger500 : NasehColors.brand600;
+    return Row(
+      spacing: 10,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: _FigureCard(
+            label: 'العائد الكلي',
+            amount: formatSigned(profit),
+            color: tone,
+            footer: summary.profitBp == null
+                ? null
+                : signedBp(summary.profitBp!),
+          ),
+        ),
+        Expanded(
+          child: _FigureCard(
+            label: 'قيمة استثماراتك',
+            amount: formatAmount(summary.value),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FigureCard extends StatelessWidget {
+  const _FigureCard({
+    required this.label,
+    required this.amount,
+    this.color = NasehColors.ink900,
+    this.footer,
+  });
+
+  final String label;
+  final String amount;
+  final Color color;
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: NasehColors.bgSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: NasehColors.lineDefault),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          Text(label, style: muted),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            spacing: 6,
+            children: [
+              Text(
+                amount,
+                textDirection: TextDirection.ltr,
+                style: NasehType.numberM.copyWith(color: color),
+              ),
+              Text('ج.م', style: muted.copyWith(fontWeight: FontWeight.w500)),
+            ],
+          ),
+          if (footer != null)
+            Text(footer!, textDirection: TextDirection.ltr, style: muted),
+        ],
+      ),
+    );
+  }
+}
+
+class _FixedIncome extends StatelessWidget {
+  const _FixedIncome({required this.amount});
+
+  final int amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: NasehColors.brand50,
+        borderRadius: BorderRadius.circular(NasehRadius.md),
+      ),
+      child: Row(
+        spacing: 10,
+        children: [
+          const LucideIcon(Lucide.cash, size: 18, color: NasehColors.brand600),
+          Expanded(child: Text('عائد شهري ثابت', style: NasehType.bodyStrong)),
+          Text(
+            '${formatAmount(amount)} ج.م',
+            textDirection: TextDirection.ltr,
+            style: NasehType.bodyStrong.copyWith(color: NasehColors.brand600),
+          ),
+        ],
+      ),
+    );
+  }
+}

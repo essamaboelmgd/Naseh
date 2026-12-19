@@ -18,9 +18,12 @@ import '../../features/debts/presentation/person_screen.dart';
 import '../../features/debts/presentation/statement_screen.dart';
 import '../../features/goals/presentation/goal_detail_screen.dart';
 import '../../features/goals/presentation/goals_screen.dart';
+import '../../features/gold/presentation/gold_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
+import '../../features/investments/presentation/investments_screen.dart';
 import '../../features/lock/application/lock_controller.dart';
+import '../../features/networth/presentation/net_worth_screen.dart';
 import '../../features/lock/presentation/pin_setup_screen.dart';
 import '../../features/lock/presentation/unlock_screen.dart';
 import '../../features/plan/presentation/plan_screen.dart';
@@ -140,6 +143,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, _) => const GoalsScreen(),
                   ),
                   GoRoute(
+                    path: 'net-worth',
+                    builder: (_, _) => const NetWorthScreen(),
+                  ),
+                  GoRoute(
+                    path: 'investments',
+                    builder: (_, _) => const InvestmentsScreen(),
+                  ),
+                  GoRoute(
                     path: 'obligations',
                     builder: (_, _) => const ObligationsScreen(),
                   ),
@@ -172,6 +183,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      GoRoute(path: '/gold', builder: (_, _) => const GoldScreen()),
+      GoRoute(path: '/gold', builder: (_, _) => const GoldScreen()),
+      GoRoute(path: '/gold', builder: (_, _) => const GoldScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(
         path: '/budgets/:id',

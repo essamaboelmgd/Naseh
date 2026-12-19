@@ -22,20 +22,27 @@ const _noAccount = AccountChoice(id: '', name: 'من غير حساب', currency:
 Future<bool?> showContributionSheet(
   BuildContext context,
   Goal goal,
-  ContributionType type,
-) => showModalBottomSheet<bool>(
+  ContributionType type, {
+  DateTime Function() clock = DateTime.now,
+}) => showModalBottomSheet<bool>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => ContributionSheet(goal: goal, type: type),
+  builder: (_) => ContributionSheet(goal: goal, type: type, clock: clock),
 );
 
 class ContributionSheet extends ConsumerStatefulWidget {
-  const ContributionSheet({super.key, required this.goal, required this.type});
+  const ContributionSheet({
+    super.key,
+    required this.goal,
+    required this.type,
+    this.clock = DateTime.now,
+  });
 
   final Goal goal;
   final ContributionType type;
+  final DateTime Function() clock;
 
   @override
   ConsumerState<ContributionSheet> createState() => _ContributionSheetState();
@@ -54,7 +61,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
   @override
   void initState() {
     super.initState();
-    _form = ContributionForm(type: widget.type, date: DateTime.now());
+    _form = ContributionForm(type: widget.type, date: widget.clock());
   }
 
   @override
@@ -68,7 +75,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
       _form.copyWith(amount: _amount.text, note: _note.text);
 
   Future<void> _pickDate() async {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(widget.clock());
     final picked = await showDatePicker(
       context: context,
       initialDate: _form.date,
@@ -77,7 +84,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
       locale: const Locale('ar', 'EG'),
     );
     if (picked == null || !mounted) return;
-    final now = DateTime.now();
+    final now = widget.clock();
     final sameDay = DateUtils.isSameDay(picked, now);
     setState(
       () => _form = _snapshot().copyWith(

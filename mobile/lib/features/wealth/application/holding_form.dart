@@ -1,0 +1,445 @@
+import 'package:intl/intl.dart' show DateFormat;
+
+import '../../../core/format/money.dart';
+import '../../../core/network/api_client.dart';
+import '../../finance/data/wealth_models.dart';
+
+enum HoldingField {
+  name,
+  symbol,
+  quantity,
+  cost,
+  principal,
+  rate,
+  dates,
+  manualValue,
+}
+
+typedef HoldingErrors = Map<HoldingField, String>;
+
+/// Whether the typed cost is for one unit or for everything bought.
+enum CostMode { perUnit, total }
+
+final _dateKey = DateFormat('yyyy-MM-dd');
+
+const goldKarats = [24, 21, 18];
+
+/// Decimals the quantity of a kind may carry: grams 3, pounds 2, shares 0,
+/// coins 8.
+int quantityDecimals(HoldingKind kind, {bool pound = false}) => switch (kind) {
+  HoldingKind.gold => pound ? 2 : 3,
+  HoldingKind.stock => 0,
+  _ => 8,
+};
+
+/// The typed quantity as a clean decimal string, or null when it is not a
+/// positive number with few enough decimals.
+String? parseQuantity(String text, {required int decimals}) {
+  final normalized = normalizeNumberText(text);
+  final match = RegExp(r'^(\d{1,10})(?:\.(\d{1,8}))?$').firstMatch(normalized);
+  if (match == null) return null;
+  final fraction = match.group(2);
+  if (fraction != null && fraction.length > decimals) return null;
+  final whole = int.parse(match.group(1)!);
+  final isZero = whole == 0 && (fraction == null || int.parse(fraction) == 0);
+  return isZero ? null : normalized;
+}
+
+/// "27" or "27.5" typed as a yearly rate, as basis points (2700, 2750).
+int? parseRateBp(String text) {
+  final match = RegExp(
+    r'^(\d{1,3})(?:\.(\d{1,2}))?$',
+  ).firstMatch(normalizeNumberText(text));
+  if (match == null) return null;
+  final bp =
+      int.parse(match.group(1)!) * 100 +
+      int.parse((match.group(2) ?? '').padRight(2, '0'));
+  return bp >= 1 && bp <= 10000 ? bp : null;
+}
+
+/// A cost that may be zero, such as a gift.
+int? parseCost(String text) {
+  final value = parseSignedPiastres(text);
+  return value == null || value < 0 ? null : value;
+}
+
+/// Everything the add and edit asset sheet collects.
+class HoldingForm {
+  const HoldingForm({
+    required this.kind,
+    this.pound = false,
+    this.karat = 21,
+    this.name = '',
+    this.symbol = '',
+    this.quantity = '',
+    this.costMode = CostMode.perUnit,
+    this.cost = '',
+    this.note = '',
+    this.principal = '',
+    this.rate = '',
+    this.startDate,
+    this.endDate,
+    this.payout = PayoutFrequency.monthly,
+    this.manualValue = '',
+  });
+
+  factory HoldingForm.editing(Holding holding) {
+    final certificate = holding.certificate;
+    return HoldingForm(
+      kind: holding.kind,
+      pound: holding.isPound,
+      karat: holding.karat ?? 21,
+      name: holding.name ?? '',
+      symbol: holding.symbol ?? '',
+      quantity: holding.quantity == null ? '' : _plain(holding.quantity!),
+      note: holding.note ?? '',
+      principal: certificate == null ? '' : toInputText(certificate.principal),
+      rate: certificate == null ? '' : _plainBp(certificate.annualRateBp),
+      startDate: certificate?.startDate,
+      endDate: certificate?.endDate,
+      payout: certificate?.payoutFrequency ?? PayoutFrequency.monthly,
+      manualValue: holding.kind.isManual ? toInputText(holding.value) : '',
+    );
+  }
+
+  final HoldingKind kind;
+  final bool pound;
+  final int karat;
+  final String name;
+  final String symbol;
+  final String quantity;
+  final CostMode costMode;
+  final String cost;
+  final String note;
+  final String principal;
+  final String rate;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final PayoutFrequency payout;
+  final String manualValue;
+
+  HoldingForm copyWith({
+    HoldingKind? kind,
+    bool? pound,
+    int? karat,
+    String? name,
+    String? symbol,
+    String? quantity,
+    CostMode? costMode,
+    String? cost,
+    String? note,
+    String? principal,
+    String? rate,
+    DateTime? startDate,
+    DateTime? endDate,
+    PayoutFrequency? payout,
+    String? manualValue,
+  }) => HoldingForm(
+    kind: kind ?? this.kind,
+    pound: pound ?? this.pound,
+    karat: karat ?? this.karat,
+    name: name ?? this.name,
+    symbol: symbol ?? this.symbol,
+    quantity: quantity ?? this.quantity,
+    costMode: costMode ?? this.costMode,
+    cost: cost ?? this.cost,
+    note: note ?? this.note,
+    principal: principal ?? this.principal,
+    rate: rate ?? this.rate,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate ?? this.endDate,
+    payout: payout ?? this.payout,
+    manualValue: manualValue ?? this.manualValue,
+  );
+}
+
+String _plain(String quantity) => quantity.contains('.')
+    ? quantity.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
+    : quantity;
+
+String _plainBp(int bp) {
+  final fraction = bp % 100;
+  return fraction == 0
+      ? '${bp ~/ 100}'
+      : '${bp ~/ 100}.${fraction.toString().padLeft(2, '0').replaceFirst(RegExp(r'0$'), '')}';
+}
+
+final _symbolPattern = {
+  HoldingKind.stock: RegExp(r'^[A-Z0-9.]{1,12}$'),
+  HoldingKind.crypto: RegExp(r'^[A-Z0-9]{2,10}$'),
+};
+
+String normalizedSymbol(String text) => text.trim().toUpperCase();
+
+/// Problems with [form], by field. An edit may leave the cost empty.
+HoldingErrors validateHolding(HoldingForm form, {bool editing = false}) {
+  final errors = <HoldingField, String>{};
+  final kind = form.kind;
+
+  if (kind == HoldingKind.stock || kind == HoldingKind.crypto) {
+    if (!_symbolPattern[kind]!.hasMatch(normalizedSymbol(form.symbol))) {
+      errors[HoldingField.symbol] = kind == HoldingKind.stock
+          ? 'اكتب رمز السهم بحروف إنجليزي، زي COMI.'
+          : 'اكتب رمز العملة بحروف إنجليزي، زي BTC.';
+    }
+  }
+  if ((kind == HoldingKind.certificate || kind.isManual) &&
+      form.name.trim().isEmpty) {
+    errors[HoldingField.name] = 'اكتب اسم.';
+  }
+  if (kind.isTraded) {
+    final decimals = quantityDecimals(kind, pound: form.pound);
+    if (parseQuantity(form.quantity, decimals: decimals) == null) {
+      errors[HoldingField.quantity] = decimals == 0
+          ? 'اكتب عدد صحيح أكبر من صفر.'
+          : 'اكتب كمية أكبر من صفر وأقصاها $decimals ${decimals == 1 ? 'رقم' : 'أرقام'} بعد العلامة.';
+    }
+    final cost = form.cost.trim();
+    final costOk = form.costMode == CostMode.total
+        ? parseCost(cost) != null
+        : parsePiastres(cost) != null;
+    if (!(editing && cost.isEmpty) && !costOk) {
+      errors[HoldingField.cost] = form.costMode == CostMode.total
+          ? 'اكتب التكلفة، ممكن تكون صفر.'
+          : 'اكتب سعر الوحدة أكبر من صفر.';
+    }
+  }
+  if (kind == HoldingKind.certificate) {
+    if (parsePiastres(form.principal) == null) {
+      errors[HoldingField.principal] = 'اكتب مبلغ الشهادة.';
+    }
+    if (parseRateBp(form.rate) == null) {
+      errors[HoldingField.rate] = 'اكتب العائد السنوي، زي 27.';
+    }
+    final start = form.startDate;
+    final end = form.endDate;
+    if (start == null || end == null) {
+      errors[HoldingField.dates] = 'اختار تاريخ البداية والنهاية.';
+    } else if (!end.isAfter(start)) {
+      errors[HoldingField.dates] = 'النهاية لازم تكون بعد البداية.';
+    }
+  }
+  if (kind.isManual) {
+    if (parsePiastres(form.manualValue) == null) {
+      errors[HoldingField.manualValue] = 'اكتب قيمته دلوقتي.';
+    }
+    final cost = form.cost.trim();
+    if (cost.isNotEmpty && parseCost(cost) == null) {
+      errors[HoldingField.cost] = 'اكتب مبلغ صح، أو سيبه فاضي.';
+    }
+  }
+  return errors;
+}
+
+Json _costFields(HoldingForm form) {
+  final cost = form.cost.trim();
+  if (cost.isEmpty) return const {};
+  return form.costMode == CostMode.total
+      ? {'totalCost': parseCost(cost)!}
+      : {'averageCost': parsePiastres(cost)!};
+}
+
+String? _noteOrNull(HoldingForm form) =>
+    form.note.trim().isEmpty ? null : form.note.trim();
+
+/// The body for `POST /holdings`.
+Json toHoldingBody(HoldingForm form) {
+  final kind = form.kind;
+  final name = form.name.trim();
+  final decimals = quantityDecimals(kind, pound: form.pound);
+  return switch (kind) {
+    HoldingKind.gold => {
+      'kind': kind.api,
+      'goldForm': form.pound ? 'POUND' : 'GRAMS',
+      if (!form.pound) 'karat': form.karat,
+      'quantity': parseQuantity(form.quantity, decimals: decimals)!,
+      ..._costFields(form),
+      'note': _noteOrNull(form),
+    },
+    HoldingKind.stock || HoldingKind.crypto => {
+      'kind': kind.api,
+      'symbol': normalizedSymbol(form.symbol),
+      if (name.isNotEmpty) 'name': name,
+      'quantity': parseQuantity(form.quantity, decimals: decimals)!,
+      ..._costFields(form),
+      'note': _noteOrNull(form),
+    },
+    HoldingKind.certificate => {
+      'kind': kind.api,
+      'name': name,
+      'principal': parsePiastres(form.principal)!,
+      'annualRateBp': parseRateBp(form.rate)!,
+      'startDate': _dateKey.format(form.startDate!),
+      'endDate': _dateKey.format(form.endDate!),
+      'payoutFrequency': form.payout.api,
+      'note': _noteOrNull(form),
+    },
+    HoldingKind.realEstate || HoldingKind.other => {
+      'kind': kind.api,
+      'name': name,
+      'manualValue': parsePiastres(form.manualValue)!,
+      if (form.cost.trim().isNotEmpty) 'totalCost': parseCost(form.cost)!,
+      'note': _noteOrNull(form),
+    },
+  };
+}
+
+/// The body for `PATCH /holdings/:id`; a trade is not recorded by this.
+Json toHoldingUpdate(HoldingForm form) {
+  final kind = form.kind;
+  final name = form.name.trim();
+  return {
+    'name': name.isEmpty ? null : name,
+    'note': _noteOrNull(form),
+    if (kind.isTraded) ...{
+      'quantity': parseQuantity(
+        form.quantity,
+        decimals: quantityDecimals(kind, pound: form.pound),
+      )!,
+      ..._costFields(form),
+    },
+    if (kind == HoldingKind.certificate) ...{
+      'principal': parsePiastres(form.principal)!,
+      'annualRateBp': parseRateBp(form.rate)!,
+      'startDate': _dateKey.format(form.startDate!),
+      'endDate': _dateKey.format(form.endDate!),
+      'payoutFrequency': form.payout.api,
+    },
+    if (kind.isManual) ...{
+      'manualValue': parsePiastres(form.manualValue)!,
+      if (form.cost.trim().isNotEmpty) 'totalCost': parseCost(form.cost)!,
+    },
+  };
+}
+
+enum TradeField { quantity, amount }
+
+typedef TradeErrors = Map<TradeField, String>;
+
+/// What the buy and sell sheet collects.
+class TradeForm {
+  const TradeForm({
+    required this.holding,
+    required this.type,
+    this.quantity = '',
+    this.amountMode = CostMode.total,
+    this.amount = '',
+    this.accountId,
+  });
+
+  final Holding holding;
+  final TradeType type;
+  final String quantity;
+  final CostMode amountMode;
+  final String amount;
+
+  /// The account the trade is paid from or into, once the API accepts one.
+  final String? accountId;
+
+  TradeForm copyWith({
+    String? quantity,
+    CostMode? amountMode,
+    String? amount,
+    String? accountId,
+  }) => TradeForm(
+    holding: holding,
+    type: type,
+    quantity: quantity ?? this.quantity,
+    amountMode: amountMode ?? this.amountMode,
+    amount: amount ?? this.amount,
+    accountId: accountId ?? this.accountId,
+  );
+
+  int get decimals => quantityDecimals(holding.kind, pound: holding.isPound);
+}
+
+TradeErrors validateTrade(TradeForm form) {
+  final errors = <TradeField, String>{};
+  if (parseQuantity(form.quantity, decimals: form.decimals) == null) {
+    errors[TradeField.quantity] = form.decimals == 0
+        ? 'اكتب عدد صحيح أكبر من صفر.'
+        : 'اكتب كمية أكبر من صفر.';
+  }
+  if (parsePiastres(form.amount) == null) {
+    errors[TradeField.amount] = form.amountMode == CostMode.total
+        ? 'اكتب إجمالي المبلغ.'
+        : 'اكتب سعر الوحدة.';
+  }
+  return errors;
+}
+
+Json toTradeBody(TradeForm form) => {
+  'quantity': parseQuantity(form.quantity, decimals: form.decimals)!,
+  if (form.amountMode == CostMode.total)
+    'totalAmount': parsePiastres(form.amount)!
+  else
+    'unitPrice': parsePiastres(form.amount)!,
+  'accountId': ?form.accountId,
+};
+
+enum AlertField { symbol, target }
+
+typedef AlertErrors = Map<AlertField, String>;
+
+const goldAlertSymbols = ['24', '21', '18', 'POUND'];
+
+/// What the price alert sheet collects.
+class AlertForm {
+  const AlertForm({
+    required this.kind,
+    this.symbol = '21',
+    this.direction = AlertDirection.below,
+    this.target = '',
+  });
+
+  factory AlertForm.editing(PriceAlert alert) => AlertForm(
+    kind: alert.kind,
+    symbol: alert.symbol,
+    direction: alert.direction,
+    target: toInputText(alert.target),
+  );
+
+  final PriceKind kind;
+  final String symbol;
+  final AlertDirection direction;
+  final String target;
+
+  AlertForm copyWith({
+    PriceKind? kind,
+    String? symbol,
+    AlertDirection? direction,
+    String? target,
+  }) => AlertForm(
+    kind: kind ?? this.kind,
+    symbol: symbol ?? this.symbol,
+    direction: direction ?? this.direction,
+    target: target ?? this.target,
+  );
+}
+
+AlertErrors validateAlert(AlertForm form) {
+  final errors = <AlertField, String>{};
+  final symbol = normalizedSymbol(form.symbol);
+  final valid = switch (form.kind) {
+    PriceKind.gold => goldAlertSymbols.contains(symbol),
+    PriceKind.stock => RegExp(r'^[A-Z0-9.]{1,12}$').hasMatch(symbol),
+    PriceKind.crypto => RegExp(r'^[A-Z0-9]{2,10}$').hasMatch(symbol),
+  };
+  if (!valid) errors[AlertField.symbol] = 'اكتب رمز صح، زي COMI.';
+  if (parsePiastres(form.target) == null) {
+    errors[AlertField.target] = 'اكتب السعر اللي عايز تتنبه عنده.';
+  }
+  return errors;
+}
+
+Json toAlertBody(AlertForm form) => {
+  'kind': form.kind.api,
+  'symbol': normalizedSymbol(form.symbol),
+  'direction': form.direction.api,
+  'target': parsePiastres(form.target)!,
+};
+
+Json toAlertUpdate(AlertForm form) => {
+  'direction': form.direction.api,
+  'target': parsePiastres(form.target)!,
+};

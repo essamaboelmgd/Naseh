@@ -14,6 +14,7 @@ class BrandGradientBox extends StatelessWidget {
     required this.child,
     this.radius = BorderRadius.zero,
     this.padding = EdgeInsets.zero,
+    this.colors = NasehColors.gradientBrand,
   });
 
   final double angle;
@@ -21,10 +22,13 @@ class BrandGradientBox extends StatelessWidget {
   final BorderRadius radius;
   final EdgeInsetsGeometry padding;
 
+  /// Start and end colours; the brand green unless another is given.
+  final List<Color> colors;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _GradientPainter(angle, radius),
+      painter: _GradientPainter(angle, radius, colors),
       child: SizedBox(
         width: double.infinity,
         child: Padding(padding: padding, child: child),
@@ -34,10 +38,11 @@ class BrandGradientBox extends StatelessWidget {
 }
 
 class _GradientPainter extends CustomPainter {
-  const _GradientPainter(this.angle, this.radius);
+  const _GradientPainter(this.angle, this.radius, this.colors);
 
   final double angle;
   final BorderRadius radius;
+  final List<Color> colors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -49,7 +54,7 @@ class _GradientPainter extends CustomPainter {
     final shader = ui.Gradient.linear(
       centre - direction * (length / 2),
       centre + direction * (length / 2),
-      NasehColors.gradientBrand,
+      colors,
       const [0, 0.714],
     );
     final rect = Offset.zero & size;
@@ -58,5 +63,5 @@ class _GradientPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GradientPainter old) =>
-      old.angle != angle || old.radius != radius;
+      old.angle != angle || old.radius != radius || old.colors != colors;
 }

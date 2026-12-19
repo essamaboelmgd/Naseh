@@ -1,0 +1,233 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/naseh_chip.dart';
+import '../../../core/widgets/sheet_parts.dart';
+import '../../finance/application/wealth_providers.dart';
+import '../../finance/data/wealth_models.dart';
+import '../../finance/presentation/finance_widgets.dart';
+import '../../goals/presentation/goal_style.dart' show dayMonth;
+import '../../wealth/presentation/holding_sheet.dart';
+import '../../wealth/presentation/wealth_style.dart';
+import '../../wealth/presentation/wealth_widgets.dart';
+
+const _rangeLabels = {
+  NetWorthRange.month: 'شهر',
+  NetWorthRange.quarter: '3 شهور',
+  NetWorthRange.half: '6 شهور',
+  NetWorthRange.year: 'سنة',
+  NetWorthRange.all: 'الكل',
+};
+
+Future<void> showRangeSheet(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) => const _RangeSheet(),
+);
+
+class _RangeSheet extends ConsumerWidget {
+  const _RangeSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(netWorthRangeProvider);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SheetHeader(
+          title: 'المدة',
+          subtitle: 'التغيير والرسم بيتحسبوا على المدة دي.',
+          onClose: () => Navigator.pop(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final entry in _rangeLabels.entries)
+                NasehChip(
+                  label: entry.value,
+                  selected: entry.key == selected,
+                  onTap: () {
+                    ref.read(netWorthRangeProvider.notifier).select(entry.key);
+                    Navigator.pop(context);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Future<void> showLiabilitiesSheet(
+  BuildContext context, {
+  required List<Liability> items,
+  required int total,
+  required String currency,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) =>
+      _LiabilitiesSheet(items: items, total: total, currency: currency),
+);
+
+String _liabilityKind(LiabilityKind kind) => switch (kind) {
+  LiabilityKind.creditCard => 'كارت ائتمان',
+  LiabilityKind.overdraft => 'رصيد بالسالب',
+  LiabilityKind.debt => 'دين',
+  LiabilityKind.installment => 'أقساط',
+};
+
+String _liabilityDetail(Liability item) {
+  final remaining = item.remainingCount;
+  return [
+    _liabilityKind(item.kind),
+    if (item.last4 != null) '*** ${item.last4}',
+    if (item.personName != null) item.personName!,
+    if (item.paidCount != null && item.totalCount != null)
+      'دفعت ${item.paidCount} من ${item.totalCount}',
+    if (remaining != null) 'فاضل ${installmentCount(remaining)}',
+    if (item.dueDate != null) 'ميعاده ${dayMonth(item.dueDate!)}',
+  ].join(' · ');
+}
+
+class _LiabilitiesSheet extends StatelessWidget {
+  const _LiabilitiesSheet({
+    required this.items,
+    required this.total,
+    required this.currency,
+  });
+
+  final List<Liability> items;
+  final int total;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SheetHeader(
+          title: 'عليك',
+          subtitle: 'الإجمالي ${formatMoney(total, currency: currency)}',
+          onClose: () => Navigator.pop(context),
+        ),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+            children: [
+              RowsPanel(
+                children: [
+                  for (final item in items)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(item.name, style: NasehType.bodyStrong),
+                                Text(
+                                  _liabilityDetail(item),
+                                  style: NasehType.caption.copyWith(
+                                    color: NasehColors.ink600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '− ${formatAmount(item.amount)}',
+                            textDirection: TextDirection.ltr,
+                            style: NasehType.bodyStrong.copyWith(
+                              color: NasehColors.danger500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Real estate and other assets kept by hand, which the investments screen
+/// leaves out.
+Future<void> showManualAssetsSheet(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => const _ManualAssetsSheet(),
+    );
+
+class _ManualAssetsSheet extends ConsumerWidget {
+  const _ManualAssetsSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(manualAssetsProvider);
+    final list = async.value;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SheetHeader(
+          title: 'عقارات وأصول تانية',
+          subtitle: list == null ? null : assetCount(list.holdings.length),
+          onClose: () => Navigator.pop(context),
+        ),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+            children: [
+              if (list == null)
+                AsyncBody(
+                  error: async.hasError ? errorMessage(async.error!) : null,
+                  onRetry: () => ref.invalidate(manualAssetsProvider),
+                )
+              else if (list.holdings.isEmpty)
+                const EmptyState(
+                  icon: Lucide.home,
+                  title: 'مفيش عقارات أو أصول تانية',
+                  body: 'ضيف عقار أو عربية أو أي حاجة تملكها بقيمتها.',
+                )
+              else
+                RowsPanel(
+                  children: [
+                    for (final holding in list.holdings)
+                      HoldingRow(
+                        holding: holding,
+                        onTap: () => showHoldingSheet(context, holding.id),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

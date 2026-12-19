@@ -45,6 +45,9 @@ the shared widgets (`core/widgets/`). Money, dates and counts use Western digits
 | F4 Split | 33:2254 | `features/splits/presentation/split_detail_screen.dart`, `split_detail_parts.dart` | Close | The frame is the created split. The method tabs are display only (the method is fixed once saved) and show equal and items, not «مبالغ مختلفة». «شامل 12% خدمة» is built from the split's own percents. «ابعت للكل على واتساب» opens «قريبًا». Unpaid rows are tapped to record a payment (hint only, no visible link). Items, regenerate link and delete sit under the link row. The share link shows the real token, not «7KQ2». |
 | F6 Settings | 33:2452 | `features/settings/presentation/settings_screen.dart`, `settings_widgets.dart` | Close | No «اخفي الأرصدة» and no Telegram bot rows (no feature). SMS row opens «قريبًا». PIN row is informational. Export and delete account open «قريبًا». Subscription, currency and sign-out rows are extra (no frame); the biometric row shows only when the device has biometrics. |
 | F7 Premium | 33:2560 | `features/subscription/presentation/subscription_screen.dart`, `premium_parts.dart` | Close | No «وفّر 37%» or «يعني 50 ج.م في الشهر» (derived client maths), no «استرجاع مشترياتي» (no store billing). The fine print says online payment is coming. Prices and the family size come from the plans API. Header about 7px taller. Paid users get cancel or resume instead of the trial button. |
+| D4 Net worth | 31:1635 | `features/networth/presentation/net_worth_screen.dart`, `net_worth_parts.dart` | Close | The hero tabs row is shared with home (`hero_parts.dart`). Bars fill by the server's `shareBp`. The «التزامات وديون عليك» bar opens a sheet with the liabilities. The frame has no range control; the change pill opens one (see below). Chart is the API series. The status bar and the nav are the ones the app draws. |
+| D5 Gold | 31:1746 | `features/gold/presentation/gold_screen.dart`, `gold_parts.dart` | Close | «سعر الجنيه» and «مشترياتك» appear only when the API returns them; the frame has neither. Without a price the hero reads «قيمة دهبك» and says the value is at purchase price. |
+| D6 Investments | 31:1854 | `features/investments/presentation/investments_screen.dart` | Close | The frame draws a bank and a house icon on the two stocks and a «+» before «27% سنوي»; the app draws the stock icon on every stock and shows the yearly rate without a plus. The summary comes from the server per tab. A badge is hidden when `dayChangeBp` is null. |
 
 Goldens do not draw the phone status bar.
 
@@ -62,6 +65,9 @@ Goldens do not draw the phone status bar.
 | Bill splits | «فواتير متقسمة» link under the debts list; «قسّمها» on an expense |
 | Accounts | «عرض الكل» on the home accounts row |
 | Archive or delete an account | «…» on account detail |
+| Net worth | «صافي الثروة» tab in the home hero (`/planning/net-worth`); «+ أصل» and the asset rows on it |
+| Investments | A stocks or certificates row on net worth, and the plan tab's «الخطة» nav stays selected (`/planning/investments`) |
+| Gold | The gold row on net worth (`/gold`) |
 
 ## No Figma frame
 
@@ -112,6 +118,29 @@ goldens live in `design_plan_golden_test.dart`. Regenerate with:
 cd mobile && flutter test test/goldens/design_plan_golden_test.dart test/goldens/design_plan_extra_golden_test.dart --update-goldens
 ```
 
+## Phase 6, added without a Figma frame
+
+Drawn in `mobile/test/goldens/design_x_*.png` (`design_wealth_extra_golden_test.dart`) in the style of the sheets above, from `mobile/test/wealth_fixtures.dart`. Regenerate with:
+
+```sh
+cd mobile && flutter test test/goldens/design_wealth_golden_test.dart test/goldens/design_wealth_extra_golden_test.dart --update-goldens
+```
+
+| Name | Route or entry | Why |
+|---|---|---|
+| Range sheet | Tap the change pill on net worth | The API takes a range (1m, 3m, 6m, 1y, all); the frame fixes it at 3 months |
+| Liabilities sheet | «التزامات وديون عليك» bar on net worth | The frame shows only the total |
+| Real estate and other assets sheet | Net worth row for manual assets | These classes have no list frame |
+| Add asset: kind picker | «+ أصل» on net worth, «+» on investments, «اشتريت دهب» on gold | Needed to add any holding |
+| Holding form (add and edit) | From the kind picker, or «تعديل» on a holding | Gold, stock, crypto, certificate, real estate and other each have their own fields |
+| Holding detail sheet | Tap any holding row | Figures, certificate facts, trades and the close, edit, alert and delete actions |
+| Trade sheet (buy and sell) | «بيع» and «اشتريت دهب» on gold, buy and sell on a holding | Sends exactly one of total or unit price. `TradeForm.accountId` is ready for the optional account picker; `toTradeBody` sends it only when set, and no field is shown until the OpenAPI contract has it |
+| Price alert sheet | Bell on gold, an alert row, or «نبّهني» on a holding | Create, edit and delete; the 20-alert limit and already-met targets show the server's message |
+| Holdings limit sheet | Adding a sixth holding on the free plan | Upsell that leads to `/subscription` |
+| Gold pound row, purchases list, no-price and old-price notes, fired alert | Gold screen | States the frame does not show |
+| Fixed monthly income bar | Certificates tab on investments | Server's `monthlyFixedIncome` |
+| Empty, loading and error states | All three screens | Each has a retry |
+
 ## Tokens
 
 Added in `core/theme/naseh_design.dart`, not in the generated tokens when the
@@ -139,6 +168,8 @@ Fields the design shows that the API does not return, left out rather than compu
 - Settings: hide-balances preference, Telegram bot link state
 - Plans: discount percent and per-month price of the yearly plan (F7)
 - Split: «مبالغ مختلفة» method, short share code
+- Investments: no stock catalog (names come from the price list or what the user types); no single donut for stocks plus crypto, so none is drawn and the client adds nothing
+- Net worth: no range tabs in the frame; `POST /holdings/:id/buy|sell` has no account to pay from yet
 
 ## Shared behaviour added in batch 2
 

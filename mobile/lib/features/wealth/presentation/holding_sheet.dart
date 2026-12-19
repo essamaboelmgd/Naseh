@@ -1,0 +1,364 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/format.dart';
+import '../../../core/format/money.dart';
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/detail_row.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/plan_limit_snack.dart';
+import '../../../core/widgets/sheet_parts.dart';
+import '../../finance/application/wealth_actions.dart';
+import '../../finance/application/wealth_providers.dart';
+import '../../finance/data/wealth_models.dart';
+import '../../finance/presentation/finance_widgets.dart';
+import 'alert_sheet.dart';
+import 'form_sheet.dart';
+import 'holding_form_sheet.dart';
+import 'trade_sheet.dart';
+import 'wealth_style.dart';
+import 'wealth_widgets.dart';
+
+/// The details of one holding, its trades, and what can be done with it.
+Future<void> showHoldingSheet(BuildContext context, String id) =>
+    showFormSheet<void>(context, (_) => HoldingSheet(id: id));
+
+class HoldingSheet extends ConsumerWidget {
+  const HoldingSheet({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(holdingDetailProvider(id));
+    final detail = async.value;
+    if (detail == null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SheetHeader(title: 'الأصل', onClose: () => Navigator.pop(context)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: AsyncBody(
+              error: async.hasError ? errorMessage(async.error!) : null,
+              onRetry: () => ref.invalidate(holdingDetailProvider(id)),
+            ),
+          ),
+        ],
+      );
+    }
+    final holding = detail.holding;
+    return Column(
+      children: [
+        SheetHeader(
+          title: holdingTitle(holding),
+          subtitle: holdingSubtitle(holding),
+          onClose: () => Navigator.pop(context),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+            children: [
+              _Figures(holding: holding),
+              if (holding.certificate != null) ...[
+                const SizedBox(height: 14),
+                _CertificateFacts(certificate: holding.certificate!),
+              ],
+              if (holding.note != null && holding.note!.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text(
+                  holding.note!,
+                  style: NasehType.body.copyWith(color: NasehColors.ink600),
+                ),
+              ],
+              const SizedBox(height: 16),
+              _Actions(holding: holding),
+              if (detail.trades.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Text('العمليات', style: NasehType.h3),
+                const SizedBox(height: 6),
+                RowsPanel(
+                  children: [
+                    for (final trade in detail.trades)
+                      _TradeRow(trade: trade, holding: holding),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Figures extends StatelessWidget {
+  const _Figures({required this.holding});
+
+  final Holding holding;
+
+  @override
+  Widget build(BuildContext context) {
+    final profit = holding.profit;
+    final cost = holding.costBasis;
+    return RowsPanel(
+      children: [
+        DetailRow(
+          icon: Lucide.coin,
+          label: 'قيمته دلوقتي',
+          value: formatMoney(holding.value),
+        ),
+        if (cost != null)
+          DetailRow(
+            icon: Lucide.cash,
+            label: 'اتدفع فيه',
+            value: formatMoney(cost),
+          ),
+        if (profit != null)
+          DetailRow(
+            icon: Lucide.trend,
+            label: 'الربح',
+            value:
+                '${formatSigned(profit)} ج.م'
+                '${holding.profitBp == null ? '' : ' (${signedBp(holding.profitBp!)})'}',
+            valueColor: profit < 0
+                ? NasehColors.danger500
+                : NasehColors.brand600,
+          ),
+        if (holding.realizedProfit != 0)
+          DetailRow(
+            icon: Lucide.check,
+            label: 'ربح اتحقق من البيع',
+            value: '${formatSigned(holding.realizedProfit)} ج.م',
+            valueColor: holding.realizedProfit < 0
+                ? NasehColors.danger500
+                : NasehColors.brand600,
+          ),
+        if (priceNote(holding) != null)
+          DetailRow(
+            icon: Lucide.clock,
+            label: 'السعر',
+            value: priceNote(holding)!,
+            valueColor: NasehColors.warning700,
+          ),
+      ],
+    );
+  }
+}
+
+String _payoutText(PayoutFrequency frequency) => switch (frequency) {
+  PayoutFrequency.monthly => 'كل شهر',
+  PayoutFrequency.quarterly => 'كل 3 شهور',
+  PayoutFrequency.semiAnnual => 'كل 6 شهور',
+  PayoutFrequency.annual => 'كل سنة',
+  PayoutFrequency.atMaturity => 'في الآخر',
+};
+
+class _CertificateFacts extends StatelessWidget {
+  const _CertificateFacts({required this.certificate});
+
+  final Certificate certificate;
+
+  @override
+  Widget build(BuildContext context) {
+    final payout = certificate.payoutAmount;
+    final next = certificate.nextPayoutDate;
+    return RowsPanel(
+      children: [
+        DetailRow(
+          icon: Lucide.pie,
+          label: 'العائد السنوي',
+          value: '${formatBp(certificate.annualRateBp)}%',
+        ),
+        DetailRow(
+          icon: Lucide.calendar,
+          label: 'بتستحق',
+          value: formatDate(certificate.endDate),
+        ),
+        DetailRow(
+          icon: Lucide.repeat,
+          label: 'العائد بيتصرف',
+          value: _payoutText(certificate.payoutFrequency),
+        ),
+        if (payout != null)
+          DetailRow(
+            icon: Lucide.cash,
+            label: 'كل دفعة',
+            value: formatMoney(payout),
+          ),
+        if (next != null)
+          DetailRow(
+            icon: Lucide.clock,
+            label: 'الدفعة الجاية',
+            value: formatDate(next),
+          ),
+        DetailRow(
+          icon: Lucide.trend,
+          label: 'عائد اتجمّع لحد دلوقتي',
+          value: formatMoney(certificate.accruedInterest),
+        ),
+      ],
+    );
+  }
+}
+
+class _TradeRow extends StatelessWidget {
+  const _TradeRow({required this.trade, required this.holding});
+
+  final Trade trade;
+  final Holding holding;
+
+  @override
+  Widget build(BuildContext context) {
+    final buy = trade.type == TradeType.buy;
+    final unit = holding.kind == HoldingKind.gold
+        ? (holding.isPound ? 'جنيه' : 'جرام')
+        : holding.kind == HoldingKind.stock
+        ? 'سهم'
+        : holding.symbol ?? '';
+    final realized = trade.realizedProfit;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${buy ? 'شراء' : 'بيع'} ${plainQuantity(trade.quantity)} $unit',
+                  style: NasehType.bodyStrong,
+                ),
+                Text(
+                  [
+                    formatDate(trade.occurredAt),
+                    if (realized != null) 'ربح ${formatSigned(realized)}',
+                  ].join(' · '),
+                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            formatAmount(trade.amount),
+            textDirection: TextDirection.ltr,
+            style: NasehType.bodyStrong,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Actions extends ConsumerWidget {
+  const _Actions({required this.holding});
+
+  final Holding holding;
+
+  Future<void> _toggleClosed(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.maybeOf(context);
+    try {
+      await ref.read(wealthActionsProvider).updateHolding(holding.id, {
+        'closed': !holding.closed,
+      });
+    } on ApiException catch (error) {
+      showErrorSnack(messenger, router, error);
+    }
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.maybeOf(context);
+    final confirmed = await showNasehConfirm(
+      context,
+      title: 'تمسح الأصل ده؟',
+      message: 'هيتمسح هو وكل عملياته، وصافي ثروتك هيتحسب من غيره.',
+      confirmLabel: 'امسح',
+    );
+    if (!confirmed) return;
+    try {
+      await ref.read(wealthActionsProvider).deleteHolding(holding.id);
+      navigator.pop();
+    } on ApiException catch (error) {
+      showErrorSnack(messenger, router, error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final kind = holding.kind;
+    final canClose = kind == HoldingKind.certificate || kind.isManual;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        if (kind.isTraded && !holding.closed) ...[
+          _action(
+            'شراء',
+            Lucide.plus,
+            () => showTradeSheet(context, holding, TradeType.buy),
+          ),
+          _action(
+            'بيع',
+            Lucide.arrowDown,
+            () => showTradeSheet(context, holding, TradeType.sell),
+          ),
+        ],
+        if (!holding.closed)
+          _action(
+            'تعديل',
+            Lucide.edit,
+            () => showHoldingFormSheet(context, editing: holding),
+          ),
+        if (kind != HoldingKind.certificate &&
+            !kind.isManual &&
+            holding.symbol != null &&
+            !holding.closed)
+          _action(
+            'تنبيه سعر',
+            Lucide.bell,
+            () => showAlertSheet(
+              context,
+              kind: kind == HoldingKind.stock
+                  ? PriceKind.stock
+                  : PriceKind.crypto,
+              symbol: holding.symbol,
+            ),
+          ),
+        if (canClose)
+          _action(
+            holding.closed ? 'افتحه تاني' : 'اقفله',
+            holding.closed ? Lucide.archiveRestore : Lucide.archive,
+            () => _toggleClosed(context, ref),
+          ),
+        _action(
+          'مسح',
+          Lucide.trash,
+          () => _delete(context, ref),
+          variant: NasehButtonVariant.danger,
+        ),
+      ],
+    );
+  }
+
+  Widget _action(
+    String label,
+    LucideIconData icon,
+    VoidCallback onPressed, {
+    NasehButtonVariant variant = NasehButtonVariant.secondary,
+  }) => NasehButton(
+    label: label,
+    icon: icon,
+    size: NasehButtonSize.medium,
+    variant: variant,
+    expand: false,
+    onPressed: onPressed,
+  );
+}

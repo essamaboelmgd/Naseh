@@ -51,7 +51,10 @@ void main() {
   });
 
   testWidgets('recurring payments', (tester) async {
-    await show(tester, const ObligationsScreen());
+    await show(
+      tester,
+      ObligationsScreen(clock: () => DateTime(2026, 12, 15, 12)),
+    );
     await expectLater(
       find.byType(ObligationsScreen),
       matchesGoldenFile('recurring.png'),

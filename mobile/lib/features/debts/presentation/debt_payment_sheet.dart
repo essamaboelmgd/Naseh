@@ -18,19 +18,27 @@ import '../application/debt_form.dart';
 const _noAccount = AccountChoice(id: '', name: 'من غير حساب', currency: '');
 
 /// Opens the sheet that records a payment on [debt]. True once it was saved.
-Future<bool?> showDebtPaymentSheet(BuildContext context, Debt debt) =>
-    showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => DebtPaymentSheet(debt: debt),
-    );
+Future<bool?> showDebtPaymentSheet(
+  BuildContext context,
+  Debt debt, {
+  DateTime Function() clock = DateTime.now,
+}) => showModalBottomSheet<bool>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) => DebtPaymentSheet(debt: debt, clock: clock),
+);
 
 class DebtPaymentSheet extends ConsumerStatefulWidget {
-  const DebtPaymentSheet({super.key, required this.debt});
+  const DebtPaymentSheet({
+    super.key,
+    required this.debt,
+    this.clock = DateTime.now,
+  });
 
   final Debt debt;
+  final DateTime Function() clock;
 
   @override
   ConsumerState<DebtPaymentSheet> createState() => _DebtPaymentSheetState();
@@ -46,7 +54,10 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
   @override
   void initState() {
     super.initState();
-    _form = PaymentForm.fullRemaining(widget.debt.remaining);
+    _form = PaymentForm.fullRemaining(
+      widget.debt.remaining,
+      now: widget.clock(),
+    );
     _amount.text = _form.amount;
   }
 
@@ -64,7 +75,7 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
   );
 
   Future<void> _pickDate() async {
-    final today = dateOnly(DateTime.now());
+    final today = dateOnly(widget.clock());
     final picked = await showDatePicker(
       context: context,
       initialDate: _form.date,

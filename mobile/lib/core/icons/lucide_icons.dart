@@ -450,4 +450,19 @@ abstract final class Lucide {
   static const externalLink = LucideIconData(
     'M 15 3 L 21 3 L 21 9 M 10 14 L 21 3 M 18 13 L 18 19 A 2 2 0 0 1 16 21 L 5 21 A 2 2 0 0 1 3 19 L 3 8 A 2 2 0 0 1 5 6 L 11 6',
   );
+
+  /// Lucide `shield-check`.
+  static const shieldCheck = LucideIconData(
+    'M 20 13 C 20 18 16.5 20.5 12.34 21.95 A 1 1 0 0 1 11.67 21.94 C 7.5 20.5 4 18 4 13 L 4 6 A 1 1 0 0 1 5 5 C 7 5 9.5 3.8 11.24 2.28 A 1.17 1.17 0 0 1 12.76 2.28 C 14.51 3.81 17 5 19 5 A 1 1 0 0 1 20 6 Z M 9 12 L 11 14 L 15 10',
+  );
+
+  /// Lucide `bitcoin`.
+  static const bitcoin = LucideIconData(
+    'M 11.767 19.089 C 16.691 19.957 17.907 13.064 12.983 12.195 M 11.767 19.089 L 5.86 18.047 M 11.768 19.089 L 11.421 21.059 M 12.984 12.195 C 17.908 13.064 19.124 6.17 14.199 5.302 M 12.984 12.195 L 9.044 11.501 M 14.199 5.301 L 8.29 4.26 M 14.198 5.302 L 14.546 3.332 M 7.48 20.364 L 10.606 2.637',
+  );
+
+  /// Lucide `trending-down`.
+  static const trendDown = LucideIconData(
+    'M 16 17 L 22 17 L 22 11 M 22 17 L 13.5 8.5 L 8.5 13.5 L 2 7',
+  );
 }

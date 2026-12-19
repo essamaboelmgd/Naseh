@@ -145,8 +145,12 @@ void main() {
   testWidgets('deposit sheet', (tester) async {
     await showOver(
       tester,
-      (context) =>
-          showContributionSheet(context, trip, ContributionType.deposit),
+      (context) => showContributionSheet(
+        context,
+        trip,
+        ContributionType.deposit,
+        clock: () => DateTime(2026, 12, 15, 12),
+      ),
     );
     await expectGolden('goal_deposit_sheet');
   });
@@ -154,8 +158,12 @@ void main() {
   testWidgets('withdraw sheet', (tester) async {
     await showOver(
       tester,
-      (context) =>
-          showContributionSheet(context, trip, ContributionType.withdrawal),
+      (context) => showContributionSheet(
+        context,
+        trip,
+        ContributionType.withdrawal,
+        clock: () => DateTime(2026, 12, 15, 12),
+      ),
     );
     await expectGolden('goal_withdraw_sheet');
   });

@@ -3,7 +3,6 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
-import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -11,6 +10,7 @@ import '../../../core/widgets/line_chart.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/data/finance_models.dart';
 import '../../soon/coming_soon_screen.dart';
+import 'hero_parts.dart';
 
 final _axisDate = DateFormat('d MMMM', 'ar_EG');
 
@@ -59,10 +59,21 @@ class _HomeHeroState extends State<HomeHero> {
         spacing: 14,
         children: [
           SizedBox(height: 100, child: _TopRow(name: widget.name)),
-          _HeroTabs(
-            income: _figure == _Figure.income,
-            onSpending: () => setState(() => _figure = _Figure.spending),
-            onIncome: () => setState(() => _figure = _Figure.income),
+          HeroTabRow(
+            tabs: [
+              HeroTab(
+                'نظرة عامة',
+                () => setState(() => _figure = _Figure.spending),
+                active: _figure == _Figure.spending,
+              ),
+              HeroTab(
+                'الدخل',
+                () => setState(() => _figure = _Figure.income),
+                active: _figure == _Figure.income,
+              ),
+              HeroTab('صافي الثروة', () => context.go('/planning/net-worth')),
+              HeroTab('المدفوعات', () => context.go('/planning/obligations')),
+            ],
           ),
           if (dashboard != null) _Month(dashboard: dashboard, figure: _figure),
         ],
@@ -106,11 +117,11 @@ class _TopRow extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        _GlassPill(
+        GlassPill(
           onTap: () => context.push(SoonFeature.streak.location),
           children: const [
             LucideIcon(Lucide.fire, size: 14, color: Colors.white),
-            _GlassLabel('قريبًا'),
+            GlassLabel('قريبًا'),
           ],
         ),
         const SizedBox(width: 8),
@@ -121,98 +132,6 @@ class _TopRow extends StatelessWidget {
           onPressed: () => context.push(SoonFeature.notifications.location),
         ),
       ],
-    );
-  }
-}
-
-class _GlassLabel extends StatelessWidget {
-  const _GlassLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) =>
-      Text(text, style: NasehType.captionMedium.copyWith(color: Colors.white));
-}
-
-class _GlassPill extends StatelessWidget {
-  const _GlassPill({required this.children, this.onTap});
-
-  final List<Widget> children;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0x33FFFFFF),
-      shape: const StadiumBorder(),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 4,
-            children: children,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HeroTabs extends StatelessWidget {
-  const _HeroTabs({
-    required this.income,
-    required this.onSpending,
-    required this.onIncome,
-  });
-
-  final bool income;
-  final VoidCallback onSpending;
-  final VoidCallback onIncome;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        spacing: 4,
-        children: [
-          _tab('نظرة عامة', onSpending, active: !income),
-          _tab('الدخل', onIncome, active: income),
-          _tab(
-            'صافي الثروة',
-            () => context.push(SoonFeature.netWorth.location),
-          ),
-          _tab('المدفوعات', () => context.go('/planning/obligations')),
-        ],
-      ),
-    );
-  }
-
-  Widget _tab(String label, VoidCallback onTap, {bool active = false}) {
-    return Semantics(
-      button: true,
-      selected: active,
-      child: Material(
-        color: active ? NasehColors.bgSurface : Colors.transparent,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const StadiumBorder(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
-              label,
-              style: active
-                  ? NasehType.bodyStrong.copyWith(color: NasehColors.brand600)
-                  : NasehType.captionMedium.copyWith(color: Colors.white),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -252,7 +171,7 @@ class _Month extends StatelessWidget {
             ],
           ),
         ),
-        _Amount(piastres: comparison.total, currency: dashboard.currency),
+        HeroAmount(piastres: comparison.total, currency: dashboard.currency),
         _Change(
           percent: comparison.changePercent,
           month: periodMonth(dashboard.period),
@@ -282,36 +201,6 @@ class _Month extends StatelessWidget {
       Text(text, style: NasehType.micro.copyWith(color: Colors.white));
 }
 
-class _Amount extends StatelessWidget {
-  const _Amount({required this.piastres, required this.currency});
-
-  final int piastres;
-  final String currency;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        spacing: 8,
-        children: [
-          Text(
-            formatAmount(piastres),
-            textDirection: TextDirection.ltr,
-            style: NasehType.display.copyWith(color: Colors.white),
-          ),
-          Text(
-            currencyLabel(currency),
-            style: NasehType.h3.copyWith(color: Colors.white),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _Change extends StatelessWidget {
   const _Change({required this.percent, required this.month});
 
@@ -333,7 +222,7 @@ class _Change extends StatelessWidget {
       _ =>
         '${formatCount(value.abs())}% ${value > 0 ? 'أكتر' : 'أقل'} من $previous',
     };
-    return _GlassPill(
+    return GlassPill(
       children: [
         if (value != null && value != 0)
           LucideIcon(
@@ -341,7 +230,7 @@ class _Change extends StatelessWidget {
             size: 14,
             color: Colors.white,
           ),
-        _GlassLabel(label),
+        GlassLabel(label),
       ],
     );
   }

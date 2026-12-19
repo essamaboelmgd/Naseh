@@ -40,6 +40,9 @@ String toInputText(int piastres) {
   return '$sign$pounds.$fraction';
 }
 
+/// Western digits and a dot, whatever digits and separators were typed.
+String normalizeNumberText(String text) => _normalizeDigits(text);
+
 String _normalizeDigits(String text) {
   final buffer = StringBuffer();
   for (final unit in text.trim().runes) {

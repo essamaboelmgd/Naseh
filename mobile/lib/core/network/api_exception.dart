@@ -41,6 +41,7 @@ class ApiException implements Exception {
     'FORBIDDEN': 'مش مسموح لك تعمل كده.',
     'NOT_FOUND': 'ملقيناش اللي بتدوّر عليه.',
     'PLAN_LIMIT_REACHED': 'وصلت للحد الأقصى في باقتك.',
+    'CONFLICT': 'العملية دي مش متاحة دلوقتي.',
   };
 
   static const _reasons = {
@@ -55,6 +56,12 @@ class ApiException implements Exception {
     'HAS_DEBTS': 'الشخص ده عليه ديون، امسحها الأول.',
     'SAME_PERSON': 'اختار شخص تاني.',
     'MANAGED_BY_DEBT': 'العملية دي تبع دين، عدّلها من الديون.',
+    'ALREADY_MET': 'السعر وصل للرقم ده بالفعل. اختار رقم تاني.',
+    'EXCEEDS_HELD': 'مش معاك الكمية دي.',
+    'IN_FUTURE': 'التاريخ ده لسه مجاش.',
+    'BEFORE_START': 'النهاية لازم تكون بعد البداية.',
+    'TOO_LONG': 'الشهادة مدتها أقصاها 20 سنة.',
+    'INVALID': 'راجع الكمية اللي كتبتها.',
   };
 }
 
