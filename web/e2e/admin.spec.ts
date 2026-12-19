@@ -55,18 +55,7 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
 
   await page.getByRole('link', { name: 'السجل' }).first().click();
   await expect(page.getByText('تعديل مستخدم').first()).toBeVisible();
-});
 
-test('regular users cannot open the admin console', async ({ page }, info) => {
-  await signIn(page, uniquePhone(info.project.name));
-  await completeSetup(page, 'مستخدم');
-  await page.goto('/admin');
-  await expect(page).toHaveURL(/\/$/);
-});
-
-test('admin records a market quote', async ({ page }, info) => {
-  await signIn(page, adminPhone(info.project.name));
-  await expect(page.getByRole('heading', { name: /عصام/ })).toBeVisible();
   await page.goto('/admin/prices');
   await expect(page.getByRole('heading', { name: 'أسعار الأصول' })).toBeVisible();
   await page.getByLabel('نوع الأصل').selectOption('STOCK');
@@ -77,3 +66,11 @@ test('admin records a market quote', async ({ page }, info) => {
   await expect(page.getByText('COMI', { exact: false }).first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
+
+test('regular users cannot open the admin console', async ({ page }, info) => {
+  await signIn(page, uniquePhone(info.project.name));
+  await completeSetup(page, 'مستخدم');
+  await page.goto('/admin');
+  await expect(page).toHaveURL(/\/$/);
+});
+
