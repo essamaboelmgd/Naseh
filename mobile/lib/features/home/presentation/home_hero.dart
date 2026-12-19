@@ -22,10 +22,16 @@ enum _Figure { spending, income }
 
 /// The green top of the home screen: who, which figure, and its month so far.
 class HomeHero extends StatefulWidget {
-  const HomeHero({super.key, required this.name, required this.dashboard});
+  const HomeHero({
+    super.key,
+    required this.name,
+    required this.dashboard,
+    this.streak,
+  });
 
   final String? name;
   final Dashboard? dashboard;
+  final int? streak;
 
   /// How far the sheet below slides up over the gradient.
   static const overlap = 28.0;
@@ -58,7 +64,10 @@ class _HomeHeroState extends State<HomeHero> {
       child: Column(
         spacing: 14,
         children: [
-          SizedBox(height: 100, child: _TopRow(name: widget.name)),
+          SizedBox(
+            height: 100,
+            child: _TopRow(name: widget.name, streak: widget.streak),
+          ),
           HeroTabRow(
             tabs: [
               HeroTab(
@@ -83,9 +92,10 @@ class _HomeHeroState extends State<HomeHero> {
 }
 
 class _TopRow extends StatelessWidget {
-  const _TopRow({required this.name});
+  const _TopRow({required this.name, this.streak});
 
   final String? name;
+  final int? streak;
 
   @override
   Widget build(BuildContext context) {
@@ -118,10 +128,10 @@ class _TopRow extends StatelessWidget {
         ),
         const Spacer(),
         GlassPill(
-          onTap: () => context.push(SoonFeature.streak.location),
-          children: const [
-            LucideIcon(Lucide.fire, size: 14, color: Colors.white),
-            GlassLabel('قريبًا'),
+          onTap: () => context.push('/daily-review'),
+          children: [
+            const LucideIcon(Lucide.fire, size: 14, color: Colors.white),
+            GlassLabel(streak == null ? '—' : '$streak يوم'),
           ],
         ),
         const SizedBox(width: 8),
@@ -129,7 +139,7 @@ class _TopRow extends StatelessWidget {
           icon: Lucide.bell,
           tooltip: 'التنبيهات',
           style: NasehIconStyle.onBrand,
-          onPressed: () => context.push(SoonFeature.notifications.location),
+          onPressed: () => context.push('/notifications'),
         ),
       ],
     );

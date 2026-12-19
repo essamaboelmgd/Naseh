@@ -1,0 +1,86 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/naseh_design.dart';
+import '../../core/theme/tokens.g.dart';
+import 'native_push_service.dart';
+
+/// Place in the authenticated settings page. No permission is requested on mount.
+class NativePushSettings extends ConsumerStatefulWidget {
+  const NativePushSettings({super.key, required this.userId});
+
+  final String userId;
+
+  @override
+  ConsumerState<NativePushSettings> createState() => _NativePushSettingsState();
+}
+
+class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
+  late final NativePushService _service;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = ref.read(nativePushServiceProvider);
+    unawaited(_service.restore(widget.userId));
+  }
+
+  @override
+  void didUpdateWidget(covariant NativePushSettings oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.userId != widget.userId) {
+      unawaited(_service.restore(widget.userId));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<NativePushState>(
+    stream: _service.changes,
+    initialData: _service.state,
+    builder: (context, snapshot) {
+      final state = snapshot.data ?? _service.state;
+      final description = switch (state.phase) {
+        NativePushPhase.loading => 'جاري التحقق من الإشعارات…',
+        NativePushPhase.unavailable => 'الإشعارات على الجهاز غير متاحة حاليًا.',
+        NativePushPhase.off ||
+        NativePushPhase.on => 'استقبل تنبيهات ناصح على الجهاز.',
+        NativePushPhase.denied =>
+          'اسمح بالإشعارات من إعدادات الجهاز وجرّب تاني.',
+        NativePushPhase.error => 'تعذّر تحديث الإشعارات. جرّب تاني.',
+      };
+      final interactive =
+          state.phase == NativePushPhase.off ||
+          state.phase == NativePushPhase.on ||
+          state.phase == NativePushPhase.denied;
+      return Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SwitchListTile(
+              title: Text('إشعارات الجهاز', style: NasehType.bodyStrong),
+              subtitle: Text(
+                description,
+                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+              ),
+              value: state.enabled,
+              onChanged: interactive
+                  ? (value) => unawaited(
+                      value ? _service.enable() : _service.disable(),
+                    )
+                  : null,
+            ),
+            if (state.phase == NativePushPhase.error)
+              TextButton(
+                onPressed: () => unawaited(_service.restore(widget.userId)),
+                child: const Text('جرّب تاني'),
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}

@@ -12,6 +12,7 @@ import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../accounts/presentation/account_sheet.dart';
 import '../../auth/application/session_controller.dart';
+import '../../daily_review/data/daily_review_provider.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
@@ -44,6 +45,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(meProvider).user;
     final dashboard = ref.watch(dashboardProvider);
+    final streak = ref.watch(dailyReviewProvider).value?.streak;
     final data = dashboard.value;
 
     return Scaffold(
@@ -58,6 +60,7 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 HomeHero(
                   name: user.name,
+                  streak: streak,
                   dashboard: data != null && data.hasAccounts ? data : null,
                 ),
                 _Sheet(

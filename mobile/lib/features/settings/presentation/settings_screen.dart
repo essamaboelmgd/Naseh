@@ -12,6 +12,7 @@ import '../../../core/widgets/naseh_toggle.dart';
 import '../../soon/coming_soon_screen.dart';
 import '../../capture/presentation/capture_flow.dart';
 import '../../subscription/data/subscription_models.dart';
+import '../../push/native_push_settings.dart';
 import 'settings_widgets.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/presentation/setup_screen.dart';
@@ -126,6 +127,11 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
             ],
+          ),
+          const SizedBox(height: 12),
+          SettingsSection(
+            title: 'الإشعارات',
+            rows: [NativePushSettings(userId: user.id)],
           ),
           const SizedBox(height: 12),
           SettingsSection(

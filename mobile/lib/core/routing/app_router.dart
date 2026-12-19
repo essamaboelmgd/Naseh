@@ -33,6 +33,10 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/telegram/presentation/telegram_screen.dart';
 import '../../features/soon/coming_soon_screen.dart';
 import '../../features/assistant/presentation/assistant_screen.dart';
+import '../../features/daily_review/presentation/daily_review_screen.dart';
+import '../../features/family/presentation/family_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/organizer/presentation/organizer_screen.dart';
 import '../../features/splits/presentation/split_builder_screen.dart';
 import '../../features/splits/presentation/split_detail_screen.dart';
 import '../../features/splits/presentation/splits_screen.dart';
@@ -120,6 +124,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
+              GoRoute(
+                path: '/daily-review',
+                builder: (_, _) => const DailyReviewScreen(),
+              ),
+              GoRoute(path: '/family', builder: (_, _) => const FamilyScreen()),
+              GoRoute(
+                path: '/notifications',
+                builder: (context, _) => NotificationsScreen(
+                  onSettings: () => context.go('/settings'),
+                ),
+              ),
             ],
           ),
           StatefulShellBranch(
@@ -157,6 +172,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, _) => const ObligationsScreen(),
                   ),
                 ],
+              ),
+              GoRoute(
+                path: '/tasks',
+                builder: (_, _) => const OrganizerScreen(),
               ),
             ],
           ),

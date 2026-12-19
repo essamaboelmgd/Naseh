@@ -1,0 +1,445 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/format.dart';
+import '../../../core/format/money.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
+import '../data/family_repository.dart';
+
+enum FamilyEditMode { create, edit, join }
+
+Future<void> _familySheet(BuildContext context, Widget child) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+
+Future<void> showFamilyEditor(
+  BuildContext context,
+  FamilyEditMode mode, {
+  Family? family,
+}) => _familySheet(context, _FamilyEditor(mode: mode, family: family));
+
+Future<void> showFamilyManagement(BuildContext context) =>
+    _familySheet(context, const _FamilyManagement());
+
+Future<void> showFamilyInvite(BuildContext context) =>
+    _familySheet(context, const _InviteSheet());
+
+Future<void> showFamilyExpenses(BuildContext context, Family family) =>
+    _familySheet(context, _ExpensesSheet(family: family));
+
+class _FamilyEditor extends ConsumerStatefulWidget {
+  const _FamilyEditor({required this.mode, this.family});
+  final FamilyEditMode mode;
+  final Family? family;
+
+  @override
+  ConsumerState<_FamilyEditor> createState() => _FamilyEditorState();
+}
+
+class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
+  final _form = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.family?.name);
+  late final _budget = TextEditingController(
+    text: widget.family == null ? '' : toInputText(widget.family!.budget),
+  );
+  final _code = TextEditingController();
+  String _currency = 'EGP';
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _budget.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final repo = ref.read(familyRepositoryProvider);
+    try {
+      if (widget.mode == FamilyEditMode.join) {
+        await repo.join(_code.text.trim());
+      } else {
+        final body = <String, Object?>{
+          'name': _name.text.trim(),
+          'budget': parsePiastres(_budget.text)!,
+          if (widget.mode == FamilyEditMode.create) 'currency': _currency,
+        };
+        if (widget.mode == FamilyEditMode.create) {
+          await repo.create(body);
+        } else {
+          await repo.update(body);
+        }
+      }
+      if (!mounted) return;
+      ref.invalidate(familyProvider);
+      Navigator.of(context).pop();
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final joining = widget.mode == FamilyEditMode.join;
+    return Form(
+      key: _form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(switch (widget.mode) {
+            FamilyEditMode.create => 'عيلة جديدة',
+            FamilyEditMode.edit => 'تعديل ميزانية العيلة',
+            FamilyEditMode.join => 'انضم للعيلة',
+          }, style: NasehType.h2),
+          const SizedBox(height: 16),
+          if (joining)
+            TextFormField(
+              controller: _code,
+              decoration: const InputDecoration(labelText: 'كود الدعوة'),
+              textDirection: TextDirection.ltr,
+              validator: (v) =>
+                  RegExp(r'^[a-f0-9]{64}$').hasMatch(v?.trim() ?? '')
+                  ? null
+                  : 'اكتب كود دعوة صحيح.',
+            )
+          else ...[
+            TextFormField(
+              controller: _name,
+              maxLength: 60,
+              decoration: const InputDecoration(labelText: 'اسم العيلة'),
+              validator: (v) => (v?.trim().length ?? 0) < 2
+                  ? 'اكتب اسم من حرفين على الأقل.'
+                  : null,
+            ),
+            TextFormField(
+              controller: _budget,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(labelText: 'الميزانية الشهرية'),
+              validator: (v) =>
+                  parsePiastres(v ?? '') == null ? 'اكتب ميزانية صحيحة.' : null,
+            ),
+            if (widget.mode == FamilyEditMode.create) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _currency,
+                decoration: const InputDecoration(labelText: 'العملة'),
+                items: [
+                  for (final code in ['EGP', 'USD', 'EUR', 'SAR'])
+                    DropdownMenuItem(
+                      value: code,
+                      child: Text(currencyLabel(code)),
+                    ),
+                ],
+                onChanged: _busy ? null : (v) => setState(() => _currency = v!),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'مشاركة مصروفاتك مقفولة افتراضيًا.',
+                style: NasehType.caption,
+              ),
+            ],
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Text(_error!, style: const TextStyle(color: NasehColors.danger500)),
+          ],
+          const SizedBox(height: 20),
+          NasehButton(
+            label: joining ? 'انضم' : 'احفظ',
+            loading: _busy,
+            onPressed: _save,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FamilyManagement extends ConsumerStatefulWidget {
+  const _FamilyManagement();
+
+  @override
+  ConsumerState<_FamilyManagement> createState() => _FamilyManagementState();
+}
+
+class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _run(
+    Future<void> Function() action, {
+    bool close = false,
+  }) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action();
+      if (!mounted) return;
+      ref.invalidate(familyProvider);
+      if (close) Navigator.of(context).pop();
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _sharing(bool value) async {
+    if (value) {
+      final confirmed = await showNasehConfirm(
+        context,
+        title: 'تشارك مصروفاتك؟',
+        message:
+            'كل أعضاء العيلة هيقدروا يشوفوا مبالغ مصروفاتك وعناوينها خلال الشهر ده. تقدر تقفل المشاركة في أي وقت.',
+        confirmLabel: 'فعّل المشاركة',
+        destructive: false,
+      );
+      if (!mounted || !confirmed) return;
+    }
+    await _run(() => ref.read(familyRepositoryProvider).sharing(value));
+  }
+
+  Future<void> _remove(FamilyMember member) async {
+    final confirmed = await showNasehConfirm(
+      context,
+      title: 'تشيل العضو؟',
+      message: 'هيتم إزالة ${member.name} من العيلة.',
+      confirmLabel: 'شيل العضو',
+    );
+    if (!mounted || !confirmed) return;
+    await _run(
+      () => ref.read(familyRepositoryProvider).removeMember(member.id),
+    );
+  }
+
+  Future<void> _exit(bool owner) async {
+    final confirmed = await showNasehConfirm(
+      context,
+      title: owner ? 'تمسح العيلة؟' : 'تسيب العيلة؟',
+      message: owner
+          ? 'هيتم حذف ميزانية العيلة وإزالة كل الأعضاء.'
+          : 'مصروفاتك هتتوقف عن المشاركة مع العيلة.',
+      confirmLabel: owner ? 'امسح العيلة' : 'سيب العيلة',
+    );
+    if (!mounted || !confirmed) return;
+    final repo = ref.read(familyRepositoryProvider);
+    await _run(owner ? repo.delete : repo.leave, close: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(familyProvider);
+    final family = state.value;
+    if (state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (family == null || state.hasError) {
+      return TextButton(
+        onPressed: () => ref.invalidate(familyProvider),
+        child: const Text('جرّب تاني'),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('إدارة العيلة', style: NasehType.h2),
+        SwitchRow(
+          title: 'شارك مصروفاتك',
+          subtitle:
+              'لما تفعّلها، أعضاء العيلة يشوفوا مبالغ مصروفاتك وعناوينها للشهر ده.',
+          value: family.shareSpending,
+          onChanged: _busy ? null : _sharing,
+        ),
+        Text(
+          'الأعضاء · ${family.members.length} من ${family.memberLimit}',
+          style: NasehType.bodyStrong,
+        ),
+        for (final member in family.members)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${member.name}${member.isMe ? ' (أنت)' : ''}',
+                  style: NasehType.body,
+                ),
+              ),
+              if (family.owner && !member.isMe && !member.owner)
+                TextButton(
+                  onPressed: _busy ? null : () => _remove(member),
+                  child: const Text('شيل'),
+                ),
+            ],
+          ),
+        if (family.owner) ...[
+          TextButton(
+            onPressed: _busy ? null : () => showFamilyInvite(context),
+            child: const Text('ادعي عضو'),
+          ),
+          TextButton(
+            onPressed: _busy
+                ? null
+                : () => showFamilyEditor(
+                    context,
+                    FamilyEditMode.edit,
+                    family: family,
+                  ),
+            child: const Text('تعديل الميزانية'),
+          ),
+        ],
+        if (_error != null)
+          Text(_error!, style: const TextStyle(color: NasehColors.danger500)),
+        NasehButton(
+          label: family.owner ? 'امسح العيلة' : 'سيب العيلة',
+          variant: NasehButtonVariant.danger,
+          loading: _busy,
+          onPressed: () => _exit(family.owner),
+        ),
+      ],
+    );
+  }
+}
+
+class _InviteSheet extends ConsumerStatefulWidget {
+  const _InviteSheet();
+
+  @override
+  ConsumerState<_InviteSheet> createState() => _InviteSheetState();
+}
+
+class _InviteSheetState extends ConsumerState<_InviteSheet> {
+  FamilyInvite? _invite;
+  bool _busy = false;
+  bool _copied = false;
+  String? _error;
+
+  Future<void> _generate() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final invite = await ref.read(familyRepositoryProvider).invite();
+      if (mounted) {
+        setState(() {
+          _invite = invite;
+          _copied = false;
+        });
+      }
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: _invite!.code));
+    if (mounted) setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text('دعوة للعيلة', style: NasehType.h2),
+      const SizedBox(height: 8),
+      Text(
+        'الكود صالح لمرة واحدة لمدة 24 ساعة. إنشاء كود جديد يلغي القديم.',
+        style: NasehType.body,
+      ),
+      if (_invite case final invite?) ...[
+        const SizedBox(height: 12),
+        SelectableText(invite.code, textDirection: TextDirection.ltr),
+        Text(
+          'ينتهي في ${formatDate(invite.expiresAt)} · ${formatTime(invite.expiresAt)}',
+          style: NasehType.caption,
+        ),
+        const SizedBox(height: 8),
+        NasehButton(label: _copied ? 'اتنسخ' : 'انسخ الكود', onPressed: _copy),
+      ],
+      if (_error != null)
+        Text(_error!, style: const TextStyle(color: NasehColors.danger500)),
+      const SizedBox(height: 12),
+      NasehButton(
+        label: _invite == null ? 'اعمل كود دعوة' : 'اعمل كود جديد',
+        loading: _busy,
+        onPressed: _generate,
+      ),
+    ],
+  );
+}
+
+class _ExpensesSheet extends StatelessWidget {
+  const _ExpensesSheet({required this.family});
+  final Family family;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text('المصروفات المشتركة', style: NasehType.h2),
+      if (family.recent.isEmpty)
+        const Text('مفيش مصروفات مشتركة الشهر ده.')
+      else
+        for (final expense in family.recent)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              expense.title ?? (expense.type == 'REFUND' ? 'استرداد' : 'مصروف'),
+            ),
+            subtitle: Text(
+              [
+                for (final member in family.members)
+                  if (member.id == expense.memberId) member.name,
+                if (expense.type == 'REFUND') 'استرداد',
+                formatDate(expense.occurredAt),
+              ].join(' · '),
+            ),
+            trailing: Text(
+              formatMoney(expense.amount, currency: family.currency),
+            ),
+          ),
+    ],
+  );
+}

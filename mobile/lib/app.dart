@@ -11,6 +11,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/application/session_controller.dart';
 import 'features/capture/presentation/capture_flow.dart';
 import 'features/lock/application/lock_controller.dart';
+import 'features/push/native_push_service.dart';
 
 class NasehApp extends ConsumerStatefulWidget {
   const NasehApp({super.key});
@@ -23,6 +24,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
   late final AppLifecycleListener _lifecycle;
   static const _capture = NativeCaptureBridge();
   StreamSubscription<void>? _sharedEvents;
+  StreamSubscription<void>? _notificationEvents;
   bool _draining = false;
   bool _scheduled = false;
   DateTime? _hiddenAt;
@@ -34,6 +36,10 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       (_) => _scheduleShared(),
       onError: (Object _) {},
     );
+    _notificationEvents = ref
+        .read(nativePushServiceProvider)
+        .notificationOpens
+        .listen((_) => _scheduleNotification());
     _lifecycle = AppLifecycleListener(
       onHide: () => _hiddenAt = DateTime.now(),
       onShow: () {
@@ -50,6 +56,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
   @override
   void dispose() {
     _sharedEvents?.cancel();
+    _notificationEvents?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -57,12 +64,25 @@ class _NasehAppState extends ConsumerState<NasehApp> {
   @override
   Widget build(BuildContext context) {
     ref.listen(sessionProvider, (previous, next) {
+      final before = previous?.value;
+      final after = next.value;
+      if (after is SignedIn &&
+          (before is! SignedIn || before.me.user.id != after.me.user.id)) {
+        unawaited(
+          resumeNativePush(ref, after.me.user.id).then((_) {
+            if (mounted) _scheduleNotification();
+          }),
+        );
+      }
       if (previous?.value is SignedIn && next.value is SignedOut) {
         unawaited(_discardShared());
       }
       _scheduleShared();
     });
-    ref.listen(lockProvider, (_, _) => _scheduleShared());
+    ref.listen(lockProvider, (_, _) {
+      _scheduleShared();
+      _scheduleNotification();
+    });
     _scheduleShared();
     return MaterialApp.router(
       title: 'ناصح',
@@ -73,6 +93,20 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
     );
+  }
+
+  void _scheduleNotification() {
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ref.read(lockProvider).value != LockStatus.unlocked) {
+        return;
+      }
+      final session = ref.read(sessionProvider).value;
+      if (session is! SignedIn || !session.me.user.onboarded) return;
+      final route = ref.read(nativePushServiceProvider).takeNotificationRoute();
+      if (route != null) ref.read(routerProvider).go(route);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _scheduleShared() {

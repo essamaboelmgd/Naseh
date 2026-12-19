@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../subscription/data/subscription_models.dart';
+import '../../push/native_push_service.dart';
 import '../data/auth_models.dart';
 import '../data/auth_repository.dart';
 
@@ -74,6 +75,10 @@ class SessionController extends AsyncNotifier<Session> {
   }
 
   Future<void> signOut({bool everywhere = false}) async {
+    final current = state.value;
+    if (current is SignedIn) {
+      await cleanupNativePushBeforeSignOut(ref, current.me.user.id);
+    }
     if (everywhere) {
       await _auth.signOutEverywhere();
     } else {

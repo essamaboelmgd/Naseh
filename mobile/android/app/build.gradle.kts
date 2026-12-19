@@ -1,8 +1,26 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val firebaseDefines = providers.gradleProperty("dart-defines").orNull
+    ?.split(",")
+    ?.mapNotNull { encoded ->
+        runCatching {
+            String(Base64.getDecoder().decode(encoded), Charsets.UTF_8).split("=", limit = 2)
+        }.getOrNull()?.takeIf { it.size == 2 }
+    }
+    ?.associate { it[0] to it[1] }
+    .orEmpty()
+val firebaseAndroidOptions = mapOf(
+    "google_app_id" to firebaseDefines["NASEH_FIREBASE_ANDROID_APP_ID"],
+    "google_api_key" to firebaseDefines["NASEH_FIREBASE_ANDROID_API_KEY"],
+    "gcm_defaultSenderId" to firebaseDefines["NASEH_FIREBASE_SENDER_ID"],
+    "project_id" to firebaseDefines["NASEH_FIREBASE_PROJECT_ID"],
+)
 
 val signingValues = listOf(
     "NASEH_KEYSTORE_PATH",
@@ -39,6 +57,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        if (firebaseAndroidOptions.values.all { !it.isNullOrBlank() }) {
+            firebaseAndroidOptions.forEach { (name, value) ->
+                resValue("string", name, value!!)
+            }
+        }
     }
 
     signingConfigs {

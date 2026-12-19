@@ -45,11 +45,20 @@ jobs:
           NASEH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           API_URL: ${{ vars.API_URL }}
           WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          NASEH_FIREBASE_PROJECT_ID: ${{ vars.NASEH_FIREBASE_PROJECT_ID }}
+          NASEH_FIREBASE_SENDER_ID: ${{ vars.NASEH_FIREBASE_SENDER_ID }}
+          NASEH_FIREBASE_ANDROID_API_KEY: ${{ vars.NASEH_FIREBASE_ANDROID_API_KEY }}
+          NASEH_FIREBASE_ANDROID_APP_ID: ${{ vars.NASEH_FIREBASE_ANDROID_APP_ID }}
         run: |
           flutter pub get
           flutter test --exclude-tags golden
-          flutter build apk --release --dart-define="API_URL=$API_URL" --dart-define="WEB_ORIGIN=$WEB_ORIGIN"
-          flutter build appbundle --release --dart-define="API_URL=$API_URL" --dart-define="WEB_ORIGIN=$WEB_ORIGIN"
+          defines=(--dart-define="API_URL=$API_URL" --dart-define="WEB_ORIGIN=$WEB_ORIGIN"
+            --dart-define="NASEH_FIREBASE_PROJECT_ID=$NASEH_FIREBASE_PROJECT_ID"
+            --dart-define="NASEH_FIREBASE_SENDER_ID=$NASEH_FIREBASE_SENDER_ID"
+            --dart-define="NASEH_FIREBASE_ANDROID_API_KEY=$NASEH_FIREBASE_ANDROID_API_KEY"
+            --dart-define="NASEH_FIREBASE_ANDROID_APP_ID=$NASEH_FIREBASE_ANDROID_APP_ID")
+          flutter build apk --release "${defines[@]}"
+          flutter build appbundle --release "${defines[@]}"
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}

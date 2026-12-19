@@ -91,7 +91,20 @@ jobs:
         run: dart format --output=none --set-exit-if-changed $(find lib test -name '*.dart' ! -name '*.g.dart')
       - run: flutter analyze
       - run: flutter test --exclude-tags golden
-      - run: flutter build apk --release --dart-define=API_URL=${{ vars.API_URL || 'http://10.0.2.2:4000' }}
+      - name: Build review APK
+        env:
+          API_URL: ${{ vars.API_URL || 'http://10.0.2.2:4000' }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          NASEH_FIREBASE_PROJECT_ID: ${{ vars.NASEH_FIREBASE_PROJECT_ID }}
+          NASEH_FIREBASE_SENDER_ID: ${{ vars.NASEH_FIREBASE_SENDER_ID }}
+          NASEH_FIREBASE_ANDROID_API_KEY: ${{ vars.NASEH_FIREBASE_ANDROID_API_KEY }}
+          NASEH_FIREBASE_ANDROID_APP_ID: ${{ vars.NASEH_FIREBASE_ANDROID_APP_ID }}
+        run: |
+          flutter build apk --release --dart-define="API_URL=$API_URL" --dart-define="WEB_ORIGIN=$WEB_ORIGIN" \
+            --dart-define="NASEH_FIREBASE_PROJECT_ID=$NASEH_FIREBASE_PROJECT_ID" \
+            --dart-define="NASEH_FIREBASE_SENDER_ID=$NASEH_FIREBASE_SENDER_ID" \
+            --dart-define="NASEH_FIREBASE_ANDROID_API_KEY=$NASEH_FIREBASE_ANDROID_API_KEY" \
+            --dart-define="NASEH_FIREBASE_ANDROID_APP_ID=$NASEH_FIREBASE_ANDROID_APP_ID"
       - uses: actions/upload-artifact@v4
         with:
           name: naseh-apk

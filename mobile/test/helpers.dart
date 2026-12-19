@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart' show WidgetTester, addTearDown;
 import 'package:naseh/core/storage/secure_store.dart';
 import 'package:naseh/core/theme/app_theme.dart';
 import 'package:naseh/features/auth/data/auth_models.dart';
+import 'package:naseh/features/daily_review/data/daily_review_provider.dart';
+import 'package:naseh/features/daily_review/data/daily_review_repository.dart';
 import 'package:naseh/features/lock/data/biometrics.dart';
 import 'package:naseh/features/subscription/data/subscription_models.dart';
 
@@ -75,7 +77,18 @@ Me testMe({
 /// Wraps [child] the way the real app does: Arabic, RTL, Naseh theme.
 Widget testApp(Widget child, {List<Override> overrides = const []}) =>
     ProviderScope(
-      overrides: overrides,
+      overrides: [
+        dailyReviewProvider.overrideWith(
+          (ref) async => DailyReview(
+            date: DateTime(2026, 12, 19),
+            streak: 3,
+            days: const [],
+            transactions: const [],
+            reviewed: false,
+          ),
+        ),
+        ...overrides,
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),

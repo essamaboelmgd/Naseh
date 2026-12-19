@@ -1,0 +1,151 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/money.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../finance/application/finance_actions.dart';
+import '../../finance/application/finance_providers.dart';
+import '../../finance/data/finance_models.dart';
+import '../../finance/presentation/finance_widgets.dart';
+import '../../record/application/record_form.dart';
+
+class QuickExpenseDialog extends ConsumerStatefulWidget {
+  const QuickExpenseDialog({super.key, required this.title});
+
+  final String title;
+
+  @override
+  ConsumerState<QuickExpenseDialog> createState() => _QuickExpenseDialogState();
+}
+
+class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
+  final _amount = TextEditingController();
+  String? _account;
+  String? _category;
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final amount = parsePiastres(_amount.text);
+    if (amount == null || _account == null || _category == null) {
+      setState(() => _error = 'اكتب المبلغ واختار الحساب والفئة.');
+      return;
+    }
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final form = RecordForm(
+      type: RecordType.expense,
+      occurredAt: DateTime.now(),
+      amount: toInputText(amount),
+      accountId: _account!,
+      categoryId: _category!,
+      title: widget.title,
+    );
+    try {
+      await ref
+          .read(financeActionsProvider)
+          .createTransaction(toCreateBody(form, needsToAmount: false));
+      if (mounted) Navigator.of(context).pop();
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = errorMessage(error);
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final list = accounts.value?.accounts;
+    final cats = categories.value;
+    final error = accounts.error ?? categories.error;
+    return AlertDialog(
+      title: Text('سجّل ${widget.title}'),
+      content: SingleChildScrollView(
+        child: list == null || cats == null
+            ? AsyncBody(
+                error: error == null ? null : errorMessage(error),
+                onRetry: () {
+                  ref
+                    ..invalidate(accountsProvider)
+                    ..invalidate(categoriesProvider);
+                },
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: _amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(labelText: 'المبلغ'),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _account,
+                    decoration: const InputDecoration(labelText: 'الحساب'),
+                    items: [
+                      for (final account in list.where((a) => !a.archived))
+                        DropdownMenuItem(
+                          value: account.id,
+                          child: Text(account.name),
+                        ),
+                    ],
+                    onChanged: _saving
+                        ? null
+                        : (value) => setState(() => _account = value),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _category,
+                    decoration: const InputDecoration(labelText: 'الفئة'),
+                    items: [
+                      for (final category in cats.where(
+                        (c) => !c.archived && c.kind == CategoryKind.expense,
+                      ))
+                        DropdownMenuItem(
+                          value: category.id,
+                          child: Text(category.ref.name),
+                        ),
+                    ],
+                    onChanged: _saving
+                        ? null
+                        : (value) => setState(() => _category = value),
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 12),
+                    Text(_error!),
+                  ],
+                  const SizedBox(height: 16),
+                  NasehButton(
+                    label: 'سجّل المصروف',
+                    onPressed: _save,
+                    loading: _saving,
+                  ),
+                ],
+              ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          child: const Text('إلغاء'),
+        ),
+      ],
+    );
+  }
+}
