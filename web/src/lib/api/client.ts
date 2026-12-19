@@ -9,20 +9,60 @@ export async function fetchWithRefresh(
   init?: RequestInit,
 ): Promise<Response> {
   const request = new Request(input, init);
+  const revision = session.currencyRevision();
+  if (
+    revision !== null &&
+    request.method !== 'GET' &&
+    request.method !== 'HEAD' &&
+    !request.headers.has('Currency-Revision')
+  ) {
+    request.headers.set('Currency-Revision', String(revision));
+  }
+  const path = new URL(request.url).pathname;
+  const profileWrite =
+    (request.method === 'PATCH' && path.endsWith('/v1/me')) ||
+    (request.method === 'POST' && path.endsWith('/v1/me/onboarding'));
+  const changesCurrency =
+    profileWrite &&
+    Boolean(
+      (
+        (await request
+          .clone()
+          .json()
+          .catch(() => null)) as { currency?: string } | null
+      )?.currency,
+    );
   if (session.shouldRefresh() && (await session.refresh())) {
     request.headers.set('Authorization', `Bearer ${session.accessToken() ?? ''}`);
   }
   const retry = request.clone();
-  const response = await fetch(request);
+  let response = await fetch(request);
 
-  const path = new URL(request.url).pathname;
-  if (response.status !== 401 || NO_RETRY.some((prefix) => path.startsWith(prefix)))
-    return response;
+  if (response.status === 401 && !NO_RETRY.some((prefix) => path.startsWith(prefix))) {
+    const refreshed = await session.refresh();
+    if (refreshed) {
+      retry.headers.set('Authorization', `Bearer ${session.accessToken() ?? ''}`);
+      response = await fetch(retry);
+    }
+  }
 
-  const refreshed = await session.refresh();
-  if (!refreshed) return response;
-  retry.headers.set('Authorization', `Bearer ${session.accessToken() ?? ''}`);
-  return fetch(retry);
+  if (response.ok && changesCurrency) {
+    const body = (await response
+      .clone()
+      .json()
+      .catch(() => null)) as { user?: { currencyRevision?: number } } | null;
+    if (typeof body?.user?.currencyRevision === 'number')
+      session.adoptCurrencyRevision(body.user.currencyRevision);
+    await session.refresh();
+  }
+  if (response.status === 409) {
+    const body = (await response
+      .clone()
+      .json()
+      .catch(() => null)) as { error?: { details?: { reason?: string } } } | null;
+    if (body?.error?.details?.reason === 'STALE_CURRENCY') await session.refresh();
+  }
+  return response;
 }
 
 client.setConfig({

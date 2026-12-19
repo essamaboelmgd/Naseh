@@ -36,6 +36,7 @@ const me: Me = {
     email: 'test@example.com',
     role: 'USER',
     currency: 'EGP',
+    currencyRevision: 0,
     salaryDay: 25,
     locale: 'en',
     theme: 'system',

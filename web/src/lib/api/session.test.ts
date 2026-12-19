@@ -11,6 +11,21 @@ afterEach(() => {
 });
 
 describe('session refresh', () => {
+  it('keeps the form currency revision through token refreshes', () => {
+    session.signIn({
+      accessToken: 'one',
+      accessTokenExpiresIn: 120,
+      user: { id: 'a', currencyRevision: 2 },
+    });
+    session.signIn({
+      accessToken: 'two',
+      accessTokenExpiresIn: 120,
+      user: { id: 'a', currencyRevision: 3 },
+    });
+    expect(session.currencyRevision()).toBe(2);
+    session.adoptCurrencyRevision(3);
+    expect(session.currencyRevision()).toBe(3);
+  });
   it('refreshes near the server-provided expiry and clears the deadline on logout', () => {
     vi.useFakeTimers();
     try {

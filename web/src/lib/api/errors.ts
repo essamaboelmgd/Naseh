@@ -40,6 +40,9 @@ export async function unwrap<T>(request: Promise<Result<T>>): Promise<T> {
 }
 
 const REASONS: Record<string, string> = {
+  STALE_CURRENCY: 'عملة الحساب الأساسية اتغيرت. حدّث الصفحة وراجع العملية من جديد.',
+  CURRENCY_REVISION_REQUIRED: 'حدّث الصفحة قبل تسجيل العملية.',
+  AMOUNT_OUT_OF_RANGE: 'الإجمالي أكبر من الحد اللي نقدر نحسبه بدقة.',
   NOTE_REQUIRED: 'اكتب الفلوس دي راحت في إيه.',
   FUTURE_DATE: 'التاريخ ده لسه مجاش.',
   SAME_ACCOUNT: 'اختار حسابين مختلفين.',

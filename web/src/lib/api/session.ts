@@ -19,6 +19,7 @@ let refreshing: Promise<boolean> | null = null;
 let accessExpiresAt = 0;
 let refreshWindowMs = 0;
 let ownerId: string | null = null;
+let currencyRevision: number | null = null;
 let generation = 0;
 
 const configuredEarlySeconds = Number(import.meta.env.VITE_REFRESH_EARLY_SECONDS ?? 30);
@@ -80,15 +81,23 @@ export const session = {
     return () => listeners.delete(listener);
   },
   accessToken: () => state.accessToken,
+  currencyRevision: () => currencyRevision,
+  adoptCurrencyRevision: (revision: number) => {
+    currencyRevision = revision;
+  },
   shouldRefresh: () =>
     state.status === 'signed-in' &&
     refreshWindowMs > 0 &&
     Date.now() >= accessExpiresAt - refreshWindowMs,
   signIn: (
-    auth: Pick<AuthSession, 'accessToken' | 'accessTokenExpiresIn'> & { user?: { id: string } },
+    auth: Pick<AuthSession, 'accessToken' | 'accessTokenExpiresIn'> & {
+      user?: { id: string; currencyRevision?: number };
+    },
   ) => {
     generation++;
     if (auth.user?.id && ownerId && auth.user.id !== ownerId) clearFinancialKeys();
+    if (!ownerId || ownerId !== auth.user?.id)
+      currencyRevision = auth.user?.currencyRevision ?? null;
     ownerId = auth.user?.id ?? ownerId;
     setFinancialOwner(ownerId);
     const lifetimeMs = auth.accessTokenExpiresIn * 1000;
@@ -100,6 +109,7 @@ export const session = {
     generation++;
     clearFinancialKeys();
     ownerId = null;
+    currencyRevision = null;
     accessExpiresAt = 0;
     refreshWindowMs = 0;
     set({ status: 'signed-out', accessToken: null });

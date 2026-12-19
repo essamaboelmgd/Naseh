@@ -70,7 +70,7 @@ describe('transaction drafts', () => {
     await user.click(within(dialog).getByRole('button', { name: 'أكّد وأرسل' }));
     await waitFor(() => expect(removeDraft).toHaveBeenCalledWith('user-1', 'mutation-1'));
     expect(postSyncTransactions).toHaveBeenCalledTimes(2);
-    expect(vi.mocked(postSyncTransactions).mock.calls.map(([options]) => options?.body)).toEqual(
+    expect(vi.mocked(postSyncTransactions).mock.calls.map(([options]) => options.body)).toEqual(
       [1, 2].map(() => ({ mutationId: draft.mutationId, transaction: draft.transaction })),
     );
     expect(markAttempted).toHaveBeenCalledWith('user-1', 'mutation-1');
