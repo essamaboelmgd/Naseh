@@ -1,5 +1,28 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · Stale currency protection
+
+- Added the `User.currencyRevision` migration and exposed `user.currencyRevision` in profile and session responses. It increments on each actual currency change, including a return to the original currency. Access tokens sign both currency and revision at issuance and refresh.
+- Database-backed financial writes and currency changes require `Currency-Revision` from the form when it opened. The server compares the header and signed claims under the User lock in the same transaction as the mutation, before idempotency replay. Nested transaction scopes reuse the enclosing transaction. Currency changes take the stronger profile lock upfront.
+- Stale claims or form revisions return 409 with `error.details.reason = STALE_CURRENCY`. Missing headers return 409 with `CURRENCY_REVISION_REQUIRED`. Clients must preserve the form revision across automatic refresh and review stale amounts before resubmitting. Reads and unrelated preferences remain available. External assistant requests and statement extraction stay outside the transaction.
+- Updated currency-dependent test sessions and added regression tests for stale creates, updates, profile changes, keyed retries, sync, legacy tokens, automatic refresh, return to the original currency and concurrent profile changes. The test harness supplies the token revision for newly opened test forms unless overridden.
+- Five focused suites reported 34 passing tests on embedded PostgreSQL with the native Vitest loader. The Windows process remained open during teardown and was interrupted after the passing summary.
+- Server type checking and scoped ESLint passed after correcting the test polling loop. The OpenAPI document was regenerated for the revision field and header.
+- No commit. Apply the database migration before deploying. Internal jobs and public links do not use access-token currency claims. The guard covers the mounted financial routes listed in `currency-writes.ts`, which must be updated for new financial domains.
+
+## 2026-12-19 · Codex · Financial review net worth and profile
+
+- Updated `server/src/modules/networth/` to separate EGP holdings and foreign assets and liabilities, and read accounts, debts and installments in one repeatable-read transaction. The API now returns `otherCurrencyLiabilities` grouped by currency.
+- Updated `server/src/modules/holdings/` to report EGP explicitly, remove valuation clamping and reject values beyond the exact JSON integer range. Updated `server/src/modules/users/` to guard profile currency changes against existing currency-dependent records and concurrent inserts. Regenerated `shared/openapi.json` and `web/src/lib/api/generated/types.gen.ts`. No Prisma schema changes.
+- Added `server/test/financial-review-networth.test.ts` for currency separation, concurrent reads and profile changes, guard coverage and valuation limits. Focused net-worth and profile tests passed with the native Vitest configuration loader after the default loader hit a Windows permission error. The test processes printed passing summaries but remained open during teardown and were interrupted. Server type checking and scoped lint passed.
+- Popper quota integration should acquire the existing `User` lock first, before record locks and before quota or profile-currency reads. Profile currency changes take `FOR UPDATE` on that same row, and snapshot writes use the existing user lock. Stale clients can still submit implicit amounts after a currency change without a currency or version precondition. See `FINANCIAL-REVIEW.md` for limits. No commit.
+
+## 2026-12-19 · Codex · Telegram debt and organizer commands
+
+- Added /debt, /repay, /task and /appointment previews, explicit confirmation and durable replay protection in the server Telegram module. /debts now shows open debt IDs. Added a TelegramAction migration and transaction-aware organizer creation; debt recording and payments reuse the debt service.
+- Confirmation checks the linked owner, expiry, account and current debt under locks. Undo is available for unchanged tasks and appointments for ten minutes. Financial changes must be reviewed and reversed in Naseh.
+- Added focused Telegram integration tests for concurrent confirmations, stale and foreign debts, expiry, replay and task undo. Nine tests passed with embedded PostgreSQL using `--configLoader native`. The default config loader hit Windows EPERM. Server typecheck and scoped lint passed before the final task undo field checks. No commit or client changes by this agent. Independent financial review remains pending.
+
 ## 2026-12-19 · Codex · Phases 11–12 integration
 
 - Connected account preferences to web and mobile themes and language. Added reviewed offline transaction drafts, with explicit confirmation and a stable retry identifier. Browser drafts are encrypted in IndexedDB and cleared on logout. The device and same-origin code can still access local data.
@@ -206,3 +229,34 @@ Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before work
 - Kept the Figma light colors and intentional brand gradients and illustration colors. User-entered values remain rendered as supplied.
 - Focused Dart analysis of mobile features completed with no errors or warnings and six informational hints. Two focused localization and presentation widget tests passed. No full suite or commit.
 - Remaining gaps include interpolated captions and date formatting in several feature screens, some labels returned by context-free style helpers, and device-level dark-mode and English layout review. These need a follow-up visual pass.
+
+## 2026-12-19 · Codex · F-07 online financial idempotency
+
+- Added the financial request table and migration, transaction-aware service access, response replay and payload conflict checks. Wired transaction creation, refunds, trades, debt payments and settlements, contributions, recurring actions and splits.
+- Web and Flutter retain user-scoped hashed fingerprints and retry keys across uncertain outcomes. Web uses tab session storage where available and Flutter uses secure storage. Logout clears the keys. Older clients may omit the header and remain unprotected.
+- Regenerated the OpenAPI contract and web types. Focused database tests and web retry tests passed. Flutter formatting passed. Flutter tests and analysis could not run here because SDK cache access and workspace link resolution were denied.
+- To verify, deploy the migration and repeat a keyed request with the same payload. Confirm the response is unchanged and the balance moves once. Change the payload with the same key and expect 409. No full suite, Docker or commit.
+
+- Verification follow-up: six database tests passed, including trades, debt payments and splits. The test process remained open after reporting results and was stopped. Five focused web tests passed using a temporary configuration without the unavailable native Vite plugin. Web typecheck and scoped lint passed.
+- The latest server typecheck reports a nullable JSON input type in `server/test/financial-review-recurring.test.ts:148`, owned by the recurring review work. Flutter execution remains blocked by SDK cache permissions.
+
+## 2026-12-19 · Codex · Financial review F-03, F-04, F-08–F-11
+
+- Updated recurring payments to lock the parent and create the ledger entry and occurrence in one transaction. Undo locks the payment and ledger entry, rejects refunds and changed schedules, and preserves the ledger on conflict. Currency changes are blocked after occurrence history exists.
+- Updated plan position and display to retain period goal allocations after completion and credit recurring refunds against net obligations. Goal completion now synchronizes within the contribution transaction.
+- Serialized account, budget and goal quota checks with creates and unarchives under a user lock. Account quota is unlimited in the default free plan, so its concurrency test temporarily sets a finite limit and restores it.
+- Added focused financial-review tests and updated the plan timeline expectation. Server typecheck, scoped ESLint and Git diff checks passed. The focused recurring, plan and review tests reported 56 passing on embedded PostgreSQL using the native config loader. Windows teardown hung and the test process was interrupted after results.
+- Keyed payment and undo retries use the shared financial-request infrastructure. Unkeyed retries can still advance to the next occurrence. No full suite, Docker or commit. Other review findings and quota resources remain with their respective owners.
+## 2026-12-19 · Codex · Financial fixes integration
+
+- Integrated separate foreign-currency liabilities in the web and Flutter net-worth views. Assets and liabilities without an exchange rate remain outside the main total.
+- Server and web typechecks and web lint passed. Flutter analysis and 22 focused tests passed, including retry keys and foreign liabilities. Five focused web retry tests passed with the standard configuration.
+- Regenerated the OpenAPI contract and web types. Added manual Telegram debt, repayment and task examples to the phase 9 guide.
+- The final independent financial review is in progress. Full-suite and build verification will run in CI after the fixes are committed.
+
+## 2026-12-19 · Codex · Financial review follow-up and integration
+
+- Completed the independent follow-up and addressed stale currency forms using a monotonic user currency revision, signed claims and a write guard under the user lock. Web and mobile retain the form revision across token refreshes and never replay a rejected currency-sensitive action.
+- Required retry keys for financial writes. Fixed cross-currency goal contributions, refund categorization, holding quota serialization and checked integer aggregates. Documented the findings and remaining limits in [FINANCIAL-REVIEW.md](FINANCIAL-REVIEW.md).
+- Added the currency revision migration, regenerated the API contract and client types, and kept transport-provided headers optional in generated client types. Updated deployment and owner testing instructions.
+- Server typecheck and lint passed, with 48 focused tests and 34 currency-guard tests passing. Web typecheck and lint passed. Focused Flutter tests passed. Final build and full-suite verification is delegated to CI.

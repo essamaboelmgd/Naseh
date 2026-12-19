@@ -114,9 +114,9 @@ All divisions round half away from zero (`divRound`), once, at the last step.
 8. **Alerts**: fire when the price is at or beyond the target (`>=` or `<=`) at a price update, once. They stay `TRIGGERED` until re-armed (`enabled: true` or a new target). Creating or re-arming an alert whose target is already met is refused (`ALREADY_MET`). At most 20 alerts per user on every plan. An alert without a recorded price is allowed. Pushes are not sent; each firing stores a `PriceAlertEvent` for phase 10.
 9. **Quota**: the free plan keeps 5 open holdings (plan limit key `holdings`, editable per plan in the admin console; Premium and Family are unlimited). Closed holdings do not count; reopening one is checked against the quota. Exceeding it answers `402 PLAN_LIMIT_REACHED` with `details.limit = "holdings"`.
 10. **Snapshots are lazy plus a job.** `GET /net-worth` rewrites today's snapshot (Cairo day). `npm run networth:snapshot -w server` writes one for every active user; run it daily from the host's scheduler. A user who never opens the app gets no history until the job runs. There is no backfill before the first snapshot.
-11. **Only the user's own currency counts.** Accounts and debts in other currencies are listed in `otherCurrencies` (accounts only) and left out of the totals, as the account summary does.
+11. **Only the user's own currency counts.** Holdings are valued in EGP. Foreign assets appear in `otherCurrencies`, and foreign liabilities appear in `otherCurrencyLiabilities`. Neither is converted or included in the main total.
 12. **No stock catalog.** The user (or the admin's price entry) supplies the company name.
-13. **Values are clamped** to 10 billion pounds per holding so JSON numbers stay exact.
+13. **Computed values can exceed the input limit.** Values outside the exact JSON integer range are rejected with `VALUE_OUT_OF_RANGE`.
 14. **Dashboard unchanged.** No Figma home frame shows net worth data; the home hero only links to the net worth tab.
 
 ## 5. Operations
