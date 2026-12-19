@@ -1,5 +1,18 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · Phase 10 integration
+
+- Added device push registration and a separate PM2 delivery worker for browser Web Push and Firebase Messaging. Delivery uses generic text and tracks attempts per device. Provider credentials remain server-only. Browser and native permission prompts follow explicit user opt-in.
+- Added appointment reservations and reminders. Reservations reduce the current period's safe-to-spend amount without moving account balances. Family spending shares and their percentages come from the server, and each member controls disclosure.
+- Connected the Figma-based organizer, family, daily review and notification screens to web and mobile navigation. Added the home review streak, transaction deep links, and notification-tap navigation after unlocking.
+- Added deployment configuration and [phase 10 owner tests](PHASE-10-TESTING.md). Live push delivery and iOS signing still require provider credentials and devices.
+
+## 2026-12-19 · Codex · Phase 10 Flutter daily review and notifications
+
+- Added the F1 daily review and F2 notifications screens under `mobile/lib/features/daily_review/` and `mobile/lib/features/notifications/`. Both use the shared RTL design components and the phase 10 API. The review opens transaction details and supports suggested expenses. Notifications support individual and bulk read actions.
+- Added focused API and widget tests in `mobile/test/features/daily_review/` and two Figma-based goldens in `mobile/test/goldens/`. The review API supplies transaction type and title only, so the rows show type in place of the design's category and account details. The notification settings destination can be supplied through `onSettings`.
+- Scoped Flutter analysis passed. All seven focused tests, including both goldens, passed. Router and shell wiring remain with the owner. No commit was made.
+
 ## 2026-12-19 · Codex · Telegram transaction follow-up
 
 - Added income and same-currency transfer previews, server-calculated transfer fees, and a ten-minute undo for unchanged transactions without dependent records. The additional migration preserves the previously deployed migration.

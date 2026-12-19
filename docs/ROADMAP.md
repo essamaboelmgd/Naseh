@@ -17,9 +17,17 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 7 | Smart capture: Android SMS, iOS Shortcuts link, statement import, receipts, voice | ⏳ |
 | 8 | Ask Naseh (Gemini on the server, confirm-then-execute, undo) | ⏳ |
 | 9 | Telegram bot | ⏳ |
-| 10 | Family, tasks and appointments, daily review and streak, push notifications | ⬜ |
+| 10 | Family, tasks and appointments, daily review and streak, push notifications | ⏳ |
 | 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
 | 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
+
+## Phase 10 scope
+
+Owner test guide: [PHASE-10-TESTING.md](PHASE-10-TESTING.md).
+
+- **Server** — tasks and appointments, optional reminders and budget reservations, daily reviews with a Cairo-date streak, in-app notifications, opt-in family spending and single-use invitations.
+- **Web and mobile** — organizer, family, daily review, notification screens and settings for device push. The screens follow the Figma frames and use the shared design components.
+- **Operations** — browser and native push use a separate PM2 worker. Live delivery requires provider credentials and device permission. Setup is in [DEPLOY.md](DEPLOY.md).
 
 ## Phase 9 scope
 

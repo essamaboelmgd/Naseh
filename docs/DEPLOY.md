@@ -69,7 +69,7 @@ pm2 startup
 ```
 
 - `pm2 startup` هيطبعلك أمر `sudo ...` انسخه ونفّذه، عشان pm2 يشتغل لوحده بعد إعادة تشغيل السيرفر.
-- ملف `ecosystem.config.cjs` بيشغّل الـ API ومهمة لقطة صافي الثروة ومهمة ملخص تليجرام الاختياري. تفاصيل تفعيل تليجرام في [دليل المرحلة ٩](PHASE-9-TESTING.md).
+- ملف `ecosystem.config.cjs` بيشغّل الـ API ومهمة لقطة صافي الثروة وملخص تليجرام وعامل إرسال الإشعارات. تفاصيل تليجرام في [دليل المرحلة ٩](PHASE-9-TESTING.md)، وإعداد الإشعارات تحت.
 - تتأكد: `pm2 status` و`curl http://127.0.0.1:4000/health`.
 - أوامر مفيدة: `pm2 logs naseh-api`، `pm2 restart naseh-api`، `pm2 stop naseh-api`.
 
@@ -187,3 +187,13 @@ flutter build apk --release --dart-define=API_URL=https://api.example.com --dart
 إعداد البوت اختياري. ضيف `TELEGRAM_BOT_TOKEN` و`TELEGRAM_BOT_USERNAME` و`TELEGRAM_WEBHOOK_SECRET` في `server/.env` فقط. بعد تشغيل الـ API على HTTPS نفّذ `npm run telegram:webhook -w server -- https://api.example.com` مع دومينك الفعلي. راجع [دليل المرحلة ٩](PHASE-9-TESTING.md) للربط والتجربة.
 
 عملية PM2 المسماة `naseh-telegram-daily` بتراجع الملخص كل ١٥ دقيقة. الإرسال متوقف لكل مستخدم لحد ما يبعث `/daily on` للبوت. المدة المسموحة من ٨ لحد قبل ١٠ صباحًا بتوقيت القاهرة.
+
+# إشعارات المتصفح والموبايل
+
+الإشعارات داخل التطبيق شغالة من غير مزوّد خارجي. لإرسالها للجهاز بعد قفل الصفحة أو التطبيق، جهّز الآتي.
+
+1. للويب، نفّذ `npx web-push generate-vapid-keys` مرة واحدة. حط المفتاحين في `WEB_PUSH_PUBLIC_KEY` و`WEB_PUSH_PRIVATE_KEY` داخل `server/.env`، وحط وسيلة تواصل حقيقية في `WEB_PUSH_SUBJECT` بصيغة `mailto:` أو HTTPS. احتفظ بالمفتاح الخاص على السيرفر فقط.
+2. للموبايل، جهّز مشروع Firebase Messaging للتطبيق. حط معرف المشروع في `FCM_PROJECT_ID`، ووفّر بيانات اعتماد حساب خدمة مخوّل بالإرسال على السيرفر. تقدر تضبط `GOOGLE_APPLICATION_CREDENTIALS` لمسار ملف محمي خارج المستودع. على iOS جهّز APNs وميزة Push Notifications في حساب Apple والتوقيع. للبناء المفعّل فيه الإرسال، اضبط إعداد Xcode المسمى `NASEH_PUSH_ENTITLEMENTS` على `Runner/RunnerPush.entitlements` حسب [شرح الموبايل](../mobile/lib/features/push/README.md).
+3. إعدادات تطبيق Firebase العامة بتتحط وقت البناء. انسخ القيم المطابقة لتطبيقك من Firebase إلى متغيرات `NASEH_FIREBASE_*` الموضحة في `mobile/.env.example`. لبناء Android من GitHub حط متغيرات Android الأربعة في Actions Variables. ما تحطش ملف حساب الخدمة في التطبيق أو GitHub.
+4. أعد تشغيل `pm2 restart ecosystem.config.cjs --update-env` بعد تحديث الإعدادات. اتأكد إن `naseh-web-push` شغال في `pm2 status`. من الإعدادات فعّل إشعارات الجهاز ووافق على إذن النظام.
+5. اختبر بتنبيه جديد بعد التفعيل. الدخول مطلوب لتسجيل الجهاز، وعامل الإرسال مستقل عن انتهاء جلسة المتصفح. الخروج الصريح يحاول إزالة التسجيل. تفاصيل التجربة في [دليل ١٠](PHASE-10-TESTING.md).
