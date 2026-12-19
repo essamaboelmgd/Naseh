@@ -14,6 +14,7 @@ import { AccountDetailPage } from '@/features/accounts/AccountDetailPage';
 import { AccountsPage } from '@/features/accounts/AccountsPage';
 import { BudgetDetailPage } from '@/features/budgets/BudgetDetailPage';
 import { BudgetsPage } from '@/features/budgets/BudgetsPage';
+import { CapturePage } from '@/features/capture/CapturePage';
 import { DebtDetailPage } from '@/features/debts/DebtDetailPage';
 import { DebtsPage } from '@/features/debts/DebtsPage';
 import { GoalDetailPage } from '@/features/goals/GoalDetailPage';
@@ -108,7 +109,7 @@ export const router = createBrowserRouter([
           },
           { path: 'export', element: <ComingSoonPage topic={SOON_TOPICS.export} /> },
           { path: 'import', element: <ComingSoonPage topic={SOON_TOPICS.import} /> },
-          { path: 'capture', element: <ComingSoonPage topic={SOON_TOPICS.capture} /> },
+          { path: 'capture', element: <CapturePage /> },
         ],
       },
       {

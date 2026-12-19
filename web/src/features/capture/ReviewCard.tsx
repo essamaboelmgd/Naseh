@@ -1,0 +1,194 @@
+import { Check, CircleHelp, X } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { chipClass } from '@/components/ui/chip-style';
+import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
+import type { Account, CaptureCandidate, Category, ConfirmCapture } from '@/lib/api/client';
+import { formatDate, formatPiastres, formatTime } from '@/lib/format';
+import { sourceLabel } from './source-label';
+
+export function ReviewCard({
+  item,
+  categories,
+  accounts,
+  busy,
+  onConfirm,
+  onDismiss,
+}: {
+  item: CaptureCandidate;
+  categories: Category[];
+  accounts: Account[];
+  busy: boolean;
+  onConfirm: (body: ConfirmCapture) => void;
+  onDismiss: () => void;
+}) {
+  const eligible = accounts.filter(
+    (account) => !account.archived && account.currency === item.currency,
+  );
+  const [accountId, setAccountId] = useState(
+    item.accountId ?? (eligible.length === 1 ? (eligible[0]?.id ?? '') : ''),
+  );
+  const [categoryId, setCategoryId] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const choices = categories.filter(
+    (category) => !category.archived && category.kind === item.type,
+  );
+  const shown = expanded
+    ? choices
+    : choices.filter((category, index) => index < 4 || category.id === categoryId);
+  const valid =
+    eligible.some((account) => account.id === accountId) &&
+    choices.some((category) => category.id === categoryId);
+  const lockedAccount = item.source === 'STATEMENT' && Boolean(item.accountId);
+  const account = eligible.find((entry) => entry.id === accountId);
+  const sourceName = item.sender ?? accounts.find((entry) => entry.id === item.accountId)?.name;
+
+  return (
+    <article className="rounded-[20px] border border-warning-500 bg-bg-surface p-4 sm:p-5">
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(210px,40%)]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-field bg-bg-soft text-ink-600">
+              <CircleHelp className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 className="break-words text-body-strong">
+                {item.title || item.sender || sourceLabel(item.source)}
+              </h3>
+              <p className="text-caption text-ink-600">
+                {sourceName || sourceLabel(item.source)} ·{' '}
+                {item.type === 'INCOME' ? 'دخل' : 'مصروف'} · {formatDate(item.occurredAt)}
+              </p>
+            </div>
+            <strong
+              className={
+                item.type === 'INCOME' ? 'shrink-0 text-brand-600' : 'shrink-0 text-ink-900'
+              }
+            >
+              <bdi>
+                {item.type === 'INCOME' ? '+' : '−'}{' '}
+                {formatPiastres(item.amount, item.currency === 'EGP' ? 'ج.م' : item.currency)}
+              </bdi>
+            </strong>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div role="radiogroup" aria-label="فئة العملية" className="flex flex-wrap gap-1.5">
+              {shown.map((category) => {
+                const Icon = CATEGORY_ICONS[category.icon];
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={categoryId === category.id}
+                    className={chipClass(categoryId === category.id, 'h-8 px-3')}
+                    disabled={busy}
+                    onClick={() => {
+                      setCategoryId(category.id);
+                    }}
+                  >
+                    <Icon aria-hidden />
+                    {category.name}
+                  </button>
+                );
+              })}
+            </div>
+            {choices.length > 4 && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                className={chipClass(false, 'h-8 px-3')}
+                onClick={() => {
+                  setExpanded(!expanded);
+                }}
+              >
+                {expanded ? 'أقل' : 'كل الفئات'}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onDismiss}
+              className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-bg-soft px-3 text-caption-medium text-ink-900 hover:bg-line-default disabled:opacity-50"
+            >
+              <X className="size-4" aria-hidden /> تجاهل
+            </button>
+          </div>
+          {!choices.length && (
+            <p className="text-caption text-ink-600">مفيش فئات متاحة للنوع ده.</p>
+          )}
+          {categoryId && (
+            <div className="flex flex-wrap items-center gap-2">
+              {lockedAccount || eligible.length === 1 ? (
+                <span className="text-caption text-ink-600">
+                  الحساب · {account?.name ?? 'غير متاح'}
+                </span>
+              ) : (
+                <label className="flex items-center gap-2 text-caption text-ink-600">
+                  الحساب
+                  <select
+                    className="h-8 w-auto max-w-full rounded-field bg-bg-soft px-2"
+                    value={accountId}
+                    disabled={busy}
+                    onChange={(event) => {
+                      setAccountId(event.target.value);
+                    }}
+                  >
+                    <option value="">اختار حساب</option>
+                    {eligible.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.name} · {entry.currency}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <Button
+                size="sm"
+                icon={<Check />}
+                disabled={!valid || busy}
+                onClick={() => {
+                  if (valid)
+                    onConfirm({
+                      type: item.type,
+                      accountId,
+                      categoryId,
+                      amount: item.amount,
+                      title: item.title,
+                      occurredAt: item.occurredAt,
+                    });
+                }}
+              >
+                أكّد وسجّل
+              </Button>
+            </div>
+          )}
+          {eligible.length === 0 && (
+            <p className="text-caption text-danger-500">محتاج حساب نشط بنفس العملة.</p>
+          )}
+        </div>
+        <div className="min-w-0 rounded-field bg-bg-soft p-3.5">
+          <p className="mb-1 text-micro text-ink-400">معاينة المصدر</p>
+          {item.title && (
+            <p dir="auto" className="break-words text-caption-medium text-ink-900">
+              {item.title}
+            </p>
+          )}
+          <p dir="auto" className="break-words text-caption text-ink-600">
+            {[
+              sourceLabel(item.source),
+              sourceName,
+              formatDate(item.occurredAt),
+              formatTime(item.occurredAt),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          {item.source === 'SMS' && (
+            <p className="mt-1 text-micro text-ink-600">نص الرسالة الأصلية غير محفوظ.</p>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}

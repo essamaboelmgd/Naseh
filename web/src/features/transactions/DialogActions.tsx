@@ -7,19 +7,19 @@ import { formatAmount } from '@/lib/format';
 import type { TransactionForm } from './use-transaction-form';
 
 const CAPTURE = [
-  { label: 'صوت', icon: Mic },
-  { label: 'إيصال', icon: Camera },
-  { label: 'رسالة', icon: MessageSquare },
+  { label: 'صوت', icon: Mic, source: 'voice' },
+  { label: 'إيصال', icon: Camera, source: 'receipt' },
+  { label: 'رسالة', icon: MessageSquare, source: 'sms' },
 ];
 
-/** The phone's shortcuts to the other ways of recording, which arrive later. */
+/** Shortcuts to the capture review flow. */
 export function CaptureShortcuts({ onClose }: { onClose: () => void }) {
   return (
     <div className="grid grid-cols-3 gap-2.5 sm:hidden">
       {CAPTURE.map((item) => (
         <Link
           key={item.label}
-          to="/capture"
+          to={`/capture?source=${item.source}`}
           onClick={onClose}
           className={buttonClass({ variant: 'soft' })}
         >
