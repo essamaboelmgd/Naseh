@@ -11,3 +11,11 @@ Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before work
 - The earlier money review is in `REVIEW-money-logic.md`. The final independent review is planned after all phases. The `wiqa` integration remains to be evaluated.
 - Added optional account links to gold, stock and crypto purchases and sales. The server records balance movements atomically and excludes them from income and spending. Linked accounts and holdings have deletion safeguards. The API contract and migration changed. Server agent reported 84 passing integration tests and clean lint and type checking. Trade reversal and request idempotency remain open.
 - Added account selection to mobile asset creation and trades. Flutter analysis passed after restoring dependencies. The phase 6 extra golden tests passed with updated images.
+- Integrated `wiqa` request protection on the server. `WIQA_MODE` defaults to `monitor`; `block` enables enforcement and `off` skips loading it. This middleware does not inspect Prisma queries. Server type checking, lint and six focused tests passed. The production-only npm audit reported no vulnerabilities; the full audit reported three high-severity development dependency findings that still need dependency upgrades.
+
+## 2026-12-19 · Codex · Phase 6 web review
+
+- Compared the net-worth and investments screens with Figma W12 and W13. Updated `web/src/features/finance/AreaChart.tsx`, the net-worth and investments screens, and their tests. The PDF action opens the browser print dialog.
+- Added optional account selection in `web/src/features/holdings/TradeAccountField.tsx`, `HoldingDialog.tsx` and `TradeDialog.tsx`. Only active EGP accounts are offered for EGP profiles. Existing finance mutations invalidate finance queries on success. Added form tests for linked and unlinked trades.
+- Web typecheck and targeted lint passed. All 142 web tests passed. Checked both screens in an isolated browser preview with sample responses at 390, 768 and 1440 pixels, with no horizontal overflow. The full Playwright run could not start its temporary database and exited before tests ran.
+- The investment chart uses recorded execution prices and the latest available quote. A market-price history endpoint would be needed for a true market history chart. No commit was made. Owner acceptance remains pending.

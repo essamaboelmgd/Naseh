@@ -5,6 +5,7 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
+import { requestProtection } from './middleware/request-protection.js';
 import type { Container } from './container.js';
 import { AppError } from './lib/errors.js';
 import { errorHandler } from './lib/http/error-handler.js';
@@ -50,6 +51,9 @@ export function createApp(container: Container) {
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   if (env.NODE_ENV !== 'test') app.use(pinoHttp({ logger }));
+  if (env.WIQA_MODE !== 'off') {
+    app.use(requestProtection(env.WIQA_MODE, env.CORS_ORIGINS, logger));
+  }
 
   const authLimiter = rateLimit({
     windowMs: 10 * 60_000,
