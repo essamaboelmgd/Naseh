@@ -9,6 +9,7 @@ import type { TransactionService } from '../transactions/transactions.service.js
 import { lockRow } from '../../lib/row-lock.js';
 import { parseTelegramExpense } from './expense.js';
 import { dateKey, TIME_ZONE } from '../../lib/period.js';
+import { suggestedTransferFee } from '../transactions/fees.js';
 import type { AccountService } from '../accounts/accounts.service.js';
 import type { DebtService } from '../debts/debts.service.js';
 import type { RecurringService } from '../recurring/recurring.service.js';
@@ -137,6 +138,7 @@ export function createTelegramService(
   async function proposeExpense(userId: string, input: string, chatId: string) {
     const parsed = parseTelegramExpense(input);
     if (!parsed) return false;
+    const type = ['دخل', 'مرتب'].includes(parsed.title) ? 'INCOME' : 'EXPENSE';
     const accounts = await db.account.findMany({
       where: {
         userId,
@@ -147,7 +149,11 @@ export function createTelegramService(
       take: 2,
     });
     const category = await db.category.findFirst({
-      where: { userId, key: 'other_expense', archivedAt: null },
+      where: {
+        userId,
+        key: type === 'INCOME' ? 'other_income' : 'other_expense',
+        archivedAt: null,
+      },
       select: { id: true },
     });
     const account = accounts[0];
@@ -157,7 +163,9 @@ export function createTelegramService(
     }
     const draft = await db.$transaction(async (tx) => {
       await lockRow(tx, 'User', userId);
-      await tx.telegramDraft.deleteMany({ where: { userId } });
+      await tx.telegramDraft.deleteMany({
+        where: { userId, OR: [{ transactionId: null }, { expiresAt: { lte: new Date() } }] },
+      });
       return tx.telegramDraft.create({
         data: {
           userId,
@@ -166,13 +174,74 @@ export function createTelegramService(
           amount: parsed.amount,
           currency: account.currency,
           title: parsed.title,
+          type,
           expiresAt: new Date(Date.now() + 10 * 60_000),
         },
       });
     });
     await send(
       chatId,
-      `راجع المصروف: ${parsed.title}، ${(Number(parsed.amount) / 100).toFixed(2)} ${account.currency} من ${account.name}، فئة أخرى. للتأكيد خلال 10 دقايق اكتب /confirm ${draft.id}`,
+      `راجع ${type === 'INCOME' ? 'الدخل' : 'المصروف'}: ${parsed.title}، ${(Number(parsed.amount) / 100).toFixed(2)} ${account.currency}، حساب ${account.name}، فئة أخرى. للتأكيد خلال 10 دقايق اكتب /confirm ${draft.id}`,
+    );
+    return true;
+  }
+
+  async function proposeTransfer(userId: string, input: string, chatId: string) {
+    const parts = /^\/transfer\s+([^|]+)\|([^|]+)\|([^|]+)$/.exec(input);
+    if (!parts) return false;
+    const [, amountText, fromName, toName] = parts;
+    const parsed = parseTelegramExpense(`تحويل ${amountText?.trim() ?? ''} حساب`);
+    if (!parsed || !fromName?.trim() || !toName?.trim()) return false;
+    const accounts = await db.account.findMany({
+      where: {
+        userId,
+        archivedAt: null,
+        OR: [
+          { name: { equals: fromName.trim(), mode: 'insensitive' } },
+          { name: { equals: toName.trim(), mode: 'insensitive' } },
+        ],
+      },
+      select: { id: true, name: true, currency: true, institution: true },
+    });
+    const from = accounts.filter((a) => a.name.toLowerCase() === fromName.trim().toLowerCase());
+    const to = accounts.filter((a) => a.name.toLowerCase() === toName.trim().toLowerCase());
+    const source = from[0];
+    const destination = to[0];
+    if (
+      from.length !== 1 ||
+      to.length !== 1 ||
+      !source ||
+      !destination ||
+      source.id === destination.id ||
+      source.currency !== destination.currency
+    ) {
+      await send(chatId, 'اختار حسابين نشطين مختلفين بنفس العملة وبأسماء واضحة.');
+      return true;
+    }
+    const fee = suggestedTransferFee(source.institution, Number(parsed.amount)).fee;
+    const draft = await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      await tx.telegramDraft.deleteMany({
+        where: { userId, OR: [{ transactionId: null }, { expiresAt: { lte: new Date() } }] },
+      });
+      return tx.telegramDraft.create({
+        data: {
+          userId,
+          accountId: source.id,
+          toAccountId: destination.id,
+          categoryId: null,
+          amount: parsed.amount,
+          fee: BigInt(fee),
+          currency: source.currency,
+          title: 'تحويل',
+          type: 'TRANSFER',
+          expiresAt: new Date(Date.now() + 10 * 60_000),
+        },
+      });
+    });
+    await send(
+      chatId,
+      `راجع التحويل: ${money(Number(parsed.amount), source.currency)} من ${source.name} إلى ${destination.name}، الرسوم ${money(fee, source.currency)}. للتأكيد اكتب /confirm ${draft.id}`,
     );
     return true;
   }
@@ -181,25 +250,97 @@ export function createTelegramService(
     return db.$transaction(async (tx) => {
       await lockRow(tx, 'User', userId);
       const draft = await tx.telegramDraft.findFirst({
-        where: { id, userId, expiresAt: { gt: new Date() } },
+        where: { id, userId, transactionId: null, expiresAt: { gt: new Date() } },
       });
       if (!draft) return false;
+      for (const accountId of [draft.accountId, draft.toAccountId]
+        .filter((value): value is string => !!value)
+        .sort()) {
+        await lockRow(tx, 'Account', accountId);
+      }
       const account = await tx.account.findFirst({
         where: { id: draft.accountId, userId, currency: draft.currency, archivedAt: null },
         select: { id: true },
       });
       if (!account) return false;
-      await transactions.create(
+      if (draft.type !== 'EXPENSE' && draft.type !== 'INCOME' && draft.type !== 'TRANSFER')
+        return false;
+      if (draft.type === 'TRANSFER') {
+        if (!draft.toAccountId) return false;
+        const destination = await tx.account.findFirst({
+          where: { id: draft.toAccountId, userId, currency: draft.currency, archivedAt: null },
+        });
+        const source = await tx.account.findUniqueOrThrow({ where: { id: draft.accountId } });
+        if (
+          !destination ||
+          BigInt(suggestedTransferFee(source.institution, Number(draft.amount)).fee) !== draft.fee
+        )
+          return false;
+      }
+      const created = await transactions.create(
         userId,
         {
-          type: 'EXPENSE',
+          type: draft.type,
           accountId: draft.accountId,
           categoryId: draft.categoryId,
+          toAccountId: draft.toAccountId,
+          fee: Number(draft.fee),
           amount: Number(draft.amount),
           title: draft.title,
         },
         tx,
       );
+      const row = await tx.transaction.findUniqueOrThrow({ where: { id: created.id } });
+      await tx.telegramDraft.update({
+        where: { id },
+        data: {
+          transactionId: row.id,
+          transactionUpdatedAt: row.updatedAt,
+          transactionOccurredAt: row.occurredAt,
+          expiresAt: new Date(Date.now() + 10 * 60_000),
+        },
+      });
+      return true;
+    });
+  }
+
+  async function undoExpense(userId: string, id: string) {
+    return db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      const draft = await tx.telegramDraft.findFirst({
+        where: { id, userId, expiresAt: { gt: new Date() } },
+      });
+      if (!draft?.transactionId || !draft.transactionUpdatedAt) return false;
+      await lockRow(tx, 'Transaction', draft.transactionId);
+      const row = await tx.transaction.findFirst({ where: { id: draft.transactionId, userId } });
+      if (
+        !row ||
+        row.updatedAt.getTime() !== draft.transactionUpdatedAt.getTime() ||
+        row.occurredAt.getTime() !== draft.transactionOccurredAt?.getTime() ||
+        row.type !== draft.type ||
+        row.amount !== draft.amount ||
+        row.accountId !== draft.accountId ||
+        row.categoryId !== draft.categoryId ||
+        row.title !== draft.title ||
+        row.note !== null ||
+        row.fee !== draft.fee ||
+        row.toAccountId !== draft.toAccountId ||
+        row.excludeFromStats
+      )
+        return false;
+      const split = await tx.splitBill.findFirst({ where: { userId, transactionId: row.id } });
+      if (split) return false;
+      const deleted = await tx.transaction.deleteMany({
+        where: {
+          id: row.id,
+          userId,
+          refunds: { none: {} },
+          debt: { is: null },
+          debtPayment: { is: null },
+          occurrences: { none: {} },
+        },
+      });
+      if (deleted.count !== 1) return false;
       await tx.telegramDraft.delete({ where: { id } });
       return true;
     });
@@ -276,9 +417,24 @@ export function createTelegramService(
       const confirm = /^\/confirm ([0-9a-f-]{36})$/i.exec(input)?.[1];
       if (confirm && z.uuid().safeParse(confirm).success) {
         const saved = await confirmExpense(connection.userId, confirm);
-        await send(chatId, saved ? 'اتسجل المصروف.' : 'الطلب انتهى أو اتأكد قبل كده.');
+        await send(
+          chatId,
+          saved
+            ? `اتسجلت العملية. للتراجع خلال 10 دقايق اكتب /undo ${confirm}`
+            : 'الطلب انتهى أو اتأكد قبل كده.',
+        );
         return;
       }
+      const undo = /^\/undo ([0-9a-f-]{36})$/i.exec(input)?.[1];
+      if (undo && z.uuid().safeParse(undo).success) {
+        const removed = await undoExpense(connection.userId, undo);
+        await send(
+          chatId,
+          removed ? 'اتلغت العملية.' : 'التراجع غير متاح. ممكن تكون العملية اتعدّلت أو انتهت المدة.',
+        );
+        return;
+      }
+      if (await proposeTransfer(connection.userId, input, chatId)) return;
       if (await proposeExpense(connection.userId, input, chatId)) return;
     }
     if (text.trim() === '/today' && connection) {

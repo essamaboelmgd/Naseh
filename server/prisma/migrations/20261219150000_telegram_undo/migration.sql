@@ -1,0 +1,8 @@
+ALTER TABLE "TelegramDraft"
+  ALTER COLUMN "categoryId" DROP NOT NULL,
+  ADD COLUMN "toAccountId" UUID,
+  ADD COLUMN "fee" BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN "type" TEXT NOT NULL DEFAULT 'EXPENSE',
+  ADD COLUMN "transactionId" UUID,
+  ADD COLUMN "transactionUpdatedAt" TIMESTAMP(3),
+  ADD COLUMN "transactionOccurredAt" TIMESTAMP(3);

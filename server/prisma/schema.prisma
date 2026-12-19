@@ -107,11 +107,17 @@ model TelegramDraft {
   userId     String   @db.Uuid
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   accountId  String   @db.Uuid
-  categoryId String   @db.Uuid
+  categoryId String?  @db.Uuid
+  toAccountId String? @db.Uuid
+  fee         BigInt  @default(0)
   amount     BigInt
   currency   String
   title      String
   expiresAt  DateTime
+  type                 String    @default("EXPENSE")
+  transactionId        String?   @db.Uuid
+  transactionUpdatedAt DateTime?
+  transactionOccurredAt DateTime?
 
   @@index([userId, expiresAt])
 }

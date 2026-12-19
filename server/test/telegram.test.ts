@@ -50,6 +50,20 @@ describe('Telegram linking', () => {
     expect(await db.transaction.findMany()).toMatchObject([
       { userId: owner.user.id, amount: 6550n },
     ]);
+    await telegram.handle(message(`/undo ${draft.id}`, 5678));
+    expect(await db.transaction.count()).toBe(1);
+    await telegram.handle(message(`/undo ${draft.id}`));
+    expect(await db.transaction.count()).toBe(0);
+    await telegram.handle(message('مرتب 12000 كاش'));
+    const income = await db.telegramDraft.findFirstOrThrow({ where: { userId: owner.user.id } });
+    await telegram.handle(message(`/confirm ${income.id}`));
+    expect(await db.transaction.findFirst()).toMatchObject({ type: 'INCOME', amount: 1200000n });
+    await db.transaction.updateMany({
+      where: { userId: owner.user.id },
+      data: { title: 'Edited' },
+    });
+    await telegram.handle(message(`/undo ${income.id}`));
+    expect(await db.transaction.count()).toBe(1);
   });
 
   it('sends an opted-in daily summary at most once per Cairo day', async () => {
@@ -68,6 +82,28 @@ describe('Telegram linking', () => {
       sent: 0,
       failed: 0,
     });
+  });
+
+  it('quotes transfer fees, confirms and undoes the transfer without duplicate movements', async () => {
+    const owner = await signIn();
+    const f = finance(http, owner.bearer);
+    await f.account({
+      name: 'إنستاباي',
+      kind: 'WALLET',
+      institution: 'instapay',
+      openingBalance: 300000,
+    });
+    await f.account({ name: 'كاش' });
+    const link = await telegram.linkCode(owner.user.id);
+    await telegram.handle(message(`/start ${link.code}`));
+    await telegram.handle(message('/transfer 2000 | إنستاباي | كاش'));
+    const draft = await db.telegramDraft.findFirstOrThrow({ where: { userId: owner.user.id } });
+    expect(draft).toMatchObject({ type: 'TRANSFER', amount: 200000n, fee: 200n });
+    expect(await db.transaction.count()).toBe(0);
+    await telegram.handle(message(`/confirm ${draft.id}`));
+    expect(await db.transaction.findFirst()).toMatchObject({ type: 'TRANSFER', fee: 200n });
+    await telegram.handle(message(`/undo ${draft.id}`));
+    expect(await db.transaction.count()).toBe(0);
   });
 
   it('disables linking without configuration and requires authentication', async () => {
