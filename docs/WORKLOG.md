@@ -5,6 +5,7 @@
 - Bumped the mobile version to 0.1.2+2 for the signed Android release. The existing v0.1.1 tag points to version 0.1.0 and is preserved.
 - The iOS workflow produces an unsigned inspection archive. Installing on an iPhone still requires Apple signing.
 - Owner feedback is being reviewed from the local screenshots and recordings before product fixes are approved.
+- Published [v0.1.2](https://github.com/essamaboelmgd/Naseh/releases/tag/v0.1.2) after successful Android and unsigned iOS builds. The release includes the signed APK and AAB and an unsigned iOS inspection archive. The old v0.1.1 tag remains unchanged.
 
 ## 2026-12-19 · Codex · Stale currency protection
 
