@@ -22,6 +22,7 @@ import { CsvImport } from './CsvImport';
 import { ManualCapture, type ManualSource } from './ManualCapture';
 import { ReviewCard } from './ReviewCard';
 import { sourceLabel } from './source-label';
+import { TelegramConnect } from '@/features/telegram/TelegramConnect';
 
 type Tab = 'review' | 'recorded' | 'statement' | 'receipt' | 'sms' | 'voice' | 'telegram';
 const TABS: { id: Tab; label: string }[] = [
@@ -324,9 +325,7 @@ export function CapturePage() {
               )}
             </>
           )}
-          {tab === 'telegram' ? (
-            <Card className="p-5 text-caption text-ink-600">ربط تليجرام مش متاح دلوقتي.</Card>
-          ) : null}
+          {tab === 'telegram' && <TelegramConnect />}
           {tab !== 'review' && tab !== 'telegram' && (
             <>
               <h2 className="text-h3">
