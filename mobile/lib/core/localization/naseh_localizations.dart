@@ -39,6 +39,8 @@ class NasehText extends StatelessWidget {
 }
 
 const _english = <String, String>{
+  'التزامات بعملة تانية': 'Liabilities in another currency',
+  'مش محسوبة في الإجمالي': 'Excluded from the total',
   'حساب بنكي': 'Bank account',
   'محفظة إلكترونية': 'Digital wallet',
   'كاش': 'Cash',

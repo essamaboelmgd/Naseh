@@ -176,6 +176,24 @@ class CurrencyTotal {
   final int total;
 }
 
+class CurrencyLiabilities {
+  const CurrencyLiabilities({
+    required this.currency,
+    required this.total,
+    required this.items,
+  });
+
+  factory CurrencyLiabilities.fromJson(Json json) => CurrencyLiabilities(
+    currency: json['currency']! as String,
+    total: json['total']! as int,
+    items: jsonList(json['items'], Liability.fromJson),
+  );
+
+  final String currency;
+  final int total;
+  final List<Liability> items;
+}
+
 class NetWorth {
   const NetWorth({
     required this.currency,
@@ -190,6 +208,7 @@ class NetWorth {
     required this.series,
     required this.pricesStale,
     required this.otherCurrencies,
+    this.otherCurrencyLiabilities = const [],
   });
 
   factory NetWorth.fromJson(Json json) {
@@ -210,6 +229,10 @@ class NetWorth {
         json['otherCurrencies'],
         CurrencyTotal.fromJson,
       ),
+      otherCurrencyLiabilities: jsonListOrEmpty(
+        json['otherCurrencyLiabilities'],
+        CurrencyLiabilities.fromJson,
+      ),
     );
   }
 
@@ -229,6 +252,7 @@ class NetWorth {
   final List<NetWorthPoint> series;
   final bool pricesStale;
   final List<CurrencyTotal> otherCurrencies;
+  final List<CurrencyLiabilities> otherCurrencyLiabilities;
 
   AllocationSlice? slice(AssetClass assetClass) =>
       allocation.where((s) => s.assetClass == assetClass).firstOrNull;

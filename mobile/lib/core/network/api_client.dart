@@ -2,23 +2,59 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../storage/secure_store.dart';
 import 'api_exception.dart';
+import 'financial_keys.dart';
 import 'token_store.dart';
 
 typedef Json = Map<String, Object?>;
 
+// Test clients can implement ApiClient without owning a network transport.
+final _keysByClient = Expando<FinancialKeys>();
+
 /// Thin JSON client for the Naseh API. Every failure surfaces as [ApiException].
 class ApiClient {
-  ApiClient(this._dio);
+  ApiClient(this._dio, {SecureStore? store, String? Function()? owner})
+    : _financialKeys = FinancialKeys(store: store, owner: owner) {
+    _keysByClient[this] = _financialKeys;
+  }
 
   final Dio _dio;
+  final FinancialKeys _financialKeys;
 
   Future<Json> get(String path, {Map<String, Object?>? query}) =>
       _send(() => _dio.get<Object?>(path, queryParameters: query));
 
-  Future<Json> post(String path, [Object? body]) => _send(
-    () => _dio.post<Object?>(path, data: body ?? const <String, Object?>{}),
-  );
+  Future<Json> post(String path, [Object? body]) async {
+    if (!isFinancialAction(path)) {
+      return _send(
+        () => _dio.post<Object?>(path, data: body ?? const <String, Object?>{}),
+      );
+    }
+    final identity = _financialKeys.identity(path, body);
+    final key = await _financialKeys.keyFor(identity);
+    try {
+      final result = await _send(
+        () => _dio.post<Object?>(
+          path,
+          data: body ?? const <String, Object?>{},
+          options: Options(headers: {'Idempotency-Key': key}),
+        ),
+      );
+      await _financialKeys.complete(identity, key);
+      return result;
+    } on ApiException catch (error) {
+      if (error.status >= 400 &&
+          error.status < 500 &&
+          error.status != 401 &&
+          error.status != 403 &&
+          error.status != 408 &&
+          error.status != 429) {
+        await _financialKeys.complete(identity, key);
+      }
+      rethrow;
+    }
+  }
 
   Future<Json> patch(String path, Object body) =>
       _send(() => _dio.patch<Object?>(path, data: body));
@@ -35,6 +71,11 @@ class ApiClient {
       throw toApiException(error);
     }
   }
+}
+
+extension FinancialKeyCleanup on ApiClient {
+  Future<void> clearFinancialKeys() =>
+      _keysByClient[this]?.clear() ?? Future<void>.value();
 }
 
 ApiException toApiException(DioException error) {
@@ -139,6 +180,11 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
-final apiClientProvider = Provider<ApiClient>(
-  (ref) => ApiClient(ref.watch(dioProvider)),
-);
+final apiClientProvider = Provider<ApiClient>((ref) {
+  final tokens = ref.watch(tokenStoreProvider);
+  return ApiClient(
+    ref.watch(dioProvider),
+    store: ref.watch(secureStoreProvider),
+    owner: () => financialOwner(tokens.accessToken),
+  );
+});

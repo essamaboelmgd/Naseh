@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:naseh/core/network/api_client.dart' show Json;
 import 'package:naseh/features/finance/data/wealth_models.dart';
 import 'package:naseh/features/wealth/application/holding_form.dart';
 import 'package:naseh/features/wealth/presentation/wealth_style.dart';
@@ -198,6 +199,21 @@ void main() {
       expect(worth.allocation.first.assetClass, AssetClass.gold);
       expect(worth.allocation.first.shareBp, 6678);
       expect(worth.liabilities, hasLength(3));
+    });
+
+    test('net worth keeps foreign liabilities in their own currency', () {
+      final base = netWorthJson();
+      final items = (base['liabilities']! as Json)['items'];
+      final worth = NetWorth.fromJson({
+        ...base,
+        'otherCurrencyLiabilities': [
+          {'currency': 'USD', 'total': 6500, 'items': items},
+        ],
+      });
+
+      expect(worth.otherCurrencyLiabilities.single.currency, 'USD');
+      expect(worth.otherCurrencyLiabilities.single.total, 6500);
+      expect(worth.otherCurrencyLiabilities.single.items, hasLength(3));
     });
 
     test('gold keeps a missing price as null', () {

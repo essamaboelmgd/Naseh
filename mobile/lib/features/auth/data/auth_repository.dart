@@ -46,6 +46,7 @@ class AuthRepository {
       'phone': phone,
       'code': code,
     });
+    await _api.clearFinancialKeys();
     await clearCachedMe();
     await _saveSession(session);
   }
@@ -61,8 +62,7 @@ class AuthRepository {
       return true;
     } on ApiException catch (error) {
       if (error.code == 'NETWORK') rethrow;
-      await _tokens.clear();
-      await clearCachedMe();
+      await _clearLocalSession();
       return false;
     }
   }
@@ -94,6 +94,15 @@ class AuthRepository {
 
   Future<void> clearCachedMe() => _store.delete(_cachedMeKey);
 
+  Future<void> _clearLocalSession() async {
+    try {
+      await _api.clearFinancialKeys();
+    } finally {
+      await _tokens.clear();
+      await clearCachedMe();
+    }
+  }
+
   Future<Me> completeOnboarding({
     required String name,
     required String currency,
@@ -120,8 +129,7 @@ class AuthRepository {
 
   Future<void> deleteAccount() async {
     await _api.delete('/me', body: const {'confirmation': 'DELETE'});
-    await _tokens.clear();
-    await clearCachedMe();
+    await _clearLocalSession();
   }
 
   Future<void> signOut() async {
@@ -133,15 +141,13 @@ class AuthRepository {
     } on ApiException {
       // The local session ends either way; the server token expires on its own.
     } finally {
-      await _tokens.clear();
-      await clearCachedMe();
+      await _clearLocalSession();
     }
   }
 
   Future<void> signOutEverywhere() async {
     await _api.post('/auth/logout-all');
-    await _tokens.clear();
-    await clearCachedMe();
+    await _clearLocalSession();
   }
 
   Future<void> _saveSession(Map<String, Object?> session) => _tokens.save(

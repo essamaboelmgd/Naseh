@@ -198,7 +198,10 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (data.allocation.isEmpty && data.liabilities.isEmpty) {
+    if (data.allocation.isEmpty &&
+        data.liabilities.isEmpty &&
+        data.otherCurrencies.isEmpty &&
+        data.otherCurrencyLiabilities.isEmpty) {
       return EmptyState(
         icon: Lucide.pie,
         title: 'لسه مفيش أصول',
@@ -246,6 +249,24 @@ class _Body extends StatelessWidget {
                 '(${otherCurrenciesText(data.otherCurrencies)}) '
                 'ومش محسوبة في الإجمالي.',
           ),
+        for (final group in data.otherCurrencyLiabilities) ...[
+          WealthNote(
+            icon: Lucide.globe,
+            text:
+                '${nasehTranslate(context, 'التزامات بعملة تانية')}: '
+                '${formatMoney(group.total, currency: group.currency)} · '
+                '${nasehTranslate(context, 'مش محسوبة في الإجمالي')}',
+          ),
+          LiabilitiesBar(
+            total: group.total,
+            onTap: () => showLiabilitiesSheet(
+              context,
+              items: group.items,
+              total: group.total,
+              currency: group.currency,
+            ),
+          ),
+        ],
       ],
     );
   }
