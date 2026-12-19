@@ -1,4 +1,4 @@
-import { LayoutDashboard, ScrollText, Tags, Users } from 'lucide-react';
+import { ChartNoAxesCombined, LayoutDashboard, ScrollText, Tags, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { AppShell, type BottomItem } from '@/components/layout/AppShell';
 import { Badge } from '@/components/ui/Badge';
@@ -11,6 +11,7 @@ const ADMIN_NAV: BottomItem[] = [
   { to: '/admin', label: 'نظرة عامة', icon: LayoutDashboard },
   { to: '/admin/users', label: 'المستخدمين', icon: Users },
   { to: '/admin/plans', label: 'الخطط', icon: Tags },
+  { to: '/admin/prices', label: 'أسعار الأصول', icon: ChartNoAxesCombined },
   { to: '/admin/audit', label: 'السجل', icon: ScrollText },
 ];
 

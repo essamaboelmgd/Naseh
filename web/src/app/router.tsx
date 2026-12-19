@@ -4,6 +4,7 @@ import { AdminShell, NotFound, UserShell } from './shells';
 import { AuditPage } from '@/features/admin/AuditPage';
 import { OverviewPage } from '@/features/admin/OverviewPage';
 import { PlansPage } from '@/features/admin/PlansPage';
+import { PricesPage } from '@/features/admin/PricesPage';
 import { UserDetailPage } from '@/features/admin/UserDetailPage';
 import { UsersPage } from '@/features/admin/UsersPage';
 import { PublicOnly, RequireAdmin, RequireAuth, RequireOnboarded } from '@/features/auth/guards';
@@ -122,6 +123,7 @@ export const router = createBrowserRouter([
           { path: 'users', element: <UsersPage /> },
           { path: 'users/:id', element: <UserDetailPage /> },
           { path: 'plans', element: <PlansPage /> },
+          { path: 'prices', element: <PricesPage /> },
           { path: 'audit', element: <AuditPage /> },
         ],
       },

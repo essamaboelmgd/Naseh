@@ -63,3 +63,17 @@ test('regular users cannot open the admin console', async ({ page }, info) => {
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/$/);
 });
+
+test('admin records a market quote', async ({ page }, info) => {
+  await signIn(page, adminPhone(info.project.name));
+  await expect(page.getByRole('heading', { name: /عصام/ })).toBeVisible();
+  await page.goto('/admin/prices');
+  await expect(page.getByRole('heading', { name: 'أسعار الأصول' })).toBeVisible();
+  await page.getByLabel('نوع الأصل').selectOption('STOCK');
+  await page.getByLabel('الرمز').fill('COMI');
+  await page.getByLabel('سعر الوحدة بالجنيه').fill('80.50');
+  await page.getByRole('button', { name: 'احفظ السعر' }).click();
+  await expect(page.getByRole('status')).toHaveText('السعر اتحفظ');
+  await expect(page.getByText('COMI', { exact: false }).first()).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});
