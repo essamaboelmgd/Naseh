@@ -347,6 +347,24 @@ export type TelegramLinkCode = {
     expiresAt: string;
 };
 
+export type TaskList = {
+    items: Array<Task>;
+};
+
+export type Task = {
+    id: string;
+    title: string;
+    kind: 'TASK' | 'APPOINTMENT';
+    dueAt: string | null;
+    priority: 'NORMAL' | 'IMPORTANT';
+    completed: boolean;
+    /**
+     * Piastres
+     */
+    amount: number | null;
+    currency: string | null;
+};
+
 export type CategoryList = {
     categories: Array<Category>;
 };
@@ -3589,6 +3607,126 @@ export type DeleteTelegramLinkResponses = {
 };
 
 export type DeleteTelegramLinkResponse = DeleteTelegramLinkResponses[keyof DeleteTelegramLinkResponses];
+
+export type GetTasksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/tasks';
+};
+
+export type GetTasksErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetTasksError = GetTasksErrors[keyof GetTasksErrors];
+
+export type GetTasksResponses = {
+    /**
+     * Success
+     */
+    200: TaskList;
+};
+
+export type GetTasksResponse = GetTasksResponses[keyof GetTasksResponses];
+
+export type PostTasksData = {
+    body?: {
+        title: string;
+        kind?: 'TASK' | 'APPOINTMENT';
+        dueAt?: string | null;
+        priority?: 'NORMAL' | 'IMPORTANT';
+        completed?: boolean;
+        amount?: number | null;
+        currency?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/tasks';
+};
+
+export type PostTasksErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostTasksError = PostTasksErrors[keyof PostTasksErrors];
+
+export type PostTasksResponses = {
+    /**
+     * Success
+     */
+    201: Task;
+};
+
+export type PostTasksResponse = PostTasksResponses[keyof PostTasksResponses];
+
+export type DeleteTasksByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/tasks/{id}';
+};
+
+export type DeleteTasksByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteTasksByIdError = DeleteTasksByIdErrors[keyof DeleteTasksByIdErrors];
+
+export type DeleteTasksByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteTasksByIdResponse = DeleteTasksByIdResponses[keyof DeleteTasksByIdResponses];
+
+export type PatchTasksByIdData = {
+    body?: {
+        title?: string;
+        kind?: 'TASK' | 'APPOINTMENT';
+        dueAt?: string | null;
+        priority?: 'NORMAL' | 'IMPORTANT';
+        completed?: boolean;
+        amount?: number | null;
+        currency?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/tasks/{id}';
+};
+
+export type PatchTasksByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchTasksByIdError = PatchTasksByIdErrors[keyof PatchTasksByIdErrors];
+
+export type PatchTasksByIdResponses = {
+    /**
+     * Success
+     */
+    200: Task;
+};
+
+export type PatchTasksByIdResponse = PatchTasksByIdResponses[keyof PatchTasksByIdResponses];
 
 export type GetCategoriesData = {
     body?: never;

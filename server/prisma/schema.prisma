@@ -87,8 +87,36 @@ model User {
   priceAlerts       PriceAlert[]
   priceAlertEvents  PriceAlertEvent[]
   netWorthSnapshots NetWorthSnapshot[]
+  tasks             Task[]
 
   @@index([createdAt])
+}
+
+enum TaskKind {
+  TASK
+  APPOINTMENT
+}
+
+enum TaskPriority {
+  NORMAL
+  IMPORTANT
+}
+
+model Task {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String       @db.VarChar(80)
+  kind      TaskKind     @default(TASK)
+  dueAt     DateTime?
+  priority  TaskPriority @default(NORMAL)
+  completed Boolean      @default(false)
+  amount    BigInt?
+  currency  String?      @db.Char(3)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([userId, dueAt])
 }
 
 model TelegramConnection {

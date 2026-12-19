@@ -17,6 +17,7 @@ import { createAuthGuards } from './middleware/authenticate.js';
 import { accountEndpoints } from './modules/accounts/accounts.routes.js';
 import { assistantEndpoints } from './modules/assistant/assistant.routes.js';
 import { telegramEndpoints } from './modules/telegram/telegram.routes.js';
+import { organizerEndpoints } from './modules/organizer/organizer.routes.js';
 import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
@@ -159,6 +160,7 @@ export function createApp(container: Container) {
         ...accountEndpoints(container.accounts),
         ...assistantEndpoints(container.assistant),
         ...telegramEndpoints(container.telegram),
+        ...organizerEndpoints(container.organizer),
         ...categoryEndpoints(container.categories),
         ...transactionEndpoints(container.transactions),
         ...captureEndpoints(container.capture),

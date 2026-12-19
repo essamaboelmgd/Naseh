@@ -1,6 +1,7 @@
 import { createCaptureService } from './modules/capture/capture.service.js';
 import { createAssistantService } from './modules/assistant/assistant.service.js';
 import { createTelegramService } from './modules/telegram/telegram.service.js';
+import { createOrganizerService } from './modules/organizer/organizer.service.js';
 import { createGeminiProvider } from './modules/assistant/gemini.js';
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
@@ -95,6 +96,7 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
   });
 
   return {
+    organizer: createOrganizerService(db),
     env,
     db,
     logger,
