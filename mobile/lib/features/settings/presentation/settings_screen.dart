@@ -138,6 +138,12 @@ class SettingsScreen extends ConsumerWidget {
                 trailing: const SettingsChevron(),
                 onTap: () => openCapture(context),
               ),
+              SettingsRow(
+                icon: Lucide.send,
+                label: 'ناصح على تليجرام',
+                trailing: const SettingsChevron(),
+                onTap: () => context.push('/telegram'),
+              ),
             ],
           ),
           const SizedBox(height: 12),

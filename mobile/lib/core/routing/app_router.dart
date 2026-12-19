@@ -30,6 +30,7 @@ import '../../features/plan/presentation/plan_screen.dart';
 import '../../features/recurring/presentation/obligations_screen.dart';
 import '../../features/recurring/presentation/recurring_detail_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/telegram/presentation/telegram_screen.dart';
 import '../../features/soon/coming_soon_screen.dart';
 import '../../features/assistant/presentation/assistant_screen.dart';
 import '../../features/splits/presentation/split_builder_screen.dart';
@@ -184,9 +185,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/gold', builder: (_, _) => const GoldScreen()),
-      GoRoute(path: '/gold', builder: (_, _) => const GoldScreen()),
-      GoRoute(path: '/gold', builder: (_, _) => const GoldScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/telegram', builder: (_, _) => const TelegramScreen()),
       GoRoute(
         path: '/budgets/:id',
         builder: (_, state) =>

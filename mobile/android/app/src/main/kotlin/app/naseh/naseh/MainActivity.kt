@@ -57,6 +57,19 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "app.naseh/telegram").setMethodCallHandler { call, result ->
+            if (call.method != "open") { result.notImplemented(); return@setMethodCallHandler }
+            val uri = Uri.parse(call.argument<String>("url") ?: "")
+            if (uri.scheme != "https" || uri.host != "t.me" || uri.userInfo != null) {
+                result.success(false); return@setMethodCallHandler
+            }
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, uri))
+                result.success(true)
+            } catch (_: android.content.ActivityNotFoundException) {
+                result.success(false)
+            }
+        }
         EventChannel(messenger, "app.naseh/capture/shared").setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(arguments: Any?, sink: EventChannel.EventSink) {
                 events = sink

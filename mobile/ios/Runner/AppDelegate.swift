@@ -13,6 +13,13 @@ import Vision
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NativeCapture")!
+    FlutterMethodChannel(name: "app.naseh/telegram", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler { call, result in
+        guard call.method == "open", let args = call.arguments as? [String: String],
+          let raw = args["url"], let url = URL(string: raw), url.scheme == "https",
+          url.host == "t.me", url.user == nil else { result(false); return }
+        UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
+      }
     let channel = FlutterMethodChannel(name: "app.naseh/capture", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler(capture.handle)
     FlutterEventChannel(name: "app.naseh/capture/shared", binaryMessenger: registrar.messenger())
