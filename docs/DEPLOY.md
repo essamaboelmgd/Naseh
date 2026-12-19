@@ -45,6 +45,8 @@ cp server/.env.example server/.env
 | `DATABASE_URL` | `postgresql://naseh:كلمة-السر@localhost:5432/naseh` |
 | `CORS_ORIGINS` | `https://example.com` (من غير `/` في الآخر) |
 | `JWT_SECRET` | سر عشوائي، تولّده بالأمر تحت |
+| `ACCESS_TOKEN_TTL_MINUTES` | مدة توكن الدخول بالدقايق، من 1 إلى 1440، الافتراضي 15 |
+| `REFRESH_TOKEN_TTL_DAYS` | مدة تجديد الجلسة بالأيام، من 1 إلى 365، الافتراضي 30 وبتبدأ من جديد عند كل تجديد ناجح |
 | `OTP_PEPPER` | سر عشوائي تاني (مختلف) |
 | `COOKIE_SAME_SITE` | `strict` (الموقع والـ API على نفس الدومين الأساسي) |
 | `OTP_FIXED_CODE` | سيبه فاضي (ممنوع في الإنتاج) |
@@ -86,6 +88,8 @@ VITE_API_URL=https://api.example.com npm run build -w web
 sudo mkdir -p /var/www/naseh
 sudo cp -r web/dist/. /var/www/naseh/
 ```
+
+إعدادات `VITE_` عامة وبتدخل في ملفات الموقع وقت البناء. تقدر تضبط `VITE_REFRESH_EARLY_SECONDS` في `web/.env` لتجديد الجلسة قبل طلب API بمدة قصيرة. مدة التوكن الفعلية بيتحكم فيها السيرفر وحده. أي تعديل لإعدادات الويب يحتاج بناء ورفع جديدين.
 
 ## ٦. nginx وHTTPS
 
@@ -172,3 +176,9 @@ flutter build apk --release --dart-define=API_URL=https://api.example.com --dart
 5. افتح Actions وتابع Android release. لو البيانات أو التوقيع ناقصين، البناء هيفشل. بعد النجاح هتلاقي APK وAAB في مسودة Release تراجعها وتنشرها لما تكون جاهز.
 
 بناء CI العادي للمراجعة لسه بيستخدم توقيع التطوير. مسار الإصدار الموقّع بيطلب كل بيانات التوقيع. تقدر كمان تضبط متغيرات `NASEH_KEYSTORE_PATH` و`NASEH_KEYSTORE_PASSWORD` و`NASEH_KEY_ALIAS` و`NASEH_KEY_PASSWORD` محليًا وقت البناء، مع `NASEH_REQUIRE_RELEASE_SIGNING=true` لمنع الرجوع لتوقيع التطوير.
+
+## ١١. إذن قراءة رسائل البنك على Android
+
+- إذن `READ_SMS` في نسخة Android الحاليّة مقيّد من Google Play. استخدام إدارة الميزانية عبر SMS موجود ضمن الاستثناءات المحتملة، لكنه يحتاج مراجعة وموافقة Google، مع نموذج Permissions Declaration في Play Console وتوضيح الميزة الأساسية في وصف التطبيق. [سياسة أذونات SMS في Google Play](https://support.google.com/googleplay/android-developer/answer/10208820).
+- قبل رفع نسخة تحتوي على الإذن إلى Google Play، احصل على الموافقة المناسبة. لو لم يتم قبول الاستثناء، أزل `READ_SMS` من الـ manifest قبل النشر واستخدم مسار مشاركة الرسالة يدويًا والمراجعة. الإذن نفسه hard restricted على Android، ولذلك قد يرفضه النظام أو مثبّت التطبيق حتى عند موافقة المستخدم. [توثيق READ_SMS في Android](https://developer.android.com/reference/android/Manifest.permission#READ_SMS).
+- مسح الرسائل في ناصح يبدأ بطلب المستخدم للبحث عن مرسل محدد، ثم موافقة صريحة وطلب إذن Android عند الحاجة. يعيد أحدث ٥٠ رسالة مطابقة كحد أقصى للمراجعة فقط. لا توجد قراءة دورية أو مستقبل رسائل في الخلفية، ولا تسجيل تلقائي للعمليات. لا يقرأ iOS صندوق الرسائل ويستخدم Shortcuts أو الإدخال اليدوي.

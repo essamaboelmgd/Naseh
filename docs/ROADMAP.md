@@ -13,13 +13,29 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 3 | Budgets, obligations, subscriptions tracking, installments, credit cards | ✅ |
 | 4 | Debts, people ledger, bill splitting (public link) | ⏳ |
 | 5 | Goals, financial plan, health score, safe-to-spend | ⏳ |
-| 6 | Net worth: gold, EGX stocks, certificates, real estate, crypto, price alerts | ⬜ |
-| 7 | Smart capture: Android SMS, iOS Shortcuts link, statement import, receipts, voice | ⬜ |
-| 8 | Ask Naseh (Gemini on the server, confirm-then-execute, undo) | ⬜ |
+| 6 | Net worth: gold, EGX stocks, certificates, real estate, crypto, price alerts | ⏳ |
+| 7 | Smart capture: Android SMS, iOS Shortcuts link, statement import, receipts, voice | ⏳ |
+| 8 | Ask Naseh (Gemini on the server, confirm-then-execute, undo) | 🔨 |
 | 9 | Telegram bot | ⬜ |
 | 10 | Family, tasks and appointments, daily review and streak, push notifications | ⬜ |
 | 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
 | 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
+
+## Phase 7 scope
+
+Owner test guide: [PHASE-7-TESTING.md](PHASE-7-TESTING.md).
+
+- **Server** — stage and review capture candidates, preview explicit bank messages, and extract bounded text PDF or single-sheet XLSX files. Import requires column mapping and separate transaction confirmation.
+- **Web and mobile** — review queue and CSV/PDF/XLSX import. Mobile also supports device voice and receipt capture, shared text, and an explicitly authorized Android bank SMS scan.
+- **Limits** — scanned PDFs require manual entry. Native camera and speech interfaces depend on the device. Android SMS permission may need Google Play approval. Telegram and external provider credentials remain deferred.
+
+## Phase 6 scope
+
+Owner test steps are in [MASTER-TESTING.md](MASTER-TESTING.md#٦--صافي-الثروة-والأصول). Financial formulas and assumptions are in [PHASE-6-SERVER-NOTES.md](PHASE-6-SERVER-NOTES.md).
+
+- **Server** — holdings, market quotes, alerts, net-worth snapshots and optional account-linked purchases and sales. Quotes are entered manually by an admin until a feed is connected.
+- **Web and mobile** — net worth, gold, investments, asset details, trades and alerts, based on the Figma screens.
+- **Operations** — schedule the snapshot job as described in [DEPLOY.md](DEPLOY.md). Certificates and manual assets currently need separate account reconciliation. Linked trade reversal and request idempotency remain open.
 
 ## Phase 5 scope
 

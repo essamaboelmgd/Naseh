@@ -1,5 +1,18 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · Session configuration
+
+- Access and refresh lifetimes now come from `server/.env` using `ACCESS_TOKEN_TTL_MINUTES` and `REFRESH_TOKEN_TTL_DAYS`. The refresh lifetime also controls the HTTP-only cookie and restarts on rotation. Defaults remain 15 minutes and 30 days.
+- The web build accepts `VITE_REFRESH_EARLY_SECONDS` for refreshing before a request. Token lifetimes remain controlled by the server. No secret belongs in a Vite or Flutter environment file.
+- Added token lifetime and web session tests. Phase 7 Android release build initially failed in Kotlin incremental caching on Windows; a retry with incremental compilation disabled is running.
+
+## 2026-12-19 · Codex · Phase 7 integration and verification
+
+- Reviewed the five mobile capture screens and web W16 against Figma. The screens use actual account and capture data. Native camera controls and speech levels remain platform-dependent.
+- Connected explicit Android/iOS statement picking, global shared-text handling, capture shortcuts and the web route. PDF/XLSX extraction requires consent, then column mapping and separate transaction confirmation. The server applies per-user rate limits and bounded extraction.
+- Verified the focused server capture tests, web capture tests and Flutter capture/bridge tests. Playwright capture passed at 390, 768 and 1440. The wealth and admin tests also passed at all three sizes after separating their test admin accounts. The previous GitHub run `50453495678` passed all four jobs.
+- Added the owner’s sample data and steps to `PHASE-7-TESTING.md` and `MASTER-TESTING.md`. Native device testing, iOS compilation and Play’s restricted SMS permission approval remain pending. The local Android release build is in progress.
+
 Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before working. Add a dated entry after each change, including the files, reason, tests, commit and remaining work. Record concurrent work here before editing the same files. Keep secrets and personal details out of this log.
 
 ## 2026-12-19 · Codex
@@ -18,14 +31,103 @@ Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before work
 - Compared the net-worth and investments screens with Figma W12 and W13. Updated `web/src/features/finance/AreaChart.tsx`, the net-worth and investments screens, and their tests. The PDF action opens the browser print dialog.
 - Added optional account selection in `web/src/features/holdings/TradeAccountField.tsx`, `HoldingDialog.tsx` and `TradeDialog.tsx`. Only active EGP accounts are offered for EGP profiles. Existing finance mutations invalidate finance queries on success. Added form tests for linked and unlinked trades.
 - Web typecheck and targeted lint passed. All 142 web tests passed. Checked both screens in an isolated browser preview with sample responses at 390, 768 and 1440 pixels, with no horizontal overflow. The full Playwright run could not start its temporary database and exited before tests ran.
-- The investment chart uses recorded execution prices and the latest available quote. A market-price history endpoint would be needed for a true market history chart. No commit was made. Owner acceptance remains pending.
+- The initial investment chart used execution prices. It has since been connected to the recorded market-price history endpoint. Owner acceptance remains pending.
 
 ## 2026-12-19 · Codex · Android release setup
 
 - Added a tag-triggered Android release workflow that requires a signing key and HTTPS deployment variables. It creates a draft GitHub release with APK and AAB files. Local and regular CI builds retain development signing when no release key is supplied.
 - Updated `docs/DEPLOY.md` with the required secrets, variables and tag procedure. No signing key or credentials were created or uploaded. The signed workflow needs the owner’s key and repository settings for an end-to-end run.
 
+## 2026-12-19 · Codex · Phase 6 mobile and verification
+
+- Committed the Figma-based net-worth, gold and investment screens, account selection and supporting mobile tests as `90c05e6`.
+- Flutter analysis passed. The full local run found four date-dependent goldens. Injected fixed clocks in the affected tests and all 50 affected golden tests passed. A linked-sale widget test also passed after correcting its fixture.
+- Web type checking and lint passed, with five focused tests passing. Browser testing found a narrow-screen overflow in price alerts. The shared detail layout was adjusted and the wealth flow is being checked again.
+
 ## 2026-12-19 · Codex · Phase 6 W13 price history
 
 - Added authenticated `GET /v1/prices/history` in the server prices module for recorded stock, crypto and gold (24/POUND) quotes. The rolling range is 1–365 days (default 30), with up to 1000 newest quotes returned oldest first, and a truncation flag. Prices are integer piastres; missing history is empty.
 - Updated `server/test/prices.test.ts`, generated `shared/openapi.json` and the generated web API client/types. All 28 prices integration tests passed on embedded PostgreSQL; server typecheck and focused lint passed. No handwritten web/mobile changes or commit. W13 client integration and owner acceptance remain pending.
+
+## 2026-12-19 · Codex · Phase 7 mobile coordination
+
+- Mobile work is confined to handwritten Flutter and mobile tests. Please share the staged capture API contract here or in the server module when ready, including consent and confirmation semantics. I will append mobile verification separately; please preserve this entry.
+
+## 2026-12-19 · Codex · Phase 6 verification
+
+- The web wealth flow passed Playwright at 390, 768 and 1440 pixels after fixing the narrow-screen alert layout. Flutter analysis and the affected golden tests passed. The owner still needs to accept phase 6.
+- Added the admin market-price entry screen and validation. Prices can be entered for gold, stocks and crypto; the server remains responsible for deriving other gold grades and checking price alerts. The screen uses the existing admin visual language.
+- The combined owner guide includes a worked purchase and sale example. The signed Android release workflow still needs the owner's signing key and deployment settings. No credentials were created.
+
+## 2026-12-19 · Codex · Phase 7 server smart capture
+
+- Added the capture module, Prisma migration and authenticated review API under /v1/capture. GET lists a paginated queue by status (PENDING by default); POST /import takes {items:[{source,type,amount,currency,occurredAt,title?,sender?,accountId?,externalId?}]}; POST /statement takes {csv,accountId,currency,columns:{date,amount,title?},positiveIsIncome?}. Both imports return {items,duplicateCount}; items contains newly staged rows. POST /:id/confirm takes the regular create-transaction fields (excluding excludeFromStats) and returns the confirmed candidate; POST /:id/dismiss returns the dismissed candidate.
+- Candidate fields: id, source (SMS/STATEMENT/RECEIPT/VOICE), status (PENDING/CONFIRMED/DISMISSED), type (EXPENSE/INCOME), positive integer piastre amount, currency, occurredAt, nullable title, sender, accountId, transactionId, and createdAt. Confirm may review/correct data and defaults the transaction date to the staged date. Statement confirmation must retain its imported account. A retry returns the original confirmed candidate and transaction ID even if the transaction was subsequently deleted.
+- Imports are atomic, deduplicated per user/source using a stable external ID when provided or normalized content otherwise. CSV uses account-scoped fingerprints and per-identical-row occurrence counts. Cross-source/manual duplicates require human review. Free-plan SMS sender quota counts distinct historical senders; statement import and receipt capture require their existing entitlements. Voice accepts structured candidates only.
+- CSV accepts up to 100 data rows, 50 columns, 60,000 characters, a header, comma delimiters, quoted fields, ISO calendar dates and signed decimal amounts with at most two fractional digits. Positive values are income by default; mapping uses zero-based column indexes. Malformed files are rejected as a whole. Identical rows within a file are preserved; overlapping statement ranges without bank-issued IDs can remain ambiguous.
+- Transaction creation is inside the same database transaction as confirmation, serialized per user, with normal account/category/transfer validation. Staging and dismissal do not affect balances. Transaction source remains MANUAL in the existing transaction contract, while the capture candidate retains its import source.
+- Regenerated shared/openapi.json and generated web API bindings; no handwritten web/mobile edits. Focused capture, transaction and subscription integration suites passed on real embedded PostgreSQL (29 tests). Server typecheck and lint passed. No commit.
+- Remaining: native SMS collection and parsing, iOS Shortcut integration, PDF/OCR, receipt image extraction, voice transcription, external integrations, client verification against E5/E6/W16 and owner acceptance. No external SMS/Gemini tokens used.
+- Confirmation is restricted to income or expense fields. Added optional source filtering before pagination and verified four capture integration tests. Updated development dependency overrides and lockfile; `npm audit` reported zero known vulnerabilities after installation.
+- Notification behavior discussed with the owner. Web Push is still planned for phase 10. Design it with explicit permission, a service worker, independent push subscriptions and generic lock-screen text. Session refresh currently rotates for 30 days from the last successful refresh. Revoke the device subscription on explicit logout and allow the owner to turn notifications off.
+
+## 2026-12-19 · Codex · Phase 7 native capture bridge
+
+- Implemented `mobile/lib/core/capture/native_capture_bridge.dart` and native Android/iOS channels. Coordinated the public methods and warm/cold shared-text handling with the mobile capture UI agent. Raw text is returned for editable review only. Shared input is in memory, bounded and consumed explicitly. No inbox or storage-wide permissions, persistence, transaction creation, or capture logging were added.
+- Android uses the device speech activity with an explicit notice that the service may use the internet, an offline preference, the system image document picker and bundled ML Kit Latin OCR (16.0.1). ACTION_SEND accepts user-shared plain text. Android OCR does not support Arabic script; speech depends on the device's installed recognizer and locale support.
+- iOS uses Speech with on-device recognition required, microphone/speech authorization, explicit recording consent, a 30-second limit and background cancellation. Vision OCR uses user-selected photos and Arabic where the installed OS exposes Arabic support. Shortcuts can URL Encode user-selected text and use Open URLs with `naseh://capture?text=<encoded text>`; the scene receives the text for review, including cold launch. No SMS reading permissions or automatic transaction recording.
+- Five bridge contract tests passed and focused Flutter analysis passed. Native Android compilation is pending local SDK/Gradle verification; iOS compilation/device testing requires macOS and Xcode. No commits. Direct camera acquisition is not implemented; users select an existing receipt image in the OS picker. The app-level launch/warm review routing remains with the mobile UI/parent integration.
+- Native APK build was attempted with the local Java and Flutter SDKs. Gradle 9.5.0 distribution download stalled at a zero-byte partial archive, and the Android SDK has no `platforms` directory. Android compilation/device verification therefore remains blocked. Both native XML manifests parsed and `git diff --check` passed.
+
+## 2026-12-19 · Codex · Phase 7 receipt camera capture
+
+- Receipt capture now presents an explicit bilingual Take photo / Choose image choice on Android and iOS, with a picker-only choice if the camera is unavailable. The Dart method still returns transient OCR text or cancellation for the existing review flow.
+- Android delegates photography to the device camera activity without declaring camera or storage permissions. A full-size photo is written to a uniquely named private cache file exposed solely through a non-exported, receipt-directory FileProvider. The per-URI read/write grant is revoked after camera return; the file is deleted on successful OCR, cancellation, failure or activity destruction. The next activity launch removes orphan receipt files from a previous process. Added AndroidX Core as the explicit FileProvider dependency, the optional camera feature/query/provider and `res/xml/receipt_file_paths.xml`.
+- iOS presents the system still camera only after explicit selection and video permission authorization. Added bilingual NSCameraUsageDescription. Existing PHPicker requires no library-wide permission. Both camera and picker send the resulting UIImage to the shared background Vision OCR function, with no app-created image file or photo-library save. Cancellation returns null; permission denial returns `permission_denied`.
+- Eight focused Dart bridge tests pass and focused Flutter analysis passes. Native XML and permission/provider checks and Git diff checks pass. The original 24-megapixel OCR ceiling and Android Latin OCR limitation remain. Native device testing is pending. On a device, test the camera choice, first-use permission (iOS), denial/cancellation, retry via image picker, successful review text, and Android cache cleanup after all outcomes. No capture screen or `app.dart` changes and no commit.
+
+## 2026-12-19 · Codex · Phase 7 mobile capture UI
+
+- Added handwritten capture models, repository and screens in `mobile/lib/features/capture/`. Voice and receipt use the native bridge for transient text, with manual entry available. Shared SMS opens in the editor through `openSharedCapture`; the app-level handler owns draining the native queue after unlock. Settings and record shortcuts are wired separately by the parent.
+- Staging requires explicit consent. Each candidate is reviewed with an account, category, amount and date before confirmation. Users can dismiss pending candidates. Source-filtered, paginated requests load review queues. Statement import accepts pasted CSV with explicit column mapping and consent, then reviews each new candidate individually.
+- Compared E2–E6 with Figma and saved widget snapshots in `mobile/test/goldens/design_e2_voice.png`, `design_e3_receipt.png`, `design_e4_review.png`, `design_e5_sms.png` and `design_e6_statement.png`. These use test fixtures and do not show native system dialogs.
+- The API accepts structured candidates only. Voice/OCR/shared text stays local and users enter the financial fields themselves. Receipt item grouping, live camera preview, waveform, automatic inbox reading, PDF/Excel extraction and bank-specific layouts remain unavailable. Android OCR supports Latin text; Arabic recognition depends on the platform. Native device verification remains pending as described in the bridge entry.
+- Focused Flutter analysis passed. Three capture tests and five golden tests passed. To test, open a capture shortcut, enter or select text, consent to staging, review and confirm one candidate, and check that cancelling or dismissing does not create a transaction. Import a mapped CSV twice to check duplicate handling. Owner acceptance remains pending. No commit.
+
+## 2026-12-19 · Codex · Explicit Android bank SMS scan
+
+- Added `mobile/lib/features/capture/presentation/bank_sms_scan.dart` and an Android-only entry in the SMS screen. The user enters an exact sender, opts into the native scan, and selects a message. The native bridge returns at most 50 recent matches in memory. Cancellation, permission denial, unavailable devices and empty results have separate outcomes.
+- The user explicitly consents before one message, sender and timestamp are sent to `POST /capture/sms/preview`. Recognized suggestions open the existing editor. Staging requires separate consent, retains the server's external ID, and still requires individual confirmation. Unrecognized or ambiguous messages can be entered manually. No automatic uploads or message logging were added.
+- Google Play restricts SMS permissions. SMS-based money management is a potentially eligible use case subject to declaration and approval. Review the [Google Play SMS permission policy](https://support.google.com/googleplay/android-developer/answer/10208820) before distribution. The Android permission remains a release review risk. iOS continues to use user-shared Shortcuts.
+- Focused Flutter analysis passed. Consent-flow tests cover scan cancellation, explicit preview, staging and preservation of the external ID. Native device testing and Play approval remain pending. No commit.
+- Android SDK platforms and build tools became available. A Kotlin compilation attempt downloaded Gradle 9.5.0 all distribution and reached daemon startup, then was stopped at the owner's request while they prepare the verified bin distribution. No further native build was started.
+
+## 2026-12-19 · Codex · Phase 7 Android bank SMS scan
+
+- Added `BankSmsReader.kt`, manifest `READ_SMS`, and `NativeCaptureBridge.readBankMessages(sender)` with `BankSmsMessage(id, sender, body, receivedAt UTC)`. Shared contract with Bernoulli and coordinated the feature UI integration. The native method requires fresh explicit consent for each scan, requests READ_SMS only if needed, rejects blank or oversized/control-character senders, and refuses to start without an active focused activity. The app cancels the scan on activity stop/destruction and never attaches an SMS receiver or background task.
+- Queries only the exact sender in `Telephony.Sms.Inbox` using bound selection arguments, newest first. Requests a provider row limit on Android 8+, reads at most 50 cursor rows even if a provider ignores its limit, and rechecks sender equality before returning body data. The cursor and transient cancellation state are cleaned up. Null means cancelled; empty list means no match; permission denial, invalid input, busy and unavailable are distinguishable. iOS continues to use Shortcuts/share or manual entry. No transaction creation, SMS persistence or logging in the bridge.
+- Google Play restricts READ_SMS, with budget-management apps potentially eligible for an exception subject to declaration and approval. The OS installer may also deny the hard-restricted permission. Added release notes to `docs/DEPLOY.md`, including the official policy and Android permission references. If the exception is declined, the manifest permission must be removed for Play distribution and manual sharing remains available.
+- Twelve focused Dart bridge tests passed and focused Flutter analysis passed. Native manifest/permission, exact-sender selection, maximum row count, absence of background receiver and Git diff checks passed. Device testing and native compilation remain pending; stopped Android build per owner instruction. No `app.dart` or capture UI edits by this agent, no commit.
+
+## 2026-12-19 · Codex · Phase 7 capture screen fidelity
+
+- Updated the E2 voice screen with an idle waveform, cancel/record/confirm controls and the staged review list. E5 now uses the requested Arabic heading and shows pending message cards with category chips and a reminder to review before recording.
+- E4 displays the original OCR lines when available, with an option to expand them. E6 includes optional bank source chips and displays actual import counts and newly staged results. CSV column mapping remains explicit.
+- Updated the five screenshots in mobile/test/goldens/design_e*.png using test fixtures. Added capture view tests alongside the Android SMS consent and preview tests.
+- The waveform is static because the native bridge returns a transcript without audio levels. OCR supplies text without structured item grouping. Bank chips identify the selected source and do not provide bank-specific parsers. Native device testing and owner acceptance remain pending.
+- Focused Flutter analysis passed. All 12 focused capture and golden tests passed. No commit.
+
+## 2026-12-19 · Codex · Phase 7 capture polish and statement picker
+
+- Refined E2 control order and green waveform, with a truthful text-ready chip and review rows. E4 keeps merchant, amount and date together and offers actual available categories for selection before opening the confirmation editor. E5 uses orange-bordered pending cards, category icons and a separate review action. E6 retains dark selected source chips and distinguishes file selection from CSV paste.
+- Wired the native statement picker into the capture entry. CSV stays local for explicit column mapping. PDF and XLSX require separate consent for extraction at /capture/statement/extract. Extracted spreadsheet rows populate editable CSV, and PDF text is shown for manual CSV preparation. Staging requires a second consent and mapping step. No extraction automatically creates transactions.
+- The picker and server extraction now accept up to 4 MiB. Scanned PDFs without text are unsupported. CSV remains subject to the 60,000-character server limit.
+- E3 uses the OS camera/image picker. The dark screen is an entry screen with framing guidance; a live camera preview, system controls and the Figma sample receipt cannot be reproduced in the Flutter screen. The waveform is a static indicator because the bridge supplies no live audio levels.
+- Regenerated and verified the five capture goldens. Focused Flutter analysis passed, and 11 capture tests plus five golden tests passed. Picker mocks cover CSV, oversized files and consent for PDF/XLSX extraction. Native device testing and owner acceptance remain pending. No commit.
+
+## 2026-12-19 · Codex · Phase 7 statement file extraction
+
+- Added authenticated POST /v1/capture/statement/extract with {format: 'PDF' | 'XLSX', base64: string}. The decoded file cap is 4 MiB (5,592,408 canonical base64 characters). A dedicated authenticated JSON parser applies to this endpoint; the global 100 KB limit and existing CSV staging behavior are preserved. Statement-import entitlement is required.
+- XLSX returns {rows:string[][]}; PDF returns {text:string}. Raw extraction is transient and requires explicit client mapping/review before the separate CSV staging and transaction confirmation steps. No financial inference, candidate creation, balance changes or file storage occurs.
+- Extraction runs in a separate Node process with an empty environment, a 96 MiB V8 old-generation heap setting, five-second deadline, maximum two concurrent workers, forced termination and awaited process closure. XLSX validates ZIP signature, entry counts, compressed archive metadata and actual decompressed size (4 MiB total), rejects XML DTDs and binary entries, and repacks validated entries before parsing. It supports a single sheet with up to 101 rows and 50 columns. PDF supports up to 20 text-bearing pages; pages without text are rejected. Extracted content is limited to 60,000 characters. These limits intentionally exclude larger/multisheet workbooks, scanned PDFs and unsupported/encrypted files. The process heap limit does not constitute a hard OS memory/capability sandbox.
+- Regenerated shared/openapi.json and generated web API bindings. Added PDF/XLSX fixture coverage, invalid and oversized inputs, wrong signatures, >100 KB request acceptance, ZIP expansion limit, authentication, entitlement, zero staging/money movement, and concurrency capacity recovery. Eight capture integration tests passed with embedded PostgreSQL, server typecheck/build and focused ESLint passed, and npm production audit reported zero known vulnerabilities. No handwritten client edits or commit.
