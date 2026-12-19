@@ -43,7 +43,10 @@ export const candidateSchema = z
 export const capturePage = pageMeta
   .extend({ items: z.array(candidateSchema) })
   .meta({ id: 'CapturePage' });
-export const captureQuery = pagination.extend({ status: captureStatus.default('PENDING') });
+export const captureQuery = pagination.extend({
+  status: captureStatus.default('PENDING'),
+  source: captureSource.optional(),
+});
 export const captureImportResult = z
   .object({
     items: z.array(candidateSchema),

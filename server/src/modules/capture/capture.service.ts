@@ -150,7 +150,7 @@ export function createCaptureService(
   }
 
   async function list(userId: string, query: z.output<typeof captureQuery>) {
-    const where = { userId, status: query.status };
+    const where = { userId, status: query.status, ...(query.source ? { source: query.source } : {}) };
     const [rows, total] = await Promise.all([
       db.captureCandidate.findMany({
         where,

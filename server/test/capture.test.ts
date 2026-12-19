@@ -89,6 +89,21 @@ describe('capture review', () => {
     expect(await db.transaction.count()).toBe(0);
   });
 
+  it('filters the review queue by source before pagination', async () => {
+    const session = await signIn();
+    const f = finance(http, session.bearer);
+    await f
+      .auth(http.post('/v1/capture/import'))
+      .send({ items: [candidate, { ...candidate, source: 'VOICE', sender: undefined }] })
+      .expect(200);
+    const result = await f
+      .auth(http.get('/v1/capture'))
+      .query({ source: 'VOICE', page: 1, pageSize: 1 })
+      .expect(200);
+    expect(result.body.total).toBe(1);
+    expect(result.body.items[0].source).toBe('VOICE');
+  });
+
   it('maps exact signed CSV amounts, preserves identical rows and rejects invalid imports atomically', async () => {
     const session = await signIn();
     const f = finance(http, session.bearer);

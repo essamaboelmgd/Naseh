@@ -3614,6 +3614,7 @@ export type GetCaptureData = {
         page?: number;
         pageSize?: number;
         status?: 'PENDING' | 'CONFIRMED' | 'DISMISSED';
+        source?: 'SMS' | 'STATEMENT' | 'RECEIPT' | 'VOICE';
     };
     url: '/v1/capture';
 };

@@ -10798,6 +10798,20 @@
             "required": false,
             "name": "status",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SMS",
+                "STATEMENT",
+                "RECEIPT",
+                "VOICE"
+              ]
+            },
+            "required": false,
+            "name": "source",
+            "in": "query"
           }
         ],
         "responses": {
