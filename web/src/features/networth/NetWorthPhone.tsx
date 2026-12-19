@@ -1,0 +1,113 @@
+import { ChevronDown, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { Card } from '@/components/ui/Card';
+import { AssetTile } from '@/features/holdings/AssetTile';
+import { CLASS_ICON, CLASS_TONE } from '@/features/holdings/holding-labels';
+import { Money } from '@/features/finance/Money';
+import type { NetWorth } from '@/lib/api/client';
+import { cn } from '@/lib/cn';
+import { formatAmount } from '@/lib/format';
+import type { AssetRow } from './asset-rows';
+import { classColor } from './allocation';
+import { LiabilityRows } from './LiabilitiesPanel';
+
+/** The phone's "بتملك إيه" list: a share bar under each kind of asset. */
+export function AssetsPhone({ rows, onAdd }: { rows: readonly AssetRow[]; onAdd: () => void }) {
+  return (
+    <section aria-label="بتملك إيه" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-h2">بتملك إيه</h2>
+        <button
+          type="button"
+          aria-label="ضيف أصل"
+          onClick={onAdd}
+          className="text-caption-medium text-brand-600"
+        >
+          + أصل
+        </button>
+      </div>
+      <Card className="flex flex-col divide-y divide-line-default px-4">
+        {rows.length === 0 && (
+          <p className="py-8 text-center text-caption text-ink-600">لسه مفيش أصول.</p>
+        )}
+        {rows.map((row) => (
+          <Link key={row.assetClass} to={row.href} className="flex flex-col gap-2.5 py-3.5">
+            <span className="flex items-center gap-3">
+              <AssetTile icon={CLASS_ICON[row.assetClass]} tone={CLASS_TONE[row.assetClass]} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-body-strong">{row.title}</span>
+                <span className="truncate text-caption text-ink-600">{row.subtitle}</span>
+              </span>
+              <Money value={row.total} size="s" />
+            </span>
+            <span
+              role="meter"
+              aria-label={row.title}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(row.shareBp / 100)}
+              className="relative block h-1.5 overflow-hidden rounded-pill bg-bg-soft"
+            >
+              <span
+                className="absolute inset-y-0 end-0 rounded-pill"
+                style={{
+                  width: `${row.shareBp / 100}%`,
+                  backgroundColor: classColor(row.assetClass),
+                }}
+              />
+            </span>
+          </Link>
+        ))}
+      </Card>
+    </section>
+  );
+}
+
+/** The red strip of what is owed; it opens the list behind it. */
+export function LiabilitiesStrip({ liabilities }: { liabilities: NetWorth['liabilities'] }) {
+  const [open, setOpen] = useState(false);
+  const hasItems = liabilities.items.length > 0;
+  return (
+    <section aria-label="التزامات وديون عليك" className="rounded-md bg-danger-50 px-5">
+      <button
+        type="button"
+        aria-expanded={open}
+        disabled={!hasItems}
+        onClick={() => {
+          setOpen((value) => !value);
+        }}
+        className="flex h-[60px] w-full items-center gap-3 text-start"
+      >
+        <span className="flex-1 text-body-strong">التزامات وديون عليك</span>
+        <span className="tabular text-body-strong text-danger-500">
+          − {formatAmount(liabilities.total)}
+        </span>
+        {hasItems && (
+          <ChevronDown
+            className={cn('size-4 text-danger-500 transition-transform', open && 'rotate-180')}
+            aria-hidden
+          />
+        )}
+      </button>
+      {open && (
+        <div className="flex flex-col divide-y divide-danger-500/10 pb-2">
+          <LiabilityRows items={liabilities.items} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function AddAssetFab({ onAdd }: { onAdd: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="ضيف أصل"
+      onClick={onAdd}
+      className="grid size-10 place-items-center rounded-full bg-ink-900 text-white"
+    >
+      <Plus className="size-5" aria-hidden />
+    </button>
+  );
+}

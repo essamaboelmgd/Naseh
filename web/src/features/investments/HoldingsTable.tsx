@@ -1,0 +1,117 @@
+import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
+import { AssetTile } from '@/features/holdings/AssetTile';
+import { ChangeBadge } from '@/features/holdings/ChangeBadge';
+import {
+  KIND_ICON,
+  KIND_TONE,
+  holdingSubtitle,
+  holdingTitle,
+  quantityLabel,
+} from '@/features/holdings/holding-labels';
+import type { Holding } from '@/lib/api/client';
+import { cn } from '@/lib/cn';
+import { formatAmount, formatUnitPrice } from '@/lib/format';
+import { CERTIFICATE_NOUN, countNoun } from '@/lib/plural';
+
+const COLUMNS =
+  'grid grid-cols-[minmax(0,1fr)_repeat(5,minmax(0,104px))] items-center gap-2 px-3.5 xl:grid-cols-[minmax(0,1fr)_repeat(5,minmax(0,124px))]';
+
+const quantityText = (holding: Holding) =>
+  holding.kind === 'CERTIFICATE' ? countNoun(1, CERTIFICATE_NOUN) : quantityLabel(holding);
+
+function ProfitCell({ holding }: { holding: Holding }) {
+  const monthly = holding.certificate?.monthlyIncome;
+  if (holding.kind === 'CERTIFICATE' && monthly) {
+    return <Badge tone="brand">+ {formatAmount(monthly)}/شهر</Badge>;
+  }
+  return <ChangeBadge bp={holding.profitBp} />;
+}
+
+function Row({
+  holding,
+  selected,
+  onSelect,
+}: {
+  holding: Holding;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const Icon = KIND_ICON[holding.kind];
+  const cost =
+    holding.kind === 'CERTIFICATE' ? holding.certificate?.principal : holding.averageCost;
+  return (
+    <li className="border-b border-line-default last:border-b-0">
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={onSelect}
+        className={cn(COLUMNS, 'w-full py-[13px] text-start hover:bg-bg-soft/40')}
+      >
+        <span className="flex min-w-0 items-center gap-3">
+          <AssetTile icon={Icon} tone={KIND_TONE[holding.kind]} />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-body-strong">{holdingTitle(holding)}</span>
+            <span className="truncate text-caption text-ink-600">{holdingSubtitle(holding)}</span>
+          </span>
+        </span>
+        <span className="text-body">{quantityText(holding)}</span>
+        <span className="tabular text-body text-ink-600">
+          {cost == null
+            ? '—'
+            : holding.kind === 'CERTIFICATE'
+              ? formatAmount(cost)
+              : formatUnitPrice(cost)}
+        </span>
+        <span className="tabular text-body">
+          {holding.unitPrice === null ? '—' : formatUnitPrice(holding.unitPrice)}
+        </span>
+        <span className="tabular text-end text-body-strong whitespace-nowrap">
+          {formatAmount(holding.value)} ج.م
+        </span>
+        <span className="flex justify-end">
+          <ProfitCell holding={holding} />
+        </span>
+      </button>
+    </li>
+  );
+}
+
+/** The holdings table of the investments screen; picking a row fills the panel beside it. */
+export function HoldingsTable({
+  holdings,
+  selectedId,
+  onSelect,
+}: {
+  holdings: readonly Holding[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <Card className="min-w-0 px-4 pt-4 pb-2">
+      <div
+        className={cn(COLUMNS, 'rounded-sm bg-bg-soft py-2.5 text-caption-medium text-ink-600')}
+        aria-hidden
+      >
+        <span>الأصل</span>
+        <span>الكمية</span>
+        <span>متوسط الشراء</span>
+        <span>السعر الحالي</span>
+        <span className="text-end">القيمة</span>
+        <span className="text-end">الربح</span>
+      </div>
+      <ul>
+        {holdings.map((holding) => (
+          <Row
+            key={holding.id}
+            holding={holding}
+            selected={holding.id === selectedId}
+            onSelect={() => {
+              onSelect(holding.id);
+            }}
+          />
+        ))}
+      </ul>
+    </Card>
+  );
+}

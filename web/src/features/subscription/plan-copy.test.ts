@@ -5,6 +5,7 @@ const free = {
   accounts: null,
   budgets: 3,
   goals: 2,
+  holdings: 5,
   bankSenders: 1,
   aiQuestionsPerMonth: 10,
   familyMembers: 1,
@@ -19,6 +20,7 @@ describe('planHighlights', () => {
     expect(planHighlights(free)).toEqual([
       '3 ميزانيات',
       '2 أهداف',
+      '5 أصول استثمار',
       '1 بنك للرسايل',
       '10 سؤال لناصح في الشهر',
     ]);
@@ -29,6 +31,7 @@ describe('planHighlights', () => {
       ...free,
       budgets: null,
       goals: null,
+      holdings: null,
       bankSenders: null,
       aiQuestionsPerMonth: null,
       familyMembers: 5,
@@ -36,6 +39,7 @@ describe('planHighlights', () => {
     };
     const lines = planHighlights(family);
     expect(lines).toContain('ميزانيات بلا حد');
+    expect(lines).toContain('أصول استثمار بلا حد');
     expect(lines).toContain('تصدير Excel وPDF');
     expect(lines).toContain('لحد 5 أفراد');
   });

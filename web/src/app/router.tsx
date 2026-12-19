@@ -17,6 +17,11 @@ import { DebtDetailPage } from '@/features/debts/DebtDetailPage';
 import { DebtsPage } from '@/features/debts/DebtsPage';
 import { GoalDetailPage } from '@/features/goals/GoalDetailPage';
 import { GoalsPage } from '@/features/goals/GoalsPage';
+import { NetWorthPage } from '@/features/networth/NetWorthPage';
+import { GoldPage } from '@/features/gold/GoldPage';
+import { AlertsPage } from '@/features/alerts/AlertsPage';
+import { HoldingDetailPage } from '@/features/holdings/HoldingDetailPage';
+import { InvestmentsPage } from '@/features/investments/InvestmentsPage';
 import { PlanPage } from '@/features/plan/PlanPage';
 import { PeoplePage } from '@/features/people/PeoplePage';
 import { PersonDetailPage } from '@/features/people/PersonDetailPage';
@@ -90,7 +95,11 @@ export const router = createBrowserRouter([
           { path: 'plan', element: <PlanPage /> },
           { path: 'goals', element: <GoalsPage /> },
           { path: 'goals/:id', element: <GoalDetailPage /> },
-          { path: 'net-worth', element: <ComingSoonPage topic={SOON_TOPICS.netWorth} /> },
+          { path: 'net-worth', element: <NetWorthPage /> },
+          { path: 'investments', element: <InvestmentsPage /> },
+          { path: 'gold', element: <GoldPage /> },
+          { path: 'holdings/:id', element: <HoldingDetailPage /> },
+          { path: 'price-alerts', element: <AlertsPage /> },
           { path: 'naseh', element: <ComingSoonPage topic={SOON_TOPICS.naseh} /> },
           {
             path: 'notifications',

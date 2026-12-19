@@ -20,7 +20,11 @@ export const APP_NAV: NavItem[] = [
   { to: '/transactions', label: 'العمليات' },
   { to: '/budgets', label: 'الميزانيات' },
   { to: '/plan', label: 'الخطة', also: ['/recurring', '/goals'] },
-  { to: '/net-worth', label: 'صافي الثروة' },
+  {
+    to: '/net-worth',
+    label: 'صافي الثروة',
+    also: ['/investments', '/gold', '/holdings', '/price-alerts'],
+  },
   { to: '/debts', label: 'الديون', also: ['/people'] },
 ];
 
@@ -32,7 +36,19 @@ export const APP_BOTTOM_NAV: BottomItem[] = [
     to: '/plan',
     label: 'الخطة',
     icon: Target,
-    also: ['/budgets', '/recurring', '/debts', '/people', '/splits', '/goals'],
+    also: [
+      '/budgets',
+      '/recurring',
+      '/debts',
+      '/people',
+      '/splits',
+      '/goals',
+      '/net-worth',
+      '/investments',
+      '/gold',
+      '/holdings',
+      '/price-alerts',
+    ],
   },
   { to: '/naseh', label: 'ناصح', icon: MessageSquare },
 ];

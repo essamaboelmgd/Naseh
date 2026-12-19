@@ -60,6 +60,12 @@ const REASONS: Record<string, string> = {
   UNKNOWN_PARTICIPANT: 'فيه صنف متوزع على حد مش موجود.',
   MISMATCH: 'مجموع الأصناف مش مطابق للمبلغ.',
   PRECISION: 'النسبة تبقى بكسرين عشريين بالكتير.',
+  ALREADY_MET: 'السعر الحالي وصل للمستهدف بالفعل. اختار سعر تاني.',
+  IN_FUTURE: 'التاريخ ده لسه مجاش.',
+  BEFORE_START: 'تاريخ الاستحقاق لازم يكون بعد تاريخ البداية.',
+  TOO_LONG: 'الشهادة مدتها أقصاها 20 سنة.',
+  EXCEEDS_HELD: 'مش معاك كمية بالحجم ده تبيعها.',
+  INVALID: 'الكمية مش مظبوطة للنوع ده.',
 };
 
 const MESSAGES: Record<string, string> = {
@@ -86,6 +92,9 @@ export function messageFor(error: unknown): string {
     const reason =
       typeof error.details?.reason === 'string' ? REASONS[error.details.reason] : undefined;
     if (reason) return reason;
+    if (error.code === 'CONFLICT' && typeof error.details?.limit === 'number') {
+      return `وصلت للحد الأقصى: ${error.details.limit} تنبيه.`;
+    }
     return MESSAGES[error.code] ?? 'حصلت مشكلة. جرّب تاني.';
   }
   return 'حصلت مشكلة. جرّب تاني.';

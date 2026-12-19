@@ -1,0 +1,325 @@
+import { Bell, Coins, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { PageError } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { buttonClass } from '@/components/ui/button-style';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { PageSpinner } from '@/components/ui/Spinner';
+import { Toggle } from '@/components/ui/Toggle';
+import { AlertDialog } from '@/features/alerts/AlertDialog';
+import { alertSentence, alertTitle } from '@/features/alerts/alert-text';
+import { formatSigned } from '@/features/finance/labels';
+import { Money } from '@/features/finance/Money';
+import { AssetTile } from '@/features/holdings/AssetTile';
+import { ChangeBadge } from '@/features/holdings/ChangeBadge';
+import { HoldingDialog } from '@/features/holdings/HoldingDialog';
+import { TradeDialog } from '@/features/holdings/TradeDialog';
+import { holdingSubtitle, quantityLabel } from '@/features/holdings/holding-labels';
+import { useGold, useUpdateAlert } from '@/features/holdings/hooks';
+import { messageFor, type GoldOverview, type Holding } from '@/lib/api/client';
+import { formatAmount, formatQuantity, formatSignedBp, formatTime } from '@/lib/format';
+
+const GOLD_GRADIENT = 'linear-gradient(160deg, #FFD97A 0%, #F5B83D 100%)';
+
+const gramsText = (grams: string) => `${formatQuantity(grams)} جرام`;
+
+function GoldHero({ gold }: { gold: GoldOverview }) {
+  return (
+    <section
+      aria-label="قيمة دهبك"
+      className="flex flex-col gap-3 rounded-lg p-6 text-ink-900 lg:p-7"
+      style={{ backgroundImage: GOLD_GRADIENT }}
+    >
+      <p className="text-body-strong">قيمة دهبك النهارده</p>
+      <p className="tabular flex items-baseline gap-2.5 font-bold">
+        <span dir="ltr" className="text-[48px] leading-[1.1] tracking-[-0.02em] lg:text-[56px]">
+          {formatAmount(gold.value)}
+        </span>
+        <span className="text-h2 text-ink-800">ج.م</span>
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
+          {gramsText(gold.totalGrams)}
+        </span>
+        {gold.weekChangeBp !== null && (
+          <span className="flex items-center gap-1 rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
+            <span dir="ltr">{formatSignedBp(gold.weekChangeBp)}</span> الأسبوع ده
+          </span>
+        )}
+        {gold.cost > 0 && (
+          <span className="rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
+            الربح {formatSigned(gold.profit)} ج.م
+          </span>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function PriceRow({
+  title,
+  caption,
+  price,
+  dayChange,
+}: {
+  title: string;
+  caption: string;
+  price: number | null;
+  dayChange: { amount: number } | null;
+}) {
+  return (
+    <li className="flex items-center gap-3 py-3.5">
+      <AssetTile icon={Coins} tone="amber" />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-body-strong">{title}</span>
+        <span className="text-caption text-ink-600">{caption}</span>
+      </span>
+      <span className="flex flex-col items-start gap-0.5">
+        {price === null ? (
+          <span className="text-body text-ink-600">لسه مفيش سعر</span>
+        ) : (
+          <Money value={price} size="s" />
+        )}
+        {dayChange && (
+          <span
+            className={
+              dayChange.amount < 0
+                ? 'text-caption-medium text-danger-500'
+                : 'text-caption-medium text-brand-600'
+            }
+          >
+            {formatSigned(dayChange.amount)} النهارده
+          </span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+function PricesCard({ gold }: { gold: GoldOverview }) {
+  return (
+    <Card className="px-5 py-5">
+      <CardHeader
+        title="سعر الجرام النهارده"
+        description={
+          gold.asOf ? `آخر تحديث ${formatTime(gold.asOf)}${gold.stale ? ' · قديم' : ''}` : undefined
+        }
+      />
+      <ul className="mt-2 divide-y divide-line-default">
+        {gold.karats.map((karat) => (
+          <PriceRow
+            key={karat.karat}
+            title={`عيار ${karat.karat}`}
+            caption={Number(karat.grams) > 0 ? `معاك ${gramsText(karat.grams)}` : 'مفيش معاك منه'}
+            price={karat.pricePerGram}
+            dayChange={karat.dayChange}
+          />
+        ))}
+        <PriceRow
+          title="جنيه دهب"
+          caption={
+            Number(gold.pound.pieces) > 0
+              ? `معاك ${formatQuantity(gold.pound.pieces)}`
+              : 'مفيش معاك منه'
+          }
+          price={gold.pound.pricePerPound}
+          dayChange={gold.pound.dayChange}
+        />
+      </ul>
+    </Card>
+  );
+}
+
+function AlertsCard({ gold, onNew }: { gold: GoldOverview; onNew: () => void }) {
+  const update = useUpdateAlert();
+  return (
+    <Card className="px-5 py-5">
+      <CardHeader
+        title="تنبيهات الدهب"
+        action={
+          <Button size="sm" variant="secondary" icon={<Plus />} onClick={onNew}>
+            تنبيه
+          </Button>
+        }
+      />
+      {gold.alerts.length === 0 ? (
+        <p className="py-4 text-body text-ink-600">مفيش تنبيهات. حدد سعر وهننبهك لما يوصله.</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-line-default">
+          {gold.alerts.map((alert) => (
+            <li key={alert.id} className="flex items-center gap-3 py-3">
+              <Toggle
+                label={`${alertTitle(alert)}: ${alertSentence(alert)}`}
+                checked={alert.status === 'ACTIVE'}
+                onChange={(enabled) => {
+                  update.mutate({ id: alert.id, body: { enabled } });
+                }}
+              />
+              <span className="flex-1 text-body">
+                {alertSentence(alert)} <span className="text-ink-600">({alertTitle(alert)})</span>
+              </span>
+              <Bell className="size-[18px] text-ink-400" aria-hidden />
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link
+        to="/price-alerts"
+        className="mt-2 inline-block text-caption-medium text-brand-600 hover:underline"
+      >
+        كل التنبيهات
+      </Link>
+    </Card>
+  );
+}
+
+function HoldingsCard({
+  holdings,
+  onBuy,
+  onSell,
+}: {
+  holdings: readonly Holding[];
+  onBuy: (holding: Holding) => void;
+  onSell: (holding: Holding) => void;
+}) {
+  return (
+    <Card className="px-5 py-5">
+      <CardHeader title="دهبك" />
+      <ul className="mt-2 divide-y divide-line-default">
+        {holdings.map((holding) => (
+          <li key={holding.id} className="flex flex-wrap items-center gap-3 py-3.5">
+            <Link to={`/holdings/${holding.id}`} className="flex min-w-0 flex-1 flex-col">
+              <span className="text-body-strong">{quantityLabel(holding)}</span>
+              <span className="text-caption text-ink-600">{holdingSubtitle(holding)}</span>
+            </Link>
+            <span className="flex flex-col items-start gap-1">
+              <Money value={holding.value} size="s" />
+              <ChangeBadge bp={holding.profitBp} />
+            </span>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                onBuy(holding);
+              }}
+            >
+              اشتريت
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                onSell(holding);
+              }}
+            >
+              بعت
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+export function GoldPage() {
+  const overview = useGold();
+  const [adding, setAdding] = useState(false);
+  const [alerting, setAlerting] = useState(false);
+  const [trade, setTrade] = useState<{ holding: Holding; type: 'BUY' | 'SELL' } | null>(null);
+
+  if (overview.isPending) return <PageSpinner />;
+  if (overview.isError) return <PageError message={messageFor(overview.error)} />;
+  const gold = overview.data;
+  const add = () => {
+    setAdding(true);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="دهب"
+        description="الدهب بسعر النهارده، بالعيار"
+        action={
+          <>
+            <Link to="/price-alerts" className={buttonClass({ variant: 'secondary' })}>
+              تنبيهات الأسعار
+              <Bell aria-hidden />
+            </Link>
+            <Button icon={<Plus />} onClick={add}>
+              اشتريت دهب
+            </Button>
+          </>
+        }
+      />
+      <div className="flex flex-col gap-5">
+        {!gold.hasPrice && (
+          <p className="rounded-field bg-warning-50 px-4 py-3 text-caption-medium text-warning-700">
+            لسه مفيش سعر متسجل للدهب. القيمة على أساس اللي دفعته لحد ما السعر يتسجل.
+          </p>
+        )}
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-5">
+            <GoldHero gold={gold} />
+            {gold.holdings.length === 0 ? (
+              <Card>
+                <EmptyState
+                  icon={<Coins className="size-6" />}
+                  title="لسه معندكش دهب مسجل"
+                  body="سجّل الجرامات أو الجنيهات اللي اشتريتها وشوف قيمتها بسعر النهارده."
+                  action={<Button onClick={add}>اشتريت دهب</Button>}
+                />
+              </Card>
+            ) : (
+              <HoldingsCard
+                holdings={gold.holdings}
+                onBuy={(holding) => {
+                  setTrade({ holding, type: 'BUY' });
+                }}
+                onSell={(holding) => {
+                  setTrade({ holding, type: 'SELL' });
+                }}
+              />
+            )}
+          </div>
+          <div className="flex flex-col gap-5">
+            <PricesCard gold={gold} />
+            <AlertsCard
+              gold={gold}
+              onNew={() => {
+                setAlerting(true);
+              }}
+            />
+          </div>
+        </div>
+      </div>
+      {adding && (
+        <HoldingDialog
+          initialKind="GOLD"
+          onClose={() => {
+            setAdding(false);
+          }}
+        />
+      )}
+      {alerting && (
+        <AlertDialog
+          preset={{ kind: 'GOLD', symbol: '21' }}
+          onClose={() => {
+            setAlerting(false);
+          }}
+        />
+      )}
+      {trade && (
+        <TradeDialog
+          holding={trade.holding}
+          type={trade.type}
+          onClose={() => {
+            setTrade(null);
+          }}
+        />
+      )}
+    </>
+  );
+}

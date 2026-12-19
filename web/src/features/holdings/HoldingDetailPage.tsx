@@ -1,0 +1,241 @@
+import { Archive, Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { DetailShell } from '@/components/layout/DetailShell';
+import { PageError } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { PageSpinner } from '@/components/ui/Spinner';
+import { Badge } from '@/components/ui/Badge';
+import { Money } from '@/features/finance/Money';
+import { MutationError } from '@/features/finance/MutationError';
+import { messageFor, type Holding, type HoldingTrade } from '@/lib/api/client';
+import { formatAmount, formatBp, formatDate, formatUnitPrice } from '@/lib/format';
+import { ChangeBadge } from './ChangeBadge';
+import { HoldingDialog } from './HoldingDialog';
+import { TradeDialog } from './TradeDialog';
+import { KIND_LABEL, holdingSubtitle, holdingTitle, quantityLabel } from './holding-labels';
+import { useDeleteHolding, useHolding, useUpdateHolding } from './hooks';
+
+const PAYOUT_LABEL = {
+  MONTHLY: 'كل شهر',
+  QUARTERLY: 'كل 3 شهور',
+  SEMI_ANNUAL: 'كل 6 شهور',
+  ANNUAL: 'كل سنة',
+  AT_MATURITY: 'في الآخر',
+} as const;
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-3 text-body">
+      <span className="text-ink-600">{label}</span>
+      <span className="tabular text-body-strong">{value}</span>
+    </div>
+  );
+}
+
+function Facts({ holding }: { holding: Holding }) {
+  const terms = holding.certificate;
+  return (
+    <Card className="divide-y divide-line-default px-5 py-2">
+      {holding.quantity !== null && <Fact label="الكمية" value={quantityLabel(holding)} />}
+      {holding.averageCost !== null && (
+        <Fact label="متوسط الشراء" value={`${formatUnitPrice(holding.averageCost)} ج.م`} />
+      )}
+      {holding.unitPrice !== null && (
+        <Fact label="السعر الحالي" value={`${formatUnitPrice(holding.unitPrice)} ج.م`} />
+      )}
+      {holding.costBasis !== null && (
+        <Fact label="اللي دفعته" value={`${formatAmount(holding.costBasis)} ج.م`} />
+      )}
+      {holding.realizedProfit !== 0 && (
+        <Fact label="ربح اتحقق بالبيع" value={`${formatAmount(holding.realizedProfit)} ج.م`} />
+      )}
+      {terms && (
+        <>
+          <Fact label="العائد السنوي" value={formatBp(terms.annualRateBp)} />
+          <Fact label="بيصرف العائد" value={PAYOUT_LABEL[terms.payoutFrequency]} />
+          <Fact label="من" value={formatDate(terms.startDate)} />
+          <Fact label="لحد" value={formatDate(terms.endDate)} />
+          <Fact
+            label="فايدة اتكسبت لحد دلوقتي"
+            value={`${formatAmount(terms.accruedInterest)} ج.م`}
+          />
+          {terms.nextPayoutDate && (
+            <Fact label="الصرف الجاي" value={formatDate(terms.nextPayoutDate)} />
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
+function TradeRow({ trade, holding }: { trade: HoldingTrade; holding: Holding }) {
+  const buy = trade.type === 'BUY';
+  return (
+    <li className="flex items-center justify-between gap-3 py-3">
+      <div className="flex min-w-0 flex-col">
+        <span className="text-body-strong">
+          {buy ? 'شراء' : 'بيع'} {quantityLabel({ ...holding, quantity: trade.quantity })}
+        </span>
+        <span className="text-caption text-ink-600">
+          {formatDate(trade.occurredAt)} · سعر الوحدة {formatUnitPrice(trade.unitPrice)}
+        </span>
+      </div>
+      <div className="flex flex-col items-start gap-1">
+        <span className="tabular text-body-strong whitespace-nowrap">
+          {buy ? '−' : '+'} {formatAmount(trade.amount)} ج.م
+        </span>
+        {trade.realizedProfit !== null && (
+          <span className="text-caption text-ink-600">
+            ربح {formatAmount(trade.realizedProfit)}
+          </span>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function HoldingDetailPage() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const detail = useHolding(id);
+  const update = useUpdateHolding();
+  const remove = useDeleteHolding();
+  const [editing, setEditing] = useState(false);
+  const [trade, setTrade] = useState<'BUY' | 'SELL' | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  if (detail.isPending) return <PageSpinner />;
+  if (detail.isError) return <PageError message={messageFor(detail.error)} />;
+  const { holding, trades } = detail.data;
+  const back = holding.kind === 'GOLD' ? '/gold' : '/investments';
+  const leave = { onSuccess: () => void navigate(back) };
+  const tradable = holding.kind === 'GOLD' || holding.kind === 'STOCK' || holding.kind === 'CRYPTO';
+  const closable =
+    holding.kind === 'CERTIFICATE' || holding.kind === 'REAL_ESTATE' || holding.kind === 'OTHER';
+
+  return (
+    <>
+      <DetailShell
+        backTo={back}
+        backLabel={holding.kind === 'GOLD' ? 'دهب' : 'استثماراتك'}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              icon={<Pencil />}
+              onClick={() => {
+                setEditing(true);
+              }}
+            >
+              تعديل
+            </Button>
+            {closable && (
+              <Button
+                variant="secondary"
+                icon={<Archive />}
+                loading={update.isPending}
+                onClick={() => {
+                  update.mutate({ id: holding.id, body: { closed: !holding.closed } }, leave);
+                }}
+              >
+                {holding.closed ? 'رجّعه' : 'اقفله'}
+              </Button>
+            )}
+            <Button
+              variant={confirmDelete ? 'danger' : 'secondary'}
+              className="text-danger-500"
+              icon={<Trash2 />}
+              loading={remove.isPending}
+              onClick={() => {
+                if (confirmDelete) remove.mutate(holding.id, leave);
+                else setConfirmDelete(true);
+              }}
+            >
+              {confirmDelete ? 'أكيد؟ هيتمسح بكل حركاته' : 'امسح'}
+            </Button>
+          </>
+        }
+        main={
+          <>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-h2 sm:text-h1">{holdingTitle(holding)}</h1>
+              <Badge tone="neutral">{KIND_LABEL[holding.kind]}</Badge>
+              {holding.closed && <Badge tone="warning">مقفول</Badge>}
+            </div>
+            <section className="flex flex-col gap-2 rounded-lg bg-ink-900 p-6 text-white">
+              <p className="text-caption-medium text-white/70">{holdingSubtitle(holding)}</p>
+              <Money value={holding.value} size="xl" className="[&_span]:text-white" />
+              <div className="flex items-center gap-2">
+                <ChangeBadge bp={holding.profitBp} icon />
+                {holding.profit !== null && (
+                  <span className="text-caption text-white/70">
+                    {holding.profit < 0 ? '−' : '+'} {formatAmount(Math.abs(holding.profit))} ج.م
+                  </span>
+                )}
+              </div>
+            </section>
+            {tradable && !holding.closed && (
+              <div className="grid grid-cols-2 gap-3.5">
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    setTrade('BUY');
+                  }}
+                >
+                  اشتريت
+                </Button>
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  onClick={() => {
+                    setTrade('SELL');
+                  }}
+                >
+                  بعت
+                </Button>
+              </div>
+            )}
+            <Facts holding={holding} />
+            {holding.note && <p className="text-body text-ink-600">{holding.note}</p>}
+          </>
+        }
+        aside={
+          tradable ? (
+            <Card className="p-6">
+              <CardHeader title="الحركات" />
+              {trades.length === 0 ? (
+                <p className="py-6 text-body text-ink-600">لسه مفيش شراء أو بيع مسجل.</p>
+              ) : (
+                <ul className="mt-2 divide-y divide-line-default">
+                  {trades.map((item) => (
+                    <TradeRow key={item.id} trade={item} holding={holding} />
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ) : undefined
+        }
+        footer={<MutationError error={update.error ?? remove.error} />}
+      />
+      {editing && (
+        <HoldingDialog
+          holding={holding}
+          onClose={() => {
+            setEditing(false);
+          }}
+        />
+      )}
+      {trade && (
+        <TradeDialog
+          holding={holding}
+          type={trade}
+          onClose={() => {
+            setTrade(null);
+          }}
+        />
+      )}
+    </>
+  );
+}

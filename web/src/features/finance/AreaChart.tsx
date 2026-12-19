@@ -9,6 +9,10 @@ interface AreaChartProps {
   className?: string;
   /** How many points the full x axis holds; fewer values stop part of the way across. */
   slots?: number;
+  /** Fit the vertical scale to the observed values. */
+  fitValues?: boolean;
+  grid?: boolean;
+  positions?: readonly number[];
 }
 
 const WIDTH = 600;
@@ -31,13 +35,27 @@ function smoothPath(points: readonly [number, number][]) {
 
 const STROKES = { onBrand: '#FFFFFF', brand: '#0BA566', onDark: '#22D493' };
 
-export function AreaChart({ values, variant = 'brand', label, className, slots }: AreaChartProps) {
+export function AreaChart({
+  values,
+  variant = 'brand',
+  label,
+  className,
+  slots,
+  fitValues = false,
+  grid = false,
+  positions,
+}: AreaChartProps) {
   const gradientId = useId();
-  const series = values.length === 1 ? [values[0] ?? 0, values[0] ?? 0] : values;
-  const min = Math.min(0, ...series);
-  const max = Math.max(1, ...series);
+  const series = values.length === 1 && !positions ? [values[0] ?? 0, values[0] ?? 0] : values;
+  const low = Math.min(...series);
+  const high = Math.max(...series);
+  const padding = Math.max((high - low) * 0.2, Math.abs(high) * 0.01, 1);
+  const min = fitValues && series.length ? low - padding : Math.min(0, ...series);
+  const max = fitValues && series.length ? high + padding : Math.max(1, ...series);
   const points = series.map((value, index): [number, number] => [
-    PAD + (index / Math.max(1, Math.max(slots ?? 0, series.length) - 1)) * (WIDTH - PAD * 2),
+    PAD +
+      (positions?.[index] ?? index / Math.max(1, Math.max(slots ?? 0, series.length) - 1)) *
+        (WIDTH - PAD * 2),
     PAD + (1 - (value - min) / (max - min)) * (HEIGHT - PAD * 2),
   ]);
   const line = smoothPath(points);
@@ -59,12 +77,28 @@ export function AreaChart({ values, variant = 'brand', label, className, slots }
             <stop offset="100%" stopColor={stroke} stopOpacity={0} />
           </linearGradient>
         </defs>
+        {grid &&
+          [0.25, 0.5, 0.75].map((fraction) => (
+            <line
+              key={fraction}
+              x1={PAD}
+              x2={WIDTH - PAD}
+              y1={HEIGHT * fraction}
+              y2={HEIGHT * fraction}
+              stroke="currentColor"
+              className="text-line-default"
+              strokeDasharray="4 5"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
         {last && (
           <>
-            <path
-              d={`${line} L${last[0]},${HEIGHT} L${PAD},${HEIGHT} Z`}
-              fill={`url(#${gradientId})`}
-            />
+            {points.length > 1 && (
+              <path
+                d={`${line} L${last[0]},${HEIGHT} L${PAD},${HEIGHT} Z`}
+                fill={`url(#${gradientId})`}
+              />
+            )}
             <path
               d={line}
               fill="none"

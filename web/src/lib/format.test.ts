@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, formatDay, formatPhone, formatPiastres, parsePounds } from './format';
+import {
+  daysUntil,
+  formatBp,
+  formatDay,
+  formatPhone,
+  formatPiastres,
+  formatQuantity,
+  formatShare,
+  formatSignedBp,
+  formatUnitPrice,
+  parsePounds,
+} from './format';
 
 describe('format', () => {
   it('turns piastres into pounds with Arabic digits', () => {
@@ -42,5 +53,31 @@ describe('formatDay', () => {
     const now = new Date('2026-12-14T12:00:00');
     expect(formatDay('2026-12-14T08:00:00', now)).toBe('النهارده');
     expect(formatDay('2026-12-13T23:00:00', now)).toBe('امبارح');
+  });
+});
+
+describe('market formats', () => {
+  it('writes basis points as a signed percent', () => {
+    expect(formatBp(550)).toBe('5.5%');
+    expect(formatSignedBp(420)).toBe('+ 4.2%');
+    expect(formatSignedBp(-90)).toBe('− 0.9%');
+    expect(formatSignedBp(0)).toBe('0%');
+  });
+
+  it('rounds a legend share but never shows a real share as zero', () => {
+    expect(formatShare(6732)).toBe('67%');
+    expect(formatShare(40)).toBe('<1%');
+    expect(formatShare(0)).toBe('0%');
+  });
+
+  it('shows unit prices with two decimals and compacts millions', () => {
+    expect(formatUnitPrice(8400)).toBe('84.00');
+    expect(formatUnitPrice(319_000_000)).toBe('3.19M');
+  });
+
+  it('drops the trailing zeros of a quantity', () => {
+    expect(formatQuantity('40.000')).toBe('40');
+    expect(formatQuantity('0.00420000')).toBe('0.0042');
+    expect(formatQuantity('1500')).toBe('1,500');
   });
 });

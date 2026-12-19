@@ -51,10 +51,10 @@ export function DetailShell({
         className={
           aside
             ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]'
-            : 'grid gap-6'
+            : 'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6'
         }
       >
-        <div className="flex flex-col gap-6">{main}</div>
+        <div className="flex min-w-0 flex-col gap-6">{main}</div>
         {aside && <div className="flex flex-col gap-6">{aside}</div>}
       </div>
     </>

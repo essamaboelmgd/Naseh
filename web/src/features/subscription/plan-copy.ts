@@ -13,6 +13,7 @@ export function planHighlights(limits: PlanLimits): string[] {
   return [
     quota(limits.budgets, 'ميزانيات', 'ميزانيات بلا حد'),
     quota(limits.goals, 'أهداف', 'أهداف بلا حد'),
+    quota(limits.holdings, 'أصول استثمار', 'أصول استثمار بلا حد'),
     quota(limits.bankSenders, 'بنك للرسايل', 'كل البنوك والمحافظ'),
     quota(limits.aiQuestionsPerMonth, 'سؤال لناصح في الشهر', 'أسئلة لناصح بلا حد'),
     ...(limits.statementImport ? ['استيراد كشوف الحساب'] : []),

@@ -114,3 +114,50 @@ export function formatRelativeDay(iso: string, now = new Date()) {
   const label = formatDay(iso, now);
   return label === 'النهارده' || label === 'امبارح' ? label : formatDayMonth(iso);
 }
+
+const percentFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+const wholePercentFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const priceFormat = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const compactFormat = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 2,
+});
+const monthYearFormat = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
+const BASIS_POINTS_PER_PERCENT = 100;
+const COMPACT_FROM_PIASTRES = 100_000_000;
+
+/** 420 → "4.2%". */
+export const formatBp = (bp: number) => `${percentFormat.format(bp / BASIS_POINTS_PER_PERCENT)}%`;
+
+/** 420 → "+ 4.2%", −90 → "− 0.9%", 0 → "0%". */
+export function formatSignedBp(bp: number) {
+  if (bp === 0) return '0%';
+  return `${bp > 0 ? '+' : '−'} ${formatBp(Math.abs(bp))}`;
+}
+
+/** A share of a whole for the legend: 6732 → "67%", 40 → "<1%". */
+export function formatShare(bp: number) {
+  if (bp > 0 && bp < BASIS_POINTS_PER_PERCENT) return '<1%';
+  return `${wholePercentFormat.format(bp / BASIS_POINTS_PER_PERCENT)}%`;
+}
+
+/** The price of one unit: "84.00", and "3.19M" once it runs into the millions of pounds. */
+export function formatUnitPrice(piastres: number) {
+  return piastres >= COMPACT_FROM_PIASTRES
+    ? compactFormat.format(piastres / PIASTRES_PER_POUND)
+    : priceFormat.format(piastres / PIASTRES_PER_POUND);
+}
+
+/** A decimal string from the API without its trailing zeros: "40.000" → "40", "0.00420000" → "0.0042". */
+export function formatQuantity(quantity: string) {
+  const [whole = '0', fraction = ''] = quantity.split('.');
+  const trimmed = fraction.replace(/0+$/, '');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return trimmed ? `${grouped}.${trimmed}` : grouped;
+}
+
+/** "مارس 2027". */
+export const formatMonthYear = (iso: string) => monthYearFormat.format(new Date(iso));

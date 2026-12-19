@@ -1,0 +1,111 @@
+import {
+  Bitcoin,
+  Coins,
+  Gem,
+  HandCoins,
+  House,
+  Landmark,
+  ShieldCheck,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react';
+import type { Holding, NetWorthAllocation } from '@/lib/api/client';
+import { formatMonthYear, formatQuantity } from '@/lib/format';
+import { CERTIFICATE_NOUN, GRAM_NOUN, POUND_GOLD_NOUN, SHARE_NOUN, countNoun } from '@/lib/plural';
+import type { Tone } from '@/features/finance/tones';
+
+export type HoldingKind = Holding['kind'];
+export type AssetClass = NetWorthAllocation['class'];
+
+export const KIND_LABEL: Record<HoldingKind, string> = {
+  GOLD: 'دهب',
+  STOCK: 'سهم',
+  CRYPTO: 'عملة رقمية',
+  CERTIFICATE: 'شهادة',
+  REAL_ESTATE: 'عقار',
+  OTHER: 'أصل تاني',
+};
+
+export const KIND_ICON: Record<HoldingKind, LucideIcon> = {
+  GOLD: Coins,
+  STOCK: TrendingUp,
+  CRYPTO: Bitcoin,
+  CERTIFICATE: ShieldCheck,
+  REAL_ESTATE: House,
+  OTHER: Gem,
+};
+
+export const KIND_TONE: Record<HoldingKind, Tone> = {
+  GOLD: 'amber',
+  STOCK: 'violet',
+  CRYPTO: 'amber',
+  CERTIFICATE: 'green',
+  REAL_ESTATE: 'teal',
+  OTHER: 'gray',
+};
+
+export const CLASS_LABEL: Record<AssetClass, string> = {
+  GOLD: 'دهب',
+  CASH_BANK: 'بنوك ومحافظ',
+  CERTIFICATE: 'شهادات',
+  STOCK: 'أسهم البورصة',
+  CRYPTO: 'كريبتو',
+  REAL_ESTATE: 'عقارات',
+  OTHER: 'أصول تانية',
+  RECEIVABLE: 'فلوس ليك عند ناس',
+};
+
+export const CLASS_ICON: Record<AssetClass, LucideIcon> = {
+  GOLD: Coins,
+  CASH_BANK: Landmark,
+  CERTIFICATE: ShieldCheck,
+  STOCK: TrendingUp,
+  CRYPTO: Bitcoin,
+  REAL_ESTATE: House,
+  OTHER: Gem,
+  RECEIVABLE: HandCoins,
+};
+
+export const CLASS_TONE: Record<AssetClass, Tone> = {
+  GOLD: 'amber',
+  CASH_BANK: 'blue',
+  CERTIFICATE: 'green',
+  STOCK: 'violet',
+  CRYPTO: 'amber',
+  REAL_ESTATE: 'teal',
+  OTHER: 'gray',
+  RECEIVABLE: 'orange',
+};
+
+/** "40 سهم", "42 جرام", "0.0042 BTC". */
+export function quantityLabel(holding: Pick<Holding, 'kind' | 'quantity' | 'goldForm' | 'symbol'>) {
+  if (holding.quantity === null) return '';
+  const whole = /^\d+(\.0+)?$/.test(holding.quantity);
+  const count = Number(holding.quantity);
+  const text = formatQuantity(holding.quantity);
+  if (holding.kind === 'CRYPTO') return `${text} ${holding.symbol ?? ''}`.trim();
+  if (holding.kind === 'STOCK') return whole ? countNoun(count, SHARE_NOUN) : `${text} سهم`;
+  if (holding.kind === 'GOLD') {
+    const forms = holding.goldForm === 'POUND' ? POUND_GOLD_NOUN : GRAM_NOUN;
+    return whole ? countNoun(count, forms) : `${text} ${forms.many}`;
+  }
+  return text;
+}
+
+export const certificateCount = (count: number) => countNoun(count, CERTIFICATE_NOUN);
+
+/** The line under a holding's name: symbol and market, karat, or the certificate's maturity. */
+export function holdingSubtitle(holding: Holding) {
+  if (holding.kind === 'GOLD') {
+    return holding.goldForm === 'POUND' ? 'جنيه دهب' : `عيار ${holding.karat ?? ''}`;
+  }
+  if (holding.kind === 'STOCK') return `${holding.symbol ?? ''} · البورصة المصرية`;
+  if (holding.kind === 'CRYPTO') return holding.symbol ?? '';
+  if (holding.kind === 'CERTIFICATE' && holding.certificate) {
+    return `تستحق ${formatMonthYear(holding.certificate.endDate)}`;
+  }
+  return KIND_LABEL[holding.kind];
+}
+
+export const holdingTitle = (holding: Holding) =>
+  holding.name ?? holding.symbol ?? KIND_LABEL[holding.kind];
