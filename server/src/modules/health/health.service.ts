@@ -1,4 +1,5 @@
 import type { Database } from '../../lib/prisma.js';
+import { sumMoney } from '../../lib/money.js';
 import type { BudgetService } from '../budgets/budgets.service.js';
 import type { DebtService } from '../debts/debts.service.js';
 import type { Position, PositionService } from '../plan/position.js';
@@ -6,9 +7,9 @@ import { asLocale, labelText, reasonText, tipText } from './messages.js';
 import { scoreHealth } from './scoring.js';
 
 export const emergencySaved = (current: Position) =>
-  current.goals
-    .filter((goal) => goal.kind === 'EMERGENCY')
-    .reduce((sum, goal) => sum + goal.savedAmount, 0);
+  sumMoney(
+    current.goals.filter((goal) => goal.kind === 'EMERGENCY').map((goal) => goal.savedAmount),
+  );
 
 interface Dependencies {
   db: Database;

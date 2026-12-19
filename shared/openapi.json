@@ -145,6 +145,10 @@
           "currency": {
             "type": "string"
           },
+          "currencyRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
           "salaryDay": {
             "type": [
               "integer",
@@ -177,6 +181,7 @@
           "name",
           "role",
           "currency",
+          "currencyRevision",
           "salaryDay",
           "locale",
           "theme",
@@ -9552,6 +9557,10 @@
           "currency": {
             "type": "string"
           },
+          "currencyRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
           "salaryDay": {
             "type": [
               "integer",
@@ -9606,6 +9615,7 @@
           "name",
           "role",
           "currency",
+          "currencyRevision",
           "salaryDay",
           "locale",
           "theme",
@@ -10411,6 +10421,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": false,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -10454,6 +10477,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": false,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -10550,6 +10586,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -10864,6 +10913,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -10963,6 +11025,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -11017,6 +11090,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -11104,6 +11188,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -11304,6 +11399,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -11351,6 +11457,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -11499,6 +11616,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -11656,6 +11784,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -11762,6 +11903,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -11862,6 +12014,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -13294,9 +13457,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -13402,6 +13576,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -13445,6 +13632,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -13546,6 +13746,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -13600,6 +13811,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -13647,9 +13869,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -13830,6 +14063,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -13920,6 +14166,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -13974,6 +14233,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -14116,6 +14386,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -14215,6 +14498,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -14269,6 +14563,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -14347,6 +14652,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -14540,6 +14858,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -14594,6 +14923,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -14641,9 +14981,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -14708,9 +15059,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -14766,9 +15128,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -14824,9 +15197,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -14925,6 +15309,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -15026,6 +15423,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -15080,6 +15488,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -15120,6 +15539,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -15239,9 +15669,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -15371,6 +15812,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -15459,9 +15913,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -15564,6 +16029,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -15618,6 +16094,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -15665,9 +16152,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -15734,6 +16232,17 @@
             "required": true,
             "name": "paymentId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -15836,9 +16345,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -15986,6 +16506,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -16040,6 +16571,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -16143,9 +16685,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -16240,6 +16793,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -16341,6 +16907,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -16395,6 +16972,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -16442,9 +17030,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -16511,6 +17110,17 @@
             "required": true,
             "name": "contributionId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -16581,6 +17191,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -16758,6 +17381,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -16857,6 +17493,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -16911,6 +17558,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {
@@ -16958,9 +17616,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -17025,9 +17694,20 @@
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
               "description": "Reuse the same key and payload when retrying an uncertain financial write."
             },
-            "required": false,
+            "required": true,
             "description": "Reuse the same key and payload when retrying an uncertain financial write.",
             "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
             "in": "header"
           }
         ],
@@ -17325,6 +18005,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -17415,6 +18108,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -17469,6 +18173,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
           }
         ],
         "responses": {

@@ -4,14 +4,19 @@ import { addLocalDays, dateKey, startOfToday } from '../src/lib/period.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
-const { http, db, container, signIn } = useTestApp();
+const { http, db, container, signIn, refreshSession } = useTestApp();
 const due = () => dateKey(addLocalDays(startOfToday(), 5));
 
 describe('financial review currency and snapshot regressions', () => {
   it('keeps EGP holdings and foreign liabilities separate from the profile currency', async () => {
-    const { bearer } = await signIn();
+    const session = await signIn();
+    await http
+      .patch('/v1/me')
+      .set('Authorization', session.bearer)
+      .send({ currency: 'USD' })
+      .expect(200);
+    const { bearer } = await refreshSession(session.refreshToken);
     const f = finance(http, bearer);
-    await f.auth(http.patch('/v1/me')).send({ currency: 'USD' }).expect(200);
     await f.account({ currency: 'USD', openingBalance: 100_000 });
     await f.account({ currency: 'EGP', openingBalance: 40_000 });
     await f.account({ currency: 'EGP', openingBalance: -5_000 });

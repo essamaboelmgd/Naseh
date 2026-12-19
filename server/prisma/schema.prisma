@@ -61,6 +61,7 @@ model User {
   role        Role       @default(USER)
   status      UserStatus @default(ACTIVE)
   currency    String     @default("EGP") @db.Char(3)
+  currencyRevision Int  @default(0)
   salaryDay   Int?       @db.SmallInt
   locale      String     @default("ar")
   theme       ThemePreference @default(system)

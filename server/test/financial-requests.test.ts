@@ -7,6 +7,12 @@ import { useTestApp } from './harness.js';
 const { http, db, container, signIn } = useTestApp();
 
 describe('online financial request keys', () => {
+  it('rejects a financial write without a replay key', async () => {
+    const { bearer } = await signIn();
+    const f = finance(http, bearer);
+    await f.auth(http.post('/v1/transactions')).unset('Idempotency-Key').send({}).expect(400);
+  });
+
   it('replays concurrent writes and rejects a different body or path', async () => {
     const { bearer, user } = await signIn();
     const f = finance(http, bearer);

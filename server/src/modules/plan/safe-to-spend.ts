@@ -1,3 +1,5 @@
+import { sumMoney } from '../../lib/money.js';
+
 export type SafeToSpendStatus = 'OK' | 'TODAY_USED' | 'OVER' | 'NO_INCOME';
 
 export interface SafeToSpendInput {
@@ -17,12 +19,16 @@ export interface SafeToSpendInput {
  */
 export function safeToSpend(input: SafeToSpendInput) {
   const daysLeft = Math.max(1, input.daysLeft);
-  const pool =
-    input.expectedIncome - input.obligations - input.goalContributions - (input.reservations ?? 0);
-  const remainingAtDayStart = pool - input.spentBeforeToday;
+  const pool = sumMoney([
+    input.expectedIncome,
+    -input.obligations,
+    -input.goalContributions,
+    -(input.reservations ?? 0),
+  ]);
+  const remainingAtDayStart = sumMoney([pool, -input.spentBeforeToday]);
   const dailyAllowance = remainingAtDayStart > 0 ? Math.floor(remainingAtDayStart / daysLeft) : 0;
-  const availableToday = Math.max(0, dailyAllowance - input.spentToday);
-  const remaining = remainingAtDayStart - input.spentToday;
+  const availableToday = Math.max(0, sumMoney([dailyAllowance, -input.spentToday]));
+  const remaining = sumMoney([remainingAtDayStart, -input.spentToday]);
 
   const status: SafeToSpendStatus =
     input.expectedIncome <= 0

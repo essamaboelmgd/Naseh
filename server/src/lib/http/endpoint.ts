@@ -7,6 +7,8 @@ export interface AuthContext {
   userId: string;
   role: 'USER' | 'ADMIN';
   authTime: number;
+  currency: string | null;
+  currencyRevision: number | null;
 }
 
 type Infer<T> = T extends ZodType ? z.output<T> : undefined;

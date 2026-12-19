@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/prerender-public.mjs",
     "preview": "vite preview",
-    "api:types": "openapi-ts",
+    "api:types": "openapi-ts && node scripts/automatic-headers.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "test": "vitest run",

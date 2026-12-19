@@ -44,6 +44,7 @@ export type User = {
     name: string | null;
     role: 'USER' | 'ADMIN';
     currency: string;
+    currencyRevision: number;
     salaryDay: number | null;
     locale: string;
     theme: 'system' | 'light' | 'dark';
@@ -2781,6 +2782,7 @@ export type AdminUserRow = {
     name: string | null;
     role: 'USER' | 'ADMIN';
     currency: string;
+    currencyRevision: number;
     salaryDay: number | null;
     locale: string;
     theme: 'system' | 'light' | 'dark';
@@ -3121,6 +3123,12 @@ export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
 
 export type PatchMeData = {
     body?: UpdateProfile;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/me';
@@ -3146,6 +3154,12 @@ export type PatchMeResponse = PatchMeResponses[keyof PatchMeResponses];
 
 export type PostMeOnboardingData = {
     body?: Onboarding;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/me/onboarding';
@@ -3198,6 +3212,12 @@ export type GetExportsTransactionsResponse = GetExportsTransactionsResponses[key
 
 export type PostSyncTransactionsData = {
     body?: SyncTransaction;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/sync/transactions';
@@ -3402,6 +3422,12 @@ export type GetAccountsResponse = GetAccountsResponses[keyof GetAccountsResponse
 
 export type PostAccountsData = {
     body?: CreateAccount;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/accounts';
@@ -3427,6 +3453,12 @@ export type PostAccountsResponse = PostAccountsResponses[keyof PostAccountsRespo
 
 export type DeleteAccountsByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -3481,6 +3513,12 @@ export type GetAccountsByIdResponse = GetAccountsByIdResponses[keyof GetAccounts
 
 export type PatchAccountsByIdData = {
     body?: UpdateAccount;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -3535,6 +3573,12 @@ export type GetAccountsByIdCardResponse = GetAccountsByIdCardResponses[keyof Get
 
 export type PostAccountsByIdAdjustData = {
     body?: AdjustBalance;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -3662,6 +3706,12 @@ export type PostAssistantAskResponse = PostAssistantAskResponses[keyof PostAssis
 
 export type PostAssistantByIdConfirmData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -3689,6 +3739,12 @@ export type PostAssistantByIdConfirmResponse = PostAssistantByIdConfirmResponses
 
 export type PostAssistantByIdUndoData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -3793,6 +3849,12 @@ export type PostTasksByIdReserveData = {
     body?: {
         reserved: boolean;
     };
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -3882,6 +3944,12 @@ export type PostTasksData = {
         amount?: number | null;
         currency?: string | null;
     };
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/tasks';
@@ -3907,6 +3975,12 @@ export type PostTasksResponse = PostTasksResponses[keyof PostTasksResponses];
 
 export type DeleteTasksByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -3941,6 +4015,12 @@ export type PatchTasksByIdData = {
         completed?: boolean;
         amount?: number | null;
         currency?: string | null;
+    };
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -4679,6 +4759,10 @@ export type PostTransactionsData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path?: never;
     query?: never;
@@ -4733,6 +4817,12 @@ export type GetTransactionsTransferFeeResponse = GetTransactionsTransferFeeRespo
 
 export type PostTransactionsBulkDeleteData = {
     body?: BulkDelete;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/transactions/bulk-delete';
@@ -4758,6 +4848,12 @@ export type PostTransactionsBulkDeleteResponse = PostTransactionsBulkDeleteRespo
 
 export type PostTransactionsBulkCategorizeData = {
     body?: BulkCategorize;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/transactions/bulk-categorize';
@@ -4783,6 +4879,12 @@ export type PostTransactionsBulkCategorizeResponse = PostTransactionsBulkCategor
 
 export type DeleteTransactionsByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -4837,6 +4939,12 @@ export type GetTransactionsByIdResponse = GetTransactionsByIdResponses[keyof Get
 
 export type PatchTransactionsByIdData = {
     body?: UpdateTransaction;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -4869,6 +4977,10 @@ export type PostTransactionsByIdRefundData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -4952,6 +5064,12 @@ export type PostCaptureSmsPreviewResponse = PostCaptureSmsPreviewResponses[keyof
 
 export type PostCaptureImportData = {
     body?: CaptureImport;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/capture/import';
@@ -5002,6 +5120,12 @@ export type PostCaptureStatementExtractResponse = PostCaptureStatementExtractRes
 
 export type PostCaptureStatementData = {
     body?: CaptureStatement;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/capture/statement';
@@ -5027,6 +5151,12 @@ export type PostCaptureStatementResponse = PostCaptureStatementResponses[keyof P
 
 export type PostCaptureByIdConfirmData = {
     body?: ConfirmCapture;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5108,6 +5238,12 @@ export type GetBudgetsResponse = GetBudgetsResponses[keyof GetBudgetsResponses];
 
 export type PostBudgetsData = {
     body?: CreateBudget;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/budgets';
@@ -5133,6 +5269,12 @@ export type PostBudgetsResponse = PostBudgetsResponses[keyof PostBudgetsResponse
 
 export type DeleteBudgetsByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5187,6 +5329,12 @@ export type GetBudgetsByIdResponse = GetBudgetsByIdResponses[keyof GetBudgetsByI
 
 export type PatchBudgetsByIdData = {
     body?: UpdateBudget;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5241,6 +5389,12 @@ export type GetRecurringResponse = GetRecurringResponses[keyof GetRecurringRespo
 
 export type PostRecurringData = {
     body?: CreateRecurring;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/recurring';
@@ -5319,6 +5473,12 @@ export type GetRecurringSuggestionsResponse = GetRecurringSuggestionsResponses[k
 
 export type DeleteRecurringByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5373,6 +5533,12 @@ export type GetRecurringByIdResponse = GetRecurringByIdResponses[keyof GetRecurr
 
 export type PatchRecurringByIdData = {
     body?: UpdateRecurring;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5405,6 +5571,10 @@ export type PostRecurringByIdPayData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -5438,6 +5608,10 @@ export type PostRecurringByIdPaidOutsideData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -5471,6 +5645,10 @@ export type PostRecurringByIdSkipData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -5504,6 +5682,10 @@ export type PostRecurringByIdUndoData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -5563,6 +5745,12 @@ export type GetPeopleResponse = GetPeopleResponses[keyof GetPeopleResponses];
 
 export type PostPeopleData = {
     body?: CreatePerson;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/people';
@@ -5588,6 +5776,12 @@ export type PostPeopleResponse = PostPeopleResponses[keyof PostPeopleResponses];
 
 export type DeletePeopleByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5642,6 +5836,12 @@ export type GetPeopleByIdResponse = GetPeopleByIdResponses[keyof GetPeopleByIdRe
 
 export type PatchPeopleByIdData = {
     body?: UpdatePerson;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5669,6 +5869,12 @@ export type PatchPeopleByIdResponse = PatchPeopleByIdResponses[keyof PatchPeople
 
 export type PostPeopleByIdMergeData = {
     body?: MergePerson;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5730,6 +5936,10 @@ export type PostPeopleByIdSettleData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -5788,6 +5998,12 @@ export type GetDebtsResponse = GetDebtsResponses[keyof GetDebtsResponses];
 
 export type PostDebtsData = {
     body?: CreateDebt;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/debts';
@@ -5843,6 +6059,10 @@ export type PostDebtsSettleData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path?: never;
     query?: never;
@@ -5869,6 +6089,12 @@ export type PostDebtsSettleResponse = PostDebtsSettleResponses[keyof PostDebtsSe
 
 export type DeleteDebtsByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5923,6 +6149,12 @@ export type GetDebtsByIdResponse = GetDebtsByIdResponses[keyof GetDebtsByIdRespo
 
 export type PatchDebtsByIdData = {
     body?: UpdateDebt;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -5955,6 +6187,10 @@ export type PostDebtsByIdPaymentsData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -5983,6 +6219,12 @@ export type PostDebtsByIdPaymentsResponse = PostDebtsByIdPaymentsResponses[keyof
 
 export type DeleteDebtsByIdPaymentsByPaymentIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
         paymentId: string;
@@ -6044,6 +6286,10 @@ export type PostSplitsData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path?: never;
     query?: never;
@@ -6095,6 +6341,12 @@ export type PostSplitsPreviewResponse = PostSplitsPreviewResponses[keyof PostSpl
 
 export type DeleteSplitsByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -6149,6 +6401,12 @@ export type GetSplitsByIdResponse = GetSplitsByIdResponses[keyof GetSplitsByIdRe
 
 export type PatchSplitsByIdData = {
     body?: UpdateSplit;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -6208,6 +6466,10 @@ export type PostSplitsByIdParticipantsByPidSettleData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -6264,6 +6526,12 @@ export type GetGoalsResponse = GetGoalsResponses[keyof GetGoalsResponses];
 
 export type PostGoalsData = {
     body?: CreateGoal;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/goals';
@@ -6289,6 +6557,12 @@ export type PostGoalsResponse = PostGoalsResponses[keyof PostGoalsResponses];
 
 export type DeleteGoalsByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -6343,6 +6617,12 @@ export type GetGoalsByIdResponse = GetGoalsByIdResponses[keyof GetGoalsByIdRespo
 
 export type PatchGoalsByIdData = {
     body?: UpdateGoal;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -6375,6 +6655,10 @@ export type PostGoalsByIdContributionsData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -6403,6 +6687,12 @@ export type PostGoalsByIdContributionsResponse = PostGoalsByIdContributionsRespo
 
 export type DeleteGoalsByIdContributionsByContributionIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
         contributionId: string;
@@ -6456,6 +6746,12 @@ export type GetPlanResponse = GetPlanResponses[keyof GetPlanResponses];
 
 export type PatchPlanData = {
     body?: UpdatePlan;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/plan';
@@ -6562,6 +6858,12 @@ export type GetHoldingsResponse = GetHoldingsResponses[keyof GetHoldingsResponse
 
 export type PostHoldingsData = {
     body?: CreateHolding;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/holdings';
@@ -6587,6 +6889,12 @@ export type PostHoldingsResponse = PostHoldingsResponses[keyof PostHoldingsRespo
 
 export type DeleteHoldingsByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -6641,6 +6949,12 @@ export type GetHoldingsByIdResponse = GetHoldingsByIdResponses[keyof GetHoldings
 
 export type PatchHoldingsByIdData = {
     body?: UpdateHolding;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -6673,6 +6987,10 @@ export type PostHoldingsByIdBuyData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -6706,6 +7024,10 @@ export type PostHoldingsByIdSellData = {
          * Reuse the same key and payload when retrying an uncertain financial write.
          */
         'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
     };
     path: {
         id: string;
@@ -6873,6 +7195,12 @@ export type GetPriceAlertsResponse = GetPriceAlertsResponses[keyof GetPriceAlert
 
 export type PostPriceAlertsData = {
     body?: CreatePriceAlert;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/price-alerts';
@@ -6923,6 +7251,12 @@ export type GetPriceAlertsEventsResponse = GetPriceAlertsEventsResponses[keyof G
 
 export type DeletePriceAlertsByIdData = {
     body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };
@@ -6950,6 +7284,12 @@ export type DeletePriceAlertsByIdResponse = DeletePriceAlertsByIdResponses[keyof
 
 export type PatchPriceAlertsByIdData = {
     body?: UpdatePriceAlert;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
     path: {
         id: string;
     };

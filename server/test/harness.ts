@@ -1,4 +1,6 @@
 import supertest from 'supertest';
+import { randomUUID } from 'node:crypto';
+import { decodeJwt } from 'jose';
 import { afterAll, beforeEach, inject } from 'vitest';
 import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
@@ -50,7 +52,38 @@ export function useTestApp(overrides: Record<string, string> = {}) {
   const google = new FakeGoogle();
   const container = createContainer(env, db, createLogger(env), { sms, google });
   const { app } = createApp(container);
-  const http = supertest(app);
+  const http = new Proxy(supertest(app), {
+    get(target, property, receiver) {
+      if (
+        property !== 'post' &&
+        property !== 'patch' &&
+        property !== 'put' &&
+        property !== 'delete'
+      )
+        return Reflect.get(target, property, receiver) as unknown;
+      return (path: string) => {
+        const request = target[property](path);
+        // Each test request represents a newly opened form unless it specifies a revision.
+        const set = request.set.bind(request);
+        request.set = ((field: string | Record<string, string>, value?: string) => {
+          if (typeof field === 'string') {
+            if (field.toLowerCase() === 'authorization' && value?.startsWith('Bearer ')) {
+              try {
+                const revision = decodeJwt(value.slice(7)).currencyRevision;
+                if (typeof revision === 'number') set('Currency-Revision', String(revision));
+              } catch {
+                // Invalid bearer tokens are exercised by authentication tests.
+              }
+            }
+            return set(field, value ?? '');
+          }
+          return set(field);
+        }) as typeof request.set;
+        if (property === 'post') set('Idempotency-Key', randomUUID());
+        return request;
+      };
+    },
+  });
 
   beforeEach(async () => {
     sms.sent.length = 0;
@@ -90,5 +123,11 @@ export function useTestApp(overrides: Record<string, string> = {}) {
     return { ...body, bearer: `Bearer ${body.accessToken}` };
   }
 
-  return { http, db, sms, google, container, signIn, signInAsAdmin };
+  async function refreshSession(refreshToken: string) {
+    const response = await http.post('/v1/auth/refresh').send({ refreshToken }).expect(200);
+    const body = response.body as { accessToken: string; refreshToken: string };
+    return { ...body, bearer: `Bearer ${body.accessToken}` };
+  }
+
+  return { http, db, sms, google, container, signIn, signInAsAdmin, refreshSession };
 }

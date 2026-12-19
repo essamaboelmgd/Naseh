@@ -1,7 +1,7 @@
 import type { Budget, Category, Prisma } from '../../generated/prisma/client.js';
 import { withQuotaLock } from '../../lib/quota-lock.js';
 import { AppError } from '../../lib/errors.js';
-import { toNumber } from '../../lib/money.js';
+import { sumMoney, toNumber } from '../../lib/money.js';
 import {
   daysBetween,
   periodContaining,
@@ -188,9 +188,9 @@ export function createBudgetService({ db, subscriptions, categories, transaction
     return {
       budgets,
       summary: {
-        totalBudgeted: active.reduce((sum, budget) => sum + budget.amount, 0),
-        totalSpent: active.reduce((sum, budget) => sum + budget.spent, 0),
-        dailyAllowance: active.reduce((sum, budget) => sum + budget.dailyAllowance, 0),
+        totalBudgeted: sumMoney(active.map((budget) => budget.amount)),
+        totalSpent: sumMoney(active.map((budget) => budget.spent)),
+        dailyAllowance: sumMoney(active.map((budget) => budget.dailyAllowance)),
       },
     };
   }

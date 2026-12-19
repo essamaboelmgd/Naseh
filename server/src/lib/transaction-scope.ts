@@ -25,6 +25,8 @@ export function transactionScope(database: Database) {
     },
   });
   async function run<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+    const current = storage.getStore();
+    if (current) return work(current);
     return database.$transaction((tx) => storage.run(tx, () => work(tx)), {
       maxWait: 10_000,
       timeout: 30_000,

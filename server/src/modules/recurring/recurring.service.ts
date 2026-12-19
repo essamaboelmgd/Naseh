@@ -3,7 +3,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import type { RecurringOccurrence } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { lockRow } from '../../lib/row-lock.js';
-import { toNumber } from '../../lib/money.js';
+import { sumMoney, toNumber } from '../../lib/money.js';
 import {
   dateKey,
   daysBetween,
@@ -181,9 +181,9 @@ export function createRecurringService({ db, accounts, categories, transactions 
       summary: {
         paidThisMonth: toNumber(paid._sum.amount ?? 0n),
         paidCount: paid._count,
-        monthlyTotal: live
-          .filter((item) => item.currency === currency)
-          .reduce((sum, item) => sum + item.monthlyEquivalent, 0),
+        monthlyTotal: sumMoney(
+          live.filter((item) => item.currency === currency).map((item) => item.monthlyEquivalent),
+        ),
         overdueCount: live.filter((item) => item.status === 'OVERDUE').length,
         dueThisWeek: live.filter((item) => item.daysUntilDue >= 0 && item.daysUntilDue < WEEK_DAYS)
           .length,

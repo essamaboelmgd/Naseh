@@ -26,10 +26,11 @@ export function financialRequests(scope: ReturnType<typeof transactionScope>) {
     work: () => Promise<unknown>,
   ): Promise<unknown> {
     const key = req.get('Idempotency-Key');
-    // Older clients may omit the header. Only keyed requests have replay protection.
-    if (key === undefined) return work();
-    if (!/^[A-Za-z0-9_-]{16,128}$/.test(key))
-      throw new AppError('VALIDATION_FAILED', 'Invalid Idempotency-Key');
+    if (!key || !/^[A-Za-z0-9_-]{16,128}$/.test(key))
+      throw new AppError('VALIDATION_FAILED', 'A valid Idempotency-Key is required', {
+        field: 'Idempotency-Key',
+        reason: 'REQUIRED',
+      });
 
     const requestHash = createHash('sha256')
       .update(canonical([req.method, req.baseUrl + req.path, req.body ?? null]))

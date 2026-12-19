@@ -1,5 +1,6 @@
 import { transactionScope } from './lib/transaction-scope.js';
 import { financialRequests } from './lib/financial-requests.js';
+import { currencyWriteGuard } from './lib/currency-write-guard.js';
 import { createCaptureService } from './modules/capture/capture.service.js';
 import { createAssistantService } from './modules/assistant/assistant.service.js';
 import { createTelegramService } from './modules/telegram/telegram.service.js';
@@ -118,6 +119,7 @@ export function createContainer(
     family: createFamilyService(db, subscriptions),
     env,
     financialRequests: financialRequests(scope),
+    currencyWrite: currencyWriteGuard(scope),
     db,
     logger,
     tokens,

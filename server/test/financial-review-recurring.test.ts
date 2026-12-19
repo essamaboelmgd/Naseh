@@ -14,6 +14,19 @@ async function setup() {
 
 type Finance = ReturnType<typeof finance>;
 
+it('rejects a goal contribution linked to an account in another currency', async () => {
+  const { f } = await setup();
+  const usd = await f.account({ name: 'USD', currency: 'USD' });
+  const goal = await f
+    .auth(http.post('/v1/goals'))
+    .send({ name: 'Trip', targetAmount: 10_000 })
+    .expect(201);
+  await f
+    .auth(http.post('/v1/goals/' + (goal.body.id as string) + '/contributions'))
+    .send({ type: 'DEPOSIT', amount: 500, accountId: usd })
+    .expect(400);
+});
+
 function bill(f: Finance, accountId: string) {
   return f.auth(http.post('/v1/recurring')).send({
     kind: 'BILL',

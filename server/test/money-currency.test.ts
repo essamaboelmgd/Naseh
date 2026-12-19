@@ -3,11 +3,16 @@ import { addLocalDays, dateKey, startOfToday } from '../src/lib/period.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
-const { http, signIn } = useTestApp();
+const { http, signIn, refreshSession } = useTestApp();
 
 async function usdUser() {
-  const { bearer } = await signIn();
-  await http.patch('/v1/me').set('Authorization', bearer).send({ currency: 'USD' }).expect(200);
+  const session = await signIn();
+  await http
+    .patch('/v1/me')
+    .set('Authorization', session.bearer)
+    .send({ currency: 'USD' })
+    .expect(200);
+  const { bearer } = await refreshSession(session.refreshToken);
   const f = finance(http, bearer);
   const usd = await f.account({ name: 'دولار', openingBalance: 1_000_000 });
   const egp = await f.account({ name: 'جنيه', currency: 'EGP', openingBalance: 100_000_000 });

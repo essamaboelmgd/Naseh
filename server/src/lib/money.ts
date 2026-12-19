@@ -19,6 +19,19 @@ export function toNumber(value: bigint | null | undefined): number {
   return amount;
 }
 
+/** Add integer amounts without losing precision during intermediate calculations. */
+export function sumMoney(values: readonly number[]): number {
+  let total = 0n;
+  for (const value of values) {
+    if (!Number.isSafeInteger(value))
+      throw new AppError('CONFLICT', 'Calculated amount exceeds the supported range', {
+        reason: 'AMOUNT_OUT_OF_RANGE',
+      });
+    total += BigInt(value);
+  }
+  return toNumber(total);
+}
+
 const MAX_AMOUNT_BIG = BigInt(MAX_AMOUNT);
 
 /** Integer division that rounds half away from zero. The denominator must be positive. */
@@ -32,7 +45,7 @@ export function divRound(numerator: bigint, denominator: bigint): bigint {
 /** A change as basis points of its baseline (550 is 5.50%); null without a positive baseline. */
 export function ratioBp(part: bigint, baseline: bigint): number | null {
   if (baseline <= 0n) return null;
-  return Number(divRound(part * 10_000n, baseline));
+  return toNumber(divRound(part * 10_000n, baseline));
 }
 
 /** Keeps a computed amount inside what a JSON number carries exactly. */

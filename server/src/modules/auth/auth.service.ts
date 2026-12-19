@@ -33,6 +33,8 @@ export function createAuthService({ db, otp, sessions, tokens, google }: AuthSer
       tokens.signAccessToken({
         userId: user.id,
         role: user.role,
+        currency: user.currency,
+        currencyRevision: user.currencyRevision,
         authTime: authenticatedAt.getTime(),
       }),
       sessions.create(user.id, userAgent, undefined, authenticatedAt),
@@ -96,6 +98,8 @@ export function createAuthService({ db, otp, sessions, tokens, google }: AuthSer
       accessToken: await tokens.signAccessToken({
         userId: user.id,
         role: user.role,
+        currency: user.currency,
+        currencyRevision: user.currencyRevision,
         authTime: rotated.authenticatedAt.getTime(),
       }),
       accessTokenExpiresIn: tokens.accessTokenExpiresIn,

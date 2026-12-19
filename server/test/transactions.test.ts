@@ -372,7 +372,10 @@ describe('changing', () => {
       refundOfId: id,
     });
     const food = await f.categoryId('food');
-    await f.auth(http.patch(`/v1/transactions/${id}`)).send({ categoryId: food }).expect(200);
+    await f
+      .auth(http.patch(`/v1/transactions/${id}`))
+      .send({ categoryId: food })
+      .expect(200);
     const recategorized = await f.auth(http.get(`/v1/transactions/${part.body.id}`)).expect(200);
     expect(recategorized.body.category.id).toBe(food);
 
@@ -448,6 +451,28 @@ describe('changing', () => {
       .get(`/v1/transactions/${theirs.id}`)
       .set('Authorization', stranger.bearer)
       .expect(200);
+  });
+
+  it('keeps refunds in the original expense category during bulk categorization', async () => {
+    const { f, cash } = await setup();
+    const expense = await f.expense(cash, 10_000);
+    const refund = await f
+      .auth(http.post('/v1/transactions/' + expense.id + '/refund'))
+      .send({ amount: 4_000 })
+      .expect(201);
+    const categoryId = await f.categoryId('fun');
+    await f
+      .auth(http.post('/v1/transactions/bulk-categorize'))
+      .send({ ids: [refund.body.id], categoryId })
+      .expect(400);
+    await f
+      .auth(http.post('/v1/transactions/bulk-categorize'))
+      .send({ ids: [expense.id], categoryId })
+      .expect(200);
+    const updated = await f
+      .auth(http.get('/v1/transactions/' + (refund.body.id as string)))
+      .expect(200);
+    expect(updated.body.category.id).toBe(categoryId);
   });
 });
 

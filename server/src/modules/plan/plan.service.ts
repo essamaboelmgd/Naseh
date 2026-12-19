@@ -1,4 +1,5 @@
 import { addLocalDays, dateKey } from '../../lib/period.js';
+import { divRound, sumMoney, toNumber } from '../../lib/money.js';
 import type { Database } from '../../lib/prisma.js';
 import type { z } from 'zod';
 import type { BudgetService } from '../budgets/budgets.service.js';
@@ -20,8 +21,8 @@ const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 function presentBuckets(current: Position) {
   const split = splitFor(current.settings.strategy, current.settings.savingsPercent);
   const income = current.income.expected;
-  const wants = Math.floor((income * split.wants) / 100);
-  const savings = Math.floor((income * split.savings) / 100);
+  const wants = toNumber((BigInt(income) * BigInt(split.wants)) / 100n);
+  const savings = toNumber((BigInt(income) * BigInt(split.savings)) / 100n);
   const essentials = income - wants - savings;
   const over = (spent: number, planned: number) =>
     spent > planned ? ('OVER' as const) : ('ON_TRACK' as const);
@@ -158,13 +159,14 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
         : null;
     const behind = current.goals.find((goal) => goal.status === 'BEHIND');
 
-    const monthlyBudgeted = budgetList.budgets.reduce(
-      (sum, budget) =>
-        sum +
-        (budget.period === 'MONTHLY'
+    const monthlyBudgeted = sumMoney(
+      budgetList.budgets.map((budget) =>
+        budget.period === 'MONTHLY'
           ? budget.amount
-          : Math.round((budget.amount * WEEKS_PER_YEAR) / MONTHS_PER_YEAR)),
-      0,
+          : toNumber(
+              divRound(BigInt(budget.amount) * BigInt(WEEKS_PER_YEAR), BigInt(MONTHS_PER_YEAR)),
+            ),
+      ),
     );
 
     return {
@@ -214,7 +216,9 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
         months,
         targetMonths: current.settings.emergencyMonths,
         monthlySpending,
-        recommendedTarget: monthlySpending * current.settings.emergencyMonths,
+        recommendedTarget: toNumber(
+          BigInt(monthlySpending) * BigInt(current.settings.emergencyMonths),
+        ),
         etaDate: emergencyGoal?.etaDate ?? null,
       },
       timeline: presentTimeline(current, pool),

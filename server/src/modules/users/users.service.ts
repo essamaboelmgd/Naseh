@@ -23,6 +23,7 @@ export function createUserService(db: Database, subscriptions: SubscriptionServi
 
   async function saveProfile(userId: string, changes: ProfileChanges & { onboardedAt?: Date }) {
     await db.$transaction(async (tx) => {
+      let currencyChanged = false;
       if (changes.currency) {
         // Also conflicts with foreign-key inserts into currency-dependent tables.
         await tx.$executeRaw`SELECT 1 FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
@@ -35,6 +36,7 @@ export function createUserService(db: Database, subscriptions: SubscriptionServi
           select: { currency: true },
         });
         if (changes.currency !== user.currency) {
+          currencyChanged = true;
           // These records have no stored currency or have a fixed EGP valuation.
           const [budgets, goals, splits, plan, holdings, snapshots] = await Promise.all([
             tx.budget.count({ where: { userId } }),
@@ -55,7 +57,13 @@ export function createUserService(db: Database, subscriptions: SubscriptionServi
           }
         }
       }
-      await tx.user.update({ where: { id: userId }, data: changes });
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          ...changes,
+          ...(currencyChanged ? { currencyRevision: { increment: 1 } } : {}),
+        },
+      });
     });
   }
 

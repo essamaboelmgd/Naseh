@@ -323,16 +323,26 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
   }
 
   async function contribute(userId: string, id: string, input: ContributionInput) {
-    await owned(userId, id);
-    if (input.accountId) await accounts.owned(userId, input.accountId);
     const amount = BigInt(input.amount);
     await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
       await lockRow(tx, 'Goal', id);
       const goal = await tx.goal.findFirstOrThrow({
         where: { id, userId },
         include: withEntries,
       });
       if (goal.archivedAt) invalid('goal', 'ARCHIVED', 'This goal is archived');
+      if (input.accountId) {
+        await lockRow(tx, 'Account', input.accountId);
+        const account = await accounts.owned(userId, input.accountId, tx);
+        const user = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { currency: true },
+        });
+        if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
+        if (account.currency !== user.currency)
+          invalid('accountId', 'CURRENCY_MISMATCH', 'The account must use the goal currency');
+      }
       if (input.type === 'WITHDRAWAL' && amount > savedOf(goal)) {
         invalid('amount', 'EXCEEDS_SAVED', 'You cannot withdraw more than what is saved', {
           saved: toNumber(savedOf(goal)),

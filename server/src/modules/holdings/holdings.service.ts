@@ -251,8 +251,6 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     }
   }
 
-  const openCount = (userId: string) => db.holding.count({ where: { userId, closedAt: null } });
-
   async function realizedByHolding(holdingIds: string[], client: Prisma.TransactionClient = db) {
     if (holdingIds.length === 0) return new Map<string, bigint>();
     const sums = await client.holdingTrade.groupBy({
@@ -401,6 +399,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
         userId,
         'holdings',
         await tx.holding.count({ where: { userId, closedAt: null } }),
+        tx,
       );
       const created = await tx.holding.create({ data });
       presentHolding(created, market, 0n);
@@ -473,6 +472,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
   async function update(userId: string, id: string, input: UpdateInput) {
     const market = await prices.market();
     await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
       await lockRow(tx, 'Holding', id);
       const row = await owned(userId, id, tx);
       if (
@@ -486,7 +486,12 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       }
       assertAllowed(row, input);
       if (input.closed === false && row.closedAt) {
-        await subscriptions.assertWithinQuota(userId, 'holdings', await openCount(userId));
+        await subscriptions.assertWithinQuota(
+          userId,
+          'holdings',
+          await tx.holding.count({ where: { userId, closedAt: null } }),
+          tx,
+        );
       }
 
       const data: Prisma.HoldingUpdateInput = {

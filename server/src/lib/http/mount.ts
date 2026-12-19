@@ -3,12 +3,14 @@ import type { OpenAPIRegistry, RouteConfig } from '@asteasolutions/zod-to-openap
 import { z, type ZodType } from 'zod';
 import { errorResponseSchema } from './schemas.js';
 import type { AnyEndpoint, AuthContext } from './endpoint.js';
+import { currencyWriteKind, needsCurrencyGuard } from './currency-writes.js';
 
 interface Guards {
   authenticate: RequestHandler;
   optionalAuthenticate: RequestHandler;
   requireAdmin: RequestHandler;
   financialRequests: ReturnType<typeof import('../financial-requests.js').financialRequests>;
+  currencyWrite: ReturnType<typeof import('../currency-write-guard.js').currencyWriteGuard>;
 }
 
 type ZodObjectLike = NonNullable<RouteConfig['request']>['query'];
@@ -21,9 +23,15 @@ const financialHeaders = z.object({
   'Idempotency-Key': z
     .string()
     .regex(/^[A-Za-z0-9_-]{16,128}$/)
-    .optional()
     .describe('Reuse the same key and payload when retrying an uncertain financial write.'),
 });
+
+const currencyRevisionHeader = z
+  .string()
+  .regex(/^(0|[1-9][0-9]{0,9})$/)
+  .describe(
+    'Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.',
+  );
 
 export function operationId(method: string, fullPath: string) {
   const words = fullPath
@@ -36,6 +44,16 @@ export function operationId(method: string, fullPath: string) {
 
 function register(registry: OpenAPIRegistry, basePath: string, spec: AnyEndpoint) {
   const success = spec.status ?? 200;
+  const currencyKind = currencyWriteKind(basePath, spec);
+  const headers = {
+    ...(spec.financialMutation ? financialHeaders.shape : {}),
+    ...(currencyKind
+      ? {
+          'Currency-Revision':
+            currencyKind === 'profile' ? currencyRevisionHeader.optional() : currencyRevisionHeader,
+        }
+      : {}),
+  };
   const errorContent = { 'application/json': { schema: errorResponseSchema } };
   registry.registerPath({
     method: spec.method,
@@ -45,7 +63,7 @@ function register(registry: OpenAPIRegistry, basePath: string, spec: AnyEndpoint
     summary: spec.summary,
     security: spec.access === 'public' ? [] : [{ bearer: [] }],
     request: {
-      ...(spec.financialMutation ? { headers: financialHeaders } : {}),
+      ...(Object.keys(headers).length ? { headers: z.object(headers) } : {}),
       ...(spec.body
         ? { body: { content: { 'application/json': { schema: spec.body as ZodType } } } }
         : {}),
@@ -93,10 +111,19 @@ export function mountEndpoints(
         return spec.response ? (spec.response as ZodType).parse(result) : undefined;
       };
       const auth = res.locals.auth as AuthContext | undefined;
-      const result =
+      const write = () =>
         spec.financialMutation && auth
-          ? await guards.financialRequests.execute(req, auth.userId, run)
-          : await run();
+          ? guards.financialRequests.execute(req, auth.userId, run)
+          : run();
+      const result =
+        auth && needsCurrencyGuard(basePath, spec, req)
+          ? await guards.currencyWrite(
+              auth,
+              req.get('Currency-Revision'),
+              write,
+              currencyWriteKind(basePath, spec) === 'profile',
+            )
+          : await write();
 
       if (!spec.response) {
         res.status(204).end();

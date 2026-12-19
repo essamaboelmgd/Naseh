@@ -596,15 +596,37 @@ export function createTransactionService({
   }
 
   async function bulkCategorize(userId: string, ids: string[], categoryId: string) {
-    const category = await categories.owned(userId, categoryId);
-    if (category.archivedAt) invalid('categoryId', 'ARCHIVED', 'This category is archived');
-    const types =
-      category.kind === 'EXPENSE' ? (['EXPENSE', 'REFUND'] as const) : (['INCOME'] as const);
-    const { count } = await db.transaction.updateMany({
-      where: { userId, id: { in: ids }, type: { in: [...types] } },
-      data: { categoryId },
+    return db.$transaction(async (tx) => {
+      const category = await tx.category.findFirst({ where: { id: categoryId, userId } });
+      if (!category) throw new AppError('NOT_FOUND', 'Category not found');
+      if (category.archivedAt) invalid('categoryId', 'ARCHIVED', 'This category is archived');
+      const rows = await tx.transaction.findMany({
+        where: { userId, id: { in: ids } },
+        select: { id: true, type: true },
+      });
+      if (rows.some((row) => row.type === 'REFUND'))
+        invalid(
+          'ids',
+          'NOT_EDITABLE',
+          'Change the original expense category to update its refunds',
+        );
+      const matching = rows
+        .filter((row) => row.type === category.kind)
+        .map((row) => row.id)
+        .sort();
+      for (const id of matching) await lockRow(tx, 'Transaction', id);
+      const { count } = await tx.transaction.updateMany({
+        where: { userId, id: { in: matching }, type: category.kind },
+        data: { categoryId },
+      });
+      if (category.kind === 'EXPENSE') {
+        await tx.transaction.updateMany({
+          where: { userId, refundOfId: { in: matching }, type: 'REFUND' },
+          data: { categoryId },
+        });
+      }
+      return { count };
     });
-    return { count };
   }
 
   async function transferFee(userId: string, accountId: string, amount: number) {

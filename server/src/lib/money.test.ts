@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { clampAmount, divRound, MAX_AMOUNT, ratioBp } from './money.js';
+import { clampAmount, divRound, MAX_AMOUNT, ratioBp, sumMoney } from './money.js';
+
+describe('sumMoney', () => {
+  it('uses exact intermediate sums and rejects unsafe results', () => {
+    const max = Number.MAX_SAFE_INTEGER;
+    expect(sumMoney([max, 2, -2])).toBe(max);
+    expect(() => sumMoney([max, 1])).toThrow();
+    expect(() => sumMoney([1.5])).toThrow();
+  });
+});
 
 describe('divRound', () => {
   it('rounds half away from zero', () => {

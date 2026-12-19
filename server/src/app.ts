@@ -56,6 +56,7 @@ export function createApp(container: Container) {
   const guards = {
     ...createAuthGuards(container.db, container.tokens),
     financialRequests: container.financialRequests,
+    currencyWrite: container.currencyWrite,
   };
   const app = express();
 

@@ -1,4 +1,4 @@
-import { toNumber } from '../../lib/money.js';
+import { sumMoney, toNumber } from '../../lib/money.js';
 import {
   daysBetween,
   periodContaining,
@@ -67,7 +67,7 @@ interface Dependencies {
   goals: GoalService;
 }
 
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+const sum = sumMoney;
 
 export function createPositionService({ db, recurring, goals }: Dependencies) {
   async function settingsOf(userId: string): Promise<Settings> {
@@ -201,11 +201,11 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
           ? 'WANTS'
           : 'ESSENTIALS'
         : spendingClassOf(categoryId, categories);
-      if (spendingClass === 'ESSENTIALS') essentials += spending;
-      else wants += spending;
+      if (spendingClass === 'ESSENTIALS') essentials = sum([essentials, spending]);
+      else wants = sum([wants, spending]);
       if (kind) continue;
-      discretionary += spending;
-      if (row.occurredAt >= today) discretionaryToday += spending;
+      discretionary = sum([discretionary, spending]);
+      if (row.occurredAt >= today) discretionaryToday = sum([discretionaryToday, spending]);
     }
 
     const paymentsByTransaction = new Map(
@@ -235,7 +235,10 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
     const goalAllocations = new Map(
       goalList.map((goal) => {
         const deposited = toNumber(goalContributions.get(goal.id));
-        const remainingAtStart = Math.max(0, goal.targetAmount - goal.savedAmount + deposited);
+        const remainingAtStart = Math.max(
+          0,
+          sum([goal.targetAmount, -goal.savedAmount, deposited]),
+        );
         return [
           goal.id,
           Math.max(0, deposited, Math.min(goal.monthlyContribution, remainingAtStart)),
@@ -264,7 +267,7 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
           .map((row) => ({ date: row.occurredAt, title: row.title, amount: toNumber(row.amount) }))
           .sort((a, b) => a.date.getTime() - b.date.getTime()),
       },
-      obligations: { items: obligationItems, total, paid, unpaid: total - paid },
+      obligations: { items: obligationItems, total, paid, unpaid: sum([total, -paid]) },
       goals: goalList,
       goalAllocations,
       reservations: toNumber(reservations._sum.amount),
@@ -275,7 +278,7 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
         essentials,
         wants,
         discretionary,
-        discretionaryBeforeToday: discretionary - discretionaryToday,
+        discretionaryBeforeToday: sum([discretionary, -discretionaryToday]),
         discretionaryToday,
       },
       history: {

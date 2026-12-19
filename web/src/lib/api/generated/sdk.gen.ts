@@ -152,13 +152,13 @@ export const getExportsTransactions = <ThrowOnError extends boolean = false>(opt
 /**
  * Submit a queued transaction once
  */
-export const postSyncTransactions = <ThrowOnError extends boolean = false>(options?: Options<PostSyncTransactionsData, ThrowOnError>): RequestResult<PostSyncTransactionsResponses, PostSyncTransactionsErrors, ThrowOnError> => (options?.client ?? client).post<PostSyncTransactionsResponses, PostSyncTransactionsErrors, ThrowOnError>({
+export const postSyncTransactions = <ThrowOnError extends boolean = false>(options: Options<PostSyncTransactionsData, ThrowOnError>): RequestResult<PostSyncTransactionsResponses, PostSyncTransactionsErrors, ThrowOnError> => (options.client ?? client).post<PostSyncTransactionsResponses, PostSyncTransactionsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/sync/transactions',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -220,13 +220,13 @@ export const getAccounts = <ThrowOnError extends boolean = false>(options?: Opti
 /**
  * Add an account, wallet, card or cash
  */
-export const postAccounts = <ThrowOnError extends boolean = false>(options?: Options<PostAccountsData, ThrowOnError>): RequestResult<PostAccountsResponses, PostAccountsErrors, ThrowOnError> => (options?.client ?? client).post<PostAccountsResponses, PostAccountsErrors, ThrowOnError>({
+export const postAccounts = <ThrowOnError extends boolean = false>(options: Options<PostAccountsData, ThrowOnError>): RequestResult<PostAccountsResponses, PostAccountsErrors, ThrowOnError> => (options.client ?? client).post<PostAccountsResponses, PostAccountsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/accounts',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -406,13 +406,13 @@ export const getTasks = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Create a task or appointment
  */
-export const postTasks = <ThrowOnError extends boolean = false>(options?: Options<PostTasksData, ThrowOnError>): RequestResult<PostTasksResponses, PostTasksErrors, ThrowOnError> => (options?.client ?? client).post<PostTasksResponses, PostTasksErrors, ThrowOnError>({
+export const postTasks = <ThrowOnError extends boolean = false>(options: Options<PostTasksData, ThrowOnError>): RequestResult<PostTasksResponses, PostTasksErrors, ThrowOnError> => (options.client ?? client).post<PostTasksResponses, PostTasksErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/tasks',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -706,13 +706,13 @@ export const getTransactions = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Record an expense, income or transfer
  */
-export const postTransactions = <ThrowOnError extends boolean = false>(options?: Options<PostTransactionsData, ThrowOnError>): RequestResult<PostTransactionsResponses, PostTransactionsErrors, ThrowOnError> => (options?.client ?? client).post<PostTransactionsResponses, PostTransactionsErrors, ThrowOnError>({
+export const postTransactions = <ThrowOnError extends boolean = false>(options: Options<PostTransactionsData, ThrowOnError>): RequestResult<PostTransactionsResponses, PostTransactionsErrors, ThrowOnError> => (options.client ?? client).post<PostTransactionsResponses, PostTransactionsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/transactions',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -728,26 +728,26 @@ export const getTransactionsTransferFee = <ThrowOnError extends boolean = false>
 /**
  * Delete up to 100 transactions
  */
-export const postTransactionsBulkDelete = <ThrowOnError extends boolean = false>(options?: Options<PostTransactionsBulkDeleteData, ThrowOnError>): RequestResult<PostTransactionsBulkDeleteResponses, PostTransactionsBulkDeleteErrors, ThrowOnError> => (options?.client ?? client).post<PostTransactionsBulkDeleteResponses, PostTransactionsBulkDeleteErrors, ThrowOnError>({
+export const postTransactionsBulkDelete = <ThrowOnError extends boolean = false>(options: Options<PostTransactionsBulkDeleteData, ThrowOnError>): RequestResult<PostTransactionsBulkDeleteResponses, PostTransactionsBulkDeleteErrors, ThrowOnError> => (options.client ?? client).post<PostTransactionsBulkDeleteResponses, PostTransactionsBulkDeleteErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/transactions/bulk-delete',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
 /**
  * Move up to 100 transactions to one category
  */
-export const postTransactionsBulkCategorize = <ThrowOnError extends boolean = false>(options?: Options<PostTransactionsBulkCategorizeData, ThrowOnError>): RequestResult<PostTransactionsBulkCategorizeResponses, PostTransactionsBulkCategorizeErrors, ThrowOnError> => (options?.client ?? client).post<PostTransactionsBulkCategorizeResponses, PostTransactionsBulkCategorizeErrors, ThrowOnError>({
+export const postTransactionsBulkCategorize = <ThrowOnError extends boolean = false>(options: Options<PostTransactionsBulkCategorizeData, ThrowOnError>): RequestResult<PostTransactionsBulkCategorizeResponses, PostTransactionsBulkCategorizeErrors, ThrowOnError> => (options.client ?? client).post<PostTransactionsBulkCategorizeResponses, PostTransactionsBulkCategorizeErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/transactions/bulk-categorize',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -820,13 +820,13 @@ export const postCaptureSmsPreview = <ThrowOnError extends boolean = false>(opti
 /**
  * Stage structured candidates
  */
-export const postCaptureImport = <ThrowOnError extends boolean = false>(options?: Options<PostCaptureImportData, ThrowOnError>): RequestResult<PostCaptureImportResponses, PostCaptureImportErrors, ThrowOnError> => (options?.client ?? client).post<PostCaptureImportResponses, PostCaptureImportErrors, ThrowOnError>({
+export const postCaptureImport = <ThrowOnError extends boolean = false>(options: Options<PostCaptureImportData, ThrowOnError>): RequestResult<PostCaptureImportResponses, PostCaptureImportErrors, ThrowOnError> => (options.client ?? client).post<PostCaptureImportResponses, PostCaptureImportErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/capture/import',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -846,13 +846,13 @@ export const postCaptureStatementExtract = <ThrowOnError extends boolean = false
 /**
  * Stage mapped CSV statement rows
  */
-export const postCaptureStatement = <ThrowOnError extends boolean = false>(options?: Options<PostCaptureStatementData, ThrowOnError>): RequestResult<PostCaptureStatementResponses, PostCaptureStatementErrors, ThrowOnError> => (options?.client ?? client).post<PostCaptureStatementResponses, PostCaptureStatementErrors, ThrowOnError>({
+export const postCaptureStatement = <ThrowOnError extends boolean = false>(options: Options<PostCaptureStatementData, ThrowOnError>): RequestResult<PostCaptureStatementResponses, PostCaptureStatementErrors, ThrowOnError> => (options.client ?? client).post<PostCaptureStatementResponses, PostCaptureStatementErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/capture/statement',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -890,13 +890,13 @@ export const getBudgets = <ThrowOnError extends boolean = false>(options?: Optio
 /**
  * Set a spending limit on one or more categories
  */
-export const postBudgets = <ThrowOnError extends boolean = false>(options?: Options<PostBudgetsData, ThrowOnError>): RequestResult<PostBudgetsResponses, PostBudgetsErrors, ThrowOnError> => (options?.client ?? client).post<PostBudgetsResponses, PostBudgetsErrors, ThrowOnError>({
+export const postBudgets = <ThrowOnError extends boolean = false>(options: Options<PostBudgetsData, ThrowOnError>): RequestResult<PostBudgetsResponses, PostBudgetsErrors, ThrowOnError> => (options.client ?? client).post<PostBudgetsResponses, PostBudgetsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/budgets',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -943,13 +943,13 @@ export const getRecurring = <ThrowOnError extends boolean = false>(options?: Opt
 /**
  * Track a bill, subscription or installment plan
  */
-export const postRecurring = <ThrowOnError extends boolean = false>(options?: Options<PostRecurringData, ThrowOnError>): RequestResult<PostRecurringResponses, PostRecurringErrors, ThrowOnError> => (options?.client ?? client).post<PostRecurringResponses, PostRecurringErrors, ThrowOnError>({
+export const postRecurring = <ThrowOnError extends boolean = false>(options: Options<PostRecurringData, ThrowOnError>): RequestResult<PostRecurringResponses, PostRecurringErrors, ThrowOnError> => (options.client ?? client).post<PostRecurringResponses, PostRecurringErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/recurring',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -1054,13 +1054,13 @@ export const getPeople = <ThrowOnError extends boolean = false>(options?: Option
 /**
  * Add a person
  */
-export const postPeople = <ThrowOnError extends boolean = false>(options?: Options<PostPeopleData, ThrowOnError>): RequestResult<PostPeopleResponses, PostPeopleErrors, ThrowOnError> => (options?.client ?? client).post<PostPeopleResponses, PostPeopleErrors, ThrowOnError>({
+export const postPeople = <ThrowOnError extends boolean = false>(options: Options<PostPeopleData, ThrowOnError>): RequestResult<PostPeopleResponses, PostPeopleErrors, ThrowOnError> => (options.client ?? client).post<PostPeopleResponses, PostPeopleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/people',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -1142,13 +1142,13 @@ export const getDebts = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Record money lent or borrowed
  */
-export const postDebts = <ThrowOnError extends boolean = false>(options?: Options<PostDebtsData, ThrowOnError>): RequestResult<PostDebtsResponses, PostDebtsErrors, ThrowOnError> => (options?.client ?? client).post<PostDebtsResponses, PostDebtsErrors, ThrowOnError>({
+export const postDebts = <ThrowOnError extends boolean = false>(options: Options<PostDebtsData, ThrowOnError>): RequestResult<PostDebtsResponses, PostDebtsErrors, ThrowOnError> => (options.client ?? client).post<PostDebtsResponses, PostDebtsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/debts',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -1164,13 +1164,13 @@ export const getDebtsGroups = <ThrowOnError extends boolean = false>(options?: O
 /**
  * Pay off the selected debts, all of the same direction
  */
-export const postDebtsSettle = <ThrowOnError extends boolean = false>(options?: Options<PostDebtsSettleData, ThrowOnError>): RequestResult<PostDebtsSettleResponses, PostDebtsSettleErrors, ThrowOnError> => (options?.client ?? client).post<PostDebtsSettleResponses, PostDebtsSettleErrors, ThrowOnError>({
+export const postDebtsSettle = <ThrowOnError extends boolean = false>(options: Options<PostDebtsSettleData, ThrowOnError>): RequestResult<PostDebtsSettleResponses, PostDebtsSettleErrors, ThrowOnError> => (options.client ?? client).post<PostDebtsSettleResponses, PostDebtsSettleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/debts/settle',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -1239,13 +1239,13 @@ export const getSplits = <ThrowOnError extends boolean = false>(options?: Option
 /**
  * Split a bill, record the own share and what the others owe
  */
-export const postSplits = <ThrowOnError extends boolean = false>(options?: Options<PostSplitsData, ThrowOnError>): RequestResult<PostSplitsResponses, PostSplitsErrors, ThrowOnError> => (options?.client ?? client).post<PostSplitsResponses, PostSplitsErrors, ThrowOnError>({
+export const postSplits = <ThrowOnError extends boolean = false>(options: Options<PostSplitsData, ThrowOnError>): RequestResult<PostSplitsResponses, PostSplitsErrors, ThrowOnError> => (options.client ?? client).post<PostSplitsResponses, PostSplitsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/splits',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -1327,13 +1327,13 @@ export const getGoals = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Create a savings goal
  */
-export const postGoals = <ThrowOnError extends boolean = false>(options?: Options<PostGoalsData, ThrowOnError>): RequestResult<PostGoalsResponses, PostGoalsErrors, ThrowOnError> => (options?.client ?? client).post<PostGoalsResponses, PostGoalsErrors, ThrowOnError>({
+export const postGoals = <ThrowOnError extends boolean = false>(options: Options<PostGoalsData, ThrowOnError>): RequestResult<PostGoalsResponses, PostGoalsErrors, ThrowOnError> => (options.client ?? client).post<PostGoalsResponses, PostGoalsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/goals',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -1402,13 +1402,13 @@ export const getPlan = <ThrowOnError extends boolean = false>(options?: Options<
 /**
  * Change the plan strategy, expected income or emergency-fund target
  */
-export const patchPlan = <ThrowOnError extends boolean = false>(options?: Options<PatchPlanData, ThrowOnError>): RequestResult<PatchPlanResponses, PatchPlanErrors, ThrowOnError> => (options?.client ?? client).patch<PatchPlanResponses, PatchPlanErrors, ThrowOnError>({
+export const patchPlan = <ThrowOnError extends boolean = false>(options: Options<PatchPlanData, ThrowOnError>): RequestResult<PatchPlanResponses, PatchPlanErrors, ThrowOnError> => (options.client ?? client).patch<PatchPlanResponses, PatchPlanErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/plan',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -1442,13 +1442,13 @@ export const getHoldings = <ThrowOnError extends boolean = false>(options?: Opti
 /**
  * Add an asset; the free plan keeps up to 5 open holdings
  */
-export const postHoldings = <ThrowOnError extends boolean = false>(options?: Options<PostHoldingsData, ThrowOnError>): RequestResult<PostHoldingsResponses, PostHoldingsErrors, ThrowOnError> => (options?.client ?? client).post<PostHoldingsResponses, PostHoldingsErrors, ThrowOnError>({
+export const postHoldings = <ThrowOnError extends boolean = false>(options: Options<PostHoldingsData, ThrowOnError>): RequestResult<PostHoldingsResponses, PostHoldingsErrors, ThrowOnError> => (options.client ?? client).post<PostHoldingsResponses, PostHoldingsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/holdings',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
@@ -1557,13 +1557,13 @@ export const getPriceAlerts = <ThrowOnError extends boolean = false>(options?: O
 /**
  * Alert when gold, a stock or a coin goes above or below a price
  */
-export const postPriceAlerts = <ThrowOnError extends boolean = false>(options?: Options<PostPriceAlertsData, ThrowOnError>): RequestResult<PostPriceAlertsResponses, PostPriceAlertsErrors, ThrowOnError> => (options?.client ?? client).post<PostPriceAlertsResponses, PostPriceAlertsErrors, ThrowOnError>({
+export const postPriceAlerts = <ThrowOnError extends boolean = false>(options: Options<PostPriceAlertsData, ThrowOnError>): RequestResult<PostPriceAlertsResponses, PostPriceAlertsErrors, ThrowOnError> => (options.client ?? client).post<PostPriceAlertsResponses, PostPriceAlertsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/price-alerts',
     ...options,
     headers: {
         'Content-Type': 'application/json',
-        ...options?.headers
+        ...options.headers
     }
 });
 
