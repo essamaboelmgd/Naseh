@@ -70,6 +70,7 @@ model User {
   categories        Category[]
   transactions      Transaction[]
   captureCandidates CaptureCandidate[]
+  assistantQuestions AssistantQuestion[]
   budgets           Budget[]
   recurring         RecurringPayment[]
   people            Person[]
@@ -845,4 +846,25 @@ model CaptureCandidate {
   @@unique([userId, fingerprint])
   @@index([userId, status, createdAt])
   @@index([userId, source, sender])
+}
+
+enum AssistantStatus {
+  PENDING
+  CONFIRMED
+  UNDONE
+}
+
+model AssistantQuestion {
+  id                   String          @id @default(uuid()) @db.Uuid
+  userId               String          @db.Uuid
+  createdAt            DateTime        @default(now())
+  status               AssistantStatus?
+  proposal             Json?
+  message              String?
+  reply                String?
+  transactionId        String?         @db.Uuid
+  transactionUpdatedAt DateTime?
+  user                 User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

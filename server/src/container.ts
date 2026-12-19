@@ -1,4 +1,6 @@
 import { createCaptureService } from './modules/capture/capture.service.js';
+import { createAssistantService } from './modules/assistant/assistant.service.js';
+import { createGeminiProvider } from './modules/assistant/gemini.js';
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
 import type { Database } from './lib/prisma.js';
@@ -80,6 +82,16 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     prices: priceBook,
   });
   const gold = createGoldService({ prices: priceBook, holdings, alerts });
+  const dashboard = createDashboardService({
+    db,
+    accounts,
+    transactions,
+    budgets,
+    recurring,
+    debts,
+    goals,
+    plan,
+  });
 
   return {
     env,
@@ -107,16 +119,13 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     holdings,
     netWorth,
     gold,
-    dashboard: createDashboardService({
+    dashboard,
+    assistant: createAssistantService(
       db,
-      accounts,
       transactions,
-      budgets,
-      recurring,
-      debts,
-      goals,
-      plan,
-    }),
+      createGeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL),
+      dashboard,
+    ),
     admin: createAdminService({
       db,
       subscriptions,

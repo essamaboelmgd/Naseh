@@ -261,6 +261,80 @@ export type AdjustBalance = {
     balance: number;
 };
 
+export type AssistantContext = {
+    enabled: boolean;
+    currency: string;
+    period: {
+        start: string;
+        end: string;
+    };
+    /**
+     * Integer minor units (piastres for EGP)
+     */
+    income: number;
+    /**
+     * Integer minor units (piastres for EGP)
+     */
+    spending: number;
+    safeToSpend: {
+        /**
+         * Integer minor units (piastres for EGP)
+         */
+        availableToday: number;
+        /**
+         * Integer minor units (piastres for EGP)
+         */
+        dailyAllowance: number;
+        status: 'OK' | 'TODAY_USED' | 'OVER' | 'NO_INCOME';
+    };
+};
+
+export type AssistantHistory = {
+    items: Array<{
+        id: string;
+        message: string;
+        reply: string;
+        createdAt: string;
+        action: AssistantAction;
+    }>;
+};
+
+export type AssistantAction = {
+    id: string;
+    status: 'PENDING' | 'CONFIRMED' | 'UNDONE';
+    transaction: AssistantTransactionProposal;
+    transactionId: string | null;
+    createdAt: string;
+    expiresAt: string;
+} | null;
+
+export type AssistantTransactionProposal = {
+    type: 'EXPENSE' | 'INCOME';
+    accountId: string;
+    categoryId: string;
+    amount: number;
+    currency: string;
+    title: string;
+    occurredAt: string;
+};
+
+export type AssistantAnswer = {
+    reply: string;
+    action: AssistantAction;
+};
+
+export type AssistantAsk = {
+    message: string;
+    /**
+     * Permission to send this message, financial aggregates and limited account/category context to Gemini
+     */
+    consent: true;
+    /**
+     * Retain and send recent conversation turns to Gemini
+     */
+    remember?: boolean;
+};
+
 export type CategoryList = {
     categories: Array<Category>;
 };
@@ -3274,6 +3348,160 @@ export type PostAccountsByIdAdjustResponses = {
 };
 
 export type PostAccountsByIdAdjustResponse = PostAccountsByIdAdjustResponses[keyof PostAccountsByIdAdjustResponses];
+
+export type GetAssistantContextData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/assistant/context';
+};
+
+export type GetAssistantContextErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAssistantContextError = GetAssistantContextErrors[keyof GetAssistantContextErrors];
+
+export type GetAssistantContextResponses = {
+    /**
+     * Success
+     */
+    200: AssistantContext;
+};
+
+export type GetAssistantContextResponse = GetAssistantContextResponses[keyof GetAssistantContextResponses];
+
+export type DeleteAssistantHistoryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/assistant/history';
+};
+
+export type DeleteAssistantHistoryErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAssistantHistoryError = DeleteAssistantHistoryErrors[keyof DeleteAssistantHistoryErrors];
+
+export type DeleteAssistantHistoryResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteAssistantHistoryResponse = DeleteAssistantHistoryResponses[keyof DeleteAssistantHistoryResponses];
+
+export type GetAssistantHistoryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/assistant/history';
+};
+
+export type GetAssistantHistoryErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAssistantHistoryError = GetAssistantHistoryErrors[keyof GetAssistantHistoryErrors];
+
+export type GetAssistantHistoryResponses = {
+    /**
+     * Success
+     */
+    200: AssistantHistory;
+};
+
+export type GetAssistantHistoryResponse = GetAssistantHistoryResponses[keyof GetAssistantHistoryResponses];
+
+export type PostAssistantAskData = {
+    body?: AssistantAsk;
+    path?: never;
+    query?: never;
+    url: '/v1/assistant/ask';
+};
+
+export type PostAssistantAskErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAssistantAskError = PostAssistantAskErrors[keyof PostAssistantAskErrors];
+
+export type PostAssistantAskResponses = {
+    /**
+     * Success
+     */
+    200: AssistantAnswer;
+};
+
+export type PostAssistantAskResponse = PostAssistantAskResponses[keyof PostAssistantAskResponses];
+
+export type PostAssistantByIdConfirmData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/assistant/{id}/confirm';
+};
+
+export type PostAssistantByIdConfirmErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAssistantByIdConfirmError = PostAssistantByIdConfirmErrors[keyof PostAssistantByIdConfirmErrors];
+
+export type PostAssistantByIdConfirmResponses = {
+    /**
+     * Success
+     */
+    200: AssistantAction;
+};
+
+export type PostAssistantByIdConfirmResponse = PostAssistantByIdConfirmResponses[keyof PostAssistantByIdConfirmResponses];
+
+export type PostAssistantByIdUndoData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/assistant/{id}/undo';
+};
+
+export type PostAssistantByIdUndoErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAssistantByIdUndoError = PostAssistantByIdUndoErrors[keyof PostAssistantByIdUndoErrors];
+
+export type PostAssistantByIdUndoResponses = {
+    /**
+     * Success
+     */
+    200: AssistantAction;
+};
+
+export type PostAssistantByIdUndoResponse = PostAssistantByIdUndoResponses[keyof PostAssistantByIdUndoResponses];
 
 export type GetCategoriesData = {
     body?: never;

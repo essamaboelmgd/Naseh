@@ -15,6 +15,7 @@ import { errorHandler } from './lib/http/error-handler.js';
 import { mountEndpoints } from './lib/http/mount.js';
 import { createAuthGuards } from './middleware/authenticate.js';
 import { accountEndpoints } from './modules/accounts/accounts.routes.js';
+import { assistantEndpoints } from './modules/assistant/assistant.routes.js';
 import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
@@ -61,13 +62,30 @@ export function createApp(container: Container) {
       throw new AppError('RATE_LIMITED', 'Too many statement extractions. Try again later');
     },
   });
-  app.post('/v1/capture/statement/extract', guards.authenticate, extractionLimiter, statementFileBody);
+  app.post(
+    '/v1/capture/statement/extract',
+    guards.authenticate,
+    extractionLimiter,
+    statementFileBody,
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   if (env.NODE_ENV !== 'test') app.use(pinoHttp({ logger }));
   if (env.WIQA_MODE !== 'off') {
     app.use(requestProtection(env.WIQA_MODE, env.CORS_ORIGINS, logger));
   }
+
+  const assistantLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: env.NODE_ENV === 'test' ? 1000 : 20,
+    keyGenerator: (_req, res) => (res.locals.auth as { userId: string }).userId,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many assistant requests. Try again later');
+    },
+  });
+  app.post('/v1/assistant/ask', guards.authenticate, assistantLimiter);
 
   const authLimiter = rateLimit({
     windowMs: 10 * 60_000,
@@ -119,6 +137,7 @@ export function createApp(container: Container) {
       '/v1',
       [
         ...accountEndpoints(container.accounts),
+        ...assistantEndpoints(container.assistant),
         ...categoryEndpoints(container.categories),
         ...transactionEndpoints(container.transactions),
         ...captureEndpoints(container.capture),

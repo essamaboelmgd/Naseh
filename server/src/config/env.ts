@@ -22,6 +22,16 @@ const schema = z
     JWT_SECRET: secret,
     ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    GEMINI_API_KEY: z
+      .string()
+      .trim()
+      .min(1)
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    GEMINI_MODEL: z
+      .string()
+      .regex(/^[a-zA-Z0-9._-]+$/)
+      .default('gemini-3.5-flash-lite'),
     OTP_PEPPER: secret,
     OTP_FIXED_CODE: z
       .string()

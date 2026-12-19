@@ -1040,6 +1040,253 @@
           "balance"
         ]
       },
+      "AssistantContext": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ]
+          },
+          "income": {
+            "type": "integer",
+            "description": "Integer minor units (piastres for EGP)"
+          },
+          "spending": {
+            "type": "integer",
+            "description": "Integer minor units (piastres for EGP)"
+          },
+          "safeToSpend": {
+            "type": "object",
+            "properties": {
+              "availableToday": {
+                "type": "integer",
+                "description": "Integer minor units (piastres for EGP)"
+              },
+              "dailyAllowance": {
+                "type": "integer",
+                "description": "Integer minor units (piastres for EGP)"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "TODAY_USED",
+                  "OVER",
+                  "NO_INCOME"
+                ]
+              }
+            },
+            "required": [
+              "availableToday",
+              "dailyAllowance",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "currency",
+          "period",
+          "income",
+          "spending",
+          "safeToSpend"
+        ]
+      },
+      "AssistantHistory": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "reply": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "action": {
+                  "$ref": "#/components/schemas/AssistantAction"
+                }
+              },
+              "required": [
+                "id",
+                "message",
+                "reply",
+                "createdAt",
+                "action"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AssistantAction": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "UNDONE"
+            ]
+          },
+          "transaction": {
+            "$ref": "#/components/schemas/AssistantTransactionProposal"
+          },
+          "transactionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "transaction",
+          "transactionId",
+          "createdAt",
+          "expiresAt"
+        ]
+      },
+      "AssistantTransactionProposal": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "EXPENSE",
+              "INCOME"
+            ]
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "type",
+          "accountId",
+          "categoryId",
+          "amount",
+          "currency",
+          "title",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "AssistantAnswer": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/AssistantAction"
+          }
+        },
+        "required": [
+          "reply",
+          "action"
+        ]
+      },
+      "AssistantAsk": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "consent": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Permission to send this message, financial aggregates and limited account/category context to Gemini"
+          },
+          "remember": {
+            "type": "boolean",
+            "description": "Retain and send recent conversation turns to Gemini"
+          }
+        },
+        "required": [
+          "message",
+          "consent"
+        ],
+        "additionalProperties": false
+      },
       "CategoryList": {
         "type": "object",
         "properties": {
@@ -10139,6 +10386,244 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assistant/context": {
+      "get": {
+        "operationId": "getAssistantContext",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Preview the financial aggregates shared with Ask Naseh",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantContext"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assistant/history": {
+      "get": {
+        "operationId": "getAssistantHistory",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Read recent opted-in conversation history",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantHistory"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAssistantHistory",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Clear retained conversation text",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assistant/ask": {
+      "post": {
+        "operationId": "postAssistantAsk",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Ask Naseh with explicit consent and optionally stage a transaction",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantAsk"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantAnswer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assistant/{id}/confirm": {
+      "post": {
+        "operationId": "postAssistantByIdConfirm",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Confirm a staged transaction once",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantAction"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/assistant/{id}/undo": {
+      "post": {
+        "operationId": "postAssistantByIdUndo",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Undo an unchanged confirmed transaction once",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantAction"
                 }
               }
             }
