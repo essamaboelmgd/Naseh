@@ -92,8 +92,41 @@ model User {
   notifications     Notification[]
   familyMembership  FamilyMember?
   ownedFamily       Family? @relation("familyOwner")
+  pushSubscriptions PushSubscription[]
 
   @@index([createdAt])
+}
+
+enum PushPlatform {
+  WEB
+  ANDROID
+  IOS
+}
+
+model PushSubscription {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  platform  PushPlatform   @default(WEB)
+  endpoint  String         @unique @db.VarChar(2048)
+  p256dh    String         @db.VarChar(100)
+  auth      String         @db.VarChar(50)
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries PushDelivery[]
+
+  @@index([userId])
+}
+
+model PushDelivery {
+  subscriptionId String           @db.Uuid
+  notificationId String           @db.Uuid
+  status         String           @db.VarChar(12)
+  attempts       Int              @default(0)
+  updatedAt      DateTime         @updatedAt
+  subscription   PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  notification   Notification     @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@id([subscriptionId, notificationId])
 }
 
 model Family {
@@ -156,6 +189,7 @@ model Notification {
   readAt    DateTime?
   createdAt DateTime         @default(now())
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries PushDelivery[]
 
   @@unique([userId, sourceKey])
   @@index([userId, createdAt(sort: Desc)])
@@ -182,6 +216,8 @@ model Task {
   completed Boolean      @default(false)
   amount    BigInt?
   currency  String?      @db.Char(3)
+  reservedAt DateTime?
+  remindAt  DateTime?
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 

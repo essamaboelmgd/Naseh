@@ -16,6 +16,8 @@ const response = z
         type: transactionType,
         amount: z.number().int(),
         currency: z.string(),
+        accountName: z.string(),
+        categoryName: z.string().nullable(),
       }),
     ),
   })

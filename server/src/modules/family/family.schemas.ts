@@ -31,6 +31,7 @@ export const familySchema = z
         isMe: z.boolean(),
         shareSpending: z.boolean(),
         spent: z.number().int(),
+        sharePercent: z.number().int().min(0).max(100),
       }),
     ),
     recent: z.array(

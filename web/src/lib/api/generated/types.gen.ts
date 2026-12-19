@@ -347,10 +347,6 @@ export type TelegramLinkCode = {
     expiresAt: string;
 };
 
-export type TaskList = {
-    items: Array<Task>;
-};
-
 export type Task = {
     id: string;
     title: string;
@@ -363,6 +359,12 @@ export type Task = {
      */
     amount: number | null;
     currency: string | null;
+    reserved: boolean;
+    remindAt: string | null;
+};
+
+export type TaskList = {
+    items: Array<Task>;
 };
 
 export type DailyReview = {
@@ -379,6 +381,8 @@ export type DailyReview = {
         type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT' | 'DEBT_OUT' | 'DEBT_IN';
         amount: number;
         currency: string;
+        accountName: string;
+        categoryName: string | null;
     }>;
 };
 
@@ -409,6 +413,7 @@ export type Family = {
         isMe: boolean;
         shareSpending: boolean;
         spent: number;
+        sharePercent: number;
     }>;
     recent: Array<{
         id: string;
@@ -1942,7 +1947,11 @@ export type SafeToSpend = {
          */
         goalContributions: number;
         /**
-         * expectedIncome - obligationsTotal - goalContributions; may be negative
+         * Earmarked appointments in this period, without moving account balances
+         */
+        reservations: number;
+        /**
+         * expectedIncome minus obligations, goal contributions and reservations; may be negative
          */
         pool: number;
         /**
@@ -3663,6 +3672,64 @@ export type DeleteTelegramLinkResponses = {
 
 export type DeleteTelegramLinkResponse = DeleteTelegramLinkResponses[keyof DeleteTelegramLinkResponses];
 
+export type PostTasksByIdReserveData = {
+    body?: {
+        reserved: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/tasks/{id}/reserve';
+};
+
+export type PostTasksByIdReserveErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostTasksByIdReserveError = PostTasksByIdReserveErrors[keyof PostTasksByIdReserveErrors];
+
+export type PostTasksByIdReserveResponses = {
+    /**
+     * Success
+     */
+    200: Task;
+};
+
+export type PostTasksByIdReserveResponse = PostTasksByIdReserveResponses[keyof PostTasksByIdReserveResponses];
+
+export type PostTasksByIdReminderData = {
+    body?: {
+        remindAt: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/tasks/{id}/reminder';
+};
+
+export type PostTasksByIdReminderErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostTasksByIdReminderError = PostTasksByIdReminderErrors[keyof PostTasksByIdReminderErrors];
+
+export type PostTasksByIdReminderResponses = {
+    /**
+     * Success
+     */
+    200: Task;
+};
+
+export type PostTasksByIdReminderResponse = PostTasksByIdReminderResponses[keyof PostTasksByIdReminderResponses];
+
 export type GetTasksData = {
     body?: never;
     path?: never;
@@ -4165,6 +4232,182 @@ export type DeleteFamilyMembersByIdResponses = {
 };
 
 export type DeleteFamilyMembersByIdResponse = DeleteFamilyMembersByIdResponses[keyof DeleteFamilyMembersByIdResponses];
+
+export type GetPushNativeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/push/native';
+};
+
+export type GetPushNativeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPushNativeError = GetPushNativeErrors[keyof GetPushNativeErrors];
+
+export type GetPushNativeResponses = {
+    /**
+     * Success
+     */
+    200: {
+        configured: boolean;
+    };
+};
+
+export type GetPushNativeResponse = GetPushNativeResponses[keyof GetPushNativeResponses];
+
+export type PostPushNativeSubscribeData = {
+    body?: {
+        token: string;
+        platform: 'ANDROID' | 'IOS';
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/push/native/subscribe';
+};
+
+export type PostPushNativeSubscribeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPushNativeSubscribeError = PostPushNativeSubscribeErrors[keyof PostPushNativeSubscribeErrors];
+
+export type PostPushNativeSubscribeResponses = {
+    /**
+     * Success
+     */
+    200: {
+        enabled: boolean;
+    };
+};
+
+export type PostPushNativeSubscribeResponse = PostPushNativeSubscribeResponses[keyof PostPushNativeSubscribeResponses];
+
+export type PostPushNativeUnsubscribeData = {
+    body?: {
+        token: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/push/native/unsubscribe';
+};
+
+export type PostPushNativeUnsubscribeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPushNativeUnsubscribeError = PostPushNativeUnsubscribeErrors[keyof PostPushNativeUnsubscribeErrors];
+
+export type PostPushNativeUnsubscribeResponses = {
+    /**
+     * Success
+     */
+    200: {
+        enabled: boolean;
+    };
+};
+
+export type PostPushNativeUnsubscribeResponse = PostPushNativeUnsubscribeResponses[keyof PostPushNativeUnsubscribeResponses];
+
+export type GetPushData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/push';
+};
+
+export type GetPushErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPushError = GetPushErrors[keyof GetPushErrors];
+
+export type GetPushResponses = {
+    /**
+     * Success
+     */
+    200: {
+        configured: boolean;
+        publicKey: string | null;
+    };
+};
+
+export type GetPushResponse = GetPushResponses[keyof GetPushResponses];
+
+export type PostPushSubscribeData = {
+    body?: {
+        endpoint: string;
+        keys: {
+            p256dh: string;
+            auth: string;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/push/subscribe';
+};
+
+export type PostPushSubscribeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPushSubscribeError = PostPushSubscribeErrors[keyof PostPushSubscribeErrors];
+
+export type PostPushSubscribeResponses = {
+    /**
+     * Success
+     */
+    200: {
+        enabled: boolean;
+    };
+};
+
+export type PostPushSubscribeResponse = PostPushSubscribeResponses[keyof PostPushSubscribeResponses];
+
+export type PostPushUnsubscribeData = {
+    body?: {
+        endpoint: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/push/unsubscribe';
+};
+
+export type PostPushUnsubscribeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPushUnsubscribeError = PostPushUnsubscribeErrors[keyof PostPushUnsubscribeErrors];
+
+export type PostPushUnsubscribeResponses = {
+    /**
+     * Success
+     */
+    200: {
+        enabled: boolean;
+    };
+};
+
+export type PostPushUnsubscribeResponse = PostPushUnsubscribeResponses[keyof PostPushUnsubscribeResponses];
 
 export type GetCategoriesData = {
     body?: never;

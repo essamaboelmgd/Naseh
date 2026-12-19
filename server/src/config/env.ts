@@ -35,6 +35,15 @@ const schema = z
     TELEGRAM_BOT_TOKEN: z.string().trim().default(''),
     TELEGRAM_WEBHOOK_SECRET: z.string().trim().default(''),
     TELEGRAM_BOT_USERNAME: z.string().trim().default(''),
+    WEB_PUSH_PUBLIC_KEY: z.string().trim().default(''),
+    WEB_PUSH_PRIVATE_KEY: z.string().trim().default(''),
+    WEB_PUSH_SUBJECT: z.string().trim().default(''),
+    FCM_PROJECT_ID: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9][a-z0-9-]{4,28}[a-z0-9]$/)
+      .or(z.literal(''))
+      .default(''),
     OTP_PEPPER: secret,
     OTP_FIXED_CODE: z
       .string()
@@ -55,6 +64,21 @@ const schema = z
           .filter(Boolean),
       ),
   })
+  .refine(
+    (env) => {
+      const values = [env.WEB_PUSH_PUBLIC_KEY, env.WEB_PUSH_PRIVATE_KEY, env.WEB_PUSH_SUBJECT];
+      return (
+        values.every((value) => !value) ||
+        (/^[A-Za-z0-9_-]{87}$/.test(env.WEB_PUSH_PUBLIC_KEY) &&
+          /^[A-Za-z0-9_-]{43}$/.test(env.WEB_PUSH_PRIVATE_KEY) &&
+          /^(mailto:[^\s@]+@[^\s@]+\.[^\s@]+|https:\/\/[^\s]+)$/.test(env.WEB_PUSH_SUBJECT))
+      );
+    },
+    {
+      error: 'Set valid web push keys and subject together or leave them empty',
+      path: ['WEB_PUSH_PUBLIC_KEY'],
+    },
+  )
   .refine(
     (env) => {
       const values = [

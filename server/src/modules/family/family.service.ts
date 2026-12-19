@@ -67,14 +67,19 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
         owner: family.ownerId === userId,
         shareSpending: membership.shareSpending,
         memberLimit: limits.familyMembers,
-        members: family.members.map((member) => ({
-          id: member.id,
-          name: member.user.name ?? 'عضو',
-          owner: member.userId === family.ownerId,
-          isMe: member.userId === userId,
-          shareSpending: member.shareSpending,
-          spent: toNumber(totals.get(member.userId) ?? 0n),
-        })),
+        members: family.members.map((member) => {
+          const amount = totals.get(member.userId) ?? 0n;
+          const share = spent > 0n && amount > 0n ? divRound(amount * 100n, spent) : 0n;
+          return {
+            id: member.id,
+            name: member.user.name ?? 'عضو',
+            owner: member.userId === family.ownerId,
+            isMe: member.userId === userId,
+            shareSpending: member.shareSpending,
+            spent: toNumber(amount),
+            sharePercent: Number(share > 100n ? 100n : share),
+          };
+        }),
         recent: rows.slice(0, 20).flatMap((row) => {
           const memberId = memberIds.get(row.userId);
           if (!memberId) return [];

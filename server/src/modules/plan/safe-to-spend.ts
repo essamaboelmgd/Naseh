@@ -4,6 +4,7 @@ export interface SafeToSpendInput {
   expectedIncome: number;
   obligations: number;
   goalContributions: number;
+  reservations?: number;
   spentBeforeToday: number;
   spentToday: number;
   daysLeft: number;
@@ -16,7 +17,8 @@ export interface SafeToSpendInput {
  */
 export function safeToSpend(input: SafeToSpendInput) {
   const daysLeft = Math.max(1, input.daysLeft);
-  const pool = input.expectedIncome - input.obligations - input.goalContributions;
+  const pool =
+    input.expectedIncome - input.obligations - input.goalContributions - (input.reservations ?? 0);
   const remainingAtDayStart = pool - input.spentBeforeToday;
   const dailyAllowance = remainingAtDayStart > 0 ? Math.floor(remainingAtDayStart / daysLeft) : 0;
   const availableToday = Math.max(0, dailyAllowance - input.spentToday);

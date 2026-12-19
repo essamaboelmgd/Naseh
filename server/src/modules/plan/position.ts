@@ -43,6 +43,7 @@ export interface Position {
   obligations: { items: Obligation[]; total: number; paid: number; unpaid: number };
   goals: Awaited<ReturnType<GoalService['activeGoals']>>;
   goalsPlanned: number;
+  reservations: number;
   contributed: number;
   spending: {
     total: number;
@@ -93,7 +94,7 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
     const today = startOfToday(now);
     const oldest = earlier[earlier.length - 1] as Period;
 
-    const [settings, rows, categoryList, obligationItems, goalList, contributed] =
+    const [settings, rows, categoryList, obligationItems, goalList, contributed, reservations] =
       await Promise.all([
         settingsOf(userId),
         db.transaction.findMany({
@@ -122,6 +123,16 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
         recurring.obligations(userId, period, user.currency),
         goals.activeGoals(userId),
         goals.netContributed(userId, period.start, period.end),
+        db.task.aggregate({
+          where: {
+            userId,
+            currency: user.currency,
+            completed: false,
+            reservedAt: { not: null },
+            dueAt: { gte: period.start, lt: period.end },
+          },
+          _sum: { amount: true },
+        }),
       ]);
 
     const within = (list: Period) =>
@@ -214,6 +225,7 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
       },
       obligations: { items: obligationItems, total, paid, unpaid: total - paid },
       goals: goalList,
+      reservations: toNumber(reservations._sum.amount),
       goalsPlanned: sum(
         goalList
           .filter((goal) => goal.status !== 'DONE')

@@ -90,4 +90,54 @@ describe('tasks and appointments', () => {
       .expect(404);
     await http.delete(`/v1/tasks/${body.id}`).set('Authorization', second.bearer).expect(404);
   });
+
+  it('reserves an appointment from the current plan and releases it on completion', async () => {
+    const { bearer } = await signIn();
+    const auth = (request: ReturnType<typeof http.get>) => request.set('Authorization', bearer);
+    await auth(http.patch('/v1/plan')).send({ expectedIncome: 100000 }).expect(200);
+    const safe = await auth(http.get('/v1/safe-to-spend')).expect(200);
+    const end = new Date(safe.body.period.end).getTime();
+    const dueAt = new Date(Date.now() + Math.floor((end - Date.now()) / 2)).toISOString();
+    const task = await auth(http.post('/v1/tasks'))
+      .send({
+        title: 'تجديد الرخصة',
+        kind: 'APPOINTMENT',
+        dueAt,
+        amount: 12500,
+        currency: 'EGP',
+      })
+      .expect(201);
+    const path = `/v1/tasks/${task.body.id}`;
+    await auth(http.post(`${path}/reserve`))
+      .send({ reserved: true })
+      .expect(200);
+    const after = await auth(http.get('/v1/safe-to-spend')).expect(200);
+    expect(after.body.inputs.reservations).toBe(12500);
+    expect(after.body.inputs.remaining).toBe(87500);
+    await auth(http.patch(path)).send({ completed: true }).expect(200);
+    expect((await auth(http.get('/v1/safe-to-spend')).expect(200)).body.inputs.reservations).toBe(
+      0,
+    );
+  });
+
+  it('validates reminder timing', async () => {
+    const { bearer } = await signIn();
+    const auth = (request: ReturnType<typeof http.get>) => request.set('Authorization', bearer);
+    const due = Date.now() + 86400000;
+    const task = await auth(http.post('/v1/tasks'))
+      .send({
+        title: 'موعد البنك',
+        kind: 'APPOINTMENT',
+        dueAt: new Date(due).toISOString(),
+      })
+      .expect(201);
+    const path = `/v1/tasks/${task.body.id}/reminder`;
+    await auth(http.post(path))
+      .send({ remindAt: new Date(due + 1).toISOString() })
+      .expect(400);
+    await auth(http.post(path))
+      .send({ remindAt: new Date(Date.now() + 3600000).toISOString() })
+      .expect(200);
+    await auth(http.post(path)).send({ remindAt: null }).expect(200);
+  });
 });

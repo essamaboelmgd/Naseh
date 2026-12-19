@@ -39,6 +39,9 @@ describe('family budgets', () => {
     const shared = await a.get().expect(200);
     expect(shared.body.family.spent).toBe(12500);
     expect(shared.body.family.remaining).toBe(87500);
+    expect(
+      shared.body.family.members.find((entry: { owner: boolean }) => !entry.owner)?.sharePercent,
+    ).toBe(100);
     expect(shared.body.family.recent).toHaveLength(1);
     await b.patch('/v1/family/sharing').send({ shareSpending: false }).expect(200);
     expect((await a.get().expect(200)).body.family.recent).toHaveLength(0);

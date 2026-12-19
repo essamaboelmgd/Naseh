@@ -21,6 +21,7 @@ import { organizerEndpoints } from './modules/organizer/organizer.routes.js';
 import { dailyReviewEndpoints } from './modules/daily-review/daily-review.routes.js';
 import { notificationEndpoints } from './modules/notifications/notifications.routes.js';
 import { familyEndpoints } from './modules/family/family.routes.js';
+import { pushEndpoints } from './modules/push/push.routes.js';
 import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
@@ -167,6 +168,7 @@ export function createApp(container: Container) {
         ...dailyReviewEndpoints(container.dailyReview),
         ...notificationEndpoints(container.notifications),
         ...familyEndpoints(container.family),
+        ...pushEndpoints(container.push),
         ...categoryEndpoints(container.categories),
         ...transactionEndpoints(container.transactions),
         ...captureEndpoints(container.capture),

@@ -5,6 +5,7 @@ import { createOrganizerService } from './modules/organizer/organizer.service.js
 import { createDailyReviewService } from './modules/daily-review/daily-review.service.js';
 import { createNotificationService } from './modules/notifications/notifications.service.js';
 import { createFamilyService } from './modules/family/family.service.js';
+import { createPushService } from './modules/push/push.service.js';
 import { createGeminiProvider } from './modules/assistant/gemini.js';
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
@@ -98,10 +99,12 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     plan,
   });
 
+  const notifications = createNotificationService(db, budgets);
   return {
-    organizer: createOrganizerService(db),
+    organizer: createOrganizerService(db, plan),
     dailyReview: createDailyReviewService(db),
-    notifications: createNotificationService(db, budgets),
+    notifications,
+    push: createPushService(db, notifications, env),
     family: createFamilyService(db, subscriptions),
     env,
     db,

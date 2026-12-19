@@ -5,6 +5,7 @@ import type { Database } from '../../lib/prisma.js';
 import { lockRow } from '../../lib/row-lock.js';
 import type { z } from 'zod';
 import type { createTaskBody, updateTaskBody } from './organizer.schemas.js';
+import type { PlanService } from '../plan/plan.service.js';
 
 type CreateInput = z.output<typeof createTaskBody>;
 type UpdateInput = z.output<typeof updateTaskBody>;
@@ -39,10 +40,12 @@ function present(row: Task) {
     completed: row.completed,
     amount: row.amount === null ? null : toNumber(row.amount),
     currency: row.currency,
+    reserved: row.reservedAt !== null,
+    remindAt: row.remindAt?.toISOString() ?? null,
   };
 }
 
-export function createOrganizerService(db: Database) {
+export function createOrganizerService(db: Database, plan: PlanService) {
   return {
     async list(userId: string) {
       const rows = await db.task.findMany({
@@ -106,9 +109,66 @@ export function createOrganizerService(db: Database) {
               currency,
               priority: input.priority ?? row.priority,
               completed: input.completed ?? row.completed,
+              reservedAt:
+                input.completed ||
+                input.kind !== undefined ||
+                input.dueAt !== undefined ||
+                input.amount !== undefined ||
+                input.currency !== undefined
+                  ? null
+                  : row.reservedAt,
+              remindAt: input.completed || input.dueAt !== undefined ? null : row.remindAt,
             },
           }),
         );
+      });
+    },
+    async reserve(userId: string, id: string, reserved: boolean) {
+      return db.$transaction(async (tx) => {
+        await lockRow(tx, 'User', userId);
+        await lockRow(tx, 'Task', id);
+        const row = await tx.task.findFirst({ where: { id, userId } });
+        if (!row) throw new AppError('NOT_FOUND', 'Task not found');
+        if (!reserved)
+          return present(await tx.task.update({ where: { id }, data: { reservedAt: null } }));
+        if (row.reservedAt) return present(row);
+        const safe = await plan.todaySafeToSpend(userId);
+        if (
+          row.completed ||
+          row.kind !== 'APPOINTMENT' ||
+          !row.amount ||
+          !row.dueAt ||
+          row.currency !== safe.currency ||
+          row.dueAt < new Date(safe.period.start) ||
+          row.dueAt >= new Date(safe.period.end)
+        ) {
+          throw new AppError(
+            'VALIDATION_FAILED',
+            'Only a current-period appointment in your currency can be reserved',
+          );
+        }
+        if (toNumber(row.amount) > safe.inputs.remaining) {
+          throw new AppError('CONFLICT', 'Not enough available funds to reserve this amount');
+        }
+        return present(await tx.task.update({ where: { id }, data: { reservedAt: new Date() } }));
+      });
+    },
+    async reminder(userId: string, id: string, value: string | null) {
+      return db.$transaction(async (tx) => {
+        await lockRow(tx, 'Task', id);
+        const row = await tx.task.findFirst({ where: { id, userId } });
+        if (!row) throw new AppError('NOT_FOUND', 'Task not found');
+        const remindAt = value ? new Date(value) : null;
+        if (
+          remindAt &&
+          (row.completed || !row.dueAt || remindAt <= new Date() || remindAt > row.dueAt)
+        ) {
+          throw new AppError(
+            'VALIDATION_FAILED',
+            'Reminder must be in the future and no later than the due date',
+          );
+        }
+        return present(await tx.task.update({ where: { id }, data: { remindAt } }));
       });
     },
     async remove(userId: string, id: string) {

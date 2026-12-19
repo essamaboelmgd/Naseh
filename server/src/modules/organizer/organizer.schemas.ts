@@ -16,6 +16,8 @@ export const taskSchema = z
     completed: z.boolean(),
     amount: z.number().int().nullable().describe('Piastres'),
     currency: currencySchema.nullable(),
+    reserved: z.boolean(),
+    remindAt: z.union([isoDate, z.null()]),
   })
   .meta({ id: 'Task' });
 
@@ -44,3 +46,6 @@ export const updateTaskBody = z
   .object(fields)
   .partial()
   .refine((value) => Object.keys(value).length > 0, 'Provide at least one field');
+
+export const reserveTaskBody = z.object({ reserved: z.boolean() });
+export const taskReminderBody = z.object({ remindAt: dueAt.nullable() });

@@ -1330,20 +1330,6 @@
           "expiresAt"
         ]
       },
-      "TaskList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Task"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ]
-      },
       "Task": {
         "type": "object",
         "properties": {
@@ -1395,6 +1381,20 @@
               "null"
             ],
             "pattern": "^[A-Z]{3}$"
+          },
+          "reserved": {
+            "type": "boolean"
+          },
+          "remindAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1405,7 +1405,23 @@
           "priority",
           "completed",
           "amount",
-          "currency"
+          "currency",
+          "reserved",
+          "remindAt"
+        ]
+      },
+      "TaskList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "DailyReview": {
@@ -1473,6 +1489,15 @@
                 },
                 "currency": {
                   "type": "string"
+                },
+                "accountName": {
+                  "type": "string"
+                },
+                "categoryName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1480,7 +1505,9 @@
                 "title",
                 "type",
                 "amount",
-                "currency"
+                "currency",
+                "accountName",
+                "categoryName"
               ]
             }
           }
@@ -1589,6 +1616,11 @@
                 },
                 "spent": {
                   "type": "integer"
+                },
+                "sharePercent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
                 }
               },
               "required": [
@@ -1597,7 +1629,8 @@
                 "owner",
                 "isMe",
                 "shareSpending",
-                "spent"
+                "spent",
+                "sharePercent"
               ]
             }
           },
@@ -6916,9 +6949,13 @@
                 "type": "integer",
                 "description": "Planned monthly contributions to unfinished goals"
               },
+              "reservations": {
+                "type": "integer",
+                "description": "Earmarked appointments in this period, without moving account balances"
+              },
               "pool": {
                 "type": "integer",
-                "description": "expectedIncome - obligationsTotal - goalContributions; may be negative"
+                "description": "expectedIncome minus obligations, goal contributions and reservations; may be negative"
               },
               "spentThisPeriod": {
                 "type": "integer",
@@ -6939,6 +6976,7 @@
               "obligationsTotal",
               "obligationsUnpaid",
               "goalContributions",
+              "reservations",
               "pool",
               "spentThisPeriod",
               "remaining",
@@ -11121,6 +11159,138 @@
         }
       }
     },
+    "/v1/tasks/{id}/reserve": {
+      "post": {
+        "operationId": "postTasksByIdReserve",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Earmark or release an appointment amount",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reserved": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reserved"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}/reminder": {
+      "post": {
+        "operationId": "postTasksByIdReminder",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Set or clear an appointment reminder",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "remindAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "remindAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/tasks": {
       "get": {
         "operationId": "getTasks",
@@ -12076,6 +12246,379 @@
         "responses": {
           "204": {
             "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push/native": {
+      "get": {
+        "operationId": "getPushNative",
+        "tags": [
+          "Web push"
+        ],
+        "summary": "Get native push configuration",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "configured": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "configured"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push/native/subscribe": {
+      "post": {
+        "operationId": "postPushNativeSubscribe",
+        "tags": [
+          "Web push"
+        ],
+        "summary": "Register a native push device",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 2040,
+                    "pattern": "^[A-Za-z0-9_:.-]+$"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "ANDROID",
+                      "IOS"
+                    ]
+                  }
+                },
+                "required": [
+                  "token",
+                  "platform"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push/native/unsubscribe": {
+      "post": {
+        "operationId": "postPushNativeUnsubscribe",
+        "tags": [
+          "Web push"
+        ],
+        "summary": "Remove a native push device",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 2040,
+                    "pattern": "^[A-Za-z0-9_:.-]+$"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push": {
+      "get": {
+        "operationId": "getPush",
+        "tags": [
+          "Web push"
+        ],
+        "summary": "Get browser push configuration",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "configured": {
+                      "type": "boolean"
+                    },
+                    "publicKey": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "configured",
+                    "publicKey"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push/subscribe": {
+      "post": {
+        "operationId": "postPushSubscribe",
+        "tags": [
+          "Web push"
+        ],
+        "summary": "Register a browser push subscription",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "keys": {
+                    "type": "object",
+                    "properties": {
+                      "p256dh": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{87}$"
+                      },
+                      "auth": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{22}$"
+                      }
+                    },
+                    "required": [
+                      "p256dh",
+                      "auth"
+                    ]
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "keys"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push/unsubscribe": {
+      "post": {
+        "operationId": "postPushUnsubscribe",
+        "tags": [
+          "Web push"
+        ],
+        "summary": "Remove a browser push subscription",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "required": [
+                  "endpoint"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                }
+              }
+            }
           },
           "default": {
             "description": "Error",

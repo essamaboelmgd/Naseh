@@ -5,12 +5,37 @@ import {
   taskListResponse,
   taskSchema,
   updateTaskBody,
+  reserveTaskBody,
+  taskReminderBody,
 } from './organizer.schemas.js';
 import type { OrganizerService } from './organizer.service.js';
 
 export function organizerEndpoints(organizer: OrganizerService) {
   const tag = 'Tasks';
   return [
+    endpoint({
+      method: 'post',
+      path: '/tasks/:id/reserve',
+      tag,
+      summary: 'Earmark or release an appointment amount',
+      access: 'user',
+      params: idParams,
+      body: reserveTaskBody,
+      response: taskSchema,
+      handler: ({ auth, params, body }) => organizer.reserve(auth.userId, params.id, body.reserved),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/tasks/:id/reminder',
+      tag,
+      summary: 'Set or clear an appointment reminder',
+      access: 'user',
+      params: idParams,
+      body: taskReminderBody,
+      response: taskSchema,
+      handler: ({ auth, params, body }) =>
+        organizer.reminder(auth.userId, params.id, body.remindAt),
+    }),
     endpoint({
       method: 'get',
       path: '/tasks',

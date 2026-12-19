@@ -18,7 +18,7 @@ function present(row: Notification) {
 export function createNotificationService(db: Database, budgets: BudgetService) {
   async function sync(userId: string) {
     const today = startOfToday();
-    const [budgetList, prices, recurring, appointments] = await Promise.all([
+    const [budgetList, prices, recurring, appointments, reminders] = await Promise.all([
       budgets.list(userId),
       db.priceAlertEvent.findMany({
         where: { userId },
@@ -39,12 +39,17 @@ export function createNotificationService(db: Database, budgets: BudgetService) 
           userId,
           kind: 'APPOINTMENT',
           completed: false,
+          remindAt: null,
           dueAt: {
             gte: today,
             lt: addLocalDays(today, 1),
           },
         },
         select: { id: true, title: true, dueAt: true },
+      }),
+      db.task.findMany({
+        where: { userId, completed: false, remindAt: { lte: new Date() } },
+        select: { id: true, title: true, remindAt: true },
       }),
     ]);
     const entries = [
@@ -81,6 +86,13 @@ export function createNotificationService(db: Database, budgets: BudgetService) 
         title: item.title,
         body: 'عندك موعد النهارده',
       })),
+      ...reminders.map((item) => ({
+        userId,
+        sourceKey: `task-reminder:${item.id}:${item.remindAt?.toISOString() ?? ''}`,
+        kind: 'REMINDER' as const,
+        title: item.title,
+        body: 'ده التذكير اللي طلبته',
+      })),
     ];
     if (entries.length) await db.notification.createMany({ data: entries, skipDuplicates: true });
   }
@@ -110,7 +122,7 @@ export function createNotificationService(db: Database, budgets: BudgetService) 
     });
     return { unreadCount: 0 };
   }
-  return { list, read, readAll };
+  return { sync, list, read, readAll };
 }
 
 export type NotificationService = ReturnType<typeof createNotificationService>;

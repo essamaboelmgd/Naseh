@@ -33,8 +33,11 @@ export const safeToSpendSchema = z
       obligationsTotal: money.describe('Payments due this period, paid or not'),
       obligationsUnpaid: money,
       goalContributions: money.describe('Planned monthly contributions to unfinished goals'),
+      reservations: money.describe(
+        'Earmarked appointments in this period, without moving account balances',
+      ),
       pool: money.describe(
-        'expectedIncome - obligationsTotal - goalContributions; may be negative',
+        'expectedIncome minus obligations, goal contributions and reservations; may be negative',
       ),
       spentThisPeriod: money.describe(
         'Everyday spending: expenses that are not obligation payments',

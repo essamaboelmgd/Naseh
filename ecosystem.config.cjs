@@ -3,6 +3,16 @@
 module.exports = {
   apps: [
     {
+      name: 'naseh-web-push',
+      cwd: '.',
+      script: 'npm',
+      args: 'run push:worker -w @naseh/server',
+      interpreter: 'none',
+      autorestart: true,
+      env: { NODE_ENV: 'production' },
+      time: true,
+    },
+    {
       name: 'naseh-api',
       cwd: './server',
       script: 'dist/main.js',
