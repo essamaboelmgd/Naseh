@@ -1,5 +1,16 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · Phase 8 Ask Naseh
+
+- Added authenticated assistant endpoints, a Prisma migration, server-side Gemini configuration, consent, quota enforcement, optional history and atomic confirmation/undo for income and expense proposals. Provider tests use a mock. No live key was supplied.
+- Connected web and Flutter screens to the API, including unavailable state and privacy controls. Compared W15/E1 with Figma, adjusted desktop layout and added a mobile golden. Suggested questions use the financial period aggregates available to the assistant.
+- Server focused integration tests, TypeScript and lint passed. Web component tests and responsive Playwright at 390/768/1440 passed. Flutter analysis and five focused widget tests passed. Added owner steps in `PHASE-8-TESTING.md` and the master guide. Live Gemini and physical-device verification remain pending.
+
+## 2026-12-19 · Codex · Session verification and Android build
+
+- Token configuration tests passed, including 18 server tests and 3 web session tests. Both TypeScript checks passed. Fixed the web and mobile lint issues reported by CI in `7d1cf80`.
+- Android release build succeeded with `-Dorg.gradle.project.kotlin.incremental=false` after the Windows Kotlin cache error. The local APK uses the emulator API address and debug signing for testing. A real phone needs a reachable API address. Production release signing remains configured separately.
+
 ## 2026-12-19 · Codex · Session configuration
 
 - Access and refresh lifetimes now come from `server/.env` using `ACCESS_TOKEN_TTL_MINUTES` and `REFRESH_TOKEN_TTL_DAYS`. The refresh lifetime also controls the HTTP-only cookie and restarts on rotation. Defaults remain 15 minutes and 30 days.

@@ -15,11 +15,15 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 5 | Goals, financial plan, health score, safe-to-spend | ⏳ |
 | 6 | Net worth: gold, EGX stocks, certificates, real estate, crypto, price alerts | ⏳ |
 | 7 | Smart capture: Android SMS, iOS Shortcuts link, statement import, receipts, voice | ⏳ |
-| 8 | Ask Naseh (Gemini on the server, confirm-then-execute, undo) | 🔨 |
+| 8 | Ask Naseh (Gemini on the server, confirm-then-execute, undo) | ⏳ |
 | 9 | Telegram bot | ⬜ |
 | 10 | Family, tasks and appointments, daily review and streak, push notifications | ⬜ |
 | 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
 | 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
+
+## Phase 8 scope
+
+Owner test guide: [PHASE-8-TESTING.md](PHASE-8-TESTING.md). The assistant shares a previewed financial summary and limited account/category details only after consent. It can propose income or expenses for explicit confirmation and undo unchanged records. Optional history can be cleared. Gemini requires a server-side key and was tested with a mock.
 
 ## Phase 7 scope
 
