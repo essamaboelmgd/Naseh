@@ -1,5 +1,13 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · Phases 11–12 integration
+
+- Connected account preferences to web and mobile themes and language. Added reviewed offline transaction drafts, with explicit confirmation and a stable retry identifier. Browser drafts are encrypted in IndexedDB and cleared on logout. The device and same-origin code can still access local data.
+- Added public landing and information pages based on the Figma landing designs. The static web build prerenders public pages and uses lazy-loaded application routes. Legal text and contact details need owner approval before public launch.
+- Added unsigned iOS CI artifacts for inspection. Installing on an iPhone still requires Apple signing. Updated deployment and owner-testing guides, including offline draft steps.
+- Web lint and production build passed. Landing browser tests passed at 390, 768 and 1440 widths, and the real-browser encrypted storage check passed. The main JavaScript chunk remains about 561 kB before compression.
+- Expanded Arabic/English captions and dark palettes on both clients. Some dynamic captions, dates and device-level dark-mode checks still need review. Mobile analysis found six informational issues which were corrected for the follow-up check.
+
 ## 2026-12-19 · Codex · CI follow-up
 
 - The mobile release lint workaround passed CI. Updated two subscription tests to reflect the Free export flag introduced in phase 11, while retaining a restricted-feature check with receipt scanning. Both focused test files passed locally.
@@ -178,3 +186,23 @@ Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before work
 - XLSX returns {rows:string[][]}; PDF returns {text:string}. Raw extraction is transient and requires explicit client mapping/review before the separate CSV staging and transaction confirmation steps. No financial inference, candidate creation, balance changes or file storage occurs.
 - Extraction runs in a separate Node process with an empty environment, a 96 MiB V8 old-generation heap setting, five-second deadline, maximum two concurrent workers, forced termination and awaited process closure. XLSX validates ZIP signature, entry counts, compressed archive metadata and actual decompressed size (4 MiB total), rejects XML DTDs and binary entries, and repacks validated entries before parsing. It supports a single sheet with up to 101 rows and 50 columns. PDF supports up to 20 text-bearing pages; pages without text are rejected. Extracted content is limited to 60,000 characters. These limits intentionally exclude larger/multisheet workbooks, scanned PDFs and unsupported/encrypted files. The process heap limit does not constitute a hard OS memory/capability sandbox.
 - Regenerated shared/openapi.json and generated web API bindings. Added PDF/XLSX fixture coverage, invalid and oversized inputs, wrong signatures, >100 KB request acceptance, ZIP expansion limit, authentication, entitlement, zero staging/money movement, and concurrency capacity recovery. Eight capture integration tests passed with embedded PostgreSQL, server typecheck/build and focused ESLint passed, and npm production audit reported zero known vulnerabilities. No handwritten client edits or commit.
+
+## 2026-12-19 · Codex · Phase 11 web localization
+
+- Added `web/src/lib/i18n/` with Arabic-default translations, a React subscription to the saved `['me']` locale, direction, currency and date helpers. Localized core feature screens, controls, status labels and selected dynamic sentences across home, accounts, budgets, goals, plan, debts, investments, net worth, recurring payments, capture, family, tasks and notifications.
+- Kept settings, transactions, admin, app routes and generated files outside this change. No commit was made. Added `localization.test.tsx` for saved-locale changes, Arabic fallback, user names, dates and due labels.
+- Web typecheck passed. All 60 web test files (203 tests) passed with a temporary Vitest configuration without the Tailwind plugin after the standard configuration failed to load the native binary in this environment. A subsequent focused run passed 18 files and 48 tests. Scoped lint passed after correcting the dictionary and query-key typing.
+- Integration remains with the app owner. Apply the hook's `dir` and `locale` through a declarative application wrapper, and translate navigation labels from `app/nav` with `t`. Shared UI defaults, shared date helpers and some compound feature captions still need localization. Landing and admin localization remain outside this work.
+
+## 2026-12-19 · Codex · Phase 11 web localization follow-up
+
+- Updated admin and transaction screens, form validation, date formatting, filter labels, budget and transfer captions. Kept account names, notes and other user content unchanged. Updated shared date helpers and dialog/date controls, and extended dark palette coverage for native controls and additional token colors.
+- Web typecheck and scoped ESLint passed. Six focused localization and transaction-form tests passed using a temporary Vitest configuration without the Tailwind plugin. The standard configuration could not load the Windows Tailwind native dependency and encountered an EPERM resolving Vite. Temporary files were removed.
+- Remaining gaps include date and compound-caption call sites in other features, some generated transaction and plan descriptions, and visual verification of dark mode across screen sizes. Arabic remains the default. No commit.
+
+## 2026-12-19 · Codex · Phase 11 mobile presentation
+
+- Reviewed the existing mobile localization and palette integration. Updated feature screens and shared feature widgets for static Arabic/English captions, field labels, and adaptive surfaces and text colors. Extended the mobile localization dictionary. Settings and record were left untouched.
+- Kept the Figma light colors and intentional brand gradients and illustration colors. User-entered values remain rendered as supplied.
+- Focused Dart analysis of mobile features completed with no errors or warnings and six informational hints. Two focused localization and presentation widget tests passed. No full suite or commit.
+- Remaining gaps include interpolated captions and date formatting in several feature screens, some labels returned by context-free style helpers, and device-level dark-mode and English layout review. These need a follow-up visual pass.

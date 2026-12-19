@@ -18,8 +18,13 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 8 | Ask Naseh (Gemini on the server, confirm-then-execute, undo) | ⏳ |
 | 9 | Telegram bot | ⏳ |
 | 10 | Family, tasks and appointments, daily review and streak, push notifications | ⏳ |
-| 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
-| 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
+| 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⏳ |
+| 12 | Landing page (prerendered), legal pages, security review, iOS build | 🔨 |
+
+## Phases 11 and 12 scope
+
+- [Phase 11 owner tests](PHASE-11-TESTING.md) cover preferences, exports, deletion and reviewed offline drafts. Translation and dark mode coverage still need device review. Real checkout remains disabled until a payment provider is configured.
+- [Phase 12 owner tests](PHASE-12-TESTING.md) cover the public landing and information pages, static hosting and mobile builds. [Deployment](PHASE-12-DEPLOY.md) explains unsigned iOS builds and signing. Legal copy and contact details need owner approval before launch. The final financial and security review remains open.
 
 ## Phase 10 scope
 
