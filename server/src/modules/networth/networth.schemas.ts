@@ -80,6 +80,11 @@ export const netWorthResponse = z
     pricesStale: z.boolean().describe('Some holding is valued with a stale or missing price'),
     otherCurrencies: z
       .array(z.object({ currency: z.string(), total: money }))
-      .describe('Account balances in other currencies; not part of the totals'),
+      .describe(
+        'Assets in other currencies, including EGP holdings and receivables; excluded from totals',
+      ),
+    otherCurrencyLiabilities: z
+      .array(z.object({ currency: z.string(), total: money, items: z.array(liabilityItemSchema) }))
+      .describe('Liabilities in other currencies, shown separately without conversion'),
   })
   .meta({ id: 'NetWorth' });

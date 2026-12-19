@@ -80,6 +80,7 @@ model User {
   assistantQuestions AssistantQuestion[]
   telegramConnection TelegramConnection?
   telegramDrafts TelegramDraft[]
+  telegramActions TelegramAction[]
   budgets           Budget[]
   recurring         RecurringPayment[]
   people            Person[]
@@ -100,6 +101,7 @@ model User {
   familyMembership  FamilyMember?
   ownedFamily       Family? @relation("familyOwner")
   pushSubscriptions PushSubscription[]
+  financialRequests FinancialRequest[]
   syncMutations     SyncMutation[]
 
   @@index([createdAt])
@@ -270,6 +272,20 @@ model TelegramDraft {
   transactionId        String?   @db.Uuid
   transactionUpdatedAt DateTime?
   transactionOccurredAt DateTime?
+
+  @@index([userId, expiresAt])
+}
+
+model TelegramAction {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        String
+  payload     Json
+  expiresAt   DateTime
+  resultId    String?   @db.Uuid
+  confirmedAt DateTime?
+  undoVersion String?
 
   @@index([userId, expiresAt])
 }
@@ -1053,4 +1069,15 @@ model AssistantQuestion {
   user                 User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+/// Successful online financial requests, stored with their response in the same transaction.
+model FinancialRequest {
+  userId String @db.Uuid
+  key String @db.VarChar(128)
+  requestHash String @db.Char(64)
+  response Json
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, key])
 }

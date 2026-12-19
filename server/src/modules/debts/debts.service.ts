@@ -231,7 +231,7 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
           },
         })
       : null;
-    await client.debtPayment.create({
+    return client.debtPayment.create({
       data: {
         debtId,
         amount,

@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from 'express';
 import type { OpenAPIRegistry, RouteConfig } from '@asteasolutions/zod-to-openapi';
-import type { ZodType } from 'zod';
+import { z, type ZodType } from 'zod';
 import { errorResponseSchema } from './schemas.js';
 import type { AnyEndpoint, AuthContext } from './endpoint.js';
 
@@ -8,6 +8,7 @@ interface Guards {
   authenticate: RequestHandler;
   optionalAuthenticate: RequestHandler;
   requireAdmin: RequestHandler;
+  financialRequests: ReturnType<typeof import('../financial-requests.js').financialRequests>;
 }
 
 type ZodObjectLike = NonNullable<RouteConfig['request']>['query'];
@@ -15,6 +16,14 @@ type ZodObjectLike = NonNullable<RouteConfig['request']>['query'];
 const toOpenApiPath = (path: string) => path.replace(/:(\w+)/g, '{$1}');
 
 const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+const financialHeaders = z.object({
+  'Idempotency-Key': z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{16,128}$/)
+    .optional()
+    .describe('Reuse the same key and payload when retrying an uncertain financial write.'),
+});
 
 export function operationId(method: string, fullPath: string) {
   const words = fullPath
@@ -36,6 +45,7 @@ function register(registry: OpenAPIRegistry, basePath: string, spec: AnyEndpoint
     summary: spec.summary,
     security: spec.access === 'public' ? [] : [{ bearer: [] }],
     request: {
+      ...(spec.financialMutation ? { headers: financialHeaders } : {}),
       ...(spec.body
         ? { body: { content: { 'application/json': { schema: spec.body as ZodType } } } }
         : {}),
@@ -71,20 +81,28 @@ export function mountEndpoints(
     if (spec.access === 'admin') pipeline.push(guards.requireAdmin);
 
     pipeline.push(async (req, res) => {
-      const result: unknown = await spec.handler({
-        req,
-        res,
-        auth: (res.locals.auth as AuthContext | undefined) ?? null,
-        body: spec.body ? (spec.body as ZodType).parse(req.body) : undefined,
-        query: spec.query ? (spec.query as ZodType).parse(req.query) : undefined,
-        params: spec.params ? (spec.params as ZodType).parse(req.params) : undefined,
-      });
+      const run = async (): Promise<unknown> => {
+        const result: unknown = await spec.handler({
+          req,
+          res,
+          auth: (res.locals.auth as AuthContext | undefined) ?? null,
+          body: spec.body ? (spec.body as ZodType).parse(req.body) : undefined,
+          query: spec.query ? (spec.query as ZodType).parse(req.query) : undefined,
+          params: spec.params ? (spec.params as ZodType).parse(req.params) : undefined,
+        });
+        return spec.response ? (spec.response as ZodType).parse(result) : undefined;
+      };
+      const auth = res.locals.auth as AuthContext | undefined;
+      const result =
+        spec.financialMutation && auth
+          ? await guards.financialRequests.execute(req, auth.userId, run)
+          : await run();
 
       if (!spec.response) {
         res.status(204).end();
         return;
       }
-      res.status(spec.status ?? 200).json((spec.response as ZodType).parse(result));
+      res.status(spec.status ?? 200).json(result);
     });
 
     router[spec.method](spec.path, ...pipeline);

@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
+import { withQuotaLock } from '../../lib/quota-lock.js';
 import { lockRow } from '../../lib/row-lock.js';
 import { dateKey, localDate, parseDateKey, startOfLocalDay } from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
@@ -130,28 +131,29 @@ interface Dependencies {
 }
 
 export function createGoalService({ db, subscriptions, accounts }: Dependencies) {
-  async function owned(userId: string, id: string) {
-    const row = await db.goal.findFirst({ where: { id, userId }, include: withEntries });
+  async function owned(userId: string, id: string, client: Prisma.TransactionClient = db) {
+    const row = await client.goal.findFirst({ where: { id, userId }, include: withEntries });
     if (!row) throw new AppError('NOT_FOUND', 'Goal not found');
     return row;
   }
 
-  const activeCount = (userId: string) => db.goal.count({ where: { userId, archivedAt: null } });
+  const activeCount = (userId: string, client: Prisma.TransactionClient = db) =>
+    client.goal.count({ where: { userId, archivedAt: null } });
 
-  async function assertNoSecondEmergency(userId: string) {
-    const existing = await db.goal.count({
+  async function assertNoSecondEmergency(userId: string, client: Prisma.TransactionClient = db) {
+    const existing = await client.goal.count({
       where: { userId, kind: 'EMERGENCY', archivedAt: null },
     });
     if (existing > 0) invalid('kind', 'ALREADY_EXISTS', 'You already have an emergency fund goal');
   }
 
-  async function syncCompletion(id: string) {
-    const row = await db.goal.findUniqueOrThrow({ where: { id }, include: withEntries });
+  async function syncCompletion(id: string, client: Prisma.TransactionClient = db) {
+    const row = await client.goal.findUniqueOrThrow({ where: { id }, include: withEntries });
     const done = savedOf(row) >= row.targetAmount;
     if (done && !row.completedAt) {
-      await db.goal.update({ where: { id }, data: { completedAt: new Date() } });
+      await client.goal.update({ where: { id }, data: { completedAt: new Date() } });
     } else if (!done && row.completedAt) {
-      await db.goal.update({ where: { id }, data: { completedAt: null } });
+      await client.goal.update({ where: { id }, data: { completedAt: null } });
     }
   }
 
@@ -179,6 +181,23 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
       select: { type: true, amount: true },
     });
     return entries.reduce((sum, entry) => sum + signed(entry), 0n);
+  }
+
+  async function contributionsByGoal(userId: string, start: Date, end: Date) {
+    const entries = await db.goalContribution.groupBy({
+      by: ['goalId', 'type'],
+      where: { goal: { userId }, occurredAt: { gte: start, lt: end } },
+      _sum: { amount: true },
+    });
+    const totals = new Map<string, bigint>();
+    for (const entry of entries) {
+      totals.set(
+        entry.goalId,
+        (totals.get(entry.goalId) ?? 0n) +
+          signed({ type: entry.type, amount: entry._sum.amount ?? 0n }),
+      );
+    }
+    return totals;
   }
 
   async function list(userId: string, includeArchived = false) {
@@ -248,49 +267,54 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
     value ? parseDateKey(value) : value === null ? null : undefined;
 
   async function create(userId: string, input: CreateInput) {
-    const active = await activeCount(userId);
-    await subscriptions.assertWithinQuota(userId, 'goals', active);
-    if (input.kind === 'EMERGENCY') await assertNoSecondEmergency(userId);
-    const row = await db.goal.create({
-      data: {
-        userId,
-        kind: input.kind,
-        name: input.name,
-        icon: input.icon,
-        tone: input.tone,
-        note: input.note ?? null,
-        priority: input.priority,
-        targetAmount: BigInt(input.targetAmount),
-        monthlyContribution: BigInt(input.monthlyContribution),
-        deadline: parseDeadline(input.deadline) ?? null,
-        sortOrder: active,
-      },
-      include: withEntries,
+    const row = await withQuotaLock(db, userId, async (tx) => {
+      const active = await activeCount(userId, tx);
+      await subscriptions.assertWithinQuota(userId, 'goals', active, tx);
+      if (input.kind === 'EMERGENCY') await assertNoSecondEmergency(userId, tx);
+      return tx.goal.create({
+        data: {
+          userId,
+          kind: input.kind,
+          name: input.name,
+          icon: input.icon,
+          tone: input.tone,
+          note: input.note ?? null,
+          priority: input.priority,
+          targetAmount: BigInt(input.targetAmount),
+          monthlyContribution: BigInt(input.monthlyContribution),
+          deadline: parseDeadline(input.deadline) ?? null,
+          sortOrder: active,
+        },
+        include: withEntries,
+      });
     });
     return presentGoal(row, new Date());
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
-    const current = await owned(userId, id);
-    const { archived, targetAmount, monthlyContribution, deadline, ...rest } = input;
-    if (archived === false && current.archivedAt) {
-      await subscriptions.assertWithinQuota(userId, 'goals', await activeCount(userId));
-      if (current.kind === 'EMERGENCY') await assertNoSecondEmergency(userId);
-    }
-    await db.goal.update({
-      where: { id },
-      data: {
-        ...rest,
-        ...(targetAmount === undefined ? {} : { targetAmount: BigInt(targetAmount) }),
-        ...(monthlyContribution === undefined
-          ? {}
-          : { monthlyContribution: BigInt(monthlyContribution) }),
-        ...(deadline === undefined ? {} : { deadline: parseDeadline(deadline) }),
-        ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
-      },
+    return withQuotaLock(db, userId, async (tx) => {
+      await lockRow(tx, 'Goal', id);
+      const current = await owned(userId, id, tx);
+      const { archived, targetAmount, monthlyContribution, deadline, ...rest } = input;
+      if (archived === false && current.archivedAt) {
+        await subscriptions.assertWithinQuota(userId, 'goals', await activeCount(userId, tx), tx);
+        if (current.kind === 'EMERGENCY') await assertNoSecondEmergency(userId, tx);
+      }
+      await tx.goal.update({
+        where: { id },
+        data: {
+          ...rest,
+          ...(targetAmount === undefined ? {} : { targetAmount: BigInt(targetAmount) }),
+          ...(monthlyContribution === undefined
+            ? {}
+            : { monthlyContribution: BigInt(monthlyContribution) }),
+          ...(deadline === undefined ? {} : { deadline: parseDeadline(deadline) }),
+          ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
+        },
+      });
+      await syncCompletion(id, tx);
+      return presentGoal(await owned(userId, id, tx), new Date());
     });
-    await syncCompletion(id);
-    return presentGoal(await owned(userId, id), new Date());
   }
 
   async function remove(userId: string, id: string) {
@@ -324,8 +348,8 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
           occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
         },
       });
+      await syncCompletion(id, tx);
     });
-    await syncCompletion(id);
     return detail(userId, id);
   }
 
@@ -345,8 +369,8 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
         invalid('contribution', 'WITHDRAWN_ALREADY', 'Part of this deposit was already withdrawn');
       }
       await tx.goalContribution.delete({ where: { id: contributionId } });
+      await syncCompletion(id, tx);
     });
-    await syncCompletion(id);
     return detail(userId, id);
   }
 
@@ -361,6 +385,7 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
     activeGoals,
     preview,
     netContributed,
+    contributionsByGoal,
   };
 }
 

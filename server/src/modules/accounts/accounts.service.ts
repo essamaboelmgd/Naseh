@@ -1,6 +1,7 @@
 import type { Account, Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
+import { withQuotaLock } from '../../lib/quota-lock.js';
 import { lockRow } from '../../lib/row-lock.js';
 import { addLocalDays, dateKey, periodContaining } from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
@@ -55,8 +56,8 @@ export function presentAccount(account: Account, balance: bigint) {
 }
 
 export function createAccountService(db: Database, subscriptions: SubscriptionService) {
-  async function owned(userId: string, id: string) {
-    const account = await db.account.findFirst({ where: { id, userId } });
+  async function owned(userId: string, id: string, client: Prisma.TransactionClient = db) {
+    const account = await client.account.findFirst({ where: { id, userId } });
     if (!account) throw new AppError('NOT_FOUND', 'Account not found');
     return account;
   }
@@ -160,59 +161,65 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
   }
 
   async function create(userId: string, input: CreateInput) {
-    const [user, active] = await Promise.all([
-      db.user.findUniqueOrThrow({ where: { id: userId }, select: { currency: true } }),
-      db.account.count({ where: { userId, archivedAt: null } }),
-    ]);
-    await subscriptions.assertWithinQuota(userId, 'accounts', active);
-    assertCardFieldsAllowed(input.kind, input);
-    const isCard = input.kind === 'CREDIT_CARD';
-    const account = await db.account.create({
-      data: {
-        userId,
-        name: input.name,
-        kind: input.kind,
-        institution: input.institution ?? null,
-        last4: input.last4 ?? null,
-        currency: input.currency ?? user.currency,
-        openingBalance: BigInt(input.openingBalance),
-        creditLimit: input.creditLimit == null ? null : BigInt(input.creditLimit),
-        excludeFromTotal: input.excludeFromTotal,
-        statementDay: input.statementDay ?? null,
-        dueDay: input.dueDay ?? null,
-        minPaymentPercent: isCard ? (input.minPaymentPercent ?? DEFAULT_MIN_PAYMENT_PERCENT) : null,
-        sortOrder: active,
-      },
+    const account = await withQuotaLock(db, userId, async (tx) => {
+      const [user, active] = await Promise.all([
+        tx.user.findUniqueOrThrow({ where: { id: userId }, select: { currency: true } }),
+        tx.account.count({ where: { userId, archivedAt: null } }),
+      ]);
+      await subscriptions.assertWithinQuota(userId, 'accounts', active, tx);
+      assertCardFieldsAllowed(input.kind, input);
+      const isCard = input.kind === 'CREDIT_CARD';
+      return tx.account.create({
+        data: {
+          userId,
+          name: input.name,
+          kind: input.kind,
+          institution: input.institution ?? null,
+          last4: input.last4 ?? null,
+          currency: input.currency ?? user.currency,
+          openingBalance: BigInt(input.openingBalance),
+          creditLimit: input.creditLimit == null ? null : BigInt(input.creditLimit),
+          excludeFromTotal: input.excludeFromTotal,
+          statementDay: input.statementDay ?? null,
+          dueDay: input.dueDay ?? null,
+          minPaymentPercent: isCard
+            ? (input.minPaymentPercent ?? DEFAULT_MIN_PAYMENT_PERCENT)
+            : null,
+          sortOrder: active,
+        },
+      });
     });
     return presentAccount(account, account.openingBalance);
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
-    const current = await owned(userId, id);
-    const { archived, openingBalance, creditLimit, ...rest } = input;
-    const kind = input.kind ?? current.kind;
-    assertCardFieldsAllowed(kind, rest);
-    if (archived === false && current.archivedAt) {
-      const active = await db.account.count({ where: { userId, archivedAt: null } });
-      await subscriptions.assertWithinQuota(userId, 'accounts', active);
-    }
-    const cardDefaults =
-      kind !== 'CREDIT_CARD'
-        ? { statementDay: null, dueDay: null, minPaymentPercent: null }
-        : current.kind !== 'CREDIT_CARD'
-          ? { minPaymentPercent: DEFAULT_MIN_PAYMENT_PERCENT }
-          : {};
-    const account = await db.account.update({
-      where: { id },
-      data: {
-        ...cardDefaults,
-        ...rest,
-        ...(openingBalance === undefined ? {} : { openingBalance: BigInt(openingBalance) }),
-        ...(creditLimit === undefined
-          ? {}
-          : { creditLimit: creditLimit === null ? null : BigInt(creditLimit) }),
-        ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
-      },
+    const account = await withQuotaLock(db, userId, async (tx) => {
+      const current = await owned(userId, id, tx);
+      const { archived, openingBalance, creditLimit, ...rest } = input;
+      const kind = input.kind ?? current.kind;
+      assertCardFieldsAllowed(kind, rest);
+      if (archived === false && current.archivedAt) {
+        const active = await tx.account.count({ where: { userId, archivedAt: null } });
+        await subscriptions.assertWithinQuota(userId, 'accounts', active, tx);
+      }
+      const cardDefaults =
+        kind !== 'CREDIT_CARD'
+          ? { statementDay: null, dueDay: null, minPaymentPercent: null }
+          : current.kind !== 'CREDIT_CARD'
+            ? { minPaymentPercent: DEFAULT_MIN_PAYMENT_PERCENT }
+            : {};
+      return tx.account.update({
+        where: { id },
+        data: {
+          ...cardDefaults,
+          ...rest,
+          ...(openingBalance === undefined ? {} : { openingBalance: BigInt(openingBalance) }),
+          ...(creditLimit === undefined
+            ? {}
+            : { creditLimit: creditLimit === null ? null : BigInt(creditLimit) }),
+          ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
+        },
+      });
     });
     return presentAccount(account, await balanceOf(account));
   }

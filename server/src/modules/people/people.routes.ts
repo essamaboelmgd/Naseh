@@ -98,6 +98,7 @@ export function peopleEndpoints(people: PeopleService, debts: DebtService) {
     endpoint({
       method: 'post',
       path: '/people/:id/settle',
+      financialMutation: true,
       tag,
       summary: 'Pay every open debt in one direction with this person, oldest first',
       access: 'user',

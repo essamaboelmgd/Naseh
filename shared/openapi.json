@@ -7222,6 +7222,13 @@
             "type": "string",
             "format": "uuid"
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EGP"
+            ],
+            "description": "Currency of holding values, costs and market prices"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -7416,6 +7423,7 @@
         },
         "required": [
           "id",
+          "currency",
           "kind",
           "name",
           "symbol",
@@ -8212,7 +8220,33 @@
                 "total"
               ]
             },
-            "description": "Account balances in other currencies; not part of the totals"
+            "description": "Assets in other currencies, including EGP holdings and receivables; excluded from totals"
+          },
+          "otherCurrencyLiabilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NetWorthLiability"
+                  }
+                }
+              },
+              "required": [
+                "currency",
+                "total",
+                "items"
+              ]
+            },
+            "description": "Liabilities in other currencies, shown separately without conversion"
           }
         },
         "required": [
@@ -8228,7 +8262,8 @@
           "liabilities",
           "series",
           "pricesStale",
-          "otherCurrencies"
+          "otherCurrencies",
+          "otherCurrencyLiabilities"
         ]
       },
       "NetWorthAllocation": {
@@ -13252,6 +13287,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -13592,6 +13640,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -14575,6 +14634,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -14631,6 +14701,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "responses": {
@@ -14678,6 +14759,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "responses": {
@@ -14725,6 +14817,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "responses": {
@@ -15129,6 +15232,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -15338,6 +15452,19 @@
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -15531,6 +15658,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -15689,6 +15827,19 @@
         "security": [
           {
             "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -15985,6 +16136,17 @@
             "required": true,
             "name": "pid",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -16273,6 +16435,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -16778,6 +16951,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -16834,6 +17018,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": false,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
           }
         ],
         "requestBody": {

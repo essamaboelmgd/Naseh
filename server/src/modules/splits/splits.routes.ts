@@ -33,6 +33,7 @@ export function splitEndpoints(splits: SplitService) {
     endpoint({
       method: 'post',
       path: '/splits',
+      financialMutation: true,
       tag,
       summary: 'Split a bill, record the own share and what the others owe',
       access: 'user',
@@ -98,6 +99,7 @@ export function splitEndpoints(splits: SplitService) {
     endpoint({
       method: 'post',
       path: '/splits/:id/participants/:pid/settle',
+      financialMutation: true,
       tag,
       summary: 'Confirm a participant paid: records a payment on their debt',
       access: 'user',

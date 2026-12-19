@@ -23,16 +23,37 @@ export function createUserService(db: Database, subscriptions: SubscriptionServi
 
   async function saveProfile(userId: string, changes: ProfileChanges & { onboardedAt?: Date }) {
     await db.$transaction(async (tx) => {
-      await lockRow(tx, 'User', userId);
-      if (
-        changes.currency &&
-        changes.currency !== 'EGP' &&
-        (await tx.holdingTrade.count({ where: { holding: { userId }, accountId: { not: null } } }))
-      ) {
-        throw new AppError(
-          'CONFLICT',
-          'The profile currency cannot change while account-linked holding trades exist',
-        );
+      if (changes.currency) {
+        // Also conflicts with foreign-key inserts into currency-dependent tables.
+        await tx.$executeRaw`SELECT 1 FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+      } else {
+        await lockRow(tx, 'User', userId);
+      }
+      if (changes.currency) {
+        const user = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { currency: true },
+        });
+        if (changes.currency !== user.currency) {
+          // These records have no stored currency or have a fixed EGP valuation.
+          const [budgets, goals, splits, plan, holdings, snapshots] = await Promise.all([
+            tx.budget.count({ where: { userId } }),
+            tx.goal.count({ where: { userId } }),
+            tx.splitBill.count({ where: { userId } }),
+            tx.planSettings.count({ where: { userId } }),
+            tx.holding.count({ where: { userId } }),
+            tx.netWorthSnapshot.count({ where: { userId } }),
+          ]);
+          if (budgets || goals || splits || plan || holdings || snapshots) {
+            throw new AppError(
+              'CONFLICT',
+              'Profile currency cannot change while financial records depend on it',
+              {
+                reason: 'CURRENCY_IN_USE',
+              },
+            );
+          }
+        }
       }
       await tx.user.update({ where: { id: userId }, data: changes });
     });

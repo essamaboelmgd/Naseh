@@ -1,3 +1,5 @@
+import { transactionScope } from './lib/transaction-scope.js';
+import { financialRequests } from './lib/financial-requests.js';
 import { createCaptureService } from './modules/capture/capture.service.js';
 import { createAssistantService } from './modules/assistant/assistant.service.js';
 import { createTelegramService } from './modules/telegram/telegram.service.js';
@@ -48,7 +50,14 @@ export interface Overrides {
   priceFetchers?: readonly PriceFetcher[];
 }
 
-export function createContainer(env: Env, db: Database, logger: Logger, overrides: Overrides = {}) {
+export function createContainer(
+  env: Env,
+  database: Database,
+  logger: Logger,
+  overrides: Overrides = {},
+) {
+  const scope = transactionScope(database);
+  const { db } = scope;
   const tokens = createTokenService(env.JWT_SECRET, env.ACCESS_TOKEN_TTL_MINUTES * 60);
   const sessions = createSessionStore(db, env.REFRESH_TOKEN_TTL_DAYS * DAY);
   const otp = createOtpService({
@@ -100,13 +109,15 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
   });
 
   const notifications = createNotificationService(db, budgets);
+  const organizer = createOrganizerService(db, plan);
   return {
-    organizer: createOrganizerService(db, plan),
+    organizer,
     dailyReview: createDailyReviewService(db),
     notifications,
     push: createPushService(db, notifications, env),
     family: createFamilyService(db, subscriptions),
     env,
+    financialRequests: financialRequests(scope),
     db,
     logger,
     tokens,
@@ -132,7 +143,13 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     netWorth,
     gold,
     dashboard,
-    telegram: createTelegramService(db, plan, transactions, { accounts, debts, recurring }, env),
+    telegram: createTelegramService(
+      db,
+      plan,
+      transactions,
+      { accounts, debts, recurring, organizer },
+      env,
+    ),
     assistant: createAssistantService(
       db,
       transactions,

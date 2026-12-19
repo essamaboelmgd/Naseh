@@ -1,4 +1,4 @@
-import type { Task } from '../../generated/prisma/client.js';
+import type { Prisma, Task } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
 import type { Database } from '../../lib/prisma.js';
@@ -46,7 +46,28 @@ function present(row: Task) {
 }
 
 export function createOrganizerService(db: Database, plan: PlanService) {
+  async function createIn(tx: Prisma.TransactionClient, userId: string, input: CreateInput) {
+    const dueAt = input.dueAt ? new Date(input.dueAt) : null;
+    const amount = input.amount == null ? null : BigInt(input.amount);
+    const currency = input.currency ?? null;
+    validate(input.kind, dueAt, amount, currency);
+    return present(
+      await tx.task.create({
+        data: {
+          userId,
+          title: input.title,
+          kind: input.kind,
+          priority: input.priority,
+          completed: input.completed,
+          dueAt,
+          amount,
+          currency,
+        },
+      }),
+    );
+  }
   return {
+    createIn,
     async list(userId: string) {
       const rows = await db.task.findMany({
         where: { userId },
@@ -59,24 +80,7 @@ export function createOrganizerService(db: Database, plan: PlanService) {
       return { items: rows.map(present) };
     },
     async create(userId: string, input: CreateInput) {
-      const dueAt = input.dueAt ? new Date(input.dueAt) : null;
-      const amount = input.amount == null ? null : BigInt(input.amount);
-      const currency = input.currency ?? null;
-      validate(input.kind, dueAt, amount, currency);
-      return present(
-        await db.task.create({
-          data: {
-            userId,
-            title: input.title,
-            kind: input.kind,
-            priority: input.priority,
-            completed: input.completed,
-            dueAt,
-            amount,
-            currency,
-          },
-        }),
-      );
+      return db.$transaction((tx) => createIn(tx, userId, input));
     },
     async update(userId: string, id: string, input: UpdateInput) {
       return db.$transaction(async (tx) => {

@@ -2028,6 +2028,10 @@ export type HoldingList = {
 
 export type Holding = {
     id: string;
+    /**
+     * Currency of holding values, costs and market prices
+     */
+    currency: 'EGP';
     kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
     /**
      * What the user typed, else the market name
@@ -2370,11 +2374,19 @@ export type NetWorth = {
      */
     pricesStale: boolean;
     /**
-     * Account balances in other currencies; not part of the totals
+     * Assets in other currencies, including EGP holdings and receivables; excluded from totals
      */
     otherCurrencies: Array<{
         currency: string;
         total: number;
+    }>;
+    /**
+     * Liabilities in other currencies, shown separately without conversion
+     */
+    otherCurrencyLiabilities: Array<{
+        currency: string;
+        total: number;
+        items: Array<NetWorthLiability>;
     }>;
 };
 
@@ -4662,6 +4674,12 @@ export type GetTransactionsResponse = GetTransactionsResponses[keyof GetTransact
 
 export type PostTransactionsData = {
     body?: CreateTransaction;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/transactions';
@@ -4846,6 +4864,12 @@ export type PatchTransactionsByIdResponse = PatchTransactionsByIdResponses[keyof
 
 export type PostTransactionsByIdRefundData = {
     body?: Refund;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -5376,6 +5400,12 @@ export type PatchRecurringByIdResponse = PatchRecurringByIdResponses[keyof Patch
 
 export type PostRecurringByIdPayData = {
     body?: PayRecurring;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -5403,6 +5433,12 @@ export type PostRecurringByIdPayResponse = PostRecurringByIdPayResponses[keyof P
 
 export type PostRecurringByIdPaidOutsideData = {
     body?: never;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -5430,6 +5466,12 @@ export type PostRecurringByIdPaidOutsideResponse = PostRecurringByIdPaidOutsideR
 
 export type PostRecurringByIdSkipData = {
     body?: never;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -5457,6 +5499,12 @@ export type PostRecurringByIdSkipResponse = PostRecurringByIdSkipResponses[keyof
 
 export type PostRecurringByIdUndoData = {
     body?: never;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -5677,6 +5725,12 @@ export type GetPeopleByIdStatementResponse = GetPeopleByIdStatementResponses[key
 
 export type PostPeopleByIdSettleData = {
     body?: SettlePerson;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -5784,6 +5838,12 @@ export type GetDebtsGroupsResponse = GetDebtsGroupsResponses[keyof GetDebtsGroup
 
 export type PostDebtsSettleData = {
     body?: SettleDebts;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/debts/settle';
@@ -5890,6 +5950,12 @@ export type PatchDebtsByIdResponse = PatchDebtsByIdResponses[keyof PatchDebtsByI
 
 export type PostDebtsByIdPaymentsData = {
     body?: PayDebt;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -5973,6 +6039,12 @@ export type GetSplitsResponse = GetSplitsResponses[keyof GetSplitsResponses];
 
 export type PostSplitsData = {
     body?: CreateSplit;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path?: never;
     query?: never;
     url: '/v1/splits';
@@ -6131,6 +6203,12 @@ export type PostSplitsByIdTokenResponse = PostSplitsByIdTokenResponses[keyof Pos
 
 export type PostSplitsByIdParticipantsByPidSettleData = {
     body?: SettleParticipant;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
         pid: string;
@@ -6292,6 +6370,12 @@ export type PatchGoalsByIdResponse = PatchGoalsByIdResponses[keyof PatchGoalsByI
 
 export type PostGoalsByIdContributionsData = {
     body?: AddGoalContribution;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -6584,6 +6668,12 @@ export type PatchHoldingsByIdResponse = PatchHoldingsByIdResponses[keyof PatchHo
 
 export type PostHoldingsByIdBuyData = {
     body?: HoldingTradeInput;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };
@@ -6611,6 +6701,12 @@ export type PostHoldingsByIdBuyResponse = PostHoldingsByIdBuyResponses[keyof Pos
 
 export type PostHoldingsByIdSellData = {
     body?: HoldingTradeInput;
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+    };
     path: {
         id: string;
     };

@@ -96,6 +96,7 @@ export function recurringEndpoints(recurring: RecurringService) {
     endpoint({
       method: 'post',
       path: '/recurring/:id/pay',
+      financialMutation: true,
       tag,
       summary: 'Pay it now: records an expense and moves to the next due date',
       access: 'user',
@@ -108,6 +109,7 @@ export function recurringEndpoints(recurring: RecurringService) {
     endpoint({
       method: 'post',
       path: '/recurring/:id/paid-outside',
+      financialMutation: true,
       tag,
       summary: 'Paid elsewhere: moves to the next due date without a transaction',
       access: 'user',
@@ -119,6 +121,7 @@ export function recurringEndpoints(recurring: RecurringService) {
     endpoint({
       method: 'post',
       path: '/recurring/:id/skip',
+      financialMutation: true,
       tag,
       summary: 'Not due this time: moves to the next due date',
       access: 'user',
@@ -130,6 +133,7 @@ export function recurringEndpoints(recurring: RecurringService) {
     endpoint({
       method: 'post',
       path: '/recurring/:id/undo',
+      financialMutation: true,
       tag,
       summary: 'Take back the latest pay, paid-outside or skip',
       access: 'user',

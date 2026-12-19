@@ -74,6 +74,7 @@ export function goalEndpoints(goals: GoalService) {
     endpoint({
       method: 'post',
       path: '/goals/:id/contributions',
+      financialMutation: true,
       tag,
       summary: 'Deposit into or withdraw from a goal',
       access: 'user',

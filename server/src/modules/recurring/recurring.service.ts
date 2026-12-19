@@ -2,6 +2,7 @@ import { accountRefSelect, presentAccountRef } from '../accounts/account-ref.js'
 import { Prisma } from '../../generated/prisma/client.js';
 import type { RecurringOccurrence } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
+import { lockRow } from '../../lib/row-lock.js';
 import { toNumber } from '../../lib/money.js';
 import {
   dateKey,
@@ -136,8 +137,8 @@ interface Dependencies {
 }
 
 export function createRecurringService({ db, accounts, categories, transactions }: Dependencies) {
-  async function owned(userId: string, id: string) {
-    const row = await db.recurringPayment.findFirst({ where: { id, userId }, include });
+  async function owned(userId: string, id: string, client: Prisma.TransactionClient = db) {
+    const row = await client.recurringPayment.findFirst({ where: { id, userId }, include });
     if (!row) throw new AppError('NOT_FOUND', 'Recurring payment not found');
     return row;
   }
@@ -348,47 +349,61 @@ export function createRecurringService({ db, accounts, categories, transactions 
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
-    const current = await owned(userId, id);
-    const account = input.accountId ? await checkAccount(userId, input.accountId) : null;
-    if (input.categoryId) await checkCategory(userId, input.categoryId);
-    if (input.totalInstallments !== undefined || current.kind === 'INSTALLMENT') {
-      checkInstallments(
-        current.kind,
-        input.totalInstallments === undefined ? current.totalInstallments : input.totalInstallments,
-        paidCountOf(current),
-      );
-    }
+    return db.$transaction(async (tx) => {
+      await lockRow(tx, 'RecurringPayment', id);
+      const current = await owned(userId, id, tx);
+      const account = input.accountId ? await checkAccount(userId, input.accountId) : null;
+      if (input.categoryId) await checkCategory(userId, input.categoryId);
+      if (input.totalInstallments !== undefined || current.kind === 'INSTALLMENT') {
+        checkInstallments(
+          current.kind,
+          input.totalInstallments === undefined
+            ? current.totalInstallments
+            : input.totalInstallments,
+          paidCountOf(current),
+        );
+      }
 
-    const currency = input.currency ?? account?.currency ?? current.currency;
-    const effectiveAccount = input.accountId === undefined ? current.account : account;
-    if (effectiveAccount && effectiveAccount.currency !== currency) {
-      invalid('currency', 'CURRENCY_MISMATCH', "Different from the account's currency");
-    }
+      const currency = input.currency ?? account?.currency ?? current.currency;
+      if (
+        currency !== current.currency &&
+        (await tx.recurringOccurrence.count({ where: { recurringId: id } }))
+      ) {
+        invalid('currency', 'HAS_HISTORY', 'A payment with history must keep its currency');
+      }
+      const effectiveAccount = input.accountId === undefined ? current.account : account;
+      if (effectiveAccount && effectiveAccount.currency !== currency) {
+        invalid('currency', 'CURRENCY_MISMATCH', "Different from the account's currency");
+      }
 
-    const { archived, amount, nextDueDate, note, ...rest } = input;
-    const row = await db.recurringPayment.update({
-      where: { id },
-      data: {
-        ...rest,
-        currency,
-        ...(amount === undefined ? {} : { amount: BigInt(amount) }),
-        ...(note === undefined ? {} : { note: note || null }),
-        ...(nextDueDate === undefined
-          ? {}
-          : {
-              nextDueDate: parseDateKey(nextDueDate),
-              anchorDay: Number(nextDueDate.slice(8, 10)),
-            }),
-        ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
-      },
-      include,
+      const { archived, amount, nextDueDate, note, ...rest } = input;
+      const row = await tx.recurringPayment.update({
+        where: { id },
+        data: {
+          ...rest,
+          currency,
+          ...(amount === undefined ? {} : { amount: BigInt(amount) }),
+          ...(note === undefined ? {} : { note: note || null }),
+          ...(nextDueDate === undefined
+            ? {}
+            : {
+                nextDueDate: parseDateKey(nextDueDate),
+                anchorDay: Number(nextDueDate.slice(8, 10)),
+              }),
+          ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
+        },
+        include,
+      });
+      return presentRecurring(row, startOfToday());
     });
-    return presentRecurring(row, startOfToday());
   }
 
   async function remove(userId: string, id: string) {
-    await owned(userId, id);
-    await db.recurringPayment.delete({ where: { id } });
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'RecurringPayment', id);
+      await owned(userId, id, tx);
+      await tx.recurringPayment.delete({ where: { id } });
+    });
   }
 
   function assertActionable(row: Row) {
@@ -398,6 +413,7 @@ export function createRecurringService({ db, accounts, categories, transactions 
 
   /** Records what happened to the current due date and moves on to the next one. */
   async function settle(
+    tx: Prisma.TransactionClient,
     row: Row,
     status: RecurringOccurrence['status'],
     amount: bigint,
@@ -405,18 +421,14 @@ export function createRecurringService({ db, accounts, categories, transactions 
   ) {
     const dueDate = row.nextDueDate;
     try {
-      return await db.$transaction(async (tx) => {
-        const moved = await tx.recurringPayment.updateMany({
-          where: { id: row.id, nextDueDate: dueDate },
-          data: { nextDueDate: advance(dueDate, row.frequency, row.anchorDay) },
-        });
-        if (moved.count === 0) throw new AppError('CONFLICT', 'This payment just changed');
-        return tx.recurringOccurrence.create({
-          data: { recurringId: row.id, dueDate, status, amount, transactionId },
-        });
+      await tx.recurringPayment.update({
+        where: { id: row.id },
+        data: { nextDueDate: advance(dueDate, row.frequency, row.anchorDay) },
+      });
+      return await tx.recurringOccurrence.create({
+        data: { recurringId: row.id, dueDate, status, amount, transactionId },
       });
     } catch (error) {
-      if (transactionId) await db.transaction.deleteMany({ where: { id: transactionId } });
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new AppError('CONFLICT', 'This due date was already settled');
       }
@@ -425,14 +437,15 @@ export function createRecurringService({ db, accounts, categories, transactions 
   }
 
   async function outcome(
+    tx: Prisma.TransactionClient,
     userId: string,
     id: string,
     occurrence: RecurringOccurrence | null,
     transactionId: string | null = null,
   ) {
-    const row = await owned(userId, id);
+    const row = await owned(userId, id, tx);
     const transaction = transactionId
-      ? await transactions.getUnrestricted(userId, transactionId)
+      ? await transactions.getUnrestricted(userId, transactionId, tx)
       : null;
     return {
       recurring: presentRecurring(row, startOfToday()),
@@ -441,58 +454,94 @@ export function createRecurringService({ db, accounts, categories, transactions 
     };
   }
 
-  async function pay(userId: string, id: string, input: PayInput) {
-    const row = await owned(userId, id);
-    assertActionable(row);
-    const accountId = input.accountId ?? row.accountId;
-    if (!accountId) invalid('accountId', 'REQUIRED', 'Choose the account you paid from');
-    const account = await checkAccount(userId, accountId);
-    if (account.currency !== row.currency) {
-      invalid('accountId', 'CURRENCY_MISMATCH', `Pay this from a ${row.currency} account`);
-    }
-
-    const amount = input.amount ?? toNumber(row.amount);
-    const category = row.categoryId ? null : await categories.byKey(userId, OTHER_CATEGORY.EXPENSE);
-    const created = await transactions.create(userId, {
-      type: 'EXPENSE',
-      accountId,
-      amount,
-      categoryId: row.categoryId ?? category?.id ?? null,
-      title: row.name,
-      ...(category ? { note: row.name } : {}),
-      ...(input.occurredAt ? { occurredAt: input.occurredAt } : {}),
+  async function withCurrentPayment<T>(
+    userId: string,
+    id: string,
+    work: (tx: Prisma.TransactionClient, row: Row) => Promise<T>,
+  ) {
+    const observed = await owned(userId, id);
+    return db.$transaction(async (tx) => {
+      await lockRow(tx, 'RecurringPayment', id);
+      const row = await owned(userId, id, tx);
+      if (
+        row.updatedAt.getTime() !== observed.updatedAt.getTime() ||
+        row.nextDueDate.getTime() !== observed.nextDueDate.getTime()
+      ) {
+        throw new AppError('CONFLICT', 'This payment just changed');
+      }
+      return work(tx, row);
     });
-    const occurrence = await settle(row, 'PAID', BigInt(amount), created.id);
-    return outcome(userId, id, occurrence, created.id);
+  }
+
+  async function pay(userId: string, id: string, input: PayInput) {
+    return withCurrentPayment(userId, id, async (tx, row) => {
+      assertActionable(row);
+      const accountId = input.accountId ?? row.accountId;
+      if (!accountId) invalid('accountId', 'REQUIRED', 'Choose the account you paid from');
+      const account = await checkAccount(userId, accountId);
+      if (account.currency !== row.currency) {
+        invalid('accountId', 'CURRENCY_MISMATCH', `Pay this from a ${row.currency} account`);
+      }
+
+      const amount = input.amount ?? toNumber(row.amount);
+      const category = row.categoryId
+        ? null
+        : await categories.byKey(userId, OTHER_CATEGORY.EXPENSE);
+      const created = await transactions.create(
+        userId,
+        {
+          type: 'EXPENSE',
+          accountId,
+          amount,
+          categoryId: row.categoryId ?? category?.id ?? null,
+          title: row.name,
+          ...(category ? { note: row.name } : {}),
+          ...(input.occurredAt ? { occurredAt: input.occurredAt } : {}),
+        },
+        tx,
+      );
+      const occurrence = await settle(tx, row, 'PAID', BigInt(amount), created.id);
+      return outcome(tx, userId, id, occurrence, created.id);
+    });
   }
 
   async function markOutside(userId: string, id: string) {
-    const row = await owned(userId, id);
-    assertActionable(row);
-    return outcome(userId, id, await settle(row, 'PAID_OUTSIDE', row.amount, null));
+    return withCurrentPayment(userId, id, async (tx, row) => {
+      assertActionable(row);
+      return outcome(tx, userId, id, await settle(tx, row, 'PAID_OUTSIDE', row.amount, null));
+    });
   }
 
   async function skip(userId: string, id: string) {
-    const row = await owned(userId, id);
-    assertActionable(row);
-    return outcome(userId, id, await settle(row, 'SKIPPED', row.amount, null));
+    return withCurrentPayment(userId, id, async (tx, row) => {
+      assertActionable(row);
+      return outcome(tx, userId, id, await settle(tx, row, 'SKIPPED', row.amount, null));
+    });
   }
 
   async function undo(userId: string, id: string) {
-    await owned(userId, id);
-    const last = await db.recurringOccurrence.findFirst({
-      where: { recurringId: id },
-      orderBy: { dueDate: 'desc' },
+    return withCurrentPayment(userId, id, async (tx, row) => {
+      const last = await tx.recurringOccurrence.findFirst({
+        where: { recurringId: id },
+        orderBy: { dueDate: 'desc' },
+      });
+      if (!last) throw new AppError('CONFLICT', 'Nothing to undo');
+      if (
+        advance(last.dueDate, row.frequency, row.anchorDay).getTime() !== row.nextDueDate.getTime()
+      ) {
+        throw new AppError('CONFLICT', 'The schedule changed after this payment');
+      }
+      if (last.transactionId) {
+        await lockRow(tx, 'Transaction', last.transactionId);
+        if (await tx.transaction.count({ where: { refundOfId: last.transactionId } })) {
+          throw new AppError('CONFLICT', 'This payment has refunds and cannot be undone');
+        }
+        await tx.transaction.deleteMany({ where: { id: last.transactionId, userId } });
+      }
+      await tx.recurringOccurrence.delete({ where: { id: last.id } });
+      await tx.recurringPayment.update({ where: { id }, data: { nextDueDate: last.dueDate } });
+      return outcome(tx, userId, id, null);
     });
-    if (!last) throw new AppError('CONFLICT', 'Nothing to undo');
-    await db.$transaction([
-      db.recurringOccurrence.delete({ where: { id: last.id } }),
-      db.recurringPayment.update({ where: { id }, data: { nextDueDate: last.dueDate } }),
-      ...(last.transactionId
-        ? [db.transaction.deleteMany({ where: { id: last.transactionId, userId } })]
-        : []),
-    ]);
-    return outcome(userId, id, null);
   }
 
   async function calendar(userId: string, query: CalendarQuery) {

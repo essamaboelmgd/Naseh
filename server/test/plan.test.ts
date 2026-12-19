@@ -274,9 +274,9 @@ describe('plan', () => {
     expect(body.income).toMatchObject({ expected: 1_200_000, received: 1_200_000 });
     expect(body.obligations).toMatchObject({ total: 510_000, paid: 420_000, unpaid: 90_000 });
     expect(body.obligations.percentOfIncome).toBe(42.5);
-    expect(body.goals.plannedMonthly).toBe(240_000);
-    expect(body.goals.items).toHaveLength(1);
-    expect(body.discretionary).toEqual({ pool: 450_000, spent: 160_000, remaining: 290_000 });
+    expect(body.goals.plannedMonthly).toBe(241_000);
+    expect(body.goals.items).toHaveLength(2);
+    expect(body.discretionary).toEqual({ pool: 449_000, spent: 160_000, remaining: 289_000 });
     expect(body.settings).toMatchObject({ strategy: 'RULE_50_30_20', emergencyMonths: 3 });
 
     const [essentials, wants, savings] = body.buckets;
@@ -291,8 +291,8 @@ describe('plan', () => {
     expect(types[0]).toBe('INCOME');
     expect(types.at(-1)).toBe('LEFTOVER');
     expect(types.filter((type: string) => type === 'OBLIGATION')).toHaveLength(2);
-    expect(body.timeline.find((e: { type: string }) => e.type === 'GOALS').amount).toBe(-240_000);
-    expect(body.timeline.at(-1).amount).toBe(450_000);
+    expect(body.timeline.find((e: { type: string }) => e.type === 'GOALS').amount).toBe(-241_000);
+    expect(body.timeline.at(-1).amount).toBe(449_000);
     const dated = body.timeline.filter((e: { date: string | null }) => e.date);
     expect(dated.map((e: { date: string }) => e.date)).toEqual(
       [...dated.map((e: { date: string }) => e.date)].sort(),

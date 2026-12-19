@@ -51,6 +51,7 @@ export function debtEndpoints(debts: DebtService) {
     endpoint({
       method: 'post',
       path: '/debts/settle',
+      financialMutation: true,
       tag,
       summary: 'Pay off the selected debts, all of the same direction',
       access: 'user',
@@ -95,6 +96,7 @@ export function debtEndpoints(debts: DebtService) {
     endpoint({
       method: 'post',
       path: '/debts/:id/payments',
+      financialMutation: true,
       tag,
       summary: 'Record a payment on a debt',
       access: 'user',

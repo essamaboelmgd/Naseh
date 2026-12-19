@@ -144,8 +144,13 @@ export function createSubscriptionService(db: Database) {
     return current(userId);
   }
 
-  async function assertWithinQuota(userId: string, key: QuotaKey, used: number) {
-    const { limits } = await current(userId);
+  async function assertWithinQuota(
+    userId: string,
+    key: QuotaKey,
+    used: number,
+    client: Prisma.TransactionClient = db,
+  ) {
+    const { limits } = await current(userId, client);
     const limit = limits[key];
     if (limit !== null && used >= limit) {
       throw new AppError('PLAN_LIMIT_REACHED', `Your plan allows ${limit} ${key}`, {

@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { Holding, HoldingTrade, Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
-import { MAX_AMOUNT, divRound, ratioBp, toNumber } from '../../lib/money.js';
+import { MAX_AMOUNT, divRound, ratioBp } from '../../lib/money.js';
 import { dateKey, parseDateKey } from '../../lib/period.js';
 import { lockRow } from '../../lib/row-lock.js';
 import type { Database } from '../../lib/prisma.js';
@@ -11,6 +11,7 @@ import type { SubscriptionService } from '../subscriptions/subscriptions.service
 import type { createHoldingBody, tradeBody, updateHoldingBody } from './holdings.schemas.js';
 import { QUANTITY_DECIMALS, QUANTITY_SCALE, formatQuantity, parseQuantity } from './quantity.js';
 import { karatOf, profitBpOf, unitOf, valueHolding } from './valuation.js';
+import { addValuations, valuationNumber as toNumber } from './valuation-amount.js';
 
 type CreateInput = z.output<typeof createHoldingBody>;
 type UpdateInput = z.output<typeof updateHoldingBody>;
@@ -86,6 +87,7 @@ export function presentHolding(row: Holding, market: Market, realized: bigint) {
       : null;
   return {
     id: row.id,
+    currency: 'EGP' as const,
     kind: row.kind,
     name: row.name ?? marketName ?? row.symbol,
     symbol: row.symbol,
@@ -157,26 +159,35 @@ function presentTrade(trade: HoldingTrade) {
 function summarize(holdings: PresentedHolding[]) {
   const open = holdings.filter((holding) => !holding.closed);
   const withCost = open.filter((holding) => holding.costBasis !== null && holding.profit !== null);
-  const invested = withCost.reduce((sum, holding) => sum + (holding.costBasis ?? 0), 0);
-  const profit = withCost.reduce((sum, holding) => sum + (holding.profit ?? 0), 0);
+  const invested = withCost.reduce((sum, holding) => addValuations(sum, holding.costBasis ?? 0), 0);
+  const profit = withCost.reduce((sum, holding) => addValuations(sum, holding.profit ?? 0), 0);
   const kinds = new Map<string, { count: number; value: number }>();
   for (const holding of open) {
     const entry = kinds.get(holding.kind) ?? { count: 0, value: 0 };
-    kinds.set(holding.kind, { count: entry.count + 1, value: entry.value + holding.value });
+    kinds.set(holding.kind, {
+      count: entry.count + 1,
+      value: addValuations(entry.value, holding.value),
+    });
   }
   return {
     count: open.length,
-    value: open.reduce((sum, holding) => sum + holding.value, 0),
+    value: open.reduce((sum, holding) => addValuations(sum, holding.value), 0),
     invested,
     profit,
     profitBp: ratioBp(BigInt(profit), BigInt(invested)),
-    realizedProfit: holdings.reduce((sum, holding) => sum + holding.realizedProfit, 0),
-    dayChangeAmount: open.reduce((sum, holding) => sum + (holding.dayChangeAmount ?? 0), 0),
+    realizedProfit: holdings.reduce(
+      (sum, holding) => addValuations(sum, holding.realizedProfit),
+      0,
+    ),
+    dayChangeAmount: open.reduce(
+      (sum, holding) => addValuations(sum, holding.dayChangeAmount ?? 0),
+      0,
+    ),
     monthlyFixedIncome: open.reduce(
       (sum, holding) =>
         holding.certificate?.status === 'MATURED'
           ? sum
-          : sum + (holding.certificate?.monthlyIncome ?? 0),
+          : addValuations(sum, holding.certificate?.monthlyIncome ?? 0),
       0,
     ),
     pricesStale: open.some(
@@ -383,6 +394,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     if ('boughtAt' in input) assertNotFuture(input.boughtAt, 'boughtAt');
     const data = buildData(userId, input);
     if (typeof data.costBasis === 'bigint') assertSupportedCost(data.costBasis);
+    const market = await prices.market();
     const row = await db.$transaction(async (tx) => {
       await lockRow(tx, 'User', userId);
       await subscriptions.assertWithinQuota(
@@ -391,6 +403,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
         await tx.holding.count({ where: { userId, closedAt: null } }),
       );
       const created = await tx.holding.create({ data });
+      presentHolding(created, market, 0n);
       if (isQuantityKind(created.kind) && created.quantity !== null) {
         const accountId = 'accountId' in input ? input.accountId : undefined;
         await linkedAccount(tx, userId, accountId, created.costBasis ?? 0n);
@@ -458,6 +471,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
+    const market = await prices.market();
     await db.$transaction(async (tx) => {
       await lockRow(tx, 'Holding', id);
       const row = await owned(userId, id, tx);
@@ -497,7 +511,8 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       } else if (isManualKind(row.kind) && input.totalCost !== undefined) {
         data.costBasis = BigInt(input.totalCost);
       }
-      await tx.holding.update({ where: { id }, data });
+      const updated = await tx.holding.update({ where: { id }, data });
+      presentHolding(updated, market, 0n);
     });
     return (await detail(userId, id)).holding;
   }
@@ -528,6 +543,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
 
   async function buy(userId: string, id: string, input: TradeInput) {
     assertNotFuture(input.occurredAt, 'occurredAt');
+    const market = await prices.market();
     await db.$transaction(async (tx) => {
       if (input.accountId) await lockRow(tx, 'User', userId);
       const row = await quantityHolding(userId, id, tx);
@@ -536,10 +552,11 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       quantityFor(formatQuantity(row.quantity + quantity), row);
       assertSupportedCost((row.costBasis ?? 0n) + amount);
       await linkedAccount(tx, userId, input.accountId, amount);
-      await tx.holding.update({
+      const updated = await tx.holding.update({
         where: { id },
         data: { quantity: row.quantity + quantity, costBasis: (row.costBasis ?? 0n) + amount },
       });
+      presentHolding(updated, market, 0n);
       await tx.holdingTrade.create({
         data: {
           holdingId: id,
@@ -556,6 +573,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
 
   async function sell(userId: string, id: string, input: TradeInput) {
     assertNotFuture(input.occurredAt, 'occurredAt');
+    const market = await prices.market();
     await db.$transaction(async (tx) => {
       if (input.accountId) await lockRow(tx, 'User', userId);
       const row = await quantityHolding(userId, id, tx);
@@ -569,7 +587,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       const costSold = quantity === row.quantity ? cost : divRound(cost * quantity, row.quantity);
       const remaining = row.quantity - quantity;
       await linkedAccount(tx, userId, input.accountId, proceeds);
-      await tx.holding.update({
+      const updated = await tx.holding.update({
         where: { id },
         data: {
           quantity: remaining,
@@ -577,6 +595,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
           closedAt: remaining === 0n ? new Date() : null,
         },
       });
+      presentHolding(updated, market, 0n);
       await tx.holdingTrade.create({
         data: {
           holdingId: id,

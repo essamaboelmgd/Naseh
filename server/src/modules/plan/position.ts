@@ -42,6 +42,7 @@ export interface Position {
   income: { expected: number; source: IncomeSource; received: number; events: IncomeEvent[] };
   obligations: { items: Obligation[]; total: number; paid: number; unpaid: number };
   goals: Awaited<ReturnType<GoalService['activeGoals']>>;
+  goalAllocations: Map<string, number>;
   goalsPlanned: number;
   reservations: number;
   contributed: number;
@@ -94,46 +95,53 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
     const today = startOfToday(now);
     const oldest = earlier[earlier.length - 1] as Period;
 
-    const [settings, rows, categoryList, obligationItems, goalList, contributed, reservations] =
-      await Promise.all([
-        settingsOf(userId),
-        db.transaction.findMany({
-          where: {
-            userId,
-            excludeFromStats: false,
-            account: { currency: user.currency },
-            occurredAt: { gte: oldest.start, lt: period.end },
-            type: { in: [...STAT_TYPES] },
-          },
-          select: {
-            id: true,
-            type: true,
-            amount: true,
-            fee: true,
-            title: true,
-            categoryId: true,
-            refundOfId: true,
-            occurredAt: true,
-          },
-        }),
-        db.category.findMany({
-          where: { userId },
-          select: { id: true, key: true, parentId: true },
-        }),
-        recurring.obligations(userId, period, user.currency),
-        goals.activeGoals(userId),
-        goals.netContributed(userId, period.start, period.end),
-        db.task.aggregate({
-          where: {
-            userId,
-            currency: user.currency,
-            completed: false,
-            reservedAt: { not: null },
-            dueAt: { gte: period.start, lt: period.end },
-          },
-          _sum: { amount: true },
-        }),
-      ]);
+    const [
+      settings,
+      rows,
+      categoryList,
+      obligationItems,
+      goalList,
+      goalContributions,
+      reservations,
+    ] = await Promise.all([
+      settingsOf(userId),
+      db.transaction.findMany({
+        where: {
+          userId,
+          excludeFromStats: false,
+          account: { currency: user.currency },
+          occurredAt: { gte: oldest.start, lt: period.end },
+          type: { in: [...STAT_TYPES] },
+        },
+        select: {
+          id: true,
+          type: true,
+          amount: true,
+          fee: true,
+          title: true,
+          categoryId: true,
+          refundOfId: true,
+          occurredAt: true,
+        },
+      }),
+      db.category.findMany({
+        where: { userId },
+        select: { id: true, key: true, parentId: true },
+      }),
+      recurring.obligations(userId, period, user.currency),
+      goals.activeGoals(userId),
+      goals.contributionsByGoal(userId, period.start, period.end),
+      db.task.aggregate({
+        where: {
+          userId,
+          currency: user.currency,
+          completed: false,
+          reservedAt: { not: null },
+          dueAt: { gte: period.start, lt: period.end },
+        },
+        _sum: { amount: true },
+      }),
+    ]);
 
     const within = (list: Period) =>
       rows.filter((row) => row.occurredAt >= list.start && row.occurredAt < list.end);
@@ -162,7 +170,10 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
     const refundedIds = current.flatMap((row) => (row.refundOfId ? [row.refundOfId] : []));
     const billPayments = await db.recurringOccurrence.findMany({
       where: { transactionId: { in: [...current.map((row) => row.id), ...refundedIds] } },
-      select: { transactionId: true, recurring: { select: { kind: true } } },
+      select: {
+        transactionId: true,
+        recurring: { select: { id: true, kind: true, name: true, categoryId: true } },
+      },
     });
     const paidKinds = new Map(
       billPayments.flatMap((payment) =>
@@ -197,10 +208,40 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
       if (row.occurredAt >= today) discretionaryToday += spending;
     }
 
+    const paymentsByTransaction = new Map(
+      billPayments.flatMap((payment) =>
+        payment.transactionId ? [[payment.transactionId, payment.recurring] as const] : [],
+      ),
+    );
+    for (const row of current) {
+      const payment = row.refundOfId ? paymentsByTransaction.get(row.refundOfId) : undefined;
+      if (row.type !== 'REFUND' || !payment) continue;
+      obligationItems.push({
+        recurringId: payment.id,
+        name: payment.name,
+        kind: payment.kind,
+        categoryId: payment.categoryId,
+        dueDate: row.occurredAt,
+        amount: -toNumber(row.amount),
+        status: 'PAID',
+        transactionId: row.id,
+      });
+    }
     const paid = sum(
       obligationItems.filter((i) => i.status.startsWith('PAID')).map((i) => i.amount),
     );
     const total = sum(obligationItems.map((item) => item.amount));
+    // Keep this period's deposits reserved even when they complete a goal.
+    const goalAllocations = new Map(
+      goalList.map((goal) => {
+        const deposited = toNumber(goalContributions.get(goal.id));
+        const remainingAtStart = Math.max(0, goal.targetAmount - goal.savedAmount + deposited);
+        return [
+          goal.id,
+          Math.max(0, deposited, Math.min(goal.monthlyContribution, remainingAtStart)),
+        ];
+      }),
+    );
     const prior = earlier.map(totals);
     const priorSpending = prior.map((entry) => entry.spending).filter((value) => value > 0);
     const currentTotals = totals(period);
@@ -225,13 +266,10 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
       },
       obligations: { items: obligationItems, total, paid, unpaid: total - paid },
       goals: goalList,
+      goalAllocations,
       reservations: toNumber(reservations._sum.amount),
-      goalsPlanned: sum(
-        goalList
-          .filter((goal) => goal.status !== 'DONE')
-          .map((goal) => Math.min(goal.monthlyContribution, goal.remainingAmount)),
-      ),
-      contributed: Math.max(0, toNumber(contributed)),
+      goalsPlanned: sum([...goalAllocations.values()]),
+      contributed: Math.max(0, sum([...goalContributions.values()].map(toNumber))),
       spending: {
         total: currentTotals.spending,
         essentials,

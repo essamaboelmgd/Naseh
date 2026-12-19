@@ -1,4 +1,5 @@
 import type { Budget, Category, Prisma } from '../../generated/prisma/client.js';
+import { withQuotaLock } from '../../lib/quota-lock.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
 import {
@@ -78,8 +79,11 @@ interface Dependencies {
 }
 
 export function createBudgetService({ db, subscriptions, categories, transactions }: Dependencies) {
-  async function owned(userId: string, id: string) {
-    const budget = await db.budget.findFirst({ where: { id, userId }, include: withCategories });
+  async function owned(userId: string, id: string, client: Prisma.TransactionClient = db) {
+    const budget = await client.budget.findFirst({
+      where: { id, userId },
+      include: withCategories,
+    });
     if (!budget) throw new AppError('NOT_FOUND', 'Budget not found');
     return budget;
   }
@@ -264,50 +268,55 @@ export function createBudgetService({ db, subscriptions, categories, transaction
 
   async function create(userId: string, input: CreateInput) {
     const chosen = await resolveCategories(userId, input.categoryIds);
-    const active = await db.budget.count({ where: { userId, archivedAt: null } });
-    await subscriptions.assertWithinQuota(userId, 'budgets', active);
-    const row = await db.budget.create({
-      data: {
-        userId,
-        name: input.name,
-        amount: BigInt(input.amount),
-        period: input.period,
-        alertPercent: input.alertPercent,
-        sortOrder: active,
-        categories: { create: chosen.map((category) => ({ categoryId: category.id })) },
-      },
-      include: withCategories,
+    const row = await withQuotaLock(db, userId, async (tx) => {
+      const active = await tx.budget.count({ where: { userId, archivedAt: null } });
+      await subscriptions.assertWithinQuota(userId, 'budgets', active, tx);
+      return tx.budget.create({
+        data: {
+          userId,
+          name: input.name,
+          amount: BigInt(input.amount),
+          period: input.period,
+          alertPercent: input.alertPercent,
+          sortOrder: active,
+          categories: { create: chosen.map((category) => ({ categoryId: category.id })) },
+        },
+        include: withCategories,
+      });
     });
     const [budget] = await presentAll(userId, [row]);
     return budget as NonNullable<typeof budget>;
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
-    const current = await owned(userId, id);
-    const { archived, amount, categoryIds, ...rest } = input;
-    if (archived === false && current.archivedAt) {
-      const active = await db.budget.count({ where: { userId, archivedAt: null } });
-      await subscriptions.assertWithinQuota(userId, 'budgets', active);
-    }
-    const chosen = categoryIds ? await resolveCategories(userId, categoryIds) : null;
+    const row = await withQuotaLock(db, userId, async (tx) => {
+      const current = await owned(userId, id, tx);
+      const { archived, amount, categoryIds, ...rest } = input;
+      if (archived === false && current.archivedAt) {
+        const active = await tx.budget.count({ where: { userId, archivedAt: null } });
+        await subscriptions.assertWithinQuota(userId, 'budgets', active, tx);
+      }
+      const chosen = categoryIds ? await resolveCategories(userId, categoryIds) : null;
 
-    await db.budget.update({
-      where: { id },
-      data: {
-        ...rest,
-        ...(amount === undefined ? {} : { amount: BigInt(amount) }),
-        ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
-        ...(chosen
-          ? {
-              categories: {
-                deleteMany: {},
-                create: chosen.map((category) => ({ categoryId: category.id })),
-              },
-            }
-          : {}),
-      },
+      await tx.budget.update({
+        where: { id },
+        data: {
+          ...rest,
+          ...(amount === undefined ? {} : { amount: BigInt(amount) }),
+          ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
+          ...(chosen
+            ? {
+                categories: {
+                  deleteMany: {},
+                  create: chosen.map((category) => ({ categoryId: category.id })),
+                },
+              }
+            : {}),
+        },
+      });
+      return owned(userId, id, tx);
     });
-    const [budget] = await presentAll(userId, [await owned(userId, id)]);
+    const [budget] = await presentAll(userId, [row]);
     return budget as NonNullable<typeof budget>;
   }
 

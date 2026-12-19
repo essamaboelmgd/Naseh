@@ -27,6 +27,91 @@ const message = (text: string, id = 1234, type = 'private') => ({
 });
 
 describe('Telegram linking', () => {
+  it('previews debt and repayment, scopes ownership and serializes confirmations and replays', async () => {
+    const owner = await signIn();
+    const other = await signIn('01112345678');
+    const f = finance(http, owner.bearer);
+    const cash = await f.account({ name: 'كاش', openingBalance: 100000 });
+    await f.person('أحمد');
+    const link = await telegram.linkCode(owner.user.id);
+    const otherLink = await telegram.linkCode(other.user.id);
+    await telegram.handle(message(`/start ${link.code}`));
+    await telegram.handle(message(`/start ${otherLink.code}`, 5678));
+    await telegram.handle(message('/debt lent | أحمد | ٢٠٠٫٥٠ | كاش | سلفة'));
+    const action = await db.telegramAction.findFirstOrThrow({ where: { userId: owner.user.id } });
+    expect(await f.balance(cash)).toBe(100000);
+    expect(await db.debt.count()).toBe(0);
+    await telegram.handle(message(`/confirm ${action.id}`, 5678));
+    expect(await db.debt.count()).toBe(0);
+    await Promise.all([1, 2, 3].map(() => telegram.handle(message(`/confirm ${action.id}`))));
+    const debt = await db.debt.findFirstOrThrow({ where: { userId: owner.user.id } });
+    expect(debt).toMatchObject({ amount: 20050n, direction: 'LENT' });
+    expect(await db.debt.count()).toBe(1);
+    expect(await f.balance(cash)).toBe(79950);
+    await telegram.handle(message(`/repay ${debt.id} | 50 | كاش`));
+    await telegram.handle(message(`/repay ${debt.id} | 50 | كاش`));
+    const repayments = await db.telegramAction.findMany({
+      where: { userId: owner.user.id, kind: 'REPAY' },
+    });
+    expect(repayments).toHaveLength(2);
+    await Promise.all(repayments.map((r) => telegram.handle(message(`/confirm ${r.id}`))));
+    expect(await db.debtPayment.count()).toBe(1);
+    expect(await f.balance(cash)).toBe(84950);
+    await Promise.all(repayments.map((r) => telegram.handle(message(`/confirm ${r.id}`))));
+    expect(await db.debtPayment.count()).toBe(1);
+  });
+
+  it('rejects changed or foreign debt targets and expired previews', async () => {
+    const owner = await signIn();
+    const other = await signIn('01112345678');
+    const f = finance(http, owner.bearer);
+    const otherFinance = finance(http, other.bearer);
+    const person = await f.person();
+    const debt = await f.debt(person);
+    const foreign = await otherFinance.debt(await otherFinance.person());
+    const link = await telegram.linkCode(owner.user.id);
+    await telegram.handle(message(`/start ${link.code}`));
+    await telegram.handle(message(`/repay ${foreign.id} | 10 | -`));
+    expect(await db.telegramAction.count()).toBe(0);
+    await telegram.handle(message(`/repay ${debt.id} | 10 | -`));
+    const action = await db.telegramAction.findFirstOrThrow();
+    await db.telegramAction.update({ where: { id: action.id }, data: { expiresAt: new Date(0) } });
+    await telegram.handle(message(`/confirm ${action.id}`));
+    expect(await db.debtPayment.count()).toBe(0);
+    await telegram.handle(message(`/repay ${debt.id} | 10 | -`));
+    const fresh = await db.telegramAction.findFirstOrThrow({
+      where: { confirmedAt: null, expiresAt: { gt: new Date() } },
+    });
+    await db.debt.update({ where: { id: debt.id }, data: { title: 'تعديل' } });
+    await telegram.handle(message(`/confirm ${fresh.id}`));
+    expect(await db.debtPayment.count()).toBe(0);
+  });
+
+  it('previews tasks and appointments, protects undo and never recreates on replay', async () => {
+    const owner = await signIn();
+    const link = await telegram.linkCode(owner.user.id);
+    await telegram.handle(message(`/start ${link.code}`));
+    await telegram.handle(message('/appointment موعد البنك | invalid'));
+    expect(await db.telegramAction.count()).toBe(0);
+    await telegram.handle(message('/task مراجعة الحساب'));
+    const task = await db.telegramAction.findFirstOrThrow();
+    expect(await db.task.count()).toBe(0);
+    await Promise.all([1, 2].map(() => telegram.handle(message(`/confirm ${task.id}`))));
+    expect(await db.task.count()).toBe(1);
+    await telegram.handle(message(`/undo ${task.id}`));
+    expect(await db.task.count()).toBe(0);
+    await telegram.handle(message(`/confirm ${task.id}`));
+    expect(await db.task.count()).toBe(0);
+    await telegram.handle(message('/appointment موعد البنك | 2027-01-15T10:00:00+02:00'));
+    const appointment = await db.telegramAction.findFirstOrThrow({ where: { confirmedAt: null } });
+    await telegram.handle(message(`/confirm ${appointment.id}`));
+    const row = await db.task.findFirstOrThrow();
+    expect(row).toMatchObject({ kind: 'APPOINTMENT', dueAt: new Date('2027-01-15T08:00:00Z') });
+    await container.organizer.update(owner.user.id, row.id, { completed: true });
+    await telegram.handle(message(`/undo ${appointment.id}`));
+    expect(await db.task.count()).toBe(1);
+  });
+
   it('previews expenses and confirms once for the linked owner only', async () => {
     send.mockClear();
     const owner = await signIn();

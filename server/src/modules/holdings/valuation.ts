@@ -1,5 +1,5 @@
 import type { Holding } from '../../generated/prisma/client.js';
-import { clampAmount, divRound, ratioBp } from '../../lib/money.js';
+import { divRound, ratioBp } from '../../lib/money.js';
 import type { Market, PricePoint } from '../prices/market.js';
 import { summarizeCertificate, type CertificateSummary } from './certificates.js';
 import { POUND_KARAT } from './gold.js';
@@ -89,7 +89,7 @@ function valueQuantity(row: Holding, market: Market, unit: Valuation['unit']): V
       priceStatus: 'MISSING',
     };
   }
-  const value = clampAmount(timesQuantity(quantity, point.price));
+  const value = timesQuantity(quantity, point.price);
   return {
     ...empty(unit),
     value,

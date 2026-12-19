@@ -75,6 +75,7 @@ export function holdingEndpoints(holdings: HoldingService) {
     endpoint({
       method: 'post',
       path: '/holdings/:id/buy',
+      financialMutation: true,
       tag,
       summary: 'Buy more: quantity and cost are added and the average cost follows',
       access: 'user',
@@ -87,6 +88,7 @@ export function holdingEndpoints(holdings: HoldingService) {
     endpoint({
       method: 'post',
       path: '/holdings/:id/sell',
+      financialMutation: true,
       tag,
       summary: 'Sell part or all; the profit of the units sold is recorded',
       access: 'user',

@@ -1,6 +1,8 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { z } from 'zod';
-import { toNumber, ratioBp } from '../../lib/money.js';
+import { ratioBp } from '../../lib/money.js';
+import { lockRow } from '../../lib/row-lock.js';
+import { AppError } from '../../lib/errors.js';
 import {
   addLocalDays,
   addLocalMonths,
@@ -15,6 +17,7 @@ import { remainingOf } from '../debts/ledger.js';
 import { formatQuantity, parseQuantity } from '../holdings/quantity.js';
 import type { HoldingService } from '../holdings/holdings.service.js';
 import { POUND_GRAMS } from '../holdings/gold.js';
+import { addValuations, valuationNumber as toNumber } from '../holdings/valuation-amount.js';
 import type { PriceBook } from '../prices/prices.service.js';
 import type { RecurringService } from '../recurring/recurring.service.js';
 import { allocateBasisPoints } from './allocation.js';
@@ -81,7 +84,7 @@ interface Dependencies {
   prices: PriceBook;
 }
 
-export function createNetWorthService({ db, accounts, recurring, holdings, prices }: Dependencies) {
+export function createNetWorthService({ db, accounts, holdings, prices }: Dependencies) {
   async function accountParts(
     userId: string,
     currency: string,
@@ -116,66 +119,98 @@ export function createNetWorthService({ db, accounts, recurring, holdings, price
               : null,
         }),
       );
-    const others = new Map<string, number>();
-    for (const row of counted.filter((entry) => entry.currency !== currency)) {
-      others.set(row.currency, (others.get(row.currency) ?? 0) + row.balance);
-    }
+    const others = counted.filter((row) => row.currency !== currency);
     return {
-      cash: { total: positive.reduce((sum, row) => sum + row.balance, 0), count: positive.length },
+      cash: {
+        total: positive.reduce((sum, row) => addValuations(sum, row.balance), 0),
+        count: positive.length,
+      },
       items,
-      others: [...others].map(([code, total]) => ({ currency: code, total })),
+      others,
     };
   }
 
-  async function debtParts(userId: string, currency: string) {
-    const rows = await db.debt.findMany({
-      where: { userId, includeInNetWorth: true, currency },
+  async function debtParts(userId: string, currency: string, client: Prisma.TransactionClient) {
+    const rows = await client.debt.findMany({
+      where: { userId, includeInNetWorth: true },
       include: { payments: { select: { amount: true } }, person: { select: { name: true } } },
       orderBy: { occurredAt: 'asc' },
     });
     let receivable = { total: 0, count: 0 };
     const items: LiabilityItem[] = [];
+    const otherAssets: { currency: string; amount: number }[] = [];
+    const otherLiabilities: { currency: string; item: LiabilityItem }[] = [];
     for (const row of rows) {
       const remaining = toNumber(remainingOf(row));
       if (remaining === 0) continue;
       if (row.direction === 'LENT') {
-        receivable = { total: receivable.total + remaining, count: receivable.count + 1 };
+        if (row.currency !== currency)
+          otherAssets.push({ currency: row.currency, amount: remaining });
+        else
+          receivable = {
+            total: addValuations(receivable.total, remaining),
+            count: receivable.count + 1,
+          };
         continue;
       }
-      items.push(
-        liability({
-          kind: 'DEBT',
-          sourceId: row.id,
-          name: row.title,
-          amount: remaining,
-          personName: row.person.name,
-          dueDate: row.dueAt ? dateKey(row.dueAt) : null,
-        }),
-      );
+      const item = liability({
+        kind: 'DEBT',
+        sourceId: row.id,
+        name: row.title,
+        amount: remaining,
+        personName: row.person.name,
+        dueDate: row.dueAt ? dateKey(row.dueAt) : null,
+      });
+      if (row.currency === currency) items.push(item);
+      else otherLiabilities.push({ currency: row.currency, item });
     }
-    return { receivable, items };
+    return { receivable, items, otherAssets, otherLiabilities };
   }
 
-  async function installmentItems(userId: string, currency: string) {
-    const plans = await recurring.installmentBalances(userId, currency);
-    return plans.map((plan) =>
-      liability({
-        kind: 'INSTALLMENT',
-        sourceId: plan.id,
-        name: plan.name,
-        amount: plan.remainingAmount,
-        paidCount: plan.paidCount,
-        totalCount: plan.totalCount,
-        remainingCount: plan.remainingCount,
-        dueDate: dateKey(plan.nextDueDate),
-      }),
-    );
+  async function installmentItems(userId: string, client: Prisma.TransactionClient) {
+    // Count the same paid statuses as the recurring service, using this transaction's snapshot.
+    const plans = await client.recurringPayment.findMany({
+      where: { userId, kind: 'INSTALLMENT', archivedAt: null, totalInstallments: { not: null } },
+      select: {
+        id: true,
+        name: true,
+        currency: true,
+        amount: true,
+        totalInstallments: true,
+        nextDueDate: true,
+        _count: {
+          select: { occurrences: { where: { status: { in: ['PAID', 'PAID_OUTSIDE'] } } } },
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    return plans.flatMap((plan) => {
+      const totalCount = plan.totalInstallments ?? 0;
+      const paidCount = plan._count.occurrences;
+      const remainingCount = Math.max(0, totalCount - paidCount);
+      if (!remainingCount) return [];
+      return [
+        {
+          currency: plan.currency,
+          item: liability({
+            kind: 'INSTALLMENT',
+            sourceId: plan.id,
+            name: plan.name,
+            amount: toNumber(plan.amount * BigInt(remainingCount)),
+            paidCount,
+            totalCount,
+            remainingCount,
+            dueDate: dateKey(plan.nextDueDate),
+          }),
+        },
+      ];
+    });
   }
 
   /** Everything the user owns and owes right now. */
   async function position(userId: string, now: Date) {
     const market = await prices.market(now);
-    const { user, cash, open } = await db.$transaction(
+    const { user, cash, open, debt, installments } = await db.$transaction(
       async (tx) => {
         const user = await tx.user.findUniqueOrThrow({
           where: { id: userId },
@@ -183,24 +218,50 @@ export function createNetWorthService({ db, accounts, recurring, holdings, price
         });
         const cash = await accountParts(userId, user.currency, now, tx);
         const open = await holdings.openHoldings(userId, market, tx);
-        return { user, cash, open };
+        const debt = await debtParts(userId, user.currency, tx);
+        const installments = await installmentItems(userId, tx);
+        return { user, cash, open, debt, installments };
       },
       { isolationLevel: 'RepeatableRead' },
     );
-    const [debt, installments] = await Promise.all([
-      debtParts(userId, user.currency),
-      installmentItems(userId, user.currency),
-    ]);
-
     const totals = new Map<AssetClass, { total: number; count: number }>();
     const add = (key: AssetClass, total: number, count: number) => {
       const entry = totals.get(key) ?? { total: 0, count: 0 };
-      totals.set(key, { total: entry.total + total, count: entry.count + count });
+      totals.set(key, { total: addValuations(entry.total, total), count: entry.count + count });
     };
     add('CASH_BANK', cash.cash.total, cash.cash.count);
     add('RECEIVABLE', debt.receivable.total, debt.receivable.count);
+    const otherAssets = new Map<string, number>();
+    const otherLiabilities = new Map<string, LiabilityItem[]>();
+    const addOtherAsset = (currency: string, amount: number) => {
+      if (amount > 0)
+        otherAssets.set(currency, addValuations(otherAssets.get(currency) ?? 0, amount));
+    };
+    const addOtherLiability = (currency: string, item: LiabilityItem) => {
+      otherLiabilities.set(currency, [...(otherLiabilities.get(currency) ?? []), item]);
+    };
+    for (const row of cash.others) {
+      if (row.balance > 0) addOtherAsset(row.currency, row.balance);
+      if (row.balance < 0)
+        addOtherLiability(
+          row.currency,
+          liability({
+            kind: row.kind === 'CREDIT_CARD' ? 'CREDIT_CARD' : 'OVERDRAFT',
+            sourceId: row.id,
+            name: row.name,
+            amount: -row.balance,
+            last4: row.last4,
+          }),
+        );
+    }
+    for (const entry of debt.otherAssets) addOtherAsset(entry.currency, entry.amount);
+    for (const entry of debt.otherLiabilities) addOtherLiability(entry.currency, entry.item);
     let goldGrams = 0n;
     for (const holding of open) {
+      if (holding.currency !== user.currency) {
+        addOtherAsset(holding.currency, holding.value);
+        continue;
+      }
       add(holding.kind, holding.value, 1);
       const scaled = holding.kind === 'GOLD' ? parseQuantity(holding.quantity ?? '', 8) : null;
       if (scaled !== null)
@@ -219,40 +280,62 @@ export function createNetWorthService({ db, accounts, recurring, holdings, price
       }))
       .sort((a, b) => b.total - a.total);
 
-    const items = [...cash.items, ...debt.items, ...installments];
-    const assetsTotal = allocation.reduce((sum, entry) => sum + entry.total, 0);
-    const liabilitiesTotal = items.reduce((sum, item) => sum + item.amount, 0);
+    const items = [...cash.items, ...debt.items];
+    for (const entry of installments) {
+      if (entry.currency === user.currency) items.push(entry.item);
+      else addOtherLiability(entry.currency, entry.item);
+    }
+    const assetsTotal = allocation.reduce((sum, entry) => addValuations(sum, entry.total), 0);
+    const liabilitiesTotal = items.reduce((sum, item) => addValuations(sum, item.amount), 0);
     return {
       currency: user.currency,
       assetsTotal,
       liabilitiesTotal,
-      netWorth: assetsTotal - liabilitiesTotal,
+      netWorth: addValuations(assetsTotal, -liabilitiesTotal),
       allocation,
       items,
       pricesStale: open.some(
         (holding) => holding.priceStatus === 'STALE' || holding.priceStatus === 'MISSING',
       ),
-      otherCurrencies: cash.others,
+      otherCurrencies: [...otherAssets].map(([currency, total]) => ({ currency, total })),
+      otherCurrencyLiabilities: [...otherLiabilities].map(([currency, items]) => ({
+        currency,
+        items,
+        total: items.reduce((sum, item) => addValuations(sum, item.amount), 0),
+      })),
     };
   }
 
   type Position = Awaited<ReturnType<typeof position>>;
 
   const saveSnapshot = (userId: string, day: string, state: Position) =>
-    db.netWorthSnapshot.upsert({
-      where: { userId_day: { userId, day: dayValue(day) } },
-      create: {
-        userId,
-        day: dayValue(day),
-        netWorth: BigInt(state.netWorth),
-        assets: BigInt(state.assetsTotal),
-        liabilities: BigInt(state.liabilitiesTotal),
-      },
-      update: {
-        netWorth: BigInt(state.netWorth),
-        assets: BigInt(state.assetsTotal),
-        liabilities: BigInt(state.liabilitiesTotal),
-      },
+    db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      const user = await tx.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { currency: true },
+      });
+      if (user.currency !== state.currency) {
+        throw new AppError(
+          'CONFLICT',
+          'Profile currency changed while calculating net worth; retry',
+        );
+      }
+      await tx.netWorthSnapshot.upsert({
+        where: { userId_day: { userId, day: dayValue(day) } },
+        create: {
+          userId,
+          day: dayValue(day),
+          netWorth: BigInt(state.netWorth),
+          assets: BigInt(state.assetsTotal),
+          liabilities: BigInt(state.liabilitiesTotal),
+        },
+        update: {
+          netWorth: BigInt(state.netWorth),
+          assets: BigInt(state.assetsTotal),
+          liabilities: BigInt(state.liabilitiesTotal),
+        },
+      });
     });
 
   /**
@@ -322,6 +405,7 @@ export function createNetWorthService({ db, accounts, recurring, holdings, price
       ),
       pricesStale: state.pricesStale,
       otherCurrencies: state.otherCurrencies,
+      otherCurrencyLiabilities: state.otherCurrencyLiabilities,
     };
   }
 

@@ -49,6 +49,7 @@ export const certificateSchema = z
 export const holdingSchema = z
   .object({
     id: z.uuid(),
+    currency: z.literal('EGP').describe('Currency of holding values, costs and market prices'),
     kind: holdingKind,
     name: z.string().nullable().describe('What the user typed, else the market name'),
     symbol: z.string().nullable(),

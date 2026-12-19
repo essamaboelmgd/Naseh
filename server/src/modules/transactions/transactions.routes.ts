@@ -32,6 +32,7 @@ export function transactionEndpoints(transactions: TransactionService) {
     endpoint({
       method: 'post',
       path: '/transactions',
+      financialMutation: true,
       tag,
       summary: 'Record an expense, income or transfer',
       access: 'user',
@@ -109,6 +110,7 @@ export function transactionEndpoints(transactions: TransactionService) {
     endpoint({
       method: 'post',
       path: '/transactions/:id/refund',
+      financialMutation: true,
       tag,
       summary: 'Record money coming back for an expense',
       access: 'user',

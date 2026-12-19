@@ -194,13 +194,13 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
       goals: {
         plannedMonthly: current.goalsPlanned,
         items: current.goals
-          .filter((goal) => goal.status !== 'DONE')
+          .filter((goal) => (current.goalAllocations.get(goal.id) ?? 0) > 0)
           .map((goal) => ({
             goalId: goal.id,
             name: goal.name,
             icon: goal.icon,
             tone: goal.tone,
-            monthlyContribution: goal.monthlyContribution,
+            monthlyContribution: current.goalAllocations.get(goal.id) ?? 0,
             status: goal.status,
           })),
       },

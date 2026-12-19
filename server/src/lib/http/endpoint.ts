@@ -37,6 +37,7 @@ export interface Endpoint<
   params?: P;
   response: R;
   status?: 200 | 201;
+  financialMutation?: boolean;
   handler: (
     context: EndpointContext<A, B, Q, P>,
   ) => Promise<R extends ZodType ? z.input<R> : undefined>;

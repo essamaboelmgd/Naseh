@@ -13,6 +13,8 @@ import { suggestedTransferFee } from '../transactions/fees.js';
 import type { AccountService } from '../accounts/accounts.service.js';
 import type { DebtService } from '../debts/debts.service.js';
 import type { RecurringService } from '../recurring/recurring.service.js';
+import type { OrganizerService } from '../organizer/organizer.service.js';
+import { createTelegramActions } from './actions.js';
 
 const updateSchema = z.object({
   message: z.object({
@@ -28,7 +30,12 @@ export function createTelegramService(
   db: Database,
   plan: PlanService,
   transactions: TransactionService,
-  reads: { accounts: AccountService; debts: DebtService; recurring: RecurringService },
+  reads: {
+    accounts: AccountService;
+    debts: DebtService;
+    recurring: RecurringService;
+    organizer: OrganizerService;
+  },
   env: Pick<Env, 'TELEGRAM_BOT_TOKEN' | 'TELEGRAM_WEBHOOK_SECRET' | 'TELEGRAM_BOT_USERNAME'>,
   send: TelegramSender = async (chatId, text) => {
     const response = await fetch(
@@ -47,6 +54,7 @@ export function createTelegramService(
   const configured = Boolean(
     env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_WEBHOOK_SECRET && env.TELEGRAM_BOT_USERNAME,
   );
+  const actions = createTelegramActions(db, reads.debts, reads.organizer, send);
   const money = (amount: number, currency: string) =>
     `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(amount / 100)} ${currency}`;
 
@@ -416,6 +424,18 @@ export function createTelegramService(
     if (connection) {
       const confirm = /^\/confirm ([0-9a-f-]{36})$/i.exec(input)?.[1];
       if (confirm && z.uuid().safeParse(confirm).success) {
+        const action = await actions.confirm(connection.userId, confirm, chatId);
+        if (action !== 'missing') {
+          await send(
+            chatId,
+            action === 'saved'
+              ? `اتسجل الطلب.${(await db.telegramAction.findUnique({ where: { id: confirm }, select: { kind: true } }))?.kind === 'TASK' ? ` للتراجع خلال 10 دقايق اكتب /undo ${confirm}` : ' التراجع من ناصح بعد مراجعة السجل.'}`
+              : action === 'confirmed'
+                ? 'الطلب اتأكد قبل كده.'
+                : 'الطلب اتغير أو لم يعد متاحًا. اعمل معاينة جديدة.',
+          );
+          return;
+        }
         const saved = await confirmExpense(connection.userId, confirm);
         await send(
           chatId,
@@ -427,15 +447,19 @@ export function createTelegramService(
       }
       const undo = /^\/undo ([0-9a-f-]{36})$/i.exec(input)?.[1];
       if (undo && z.uuid().safeParse(undo).success) {
-        const removed = await undoExpense(connection.userId, undo);
+        const removed =
+          (await actions.undo(connection.userId, undo, chatId)) ||
+          (await undoExpense(connection.userId, undo));
         await send(
           chatId,
           removed ? 'اتلغت العملية.' : 'التراجع غير متاح. ممكن تكون العملية اتعدّلت أو انتهت المدة.',
         );
         return;
       }
+      if (await actions.propose(connection.userId, input, chatId)) return;
       if (await proposeTransfer(connection.userId, input, chatId)) return;
-      if (await proposeExpense(connection.userId, input, chatId)) return;
+      if (!input.startsWith('/') && (await proposeExpense(connection.userId, input, chatId)))
+        return;
     }
     if (text.trim() === '/today' && connection) {
       const user = await db.user.findFirst({ where: { id: connection.userId, status: 'ACTIVE' } });
@@ -463,9 +487,17 @@ export function createTelegramService(
     }
     if (connection && input === '/debts') {
       const summary = await reads.debts.summary(connection.userId);
+      const { items } = await reads.debts.list(connection.userId, {});
+      const open = items.filter((item) => item.remaining > 0).slice(0, 10);
       await send(
         chatId,
-        `ليك ${money(summary.lent, summary.currency)}، وعليك ${money(summary.borrowed, summary.currency)}.`,
+        `ليك ${money(summary.lent, summary.currency)}، وعليك ${money(summary.borrowed, summary.currency)}.` +
+          open
+            .map(
+              (item) =>
+                `\n${item.title} · ${item.person.name} · ${money(item.remaining, item.currency)} · ${item.id}`,
+            )
+            .join(''),
       );
       return;
     }
@@ -487,7 +519,7 @@ export function createTelegramService(
     await send(
       chatId,
       connection
-        ? 'اكتب /today لملخص اليوم، /accounts للأرصدة، /debts للديون، /bills للالتزامات، أو قهوة 65 كاش لمصروف. /daily on للملخص الصباحي و/daily off لإيقافه، و/unlink لإلغاء الربط.'
+        ? 'اكتب /today أو /accounts أو /debts أو /bills. للتسجيل استخدم /debt أو /repay أو /task أو /appointment لعرض الصيغ، أو قهوة 65 كاش لمصروف. /daily on و/daily off للملخص، و/unlink للفصل.'
         : 'افتح ناصح واعمل رابط تيليجرام من حسابك الأول.',
     );
   }

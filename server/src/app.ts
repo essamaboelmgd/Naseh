@@ -53,7 +53,10 @@ export function createApp(container: Container) {
     bearerFormat: 'JWT',
   });
 
-  const guards = createAuthGuards(container.db, container.tokens);
+  const guards = {
+    ...createAuthGuards(container.db, container.tokens),
+    financialRequests: container.financialRequests,
+  };
   const app = express();
 
   app.disable('x-powered-by');
