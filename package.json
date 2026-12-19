@@ -21,6 +21,18 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "@hey-api/shared": {
+      "cross-spawn": "7.1.1",
+      "semver": "7.8.6"
+    },
+    "@hey-api/json-schema-ref-parser": {
+      "js-yaml": "4.3.2"
+    },
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  },
   "allowScripts": {
     "@embedded-postgres/windows-x64@19.0.0-beta.20": true,
     "@prisma/engines@7.10.1": true,
