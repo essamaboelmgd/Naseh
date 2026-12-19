@@ -10,6 +10,7 @@ import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_toggle.dart';
 import '../../soon/coming_soon_screen.dart';
+import '../../capture/presentation/capture_flow.dart';
 import '../../subscription/data/subscription_models.dart';
 import 'settings_widgets.dart';
 import '../../auth/application/session_controller.dart';
@@ -134,8 +135,8 @@ class SettingsScreen extends ConsumerWidget {
                 icon: Lucide.sms,
                 label: 'قراءة رسايل البنوك',
                 accentTile: true,
-                trailing: const SettingsValue('قريبًا'),
-                onTap: () => SoonFeature.capture.open(context),
+                trailing: const SettingsChevron(),
+                onTap: () => openCapture(context),
               ),
             ],
           ),

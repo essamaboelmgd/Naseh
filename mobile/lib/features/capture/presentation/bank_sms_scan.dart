@@ -1,0 +1,284 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/capture/native_capture_bridge.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_card.dart';
+import '../data/capture_models.dart';
+import '../data/capture_repository.dart';
+import 'capture_editor.dart';
+import 'capture_views.dart';
+
+bool get bankSmsScanAvailable =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+/// Messages stay in memory while this screen is open.
+class BankSmsScanScreen extends StatefulWidget {
+  const BankSmsScanScreen({super.key, this.scan});
+
+  final Future<List<BankSmsMessage>?> Function(String sender)? scan;
+
+  @override
+  State<BankSmsScanScreen> createState() => _BankSmsScanScreenState();
+}
+
+class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
+  final _sender = TextEditingController();
+  List<BankSmsMessage>? _messages;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _sender.dispose();
+    super.dispose();
+  }
+
+  Future<void> _scan() async {
+    final sender = _sender.text.trim();
+    if (sender.isEmpty) {
+      setState(() => _error = 'اكتب اسم مرسل البنك بالضبط.');
+      return;
+    }
+    final consent = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('فحص رسايل مرسل محدد'),
+        content: Text(
+          'هنطلب إذن قراءة الرسائل لعرض أحدث 50 رسالة مطابقة لـ $sender على الجهاز. اختار الرسائل بنفسك للمراجعة.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('رجوع'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('وافق وافحص'),
+          ),
+        ],
+      ),
+    );
+    if (consent != true || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _messages = null;
+    });
+    try {
+      final messages =
+          await (widget.scan ?? const NativeCaptureBridge().readBankMessages)(
+            sender,
+          );
+      if (!mounted) return;
+      setState(() => _messages = messages);
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _error = switch (error.code) {
+          'permission_denied' =>
+            'إذن قراءة الرسائل مرفوض. تقدر تدخل البيانات يدويًا.',
+          'unavailable' =>
+            'فحص الرسائل غير متاح على الجهاز. استخدم المشاركة أو الإدخال اليدوي.',
+          'busy' => 'الفحص مشغول. جرّب تاني.',
+          'invalid_sender' => 'اسم المرسل غير صالح. راجعه وجرّب تاني.',
+          _ => 'تعذر فحص الرسائل. جرّب تاني.',
+        },
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _open(BankSmsMessage message) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => _BankMessageReview(message: message)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => CapturePage(
+    title: 'فحص رسايل البنك',
+    footer: NasehButton(
+      label: 'افحص رسائل المرسل',
+      loading: _busy,
+      onPressed: _scan,
+    ),
+    children: [
+      const CaptureNotice(
+        'اختار اسم مرسل واحد. الفحص اختياري وعلى الجهاز. الرسائل مش هتتبعت إلا بموافقتك لكل رسالة.',
+      ),
+      TextField(
+        controller: _sender,
+        maxLength: 80,
+        readOnly: _busy,
+        decoration: const InputDecoration(labelText: 'اسم مرسل البنك'),
+        onChanged: (_) => setState(() {
+          _messages = null;
+          _error = null;
+        }),
+      ),
+      if (_error != null) CaptureNotice(_error!),
+      if (_messages != null && _messages!.isEmpty)
+        const CaptureNotice('مفيش رسائل مطابقة للمرسل ده.'),
+      if (_messages != null && _messages!.isNotEmpty) ...[
+        const SectionHeader(title: 'اختار رسالة للمراجعة'),
+        for (final message in _messages!)
+          NasehCard(
+            onTap: () => _open(message),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(message.sender, style: NasehType.bodyStrong),
+                Text(
+                  DateFormat(
+                    'd MMMM y · HH:mm',
+                    'ar_EG',
+                  ).format(message.receivedAt.toLocal()),
+                  style: NasehType.caption,
+                ),
+              ],
+            ),
+          ),
+      ],
+    ],
+  );
+}
+
+class _BankMessageReview extends ConsumerStatefulWidget {
+  const _BankMessageReview({required this.message});
+  final BankSmsMessage message;
+
+  @override
+  ConsumerState<_BankMessageReview> createState() => _BankMessageReviewState();
+}
+
+class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
+  bool _busy = false;
+  String? _notice;
+
+  Future<void> _edit([SmsPreviewCandidate? candidate]) async {
+    final message = widget.message;
+    final draft = await Navigator.of(context).push<CaptureDraft>(
+      MaterialPageRoute(
+        builder: (_) => CaptureEditor(
+          source: CaptureSource.sms,
+          rawText: message.body,
+          smsSender: message.sender,
+          smsReceivedAt: message.receivedAt,
+          smsPreview: candidate,
+        ),
+      ),
+    );
+    if (!mounted || draft == null) return;
+    await Navigator.of(context).push<CaptureDraft>(
+      MaterialPageRoute(
+        builder: (_) => CaptureEditor(source: CaptureSource.sms, draft: draft),
+      ),
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _preview() async {
+    if (_busy) return;
+    if (widget.message.body.trim().length > 4000) {
+      setState(
+        () => _notice = 'الرسالة أطول من حد المعاينة. أدخل البيانات يدويًا.',
+      );
+      return;
+    }
+    final consent = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('إرسال الرسالة للمعاينة؟'),
+        content: const Text(
+          'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام للخادم لتحليلها. مفيش عملية هتتسجل دلوقتي.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('رجوع'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('أرسل للمعاينة'),
+          ),
+        ],
+      ),
+    );
+    if (consent != true || !mounted) return;
+    setState(() {
+      _busy = true;
+      _notice = null;
+    });
+    try {
+      final message = widget.message;
+      final preview = await ref
+          .read(captureRepositoryProvider)
+          .previewSms(
+            sender: message.sender,
+            text: message.body,
+            receivedAt: message.receivedAt,
+          );
+      if (!mounted) return;
+      if (preview.candidate != null) {
+        setState(() => _busy = false);
+        await _edit(preview.candidate);
+      } else {
+        setState(
+          () => _notice = preview.reason == SmsPreviewReason.ambiguous
+              ? 'الرسالة فيها بيانات محتملة لأكتر من عملية. أدخل البيانات يدويًا.'
+              : 'مقدرناش نحدد عملية من الرسالة. أدخل البيانات يدويًا.',
+        );
+      }
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _notice = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => CapturePage(
+    title: 'راجع رسالة البنك',
+    footer: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        NasehButton(
+          label: 'عاين الرسالة على الخادم',
+          loading: _busy,
+          onPressed: _preview,
+        ),
+        TextButton(
+          onPressed: _busy ? null : () => _edit(),
+          child: const Text('إدخال البيانات يدويًا'),
+        ),
+      ],
+    ),
+    children: [
+      NasehCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(widget.message.sender, style: NasehType.bodyStrong),
+            Text(
+              DateFormat(
+                'd MMMM y · HH:mm',
+                'ar_EG',
+              ).format(widget.message.receivedAt.toLocal()),
+              style: NasehType.caption,
+            ),
+            SelectableText(widget.message.body),
+          ],
+        ),
+      ),
+      if (_notice != null) CaptureNotice(_notice!),
+    ],
+  );
+}

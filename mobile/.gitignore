@@ -7,6 +7,7 @@ build/
 *.iml
 .idea/
 android/local.properties
+android/.kotlin/
 android/key.properties
 android/app/upload-keystore.jks
 ios/Flutter/Generated.xcconfig

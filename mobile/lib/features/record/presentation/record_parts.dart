@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -9,7 +8,8 @@ import '../../../core/widgets/naseh_chip.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_style.dart';
-import '../../soon/coming_soon_screen.dart';
+import '../../capture/data/capture_models.dart';
+import '../../capture/presentation/capture_flow.dart';
 
 /// The large centred amount with its currency.
 class HeroAmountField extends StatelessWidget {
@@ -178,9 +178,9 @@ class CaptureShortcuts extends StatelessWidget {
   const CaptureShortcuts({super.key});
 
   static const _options = [
-    (Lucide.mic, 'صوت'),
-    (Lucide.camera, 'إيصال'),
-    (Lucide.sms, 'رسالة'),
+    (Lucide.mic, 'صوت', CaptureSource.voice),
+    (Lucide.camera, 'إيصال', CaptureSource.receipt),
+    (Lucide.sms, 'رسالة', CaptureSource.sms),
   ];
 
   @override
@@ -188,14 +188,14 @@ class CaptureShortcuts extends StatelessWidget {
     return Row(
       spacing: 10,
       children: [
-        for (final (icon, label) in _options)
+        for (final (icon, label, source) in _options)
           Expanded(
             child: Material(
               color: NasehColors.brand50,
               borderRadius: BorderRadius.circular(NasehShape.field),
               child: InkWell(
                 borderRadius: BorderRadius.circular(NasehShape.field),
-                onTap: () => context.push(SoonFeature.capture.location),
+                onTap: () => openCapture(context, source),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
