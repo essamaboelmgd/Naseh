@@ -1,3 +1,4 @@
+import { clearFinancialKeys, setFinancialOwner } from './financial-key';
 import type { AuthSession } from './generated';
 import { clearAllDrafts, DRAFT_LOGOUT_KEY } from '@/features/offline/draft-store';
 
@@ -87,7 +88,9 @@ export const session = {
     auth: Pick<AuthSession, 'accessToken' | 'accessTokenExpiresIn'> & { user?: { id: string } },
   ) => {
     generation++;
+    if (auth.user?.id && ownerId && auth.user.id !== ownerId) clearFinancialKeys();
     ownerId = auth.user?.id ?? ownerId;
+    setFinancialOwner(ownerId);
     const lifetimeMs = auth.accessTokenExpiresIn * 1000;
     accessExpiresAt = Number.isFinite(lifetimeMs) && lifetimeMs > 0 ? Date.now() + lifetimeMs : 0;
     refreshWindowMs = Math.min(earlyMs, Math.max(0, lifetimeMs / 2)) || 0;
@@ -95,6 +98,7 @@ export const session = {
   },
   clear: () => {
     generation++;
+    clearFinancialKeys();
     ownerId = null;
     accessExpiresAt = 0;
     refreshWindowMs = 0;

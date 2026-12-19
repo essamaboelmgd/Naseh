@@ -1,5 +1,8 @@
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
+عملات أخرى|Other currencies
+القيم دي مش محسوبة في الإجمالي لعدم تحويل العملات.|These amounts are excluded from the total because currencies are not converted.
+أصول|Assets
 الدخل في الفترة|Income in this period
 الصرف في الفترة|Spending in this period
 حصة اليوم|Today's allowance

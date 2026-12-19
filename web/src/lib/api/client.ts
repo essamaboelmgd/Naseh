@@ -1,11 +1,15 @@
+import { withFinancialKey } from './financial-key';
 import { client } from './generated/client.gen';
 import { session } from './session';
 
 const NO_RETRY = ['/v1/auth/refresh', '/v1/auth/otp/', '/v1/auth/google', '/v1/auth/logout'];
 
-async function fetchWithRefresh(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+export async function fetchWithRefresh(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> {
   const request = new Request(input, init);
-  if (session.shouldRefresh() && await session.refresh()) {
+  if (session.shouldRefresh() && (await session.refresh())) {
     request.headers.set('Authorization', `Bearer ${session.accessToken() ?? ''}`);
   }
   const retry = request.clone();
@@ -26,7 +30,7 @@ client.setConfig({
   credentials: 'include',
   headers: { 'X-Client': 'web' },
   auth: () => session.accessToken() ?? undefined,
-  fetch: fetchWithRefresh,
+  fetch: (input, init) => withFinancialKey(new Request(input, init), fetchWithRefresh),
 });
 
 export * from './generated/sdk.gen';

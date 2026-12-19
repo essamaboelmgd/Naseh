@@ -44,8 +44,15 @@ const liabilityHref = (item: NetWorthLiability) => {
   return `/accounts/${item.sourceId}`;
 };
 
-export function LiabilityRows({ items }: { items: NetWorth['liabilities']['items'] }) {
+export function LiabilityRows({
+  items,
+  currency,
+}: {
+  items: NetWorth['liabilities']['items'];
+  currency: string;
+}) {
   const balance = useBalanceFormatter();
+  const { currency: currencyLabel } = useTranslation();
   return (
     <>
       {items.map((item) => (
@@ -60,7 +67,7 @@ export function LiabilityRows({ items }: { items: NetWorth['liabilities']['items
             <span className="truncate text-caption text-ink-600">{liabilitySubtitle(item)}</span>
           </span>
           <span className="tabular text-body-strong whitespace-nowrap text-danger-500">
-            − {balance(item.amount)} ج.م
+            − {balance(item.amount)} {currencyLabel(currency)}
           </span>
         </Link>
       ))}
@@ -69,15 +76,21 @@ export function LiabilityRows({ items }: { items: NetWorth['liabilities']['items
 }
 
 /** "عليك": what is still owed, a row each. */
-export function LiabilitiesPanel({ liabilities }: { liabilities: NetWorth['liabilities'] }) {
-  const { t: tr } = useTranslation();
+export function LiabilitiesPanel({
+  liabilities,
+  currency,
+}: {
+  liabilities: NetWorth['liabilities'];
+  currency: string;
+}) {
+  const { t: tr, currency: currencyLabel } = useTranslation();
   const balance = useBalanceFormatter();
   return (
     <Card className="flex min-w-0 flex-col px-5 py-2">
       <div className="flex items-center justify-between gap-3 py-3">
         <h2 className="text-h3">{tr('عليك')}</h2>
         <span dir="ltr" className="tabular text-caption-medium text-brand-600">
-          {balance(liabilities.total)}
+          {balance(liabilities.total)} {currencyLabel(currency)}
         </span>
       </div>
       {liabilities.items.length === 0 ? (
@@ -85,7 +98,7 @@ export function LiabilitiesPanel({ liabilities }: { liabilities: NetWorth['liabi
           {tr('مفيش عليك التزامات. بالهنا.')}
         </p>
       ) : (
-        <LiabilityRows items={liabilities.items} />
+        <LiabilityRows items={liabilities.items} currency={currency} />
       )}
     </Card>
   );

@@ -2,6 +2,8 @@ import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Card } from '@/components/ui/Card';
+import { useBalanceFormatter } from '@/features/settings/preferences';
 import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { PageSpinner } from '@/components/ui/Spinner';
@@ -11,14 +13,15 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { messageFor } from '@/lib/api/client';
 import { AllocationDonut } from './AllocationDonut';
 import { AssetsPanel } from './AssetsPanel';
-import { LiabilitiesPanel } from './LiabilitiesPanel';
+import { LiabilitiesPanel, LiabilityRows } from './LiabilitiesPanel';
 import { NetWorthHero } from './NetWorthHero';
 import { AssetsPhone, LiabilitiesStrip } from './NetWorthPhone';
 import { donutSlices } from './allocation';
 import { buildAssetRows } from './asset-rows';
 
 export function NetWorthPage() {
-  const { t: tr } = useTranslation();
+  const { t: tr, currency } = useTranslation();
+  const balance = useBalanceFormatter();
   const [range, setRange] = useState<NetWorthRange>('3m');
   const [adding, setAdding] = useState(false);
   const desktop = useMediaQuery('(min-width: 1024px)');
@@ -71,13 +74,40 @@ export function NetWorthPage() {
           <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)_minmax(0,360px)] xl:grid-cols-[400px_minmax(0,1fr)_400px]">
             <AllocationDonut slices={donutSlices(data.allocation)} assetsTotal={data.assetsTotal} />
             <AssetsPanel rows={rows} />
-            <LiabilitiesPanel liabilities={data.liabilities} />
+            <LiabilitiesPanel liabilities={data.liabilities} currency={data.currency} />
           </div>
         ) : (
           <div className="relative -mt-12 flex flex-col gap-4 rounded-t-lg bg-bg-canvas pt-5">
             <AssetsPhone rows={rows} onAdd={add} />
-            <LiabilitiesStrip liabilities={data.liabilities} />
+            <LiabilitiesStrip liabilities={data.liabilities} currency={data.currency} />
           </div>
+        )}
+        {(data.otherCurrencies.length > 0 || data.otherCurrencyLiabilities.length > 0) && (
+          <Card className="flex flex-col gap-3 p-5">
+            <h2 className="text-h3">{tr('عملات أخرى')}</h2>
+            <p className="text-caption text-ink-600">
+              {tr('القيم دي مش محسوبة في الإجمالي لعدم تحويل العملات.')}
+            </p>
+            {data.otherCurrencies.map((item) => (
+              <p key={item.currency} className="text-body">
+                {tr('أصول')}{' '}
+                <span dir="ltr">
+                  {balance(item.total)} {currency(item.currency)}
+                </span>
+              </p>
+            ))}
+            {data.otherCurrencyLiabilities.map((group) => (
+              <div key={group.currency} className="flex flex-col">
+                <p className="text-body-strong text-danger-500">
+                  {tr('عليك')}{' '}
+                  <span dir="ltr">
+                    {balance(group.total)} {currency(group.currency)}
+                  </span>
+                </p>
+                <LiabilityRows items={group.items} currency={group.currency} />
+              </div>
+            ))}
+          </Card>
         )}
       </div>
       {adding && (

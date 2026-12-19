@@ -70,8 +70,14 @@ export function AssetsPhone({ rows, onAdd }: { rows: readonly AssetRow[]; onAdd:
 }
 
 /** The red strip of what is owed; it opens the list behind it. */
-export function LiabilitiesStrip({ liabilities }: { liabilities: NetWorth['liabilities'] }) {
-  const { t: tr } = useTranslation();
+export function LiabilitiesStrip({
+  liabilities,
+  currency,
+}: {
+  liabilities: NetWorth['liabilities'];
+  currency: string;
+}) {
+  const { t: tr, currency: currencyLabel } = useTranslation();
   const balance = useBalanceFormatter();
   const [open, setOpen] = useState(false);
   const hasItems = liabilities.items.length > 0;
@@ -88,7 +94,7 @@ export function LiabilitiesStrip({ liabilities }: { liabilities: NetWorth['liabi
       >
         <span className="flex-1 text-body-strong">{tr('التزامات وديون عليك')}</span>
         <span className="tabular text-body-strong text-danger-500">
-          − {balance(liabilities.total)}
+          − {balance(liabilities.total)} {currencyLabel(currency)}
         </span>
         {hasItems && (
           <ChevronDown
@@ -99,7 +105,7 @@ export function LiabilitiesStrip({ liabilities }: { liabilities: NetWorth['liabi
       </button>
       {open && (
         <div className="flex flex-col divide-y divide-danger-500/10 pb-2">
-          <LiabilityRows items={liabilities.items} />
+          <LiabilityRows items={liabilities.items} currency={currency} />
         </div>
       )}
     </section>

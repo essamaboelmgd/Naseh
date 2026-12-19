@@ -56,7 +56,7 @@ export function parsePounds(text: string): number | null {
     .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[٬,\s]/g, '')
     .replace('٫', '.');
-  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+  if (normalized.length > 18 || !/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
   const [whole = '0', fraction = ''] = normalized.split('.');
   const piastres = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
   if (piastres <= 0n || piastres > BigInt(Number.MAX_SAFE_INTEGER)) return null;
