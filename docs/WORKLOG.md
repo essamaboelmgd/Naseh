@@ -260,3 +260,9 @@ Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before work
 - Required retry keys for financial writes. Fixed cross-currency goal contributions, refund categorization, holding quota serialization and checked integer aggregates. Documented the findings and remaining limits in [FINANCIAL-REVIEW.md](FINANCIAL-REVIEW.md).
 - Added the currency revision migration, regenerated the API contract and client types, and kept transport-provided headers optional in generated client types. Updated deployment and owner testing instructions.
 - Server typecheck and lint passed, with 48 focused tests and 34 currency-guard tests passing. Web typecheck and lint passed. Focused Flutter tests passed. Final build and full-suite verification is delegated to CI.
+
+## 2026-12-19 · Codex · CI follow-up
+
+- CI exposed a cross-user goal contribution returning 500, a goal allocation test using current-period deposits while expecting prior-period savings, and an assistant test using a separate database scope. Corrected ownership handling and test setup, and added coverage for current-period deposits. The three focused server files passed 30 tests.
+- Fixed web navigation after a revoked session. A tab that previously signed in returns to sign-in when its refresh is rejected. Anonymous visitors still see the landing page. The session tests and a focused admin browser test passed.
+- The mobile and generated-file CI jobs passed, and the unsigned iOS build passed. The server and web fixes are queued for a fresh CI run.
