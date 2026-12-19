@@ -1,5 +1,9 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · CI follow-up
+
+- The mobile release lint workaround passed CI. Updated two subscription tests to reflect the Free export flag introduced in phase 11, while retaining a restricted-feature check with receipt scanning. Both focused test files passed locally.
+
 ## 2026-12-19 · Codex · Phase 11 account data and sync
 
 - Added server-backed language and theme preferences, transaction export in CSV and XLSX, and permanent account deletion. Exports follow the plan's export flag, enabled for Free by default. Exports contain up to 20,000 transactions and preserve amounts as exact decimal text.

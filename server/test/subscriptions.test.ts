@@ -90,7 +90,8 @@ describe('limits', () => {
     await expect(
       container.subscriptions.assertWithinQuota(user.id, 'budgets', 2),
     ).resolves.toBeUndefined();
-    await expect(container.subscriptions.assertFeature(user.id, 'exports')).rejects.toMatchObject({
+    await expect(container.subscriptions.assertFeature(user.id, 'exports')).resolves.toBeUndefined();
+    await expect(container.subscriptions.assertFeature(user.id, 'receiptScan')).rejects.toMatchObject({
       code: 'PLAN_LIMIT_REACHED',
     });
 
@@ -100,7 +101,7 @@ describe('limits', () => {
       container.subscriptions.assertWithinQuota(user.id, 'budgets', 500),
     ).resolves.toBeUndefined();
     await expect(
-      container.subscriptions.assertFeature(user.id, 'exports'),
+      container.subscriptions.assertFeature(user.id, 'receiptScan'),
     ).resolves.toBeUndefined();
   });
 });
