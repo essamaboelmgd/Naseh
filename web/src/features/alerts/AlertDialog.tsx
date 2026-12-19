@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -42,6 +43,7 @@ interface Props {
 
 /** Creates a price alert, or moves the target and direction of an existing one. */
 export function AlertDialog({ alert, preset, onClose }: Props) {
+  const { t: tr } = useTranslation();
   const create = useCreateAlert();
   const update = useUpdateAlert();
   const mutation = alert ? update : create;
@@ -86,10 +88,10 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {alert ? 'احفظ' : 'ضيف التنبيه'}
+            {alert ? tr('احفظ') : 'ضيف التنبيه'}
           </Button>
         </>
       }
@@ -106,7 +108,7 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
           <>
             <Segmented
               block
-              label="نوع الأصل"
+              label={tr('نوع الأصل')}
               value={state.kind}
               options={KINDS}
               onChange={(kind) => {
@@ -119,7 +121,7 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
             />
             {state.kind === 'GOLD' ? (
               <Select
-                label="الدهب"
+                label={tr('الدهب')}
                 options={GOLD_SYMBOLS}
                 value={state.symbol}
                 onChange={(event) => {
@@ -129,7 +131,7 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
             ) : (
               <>
                 <Input
-                  label="الرمز"
+                  label={tr('الرمز')}
                   dir="ltr"
                   placeholder={state.kind === 'STOCK' ? 'COMI' : 'BTC'}
                   list="alert-symbols"
@@ -152,7 +154,7 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
         )}
         <Segmented
           block
-          label="اتجاه التنبيه"
+          label={tr('اتجاه التنبيه')}
           value={state.direction}
           options={DIRECTIONS}
           onChange={(direction) => {
@@ -160,7 +162,7 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
           }}
         />
         <Input
-          label="السعر المستهدف"
+          label={tr('السعر المستهدف')}
           hint={current ? `السعر دلوقتي ${formatAmount(current.price)} ج.م` : undefined}
           inputMode="decimal"
           placeholder="0"

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowUpRight, Plus, Target } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -22,6 +23,7 @@ import { useGoals } from './hooks';
 import { goalsLabel } from './goal-text';
 
 export function GoalsPage() {
+  const { t: tr, locale: uiLocale, currency } = useTranslation();
   const goals = useGoals();
   const desktop = useMediaQuery('(min-width: 1024px)');
   const [adding, setAdding] = useState(false);
@@ -39,21 +41,23 @@ export function GoalsPage() {
 
   const description =
     summary.activeCount > 0
-      ? `بتحوّش ${formatAmount(summary.plannedMonthly)} ج.م في الشهر على ${goalsLabel(summary.activeCount)}`
-      : 'حدّد هدف وابدأ حوّش له كل شهر.';
+      ? uiLocale === 'en'
+        ? `Saving ${formatAmount(summary.plannedMonthly)} ${currency('EGP')} per month towards ${goalsLabel(summary.activeCount, uiLocale)}`
+        : `بتحوّش ${formatAmount(summary.plannedMonthly)} ج.م في الشهر على ${goalsLabel(summary.activeCount, uiLocale)}`
+      : tr('حدّد هدف وابدأ حوّش له كل شهر.');
 
   return (
     <>
       <div className="relative">
         <PageHeader
-          title="أهدافك"
+          title={tr('أهدافك')}
           description={description}
           deskDescription
           className="max-lg:mb-3.5"
           action={
             desktop && (
               <>
-                <Button onClick={add}>هدف جديد</Button>
+                <Button onClick={add}>{tr('هدف جديد')}</Button>
                 {nearest && (
                   <Button
                     variant="secondary"
@@ -62,7 +66,7 @@ export function GoalsPage() {
                       setDepositing(nearest);
                     }}
                   >
-                    حوّل لهدف
+                    {tr('حوّل لهدف')}
                   </Button>
                 )}
               </>
@@ -72,7 +76,7 @@ export function GoalsPage() {
         {!desktop && (
           <button
             type="button"
-            aria-label="هدف جديد"
+            aria-label={tr('هدف جديد')}
             onClick={add}
             className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
@@ -85,8 +89,8 @@ export function GoalsPage() {
         <Card>
           <EmptyState
             icon={<Target className="size-6" />}
-            title="لسه معندكش أهداف"
-            body="صندوق طوارئ، عربية، مصيف: حدّد المبلغ وحوّش له كل شهر."
+            title={tr('لسه معندكش أهداف')}
+            body={tr('صندوق طوارئ، عربية، مصيف: حدّد المبلغ وحوّش له كل شهر.')}
           />
         </Card>
       ) : desktop ? (
@@ -101,7 +105,7 @@ export function GoalsPage() {
               />
             ) : (
               <Card className="grid place-items-center p-7 text-body text-ink-600">
-                كل أهدافك اتحققت.
+                {tr('كل أهدافك اتحققت.')}
               </Card>
             )}
             <GoalsChart summary={summary} />

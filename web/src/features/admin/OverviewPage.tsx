@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PageError } from '@/components/ui/Alert';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -16,16 +17,17 @@ const PLAN_COLORS = {
 } as const;
 
 export function OverviewPage() {
+  const { t: translateCopy } = useTranslation();
   const overview = useOverview();
   if (overview.isPending) return <PageSpinner />;
   if (overview.isError) return <PageError message={messageFor(overview.error)} />;
 
   const { totals, plans, trialing, signupsByDay } = overview.data;
   const kpis = [
-    { label: 'كل المستخدمين', value: totals.users },
-    { label: 'جداد آخر 7 أيام', value: totals.newLast7Days },
-    { label: 'نشطين آخر 7 أيام', value: totals.activeLast7Days },
-    { label: 'في فترة تجربة', value: trialing },
+    { label: translateCopy('كل المستخدمين'), value: totals.users },
+    { label: translateCopy('جداد آخر 7 أيام'), value: totals.newLast7Days },
+    { label: translateCopy('نشطين آخر 7 أيام'), value: totals.activeLast7Days },
+    { label: translateCopy('في فترة تجربة'), value: trialing },
   ];
   const planEntries = (Object.keys(plans) as (keyof typeof plans)[]).map((code) => ({
     code,
@@ -34,7 +36,10 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title="نظرة عامة" description="الأرقام دي لحظية من قاعدة البيانات." />
+      <PageHeader
+        title={translateCopy('نظرة عامة')}
+        description={translateCopy('الأرقام دي لحظية من قاعدة البيانات.')}
+      />
       <div className="flex flex-col gap-6">
         <StatGrid>
           {kpis.map((kpi) => (
@@ -46,14 +51,17 @@ export function OverviewPage() {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <Card className="flex flex-col gap-6 p-6">
-            <CardHeader title="التسجيلات" description="آخر 30 يوم" />
+            <CardHeader
+              title={translateCopy('التسجيلات')}
+              description={translateCopy('آخر 30 يوم')}
+            />
             <SignupChart data={signupsByDay} />
           </Card>
 
           <Card className="flex flex-col gap-6 p-6">
             <CardHeader
-              title="الخطط"
-              description={`${formatCount(totals.onboarded)} كمّلوا الإعداد · ${formatCount(totals.suspended)} موقوفين`}
+              title={translateCopy('الخطط')}
+              description={`${formatCount(totals.onboarded)} ${translateCopy('كمّلوا الإعداد')} · ${formatCount(totals.suspended)} ${translateCopy('موقوفين')}`}
             />
             <div dir="ltr" className="flex h-3 overflow-hidden rounded-pill bg-bg-soft">
               {planEntries.map(({ code, count }) => (

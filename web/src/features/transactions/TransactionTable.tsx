@@ -1,10 +1,10 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Badge } from '@/components/ui/Badge';
 import { TransactionIcon } from '@/features/finance/icons';
 import { TYPE_LABEL, signedAmount, transactionTitle } from '@/features/finance/labels';
 import { Money } from '@/features/finance/Money';
 import type { Transaction } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatDayShortMonth, formatTime } from '@/lib/format';
 
 const COLUMNS = [
   { label: 'العملية', width: 'w-[25%]' },
@@ -32,6 +32,7 @@ export function TransactionTable({
   picked,
   onPick,
 }: RowSelection & { items: Transaction[] }) {
+  const { t: translateCopy } = useTranslation();
   return (
     <table className="w-full table-fixed border-collapse">
       <thead className="bg-bg-soft">
@@ -45,7 +46,7 @@ export function TransactionTable({
                 column.width,
               )}
             >
-              {column.label}
+              {translateCopy(column.label)}
             </th>
           ))}
         </tr>
@@ -76,6 +77,8 @@ function Row({
   picking: boolean;
   onSelect: (transaction: Transaction) => void;
 }) {
+  const { dates } = useTranslation();
+  const { t: translateCopy } = useTranslation();
   const title = transactionTitle(transaction);
   const cell = 'truncate px-2 first:ps-5 last:pe-5';
   return (
@@ -112,10 +115,10 @@ function Row({
       <td className={cell}>{transaction.category?.name ?? TYPE_LABEL[transaction.type]}</td>
       <td className={cell}>{transaction.account.name}</td>
       <td className={cn(cell, 'text-ink-600')}>
-        {formatDayShortMonth(transaction.occurredAt)} · {formatTime(transaction.occurredAt)}
+        {dates.dayShortMonth(transaction.occurredAt)} · {dates.time(transaction.occurredAt)}
       </td>
       <td className={cell}>
-        <Badge>{SOURCE_LABEL[transaction.source]}</Badge>
+        <Badge>{translateCopy(SOURCE_LABEL[transaction.source])}</Badge>
       </td>
       <td className={cn(cell, 'text-end')}>
         <Money

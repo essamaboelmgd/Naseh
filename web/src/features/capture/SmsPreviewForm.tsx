@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { controlClass } from '@/components/ui/field-style';
@@ -21,6 +22,7 @@ export function SmsPreviewForm({
   onCandidate: (candidate: CaptureInput) => void;
   onManual: (sender: string, date: string) => void;
 }) {
+  const { t: tr } = useTranslation();
   const [sender, setSender] = useState(initialSender);
   const [text, setText] = useState('');
   const [date, setDate] = useState(initialDate);
@@ -72,7 +74,7 @@ export function SmsPreviewForm({
         الرسالة هتتبعت للخادم للمعاينة بس، ومش هتتخزن. هتراجع البيانات قبل إضافتها لقائمة المراجعة.
       </p>
       <label className="flex flex-col gap-1 text-caption-medium">
-        اسم البنك أو المرسل
+        {tr('اسم البنك أو المرسل')}
         <input
           className={controlClass(false)}
           maxLength={80}
@@ -85,7 +87,7 @@ export function SmsPreviewForm({
         />
       </label>
       <label className="flex flex-col gap-1 text-caption-medium">
-        وقت استلام الرسالة
+        {tr('وقت استلام الرسالة')}
         <input
           className={controlClass(false)}
           type="datetime-local"
@@ -98,7 +100,7 @@ export function SmsPreviewForm({
         />
       </label>
       <label className="flex flex-col gap-1 text-caption-medium">
-        نص الرسالة
+        {tr('نص الرسالة')}
         <textarea
           className="min-h-28 w-full rounded-field bg-bg-soft p-3"
           dir="auto"
@@ -120,7 +122,7 @@ export function SmsPreviewForm({
             setConsent(event.target.checked);
           }}
         />
-        أوافق على إرسال نص الرسالة للخادم للمعاينة.
+        {tr('أوافق على إرسال نص الرسالة للخادم للمعاينة.')}
       </label>
       {error && (
         <p role="alert" className="text-caption text-danger-500">
@@ -135,7 +137,7 @@ export function SmsPreviewForm({
             void preview();
           }}
         >
-          اعرض المعاينة
+          {tr('اعرض المعاينة')}
         </Button>
         <Button
           variant="secondary"
@@ -145,7 +147,7 @@ export function SmsPreviewForm({
             onManual(sender, date);
           }}
         >
-          اكتب البيانات يدويًا
+          {tr('اكتب البيانات يدويًا')}
         </Button>
       </div>
     </div>

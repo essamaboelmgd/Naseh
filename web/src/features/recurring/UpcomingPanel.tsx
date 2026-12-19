@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -12,11 +13,16 @@ import { dueLabel } from './recurring-labels';
 
 /** The next payments to make, soonest first; «الكل» jumps to the full list. */
 export function UpcomingPanel({ items }: { items: readonly Recurring[] }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="flex w-full shrink-0 flex-col gap-0.5 px-5 pb-3 pt-4 xl:w-[440px]">
-      <SectionHeader title="الجاي" action={<a href="#all-payments">الكل</a>} className="pb-1" />
+      <SectionHeader
+        title={tr('الجاي')}
+        action={<a href="#all-payments">{tr('الكل')}</a>}
+        className="pb-1"
+      />
       {items.length === 0 ? (
-        <p className="py-6 text-body text-ink-600">مفيش مدفوعات جاية.</p>
+        <p className="py-6 text-body text-ink-600">{tr('مفيش مدفوعات جاية.')}</p>
       ) : (
         <ul className="flex flex-col">
           {items.map((item) => (
@@ -34,6 +40,7 @@ export function UpcomingPanel({ items }: { items: readonly Recurring[] }) {
 }
 
 function UpcomingRow({ item }: { item: Recurring }) {
+  const { locale: uiLocale } = useTranslation();
   const overdue = item.status === 'OVERDUE';
   return (
     <Link to={`/recurring/${item.id}`} className="flex items-center gap-3 py-3">
@@ -48,7 +55,7 @@ function UpcomingRow({ item }: { item: Recurring }) {
       <div className="flex flex-col items-end gap-1">
         <Money value={item.amount} currency={item.currency} />
         <Badge tone={overdue ? 'danger' : item.status === 'DUE_SOON' ? 'warning' : 'neutral'}>
-          {dueLabel(item.daysUntilDue)}
+          {dueLabel(item.daysUntilDue, uiLocale)}
         </Badge>
       </div>
     </Link>

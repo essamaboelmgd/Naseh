@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useCardSummary } from '@/features/finance/hooks';
@@ -6,6 +7,7 @@ import { dueLabel } from '@/features/recurring/recurring-labels';
 import type { Account } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 import { formatKeyLong } from '@/lib/date-key';
+import { useBalancesHidden } from '@/features/settings/preferences';
 
 interface CardPanelProps {
   account: Account;
@@ -13,6 +15,8 @@ interface CardPanelProps {
 }
 
 export function CardPanel({ account, onPay }: CardPanelProps) {
+  const { t: tr, locale: uiLocale } = useTranslation();
+  const hidden = useBalancesHidden();
   const summary = useCardSummary(account.id, true);
   if (!summary.data) return null;
   const card = summary.data;
@@ -23,26 +27,26 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
       <CardHeader title="ملخص الكارت" />
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-caption text-ink-600">عليك</span>
-          <Money value={card.owed} currency={account.currency} size="m" />
+          <span className="text-caption text-ink-600">{tr('عليك')}</span>
+          <Money value={card.owed} currency={account.currency} size="m" privateBalance />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-caption text-ink-600">المتاح</span>
+          <span className="text-caption text-ink-600">{tr('المتاح')}</span>
           {card.available === null ? (
             <span className="text-body text-ink-400">من غير حد</span>
           ) : (
-            <Money value={card.available} currency={account.currency} size="m" />
+            <Money value={card.available} currency={account.currency} size="m" privateBalance />
           )}
         </div>
       </div>
-      {utilization !== null && (
+      {utilization !== null && !hidden && (
         <div className="flex flex-col gap-2">
           <div
             role="meter"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.min(100, utilization)}
-            aria-label="استخدام الحد"
+            aria-label={tr('استخدام الحد')}
             className="h-2 overflow-hidden rounded-pill bg-bg-soft"
           >
             <div
@@ -59,20 +63,20 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
         <Row label="كشف الحساب الجاي">
           {card.statementDate ? formatKeyLong(card.statementDate) : 'لسه متحددش'}
         </Row>
-        <Row label="ميعاد السداد">
+        <Row label={tr('ميعاد السداد')}>
           {card.dueDate ? (
             <>
               {formatKeyLong(card.dueDate)}
               {card.daysUntilDue !== null && (
-                <span className="text-ink-600"> · {dueLabel(card.daysUntilDue)}</span>
+                <span className="text-ink-600"> · {dueLabel(card.daysUntilDue, uiLocale)}</span>
               )}
             </>
           ) : (
             'لسه متحددش'
           )}
         </Row>
-        <Row label="الحد الأدنى للسداد">
-          <Money value={card.minimumPayment} currency={account.currency} />
+        <Row label={tr('الحد الأدنى للسداد')}>
+          <Money value={card.minimumPayment} currency={account.currency} privateBalance />
         </Row>
       </dl>
       <Button
@@ -81,7 +85,7 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
           onPay(card.owed);
         }}
       >
-        ادفع الكارت
+        {tr('ادفع الكارت')}
       </Button>
     </Card>
   );

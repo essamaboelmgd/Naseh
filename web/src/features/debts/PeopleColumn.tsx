@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { StatPanel } from '@/components/ui/StatPanel';
@@ -22,11 +23,12 @@ export function DebtTotals({
   summary: DebtSummary;
   people: readonly Person[];
 }) {
+  const { t: tr } = useTranslation();
   const owing = people.filter((person) => person.balance.net > 0).length;
   const owed = people.filter((person) => person.balance.net < 0).length;
   return (
     <div className="grid grid-cols-2 gap-3">
-      <StatPanel label="ليك عند الناس" note={owedByLabel(owing)}>
+      <StatPanel label={tr('ليك عند الناس')} note={owedByLabel(owing)}>
         <Money
           value={summary.lent}
           currency={summary.currency}
@@ -34,7 +36,7 @@ export function DebtTotals({
           className="gap-1.5 text-brand-600"
         />
       </StatPanel>
-      <StatPanel label="عليك" note={owedToLabel(owed)}>
+      <StatPanel label={tr('عليك')} note={owedToLabel(owed)}>
         <Money
           value={summary.borrowed}
           currency={summary.currency}

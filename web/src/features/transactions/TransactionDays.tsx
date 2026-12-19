@@ -1,8 +1,8 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { formatSigned, transactionTitle } from '@/features/finance/labels';
 import type { DayTotals, Transaction } from '@/lib/api/client';
 import { fromDateKey } from '@/lib/date-key';
-import { formatDay, formatShortDayName } from '@/lib/format';
 import { groupByDay } from './group-by-day';
 import { TransactionRow } from './TransactionRow';
 import type { RowSelection } from './TransactionTable';
@@ -15,6 +15,8 @@ export function TransactionDays({
   picked,
   onPick,
 }: RowSelection & { items: Transaction[]; days: readonly DayTotals[] }) {
+  const { dates } = useTranslation();
+  const { t: translateCopy } = useTranslation();
   const totals = new Map(days.map((day) => [day.date, day]));
   return (
     <div className="flex flex-col gap-4">
@@ -22,12 +24,12 @@ export function TransactionDays({
         const day = totals.get(group.key);
         const noon = fromDateKey(group.key).toISOString();
         return (
-          <section key={group.key} aria-label={formatDay(noon)} className="flex flex-col gap-2">
+          <section key={group.key} aria-label={dates.day(noon)} className="flex flex-col gap-2">
             <h2 className="flex items-center justify-between gap-3 text-caption-medium text-ink-600">
-              <span>{formatShortDayName(noon)}</span>
+              <span>{dates.shortDayName(noon)}</span>
               {day && (
                 <span dir="ltr" className="tabular" data-testid="day-net">
-                  {formatSigned(day.net)} ج.م
+                  {formatSigned(day.net)} {translateCopy('ج.م')}
                 </span>
               )}
             </h2>

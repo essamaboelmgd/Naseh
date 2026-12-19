@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { PiggyBank } from 'lucide-react';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
@@ -17,18 +18,21 @@ export function BudgetsCard({
   budgets: Dashboard['budgets'];
   periodEnd: string;
 }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   return (
     <Card className="flex flex-col gap-4 p-5">
       <SectionHeader
-        title="الميزانيات"
+        title={tr('الميزانيات')}
         action={
           <Link to="/budgets">
-            {budgets.length > 0 ? daysRemainingLabel(daysUntil(periodEnd)) : 'ضيف ميزانية'}
+            {budgets.length > 0
+              ? daysRemainingLabel(daysUntil(periodEnd), uiLocale)
+              : tr('ضيف ميزانية')}
           </Link>
         }
       />
       {budgets.length === 0 ? (
-        <p className="text-body text-ink-600">حط حد لفئة وهتشوف هنا فاضل كام.</p>
+        <p className="text-body text-ink-600">{tr('حط حد لفئة وهتشوف هنا فاضل كام.')}</p>
       ) : (
         <ul className="flex flex-col gap-4">
           {budgets.map((budget) => {

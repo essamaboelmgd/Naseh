@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { HandCoins, Pencil, RotateCcw, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -17,6 +18,7 @@ interface DetailActionsProps {
 }
 
 export function DetailActions({ transaction, onClose }: DetailActionsProps) {
+  const { t: translateCopy } = useTranslation();
   const record = useRecord();
   const remove = useDeleteTransaction();
   const [confirming, setConfirming] = useState(false);
@@ -52,7 +54,7 @@ export function DetailActions({ transaction, onClose }: DetailActionsProps) {
             remove.mutate(transaction.id, { onSuccess: onClose });
           }}
         >
-          {confirming ? 'أكيد، امسحها' : 'امسح'}
+          {confirming ? translateCopy('أكيد، امسحها') : translateCopy('امسح')}
         </Button>
       </div>
       <div className="flex justify-center gap-2">
@@ -64,7 +66,7 @@ export function DetailActions({ transaction, onClose }: DetailActionsProps) {
             record({ editing: transaction });
           }}
         >
-          تعديل
+          {translateCopy('تعديل')}
         </Button>
         {canRefund && !refunding && (
           <Button
@@ -75,7 +77,7 @@ export function DetailActions({ transaction, onClose }: DetailActionsProps) {
               setRefunding(true);
             }}
           >
-            استرجاع
+            {translateCopy('استرجاع')}
           </Button>
         )}
       </div>
@@ -85,6 +87,7 @@ export function DetailActions({ transaction, onClose }: DetailActionsProps) {
 
 /** Opens the bill splitter already filled with this expense; nothing is recorded twice. */
 function SplitLink({ transaction }: { transaction: Transaction }) {
+  const { t: translateCopy } = useTranslation();
   return (
     <Link
       to="/splits/new"
@@ -96,20 +99,21 @@ function SplitLink({ transaction }: { transaction: Transaction }) {
       className={buttonClass({ variant: 'secondary', className: 'flex-1' })}
     >
       <Users className="size-[18px]" aria-hidden />
-      قسّمها
+      {translateCopy('قسّمها')}
     </Link>
   );
 }
 
 function DebtNote({ debtId }: { debtId: string }) {
+  const { t: translateCopy } = useTranslation();
   return (
     <div className="flex flex-col items-start gap-3 rounded-field bg-bg-soft p-4">
       <p className="text-caption text-ink-600">
-        العملية دي تابعة لدين، فبتتعدل أو بتتمسح من صفحة الدين.
+        {translateCopy('العملية دي تابعة لدين، فبتتعدل أو بتتمسح من صفحة الدين.')}
       </p>
       <Link to={`/debts/${debtId}`} className={buttonClass({ variant: 'secondary', size: 'sm' })}>
         <HandCoins className="size-4" aria-hidden />
-        افتح الدين
+        {translateCopy('افتح الدين')}
       </Link>
     </div>
   );

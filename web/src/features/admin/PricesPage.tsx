@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -7,7 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { getAdminPrices, putAdminPrices, unwrap, messageFor } from '@/lib/api/client';
-import { formatAmount, formatDay } from '@/lib/format';
+import { formatAmount } from '@/lib/format';
 import { priceEntry, type EntryKind } from './price-entry';
 
 const kinds = [
@@ -17,6 +18,8 @@ const kinds = [
 ];
 
 export function PricesPage() {
+  const { dates } = useTranslation();
+  const { t: translateCopy } = useTranslation();
   const client = useQueryClient();
   const prices = useQuery({
     queryKey: ['admin', 'prices'],
@@ -48,14 +51,14 @@ export function PricesPage() {
   return (
     <>
       <PageHeader
-        title="أسعار الأصول"
-        description="الأسعار المسجلة بتظهر للمستخدمين وبتراجع التنبيهات."
+        title={translateCopy('أسعار الأصول')}
+        description={translateCopy('الأسعار المسجلة بتظهر للمستخدمين وبتراجع التنبيهات.')}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <Card className="p-5">
           <form onSubmit={submit} className="flex flex-col gap-4">
             <Select
-              label="نوع الأصل"
+              label={translateCopy('نوع الأصل')}
               value={kind}
               options={kinds}
               onChange={(event) => {
@@ -69,7 +72,7 @@ export function PricesPage() {
             />
             {kind === 'GOLD' ? (
               <Select
-                label="وحدة الدهب"
+                label={translateCopy('وحدة الدهب')}
                 value={symbol}
                 options={[
                   { value: '24', label: 'جرام عيار 24' },
@@ -80,19 +83,19 @@ export function PricesPage() {
             ) : (
               <>
                 <Input
-                  label="الرمز"
+                  label={translateCopy('الرمز')}
                   value={symbol}
                   onChange={(event) => setSymbol(event.target.value)}
                 />
                 <Input
-                  label="الاسم (اختياري)"
+                  label={translateCopy('الاسم (اختياري)')}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                 />
               </>
             )}
             <Input
-              label="سعر الوحدة بالجنيه"
+              label={translateCopy('سعر الوحدة بالجنيه')}
               inputMode="decimal"
               value={price}
               onChange={(event) => setPrice(event.target.value)}
@@ -100,25 +103,27 @@ export function PricesPage() {
             <ErrorNote
               message={
                 invalid
-                  ? 'راجع الرمز والسعر، واكتب سعر أكبر من صفر.'
+                  ? translateCopy('راجع الرمز والسعر، واكتب سعر أكبر من صفر.')
                   : save.error
                     ? messageFor(save.error)
                     : null
               }
             />
             <Button type="submit" loading={save.isPending}>
-              احفظ السعر
+              {translateCopy('احفظ السعر')}
             </Button>
             {save.isSuccess && (
               <span role="status" className="text-brand-600">
-                السعر اتحفظ
+                {translateCopy('السعر اتحفظ')}
               </span>
             )}
           </form>
         </Card>
         <Card className="min-w-0 p-5">
-          <h2 className="mb-3 text-h3">آخر الأسعار</h2>
-          {prices.data.prices.length === 0 && <p className="text-ink-600">لسه مفيش أسعار مسجلة.</p>}
+          <h2 className="mb-3 text-h3">{translateCopy('آخر الأسعار')}</h2>
+          {prices.data.prices.length === 0 && (
+            <p className="text-ink-600">{translateCopy('لسه مفيش أسعار مسجلة.')}</p>
+          )}
           <ul className="divide-y divide-line-default">
             {prices.data.prices.map((item) => (
               <li
@@ -128,8 +133,10 @@ export function PricesPage() {
                 <span>
                   {item.name ?? item.symbol} · {item.symbol}
                 </span>
-                <span dir="ltr">{formatAmount(item.price)} ج.م</span>
-                <span className="text-caption text-ink-600">{formatDay(item.asOf)}</span>
+                <span dir="ltr">
+                  {formatAmount(item.price)} {translateCopy('ج.م')}
+                </span>
+                <span className="text-caption text-ink-600">{dates.day(item.asOf)}</span>
               </li>
             ))}
           </ul>

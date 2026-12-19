@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Flame } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
@@ -11,6 +12,7 @@ import { deadlineLabel } from './goal-text';
 
 /** The phone frame's lead card: the priority goal (else the nearest) on ink. */
 export function GoalHeroPhone({ goal }: { goal: Goal }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const monthly = goal.monthlyNeeded ?? goal.monthlyContribution;
   return (
     <Link
@@ -23,14 +25,14 @@ export function GoalHeroPhone({ goal }: { goal: Goal }) {
           <span className="flex flex-col">
             <span className="text-h3">{goal.name}</span>
             <span className="text-caption text-ink-400">
-              {[goal.note, deadlineLabel(goal)].filter(Boolean).join(' · ')}
+              {[goal.note, deadlineLabel(goal, uiLocale)].filter(Boolean).join(' · ')}
             </span>
           </span>
         </span>
         {goal.priority && (
           <Badge tone="accent">
             <Flame aria-hidden />
-            أولوية
+            {tr('أولوية')}
           </Badge>
         )}
       </span>
@@ -39,13 +41,14 @@ export function GoalHeroPhone({ goal }: { goal: Goal }) {
           {formatAmount(goal.savedAmount)}
         </span>
         <span className="text-caption-medium text-ink-400">
-          من {formatAmount(goal.targetAmount)} {currencyLabel('EGP')}
+          {tr('من')} {formatAmount(goal.targetAmount)} {currencyLabel('EGP')}
         </span>
       </span>
       <GoalBar goal={goal} size="lg" track="bg-ink-800" fill="bg-brand-400" />
       {monthly > 0 && goal.status !== 'DONE' && (
         <span className="text-caption-medium text-brand-400">
-          حوّل {formatAmount(monthly)} كل شهر وتوصل في الميعاد
+          حوّل {formatAmount(monthly)}
+          {tr('كل شهر وتوصل في الميعاد')}
         </span>
       )}
     </Link>

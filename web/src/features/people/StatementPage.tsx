@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowRight, Printer } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { PageError } from '@/components/ui/Alert';
@@ -11,6 +12,7 @@ import { formatDate } from '@/lib/format';
 import { statementRows, statementTotals } from './statement';
 
 export function StatementPage() {
+  const { t: tr } = useTranslation();
   const { id = '' } = useParams();
   const statement = usePersonStatement(id);
 
@@ -35,7 +37,7 @@ export function StatementPage() {
             window.print();
           }}
         >
-          اطبع
+          {tr('اطبع')}
         </Button>
       </div>
 
@@ -65,19 +67,19 @@ export function StatementPage() {
                   <thead>
                     <tr className="border-b border-line-default bg-bg-soft text-caption text-ink-600 print:bg-transparent">
                       <th scope="col" className="px-2 py-3 sm:px-4 text-start font-medium">
-                        التاريخ
+                        {tr('التاريخ')}
                       </th>
                       <th scope="col" className="px-2 py-3 sm:px-4 text-start font-medium">
-                        البيان
+                        {tr('البيان')}
                       </th>
                       <th scope="col" className="px-2 py-3 sm:px-4 text-start font-medium">
-                        مدين
+                        {tr('مدين')}
                       </th>
                       <th scope="col" className="px-2 py-3 sm:px-4 text-start font-medium">
-                        دائن
+                        {tr('دائن')}
                       </th>
                       <th scope="col" className="px-2 py-3 sm:px-4 text-start font-medium">
-                        الرصيد
+                        {tr('الرصيد')}
                       </th>
                     </tr>
                   </thead>

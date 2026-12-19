@@ -6,7 +6,7 @@ import { ErrorNote } from '@/components/ui/Alert';
 import { messageFor } from '@/lib/api/client';
 import { currentPush, disablePush, enablePush, pushConfig, supportsPush } from './browser-push';
 
-export function PushSettings() {
+export function PushSettings({ locale }: { locale: 'ar' | 'en' }) {
   const client = useQueryClient();
   const supported = supportsPush();
   const config = useQuery({ queryKey: ['push-config'], queryFn: pushConfig });
@@ -25,21 +25,45 @@ export function PushSettings() {
     },
   });
   const available = supported && config.data?.configured;
+  const english = locale === 'en';
+  const labels = english
+    ? {
+        title: 'Browser notifications',
+        unsupported: 'This browser does not support notifications here.',
+        loading: 'Checking settings…',
+        unconfigured: 'Push delivery is not configured on the server yet.',
+        enabled: 'Notifications are enabled in this browser.',
+        available: 'Receive alerts even after closing the page.',
+        enable: 'Enable',
+        disable: 'Disable',
+        error: 'Unable to update browser notifications. Please try again.',
+      }
+    : {
+        title: 'إشعارات المتصفح',
+        unsupported: 'المتصفح ده مش بيدعم الإشعارات هنا',
+        loading: 'بنراجع الإعدادات…',
+        unconfigured: 'الإرسال لسه مش متفعّل على السيرفر',
+        enabled: 'الإشعارات مفعّلة على المتصفح ده',
+        available: 'استقبل تنبيهات حتى بعد قفل الصفحة',
+        enable: 'تفعيل',
+        disable: 'إيقاف',
+        error: 'تعذر تحديث إشعارات المتصفح. حاول تاني.',
+      };
   return (
     <Card className="flex flex-col gap-4 p-6">
-      <CardHeader title="إشعارات المتصفح" />
+      <CardHeader title={labels.title} />
       <div className="flex flex-wrap items-center gap-3">
         <Bell className="size-5 text-ink-600" aria-hidden />
         <p className="flex-1 text-body text-ink-600">
           {!supported
-            ? 'المتصفح ده مش بيدعم الإشعارات هنا'
+            ? labels.unsupported
             : config.isPending
-              ? 'بنراجع الإعدادات…'
+              ? labels.loading
               : !config.data?.configured
-                ? 'الإرسال لسه مش متفعّل على السيرفر'
+                ? labels.unconfigured
                 : subscription.data
-                  ? 'الإشعارات مفعّلة على المتصفح ده'
-                  : 'استقبل تنبيهات حتى بعد قفل الصفحة'}
+                  ? labels.enabled
+                  : labels.available}
         </p>
         <Button
           variant="secondary"
@@ -47,15 +71,21 @@ export function PushSettings() {
           loading={change.isPending}
           onClick={() => change.mutate()}
         >
-          {subscription.data ? 'إيقاف' : 'تفعيل'}
+          {subscription.data ? labels.disable : labels.enable}
         </Button>
       </div>
       {change.isError && (
         <ErrorNote
-          message={change.error instanceof Error ? change.error.message : messageFor(change.error)}
+          message={
+            english
+              ? labels.error
+              : change.error instanceof Error
+                ? change.error.message
+                : messageFor(change.error)
+          }
         />
       )}
-      {config.isError && <ErrorNote message={messageFor(config.error)} />}
+      {config.isError && <ErrorNote message={english ? labels.error : messageFor(config.error)} />}
     </Card>
   );
 }

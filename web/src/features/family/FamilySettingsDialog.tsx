@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +20,7 @@ export function FamilySettingsDialog({
   onClose: () => void;
   onEdit: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const action = useFamilyAction();
   const [confirm, setConfirm] = useState<Confirmation | null>(null);
   const run = (input: FamilyAction, close = false) => {
@@ -51,19 +53,19 @@ export function FamilySettingsDialog({
                 action.reset();
               }}
             >
-              إلغاء
+              {tr('إلغاء')}
             </Button>
             <Button
               variant={confirm.type === 'sharing' ? 'brand' : 'danger'}
               loading={action.isPending}
               onClick={confirmAction}
             >
-              أكد
+              {tr('أكد')}
             </Button>
           </>
         ) : (
           <Button variant="secondary" onClick={onClose}>
-            اقفل
+            {tr('اقفل')}
           </Button>
         )
       }
@@ -75,14 +77,14 @@ export function FamilySettingsDialog({
           <>
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
-                <h3 className="text-body-strong">مشاركة مصاريفي</h3>
+                <h3 className="text-body-strong">{tr('مشاركة مصاريفي')}</h3>
                 <p className="text-caption text-ink-600">
                   لما تفعّل المشاركة، أعضاء العيلة يقدروا يشوفوا أسماء مصاريفك ومبالغها وتواريخها
                   وإجماليها في ميزانية البيت. تقدر توقفها في أي وقت.
                 </p>
               </div>
               <Toggle
-                label="مشاركة مصاريفي"
+                label={tr('مشاركة مصاريفي')}
                 checked={family.shareSpending}
                 disabled={action.isPending}
                 onChange={(checked) => {
@@ -97,7 +99,7 @@ export function FamilySettingsDialog({
               />
             </div>
             <section className="flex flex-col gap-2">
-              <h3 className="text-body-strong">أعضاء العيلة</h3>
+              <h3 className="text-body-strong">{tr('أعضاء العيلة')}</h3>
               {family.members.map((member) => (
                 <div
                   key={member.id}
@@ -124,7 +126,9 @@ export function FamilySettingsDialog({
                   )}
                 </div>
               ))}
-              <p className="text-caption text-ink-600">كل عضو بيتحكم في مشاركة مصاريفه بنفسه.</p>
+              <p className="text-caption text-ink-600">
+                {tr('كل عضو بيتحكم في مشاركة مصاريفه بنفسه.')}
+              </p>
             </section>
             {family.owner && (
               <Button variant="secondary" onClick={onEdit}>

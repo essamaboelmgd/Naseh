@@ -1,5 +1,6 @@
 import type { Budget } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
+import type { Locale } from '@/lib/i18n/translations';
 
 export const STATUS_BAR: Record<Budget['status'], string> = {
   ON_TRACK: 'bg-brand-500',
@@ -24,7 +25,8 @@ export const PERIOD_LABEL: Record<Budget['period'], string> = {
   MONTHLY: 'شهري',
 };
 
-export function daysLeftLabel(days: number) {
+export function daysLeftLabel(days: number, locale: Locale = 'ar') {
+  if (locale === 'en') return days <= 1 ? 'Last day' : `${formatCount(days)} days left`;
   if (days <= 1) return 'آخر يوم';
   if (days === 2) return 'فاضل يومين';
   if (days <= 10) return `فاضل ${formatCount(days)} أيام`;
@@ -39,7 +41,8 @@ export function tileBadge(budget: Pick<Budget, 'status' | 'percent'>) {
 }
 
 /** «11 يوم فاضلين», the chip over the phone hero. */
-export function daysRemainingLabel(days: number) {
+export function daysRemainingLabel(days: number, locale: Locale = 'ar') {
+  if (locale === 'en') return days <= 1 ? 'Last day' : `${formatCount(days)} days left`;
   if (days <= 1) return 'آخر يوم';
   if (days === 2) return 'يومين فاضلين';
   return `${formatCount(days)} ${days <= 10 ? 'أيام' : 'يوم'} فاضلين`;

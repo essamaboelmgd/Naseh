@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import type { FinancialPlan } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
@@ -5,11 +6,15 @@ import { formatAmount } from '@/lib/format';
 import { BUCKET_BAR, BUCKET_LABEL, splitLabel } from './plan-text';
 
 export function BucketsCard({ plan }: { plan: FinancialPlan }) {
+  const { t: tr } = useTranslation();
   const strategy = plan.strategies.find((item) => item.code === plan.settings.strategy);
   return (
     <Card className="flex min-w-0 flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-h3">قسمة مرتبك ({formatAmount(plan.income.expected)})</h2>
+        <h2 className="text-h3">
+          {tr('قسمة مرتبك (')}
+          {formatAmount(plan.income.expected)})
+        </h2>
         {strategy && (
           <span dir="ltr" className="text-caption-medium text-brand-600">
             {splitLabel(strategy.split)}

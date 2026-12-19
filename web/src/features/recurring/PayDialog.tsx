@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -9,6 +10,7 @@ import type { Recurring } from '@/lib/api/client';
 import { parsePounds, toPoundsText } from '@/lib/format';
 
 export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => void }) {
+  const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const pay = usePayRecurring();
   const usable = (accounts.data?.accounts ?? []).filter(
@@ -41,10 +43,10 @@ export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => v
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={pay.isPending} onClick={submit}>
-            ادفع
+            {tr('ادفع')}
           </Button>
         </>
       }
@@ -58,7 +60,7 @@ export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => v
         }}
       >
         <Select
-          label="ادفع من"
+          label={tr('ادفع من')}
           value={chosen}
           error={errors.accountId}
           options={[
@@ -71,7 +73,7 @@ export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => v
           }}
         />
         <Input
-          label="المبلغ"
+          label={tr('المبلغ')}
           inputMode="decimal"
           addon={currencyLabel(item.currency)}
           value={amount}

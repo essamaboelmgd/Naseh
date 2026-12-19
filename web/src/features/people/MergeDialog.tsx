@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -13,6 +14,7 @@ interface MergeDialogProps {
 }
 
 export function MergeDialog({ person, onMerged, onClose }: MergeDialogProps) {
+  const { t: tr } = useTranslation();
   const people = usePeople('');
   const merge = useMergePerson();
   const [intoId, setIntoId] = useState('');
@@ -35,21 +37,21 @@ export function MergeDialog({ person, onMerged, onClose }: MergeDialogProps) {
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={merge.isPending} onClick={submit}>
-            ادمج
+            {tr('ادمج')}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-5">
         <p className="text-body text-ink-600">
-          كل ديون {person.name} هتتنقل للشخص اللي تختاره، واسمه هيتحفظ كاسم تاني ليه. ده مينفعش
-          يتراجع عنه.
+          {tr('كل ديون')} {person.name}
+          {tr('هتتنقل للشخص اللي تختاره، واسمه هيتحفظ كاسم تاني ليه. ده مينفعش يتراجع عنه.')}
         </p>
         <Select
-          label="ادمجه في"
+          label={tr('ادمجه في')}
           value={intoId}
           error={error}
           options={[

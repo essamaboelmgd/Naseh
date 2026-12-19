@@ -1,6 +1,8 @@
 import { cn } from '@/lib/cn';
 import { formatAmount } from '@/lib/format';
-import { currencyLabel, formatSigned } from './labels';
+import { formatSigned } from './labels';
+import { useTranslation } from '@/lib/i18n/useTranslation';
+import { useBalancesHidden } from '@/features/settings/preferences';
 
 const SIZES = {
   xl: { number: 'text-number-xl', currency: 'text-h2 text-ink-600' },
@@ -17,6 +19,7 @@ interface MoneyProps {
   /** Reads as one Arabic sentence, sign first from the right, as the transaction lists write it. */
   inline?: boolean;
   className?: string;
+  privateBalance?: boolean;
 }
 
 /** A number with its currency beside it, the way the designs show money. */
@@ -27,16 +30,19 @@ export function Money({
   signed = false,
   inline = false,
   className,
+  privateBalance = false,
 }: MoneyProps) {
+  const hidden = useBalancesHidden();
+  const { currency: currencyName } = useTranslation();
   const tone = signed && value > 0 ? 'text-brand-600' : '';
   return (
     <span
       className={cn('tabular inline-flex items-baseline gap-1 whitespace-nowrap', tone, className)}
     >
       <span dir={inline ? undefined : 'ltr'} className={SIZES[size].number}>
-        {signed ? formatSigned(value) : formatAmount(value)}
+        {privateBalance && hidden ? '••••' : signed ? formatSigned(value) : formatAmount(value)}
       </span>
-      <span className={SIZES[size].currency}>{currencyLabel(currency)}</span>
+      <span className={SIZES[size].currency}>{currencyName(currency)}</span>
     </span>
   );
 }

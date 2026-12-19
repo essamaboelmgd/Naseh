@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, Info } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
@@ -31,10 +32,11 @@ export function SplitShares({
   split: SplitDetail;
   onSettle: (participant: SplitParticipant) => void;
 }) {
+  const { t: tr } = useTranslation();
   const note = owedNote(split);
   return (
     <Card className="flex min-w-0 flex-col gap-3.5 p-6 lg:w-[400px] lg:shrink-0">
-      <CardHeader title="نصيب كل واحد" />
+      <CardHeader title={tr('نصيب كل واحد')} />
       <ul className="flex flex-col gap-4">
         {split.participants.map((participant, slot) => {
           const state = stateLine(participant);
@@ -71,7 +73,7 @@ export function SplitShares({
                     onSettle(participant);
                   }}
                 >
-                  سجّل إنه دفع
+                  {tr('سجّل إنه دفع')}
                 </Button>
               )}
               <Money value={participant.share} currency={split.currency} size="s" />

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, MessageSquare, Mic, Plus, ReceiptText, Send, Settings2 } from 'lucide-react';
 import { useState } from 'react';
@@ -65,6 +66,7 @@ async function sourcePage(source: CaptureCandidate['source'], page: number) {
 }
 
 function ActivityList({ items }: { items: CaptureCandidate[] }) {
+  const { t: tr, dates, currency, locale } = useTranslation();
   return (
     <Card className="px-4 py-1 sm:px-5">
       {items.length ? (
@@ -87,16 +89,17 @@ function ActivityList({ items }: { items: CaptureCandidate[] }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-body-strong">
-                    {item.title || item.sender || sourceLabel(item.source)}
+                    {item.title || item.sender || tr(sourceLabel(item.source))}
                   </p>
                   <p className="text-caption text-ink-600">
-                    {item.sender || sourceLabel(item.source)} · {formatDay(item.occurredAt)}
+                    {item.sender || tr(sourceLabel(item.source))} ·{' '}
+                    {locale === 'en' ? dates.date(item.occurredAt) : formatDay(item.occurredAt)}
                   </p>
                 </div>
                 <span className={item.type === 'INCOME' ? 'text-brand-600' : 'text-ink-900'}>
                   <bdi>
                     {item.type === 'INCOME' ? '+' : '−'}{' '}
-                    {formatPiastres(item.amount, item.currency === 'EGP' ? 'ج.م' : item.currency)}
+                    {formatPiastres(item.amount, currency(item.currency))}
                   </bdi>
                 </span>
               </li>
@@ -104,21 +107,22 @@ function ActivityList({ items }: { items: CaptureCandidate[] }) {
           })}
         </ul>
       ) : (
-        <p className="py-4 text-caption text-ink-600">مفيش عمليات هنا لسه.</p>
+        <p className="py-4 text-caption text-ink-600">{tr('مفيش عمليات هنا لسه.')}</p>
       )}
     </Card>
   );
 }
 
 function IntegrationSettings() {
+  const { t: tr } = useTranslation();
   return (
     <div className="flex flex-col gap-2">
       {['رسائل البنوك', 'الصوت', 'تليجرام'].map((label) => (
         <div key={label} className="flex items-center gap-3 py-2">
           <MessageSquare className="size-4 shrink-0 text-ink-600" aria-hidden />
-          <span className="min-w-0 flex-1 text-body">{label}</span>
-          <span className="text-caption text-ink-600">غير متاح على الويب</span>
-          <Toggle label={label} checked={false} disabled onChange={() => undefined} />
+          <span className="min-w-0 flex-1 text-body">{tr(label)}</span>
+          <span className="text-caption text-ink-600">{tr('غير متاح على الويب')}</span>
+          <Toggle label={tr(label)} checked={false} disabled onChange={() => undefined} />
         </div>
       ))}
     </div>
@@ -127,6 +131,7 @@ function IntegrationSettings() {
 
 /** Smart capture review and statement import. Mount inside the authenticated user shell. */
 export function CapturePage() {
+  const { t: tr, dir } = useTranslation();
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const shortcut = shortcutFor(params.get('source'));
@@ -228,12 +233,12 @@ export function CapturePage() {
     : tab !== 'telegram' && (page > 1 || current.total > current.pageSize);
 
   return (
-    <section dir="rtl" className="flex min-w-0 flex-col gap-5">
+    <section dir={dir} className="flex min-w-0 flex-col gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-h1">التسجيل التلقائي</h1>
+          <h1 className="text-h1">{tr('التسجيل التلقائي')}</h1>
           <p className="text-body text-ink-600">
-            راجع رسائل البنوك وكشوف الحساب والإيصالات قبل تسجيلها.
+            {tr('راجع رسائل البنوك وكشوف الحساب والإيصالات قبل تسجيلها.')}
           </p>
         </div>
         <Button
@@ -243,10 +248,10 @@ export function CapturePage() {
             setSettings(true);
           }}
         >
-          إعدادات القراءة
+          {tr('إعدادات القراءة')}
         </Button>
       </header>
-      <nav aria-label="أقسام التسجيل" className="flex flex-wrap gap-1">
+      <nav aria-label={tr('أقسام التسجيل')} className="flex flex-wrap gap-1">
         {TABS.map(({ id, label }) => (
           <button
             key={id}
@@ -265,7 +270,7 @@ export function CapturePage() {
               selectTab(id);
             }}
           >
-            {label}
+            {tr(label)}
             {id === 'review'
               ? ` (${pending.data.total})`
               : id === 'recorded'
@@ -287,7 +292,7 @@ export function CapturePage() {
               setNotice('');
             }}
           >
-            اقفل
+            {tr('اقفل')}
           </button>
         </p>
       )}
@@ -302,7 +307,8 @@ export function CapturePage() {
               >
                 <MessageSquare className="size-[18px] shrink-0 text-brand-600" aria-hidden />
                 <span>
-                  عندك {pending.data.total} عملية محتاجة مراجعة. اختار الفئة وأكّد التسجيل.
+                  {tr('عندك')} {pending.data.total}
+                  {tr('عملية محتاجة مراجعة. اختار الفئة وأكّد التسجيل.')}
                 </span>
               </div>
               {pending.data.items.map((item) => (
@@ -321,7 +327,7 @@ export function CapturePage() {
                 />
               ))}
               {pending.data.items.length === 0 && (
-                <Card className="p-5 text-ink-600">مفيش عمليات محتاجة مراجعة دلوقتي.</Card>
+                <Card className="p-5 text-ink-600">{tr('مفيش عمليات محتاجة مراجعة دلوقتي.')}</Card>
               )}
             </>
           )}
@@ -342,7 +348,7 @@ export function CapturePage() {
               {(tab === 'receipt' || tab === 'sms' || tab === 'voice') && (
                 <>
                   <p className="text-caption text-ink-600">
-                    القراءة التلقائية مش متاحة على الويب. تقدر تضيف البيانات يدويًا للمراجعة.
+                    {tr('القراءة التلقائية مش متاحة على الويب. تقدر تضيف البيانات يدويًا للمراجعة.')}
                   </p>
                   <Button
                     className="self-start"
@@ -351,7 +357,7 @@ export function CapturePage() {
                       openManual(tab);
                     }}
                   >
-                    ضيف بيانات يدويًا
+                    {tr('ضيف بيانات يدويًا')}
                   </Button>
                 </>
               )}
@@ -376,7 +382,7 @@ export function CapturePage() {
                   goPage(page - 1);
                 }}
               >
-                السابق
+                {tr('السابق')}
               </Button>
               <span className="text-caption text-ink-600">صفحة {page}</span>
               <Button
@@ -389,14 +395,14 @@ export function CapturePage() {
                   goPage(page + 1);
                 }}
               >
-                التالي
+                {tr('التالي')}
               </Button>
             </div>
           )}
           {tab === 'review' && (
             <>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <h2 className="text-h3">آخر اللي اتسجل</h2>
+                <h2 className="text-h3">{tr('آخر اللي اتسجل')}</h2>
                 <button
                   type="button"
                   className="text-caption-medium text-brand-600"
@@ -432,7 +438,7 @@ export function CapturePage() {
                     {importResult.staged} جديدة · {importResult.duplicates} مكررة
                   </p>
                 </div>
-                <Badge tone="brand">خلص</Badge>
+                <Badge tone="brand">{tr('خلص')}</Badge>
               </div>
               {importResult.staged > 0 && (
                 <Button
@@ -441,7 +447,7 @@ export function CapturePage() {
                     selectTab('review');
                   }}
                 >
-                  افتح قائمة المراجعة
+                  {tr('افتح قائمة المراجعة')}
                 </Button>
               )}
             </Card>
@@ -462,7 +468,7 @@ export function CapturePage() {
       </div>
       <Dialog
         open={settings}
-        title="إعدادات القراءة"
+        title={tr('إعدادات القراءة')}
         onClose={() => {
           setSettings(false);
         }}
@@ -476,7 +482,7 @@ export function CapturePage() {
               setSettings(false);
             }}
           >
-            ضيف رسالة يدويًا
+            {tr('ضيف رسالة يدويًا')}
           </Link>
           <Link
             className="text-caption-medium text-brand-600 underline"
@@ -485,7 +491,7 @@ export function CapturePage() {
               setSettings(false);
             }}
           >
-            ضيف عملية صوت يدويًا
+            {tr('ضيف عملية صوت يدويًا')}
           </Link>
         </div>
       </Dialog>

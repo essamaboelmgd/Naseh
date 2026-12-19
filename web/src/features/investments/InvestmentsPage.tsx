@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Bell, Plus, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -24,10 +25,11 @@ import { SelectedPanel } from './SelectedPanel';
 import { EMPTY_TEXT, TABS, inTab, parseTab, type InvestmentTab } from './investment-tabs';
 
 function DesktopTabs({ tab, onTab }: { tab: InvestmentTab; onTab: (tab: InvestmentTab) => void }) {
+  const { t: tr } = useTranslation();
   return (
     <div
       role="radiogroup"
-      aria-label="نوع الاستثمار"
+      aria-label={tr('نوع الاستثمار')}
       className="inline-flex h-[43px] items-center gap-1 self-start rounded-pill border border-line-default bg-bg-surface px-1"
     >
       {TABS.map((item) => (
@@ -46,7 +48,7 @@ function DesktopTabs({ tab, onTab }: { tab: InvestmentTab; onTab: (tab: Investme
               : 'text-caption-medium text-ink-600 hover:text-ink-900',
           )}
         >
-          {item.label}
+          {tr(item.label)}
         </button>
       ))}
     </div>
@@ -62,10 +64,11 @@ function PhoneStats({
   profit: number;
   profitBp: number | null;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <div className="grid grid-cols-2 gap-3.5">
       <Card className="flex flex-col items-start gap-1 p-4">
-        <span className="text-caption text-ink-600">العائد الكلي</span>
+        <span className="text-caption text-ink-600">{tr('العائد الكلي')}</span>
         <Money value={profit} size="m" signed className={profit < 0 ? 'text-danger-500' : ''} />
         {profitBp !== null && (
           <span dir="ltr" className="text-caption text-ink-600">
@@ -74,7 +77,7 @@ function PhoneStats({
         )}
       </Card>
       <Card className="flex flex-col items-start gap-1 p-4">
-        <span className="text-caption text-ink-600">قيمة استثماراتك</span>
+        <span className="text-caption text-ink-600">{tr('قيمة استثماراتك')}</span>
         <Money value={value} size="m" />
       </Card>
     </div>
@@ -82,6 +85,7 @@ function PhoneStats({
 }
 
 export function InvestmentsPage() {
+  const { t: tr } = useTranslation();
   const [params, setParams] = useSearchParams();
   const tab = parseTab(params.get('tab'));
   const desktop = useMediaQuery('(min-width: 1024px)');
@@ -116,24 +120,24 @@ export function InvestmentsPage() {
   return (
     <>
       <PageHeader
-        title="استثماراتك"
-        description="أسهم البورصة المصرية، شهادات وكريبتو"
+        title={tr('استثماراتك')}
+        description={tr('أسهم البورصة المصرية، شهادات وكريبتو')}
         className="max-lg:mb-3.5 max-lg:flex-nowrap"
         action={
           desktop ? (
             <>
               <Link to="/price-alerts" className={buttonClass({ variant: 'secondary' })}>
-                تنبيهات الأسعار
+                {tr('تنبيهات الأسعار')}
                 <Bell aria-hidden />
               </Link>
               <Button icon={<Plus />} onClick={add}>
-                ضيف استثمار
+                {tr('ضيف استثمار')}
               </Button>
             </>
           ) : (
             <button
               type="button"
-              aria-label="ضيف استثمار"
+              aria-label={tr('ضيف استثمار')}
               onClick={add}
               className="grid size-10 place-items-center rounded-full bg-ink-900 text-white"
             >
@@ -147,9 +151,9 @@ export function InvestmentsPage() {
         <Card>
           <EmptyState
             icon={<TrendingUp className="size-6" />}
-            title="لسه مفيش استثمارات"
-            body={EMPTY_TEXT.all}
-            action={<Button onClick={add}>ضيف أول استثمار</Button>}
+            title={tr('لسه مفيش استثمارات')}
+            body={tr(EMPTY_TEXT.all)}
+            action={<Button onClick={add}>{tr('ضيف أول استثمار')}</Button>}
           />
         </Card>
       ) : (
@@ -163,9 +167,9 @@ export function InvestmentsPage() {
             <>
               <Segmented
                 block
-                label="نوع الاستثمار"
+                label={tr('نوع الاستثمار')}
                 value={tab}
-                options={TABS}
+                options={TABS.map((item) => ({ ...item, label: tr(item.label) }))}
                 onChange={changeTab}
               />
               <PhoneStats
@@ -179,8 +183,8 @@ export function InvestmentsPage() {
             <Card>
               <EmptyState
                 icon={<TrendingUp className="size-6" />}
-                title="مفيش حاجة هنا"
-                body={EMPTY_TEXT[tab]}
+                title={tr('مفيش حاجة هنا')}
+                body={tr(EMPTY_TEXT[tab])}
               />
             </Card>
           ) : desktop ? (
@@ -207,11 +211,11 @@ export function InvestmentsPage() {
           ) : tab === 'all' ? (
             <>
               <PhoneGroup
-                title="أسهم البورصة المصرية"
+                title={tr('أسهم البورصة المصرية')}
                 holdings={list.filter((holding) => holding.kind === 'STOCK')}
               />
               <PhoneGroup
-                title="شهادات وكريبتو"
+                title={tr('شهادات وكريبتو')}
                 holdings={list.filter((holding) => holding.kind !== 'STOCK')}
               />
             </>

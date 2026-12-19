@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { AssetTile } from '@/features/holdings/AssetTile';
@@ -37,6 +38,7 @@ function Row({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const Icon = KIND_ICON[holding.kind];
   const cost =
     holding.kind === 'CERTIFICATE' ? holding.certificate?.principal : holding.averageCost;
@@ -52,7 +54,9 @@ function Row({
           <AssetTile icon={Icon} tone={KIND_TONE[holding.kind]} />
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-body-strong">{holdingTitle(holding)}</span>
-            <span className="truncate text-caption text-ink-600">{holdingSubtitle(holding)}</span>
+            <span className="truncate text-caption text-ink-600">
+              {tr(holdingSubtitle(holding))}
+            </span>
           </span>
         </span>
         <span className="text-body">{quantityText(holding)}</span>
@@ -87,18 +91,19 @@ export function HoldingsTable({
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="min-w-0 px-4 pt-4 pb-2">
       <div
         className={cn(COLUMNS, 'rounded-sm bg-bg-soft py-2.5 text-caption-medium text-ink-600')}
         aria-hidden
       >
-        <span>الأصل</span>
-        <span>الكمية</span>
-        <span>متوسط الشراء</span>
-        <span>السعر الحالي</span>
-        <span className="text-end">القيمة</span>
-        <span className="text-end">الربح</span>
+        <span>{tr('الأصل')}</span>
+        <span>{tr('الكمية')}</span>
+        <span>{tr('متوسط الشراء')}</span>
+        <span>{tr('السعر الحالي')}</span>
+        <span className="text-end">{tr('القيمة')}</span>
+        <span className="text-end">{tr('الربح')}</span>
       </div>
       <ul>
         {holdings.map((holding) => (

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { LogOut, PiggyBank, Shield, HandCoins } from 'lucide-react';
 import { ACCOUNT_MENU } from '@/app/nav';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -7,6 +8,7 @@ import { useMe, useSignOut } from '@/features/auth/session-hooks';
 
 /** The phone's way to everything without a tab, opened from the avatar on the home screen. */
 export function MorePage() {
+  const { t: tr } = useTranslation();
   const me = useMe();
   const signOut = useSignOut();
   const links = [
@@ -17,10 +19,10 @@ export function MorePage() {
   ];
   return (
     <>
-      <PageHeader title="المزيد" />
+      <PageHeader title={tr('المزيد')} />
       <Card className="flex flex-col divide-y divide-line-default overflow-hidden lg:max-w-xl">
         {links.map((item) => (
-          <MenuRow key={item.to} to={item.to} label={item.label} icon={item.icon} />
+          <MenuRow key={item.to} to={item.to} label={tr(item.label)} icon={item.icon} />
         ))}
         <button
           type="button"
@@ -30,7 +32,7 @@ export function MorePage() {
           <span className="grid size-10 place-items-center rounded-full bg-danger-50">
             <LogOut className="size-5" aria-hidden />
           </span>
-          <span className="text-body-strong">خروج</span>
+          <span className="text-body-strong">{tr('خروج')}</span>
         </button>
       </Card>
     </>

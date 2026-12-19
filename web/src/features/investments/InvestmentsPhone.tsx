@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -32,6 +33,7 @@ function caption(holding: Holding) {
 }
 
 function PhoneRow({ holding }: { holding: Holding }) {
+  const { t: tr } = useTranslation();
   const Icon = KIND_ICON[holding.kind];
   const rate = holding.certificate?.annualRateBp;
   return (
@@ -48,7 +50,8 @@ function PhoneRow({ holding }: { holding: Holding }) {
           </span>
           {holding.kind === 'CERTIFICATE' && rate ? (
             <Badge tone="brand">
-              <span dir="ltr">+ {formatBp(rate)}</span> سنوي
+              <span dir="ltr">+ {formatBp(rate)}</span>
+              {tr('سنوي')}
             </Badge>
           ) : (
             <ChangeBadge bp={holding.profitBp} icon />

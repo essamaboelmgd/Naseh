@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { chipClass } from '@/components/ui/chip-style';
@@ -26,6 +27,7 @@ function ordered(categories: readonly Category[]) {
 }
 
 export function CategoryPicker({ categories, kind, value, error, onChange }: CategoryPickerProps) {
+  const { t: translateCopy } = useTranslation();
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const phone = useMediaQuery('(max-width: 639px)');
@@ -37,7 +39,7 @@ export function CategoryPicker({ categories, kind, value, error, onChange }: Cat
   return (
     <div className="flex flex-col gap-[18px] max-sm:gap-2.5">
       <div className="flex items-center justify-between">
-        <span className="text-caption-medium max-sm:text-h3">الفئة</span>
+        <span className="text-caption-medium max-sm:text-h3">{translateCopy('الفئة')}</span>
         {phone && (
           <button
             type="button"
@@ -47,11 +49,11 @@ export function CategoryPicker({ categories, kind, value, error, onChange }: Cat
             }}
             className="text-caption-medium text-brand-600"
           >
-            {expanded ? 'أقل' : 'كل الفئات'}
+            {expanded ? translateCopy('أقل') : translateCopy('كل الفئات')}
           </button>
         )}
       </div>
-      <div role="radiogroup" aria-label="الفئة" className="flex flex-wrap gap-2">
+      <div role="radiogroup" aria-label={translateCopy('الفئة')} className="flex flex-wrap gap-2">
         {shown.map((category) => {
           const Icon = CATEGORY_ICONS[category.icon];
           return (
@@ -80,7 +82,7 @@ export function CategoryPicker({ categories, kind, value, error, onChange }: Cat
           className={chipClass(false)}
         >
           <Plus aria-hidden />
-          فئة
+          {translateCopy('فئة')}
         </button>
       </div>
       {adding && (

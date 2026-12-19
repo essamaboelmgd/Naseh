@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -35,6 +36,7 @@ interface CodeStepProps {
 }
 
 export function CodeStep({ phone, resendAt, onBack, onResent }: CodeStepProps) {
+  const { t: tr } = useTranslation();
   const [code, setCode] = useState('');
   const secondsLeft = useCountdown(resendAt);
   const complete = useCompleteSignIn();
@@ -76,7 +78,7 @@ export function CodeStep({ phone, resendAt, onBack, onResent }: CodeStepProps) {
           <ArrowRight className="size-4" aria-hidden />
           غيّر الرقم
         </button>
-        <h1 className="text-h1 lg:text-[44px] lg:leading-[1.1]">اكتب الكود</h1>
+        <h1 className="text-h1 lg:text-[44px] lg:leading-[1.1]">{tr('اكتب الكود')}</h1>
         <p className="text-body text-ink-600">
           بعتنا كود من 6 أرقام على{' '}
           <span dir="ltr" className="tabular font-semibold text-ink-900">
@@ -93,7 +95,7 @@ export function CodeStep({ phone, resendAt, onBack, onResent }: CodeStepProps) {
         }}
       >
         <CodeInput
-          label="كود الدخول"
+          label={tr('كود الدخول')}
           value={code}
           onChange={change}
           invalid={verify.isError}
@@ -116,14 +118,14 @@ export function CodeStep({ phone, resendAt, onBack, onResent }: CodeStepProps) {
           loading={verify.isPending}
           disabled={code.length !== 6}
         >
-          ادخل
+          {tr('ادخل')}
         </Button>
       </form>
 
       <p className="text-center text-caption text-ink-600">
         {secondsLeft > 0 ? (
           <>
-            تقدر تطلب كود تاني بعد <span className="tabular">{secondsLeft}</span> ثانية
+            {tr('تقدر تطلب كود تاني بعد')} <span className="tabular">{secondsLeft}</span> ثانية
           </>
         ) : (
           <button

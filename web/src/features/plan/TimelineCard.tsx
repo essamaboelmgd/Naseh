@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { createElement } from 'react';
 import {
   Calendar,
@@ -57,11 +58,12 @@ function Dot({ item }: { item: Timeline }) {
 }
 
 export function TimelineCard({ plan }: { plan: FinancialPlan }) {
+  const { t: tr } = useTranslation();
   const items = plan.timeline;
   return (
     <Card className="flex min-w-0 flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-h3">شهرك من يوم القبض</h2>
+        <h2 className="text-h3">{tr('شهرك من يوم القبض')}</h2>
         <span className="text-caption-medium text-brand-600">
           {formatKey(plan.period.start.slice(0, 10))} ← {formatKey(plan.period.end.slice(0, 10))}
         </span>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronDown, ChevronLeft } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
@@ -21,6 +22,7 @@ export function PhoneStep({
 }: {
   onSent: (phone: string, resendInSeconds: number) => void;
 }) {
+  const { t: tr } = useTranslation();
   const [phone, setPhone] = useState('');
 
   const request = useMutation({
@@ -48,7 +50,7 @@ export function PhoneStep({
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <FieldShell
         roomy
-        label="رقم الموبايل"
+        label={tr('رقم الموبايل')}
         hint="هنبعتلك كود من 6 أرقام في رسالة."
         error={fieldError}
       >

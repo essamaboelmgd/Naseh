@@ -1,16 +1,18 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { GoalBar } from '@/features/goals/GoalBar';
 import type { Goal } from '@/lib/api/client';
 import { formatAmount } from '@/lib/format';
 
 export function GoalsCard({ goals }: { goals: Goal[] }) {
+  const { t: tr } = useTranslation();
   return (
     <section
-      aria-label="أهدافك"
+      aria-label={tr('أهدافك')}
       className="flex flex-col gap-4 rounded-md bg-ink-900 p-5 text-white"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-h3">أهدافك</h2>
+        <h2 className="text-h3">{tr('أهدافك')}</h2>
         <Link to="/goals" className="text-caption-medium text-accent-500">
           {goals.length > 0 ? '+ هدف' : 'ضيف هدف'}
         </Link>

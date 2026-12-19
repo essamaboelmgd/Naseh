@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Bell, Coins, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -27,13 +28,14 @@ const GOLD_GRADIENT = 'linear-gradient(160deg, #FFD97A 0%, #F5B83D 100%)';
 const gramsText = (grams: string) => `${formatQuantity(grams)} جرام`;
 
 function GoldHero({ gold }: { gold: GoldOverview }) {
+  const { t: tr } = useTranslation();
   return (
     <section
-      aria-label="قيمة دهبك"
+      aria-label={tr('قيمة دهبك')}
       className="flex flex-col gap-3 rounded-lg p-6 text-ink-900 lg:p-7"
       style={{ backgroundImage: GOLD_GRADIENT }}
     >
-      <p className="text-body-strong">قيمة دهبك النهارده</p>
+      <p className="text-body-strong">{tr('قيمة دهبك النهارده')}</p>
       <p className="tabular flex items-baseline gap-2.5 font-bold">
         <span dir="ltr" className="text-[48px] leading-[1.1] tracking-[-0.02em] lg:text-[56px]">
           {formatAmount(gold.value)}
@@ -46,12 +48,13 @@ function GoldHero({ gold }: { gold: GoldOverview }) {
         </span>
         {gold.weekChangeBp !== null && (
           <span className="flex items-center gap-1 rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
-            <span dir="ltr">{formatSignedBp(gold.weekChangeBp)}</span> الأسبوع ده
+            <span dir="ltr">{formatSignedBp(gold.weekChangeBp)}</span>
+            {tr('الأسبوع ده')}
           </span>
         )}
         {gold.cost > 0 && (
           <span className="rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
-            الربح {formatSigned(gold.profit)} ج.م
+            {tr('الربح')} {formatSigned(gold.profit)} ج.م
           </span>
         )}
       </div>
@@ -70,6 +73,7 @@ function PriceRow({
   price: number | null;
   dayChange: { amount: number } | null;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <li className="flex items-center gap-3 py-3.5">
       <AssetTile icon={Coins} tone="amber" />
@@ -79,7 +83,7 @@ function PriceRow({
       </span>
       <span className="flex flex-col items-start gap-0.5">
         {price === null ? (
-          <span className="text-body text-ink-600">لسه مفيش سعر</span>
+          <span className="text-body text-ink-600">{tr('لسه مفيش سعر')}</span>
         ) : (
           <Money value={price} size="s" />
         )}
@@ -91,7 +95,8 @@ function PriceRow({
                 : 'text-caption-medium text-brand-600'
             }
           >
-            {formatSigned(dayChange.amount)} النهارده
+            {formatSigned(dayChange.amount)}
+            {tr('النهارده')}
           </span>
         )}
       </span>
@@ -100,10 +105,11 @@ function PriceRow({
 }
 
 function PricesCard({ gold }: { gold: GoldOverview }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="px-5 py-5">
       <CardHeader
-        title="سعر الجرام النهارده"
+        title={tr('سعر الجرام النهارده')}
         description={
           gold.asOf ? `آخر تحديث ${formatTime(gold.asOf)}${gold.stale ? ' · قديم' : ''}` : undefined
         }
@@ -119,7 +125,7 @@ function PricesCard({ gold }: { gold: GoldOverview }) {
           />
         ))}
         <PriceRow
-          title="جنيه دهب"
+          title={tr('جنيه دهب')}
           caption={
             Number(gold.pound.pieces) > 0
               ? `معاك ${formatQuantity(gold.pound.pieces)}`
@@ -134,19 +140,22 @@ function PricesCard({ gold }: { gold: GoldOverview }) {
 }
 
 function AlertsCard({ gold, onNew }: { gold: GoldOverview; onNew: () => void }) {
+  const { t: tr } = useTranslation();
   const update = useUpdateAlert();
   return (
     <Card className="px-5 py-5">
       <CardHeader
-        title="تنبيهات الدهب"
+        title={tr('تنبيهات الدهب')}
         action={
           <Button size="sm" variant="secondary" icon={<Plus />} onClick={onNew}>
-            تنبيه
+            {tr('تنبيه')}
           </Button>
         }
       />
       {gold.alerts.length === 0 ? (
-        <p className="py-4 text-body text-ink-600">مفيش تنبيهات. حدد سعر وهننبهك لما يوصله.</p>
+        <p className="py-4 text-body text-ink-600">
+          {tr('مفيش تنبيهات. حدد سعر وهننبهك لما يوصله.')}
+        </p>
       ) : (
         <ul className="mt-2 divide-y divide-line-default">
           {gold.alerts.map((alert) => (
@@ -170,7 +179,7 @@ function AlertsCard({ gold, onNew }: { gold: GoldOverview; onNew: () => void }) 
         to="/price-alerts"
         className="mt-2 inline-block text-caption-medium text-brand-600 hover:underline"
       >
-        كل التنبيهات
+        {tr('كل التنبيهات')}
       </Link>
     </Card>
   );
@@ -185,15 +194,16 @@ function HoldingsCard({
   onBuy: (holding: Holding) => void;
   onSell: (holding: Holding) => void;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="px-5 py-5">
-      <CardHeader title="دهبك" />
+      <CardHeader title={tr('دهبك')} />
       <ul className="mt-2 divide-y divide-line-default">
         {holdings.map((holding) => (
           <li key={holding.id} className="flex flex-wrap items-center gap-3 py-3.5">
             <Link to={`/holdings/${holding.id}`} className="flex min-w-0 flex-1 flex-col">
               <span className="text-body-strong">{quantityLabel(holding)}</span>
-              <span className="text-caption text-ink-600">{holdingSubtitle(holding)}</span>
+              <span className="text-caption text-ink-600">{tr(holdingSubtitle(holding))}</span>
             </Link>
             <span className="flex flex-col items-start gap-1">
               <Money value={holding.value} size="s" />
@@ -206,7 +216,7 @@ function HoldingsCard({
                 onBuy(holding);
               }}
             >
-              اشتريت
+              {tr('اشتريت')}
             </Button>
             <Button
               size="sm"
@@ -225,6 +235,7 @@ function HoldingsCard({
 }
 
 export function GoldPage() {
+  const { t: tr } = useTranslation();
   const overview = useGold();
   const [adding, setAdding] = useState(false);
   const [alerting, setAlerting] = useState(false);
@@ -240,16 +251,16 @@ export function GoldPage() {
   return (
     <>
       <PageHeader
-        title="دهب"
-        description="الدهب بسعر النهارده، بالعيار"
+        title={tr('دهب')}
+        description={tr('الدهب بسعر النهارده، بالعيار')}
         action={
           <>
             <Link to="/price-alerts" className={buttonClass({ variant: 'secondary' })}>
-              تنبيهات الأسعار
+              {tr('تنبيهات الأسعار')}
               <Bell aria-hidden />
             </Link>
             <Button icon={<Plus />} onClick={add}>
-              اشتريت دهب
+              {tr('اشتريت دهب')}
             </Button>
           </>
         }
@@ -257,7 +268,7 @@ export function GoldPage() {
       <div className="flex flex-col gap-5">
         {!gold.hasPrice && (
           <p className="rounded-field bg-warning-50 px-4 py-3 text-caption-medium text-warning-700">
-            لسه مفيش سعر متسجل للدهب. القيمة على أساس اللي دفعته لحد ما السعر يتسجل.
+            {tr('لسه مفيش سعر متسجل للدهب. القيمة على أساس اللي دفعته لحد ما السعر يتسجل.')}
           </p>
         )}
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
@@ -267,9 +278,9 @@ export function GoldPage() {
               <Card>
                 <EmptyState
                   icon={<Coins className="size-6" />}
-                  title="لسه معندكش دهب مسجل"
+                  title={tr('لسه معندكش دهب مسجل')}
                   body="سجّل الجرامات أو الجنيهات اللي اشتريتها وشوف قيمتها بسعر النهارده."
-                  action={<Button onClick={add}>اشتريت دهب</Button>}
+                  action={<Button onClick={add}>{tr('اشتريت دهب')}</Button>}
                 />
               </Card>
             ) : (

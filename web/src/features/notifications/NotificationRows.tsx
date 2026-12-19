@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Bell, CalendarDays, ChartNoAxesCombined, TriangleAlert } from 'lucide-react';
 import { formatTime } from '@/lib/format';
 
@@ -24,6 +25,7 @@ export function NotificationRows({
   items: Notice[];
   onRead: (id: string) => void;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <div className="flex flex-col">
       {items.map((item) => {
@@ -45,7 +47,7 @@ export function NotificationRows({
             <span className="flex shrink-0 flex-col items-center gap-1 text-micro text-ink-400">
               {formatTime(item.createdAt)}
               {!item.read && (
-                <span className="size-2 rounded-full bg-brand-500" aria-label="غير مقروء" />
+                <span className="size-2 rounded-full bg-brand-500" aria-label={tr('غير مقروء')} />
               )}
             </span>
           </button>

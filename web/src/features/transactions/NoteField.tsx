@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
@@ -6,6 +7,7 @@ import { messageFor, type Transaction } from '@/lib/api/client';
 
 /** Saves when the field loses focus. Debt entries are edited from their debt. */
 export function NoteField({ transaction }: { transaction: Transaction }) {
+  const { t: translateCopy } = useTranslation();
   const update = useUpdateTransaction();
   const [note, setNote] = useState(transaction.note ?? '');
 
@@ -17,13 +19,13 @@ export function NoteField({ transaction }: { transaction: Transaction }) {
   return (
     <div className="flex flex-col gap-1.5">
       <label className="flex flex-col gap-1.5">
-        <span className="text-caption-medium">ملاحظة</span>
+        <span className="text-caption-medium">{translateCopy('ملاحظة')}</span>
         <span className="flex h-13 items-center gap-2.5 rounded-field bg-bg-soft px-4 focus-within:ring-[1.5px] focus-within:ring-brand-500">
           <Pencil className="size-[18px] shrink-0 text-ink-400" aria-hidden />
           <input
             value={note}
             maxLength={280}
-            placeholder="اكتب ملاحظة"
+            placeholder={translateCopy('اكتب ملاحظة')}
             readOnly={transaction.debt !== null}
             onChange={(event) => {
               setNote(event.target.value);

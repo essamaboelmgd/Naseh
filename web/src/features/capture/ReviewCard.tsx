@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, CircleHelp, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -22,6 +23,7 @@ export function ReviewCard({
   onConfirm: (body: ConfirmCapture) => void;
   onDismiss: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const eligible = accounts.filter(
     (account) => !account.archived && account.currency === item.currency,
   );
@@ -53,11 +55,11 @@ export function ReviewCard({
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="break-words text-body-strong">
-                {item.title || item.sender || sourceLabel(item.source)}
+                {item.title || item.sender || tr(sourceLabel(item.source))}
               </h3>
               <p className="text-caption text-ink-600">
-                {sourceName || sourceLabel(item.source)} ·{' '}
-                {item.type === 'INCOME' ? 'دخل' : 'مصروف'} · {formatDate(item.occurredAt)}
+                {sourceName || tr(sourceLabel(item.source))} ·{' '}
+                {item.type === 'INCOME' ? tr('دخل') : tr('مصروف')} · {formatDate(item.occurredAt)}
               </p>
             </div>
             <strong
@@ -72,7 +74,11 @@ export function ReviewCard({
             </strong>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <div role="radiogroup" aria-label="فئة العملية" className="flex flex-wrap gap-1.5">
+            <div
+              role="radiogroup"
+              aria-label={tr('فئة العملية')}
+              className="flex flex-wrap gap-1.5"
+            >
               {shown.map((category) => {
                 const Icon = CATEGORY_ICONS[category.icon];
                 return (
@@ -102,7 +108,7 @@ export function ReviewCard({
                   setExpanded(!expanded);
                 }}
               >
-                {expanded ? 'أقل' : 'كل الفئات'}
+                {expanded ? tr('أقل') : 'كل الفئات'}
               </button>
             )}
             <button
@@ -111,21 +117,22 @@ export function ReviewCard({
               onClick={onDismiss}
               className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-bg-soft px-3 text-caption-medium text-ink-900 hover:bg-line-default disabled:opacity-50"
             >
-              <X className="size-4" aria-hidden /> تجاهل
+              <X className="size-4" aria-hidden />
+              {tr('تجاهل')}
             </button>
           </div>
           {!choices.length && (
-            <p className="text-caption text-ink-600">مفيش فئات متاحة للنوع ده.</p>
+            <p className="text-caption text-ink-600">{tr('مفيش فئات متاحة للنوع ده.')}</p>
           )}
           {categoryId && (
             <div className="flex flex-wrap items-center gap-2">
               {lockedAccount || eligible.length === 1 ? (
                 <span className="text-caption text-ink-600">
-                  الحساب · {account?.name ?? 'غير متاح'}
+                  {tr('الحساب ·')} {account?.name ?? 'غير متاح'}
                 </span>
               ) : (
                 <label className="flex items-center gap-2 text-caption text-ink-600">
-                  الحساب
+                  {tr('الحساب')}
                   <select
                     className="h-8 w-auto max-w-full rounded-field bg-bg-soft px-2"
                     value={accountId}
@@ -134,7 +141,7 @@ export function ReviewCard({
                       setAccountId(event.target.value);
                     }}
                   >
-                    <option value="">اختار حساب</option>
+                    <option value="">{tr('اختار حساب')}</option>
                     {eligible.map((entry) => (
                       <option key={entry.id} value={entry.id}>
                         {entry.name} · {entry.currency}
@@ -159,7 +166,7 @@ export function ReviewCard({
                     });
                 }}
               >
-                أكّد وسجّل
+                {tr('أكّد وسجّل')}
               </Button>
             </div>
           )}
@@ -176,7 +183,7 @@ export function ReviewCard({
           )}
           <p dir="auto" className="break-words text-caption text-ink-600">
             {[
-              sourceLabel(item.source),
+              tr(sourceLabel(item.source)),
               sourceName,
               formatDate(item.occurredAt),
               formatTime(item.occurredAt),

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, Receipt, Shield, TrendingUp, Users, type LucideIcon } from 'lucide-react';
 import { createElement } from 'react';
 import { Card } from '@/components/ui/Card';
@@ -45,12 +46,13 @@ function Pillar({ component, wide }: { component: HealthComponent; wide: boolean
 }
 
 export function PillarsPhone({ components: all }: { components: HealthComponent[] }) {
+  const { t: tr } = useTranslation();
   const components = all.filter(
     (component) => component.key !== 'BUDGET_ADHERENCE' || component.status !== 'UNKNOWN',
   );
   return (
     <section className="flex flex-col gap-3 lg:hidden">
-      <SectionHeader title="الأعمدة الأربعة" action={null} />
+      <SectionHeader title={tr('الأعمدة الأربعة')} action={null} />
       <div className="grid grid-cols-2 gap-3">
         {components.map((component, index) => (
           <Pillar
@@ -73,11 +75,12 @@ export function StrategyPhone({
   onPick: (strategy: Strategy) => void;
   pending: boolean;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <section className="flex flex-col gap-3 lg:hidden">
-      <h2 className="text-h2">استراتيجية الشهر</h2>
+      <h2 className="text-h2">{tr('استراتيجية الشهر')}</h2>
       <Card className="flex flex-col p-2">
-        <div role="radiogroup" aria-label="استراتيجية الشهر">
+        <div role="radiogroup" aria-label={tr('استراتيجية الشهر')}>
           {plan.strategies.map((strategy) => {
             const active = strategy.code === plan.settings.strategy;
             return (

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
@@ -34,6 +35,7 @@ const METHODS: { value: SplitMethod; label: string }[] = [
 ];
 
 export function SplitBuilderPage() {
+  const { t: tr } = useTranslation();
   const navigate = useNavigate();
   const accounts = useAccounts();
   const categories = useCategories();
@@ -76,15 +78,18 @@ export function SplitBuilderPage() {
         className="mb-6 inline-flex items-center gap-2 text-caption-medium text-ink-600 hover:text-ink-900"
       >
         <ArrowRight className="size-4" aria-hidden />
-        تقسيم الفواتير
+        {tr('تقسيم الفواتير')}
       </Link>
-      <PageHeader title="تقسيم فاتورة جديد" description="اكتب الحساب ووزّعه على اللي كان معاك." />
+      <PageHeader
+        title={tr('تقسيم فاتورة جديد')}
+        description={tr('اكتب الحساب ووزّعه على اللي كان معاك.')}
+      />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card className="flex flex-col gap-6 p-6">
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
             <Input
-              label="اسم الحساب"
+              label={tr('اسم الحساب')}
               placeholder="مثلاً: عشا الجمعة"
               value={state.title}
               error={errors.title}
@@ -94,7 +99,7 @@ export function SplitBuilderPage() {
               }}
             />
             <DayField
-              label="التاريخ"
+              label={tr('التاريخ')}
               value={state.date}
               error={errors.date}
               max={todayKey()}
@@ -105,7 +110,7 @@ export function SplitBuilderPage() {
           </div>
 
           <Segmented
-            label="طريقة التقسيم"
+            label={tr('طريقة التقسيم')}
             value={state.method}
             onChange={(method) => {
               set('method', method);
@@ -141,7 +146,7 @@ export function SplitBuilderPage() {
 
           {state.method === 'EQUAL' ? (
             <Input
-              label="مبلغ الحساب"
+              label={tr('مبلغ الحساب')}
               inputMode="decimal"
               placeholder="0"
               addon="ج.م"
@@ -197,13 +202,13 @@ export function SplitBuilderPage() {
                   set('paidByMe', event.target.checked);
                 }}
               />
-              أنا اللي دفعت الحساب
+              {tr('أنا اللي دفعت الحساب')}
             </label>
             {state.paidByMe && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Select
                   label="دفعت من حساب"
-                  hint="نصيبك بس هيتسجل مصروف."
+                  hint={tr('نصيبك بس هيتسجل مصروف.')}
                   value={state.accountId}
                   options={[
                     { value: '', label: 'من غير حساب' },
@@ -214,7 +219,7 @@ export function SplitBuilderPage() {
                   }}
                 />
                 <Select
-                  label="فئة نصيبك"
+                  label={tr('فئة نصيبك')}
                   value={state.categoryId}
                   options={[
                     { value: '', label: 'من غير فئة' },
@@ -241,7 +246,7 @@ export function SplitBuilderPage() {
 
           <MutationError error={create.error} />
           <Button size="lg" loading={create.isPending} onClick={submit}>
-            اعمل التقسيم
+            {tr('اعمل التقسيم')}
           </Button>
         </Card>
 

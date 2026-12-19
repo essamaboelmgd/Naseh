@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Shield } from 'lucide-react';
 import { Link } from 'react-router';
 import type { FinancialPlan } from '@/lib/api/client';
@@ -5,6 +6,7 @@ import { formatAmount, formatCount } from '@/lib/format';
 import { monthYearOf } from '@/features/goals/goal-text';
 
 export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const { emergency } = plan;
   const monthly = plan.goals.items.find((item) => item.goalId === emergency.goalId);
   const months = emergency.months === null ? null : Math.round(emergency.months * 10) / 10;
@@ -12,24 +14,27 @@ export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
     months === null ? 0 : Math.min(100, Math.round((months / emergency.targetMonths) * 100));
   const advice =
     monthly && monthly.monthlyContribution > 0 && emergency.etaDate
-      ? `بـ ${formatAmount(monthly.monthlyContribution)} في الشهر هتوصل ${formatCount(emergency.targetMonths)} شهور في ${monthYearOf(emergency.etaDate)}.`
+      ? `بـ ${formatAmount(monthly.monthlyContribution)} في الشهر هتوصل ${formatCount(emergency.targetMonths)} شهور في ${monthYearOf(emergency.etaDate, uiLocale)}.`
       : `الهدف إن الصندوق يغطي ${formatCount(emergency.targetMonths)} شهور من مصاريفك.`;
 
   return (
     <section
-      aria-label="صندوق الطوارئ"
+      aria-label={tr('صندوق الطوارئ')}
       className="flex min-w-0 flex-col gap-3 rounded-md bg-accent-50 p-6"
     >
       <span className="grid size-10 place-items-center self-start rounded-full bg-white">
         <Shield className="size-5" aria-hidden />
       </span>
       <h2 className="text-h3">
-        <Link to={emergency.goalId ? `/goals/${emergency.goalId}` : '/goals'}>صندوق الطوارئ</Link>
+        <Link to={emergency.goalId ? `/goals/${emergency.goalId}` : '/goals'}>
+          {tr('صندوق الطوارئ')}
+        </Link>
       </h2>
       <p className="tabular flex items-baseline gap-2">
         <span className="text-number-l">{months === null ? '—' : formatCount(months)}</span>
         <span className="text-caption text-ink-600">
-          من {formatCount(emergency.targetMonths)} شهور
+          {tr('من')} {formatCount(emergency.targetMonths)}
+          {tr('شهور')}
         </span>
       </p>
       <div className="h-2 overflow-hidden rounded-pill bg-white">

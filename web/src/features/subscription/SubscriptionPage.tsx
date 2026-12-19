@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ErrorNote, PageError } from '@/components/ui/Alert';
@@ -18,6 +19,7 @@ import { SubscriptionCard } from './SubscriptionCard';
 type Interval = 'YEAR' | 'MONTH';
 
 export function SubscriptionPage() {
+  const { t: tr } = useTranslation();
   const me = useMe();
   const plans = usePlans();
   const [interval, setInterval] = useState<Interval>('YEAR');
@@ -41,10 +43,10 @@ export function SubscriptionPage() {
     <>
       <header className="mx-auto mb-8 flex max-w-xl flex-col items-center gap-3 text-center">
         <LogoMark className="size-16" />
-        <h1 className="text-h1">خطط ناصح</h1>
+        <h1 className="text-h1">{tr('خطط ناصح')}</h1>
         <p className="text-body text-ink-600">ابدأ ببلاش. ادفع لما ناصح يوفرلك أكتر من تمنه.</p>
         <Segmented
-          label="مدة الدفع"
+          label={tr('مدة الدفع')}
           value={interval}
           onChange={setInterval}
           options={[
@@ -68,7 +70,7 @@ export function SubscriptionPage() {
                   resume.mutate();
                 }}
               >
-                كمّل التجديد
+                {tr('كمّل التجديد')}
               </Button>
             ) : (
               <Button
@@ -79,7 +81,7 @@ export function SubscriptionPage() {
                   cancel.mutate();
                 }}
               >
-                إلغاء التجديد
+                {tr('إلغاء التجديد')}
               </Button>
             )}
           </div>
@@ -124,6 +126,7 @@ function PlanCard({
   current: boolean;
   action: ReactNode;
 }) {
+  const { t: tr } = useTranslation();
   const highlighted = plan.code === 'PREMIUM';
   const price = interval === 'YEAR' ? plan.yearlyPrice : plan.monthlyPrice;
 
@@ -137,9 +140,9 @@ function PlanCard({
       <div className="flex items-center justify-between">
         <h3 className="text-h2">{PLAN_NAMES[plan.code]}</h3>
         {current ? (
-          <Badge tone="brand">خطتك</Badge>
+          <Badge tone="brand">{tr('خطتك')}</Badge>
         ) : (
-          highlighted && <Badge tone="brand">الأكثر اختياراً</Badge>
+          highlighted && <Badge tone="brand">{tr('الأكثر اختياراً')}</Badge>
         )}
       </div>
       <p className="flex items-baseline gap-2">
@@ -147,10 +150,10 @@ function PlanCard({
           {price === 0 ? '0' : formatPiastres(price, '')}
         </span>
         {price === 0 ? (
-          <span className="text-caption text-ink-600">للأبد</span>
+          <span className="text-caption text-ink-600">{tr('للأبد')}</span>
         ) : (
           <span className={cn('text-caption', highlighted ? 'text-white/60' : 'text-ink-600')}>
-            ج.م / {interval === 'YEAR' ? 'سنة' : 'شهر'}
+            ج.م / {interval === 'YEAR' ? tr('سنة') : tr('شهر')}
           </span>
         )}
       </p>
@@ -183,10 +186,11 @@ function PlanAction({
   onTrial: () => void;
   pending: boolean;
 }) {
+  const { t: tr } = useTranslation();
   if (current)
     return (
       <Button variant="secondary" disabled>
-        خطتك الحالية
+        {tr('خطتك الحالية')}
       </Button>
     );
   if (plan.code === 'PREMIUM' && trial)
@@ -197,7 +201,7 @@ function PlanAction({
     );
   return (
     <Button variant="secondary" disabled>
-      {plan.code === 'FREE' ? 'ابدأ ببلاش' : 'قريبًا'}
+      {plan.code === 'FREE' ? 'ابدأ ببلاش' : tr('قريبًا')}
     </Button>
   );
 }

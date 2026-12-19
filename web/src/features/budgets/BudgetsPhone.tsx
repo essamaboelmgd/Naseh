@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import type { Budget } from '@/lib/api/client';
@@ -20,6 +21,7 @@ export function BudgetsHero({
   month: string;
   daysLeft: number | null;
 }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   return (
     <section
       aria-label={`ميزانية ${month}`}
@@ -31,7 +33,7 @@ export function BudgetsHero({
         </p>
         {daysLeft !== null && (
           <span className="flex items-center rounded-pill bg-white/20 px-2.5 py-[5px] text-caption-medium">
-            {daysRemainingLabel(daysLeft)}
+            {daysRemainingLabel(daysLeft, uiLocale)}
           </span>
         )}
       </div>
@@ -43,7 +45,7 @@ export function BudgetsHero({
           <span className={cn('text-caption-medium', WHITE_FAINT)}>ج.م</span>
         </p>
         <span className={cn('tabular text-body-strong', WHITE_FAINT)}>
-          من {formatAmount(totals.budgeted)}
+          {tr('من')} {formatAmount(totals.budgeted)}
         </span>
       </div>
       <div className="h-2.5 w-full overflow-hidden rounded-pill bg-white/25">

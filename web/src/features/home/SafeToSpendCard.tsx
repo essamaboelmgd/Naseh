@@ -1,7 +1,7 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { formatMonthName } from '@/lib/format';
 import type { SafeToSpend } from '@/lib/api/client';
 import { formatAmount } from '@/lib/format';
 
@@ -12,6 +12,7 @@ const NOTES: Partial<Record<SafeToSpend['status'], string>> = {
 };
 
 export function SafeToSpendCard({ safe }: { safe: SafeToSpend }) {
+  const { t: tr, dates, currency } = useTranslation();
   const note = NOTES[safe.status];
   const width =
     safe.dailyAllowance > 0
@@ -20,9 +21,11 @@ export function SafeToSpendCard({ safe }: { safe: SafeToSpend }) {
   return (
     <Card className="flex flex-col gap-2.5 p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-caption-medium text-ink-600">تقدر تصرف النهارده</p>
+        <p className="text-caption-medium text-ink-600">{tr('تقدر تصرف النهارده')}</p>
         <Link to="/plan">
-          <Badge tone="brand">خطة {formatMonthName(safe.period.end)}</Badge>
+          <Badge tone="brand">
+            {tr('خطة')} {dates.monthName(safe.period.end)}
+          </Badge>
         </Link>
       </div>
       <p className="tabular flex items-baseline gap-2">
@@ -31,16 +34,16 @@ export function SafeToSpendCard({ safe }: { safe: SafeToSpend }) {
         </span>
         {safe.dailyAllowance > 0 && (
           <span className="text-caption text-ink-600">
-            من {formatAmount(safe.dailyAllowance)} ج.م
+            {tr('من')} {formatAmount(safe.dailyAllowance)} {currency('EGP')}
           </span>
         )}
       </p>
       {note ? (
-        <p className="text-caption text-ink-600">{note}</p>
+        <p className="text-caption text-ink-600">{tr(note)}</p>
       ) : (
         <div
           role="meter"
-          aria-label="المتاح النهارده"
+          aria-label={tr('المتاح النهارده')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={width}

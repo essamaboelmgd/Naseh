@@ -1,0 +1,883 @@
+// UI copy is keyed by the original Arabic text. User-entered content is never translated.
+const copy = `
+الدخل في الفترة|Income in this period
+الصرف في الفترة|Spending in this period
+حصة اليوم|Today's allowance
+اسأل ناصح عن مصاريفك وخطتك المالية.|Ask Naseh about your spending and financial plan.
+رسالة بنك|Bank message
+الصوت|Voice
+مفيش عمليات هنا لسه.|No transactions here yet.
+مقدرناش نجيب بيانات الاشتراك.|Could not load subscription details.
+ابدأ ببلاش. ادفع لما ناصح يوفرلك أكتر من تمنه.|Start free. Pay when Naseh saves you more than it costs.
+ضيف فاتورة أو اشتراك أو قسط، وهنفكّرك قبل ميعاده.|Add a bill, subscription, or installment and we will remind you before it is due.
+مفيش مصروفات على الفئات دي في الفترة دي.|No spending in these categories during this period.
+هتشوف هنا رصيدك كان بيطلع وينزل إزاي شهر بشهر.|See how your balance changes month by month here.
+رصيدك في آخر 6 شهور|Your balance over the last 6 months
+ملخص الكارت|Card summary
+ملخص الكارت|Card summary
+ملخص الكارت|Card summary
+تعذّر تحديث الإشعارات، جرّب تاني|Could not update notifications. Try again.
+جدّد الكود|Renew code
+جرّب 7 أيام ببلاش|Try 7 days free
+عائد شهري ثابت|Fixed monthly return
+فترة أسعار العمليات|Transaction price period
+كود الدعوة صالح 24 ساعة ولمرة واحدة. مشاركة المصاريف اختيارية لكل عضو.|The invitation code is valid for 24 hours and can be used once. Sharing is optional for each member.
+الدعوات محتاجة خطة العيلة.|Invitations require a family plan.
+وصلت للحد الأقصى للأعضاء.|You have reached the member limit.
+ضيف دخلك عشان نحسب المتاح.|Add income to calculate your available amount.
+تمسح سجل المحادثات المحفوظ والظاهر هنا؟|Clear the saved conversations shown here?
+تعذّر تحميل السجل.|Could not load history.
+بعتنا كود من 6 أرقام على|We sent a 6-digit code to
+غيّر الرقم|Change number
+رسالة من CIB · دلوقتي|Message from CIB · Now
+اتسجلت: طلبات · 185 ج.م|Recorded: Talabat · EGP 185
+تراجع عن التسجيل|Undo recording
+مصاريفك بتتسجل لوحدها،|Your expenses are recorded automatically,
+وانت مطمّن.|with peace of mind.
+راجع البيانات قبل الاستيراد|Review data before importing
+اسحب كشف حساب هنا|Drop a statement here
+اختار فاصل|Choose a delimiter
+اختار أعمدة مختلفة للتاريخ والمبلغ والوصف لو موجود.|Choose separate columns for date, amount, and description if available.
+الصف الأول عناوين|First row contains headers
+حدد الأعمدة. التاريخ بصيغة YYYY-MM-DD والمبلغ برقم موجب أو سالب.|Map the columns. Use YYYY-MM-DD for dates and a positive or negative amount.
+اكتب البيانات يدويًا|Enter data manually
+استورد للمراجعة|Import for review
+استخراج بيانات الكشف|Extract statement data
+راجع بيانات الكشف المستخرجة|Review extracted statement data
+الملف هيتبعت للخادم لاستخراج النص أو الخلايا. راجع القيم والأعمدة قبل الاستيراد.|The file will be sent to the server to extract text or cells. Review values and columns before importing.
+استخراج PDF ممكن يفقد ترتيب الأعمدة. اكتب الصفوف بنفسك أو اختار فاصل وقسّم النص وراجع النتيجة.|PDF extraction may lose column order. Enter rows manually or choose a delimiter and review the result.
+حدد الأعمدة وعدّل القيم بنفسك. التاريخ YYYY-MM-DD والمبلغ رقم موجب أو سالب.|Map columns and edit values. Use YYYY-MM-DD for dates and a positive or negative amount.
+راجع الرسائل|Review messages
+ضيف صف|Add row
+فاصلة|Comma
+مسافات|Whitespace
+الحد الأقصى 100 صف و50 عمود. احذف الصفوف غير المطلوبة.|Maximum 100 rows and 50 columns. Remove unnecessary rows.
+الحد 4 ميجابايت. PDF نصي حتى 20 صفحة، الصور والملفات المشفرة مش مدعومة. XLSX بورقة واحدة حتى 101 صف و50 عمود.|Up to 4 MB. Text PDFs may contain up to 20 pages. Images and encrypted files are unsupported. XLSX supports one sheet, 101 rows and 50 columns.
+ضيف عملية صوت يدويًا|Add voice entry manually
+ضيف رسالة يدويًا|Add message manually
+صوت|Voice
+ضيف أشخاص جداد للأسماء|Create new people for these names
+اعمل التقسيم|Create split
+قسّم الحساب ده|Split this bill
+اكتب الحساب واختار مين كان معاك، وهنحسب نصيب كل واحد ونسجّله دين عليه.|Enter the bill and select who joined you. We will calculate each share and record what they owe.
+نصيب كل واحد|Each person’s share
+اللي بياكله:|What they eat:
+المشتركين|Participants
+رسوم|Fees
+ضريبة|Tax
+قبل الضريبة والخدمة|Before tax and service
+الفاتورة اتقسّمت بالتساوي على|The bill is split equally between
+التقسيم هيستبدل الصفوف الحالية.|Splitting will replace the current rows.
+قسمة مرتبك (|Salary allocation (
+من غير سعر|No price
+آخر الأسعار|Latest prices
+آخر 30 يوم|Last 30 days
+آخر اللي اتسجل|Recently recorded
+الرئيسية|Home
+الخطة|Plan
+الأشخاص|People
+المهام والمواعيد|Tasks and appointments
+المراجعة اليومية|Daily review
+الاشتراك|Subscription
+الإعدادات|Settings
+ناصح|Naseh
+الأدمن|Admin
+أسهم وكريبتو|Stocks and crypto
+في شهر|in one month
+في 3 شهور|in 3 months
+في 6 شهور|in 6 months
+في سنة|in one year
+من أول يوم|since the first day
+شهور|Months
+عدّل التذكير|Edit reminder
+فكّرني|Remind me
+أسهم|Stocks
+عقارات وغيرها|Real estate and other assets
+3 شهور|3 months
+6 شهور|6 months
+شهر|Month
+سنة|Year
+ضيف أسهم أو شهادة أو عملة رقمية وهتشوف قيمتها وربحها هنا.|Add stocks, a certificate, or cryptocurrency to see their value and returns here.
+مفيش أسهم لسه.|No stocks yet.
+مفيش شهادات لسه.|No certificates yet.
+مفيش عملات رقمية لسه.|No cryptocurrency yet.
+العقارات وأي أصل بتقدّر قيمته بنفسك هتظهر هنا.|Real estate and manually valued assets appear here.
+قهوة|Coffee
+مواصلات|Transport
+سوبر ماركت|Supermarket
+المراجعة خلصت|Review completed
+تمام، خلّصت المراجعة|Complete review
+عملية|Transaction
+راجع المصدر|Review source
+نتعرّف عليك|About you
+قولنا نناديك بإيه وبتتعامل بأنهي عملة.|Tell us your name and preferred currency.
+فلوسك فين؟|Where is your money?
+اختار البنوك والمحافظ اللي معاك وحط رصيدها التقريبي. ناصح هيظبطه من الرسايل بعدين.|Choose your banks and wallets and enter approximate balances. Naseh can update them from messages later.
+ · تقدر تكمل بعدين| · You can finish later
+مرتبك بينزل إمتى؟|When do you get paid?
+ناصح بيحسب الشهر من يوم مرتبك، عشان «تقدر تصرف كام» يطلع مظبوط.|Naseh starts your month on payday to calculate your safe-to-spend amount.
+خطوة|Step
+افتح البوت|Open the bot
+ابعتله الكود ده|Send this code
+الكود صالح 10 دقايق|The code is valid for 10 minutes
+جرّب تبعت أي مصروف|Try sending an expense
+مثلًا: قهوة 65 كاش|For example, coffee 65 cash
+سجّل مع ناصح على تليجرام|Record with Naseh on Telegram
+ابعت «قهوة 65 كاش» وراجع المصروف قبل التسجيل. فعّل ملخص الصبح بـ /daily on.|Send “coffee 65 cash” and review the expense before recording it. Enable morning summaries with /daily on.
+الربط مش متاح لحد ما يتم إعداد البوت على السيرفر.|Linking is unavailable until the bot is configured on the server.
+الحسابات|Accounts
+المدفوعات المتكررة|Recurring payments
+محتاجة مراجعة|Needs review
+اتسجلت|Recorded
+كشوف الحساب|Statements
+الإيصالات|Receipts
+تليجرام|Telegram
+رسائل البنك|Bank messages
+غير متاح على الويب|Unavailable on the web
+إعدادات القراءة|Reading settings
+أقسام التسجيل|Capture sections
+عملية محتاجة مراجعة. اختار الفئة وأكّد التسجيل.|A transaction needs review. Choose a category and confirm.
+القراءة التلقائية مش متاحة على الويب. تقدر تضيف البيانات يدويًا للمراجعة.|Automatic reading is unavailable on the web. Enter data manually for review.
+راجع المبلغ والتاريخ واسم البنك لو دي رسالة.|Check the amount, date, and bank name if this is a message.
+ضيف مشترك|Add participant
+ضيف صنف|Add item
+المجموعة|Group
+إجمالي الدين|Total debt
+لسه فاضل|Still remaining
+سلف، جمعيات، وحسابات مع صحابك|Loans, savings groups, and balances with friends
+الرصيد آخر 30 يوم|Balance over the last 30 days
+متحسبوش في إجمالي فلوسي|Exclude from my total balance
+ضيف حساب أو محفظة|Add account or wallet
+مثلاً: حساب المرتب|e.g. salary account
+الصلاحيات|Permissions
+نسبة من المصاريف المشتركة|Share of shared expenses
+آخر مصاريف البيت|Recent household spending
+اعمل عيلة أو انضم بكود دعوة. مشاركة مصاريفك مقفولة تلقائيًا.|Create a family or join with an invitation code. Spending sharing is off by default.
+لسه مفيش دفعات اتسجلت.|No payments recorded yet.
+مثلاً: فاتورة الكهربا|e.g. electricity bill
+بتتكرر|Repeats
+فكّرني قبلها بـ|Remind me before
+يوم|Day
+اللي دفعته|Amount paid
+بيصرف العائد|Pays interest
+فايدة اتكسبت لحد دلوقتي|Interest earned so far
+سعر الوحدة|Unit price
+الربح|Profit
+قيمة استثماراتك|Investment value
+أسهم البورصة المصرية، شهادات وكريبتو|Egyptian Exchange stocks, certificates, and crypto
+سنوي|Yearly
+متساوي|Equal
+كل ديون|All debts
+ادمجه في|Merge into
+اللي بتتعامل معاهم في الفلوس.|People you exchange money with.
+هتتنقل للشخص اللي تختاره، واسمه هيتحفظ كاسم تاني ليه. ده مينفعش يتراجع عنه.|Records move to the selected person and their name is saved as an alias. This cannot be undone.
+اسألني عن فلوسك أو اكتب عملية عشان أجهزها للمراجعة.|Ask about your money or enter a transaction for review.
+سؤالك وملخصك المالي وبعض بيانات الحسابات والفئات بتتبعت بعد موافقتك.|Your question, financial summary, and selected account and category details are sent after you consent.
+وافق وسجّل العملية|Approve and record transaction
+وقت الموافقة خلص. اطلب اقتراح جديد.|Approval expired. Request a new suggestion.
+صح ولا محتاج تعديل؟|Does this look right?
+راجع|Review
+عمليات وخلّص.|transactions completed.
+مفيش عمليات للمراجعة النهارده.|No transactions to review today.
+مقدرناش نجيب بيانات الاشتراك. جرّب تاني.|Could not load subscription details. Try again.
+الأكثر اختياراً|Most popular
+للأبد|Forever
+مفعّل|Active
+متلغي التجديد|Renewal cancelled
+مفيش تنبيهات لسه|No alerts yet
+اختار الدهب أو سهم أو عملة وحدد السعر، وهنبعتلك لما يوصل.|Choose gold, a stock, or a currency and set a target price for an alert.
+بعض الأسعار قديمة أو لسه متسجلتش، فالقيم دي ممكن تفرق عن السوق.|Some prices are outdated or missing, so these values may differ from the market.
+بتملك إيه|What you own
++ أصل|+ Asset
+قيمة دهبك|Gold value
+لسه مفيش سعر|No price yet
+جنيه دهب|Gold pound
+عمليات البطاقة|Card transactions
+ناصح بيحسب ميعاد السداد والحد الأدنى من بيانات البطاقة|Naseh calculates the due date and minimum payment from your card details.
+المبلغ المتوقع (اختياري)|Expected amount (optional)
+مهم|Important
+تغيير النوع أو الميعاد أو المبلغ أو العملة هيفك الحجز.|Changing the type, date, amount, or currency releases the reservation.
+الأعمدة الأربعة|The four pillars
+مصاريفك بتتسجل لوحدها،|Your expenses are recorded automatically,
+وانت مطمّن.|with peace of mind.
+ناصح بيقرا رسايل البنك والمحفظة، وبيقولك كل يوم تقدر تصرف كام من غير ما تكتب حاجة.|Naseh reads bank and wallet messages and helps you see what you can spend each day.
+بدخولك انت موافق على الشروط وسياسة الخصوصية.|By signing in, you agree to the terms and privacy policy.
+إشعارات المتصفح|Browser notifications
+إضافة إلى Google Calendar|Add to Google Calendar
+حدّد هدف وابدأ حوّش له كل شهر.|Set a goal and start saving for it each month.
+الرصيد مش بيتحرك، ده تسجيل لفلوس الهدف بس.|Your account balance stays unchanged. This records money towards the goal.
+بقالك|For
+المدفوعات|Payments
+خطة|Plan
+طوارئ|Emergency
+عربية|Car
+بيت|Home
+هدية|Gift
+لابتوب|Laptop
+سفر|Travel
+قلب|Heart
+تعليم|Education
+موبايل|Mobile
+جواز|Passport
+طفل|Child
+صيانة|Repairs
+ترفيه|Entertainment
+استثمار|Investment
+حاجة تانية|Other
+على الطريق|On track
+محتاج زيادة|Needs more
+تم|Complete
+إلغاء|Cancel
+احفظ الرصيد|Save balance
+احفظ التذكير|Save reminder
+احفظ السعر|Save price
+احسبه في صافي ثروتي|Include in my net worth
+أرشف الدفعة|Archive payment
+أولوية|Priority
+أسماء تانية|Other names
+الأسماء التانية|Other names
+أشخاص|People
+العمليات|Transactions
+التسجيل|Recording
+التسجيلات|Records
+الحركات|Activity
+الحساب|Account
+الحساب ·|Account ·
+الحساب:|Account:
+الحالة|Status
+السداد|Payment
+السعر|Price
+الشخص|Person
+العدد|Count
+العملة الأساسية|Base currency
+العمليات المحسوبة|Included transactions
+الرمز|Symbol
+الأصل|Asset
+الجاي|Upcoming
+السابق|Previous
+الإجمالي|Total
+الإيداعات|Deposits
+المتاح|Available
+المبلغ المطلوب|Required amount
+الميعاد الجاي|Next appointment
+الميعاد الجاي ·|Next appointment ·
+التذكير ·|Reminder ·
+الاستحقاق الجاي|Next due
+الصرف الجاي|Upcoming spending
+الخط المتقطع هو الحد.|The dashed line is the limit.
+الخط المتقطع = توقعك لو كمّلت كده|Dashed line = projection at your current pace
+تعديل البيانات|Edit details
+عدّل البيانات|Edit details
+تعديل الدفعة|Edit payment
+تعديل الدين|Edit debt
+عدّل الرصيد|Adjust balance
+تعديل|Edit
+تراجع عن التسجيل|Undo recording
+امسح الحركة|Delete activity
+امسح التذكير|Delete reminder
+امسح السجل|Clear history
+امسح نهائي|Delete permanently
+أكد الحذف|Confirm deletion
+أكيد؟ امسحه|Delete it?
+تم التراجع عن التسجيل.|Recording undone.
+ادفع|Pay
+ادفع الكارت|Pay card
+ادفع من|Pay from
+ادعي حد لبيتك|Invite someone to your family
+ادعي فرد|Invite member
+ادمجه في شخص تاني|Merge into another person
+اسم الشهادة|Certificate name
+اسمك|Your name
+اسمه أو اختاره من الناس|Enter a name or choose from people
+اشتريت|Bought
+اشتريته امتى؟|When did you buy it?
+اشتريته بكام؟ (اختياري)|Purchase price (optional)
+اطبع|Print
+اعرض المعاينة|Show preview
+افتح قائمة المراجعة|Open review queue
+اقفل|Close
+اكتب الكود|Enter code
+اختياري|Optional
+اختياري، مثلاً: إيجار الشهر|Optional, e.g. monthly rent
+اختياري، مثلاً: الشغل|Optional, e.g. work
+تاريخ الاستحقاق|Due date
+تاريخ البداية|Start date
+تذكير بالميعاد|Appointment reminder
+تغيير الميعاد هيلغي التذكير الحالي.|Changing the appointment cancels the current reminder.
+تعديل الميزانية|Edit budget
+تعديل الهدف|Edit goal
+تقدر تصرف النهارده|Safe to spend today
+تقدر تصرف|Safe to spend
+تقدر تطلب كود تاني بعد|You can request another code after
+تقرير PDF|PDF report
+توزيع المصروفات على الفئات|Spending by category
+تنتهي في|Ends on
+تنبيه|Alert
+تنبيهات الدهب|Gold alerts
+تنبيهات الأسعار|Price alerts
+تليجرام متصل بحسابك|Telegram is connected to your account
+ديون|Debts
+دوّر بالاسم|Search by name
+دوّر بالاسم أو اسم تاني|Search by name or alias
+دوّر على اشتراكات منسية|Find forgotten subscriptions
+دوّر على حد|Search for a person
+راجع البيانات قبل إضافتها لقائمة المراجعة.|Review the data before adding it to the review queue.
+راجع البيانات دي قبل إرسالها لقائمة المراجعة. التسجيل في حسابك يحتاج تأكيد تاني.|Review this data before adding it to the queue. Recording it requires another confirmation.
+رقم الموبايل|Mobile number
+سجّل في|Record in
+سجّل سداد|Record payment
+سجّل إنه دفع|Mark as paid
+سجل العمليات|Transaction history
+سجل الاشتراكات|Subscription history
+صرفت على إيه|What you spent on
+صرفك الشهر ده|Your spending this month
+صرفك عدّى اللي في الخطة الشهر ده.|Spending has exceeded this month's plan.
+ضيف ميزانية|Add budget
+حط|Add
+عندك|You have
+فئة العملية|Transaction category
+في ناصح|In Naseh
+كل المدفوعات|All payments
+كل الحالات|All statuses
+كل التنبيهات|All alerts
+كل فلوسك|All your money
+كل شهر وتوصل في الميعاد|Every month, on time
+كشف الحساب|Account statement
+لسه مفيش ديون|No debts yet
+لسه مفيش سداد اتسجل.|No payments recorded yet.
+لسه مفيش عمليات لسه.|No transactions yet.
+لسه مفيش تحويلات بين حساباتك.|No transfers between accounts yet.
+لسه مفيش سعر متسجل للدهب. القيمة على أساس اللي دفعته لحد ما السعر يتسجل.|No gold price recorded yet. Value is based on your purchase price until a quote is recorded.
+لسه مفيش شراء أو بيع مسجل.|No purchases or sales recorded yet.
+لسه مفيش مهام أو مواعيد|No tasks or appointments yet
+لسه مقسمتش فاتورة|No bills split yet
+لسه مفيش مصاريف مشتركة.|No shared expenses yet.
+مفيش عمليات على الحساب ده لسه.|No transactions on this account yet.
+مفيش عمليات على البطاقة دي لسه.|No transactions on this card yet.
+مفيش عمليات محتاجة مراجعة دلوقتي.|No transactions need review right now.
+مفيش عليك التزامات. بالهنا.|You have no outstanding commitments.
+مفيش فئات متاحة للنوع ده.|No categories available for this type.
+ملاحظة (اختياري)|Note (optional)
+ميزانية مشتركة للعيلة|Shared family budget
+ميعاد السداد|Payment due date
+نسبة السداد|Payment progress
+نسبة الميزانية المستخدمة|Budget used
+نصيبك بس هيتسجل مصروف.|Only your share will be recorded as spending.
+نوع الاستثمار|Investment type
+نوع الأصل|Asset type
+وقت التذكير|Reminder time
+يوم ورا بعض!|Day streak!
+في المحفظة|In your wallet
+برا الإجمالي|Excluded from total
+مؤرشف|Archived
+تمام|On track
+عدّى|Over
+ماشي كويس|On track
+قربت تخلص|Near limit
+عديت الحد|Over budget
+أسبوعي|Weekly
+شهري|Monthly
+آخر يوم|Last day
+فاضل يومين|2 days left
+يومين فاضلين|2 days left
+دخلك الشهر ده|Your income this month
+أول شهر بنقارنه|First month to compare
+أكتر|more
+أقل|less
+زيادة|Over
+صرفت|Spent
+كله ماشي تمام|Everything is on track
+ناصح بيقولك|Naseh says
+صرفت حصة النهارده بالكامل.|You have used today's allowance.
+ضيف دخلك أو حدّد مرتبك المتوقع عشان نحسبلك.|Add income or set your expected salary so we can calculate this.
+ليك|Owed to you
+دائن|Creditor
+مدين|Debtor
+سلّفت فلوس لحد|You lent money to someone
+اتسلّفت فلوس من حد|You borrowed money from someone
+مفتوح|Open
+اتسدد جزء|Partially paid
+اتسدد|Settled
+متأخر|Overdue
+من غير ميعاد|No due date
+ميعاده النهارده|Due today
+ميعاده بكرة|Due tomorrow
+دهب|Gold
+سهم|Stock
+عملة رقمية|Cryptocurrency
+شهادة|Certificate
+عقار|Real estate
+أصل تاني|Other asset
+بنوك ومحافظ|Banks and wallets
+شهادات|Certificates
+أسهم البورصة|Exchange stocks
+كريبتو|Crypto
+عقارات|Real estate
+أصول تانية|Other assets
+فلوس ليك عند ناس|Receivables
+فاتورة|Bill
+اشتراك|Subscription
+قسط|Installment
+كل أسبوع|Weekly
+كل شهر|Monthly
+كل 3 شهور|Quarterly
+كل سنة|Yearly
+جاي|Upcoming
+قرّب|Due soon
+خلص|Finished
+خلصت|Finished
+الأسبوع ده|This week
+بعدين|Later
+النهارده|Today
+بكرة|Tomorrow
+من|of
+في اليوم|per day
+لسه|Remaining
+مش مستحق|Not due
+دخلي|My income
+خطوات الإعداد|Setup steps
+اسأل ناصح عن فلوسك|Ask Naseh about your money
+حساباتك|Your accounts
+حسابات|Accounts
+حساب جديد|New account
+ضيف أول حساب|Add your first account
+لسه مفيش حسابات|No accounts yet
+حساب البنك اللي بييجي عليه المرتب، أو فودافون كاش، أو الكاش اللي في جيبك.|Your salary account, Vodafone Cash wallet, or cash in your pocket.
+ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا.|Add a bank account, wallet, or cash. Your transactions will appear here.
+تحويل بين حساباتك|Transfer between accounts
+تحويلات بين حساباتك|Account transfers
+اعرض الحسابات المؤرشفة|Show archived accounts
+إدارة الحسابات|Manage accounts
+اسم الحساب|Account name
+نوع الحساب|Account type
+حساب بنكي|Bank account
+محفظة إلكترونية|Digital wallet
+كاش|Cash
+كارت ائتمان|Credit card
+توفير وشهادات|Savings and certificates
+بنوك|Banks
+محافظ إلكترونية|Digital wallets
+ائتمان|Credit
+توفير|Savings
+الرصيد|Balance
+الرصيد الحقيقي|Actual balance
+تعديل الرصيد|Balance adjustment
+آخر 4 أرقام|Last 4 digits
+العملة|Currency
+الحساب (اختياري)|Account (optional)
+اختار حساب|Choose an account
+الحساب الجاي|Next account
+مصروف|Expense
+دخل|Income
+تحويل|Transfer
+استرجاع|Refund
+تعديل رصيد|Balance adjustment
+دين|Debt
+صباح الخير|Good morning
+نهارك سعيد|Good afternoon
+مساء الخير|Good evening
+لسه مسجلتش حاجة النهارده|No transactions recorded today
+سجّلت عملية واحدة النهارده|You recorded one transaction today
+سجّلت عمليتين النهارده|You recorded two transactions today
+ده ملخص فلوسك الشهر ده|Here is your financial summary this month
+سجّل عملية|Record transaction
+المزيد|More
+التنبيهات|Alerts
+آخر العمليات|Recent transactions
+كل العمليات|All transactions
+لسه مسجلتش عمليات الشهر ده.|No transactions recorded this month yet.
+إجمالي فلوسك|Your total balance
+إجمالي فلوسك:|Your total balance:
+الدخل|Income
+الصرف|Spending
+الصافي|Net
+الشهر ده|This month
+الشهر اللي فات|Last month
+الشهر الجاي|Next month
+أكبر الفئات الشهر ده|Top categories this month
+صرفك راح فين|Spending breakdown
+لسه مصرفتش حاجة الشهر ده.|No spending this month yet.
+لما تسجّل مصروفات هتظهر هنا مقسمة على الفئات.|Your spending will appear here by category.
+مدفوعات جاية|Upcoming payments
+مفيش مدفوعات جاية.|No upcoming payments.
+المتاح النهارده|Available today
+صحتك المالية|Financial health
+مؤشر الصحة|Health score
+خطتك المالية|Your financial plan
+خطتك|Your plan
+خطتك الحالية|Your current plan
+بتتعمل لوحدها من مرتبك والتزاماتك|Built from your income and commitments
+عدّل الخطة|Edit plan
+اسأل ناصح عن خطتك|Ask Naseh about your plan
+ملخص الخطة|Plan summary
+صندوق الطوارئ|Emergency fund
+صندوق الطوارئ يغطي كام شهر؟|How many months should your emergency fund cover?
+الاستراتيجية|Strategy
+استراتيجية الشهر|Monthly strategy
+المرتب المتوقع (اختياري)|Expected salary (optional)
+سيبه فاضي وناصح هيحسبه من دخلك.|Leave blank and Naseh will estimate it from your income.
+شهرك من يوم القبض|Your month starts on payday
+نسبة الادخار|Savings rate
+الأموال المحوّشة على 12 شهر|Savings over 12 months
+ناصح شايف إيه|Naseh insights
+ملخص الخطة غير متاح دلوقتي.|Plan summary is currently unavailable.
+أهدافك|Your goals
+هدف جديد|New goal
+اسم الهدف|Goal name
+هدف ذو أولوية|Priority goal
+خيارات الهدف|Goal options
+أرشف الهدف|Archive goal
+حوّل لهدف|Add to a goal
+ضيف فلوس|Add money
+الأقرب للتحقيق|Closest to completion
+آخر إيداعات في الأهداف|Recent goal deposits
+اتحوّش لحد دلوقتي|Saved so far
+لسه معندكش أهداف|No goals yet
+صندوق طوارئ، عربية، مصيف: حدّد المبلغ وحوّش له كل شهر.|Set a target for an emergency fund, car, or holiday and save towards it each month.
+كل أهدافك اتحققت.|All your goals are complete.
+الميزانيات|Budgets
+الميزانية الكلية|Total budget
+ميزانية جديدة|New budget
+اسم الميزانية|Budget name
+أرشف الميزانية|Archive budget
+لسه معندكش ميزانيات|No budgets yet
+حط حد لفئة وهتشوف هنا فاضل كام.|Set a category limit to see how much remains.
+حط حد للأكل أو المواصلات أو أي فئة، وهنقولك لما تقرّب منه.|Set a limit for food, transport, or any category and we will alert you when you get close.
+آخر 6 فترات|Last 6 periods
+الفئات|Categories
+الفئة|Category
+اختار المعنى|Choose a type
+اختار عمود|Choose a column
+باقي|Remaining
+فاضل|Left
+عدّى الحد|Over budget
+قربوا|Near limit
+على الخطة|On track
+المدة|Duration
+الفترة|Period
+الحد الأقصى|Maximum
+الحد الأدنى|Minimum
+التزاماتك|Your commitments
+الفواتير والاشتراكات اللي بتتكرر · بتتسجل لوحدها لما تدفع|Recurring bills and subscriptions · recorded when you pay
+اشتراكات|Subscriptions
+التزام جديد|New commitment
+لسه مفيش مدفوعات متكررة|No recurring payments yet
+لسه مفيش مدفوعات متكررة.|No recurring payments yet.
+مفيش فواتير أو أقساط جاية. ضيفها وهنفكّرك قبل ميعادها.|No upcoming bills or installments. Add one for a reminder.
+آخر ميعاد للسداد ·|Last payment due ·
+اتدفع|Paid
+اتدفع برّه|Paid externally
+سجّل السداد|Record payment
+تجاهل|Skip
+تراجع|Undo
+مدة الدفع|Payment term
+عدد الأقساط|Number of installments
+تقدم الأقساط|Installment progress
+لقينا اشتراكات بتتكرر|Recurring subscriptions found
+ملقيناش اشتراكات بتتكرر في عملياتك دلوقتي.|No recurring subscriptions found in your transactions.
+بطاقات الائتمان|Credit cards
+ضيف بطاقة|Add card
+ضيف بطاقتك وهنحسب لك ميعاد السداد والحد الأدنى.|Add your card to see its due date and minimum payment.
+لسه مفيش بطاقات ائتمان|No credit cards yet
+الحد الائتماني|Credit limit
+الحد الأدنى للسداد|Minimum payment
+كشف الكارت|Card statement
+يوم كشف الحساب|Statement day
+يوم السداد|Payment day
+أقساط على البطاقة|Card installments
+الديون|Debts
+الديون والناس|Debts and people
+دين جديد|New debt
+سلفة أو دين جديد|New loan or debt
+ليك عند الناس|Owed to you
+عليك|You owe
+مفيش ديون ليك ولا عليك دلوقتي.|Nobody owes you and you owe nobody right now.
+سجّل اللي سلّفته لحد أو اللي استلفته، وهنفكّرك بميعاد السداد.|Record money lent or borrowed and get a payment reminder.
+سدد كل اللي عليك|Settle everything you owe
+سدد كل اللي ليك|Settle everything owed to you
+سدّد الكشف كله|Settle full statement
+الناس|People
+شخص جديد|New person
+شخص موجود عندك|Existing person
+اسم الصنف|Item name
+ادمج|Merge
+كشف حساب|Statement
+تقسيم الفواتير|Bill splitting
+تقسيم فاتورة جديد|New bill split
+تقسيم جديد|New split
+قسّم فاتورة|Split a bill
+اكتب الحساب ووزّعه على اللي كان معاك.|Enter the bill and split it with the people who joined you.
+لينك المشاركة|Share link
+لينك جديد|New link
+أنا اللي دفعت الحساب|I paid the bill
+فئة نصيبك|Your share category
+مبلغ الحساب|Bill amount
+طريقة التقسيم|Split method
+صافي الثروة|Net worth
+صافي ثروتك|Your net worth
+أصولك|Your assets
+التزامات وديون عليك|Liabilities and debts
+توزيع أصولك|Asset allocation
+تطور صافي الثروة|Net worth over time
+كل اللي بتملكه ناقص اللي عليك · حسب آخر الأسعار المسجلة|Assets minus liabilities · based on the latest recorded prices
+استثماراتك|Your investments
+الدهب|Gold
+دهبك|Your gold
+قيمة دهبك النهارده|Your gold value today
+الدهب بسعر النهارده، بالعيار|Gold at today’s price, by purity
+ضيف أول أصل وهيظهر توزيعه هنا.|Add your first asset to see its allocation here.
+ضيف أصل|Add asset
+ضيف استثمار|Add investment
+ضيف أول استثمار|Add your first investment
+لسه مفيش أصول.|No assets yet.
+لسه مفيش استثمارات|No investments yet
+لسه معندكش دهب مسجل|No gold recorded yet
+اشتريت دهب|Bought gold
+وحدة الدهب|Gold unit
+العيار|Purity
+سعر الجرام النهارده|Today’s price per gram
+أسهم البورصة المصرية|Egyptian Exchange stocks
+شهادات وكريبتو|Certificates and crypto
+العائد السنوي|Annual return
+العائد الكلي|Total return
+متوسط الشراء|Average purchase price
+ربح اتحقق بالبيع|Realized profit
+السعر الحالي|Current price
+الأسعار المسجلة في الفترة|Recorded prices in this period
+تنبيه جديد|New alert
+ضيف تنبيه للسعر|Add price alert
+السعر المستهدف|Target price
+اتجاه التنبيه|Alert direction
+مفيش تنبيهات. حدد سعر وهننبهك لما يوصله.|No alerts yet. Set a price and we will notify you when it is reached.
+مراجعة النهارده|Today’s review
+نسيت حاجة النهارده؟|Did you miss anything today?
+الإشعارات|Notifications
+كل الإشعارات|All notifications
+اعتبرهم مقروئين|Mark all as read
+غير مقروء|Unread
+مفيش إشعارات دلوقت|No notifications right now
+مهامك ومواعيدك|Tasks and appointments
+نظّم مهامك ومواعيدك في مكان واحد|Organize tasks and appointments in one place
+مهمة جديدة|New task
+ضيف مهمة أو ميعاد عشان تتابعهم هنا.|Add a task or appointment to track it here.
+العيلة|Family
+أعضاء العيلة|Family members
+ميزانية البيت|Household budget
+مشاركة مصاريفي|Share my spending
+مشاركة المصاريف|Spending sharing
+اعمل عيلة|Create family
+انضم لعيلة|Join a family
+كود الدعوة|Invitation code
+اسم العيلة|Family name
+مشاركة مصاريفك مقفولة تلقائيًا. تقدر تفعّلها من الصلاحيات لما تحب.|Your spending is private by default. You can enable sharing in permissions anytime.
+صلاحيات|Permissions
+كل عضو بيتحكم في مشاركة مصاريفه بنفسه.|Each member controls their own spending sharing.
+اسأل ناصح|Ask Naseh
+اسأل أي حاجة عن فلوسك، أو اكتب «قهوة 65 كاش»|Ask anything about your money, or enter a transaction such as “coffee 65 cash”
+سؤالك لناصح|Your question for Naseh
+محادثة جديدة|New conversation
+المحادثات|Conversations
+لسه مفيش محادثات.|No conversations yet.
+راجع الإرسال|Review submission
+وافق وابعت|Consent and send
+ناصح ممكن يغلط. أي عملية بيسجلها بتستنى موافقتك الأول.|Naseh can make mistakes. Transactions require your approval before recording.
+اعمل كود ربط|Create linking code
+افتح تليجرام|Open Telegram
+افصل الربط|Disconnect
+حدّث حالة الربط|Refresh connection status
+التسجيل التلقائي|Automatic capture
+راجع رسائل البنوك وكشوف الحساب والإيصالات قبل تسجيلها.|Review bank messages, statements, and receipts before recording them.
+راجع البيانات|Review data
+اختار ملف CSV|Choose CSV file
+اختار PDF أو XLSX|Choose PDF or XLSX
+راجع أعمدة الكشف|Review statement columns
+راجع قبل الاستيراد|Review before importing
+وافق واستورد للمراجعة|Consent and import for review
+ضيف بيانات يدويًا|Add data manually
+الصق رسالة للمعاينة|Paste a message to preview
+نص الرسالة|Message text
+اسم البنك أو المرسل|Bank or sender name
+وقت استلام الرسالة|Message received at
+أوافق على إرسال نص الرسالة للخادم للمعاينة.|I agree to send the message to the server for preview.
+وافق وضيف للمراجعة|Consent and add to review
+البيان|Description
+التاريخ|Date
+التاريخ والوقت|Date and time
+الوصف|Description
+الوصف (اختياري)|Description (optional)
+المبلغ|Amount
+القيمة|Value
+النوع|Type
+الاسم|Name
+الاسم (اختياري)|Name (optional)
+ملاحظة|Note
+العنوان|Title
+المدة بالأيام|Duration in days
+نظرة عامة|Overview
+الخطط|Plans
+خطط ناصح|Naseh plans
+تفاصيل الاشتراك|Subscription details
+كل الخطط|All plans
+مجاني|Free
+تجربة|Trial
+فعّل خطة|Activate plan
+شوف الخطط|View plans
+إلغاء التجديد|Cancel renewal
+كمّل التجديد|Resume renewal
+استخدام الحد|Limit usage
+ابدأ التجربة المجانية|Start free trial
+جرّب بريميوم 7 أيام ببلاش. مش محتاج كارت.|Try Premium free for 7 days. No card needed.
+الدفع أونلاين جاي قريب. لحد ما يتفتح، تقدر تكلمنا ونفعّلك الخطة.|Online payment is coming soon. Contact us to activate your plan meanwhile.
+احفظ|Save
+اتحفظ|Saved
+أكد|Confirm
+أكّد وسجّل|Confirm and record
+احذف|Delete
+رجوع|Back
+التالي|Next
+عرض الكل|View all
+بحث|Search
+الكل|All
+اللون|Color
+الأيقونة|Icon
+الأصناف|Items
+الكمية|Quantity
+جاري التحميل…|Loading…
+قريبًا|Coming soon
+خروج|Sign out
+ادخل|Sign in
+كود الدخول|Sign-in code
+كمّل الإعداد|Finish setup
+كمّل بالإيميل|Continue with email
+أهلاً، أنا ناصح|Hi, I’m Naseh
+أهلاً بيك|Welcome
+سجّل بالإيميل بدل كده|Use email instead
+جرّب تاني|Try again
+رجوع للتعديل|Back to edit
+مفيش نتايج.|No results.
+مفيش حاجة هنا|Nothing here
+لسه مفيش عمليات هنا لسه.|No transactions here yet.
+المستخدمين|Users
+المستخدم|User
+الخطط والأسعار|Plans and prices
+أسعار الأصول|Asset prices
+السجل|Audit log
+آخر ظهور|Last seen
+أجهزة مفتوحة|Active sessions
+أدمن|Admin
+ابحث بالاسم أو الرقم أو الإيميل|Search by name, number, or email
+افتح المستخدم|Open user
+. الخطة المجانية بتعرض آخر 90 يوم.|. The free plan shows the last 90 days.
+أي تغيير هنا بيظهر للمستخدمين فوراً ويتسجل في السجل.|Changes appear to users immediately and are recorded in the audit log.
+إلى|To
+إلى حساب|To account
+اترجع منها|Partially refunded
+اتفعّلت|Activated
+اربط تليجرام|Link Telegram
+استخدم رسوم إنستاباي|Use InstaPay fees
+استورد كشف حساب|Import a statement
+استيراد كشف|Import statement
+اسم الفئة الجديدة|New category name
+اعرض كل التاريخ|View all history
+افتح الدين|Open debt
+اقفل التفاصيل|Close details
+اكتب المبلغ|Enter the amount
+اكتب ملاحظة|Enter a note
+الأحدث|Newest
+الأرقام دي لحظية من قاعدة البيانات.|These figures are live from the database.
+الأسعار المسجلة بتظهر للمستخدمين وبتراجع التنبيهات.|Recorded prices are shown to users and checked against alerts.
+الأقدم|Oldest
+الإحصائيات|Statistics
+الرسوم|Fees
+السعر اتحفظ|Price saved
+الصفحات|Pages
+العمليات المحددة|Selected transactions
+العملية دي تابعة لدين، فبتتعدل أو بتتمسح من صفحة الدين.|This transaction belongs to a debt. Edit or delete it from the debt page.
+اللي اتعمل على الحساب|Account activity
+المبلغ اللي رجع|Refunded amount
+المبلغ اللي وصل|Amount received
+الميزانية|Budget
+انقلهم لفئة|Move to category
+انقلهم لفئة…|Move to category…
+بواسطة|By
+تصدير Excel|Export Excel
+تفاصيل أكتر|More details
+تفاصيل العملية|Transaction details
+خيارات تانية|More options
+دوّر|Search
+دوّر بالتاجر، الفئة، المبلغ أو الملاحظة|Search by merchant, category, amount, or note
+رسوم التحويل|Transfer fee
+سجّل أول عملية|Record your first transaction
+سجّل الاسترجاع|Record refund
+سعر الوحدة بالجنيه|Unit price in EGP
+سنوي (ج.م)|Yearly (EGP)
+سيبه فاضي لو المبلغ كله رجع.|Leave blank for a full refund.
+شهر جديد، صفحة بيضا|A new month, a fresh start
+شهري (ج.م)|Monthly (EGP)
+صافي|Net
+صرف|Spending
+ضيف|Add
+ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.|Add an account on the Accounts page before recording a transaction.
+عرض|View
+على الخطة المجانية من الأول.|On the free plan since
+عملية أقدم من|transactions older than
+فئة|Category
+فاضل بعد التحويل|Remaining after transfer
+فاضلك|Remaining
+فلترة|Filter
+في ميزانية|in budget
+فيه|There are
+قسّمها|Split it
+كل حاجة اتعملت من لوحة الأدمن، الأحدث الأول.|All admin actions, newest first.
+لحد ما الدفع أونلاين يشتغل، التفعيل بيتم من هنا ويتسجل في السجل.|Until online payments are available, activate plans here. Each action is logged.
+لسه مفيش أسعار مسجلة.|No prices have been recorded yet.
+متحسبهاش في إحصائيات الشهر|Exclude from monthly statistics
+مثلاً: محطة وطنية · التجمع|e.g. National Station · New Cairo
+محددة|Selected
+مش محسوبة|Excluded
+مفيش حاجة لسه.|Nothing here yet.
+مفيش عمليات بالشروط دي|No transactions match these filters
+مفيش عمليات لسه.|No transactions yet.
+نوع العملية|Transaction type
+وصل|Receipt
+اكتب مبلغ أكبر من صفر.|Enter an amount greater than zero.
+اختار الحساب.|Select an account.
+اختار الحساب اللي هتحوّل له.|Select the destination account.
+اختار حسابين مختلفين.|Select two different accounts.
+اكتب المبلغ اللي وصل بالعملة التانية.|Enter the amount received in the other currency.
+الرسوم لازم تكون رقم.|Enter a valid fee.
+اختار فئة.|Select a category.
+اختار تاريخ صحيح.|Select a valid date.
+بيانات الحساب مش متاحة.|Account details are unavailable.
+المرتجعات بس|Refunds only
+خلّصت التحديد|Finish selecting
+تحديد|Select
+الشهر|Month
+كل الوقت|All time
+يدوي|Manual
+اترجع جزء|Partially refunded
+تحويل لـ|Transfer to
+إنهاء الخطة الحالية|End current plan
+كل المستخدمين|Total users
+جداد آخر 7 أيام|New in the last 7 days
+نشطين آخر 7 أيام|Active in the last 7 days
+في فترة تجربة|On trial
+مستخدم|users
+تسجيل في آخر 30 يوم|signups in the last 30 days
+كمّلوا الإعداد|completed setup
+موقوفين|suspended
+اختار التاريخ|Select date
+اختار|Select
+ج.م|EGP
+ر.س|SAR
+`;
+
+export const english: Readonly<Record<string, string>> = Object.fromEntries(
+  copy
+    .trim()
+    .split('\n')
+    .map((line): [string, string] => {
+      const [arabic = '', translation = ''] = line.split('|');
+      return [arabic, translation];
+    }),
+);

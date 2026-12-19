@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Money } from '@/features/finance/Money';
@@ -15,6 +16,7 @@ interface DebtRowProps {
 }
 
 export function DebtRow({ debt, selecting, selected, onToggle, showPerson }: DebtRowProps) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const settled = debt.status === 'SETTLED';
   const overdue = debt.status === 'OVERDUE';
   return (
@@ -39,21 +41,24 @@ export function DebtRow({ debt, selecting, selected, onToggle, showPerson }: Deb
             </Link>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-600">
               {showPerson && <span>{debt.person.name}</span>}
-              <span className={cn(overdue && 'text-danger-500')}>{debtDueLabel(debt)}</span>
+              <span className={cn(overdue && 'text-danger-500')}>
+                {debtDueLabel(debt, uiLocale)}
+              </span>
               {debt.groupName && <span>· {debt.groupName}</span>}
             </span>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
             <Money value={debt.remaining} currency={debt.currency} />
-            <Badge tone={STATUS_TONE[debt.status]}>{STATUS_LABEL[debt.status]}</Badge>
+            <Badge tone={STATUS_TONE[debt.status]}>{tr(STATUS_LABEL[debt.status])}</Badge>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <DebtProgress debt={debt} label={`سداد ${debt.title}`} className="flex-1" />
           <span className="text-caption text-ink-600 tabular">
-            <Money value={debt.paid} currency={debt.currency} size="s" className="inline-flex" /> من{' '}
+            <Money value={debt.paid} currency={debt.currency} size="s" className="inline-flex" />
+            {tr('من')}{' '}
             <Money value={debt.amount} currency={debt.currency} size="s" className="inline-flex" />
-            <span className="sr-only"> ({DIRECTION_LABEL[debt.direction]})</span>
+            <span className="sr-only"> ({tr(DIRECTION_LABEL[debt.direction])})</span>
           </span>
         </div>
       </div>

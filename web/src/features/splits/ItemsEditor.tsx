@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Plus, Trash2 } from 'lucide-react';
 import { chipClass } from '@/components/ui/chip-style';
 import { Button } from '@/components/ui/Button';
@@ -12,13 +13,14 @@ interface ItemsEditorProps {
 }
 
 export function ItemsEditor({ items, participants, error, onChange }: ItemsEditorProps) {
+  const { t: tr } = useTranslation();
   const update = (key: string, patch: Partial<ItemDraft>) => {
     onChange(items.map((item) => (item.key === key ? { ...item, ...patch } : item)));
   };
 
   return (
     <fieldset className="flex flex-col gap-4">
-      <legend className="mb-1 text-body-strong">الأصناف</legend>
+      <legend className="mb-1 text-body-strong">{tr('الأصناف')}</legend>
       <ul className="flex flex-col gap-4">
         {items.map((item, index) => (
           <li
@@ -29,7 +31,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
             <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-3 sm:grid-cols-[minmax(0,1fr)_128px_80px]">
               <div className="col-span-2 sm:col-span-1">
                 <Input
-                  label="اسم الصنف"
+                  label={tr('اسم الصنف')}
                   value={item.name}
                   maxLength={60}
                   onChange={(event) => {
@@ -38,7 +40,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
                 />
               </div>
               <Input
-                label="السعر"
+                label={tr('السعر')}
                 inputMode="decimal"
                 value={item.price}
                 onChange={(event) => {
@@ -46,7 +48,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
                 }}
               />
               <Input
-                label="العدد"
+                label={tr('العدد')}
                 inputMode="numeric"
                 value={item.quantity}
                 onChange={(event) => {
@@ -55,7 +57,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-caption text-ink-600">اللي بياكله:</span>
+              <span className="text-caption text-ink-600">{tr('اللي بياكله:')}</span>
               {participants.map((participant) => {
                 const on = item.assignees.includes(participant.key);
                 return (
@@ -102,7 +104,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
           onChange([...items, newItem(participants.map((entry) => entry.key))]);
         }}
       >
-        ضيف صنف
+        {tr('ضيف صنف')}
       </Button>
     </fieldset>
   );

@@ -45,4 +45,40 @@ describe('session refresh', () => {
     expect(await session.refresh()).toBe(false);
     expect(session.getSnapshot().status).toBe('signed-out');
   });
+
+  it('keeps the active session during a network outage', async () => {
+    session.signIn({ accessToken: 'token', accessTokenExpiresIn: 120, user: { id: 'user-1' } });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+    expect(await session.refresh()).toBe(false);
+    expect(session.getSnapshot().status).toBe('signed-in');
+    expect(session.accessToken()).toBe('token');
+  });
+
+  it('does not restore a session after logout during refresh', async () => {
+    let finish!: (response: Response) => void;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            finish = resolve;
+          }),
+      ),
+    );
+    session.signIn({ accessToken: 'old', accessTokenExpiresIn: 120, user: { id: 'user-1' } });
+    const pending = session.refresh();
+    session.clear();
+    finish(
+      new Response(
+        JSON.stringify({
+          accessToken: 'new',
+          accessTokenExpiresIn: 120,
+          user: { id: 'user-1' },
+        }),
+        { status: 200 },
+      ),
+    );
+    expect(await pending).toBe(false);
+    expect(session.getSnapshot().status).toBe('signed-out');
+  });
 });

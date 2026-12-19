@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +14,7 @@ export function RefundForm({
   transaction: Transaction;
   onDone: () => void;
 }) {
+  const { t: translateCopy } = useTranslation();
   const refund = useRefund();
   const [text, setText] = useState('');
   const remaining = transaction.amount - transaction.refundedAmount;
@@ -28,10 +30,10 @@ export function RefundForm({
       }}
     >
       <Input
-        label="المبلغ اللي رجع"
+        label={translateCopy('المبلغ اللي رجع')}
         inputMode="decimal"
         placeholder={formatAmount(remaining)}
-        hint="سيبه فاضي لو المبلغ كله رجع."
+        hint={translateCopy('سيبه فاضي لو المبلغ كله رجع.')}
         value={text}
         onChange={(event) => {
           setText(event.target.value);
@@ -40,10 +42,10 @@ export function RefundForm({
       <ErrorNote message={refund.error ? messageFor(refund.error) : null} />
       <div className="flex gap-2">
         <Button type="submit" size="sm" loading={refund.isPending}>
-          سجّل الاسترجاع
+          {translateCopy('سجّل الاسترجاع')}
         </Button>
         <Button variant="ghost" size="sm" onClick={onDone}>
-          إلغاء
+          {translateCopy('إلغاء')}
         </Button>
       </div>
     </form>

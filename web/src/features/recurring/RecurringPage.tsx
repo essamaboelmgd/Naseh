@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { CalendarDays, List, Plus, Repeat, Search } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -40,6 +41,7 @@ const UPCOMING_SHOWN = 4;
 const PHONE_UPCOMING_SHOWN = 5;
 
 export function RecurringPage() {
+  const { t: tr } = useTranslation();
   const now = new Date();
   const recurring = useRecurringList();
   const suggestions = useRecurringSuggestions();
@@ -73,18 +75,18 @@ export function RecurringPage() {
     <>
       <div className="relative">
         <PageHeader
-          title="التزاماتك"
-          description="الفواتير والاشتراكات اللي بتتكرر · بتتسجل لوحدها لما تدفع"
+          title={tr('التزاماتك')}
+          description={tr('الفواتير والاشتراكات اللي بتتكرر · بتتسجل لوحدها لما تدفع')}
           deskDescription
           className="max-lg:mb-3.5"
           action={
             desktop && (
               <>
                 <Button variant="secondary" icon={<Search />} onClick={findForgotten}>
-                  دوّر على اشتراكات منسية
+                  {tr('دوّر على اشتراكات منسية')}
                 </Button>
                 <Button icon={<Plus />} onClick={add}>
-                  التزام جديد
+                  {tr('التزام جديد')}
                 </Button>
               </>
             )
@@ -93,7 +95,7 @@ export function RecurringPage() {
         {!desktop && (
           <button
             type="button"
-            aria-label="التزام جديد"
+            aria-label={tr('التزام جديد')}
             onClick={add}
             className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
@@ -111,7 +113,7 @@ export function RecurringPage() {
         />
         {searched && found.length === 0 && !suggestions.isFetching && (
           <Card className="p-5 text-body text-ink-600">
-            ملقيناش اشتراكات بتتكرر في عملياتك دلوقتي.
+            {tr('ملقيناش اشتراكات بتتكرر في عملياتك دلوقتي.')}
           </Card>
         )}
 
@@ -119,7 +121,7 @@ export function RecurringPage() {
           <Card>
             <EmptyState
               icon={<Repeat className="size-6" />}
-              title="لسه مفيش مدفوعات متكررة"
+              title={tr('لسه مفيش مدفوعات متكررة')}
               body="ضيف فاتورة أو اشتراك أو قسط، وهنفكّرك قبل ميعاده."
             />
           </Card>
@@ -154,12 +156,12 @@ export function RecurringPage() {
 
             <section
               id="all-payments"
-              aria-label="كل المدفوعات"
+              aria-label={tr('كل المدفوعات')}
               className="flex scroll-mt-4 flex-col gap-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-h2">كل المدفوعات</h2>
-                <Segmented label="النوع" value={tab} onChange={setTab} options={TABS} />
+                <h2 className="text-h2">{tr('كل المدفوعات')}</h2>
+                <Segmented label={tr('النوع')} value={tab} onChange={setTab} options={TABS} />
               </div>
               {visible.length === 0 ? (
                 <Card className="p-6 text-body text-ink-600">مفيش حاجة من النوع ده.</Card>
@@ -172,7 +174,7 @@ export function RecurringPage() {
                       ) : (
                         <List className="size-5 text-ink-400" aria-hidden />
                       )}
-                      {GROUP_LABEL[group.key]}
+                      {tr(GROUP_LABEL[group.key])}
                       <span className="text-caption text-ink-600">
                         {formatCount(group.items.length)}
                       </span>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ChevronLeft } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 import { Navigate } from 'react-router';
@@ -49,6 +50,7 @@ const STEPS = [
 ] as const;
 
 function OnboardingForm({ initialName }: { initialName: string }) {
+  const { t: tr } = useTranslation();
   const [step, setStep] = useState(0);
   const [name, setName] = useState(initialName);
   const [currency, setCurrency] = useState('EGP');
@@ -80,8 +82,9 @@ function OnboardingForm({ initialName }: { initialName: string }) {
       <header className="flex items-center justify-end gap-6 sm:py-[22px]">
         <Logo lockup />
         <p className="text-caption-medium text-ink-600">
-          خطوة {step + 1} من {STEPS.length}
-          {current.note}
+          {tr('خطوة')} {step + 1}
+          {tr('من')} {STEPS.length}
+          {tr(current.note)}
         </p>
       </header>
 
@@ -90,13 +93,13 @@ function OnboardingForm({ initialName }: { initialName: string }) {
           <SetupCard
             step={step + 1}
             steps={STEPS.length}
-            title={current.title}
-            description={current.description}
+            title={tr(current.title)}
+            description={tr(current.description)}
           >
             {step === 0 && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="اسمك"
+                  label={tr('اسمك')}
                   name="name"
                   autoComplete="given-name"
                   value={name}
@@ -107,7 +110,7 @@ function OnboardingForm({ initialName }: { initialName: string }) {
                   autoFocus
                 />
                 <Select
-                  label="العملة الأساسية"
+                  label={tr('العملة الأساسية')}
                   name="currency"
                   value={currency}
                   onChange={(event) => {
@@ -149,7 +152,7 @@ function OnboardingForm({ initialName }: { initialName: string }) {
             <div className="flex flex-wrap items-center justify-end gap-3">
               {step === 1 && (
                 <p className="me-auto basis-full text-h3 sm:basis-auto">
-                  إجمالي فلوسك: {formatAmount(typedTotal(drafts))} {currencyLabel(currency)}
+                  {tr('إجمالي فلوسك:')} {formatAmount(typedTotal(drafts))} {currencyLabel(currency)}
                 </p>
               )}
               {step > 0 && (
@@ -162,7 +165,7 @@ function OnboardingForm({ initialName }: { initialName: string }) {
                     setStep(step - 1);
                   }}
                 >
-                  رجوع
+                  {tr('رجوع')}
                 </Button>
               )}
               <Button
@@ -172,7 +175,7 @@ function OnboardingForm({ initialName }: { initialName: string }) {
                 loading={finish.isPending}
                 disabled={name.trim().length < 2}
               >
-                {last ? 'يلا بينا' : 'التالي'}
+                {last ? 'يلا بينا' : tr('التالي')}
               </Button>
             </div>
           </SetupCard>

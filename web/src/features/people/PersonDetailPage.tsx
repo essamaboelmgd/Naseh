@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { FileText, GitMerge, HandCoins, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import { buttonClass } from '@/components/ui/button-style';
 import { useState } from 'react';
@@ -26,10 +27,11 @@ function BalanceRow({
   balance: Pick<DebtBalance, 'lent' | 'borrowed' | 'net' | 'currency'>;
   primary: boolean;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <div className={primary ? 'grid grid-cols-3 gap-4' : 'grid grid-cols-3 gap-4 opacity-80'}>
       <div className="flex flex-col gap-1">
-        <span className="text-caption text-ink-600">ليك</span>
+        <span className="text-caption text-ink-600">{tr('ليك')}</span>
         <Money
           value={balance.lent}
           currency={balance.currency}
@@ -38,7 +40,7 @@ function BalanceRow({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-caption text-ink-600">عليك</span>
+        <span className="text-caption text-ink-600">{tr('عليك')}</span>
         <Money
           value={balance.borrowed}
           currency={balance.currency}
@@ -47,7 +49,7 @@ function BalanceRow({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-caption text-ink-600">الصافي</span>
+        <span className="text-caption text-ink-600">{tr('الصافي')}</span>
         <Money value={balance.net} currency={balance.currency} size={primary ? 'm' : 's'} signed />
       </div>
     </div>
@@ -55,6 +57,7 @@ function BalanceRow({
 }
 
 export function PersonDetailPage() {
+  const { t: tr } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const person = usePerson(id);
@@ -78,7 +81,7 @@ export function PersonDetailPage() {
     <>
       <DetailShell
         backTo="/people"
-        backLabel="الناس"
+        backLabel={tr('الناس')}
         actions={
           <>
             <Link
@@ -86,7 +89,7 @@ export function PersonDetailPage() {
               className={buttonClass({ variant: 'secondary' })}
             >
               <FileText className="size-5" aria-hidden />
-              كشف حساب
+              {tr('كشف حساب')}
             </Link>
             <Button
               variant="secondary"
@@ -95,7 +98,7 @@ export function PersonDetailPage() {
                 setEditing(true);
               }}
             >
-              تعديل
+              {tr('تعديل')}
             </Button>
             <Button
               variant="secondary"
@@ -104,7 +107,7 @@ export function PersonDetailPage() {
                 setMerging(true);
               }}
             >
-              ادمجه في شخص تاني
+              {tr('ادمجه في شخص تاني')}
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
@@ -147,7 +150,7 @@ export function PersonDetailPage() {
                 </div>
               </div>
               {data.aliases.length > 0 && (
-                <ul className="flex flex-wrap gap-2" aria-label="الأسماء التانية">
+                <ul className="flex flex-wrap gap-2" aria-label={tr('الأسماء التانية')}>
                   {data.aliases.map((alias) => (
                     <li
                       key={alias}
@@ -173,7 +176,7 @@ export function PersonDetailPage() {
                       setSettling('LENT');
                     }}
                   >
-                    سدد كل اللي ليك
+                    {tr('سدد كل اللي ليك')}
                   </Button>
                 )}
                 {owedByMe && (
@@ -185,7 +188,7 @@ export function PersonDetailPage() {
                       setSettling('BORROWED');
                     }}
                   >
-                    سدد كل اللي عليك
+                    {tr('سدد كل اللي عليك')}
                   </Button>
                 )}
               </div>
@@ -196,7 +199,7 @@ export function PersonDetailPage() {
           <>
             <Card className="p-6">
               <CardHeader
-                title="الديون"
+                title={tr('الديون')}
                 action={
                   <Button
                     variant="secondary"
@@ -206,12 +209,12 @@ export function PersonDetailPage() {
                       setLending(true);
                     }}
                   >
-                    دين جديد
+                    {tr('دين جديد')}
                   </Button>
                 }
               />
               {debts.isPending ? (
-                <p className="mt-4 text-body text-ink-600">جاري التحميل…</p>
+                <p className="mt-4 text-body text-ink-600">{tr('جاري التحميل…')}</p>
               ) : debts.isError ? (
                 <div className="mt-4">
                   <ErrorNote message={messageFor(debts.error)} />
@@ -261,8 +264,8 @@ export function PersonDetailPage() {
       )}
       {settling && (
         <SettleDialog
-          title={`سدد كل اللي ${DIRECTION_LABEL[settling]}`}
-          body={`هتتسجل سداد كامل لكل ديون ${data.name} اللي ${DIRECTION_LABEL[settling]}.`}
+          title={`سدد كل اللي ${tr(DIRECTION_LABEL[settling])}`}
+          body={`هتتسجل سداد كامل لكل ديون ${data.name} اللي ${tr(DIRECTION_LABEL[settling])}.`}
           confirmLabel="سدّد الكل"
           pending={settle.isPending}
           error={settle.error}

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +13,7 @@ export function NewCategory({
   kind: Category['kind'];
   onCreated: (id: string) => void;
 }) {
+  const { t: translateCopy } = useTranslation();
   const create = useCreateCategory();
   const [name, setName] = useState('');
 
@@ -31,8 +33,8 @@ export function NewCategory({
     <div className="flex flex-col gap-2">
       <div className="flex gap-2">
         <input
-          aria-label="اسم الفئة الجديدة"
-          placeholder="اسم الفئة الجديدة"
+          aria-label={translateCopy('اسم الفئة الجديدة')}
+          placeholder={translateCopy('اسم الفئة الجديدة')}
           autoFocus
           maxLength={40}
           value={name}
@@ -47,7 +49,7 @@ export function NewCategory({
           }}
         />
         <Button variant="secondary" size="lg" loading={create.isPending} onClick={add}>
-          ضيف
+          {translateCopy('ضيف')}
         </Button>
       </div>
       <ErrorNote message={create.error ? messageFor(create.error) : null} />

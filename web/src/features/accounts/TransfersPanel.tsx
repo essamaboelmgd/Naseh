@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowLeftRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
@@ -8,18 +9,19 @@ import type { Transaction } from '@/lib/api/client';
 import { formatAmount, formatDayMonth } from '@/lib/format';
 
 export function TransfersPanel() {
+  const { t: tr } = useTranslation();
   const transfers = useTransactions({ type: 'TRANSFER', pageSize: 4 });
   const items = transfers.data?.items ?? [];
   return (
     <Card className="flex min-w-0 flex-col gap-0.5 px-5 py-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-h3">تحويلات بين حساباتك</h2>
+        <h2 className="text-h3">{tr('تحويلات بين حساباتك')}</h2>
         <Link to="/transactions" className="text-caption-medium text-brand-600 hover:underline">
-          الكل
+          {tr('الكل')}
         </Link>
       </div>
       {transfers.data && items.length === 0 ? (
-        <p className="py-6 text-body text-ink-600">لسه مفيش تحويلات بين حساباتك.</p>
+        <p className="py-6 text-body text-ink-600">{tr('لسه مفيش تحويلات بين حساباتك.')}</p>
       ) : (
         items.map((transfer) => <Row key={transfer.id} transfer={transfer} />)
       )}

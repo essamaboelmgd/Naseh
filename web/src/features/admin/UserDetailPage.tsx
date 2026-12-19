@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowRight } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 import { Link, useParams } from 'react-router';
@@ -10,12 +11,14 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { useMe } from '@/features/auth/session-hooks';
 import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor, type AdminUserDetail } from '@/lib/api/client';
-import { formatDate, formatPhone } from '@/lib/format';
+import { formatPhone } from '@/lib/format';
 import { useAdminUser, useGrantPlan, useUpdateUser } from './hooks';
 import { ACTION_LABELS } from './labels';
 import { PlanBadge, StatusBadge } from './UsersPage';
 
 export function UserDetailPage() {
+  const { dates } = useTranslation();
+  const { t: translateCopy } = useTranslation();
   const { id = '' } = useParams();
   const detail = useAdminUser(id);
   const me = useMe();
@@ -33,16 +36,16 @@ export function UserDetailPage() {
         className="mb-4 inline-flex items-center gap-1 text-caption-medium text-ink-600 hover:text-ink-900"
       >
         <ArrowRight className="size-4" aria-hidden />
-        المستخدمين
+        {translateCopy('المستخدمين')}
       </Link>
       <div className="mb-8 flex flex-wrap items-center gap-4">
         <span className="grid size-14 place-items-center rounded-full bg-brand-500 text-h2 text-white">
-          {user.name?.charAt(0) ?? '؟'}
+          {user.name?.charAt(0) ?? translateCopy('؟')}
         </span>
         <div className="flex flex-col gap-1">
           <h1 className="flex flex-wrap items-center gap-2 text-h1">
-            {user.name ?? 'بدون اسم'}
-            {user.role === 'ADMIN' && <Badge tone="info">أدمن</Badge>}
+            {user.name ?? translateCopy('بدون اسم')}
+            {user.role === 'ADMIN' && <Badge tone="info">{translateCopy('أدمن')}</Badge>}
           </h1>
           <p dir="ltr" className="text-end text-body text-ink-600">
             {user.phone ? formatPhone(user.phone) : user.email}
@@ -52,30 +55,30 @@ export function UserDetailPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card className="flex flex-col gap-4 p-6">
-          <CardHeader title="الحساب" />
+          <CardHeader title={translateCopy('الحساب')} />
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-body">
-            <dt className="text-ink-600">الحالة</dt>
+            <dt className="text-ink-600">{translateCopy('الحالة')}</dt>
             <dd>
               <StatusBadge status={user.status} />
             </dd>
-            <dt className="text-ink-600">الخطة</dt>
+            <dt className="text-ink-600">{translateCopy('الخطة')}</dt>
             <dd>
               <PlanBadge code={subscription.planCode} />
             </dd>
             {subscription.currentPeriodEnd && (
               <>
-                <dt className="text-ink-600">تنتهي في</dt>
-                <dd>{formatDate(subscription.currentPeriodEnd)}</dd>
+                <dt className="text-ink-600">{translateCopy('تنتهي في')}</dt>
+                <dd>{dates.date(subscription.currentPeriodEnd)}</dd>
               </>
             )}
-            <dt className="text-ink-600">سجّل في</dt>
-            <dd>{formatDate(user.createdAt)}</dd>
-            <dt className="text-ink-600">آخر ظهور</dt>
-            <dd>{user.lastSeenAt ? formatDate(user.lastSeenAt) : '—'}</dd>
-            <dt className="text-ink-600">أجهزة مفتوحة</dt>
+            <dt className="text-ink-600">{translateCopy('سجّل في')}</dt>
+            <dd>{dates.date(user.createdAt)}</dd>
+            <dt className="text-ink-600">{translateCopy('آخر ظهور')}</dt>
+            <dd>{user.lastSeenAt ? dates.date(user.lastSeenAt) : '—'}</dd>
+            <dt className="text-ink-600">{translateCopy('أجهزة مفتوحة')}</dt>
             <dd className="tabular">{activeSessions}</dd>
-            <dt className="text-ink-600">كمّل الإعداد</dt>
-            <dd>{user.onboarded ? 'أيوه' : 'لأ'}</dd>
+            <dt className="text-ink-600">{translateCopy('كمّل الإعداد')}</dt>
+            <dd>{user.onboarded ? translateCopy('أيوه') : translateCopy('لأ')}</dd>
           </dl>
           {!isSelf && <AccountActions detail={detail.data} />}
         </Card>
@@ -83,9 +86,11 @@ export function UserDetailPage() {
         <GrantPlanForm userId={user.id} />
 
         <Card className="flex flex-col gap-4 p-6">
-          <CardHeader title="سجل الاشتراكات" />
+          <CardHeader title={translateCopy('سجل الاشتراكات')} />
           {history.length === 0 ? (
-            <p className="text-body text-ink-600">على الخطة المجانية من الأول.</p>
+            <p className="text-body text-ink-600">
+              {translateCopy('على الخطة المجانية من الأول.')}
+            </p>
           ) : (
             <ul className="divide-y divide-line-default">
               {history.map((row) => (
@@ -94,14 +99,14 @@ export function UserDetailPage() {
                     {PLAN_NAMES[row.planCode]} ·{' '}
                     <span className="text-ink-600">
                       {row.source === 'TRIAL'
-                        ? 'تجربة'
+                        ? translateCopy('تجربة')
                         : row.source === 'ADMIN'
-                          ? 'من الأدمن'
-                          : 'دفع'}
+                          ? translateCopy('من الأدمن')
+                          : translateCopy('دفع')}
                     </span>
                   </span>
                   <span className="text-caption text-ink-600">
-                    {formatDate(row.createdAt)} ← {formatDate(row.currentPeriodEnd)}
+                    {dates.date(row.createdAt)} ← {dates.date(row.currentPeriodEnd)}
                   </span>
                 </li>
               ))}
@@ -110,9 +115,9 @@ export function UserDetailPage() {
         </Card>
 
         <Card className="flex flex-col gap-4 p-6">
-          <CardHeader title="اللي اتعمل على الحساب" />
+          <CardHeader title={translateCopy('اللي اتعمل على الحساب')} />
           {audit.length === 0 ? (
-            <p className="text-body text-ink-600">مفيش حاجة لسه.</p>
+            <p className="text-body text-ink-600">{translateCopy('مفيش حاجة لسه.')}</p>
           ) : (
             <ul className="divide-y divide-line-default">
               {audit.map((entry) => (
@@ -121,10 +126,15 @@ export function UserDetailPage() {
                   className="flex items-center justify-between gap-3 py-3 text-body"
                 >
                   <span>
-                    {ACTION_LABELS[entry.action] ?? entry.action} ·{' '}
-                    <span className="text-ink-600">{entry.actor?.name ?? 'أدمن'}</span>
+                    {ACTION_LABELS[entry.action]
+                      ? translateCopy(ACTION_LABELS[entry.action] ?? '')
+                      : entry.action}{' '}
+                    ·{' '}
+                    <span className="text-ink-600">
+                      {entry.actor?.name ?? translateCopy('أدمن')}
+                    </span>
                   </span>
-                  <span className="text-caption text-ink-600">{formatDate(entry.createdAt)}</span>
+                  <span className="text-caption text-ink-600">{dates.date(entry.createdAt)}</span>
                 </li>
               ))}
             </ul>
@@ -136,6 +146,7 @@ export function UserDetailPage() {
 }
 
 function AccountActions({ detail }: { detail: AdminUserDetail }) {
+  const { t: translateCopy } = useTranslation();
   const update = useUpdateUser(detail.user.id);
   const suspended = detail.user.status === 'SUSPENDED';
   const admin = detail.user.role === 'ADMIN';
@@ -152,7 +163,7 @@ function AccountActions({ detail }: { detail: AdminUserDetail }) {
             update.mutate({ status: suspended ? 'ACTIVE' : 'SUSPENDED' });
           }}
         >
-          {suspended ? 'رجّع الحساب' : 'أوقف الحساب'}
+          {suspended ? translateCopy('رجّع الحساب') : translateCopy('أوقف الحساب')}
         </Button>
         <Button
           variant="secondary"
@@ -162,7 +173,7 @@ function AccountActions({ detail }: { detail: AdminUserDetail }) {
             update.mutate({ role: admin ? 'USER' : 'ADMIN' });
           }}
         >
-          {admin ? 'شيل صلاحية الأدمن' : 'خليه أدمن'}
+          {admin ? translateCopy('شيل صلاحية الأدمن') : translateCopy('خليه أدمن')}
         </Button>
       </div>
     </div>
@@ -176,6 +187,7 @@ const PLAN_OPTIONS = [
 ] as const;
 
 function GrantPlanForm({ userId }: { userId: string }) {
+  const { t: translateCopy } = useTranslation();
   const [planCode, setPlanCode] = useState<'FREE' | 'PREMIUM' | 'FAMILY'>('PREMIUM');
   const [days, setDays] = useState('30');
   const grant = useGrantPlan(userId);
@@ -193,20 +205,28 @@ function GrantPlanForm({ userId }: { userId: string }) {
     <Card className="p-6">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <CardHeader
-          title="فعّل خطة"
-          description="لحد ما الدفع أونلاين يشتغل، التفعيل بيتم من هنا ويتسجل في السجل."
+          title={translateCopy('فعّل خطة')}
+          description={translateCopy(
+            'لحد ما الدفع أونلاين يشتغل، التفعيل بيتم من هنا ويتسجل في السجل.',
+          )}
         />
         <Select
-          label="الخطة"
+          label={translateCopy('الخطة')}
           value={planCode}
           onChange={(event) => {
             setPlanCode(event.target.value as typeof planCode);
           }}
-          options={PLAN_OPTIONS}
+          options={PLAN_OPTIONS.map((option) => ({
+            ...option,
+            label:
+              option.value === 'FREE'
+                ? `${translateCopy(PLAN_NAMES.FREE)} (${translateCopy('إنهاء الخطة الحالية')})`
+                : translateCopy(option.label),
+          }))}
         />
         {planCode !== 'FREE' && (
           <Input
-            label="المدة بالأيام"
+            label={translateCopy('المدة بالأيام')}
             type="number"
             min={1}
             max={3660}
@@ -220,11 +240,11 @@ function GrantPlanForm({ userId }: { userId: string }) {
         <ErrorNote message={grant.error ? messageFor(grant.error) : null} />
         <div className="flex items-center gap-3">
           <Button type="submit" loading={grant.isPending}>
-            {planCode === 'FREE' ? 'أنهِ الخطة' : 'فعّل'}
+            {planCode === 'FREE' ? translateCopy('أنهِ الخطة') : translateCopy('فعّل')}
           </Button>
           {grant.isSuccess && (
             <span role="status" className="text-caption-medium text-brand-600">
-              اتفعّلت
+              {translateCopy('اتفعّلت')}
             </span>
           )}
         </div>

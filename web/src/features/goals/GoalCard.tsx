@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -15,6 +16,7 @@ const footerDate = (goal: Goal) =>
     : deadlineLabel(goal);
 
 export function GoalCard({ goal }: { goal: Goal }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="flex min-w-0 flex-col gap-3 p-5">
       <div className="flex items-center justify-between gap-3">
@@ -22,14 +24,14 @@ export function GoalCard({ goal }: { goal: Goal }) {
           <GoalIcon goal={goal} />
           <span className="truncate text-h3">{goal.name}</span>
         </Link>
-        <Badge tone={STATUS_BADGE_TONE[goal.status]}>{STATUS_LABEL[goal.status]}</Badge>
+        <Badge tone={STATUS_BADGE_TONE[goal.status]}>{tr(STATUS_LABEL[goal.status])}</Badge>
       </div>
       <p className="tabular flex items-baseline gap-2">
         <span dir="ltr" className="text-number-m">
           {formatAmount(goal.savedAmount)}
         </span>
         <span dir="ltr" className="text-caption text-ink-600">
-          من {formatAmount(goal.targetAmount)}
+          {tr('من')} {formatAmount(goal.targetAmount)}
         </span>
       </p>
       <GoalBar goal={goal} />

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatCount } from '@/lib/format';
 
@@ -13,15 +14,19 @@ const circle =
   'grid size-10 place-items-center rounded-full border border-line-default bg-bg-surface hover:bg-bg-soft disabled:text-ink-400 disabled:hover:bg-bg-surface';
 
 export function Pager({ page, pages, shown, total, onPage }: PagerProps) {
+  const { t: translateCopy } = useTranslation();
   return (
-    <nav aria-label="الصفحات" className="flex items-center justify-between gap-3 px-5 py-3.5">
+    <nav
+      aria-label={translateCopy('الصفحات')}
+      className="flex items-center justify-between gap-3 px-5 py-3.5"
+    >
       <span className="tabular text-caption text-ink-600">
-        عرض {formatCount(shown)} من {formatCount(total)}
+        {translateCopy('عرض')} {formatCount(shown)} {translateCopy('من')} {formatCount(total)}
       </span>
       <div className="flex">
         <button
           type="button"
-          aria-label="الأحدث"
+          aria-label={translateCopy('الأحدث')}
           className={circle}
           disabled={page <= 1}
           onClick={() => {
@@ -32,7 +37,7 @@ export function Pager({ page, pages, shown, total, onPage }: PagerProps) {
         </button>
         <button
           type="button"
-          aria-label="الأقدم"
+          aria-label={translateCopy('الأقدم')}
           className={circle}
           disabled={page >= pages}
           onClick={() => {

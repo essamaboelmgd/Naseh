@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Lock, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -15,6 +16,7 @@ import { FamilySettingsDialog } from './FamilySettingsDialog';
 type Dialog = 'create' | 'join' | 'edit' | 'settings' | null;
 
 export function FamilyPage() {
+  const { t: tr, dir } = useTranslation();
   const query = useFamily();
   const [dialog, setDialog] = useState<Dialog>(null);
   if (query.isPending) return <PageSpinner />;
@@ -27,7 +29,7 @@ export function FamilyPage() {
     panel?.querySelector('button')?.focus({ preventScroll: true });
   };
   return (
-    <div dir="rtl" className="flex flex-col gap-5">
+    <div dir={dir} className="flex flex-col gap-5">
       {family ? (
         <>
           <PageHeader
@@ -38,11 +40,11 @@ export function FamilyPage() {
             action={
               <>
                 <Button variant="secondary" icon={<Lock />} onClick={() => setDialog('settings')}>
-                  الصلاحيات
+                  {tr('الصلاحيات')}
                 </Button>
                 {family.owner && (
                   <Button icon={<UserPlus />} onClick={showInvite}>
-                    ادعي فرد
+                    {tr('ادعي فرد')}
                   </Button>
                 )}
               </>
@@ -56,14 +58,14 @@ export function FamilyPage() {
               <FamilyInvite key={family.id} family={family} />
             ) : (
               <Card className="flex flex-col gap-3 p-5">
-                <h2 className="text-h3">مشاركة المصاريف</h2>
+                <h2 className="text-h3">{tr('مشاركة المصاريف')}</h2>
                 <p className="text-body text-ink-600">
                   {family.shareSpending
                     ? 'إنت بتشارك مصاريفك مع العيلة.'
                     : 'مصاريفك مخفية عن العيلة.'}
                 </p>
                 <Button variant="secondary" onClick={() => setDialog('settings')}>
-                  الصلاحيات
+                  {tr('الصلاحيات')}
                 </Button>
               </Card>
             )}
@@ -72,22 +74,22 @@ export function FamilyPage() {
       ) : (
         <>
           <PageHeader
-            title="العيلة"
+            title={tr('العيلة')}
             className="mb-0!"
             action={
               <>
                 <Button variant="secondary" onClick={() => setDialog('join')}>
-                  انضم لعيلة
+                  {tr('انضم لعيلة')}
                 </Button>
-                <Button onClick={() => setDialog('create')}>اعمل عيلة</Button>
+                <Button onClick={() => setDialog('create')}>{tr('اعمل عيلة')}</Button>
               </>
             }
           />
           <Card>
             <EmptyState
               icon={<Users className="size-6" />}
-              title="ميزانية مشتركة للعيلة"
-              body="اعمل عيلة أو انضم بكود دعوة. مشاركة مصاريفك مقفولة تلقائيًا."
+              title={tr('ميزانية مشتركة للعيلة')}
+              body={tr('اعمل عيلة أو انضم بكود دعوة. مشاركة مصاريفك مقفولة تلقائيًا.')}
             />
           </Card>
         </>

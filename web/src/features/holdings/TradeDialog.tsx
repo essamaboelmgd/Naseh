@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { DayField } from '@/components/ui/DayField';
@@ -32,6 +33,7 @@ export function TradeDialog({
   type: 'BUY' | 'SELL';
   onClose: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const trade = useTrade(type);
   const buying = type === 'BUY';
   const [state, setState] = useState<TradeFormState>(() => initialTradeState(holding));
@@ -62,7 +64,7 @@ export function TradeDialog({
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={trade.isPending} onClick={submit}>
             {buying ? 'سجّل الشراء' : 'سجّل البيع'}
@@ -99,7 +101,7 @@ export function TradeDialog({
           }}
         />
         <Input
-          label={state.priceMode === 'UNIT' ? 'سعر الوحدة' : 'إجمالي المبلغ'}
+          label={state.priceMode === 'UNIT' ? tr('سعر الوحدة') : 'إجمالي المبلغ'}
           inputMode="decimal"
           placeholder="0"
           addon="ج.م"
@@ -111,7 +113,7 @@ export function TradeDialog({
         />
         <TradeAccountField value={accountId} onChange={setAccountId} selling={!buying} />
         <DayField
-          label="التاريخ"
+          label={tr('التاريخ')}
           value={state.day}
           onChange={(value) => {
             set('day', value);

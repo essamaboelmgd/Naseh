@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -14,11 +15,12 @@ export function SuggestionsCard({
   items: readonly Suggestion[];
   onFollow: (suggestion: Suggestion) => void;
 }) {
+  const { t: tr } = useTranslation();
   if (items.length === 0) return null;
   return (
     <Card className="flex flex-col gap-4 border-brand-400/30 bg-brand-50 p-5">
       <CardHeader
-        title="لقينا اشتراكات بتتكرر"
+        title={tr('لقينا اشتراكات بتتكرر')}
         description="عمليات اتكررت في حساباتك. تابعها عشان تتفكّر قبل ميعادها."
       />
       <ul className="flex flex-col gap-2">
@@ -31,7 +33,7 @@ export function SuggestionsCard({
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-body-strong">{suggestion.name}</span>
               <span className="text-caption text-ink-600">
-                {FREQUENCY_LABEL[suggestion.frequency]}
+                {tr(FREQUENCY_LABEL[suggestion.frequency])}
               </span>
             </div>
             <Money value={suggestion.amount} currency={suggestion.currency} />

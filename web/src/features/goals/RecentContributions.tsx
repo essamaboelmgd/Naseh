@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { Money } from '@/features/finance/Money';
 import { SectionHeader } from '@/features/home/SectionHeader';
@@ -13,9 +14,10 @@ function recentCaption(entry: RecentGoalContribution) {
 }
 
 export function RecentContributions({ items }: { items: RecentGoalContribution[] }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="flex min-w-0 flex-col gap-4 p-5">
-      <SectionHeader title="آخر إيداعات في الأهداف" action={null} />
+      <SectionHeader title={tr('آخر إيداعات في الأهداف')} action={null} />
       {items.length === 0 ? (
         <p className="text-body text-ink-600">أول ما تضيف فلوس لهدف هتلاقيها هنا.</p>
       ) : (

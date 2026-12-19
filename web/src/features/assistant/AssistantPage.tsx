@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, LockKeyhole, Plus, Send, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
@@ -19,17 +20,18 @@ const primary =
   'inline-flex items-center justify-center gap-2 rounded-sm bg-ink-900 px-4 py-2.5 text-caption-medium text-white hover:opacity-90 disabled:opacity-50';
 
 function Insights({ data }: { data: AssistantContext | undefined }) {
+  const { t: tr } = useTranslation();
   const safe = data?.safeToSpend;
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-h3">ناصح شايف إيه</h2>
+      <h2 className="text-h3">{tr('ناصح شايف إيه')}</h2>
       {safe ? (
         <>
           <div className={`${surface} flex flex-col gap-2.5 p-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-caption-medium text-ink-600">تقدر تصرف النهارده</span>
+              <span className="text-caption-medium text-ink-600">{tr('تقدر تصرف النهارده')}</span>
               <span className="rounded-pill bg-brand-50 px-2 py-1 text-micro text-brand-600">
-                الخطة
+                {tr('الخطة')}
               </span>
             </div>
             {safe.status === 'NO_INCOME' ? (
@@ -62,7 +64,7 @@ function Insights({ data }: { data: AssistantContext | undefined }) {
                 key={label}
                 className="flex flex-wrap items-center justify-between gap-2 py-2 text-caption"
               >
-                <dt className="text-ink-600">{label}</dt>
+                <dt className="text-ink-600">{tr(label)}</dt>
                 <dd>
                   <Money value={amount} currency={data.currency} />
                 </dd>
@@ -74,11 +76,11 @@ function Insights({ data }: { data: AssistantContext | undefined }) {
           </p>
         </>
       ) : (
-        <p className="text-caption text-ink-600">ملخص الخطة غير متاح دلوقتي.</p>
+        <p className="text-caption text-ink-600">{tr('ملخص الخطة غير متاح دلوقتي.')}</p>
       )}
       <p className="flex items-start gap-2 rounded-field bg-bg-soft p-3 text-caption text-ink-600">
         <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
-        سؤالك وملخصك المالي وبعض بيانات الحسابات والفئات بتتبعت بعد موافقتك.
+        {tr('سؤالك وملخصك المالي وبعض بيانات الحسابات والفئات بتتبعت بعد موافقتك.')}
       </p>
     </div>
   );
@@ -97,6 +99,7 @@ function ActionCard({
   categoryName: string | undefined;
   onChange: (action: AssistantAction) => void;
 }) {
+  const { t: tr } = useTranslation();
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
   const inFlight = useRef(false);
@@ -136,7 +139,7 @@ function ActionCard({
       <Money value={transaction.amount} currency={transaction.currency} />
       <p className="text-caption text-ink-600">{formatDate(transaction.occurredAt)}</p>
       <p className="break-words text-caption text-ink-600">
-        الحساب: {accountName ?? transaction.accountId} · الفئة:{' '}
+        {tr('الحساب:')} {accountName ?? transaction.accountId} · الفئة:{' '}
         {categoryName ?? transaction.categoryId}
       </p>
       {action.status === 'PENDING' && !expired && (
@@ -146,10 +149,12 @@ function ActionCard({
           disabled={busy || working}
           onClick={() => void run('confirm')}
         >
-          وافق وسجّل العملية
+          {tr('وافق وسجّل العملية')}
         </button>
       )}
-      {expired && <p className="text-caption text-ink-600">وقت الموافقة خلص. اطلب اقتراح جديد.</p>}
+      {expired && (
+        <p className="text-caption text-ink-600">{tr('وقت الموافقة خلص. اطلب اقتراح جديد.')}</p>
+      )}
       {action.status === 'CONFIRMED' && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-caption text-brand-600">اتسجلت العملية</span>
@@ -159,12 +164,12 @@ function ActionCard({
             disabled={busy || working}
             onClick={() => void run('undo')}
           >
-            تراجع عن التسجيل
+            {tr('تراجع عن التسجيل')}
           </button>
         </div>
       )}
       {action.status === 'UNDONE' && (
-        <p className="text-caption text-ink-600">تم التراجع عن التسجيل.</p>
+        <p className="text-caption text-ink-600">{tr('تم التراجع عن التسجيل.')}</p>
       )}
       {error && (
         <p role="alert" className="text-caption text-danger-500">
@@ -176,6 +181,7 @@ function ActionCard({
 }
 
 export function AssistantPage() {
+  const { t: tr, dir } = useTranslation();
   const context = useQuery({
     queryKey: [FINANCE, 'assistant-context'],
     queryFn: assistantApi.context,
@@ -311,18 +317,21 @@ export function AssistantPage() {
           choose(null);
         }}
       >
-        <Plus className="size-[18px]" aria-hidden /> محادثة جديدة
+        <Plus className="size-[18px]" aria-hidden />
+        {tr('محادثة جديدة')}
       </button>
       <p className="text-caption text-ink-400">المحادثات الأخيرة</p>
       {historyQuery.isError && (
         <p className="text-caption text-ink-600">
           تعذّر تحميل السجل.{' '}
           <button type="button" className="underline" onClick={() => void historyQuery.refetch()}>
-            جرّب تاني
+            {tr('جرّب تاني')}
           </button>
         </p>
       )}
-      {!conversations.length && <p className="py-2 text-caption text-ink-600">لسه مفيش محادثات.</p>}
+      {!conversations.length && (
+        <p className="py-2 text-caption text-ink-600">{tr('لسه مفيش محادثات.')}</p>
+      )}
       {conversations.map((item) => (
         <div key={item.id}>
           <p className="py-1 text-micro text-ink-400">{formatDay(item.createdAt)}</p>
@@ -359,7 +368,7 @@ export function AssistantPage() {
                 setClearReview(false);
               }}
             >
-              إلغاء
+              {tr('إلغاء')}
             </button>
           </div>
         ) : (
@@ -371,24 +380,24 @@ export function AssistantPage() {
               setClearReview(true);
             }}
           >
-            امسح السجل
+            {tr('امسح السجل')}
           </button>
         ))}
     </div>
   );
   return (
-    <section dir="rtl" aria-label="اسأل ناصح" className="flex min-w-0 flex-col gap-4">
-      <h1 className="text-h1 lg:sr-only">اسأل ناصح</h1>
+    <section dir={dir} aria-label={tr('اسأل ناصح')} className="flex min-w-0 flex-col gap-4">
+      <h1 className="text-h1 lg:sr-only">{tr('اسأل ناصح')}</h1>
       <div className="grid min-w-0 items-start gap-4 lg:-mx-8 lg:-mt-4 lg:min-h-[calc(100dvh-80px)] lg:grid-cols-[minmax(190px,0.8fr)_minmax(0,2fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px] xl:gap-6 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
         <aside
-          aria-label="المحادثات"
+          aria-label={tr('المحادثات')}
           className="hidden border border-line-default bg-bg-surface p-4 lg:block lg:min-h-[calc(100dvh-80px)]"
         >
           {history}
         </aside>
         <details ref={historyPanel} className={`${surface} p-3 lg:hidden`}>
           <summary className="flex cursor-pointer items-center justify-between text-body-strong">
-            المحادثات <ChevronDown className="size-4" aria-hidden />
+            {tr('المحادثات')} <ChevronDown className="size-4" aria-hidden />
           </summary>
           <div className="mt-3">{history}</div>
         </details>
@@ -404,9 +413,9 @@ export function AssistantPage() {
                 <span className="grid size-10 place-items-center rounded-field bg-brand-50 text-brand-600">
                   <Sparkles className="size-5" aria-hidden />
                 </span>
-                <h2 className="text-h3">أهلاً، أنا ناصح</h2>
+                <h2 className="text-h3">{tr('أهلاً، أنا ناصح')}</h2>
                 <p className="text-body text-ink-600">
-                  اسألني عن فلوسك أو اكتب عملية عشان أجهزها للمراجعة.
+                  {tr('اسألني عن فلوسك أو اكتب عملية عشان أجهزها للمراجعة.')}
                 </p>
               </div>
             )}
@@ -470,7 +479,7 @@ export function AssistantPage() {
                   void context.refetch();
                 }}
               >
-                جرّب تاني
+                {tr('جرّب تاني')}
               </button>
             </div>
           )}
@@ -518,7 +527,7 @@ export function AssistantPage() {
               </label>
               <div className="flex flex-wrap gap-2">
                 <Button loading={busy} disabled={!consent || busy} onClick={() => void send()}>
-                  وافق وابعت
+                  {tr('وافق وابعت')}
                 </Button>
                 <Button
                   variant="secondary"
@@ -528,7 +537,7 @@ export function AssistantPage() {
                     setConsent(false);
                   }}
                 >
-                  رجوع للتعديل
+                  {tr('رجوع للتعديل')}
                 </Button>
               </div>
             </div>
@@ -536,10 +545,10 @@ export function AssistantPage() {
             <form onSubmit={prepare} className={`${surface} flex items-end gap-2 p-2`}>
               <textarea
                 ref={inputRef}
-                aria-label="سؤالك لناصح"
+                aria-label={tr('سؤالك لناصح')}
                 rows={2}
                 maxLength={2000}
-                placeholder="اسأل أي حاجة عن فلوسك، أو اكتب «قهوة 65 كاش»"
+                placeholder={tr('اسأل أي حاجة عن فلوسك، أو اكتب «قهوة 65 كاش»')}
                 value={draft}
                 disabled={busy || disabled}
                 onChange={(event) => {
@@ -549,7 +558,7 @@ export function AssistantPage() {
               />
               <button
                 type="submit"
-                aria-label="راجع الإرسال"
+                aria-label={tr('راجع الإرسال')}
                 disabled={!draft.trim() || busy || disabled}
                 className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-500 text-white disabled:opacity-50"
               >
@@ -563,18 +572,18 @@ export function AssistantPage() {
             </p>
           )}
           <p className="text-center text-micro text-ink-400">
-            ناصح ممكن يغلط. أي عملية بيسجلها بتستنى موافقتك الأول.
+            {tr('ناصح ممكن يغلط. أي عملية بيسجلها بتستنى موافقتك الأول.')}
           </p>
         </div>
         <aside
-          aria-label="ملخص الخطة"
+          aria-label={tr('ملخص الخطة')}
           className="hidden border border-line-default bg-bg-surface p-4 lg:min-h-[calc(100dvh-80px)] xl:block"
         >
           <Insights data={context.data} />
         </aside>
         <details className={`${surface} p-3 lg:col-span-2 xl:hidden`}>
           <summary className="flex cursor-pointer items-center justify-between text-body-strong">
-            ناصح شايف إيه <ChevronDown className="size-4" aria-hidden />
+            {tr('ناصح شايف إيه')} <ChevronDown className="size-4" aria-hidden />
           </summary>
           <div className="mt-3">
             <Insights data={context.data} />

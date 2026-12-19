@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -15,6 +16,7 @@ import {
 } from './organizer-form';
 
 export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClose: () => void }) {
+  const { t: tr } = useTranslation();
   const { create, update, remove } = useOrganizerActions();
   const [form, setForm] = useState(() => initialForm(item));
   const [errors, setErrors] = useState<OrganizerErrors>({});
@@ -44,12 +46,12 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
     <Dialog
       open
       onClose={onClose}
-      title={item ? 'تعديل المهمة أو الميعاد' : 'مهمة جديدة'}
+      title={item ? 'تعديل المهمة أو الميعاد' : tr('مهمة جديدة')}
       footer={
         <>
           {item && !confirmDelete && (
             <Button variant="danger" disabled={busy} onClick={() => setConfirmDelete(true)}>
-              احذف
+              {tr('احذف')}
             </Button>
           )}
           <Button
@@ -57,7 +59,7 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
             disabled={busy}
             onClick={confirmDelete ? () => setConfirmDelete(false) : onClose}
           >
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           {confirmDelete && item ? (
             <Button
@@ -65,11 +67,11 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
               loading={remove.isPending}
               onClick={() => remove.mutate(item.id, { onSuccess: onClose })}
             >
-              أكد الحذف
+              {tr('أكد الحذف')}
             </Button>
           ) : (
             <Button type="submit" form={formId} loading={busy}>
-              {item ? 'احفظ' : 'ضيف'}
+              {item ? tr('احفظ') : 'ضيف'}
             </Button>
           )}
         </>
@@ -91,14 +93,14 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
           }}
         >
           <Input
-            label="الاسم"
+            label={tr('الاسم')}
             value={form.title}
             maxLength={80}
             error={errors.title}
             onChange={(event) => set('title', event.target.value)}
           />
           <Select
-            label="النوع"
+            label={tr('النوع')}
             value={form.kind}
             options={[
               { value: 'TASK', label: 'مهمة' },
@@ -118,14 +120,14 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
-              label="المبلغ المتوقع (اختياري)"
+              label={tr('المبلغ المتوقع (اختياري)')}
               inputMode="decimal"
               value={form.amount}
               error={errors.amount}
               onChange={(event) => set('amount', event.target.value)}
             />
             <Select
-              label="العملة"
+              label={tr('العملة')}
               value={form.currency}
               options={currencies}
               disabled={!form.amount.trim()}
@@ -134,17 +136,17 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
             />
           </div>
           <Checkbox
-            label="مهم"
+            label={tr('مهم')}
             checked={form.priority === 'IMPORTANT'}
             onChange={(event) => set('priority', event.target.checked ? 'IMPORTANT' : 'NORMAL')}
           />
           {item?.reserved && (
             <p className="text-caption text-ink-600">
-              تغيير النوع أو الميعاد أو المبلغ أو العملة هيفك الحجز.
+              {tr('تغيير النوع أو الميعاد أو المبلغ أو العملة هيفك الحجز.')}
             </p>
           )}
           {item?.remindAt && (
-            <p className="text-caption text-ink-600">تغيير الميعاد هيلغي التذكير الحالي.</p>
+            <p className="text-caption text-ink-600">{tr('تغيير الميعاد هيلغي التذكير الحالي.')}</p>
           )}
           <MutationError error={item ? update.error : create.error} />
         </form>

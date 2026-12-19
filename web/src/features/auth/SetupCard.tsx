@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
@@ -10,11 +11,12 @@ interface SetupCardProps {
 }
 
 export function SetupCard({ step, steps, title, description, children }: SetupCardProps) {
+  const { t: tr } = useTranslation();
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5 rounded-lg border border-line-default bg-bg-surface p-5 sm:p-9">
       <div
         role="progressbar"
-        aria-label="خطوات الإعداد"
+        aria-label={tr('خطوات الإعداد')}
         aria-valuemin={1}
         aria-valuemax={steps}
         aria-valuenow={step}

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { AccountTile } from '@/features/accounts/AccountTile';
@@ -7,14 +8,15 @@ import { SectionHeader } from './SectionHeader';
 const SHOWN = 4;
 
 export function AccountsStrip({ accounts }: { accounts: Account[] }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="flex min-w-0 flex-col gap-3.5 max-lg:border-0 max-lg:bg-transparent lg:p-5">
       <SectionHeader
-        title="حساباتك"
+        title={tr('حساباتك')}
         action={
           <Link to="/accounts">
-            <span className="lg:hidden">عرض الكل</span>
-            <span className="max-lg:hidden">إدارة الحسابات</span>
+            <span className="lg:hidden">{tr('عرض الكل')}</span>
+            <span className="max-lg:hidden">{tr('إدارة الحسابات')}</span>
           </Link>
         }
       />

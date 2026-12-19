@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import { disablePush } from '@/features/push/browser-push';
+import { clearAllDrafts } from '@/features/offline/draft-store';
 import {
   getMe,
   postAuthLogout,
@@ -40,6 +41,7 @@ export function useSignOut() {
       await disablePush().catch(() => undefined);
       await (everywhere ? postAuthLogoutAll() : postAuthLogout({ body: {} }));
     } finally {
+      await clearAllDrafts().catch(() => undefined);
       session.clear();
       queryClient.clear();
     }

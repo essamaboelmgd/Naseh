@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/cn';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 
 export interface MenuItem {
   label: string;
@@ -24,6 +25,7 @@ const itemClass =
 
 /** A small card of links that opens under its trigger. */
 export function Menu({ label, trigger, triggerClassName, items, header }: MenuProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -46,7 +48,7 @@ export function Menu({ label, trigger, triggerClassName, items, header }: MenuPr
     <div ref={ref} className="relative">
       <button
         type="button"
-        aria-label={label}
+        aria-label={t(label)}
         aria-expanded={open}
         onClick={() => {
           setOpen((current) => !current);
@@ -62,7 +64,7 @@ export function Menu({ label, trigger, triggerClassName, items, header }: MenuPr
             const content = (
               <>
                 <item.icon className="size-[18px]" aria-hidden />
-                {item.label}
+                {t(item.label)}
               </>
             );
             const className = cn(itemClass, item.danger && 'text-danger-500');

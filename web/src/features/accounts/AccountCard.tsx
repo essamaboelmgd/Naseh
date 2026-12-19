@@ -2,7 +2,7 @@ import { CreditCard } from 'lucide-react';
 import { Link } from 'react-router';
 import type { Account } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatAmount } from '@/lib/format';
+import { useBalanceFormatter, useBalancesHidden } from '@/features/settings/preferences';
 import { AccountTile } from './AccountTile';
 
 export function AccountCard({ account }: { account: Account }) {
@@ -15,6 +15,8 @@ export function AccountCard({ account }: { account: Account }) {
 
 /** The dark card: what is owed against the limit. */
 function CreditTile({ account }: { account: Account }) {
+  const balance = useBalanceFormatter();
+  const hidden = useBalancesHidden();
   const owed = Math.max(0, -account.balance);
   const share = account.creditLimit ? Math.min(100, (owed / account.creditLimit) * 100) : 0;
   return (
@@ -31,11 +33,11 @@ function CreditTile({ account }: { account: Account }) {
       </span>
       <span className="text-caption text-ink-400">
         {account.creditLimit === null
-          ? `مستخدم ${formatAmount(owed)}`
-          : `مستخدم ${formatAmount(owed)} من ${formatAmount(account.creditLimit)}`}
+          ? `مستخدم ${balance(owed)}`
+          : `مستخدم ${balance(owed)} من ${balance(account.creditLimit)}`}
         {account.archived && ' · مؤرشف'}
       </span>
-      {account.creditLimit !== null && (
+      {account.creditLimit !== null && !hidden && (
         <span className="flex h-1.5 overflow-hidden rounded-pill bg-ink-800">
           <span className="rounded-pill bg-brand-400" style={{ width: `${share}%` }} />
         </span>

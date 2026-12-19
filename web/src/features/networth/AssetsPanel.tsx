@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -18,16 +19,17 @@ export function RowBadge({ badge }: { badge: AssetRow['badge'] }) {
 
 /** "أصولك": one row per kind of asset, each opening its own screen. */
 export function AssetsPanel({ rows }: { rows: readonly AssetRow[] }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="flex min-w-0 flex-col px-5 py-2">
       <div className="flex items-center justify-between gap-3 py-3">
-        <h2 className="text-h3">أصولك</h2>
+        <h2 className="text-h3">{tr('أصولك')}</h2>
         <Link to="/investments" className="text-caption-medium text-brand-600 hover:underline">
-          تعديل
+          {tr('تعديل')}
         </Link>
       </div>
       {rows.length === 0 && (
-        <p className="py-8 text-center text-caption text-ink-600">لسه مفيش أصول.</p>
+        <p className="py-8 text-center text-caption text-ink-600">{tr('لسه مفيش أصول.')}</p>
       )}
       {rows.map((row) => (
         <Link
@@ -41,7 +43,7 @@ export function AssetsPanel({ rows }: { rows: readonly AssetRow[] }) {
             <span className="truncate text-caption text-ink-600">{row.subtitle}</span>
           </span>
           <span className="flex flex-col items-start gap-1">
-            <Money value={row.total} size="s" />
+            <Money value={row.total} size="s" privateBalance />
             <RowBadge badge={row.badge} />
           </span>
         </Link>

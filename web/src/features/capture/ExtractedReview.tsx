@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -26,6 +27,7 @@ export function ExtractedReview({
   onClose: () => void;
   onImport: (body: CaptureStatement, name: string) => Promise<void>;
 }) {
+  const { t: tr } = useTranslation();
   const initialWidth = Math.max(3, ...(content.rows ?? []).map((row) => row.length));
   const [rows, setRows] = useState<string[][]>(() =>
     content.rows?.length
@@ -126,7 +128,7 @@ export function ExtractedReview({
   return (
     <Dialog
       open
-      title="راجع بيانات الكشف المستخرجة"
+      title={tr('راجع بيانات الكشف المستخرجة')}
       onClose={onClose}
       footer={
         review ? (
@@ -139,7 +141,7 @@ export function ExtractedReview({
                 setError('');
               }}
             >
-              عدّل البيانات
+              {tr('عدّل البيانات')}
             </Button>
             <Button
               loading={busy}
@@ -147,12 +149,12 @@ export function ExtractedReview({
                 void submit();
               }}
             >
-              وافق واستورد للمراجعة
+              {tr('وافق واستورد للمراجعة')}
             </Button>
           </>
         ) : (
           <Button disabled={busy || tooLarge} onClick={prepare}>
-            راجع قبل الاستيراد
+            {tr('راجع قبل الاستيراد')}
           </Button>
         )
       }
@@ -169,8 +171,9 @@ export function ExtractedReview({
               {content.text}
             </pre>
             <p className="mt-1 text-caption text-ink-600">
-              استخراج PDF ممكن يفقد ترتيب الأعمدة. اكتب الصفوف بنفسك أو اختار فاصل وقسّم النص وراجع
-              النتيجة.
+              {tr(
+                'استخراج PDF ممكن يفقد ترتيب الأعمدة. اكتب الصفوف بنفسك أو اختار فاصل وقسّم النص وراجع النتيجة.',
+              )}
             </p>
             {!review && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -183,17 +186,17 @@ export function ExtractedReview({
                       setSeparator(event.target.value);
                     }}
                   >
-                    <option value="">اختار فاصل</option>
+                    <option value="">{tr('اختار فاصل')}</option>
                     <option value="tab">Tab</option>
                     <option value="|">|</option>
-                    <option value=",">فاصلة</option>
-                    <option value="space">مسافات</option>
+                    <option value=",">{tr('فاصلة')}</option>
+                    <option value="space">{tr('مسافات')}</option>
                   </select>
                 </label>
                 <Button size="sm" variant="secondary" disabled={!separator} onClick={splitText}>
                   قسّم السطور
                 </Button>
-                <p className="text-caption text-ink-600">التقسيم هيستبدل الصفوف الحالية.</p>
+                <p className="text-caption text-ink-600">{tr('التقسيم هيستبدل الصفوف الحالية.')}</p>
               </div>
             )}
           </div>
@@ -211,9 +214,9 @@ export function ExtractedReview({
               <table className="w-full text-start text-caption">
                 <thead>
                   <tr>
-                    <th>التاريخ</th>
-                    <th>المبلغ</th>
-                    <th>الوصف</th>
+                    <th>{tr('التاريخ')}</th>
+                    <th>{tr('المبلغ')}</th>
+                    <th>{tr('الوصف')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -233,7 +236,7 @@ export function ExtractedReview({
         ) : (
           <>
             <p className="text-caption text-ink-600">
-              حدد الأعمدة وعدّل القيم بنفسك. التاريخ YYYY-MM-DD والمبلغ رقم موجب أو سالب.
+              {tr('حدد الأعمدة وعدّل القيم بنفسك. التاريخ YYYY-MM-DD والمبلغ رقم موجب أو سالب.')}
             </p>
             {content.rows?.length || split ? (
               <label className="flex gap-2 text-caption">
@@ -244,7 +247,7 @@ export function ExtractedReview({
                     setSkipHeader(event.target.checked);
                   }}
                 />{' '}
-                الصف الأول عناوين
+                {tr('الصف الأول عناوين')}
               </label>
             ) : null}
             <div className="overflow-x-auto">
@@ -282,7 +285,7 @@ export function ExtractedReview({
                             setRows((current) => current.filter((_, index) => index !== rowIndex));
                           }}
                         >
-                          احذف
+                          {tr('احذف')}
                         </button>
                       </td>
                     </tr>
@@ -299,7 +302,7 @@ export function ExtractedReview({
                 setRows((current) => [...current, Array<string>(width).fill('')]);
               }}
             >
-              ضيف صف
+              {tr('ضيف صف')}
             </Button>
             {(['date', 'amount', 'title'] as const).map((field) => (
               <label key={field} className="flex flex-col gap-1 text-caption-medium">
@@ -315,7 +318,7 @@ export function ExtractedReview({
                     changeColumn(field, event.target.value);
                   }}
                 >
-                  <option value="">اختار عمود</option>
+                  <option value="">{tr('اختار عمود')}</option>
                   {Array.from({ length: Math.min(width, 50) }, (_, index) => (
                     <option key={index} value={index}>
                       عمود {index + 1}
@@ -333,7 +336,7 @@ export function ExtractedReview({
                   setAccountId(event.target.value);
                 }}
               >
-                <option value="">اختار حساب</option>
+                <option value="">{tr('اختار حساب')}</option>
                 {accounts
                   .filter((entry) => !entry.archived)
                   .map((entry) => (
@@ -352,14 +355,14 @@ export function ExtractedReview({
                   setSign(event.target.value);
                 }}
               >
-                <option value="">اختار المعنى</option>
-                <option value="income">دخل</option>
-                <option value="expense">مصروف</option>
+                <option value="">{tr('اختار المعنى')}</option>
+                <option value="income">{tr('دخل')}</option>
+                <option value="expense">{tr('مصروف')}</option>
               </select>
             </label>
             {tooLarge && (
               <p className="text-caption text-danger-500">
-                الحد الأقصى 100 صف و50 عمود. احذف الصفوف غير المطلوبة.
+                {tr('الحد الأقصى 100 صف و50 عمود. احذف الصفوف غير المطلوبة.')}
               </p>
             )}
           </>

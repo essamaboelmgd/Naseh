@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { DayField } from '@/components/ui/DayField';
 import { Input, Select } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
@@ -38,6 +39,7 @@ const GOLD_FORMS = [
 ] as const;
 
 function CostFields({ state, errors, set, editing }: FieldsProps) {
+  const { t: tr } = useTranslation();
   return (
     <>
       {!editing && (
@@ -52,7 +54,7 @@ function CostFields({ state, errors, set, editing }: FieldsProps) {
         />
       )}
       <Input
-        label={state.costMode === 'AVERAGE' ? 'سعر الوحدة اللي اشتريت بيه' : 'اللي دفعته'}
+        label={state.costMode === 'AVERAGE' ? 'سعر الوحدة اللي اشتريت بيه' : tr('اللي دفعته')}
         inputMode="decimal"
         placeholder="0"
         addon="ج.م"
@@ -96,6 +98,7 @@ function SymbolField({ state, errors, set, editing }: FieldsProps) {
 }
 
 function QuantityFields(props: FieldsProps) {
+  const { t: tr } = useTranslation();
   const { state, errors, set, editing } = props;
   const gold = state.kind === 'GOLD';
   const unit = gold ? (state.goldForm === 'POUND' ? 'جنيه' : 'جرام') : undefined;
@@ -114,7 +117,7 @@ function QuantityFields(props: FieldsProps) {
       )}
       {gold && state.goldForm === 'GRAMS' && !editing && (
         <Select
-          label="العيار"
+          label={tr('العيار')}
           options={KARATS}
           value={state.karat}
           onChange={(event) => {
@@ -124,7 +127,7 @@ function QuantityFields(props: FieldsProps) {
       )}
       {!gold && <SymbolField {...props} />}
       <Input
-        label={gold ? 'الكمية' : state.kind === 'STOCK' ? 'عدد الأسهم' : 'الكمية'}
+        label={gold ? tr('الكمية') : state.kind === 'STOCK' ? 'عدد الأسهم' : tr('الكمية')}
         inputMode="decimal"
         placeholder="0"
         {...(unit ? { addon: unit } : {})}
@@ -137,7 +140,7 @@ function QuantityFields(props: FieldsProps) {
       <CostFields {...props} />
       {!editing && (
         <DayField
-          label="اشتريته امتى؟"
+          label={tr('اشتريته امتى؟')}
           value={state.day}
           onChange={(value) => {
             set('day', value);
@@ -149,10 +152,11 @@ function QuantityFields(props: FieldsProps) {
 }
 
 function CertificateFields({ state, errors, set }: FieldsProps) {
+  const { t: tr } = useTranslation();
   return (
     <>
       <Input
-        label="اسم الشهادة"
+        label={tr('اسم الشهادة')}
         placeholder="مثلاً: شهادة الأهلي 27%"
         value={state.name}
         error={errors.name}
@@ -162,7 +166,7 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <Input
-          label="المبلغ"
+          label={tr('المبلغ')}
           inputMode="decimal"
           placeholder="0"
           addon="ج.م"
@@ -173,7 +177,7 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
           }}
         />
         <Input
-          label="العائد السنوي"
+          label={tr('العائد السنوي')}
           inputMode="decimal"
           placeholder="27"
           addon="%"
@@ -185,7 +189,7 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
         />
       </div>
       <Select
-        label="بيصرف العائد"
+        label={tr('بيصرف العائد')}
         options={PAYOUTS}
         value={state.payout}
         onChange={(event) => {
@@ -194,7 +198,7 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <DayField
-          label="تاريخ البداية"
+          label={tr('تاريخ البداية')}
           value={state.startDate}
           error={errors.startDate}
           onChange={(value) => {
@@ -202,7 +206,7 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
           }}
         />
         <DayField
-          label="تاريخ الاستحقاق"
+          label={tr('تاريخ الاستحقاق')}
           value={state.endDate}
           error={errors.endDate}
           onChange={(value) => {
@@ -215,10 +219,11 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
 }
 
 function ManualFields({ state, errors, set, editing }: FieldsProps) {
+  const { t: tr } = useTranslation();
   return (
     <>
       <Input
-        label="الاسم"
+        label={tr('الاسم')}
         placeholder={state.kind === 'REAL_ESTATE' ? 'مثلاً: شقة التجمع' : 'مثلاً: عربية'}
         value={state.name}
         error={errors.name}
@@ -239,7 +244,7 @@ function ManualFields({ state, errors, set, editing }: FieldsProps) {
       />
       {!editing && (
         <Input
-          label="اشتريته بكام؟ (اختياري)"
+          label={tr('اشتريته بكام؟ (اختياري)')}
           inputMode="decimal"
           placeholder="0"
           addon="ج.م"
@@ -256,6 +261,7 @@ function ManualFields({ state, errors, set, editing }: FieldsProps) {
 
 /** The fields of the add and edit dialog; which ones show depends on the kind of asset. */
 export function HoldingFields(props: FieldsProps) {
+  const { t: tr } = useTranslation();
   const { state, set } = props;
   const quantityBased = state.kind === 'GOLD' || state.kind === 'STOCK' || state.kind === 'CRYPTO';
   return (
@@ -274,7 +280,7 @@ export function HoldingFields(props: FieldsProps) {
         />
       )}
       <Input
-        label="ملاحظة (اختياري)"
+        label={tr('ملاحظة (اختياري)')}
         maxLength={120}
         value={state.note}
         onChange={(event) => {

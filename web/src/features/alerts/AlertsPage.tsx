@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Bell, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { DetailShell } from '@/components/layout/DetailShell';
@@ -30,6 +31,7 @@ function AlertRow({
   onDelete: () => void;
   confirming: boolean;
 }) {
+  const { t: tr } = useTranslation();
   const price =
     alert.currentPrice === null ? null : `السعر دلوقتي ${formatAmount(alert.currentPrice)}`;
   return (
@@ -39,7 +41,7 @@ function AlertRow({
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate text-body-strong">{alertTitle(alert)}</span>
           <Badge tone={alert.status === 'TRIGGERED' ? 'warning' : 'neutral'}>
-            {STATUS_LABEL[alert.status]}
+            {tr(STATUS_LABEL[alert.status])}
           </Badge>
         </span>
         <span className="truncate text-caption text-ink-600">
@@ -77,6 +79,7 @@ function AlertRow({
 
 /** Every price alert in one list: switch it, change its target or remove it. */
 export function AlertsPage() {
+  const { t: tr } = useTranslation();
   const alerts = usePriceAlerts();
   const update = useUpdateAlert();
   const remove = useDeleteAlert();
@@ -91,7 +94,7 @@ export function AlertsPage() {
     <>
       <DetailShell
         backTo="/investments"
-        backLabel="استثماراتك"
+        backLabel={tr('استثماراتك')}
         compactActions
         actions={
           <Button
@@ -100,13 +103,13 @@ export function AlertsPage() {
               setEditing('new');
             }}
           >
-            تنبيه جديد
+            {tr('تنبيه جديد')}
           </Button>
         }
         main={
           <>
             <div className="flex flex-col gap-0.5">
-              <h1 className="text-h1">تنبيهات الأسعار</h1>
+              <h1 className="text-h1">{tr('تنبيهات الأسعار')}</h1>
               <p className="text-body text-ink-600">
                 {list.length === 0
                   ? 'هننبهك لما أي سعر يوصل للرقم اللي تحدده.'
@@ -117,8 +120,8 @@ export function AlertsPage() {
               {list.length === 0 ? (
                 <EmptyState
                   icon={<Bell className="size-6" />}
-                  title="مفيش تنبيهات لسه"
-                  body="اختار الدهب أو سهم أو عملة وحدد السعر، وهنبعتلك لما يوصل."
+                  title={tr('مفيش تنبيهات لسه')}
+                  body={tr('اختار الدهب أو سهم أو عملة وحدد السعر، وهنبعتلك لما يوصل.')}
                   action={
                     <Button
                       icon={<Plus />}
@@ -126,7 +129,7 @@ export function AlertsPage() {
                         setEditing('new');
                       }}
                     >
-                      تنبيه جديد
+                      {tr('تنبيه جديد')}
                     </Button>
                   }
                 />

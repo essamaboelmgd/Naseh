@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Plus, Receipt } from 'lucide-react';
 import { buttonClass } from '@/components/ui/button-style';
 import { useState } from 'react';
@@ -16,13 +17,14 @@ import { formatCount, formatDate } from '@/lib/format';
 const PAGE_SIZE = 20;
 
 export function SplitsPage() {
+  const { t: tr } = useTranslation();
   const [page, setPage] = useState(1);
   const splits = useSplits(page);
 
   const newButton = (
     <Link to="/splits/new" className={buttonClass({})}>
       <Plus className="size-5" aria-hidden />
-      تقسيم جديد
+      {tr('تقسيم جديد')}
     </Link>
   );
 
@@ -34,7 +36,7 @@ export function SplitsPage() {
   return (
     <>
       <PageHeader
-        title="تقسيم الفواتير"
+        title={tr('تقسيم الفواتير')}
         description="وزّع الحساب على اللي كان معاك، وتابع مين دفع."
         action={items.length > 0 ? newButton : undefined}
       />
@@ -42,8 +44,8 @@ export function SplitsPage() {
         <Card>
           <EmptyState
             icon={<Receipt className="size-6" />}
-            title="لسه مقسمتش فاتورة"
-            body="اكتب الحساب واختار مين كان معاك، وهنحسب نصيب كل واحد ونسجّله دين عليه."
+            title={tr('لسه مقسمتش فاتورة')}
+            body={tr('اكتب الحساب واختار مين كان معاك، وهنحسب نصيب كل واحد ونسجّله دين عليه.')}
             action={newButton}
           />
         </Card>
@@ -62,7 +64,8 @@ export function SplitsPage() {
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-body-strong">{split.title}</span>
                     <span className="truncate text-caption text-ink-600">
-                      {formatDate(split.occurredAt)} · {formatCount(split.participantCount)} أشخاص
+                      {formatDate(split.occurredAt)} · {formatCount(split.participantCount)}
+                      {tr('أشخاص')}
                     </span>
                     <span className="text-caption text-ink-600">
                       {formatCount(split.settledCount)} سدّدوا
@@ -85,10 +88,11 @@ export function SplitsPage() {
                   setPage(page - 1);
                 }}
               >
-                السابق
+                {tr('السابق')}
               </Button>
               <span className="text-caption text-ink-600">
-                {formatCount(page)} من {formatCount(pages)}
+                {formatCount(page)}
+                {tr('من')} {formatCount(pages)}
               </span>
               <Button
                 variant="secondary"
@@ -98,7 +102,7 @@ export function SplitsPage() {
                   setPage(page + 1);
                 }}
               >
-                التالي
+                {tr('التالي')}
               </Button>
             </div>
           )}

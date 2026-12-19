@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useId, type ReactNode } from 'react';
 import { currencyLabel } from '@/features/finance/labels';
 import { cn } from '@/lib/cn';
@@ -12,11 +13,12 @@ interface AmountFieldProps {
 
 /** The big centred number the dialog opens on. */
 export function AmountField({ value, currency, error, hint, onChange }: AmountFieldProps) {
+  const { t: translateCopy } = useTranslation();
   const id = useId();
   return (
     <div className="flex flex-col items-center gap-1 py-3.5">
       <label htmlFor={id} className="sr-only">
-        المبلغ
+        {translateCopy('المبلغ')}
       </label>
       <div className="flex items-end justify-center gap-2">
         <input

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -20,6 +21,7 @@ export function ParticipantsEditor({
   onAdd,
   onRemove,
 }: ParticipantsEditorProps) {
+  const { t: tr } = useTranslation();
   const people = usePeople('');
   const known = people.data?.people ?? [];
   const [draft, setDraft] = useState<{ personId: string | null; name: string }>({
@@ -38,8 +40,8 @@ export function ParticipantsEditor({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-body-strong">المشتركين</legend>
-      <ul className="flex flex-wrap gap-2" aria-label="المشتركين">
+      <legend className="mb-1 text-body-strong">{tr('المشتركين')}</legend>
+      <ul className="flex flex-wrap gap-2" aria-label={tr('المشتركين')}>
         {participants.map((participant) => (
           <li
             key={participant.key}
@@ -76,11 +78,11 @@ export function ParticipantsEditor({
       >
         <div className="flex-1">
           <PersonCombobox
-            label="ضيف مشترك"
+            label={tr('ضيف مشترك')}
             people={available}
             name={draft.name}
             personId={draft.personId}
-            placeholder="اسمه أو اختاره من الناس"
+            placeholder={tr('اسمه أو اختاره من الناس')}
             onChange={setDraft}
           />
         </div>

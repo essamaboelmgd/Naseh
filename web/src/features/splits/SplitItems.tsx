@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PersonAvatar } from '@/features/debts/PersonAvatar';
 import type { SplitDetail } from '@/lib/api/client';
@@ -6,13 +7,14 @@ import { formatAmount, formatCount } from '@/lib/format';
 
 /** «مين أكل إيه؟»: each item with every participant, the ones who had it in full colour. */
 export function SplitItems({ split }: { split: SplitDetail }) {
+  const { t: tr } = useTranslation();
   const { participants } = split;
   return (
     <Card className="flex min-w-0 flex-1 flex-col gap-3 p-6 max-lg:order-last">
       <CardHeader title={split.items.length > 0 ? 'مين أكل إيه؟' : 'التقسيم'} />
       {split.items.length === 0 && (
         <p className="py-4 text-body text-ink-600">
-          الفاتورة اتقسّمت بالتساوي على {formatCount(participants.length)}.
+          {tr('الفاتورة اتقسّمت بالتساوي على')} {formatCount(participants.length)}.
         </p>
       )}
       <ul className="flex flex-col">

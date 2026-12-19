@@ -1,5 +1,6 @@
 import type { Recurring } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
+import type { Locale } from '@/lib/i18n/translations';
 
 export const KIND_LABEL: Record<Recurring['kind'], string> = {
   BILL: 'فاتورة',
@@ -38,7 +39,14 @@ export function daysWord(days: number) {
 }
 
 /** "النهارده", "بكرة", "بعد 3 أيام", "متأخر يومين". */
-export function dueLabel(daysUntilDue: number) {
+export function dueLabel(daysUntilDue: number, locale: Locale = 'ar') {
+  if (locale === 'en') {
+    if (daysUntilDue === 0) return 'Today';
+    if (daysUntilDue === 1) return 'Tomorrow';
+    const days = Math.abs(daysUntilDue);
+    const label = `${formatCount(days)} ${days === 1 ? 'day' : 'days'}`;
+    return daysUntilDue < 0 ? `${label} overdue` : `In ${label}`;
+  }
   if (daysUntilDue < 0) return `متأخر ${daysWord(-daysUntilDue)}`;
   if (daysUntilDue === 0) return 'النهارده';
   if (daysUntilDue === 1) return 'بكرة';

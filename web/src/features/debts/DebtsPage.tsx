@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { HandCoins, Plus, Search, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -28,6 +29,7 @@ import {
 } from './people-summary';
 
 export function DebtsPage() {
+  const { t: tr } = useTranslation();
   const desktop = useMediaQuery('(min-width: 1024px)');
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState(false);
@@ -58,8 +60,8 @@ export function DebtsPage() {
     <>
       <div className="relative">
         <PageHeader
-          title="الديون والناس"
-          description="سلف، جمعيات، وحسابات مع صحابك"
+          title={tr('الديون والناس')}
+          description={tr('سلف، جمعيات، وحسابات مع صحابك')}
           deskDescription
           className="max-lg:mb-3.5"
           action={
@@ -67,10 +69,10 @@ export function DebtsPage() {
               <>
                 <Link to="/splits/new" className={buttonClass({ variant: 'secondary' })}>
                   <Users className="size-[18px]" aria-hidden />
-                  قسّم فاتورة
+                  {tr('قسّم فاتورة')}
                 </Link>
                 <Button icon={<Plus />} onClick={add}>
-                  سلفة أو دين جديد
+                  {tr('سلفة أو دين جديد')}
                 </Button>
               </>
             )
@@ -80,7 +82,7 @@ export function DebtsPage() {
           <div className="absolute end-0 top-0 flex gap-2.5">
             <button
               type="button"
-              aria-label="دوّر على حد"
+              aria-label={tr('دوّر على حد')}
               aria-pressed={searching}
               onClick={() => {
                 setSearching((open) => !open);
@@ -91,7 +93,7 @@ export function DebtsPage() {
             </button>
             <button
               type="button"
-              aria-label="دين جديد"
+              aria-label={tr('دين جديد')}
               onClick={add}
               className="grid size-10 place-items-center rounded-full bg-ink-900 text-white"
             >
@@ -105,11 +107,11 @@ export function DebtsPage() {
         <Card>
           <EmptyState
             icon={<HandCoins className="size-6" />}
-            title="لسه مفيش ديون"
-            body="سجّل اللي سلّفته لحد أو اللي استلفته، وهنفكّرك بميعاد السداد."
+            title={tr('لسه مفيش ديون')}
+            body={tr('سجّل اللي سلّفته لحد أو اللي استلفته، وهنفكّرك بميعاد السداد.')}
             action={
               <Button icon={<Plus />} onClick={add}>
-                دين جديد
+                {tr('دين جديد')}
               </Button>
             }
           />
@@ -121,9 +123,9 @@ export function DebtsPage() {
             {!desktop && (
               <>
                 {searching && (
-                  <SearchField label="دوّر على حد" value={search} onChange={setSearch} />
+                  <SearchField label={tr('دوّر على حد')} value={search} onChange={setSearch} />
                 )}
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="النوع">
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr('النوع')}>
                   {FILTERS.map((option) => (
                     <Chip
                       key={option.value}

@@ -1,7 +1,9 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Sparkles } from 'lucide-react';
 import type { FinancialPlan } from '@/lib/api/client';
 
 export function InsightCards({ insights }: { insights: FinancialPlan['insights'] }) {
+  const { t: tr } = useTranslation();
   if (insights.length === 0) return null;
   return (
     <div className="grid gap-4 lg:grid-cols-3">
@@ -11,7 +13,7 @@ export function InsightCards({ insights }: { insights: FinancialPlan['insights']
             <span className="grid size-[30px] place-items-center rounded-xs bg-brand-500 text-white">
               <Sparkles className="size-4" aria-hidden />
             </span>
-            ناصح بيقولك
+            {tr('ناصح بيقولك')}
           </h2>
           <p className="text-body">{insight.text}</p>
         </section>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Archive, ArchiveRestore, Pencil, Plus, Scale, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -20,14 +21,17 @@ import { useRecord } from '@/features/transactions/record-context';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { messageFor } from '@/lib/api/client';
 import { formatShortDate } from '@/lib/format';
+import { useBalancesHidden } from '@/features/settings/preferences';
 import { AccountDialog } from './AccountDialog';
 import { CardPanel } from './CardPanel';
 import { AdjustDialog } from './AdjustDialog';
 
 export function AccountDetailPage() {
+  const { t: tr } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const record = useRecord();
+  const hidden = useBalancesHidden();
   const detail = useAccount(id);
   const recent = useTransactions({ accountId: id, pageSize: 10 });
   const update = useUpdateAccount();
@@ -47,7 +51,7 @@ export function AccountDetailPage() {
     <>
       <DetailShell
         backTo="/accounts"
-        backLabel="الحسابات"
+        backLabel={tr('الحسابات')}
         actions={
           <>
             <Button
@@ -57,7 +61,7 @@ export function AccountDetailPage() {
                 setAdjusting(true);
               }}
             >
-              عدّل الرصيد
+              {tr('عدّل الرصيد')}
             </Button>
             <Button
               variant="secondary"
@@ -66,7 +70,7 @@ export function AccountDetailPage() {
                 setEditing(true);
               }}
             >
-              تعديل البيانات
+              {tr('تعديل البيانات')}
             </Button>
             <Button
               variant="secondary"
@@ -115,7 +119,7 @@ export function AccountDetailPage() {
                   <div className="flex flex-col">
                     <h1 className="text-h2">{account.name}</h1>
                     <span className="text-caption text-ink-600">
-                      {ACCOUNT_KIND_LABEL[account.kind]}
+                      {tr(ACCOUNT_KIND_LABEL[account.kind])}
                       {account.last4 && <span dir="ltr"> · {maskedNumber(account.last4)}</span>}
                       {account.archived && ' · مؤرشف'}
                     </span>
@@ -128,16 +132,16 @@ export function AccountDetailPage() {
                       record({ accountId: account.id });
                     }}
                   >
-                    سجّل عملية
+                    {tr('سجّل عملية')}
                   </Button>
                 )}
               </div>
-              <Money value={account.balance} currency={account.currency} size="xl" />
-              {history.length > 1 && (
+              <Money value={account.balance} currency={account.currency} size="xl" privateBalance />
+              {history.length > 1 && !hidden && (
                 <div>
                   <AreaChart
                     values={history.map((point) => point.balance)}
-                    label="الرصيد آخر 30 يوم"
+                    label={tr('الرصيد آخر 30 يوم')}
                   />
                   {first && last && (
                     <div dir="ltr" className="mt-2 flex justify-between text-micro text-ink-400">
@@ -167,19 +171,21 @@ export function AccountDetailPage() {
 
             <Card className="p-6">
               <CardHeader
-                title="آخر العمليات"
+                title={tr('آخر العمليات')}
                 action={
                   <Link
                     to={`/transactions?accountId=${account.id}`}
                     className="text-caption-medium text-brand-600 hover:underline"
                   >
-                    الكل
+                    {tr('الكل')}
                   </Link>
                 }
               />
               <div className="mt-3 -mx-3">
                 {recent.data?.items.length === 0 && (
-                  <p className="px-3 py-6 text-body text-ink-600">مفيش عمليات على الحساب ده لسه.</p>
+                  <p className="px-3 py-6 text-body text-ink-600">
+                    {tr('مفيش عمليات على الحساب ده لسه.')}
+                  </p>
                 )}
                 {recent.data?.items.map((transaction) => (
                   <TransactionRow

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { chipClass } from '@/components/ui/chip-style';
 import { ErrorNote } from '@/components/ui/Alert';
@@ -27,6 +28,7 @@ interface AccountDialogProps {
 }
 
 export function AccountDialog({ open, account, onClose, onSaved }: AccountDialogProps) {
+  const { t: tr } = useTranslation();
   const institutions = useInstitutions();
   const create = useCreateAccount();
   const update = useUpdateAccount();
@@ -74,14 +76,14 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
     <Dialog
       open={open}
       onClose={onClose}
-      title={account ? 'تعديل الحساب' : 'حساب جديد'}
+      title={account ? 'تعديل الحساب' : tr('حساب جديد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {account ? 'احفظ' : 'ضيف الحساب'}
+            {account ? tr('احفظ') : 'ضيف الحساب'}
           </Button>
         </>
       }
@@ -95,8 +97,8 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
         }}
       >
         <fieldset>
-          <legend className="mb-3 text-body-strong">نوع الحساب</legend>
-          <div role="radiogroup" aria-label="نوع الحساب" className="flex flex-wrap gap-2">
+          <legend className="mb-3 text-body-strong">{tr('نوع الحساب')}</legend>
+          <div role="radiogroup" aria-label={tr('نوع الحساب')} className="flex flex-wrap gap-2">
             {ACCOUNT_KINDS.map((kind) => {
               const Icon = ACCOUNT_ICONS[kind];
               const active = state.kind === kind;
@@ -112,7 +114,7 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
                   className={chipClass(active)}
                 >
                   <Icon className="size-4" aria-hidden />
-                  {ACCOUNT_KIND_LABEL[kind]}
+                  {tr(ACCOUNT_KIND_LABEL[kind])}
                 </button>
               );
             })}
@@ -137,8 +139,8 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
         )}
 
         <Input
-          label="اسم الحساب"
-          placeholder="مثلاً: حساب المرتب"
+          label={tr('اسم الحساب')}
+          placeholder={tr('مثلاً: حساب المرتب')}
           value={state.name}
           error={errors.name}
           maxLength={40}
@@ -160,7 +162,7 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
             }}
           />
           <Select
-            label="العملة"
+            label={tr('العملة')}
             value={state.currency}
             disabled={Boolean(account)}
             options={CURRENCIES.map((code) => ({ value: code, label: code }))}
@@ -173,9 +175,9 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
         {state.kind !== 'CASH' && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
-              label="آخر 4 أرقام"
+              label={tr('آخر 4 أرقام')}
               inputMode="numeric"
-              placeholder="اختياري"
+              placeholder={tr('اختياري')}
               maxLength={4}
               dir="ltr"
               value={state.last4}
@@ -186,7 +188,7 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
             />
             {state.kind === 'CREDIT_CARD' && (
               <Input
-                label="الحد الائتماني"
+                label={tr('الحد الائتماني')}
                 inputMode="decimal"
                 value={state.creditLimit}
                 error={errors.creditLimit}
@@ -201,7 +203,7 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
         {state.kind === 'CREDIT_CARD' && (
           <div className="grid gap-4 sm:grid-cols-3">
             <Input
-              label="يوم كشف الحساب"
+              label={tr('يوم كشف الحساب')}
               inputMode="numeric"
               placeholder="1 - 28"
               value={state.statementDay}
@@ -211,7 +213,7 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
               }}
             />
             <Input
-              label="يوم السداد"
+              label={tr('يوم السداد')}
               inputMode="numeric"
               placeholder="1 - 28"
               value={state.dueDay}
@@ -221,7 +223,7 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
               }}
             />
             <Input
-              label="الحد الأدنى للسداد"
+              label={tr('الحد الأدنى للسداد')}
               inputMode="numeric"
               placeholder="5"
               addon="%"
@@ -243,7 +245,7 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
               set('excludeFromTotal', event.target.checked);
             }}
           />
-          متحسبوش في إجمالي فلوسي
+          {tr('متحسبوش في إجمالي فلوسي')}
         </label>
         <ErrorNote message={mutation.error ? messageFor(mutation.error) : null} />
         <button type="submit" hidden />

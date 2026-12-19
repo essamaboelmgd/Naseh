@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, UserPlus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Input } from '@/components/ui/Field';
@@ -28,6 +29,7 @@ export function PersonCombobox({
   placeholder,
   onChange,
 }: PersonComboboxProps) {
+  const { t: tr } = useTranslation();
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -133,7 +135,7 @@ export function PersonCombobox({
       {personId !== null && (
         <p className="flex items-center gap-1.5 text-caption text-brand-600">
           <Check className="size-4" aria-hidden />
-          شخص موجود عندك
+          {tr('شخص موجود عندك')}
         </p>
       )}
     </div>

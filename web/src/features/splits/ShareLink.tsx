@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link2 } from 'lucide-react';
 import { useState } from 'react';
 import { MutationError } from '@/features/finance/MutationError';
@@ -13,6 +14,7 @@ interface ShareLinkProps {
 
 /** The green strip of the design: the public link and a copy button, with the hint under it. */
 export function ShareLink({ path, regenerating, error, onRegenerate }: ShareLinkProps) {
+  const { t: tr } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const url = shareUrl(path);
@@ -36,7 +38,7 @@ export function ShareLink({ path, regenerating, error, onRegenerate }: ShareLink
         <input
           readOnly
           dir="ltr"
-          aria-label="لينك المشاركة"
+          aria-label={tr('لينك المشاركة')}
           value={url}
           onFocus={(event) => {
             event.currentTarget.select();
@@ -70,7 +72,7 @@ export function ShareLink({ path, regenerating, error, onRegenerate }: ShareLink
           }}
           className="self-start px-1 text-caption-medium text-ink-600 hover:text-ink-900"
         >
-          لينك جديد
+          {tr('لينك جديد')}
         </button>
       )}
       <MutationError error={error} />

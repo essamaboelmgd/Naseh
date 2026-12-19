@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Archive, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -20,6 +21,7 @@ import { HistoryBars } from './HistoryBars';
 import { PERIOD_LABEL, STATUS_BADGE, STATUS_LABEL, daysLeftLabel } from './budget-status';
 
 export function BudgetDetailPage() {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const detail = useBudget(id);
@@ -37,7 +39,7 @@ export function BudgetDetailPage() {
     <>
       <DetailShell
         backTo="/budgets"
-        backLabel="الميزانيات"
+        backLabel={tr('الميزانيات')}
         actions={
           <>
             <Button
@@ -47,7 +49,7 @@ export function BudgetDetailPage() {
                 setEditing(true);
               }}
             >
-              تعديل الميزانية
+              {tr('تعديل الميزانية')}
             </Button>
             <Button
               variant="secondary"
@@ -64,7 +66,7 @@ export function BudgetDetailPage() {
                 );
               }}
             >
-              أرشف الميزانية
+              {tr('أرشف الميزانية')}
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
@@ -94,16 +96,16 @@ export function BudgetDetailPage() {
                 <div className="flex flex-col gap-1">
                   <h1 className="text-h2">{budget.name}</h1>
                   <span className="text-caption text-ink-600">
-                    {PERIOD_LABEL[budget.period]} · من {formatShortDate(budget.range.start)} ·{' '}
-                    {daysLeftLabel(budget.daysLeft)}
+                    {tr(PERIOD_LABEL[budget.period])} · من {formatShortDate(budget.range.start)} ·{' '}
+                    {daysLeftLabel(budget.daysLeft, uiLocale)}
                   </span>
                 </div>
-                <Badge tone={STATUS_BADGE[budget.status]}>{STATUS_LABEL[budget.status]}</Badge>
+                <Badge tone={STATUS_BADGE[budget.status]}>{tr(STATUS_LABEL[budget.status])}</Badge>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <Money value={budget.spent} size="xl" />
                 <span className="flex items-baseline gap-1 text-caption text-ink-600">
-                  من <Money value={budget.amount} size="m" className="text-ink-900" />
+                  {tr('من')} <Money value={budget.amount} size="m" className="text-ink-900" />
                 </span>
               </div>
               <BudgetBar budget={budget} size="lg" />
@@ -114,10 +116,12 @@ export function BudgetDetailPage() {
                   </span>
                 ) : (
                   <span className="inline-flex flex-wrap items-baseline gap-1">
-                    باقي <Money value={budget.remaining} size="s" className="text-ink-900" />
-                    {' · '}تقدر تصرف{' '}
-                    <Money value={budget.dailyAllowance} size="s" className="text-ink-900" /> في
-                    اليوم
+                    {tr('باقي')}{' '}
+                    <Money value={budget.remaining} size="s" className="text-ink-900" />
+                    {' · '}
+                    {tr('تقدر تصرف')}{' '}
+                    <Money value={budget.dailyAllowance} size="s" className="text-ink-900" />
+                    {tr('في اليوم')}
                   </span>
                 )}
                 <span>{formatCount(budget.percent)}%</span>
@@ -128,14 +132,14 @@ export function BudgetDetailPage() {
         aside={
           <>
             <Card className="p-6">
-              <CardHeader title="آخر 6 فترات" description="الخط المتقطع هو الحد." />
+              <CardHeader title={tr('آخر 6 فترات')} description={tr('الخط المتقطع هو الحد.')} />
               <div className="mt-6">
                 <HistoryBars periods={history} />
               </div>
             </Card>
 
             <Card className="p-6">
-              <CardHeader title="العمليات المحسوبة" />
+              <CardHeader title={tr('العمليات المحسوبة')} />
               <div className="mt-3 -mx-3">
                 {transactions.length === 0 ? (
                   <p className="px-3 py-6 text-body text-ink-600">

@@ -1,12 +1,11 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { AreaChart } from '@/features/finance/AreaChart';
-import { currencyLabel } from '@/features/finance/labels';
 import type { Dashboard } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatAmount, formatCount, formatMonthName, formatShortDate } from '@/lib/format';
-import { previousMonthName } from './period';
+import { formatAmount, formatCount } from '@/lib/format';
 
 type View = 'spending' | 'income';
 
@@ -29,10 +28,11 @@ const tabClass = (active: boolean) =>
   );
 
 export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
+  const { t: tr, dates, currency: currencyName, locale } = useTranslation();
   const [view, setView] = useState<View>('spending');
   const { period, daily, currency } = dashboard;
   const figures = dashboard[view];
-  const title = view === 'spending' ? 'صرفك الشهر ده' : 'دخلك الشهر ده';
+  const title = tr(view === 'spending' ? 'صرفك الشهر ده' : 'دخلك الشهر ده');
   const last = daily.at(-1);
 
   return (
@@ -51,12 +51,12 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
             }}
             className={tabClass(view === tab.view)}
           >
-            {tab.label}
+            {tr(tab.label)}
           </button>
         ))}
         {LINKS.map((link) => (
           <Link key={link.to} to={link.to} className={tabClass(false)}>
-            {link.label}
+            {tr(link.label)}
           </Link>
         ))}
       </div>
@@ -67,37 +67,52 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
           <span dir="ltr" className="text-[48px] leading-[1.1] tracking-[-0.02em] lg:text-[64px]">
             {formatAmount(figures.total)}
           </span>
-          <span className="text-h2 text-white/85">{currencyLabel(currency)}</span>
+          <span className="text-h2 text-white/85">{currencyName(currency)}</span>
         </p>
-        <Change percent={figures.changePercent} previous={previousMonthName(period.start)} />
+        <Change
+          percent={figures.changePercent}
+          previous={dates.monthName(
+            new Date(new Date(period.start).getTime() - 86_400_000).toISOString(),
+          )}
+        />
       </div>
 
       <AreaChart
         variant="onBrand"
         className="h-[96px] w-full lg:mt-auto lg:h-[150px]"
         values={daily.map((day) => day[view])}
-        label={`${title} يوم بيوم من ${formatShortDate(period.start)}`}
+        label={
+          locale === 'en'
+            ? `${title} by day from ${dates.shortDate(period.start)}`
+            : `${title} يوم بيوم من ${dates.shortDate(period.start)}`
+        }
       />
       <div className="flex w-full justify-between text-micro text-white lg:hidden">
-        <span>{formatShortDate(period.start)}</span>
-        {last && <span>{`${new Date(last.date).getDate()} ${formatMonthName(last.date)}`}</span>}
+        <span>{dates.shortDate(period.start)}</span>
+        {last && <span>{dates.shortDate(last.date)}</span>}
       </div>
     </section>
   );
 }
 
 function Change({ percent, previous }: { percent: number | null; previous: string }) {
+  const { t: tr, locale } = useTranslation();
   const Icon = percent !== null && percent > 0 ? ArrowUpRight : ArrowDownLeft;
   return (
     <span className="flex items-center gap-1 rounded-pill bg-white/20 px-2.5 py-[5px] text-caption-medium">
       {percent === null ? (
-        'أول شهر بنقارنه'
+        tr('أول شهر بنقارنه')
       ) : percent === 0 ? (
-        `زي ${previous} بالظبط`
+        locale === 'en' ? (
+          `Same as ${previous}`
+        ) : (
+          `زي ${previous} بالظبط`
+        )
       ) : (
         <>
           <Icon className="size-3.5" aria-hidden />
-          {formatCount(Math.abs(percent))}% {percent > 0 ? 'أكتر' : 'أقل'} من {previous}
+          {formatCount(Math.abs(percent))}% {percent > 0 ? tr('أكتر') : tr('أقل')} {tr('من')}{' '}
+          {previous}
         </>
       )}
     </span>

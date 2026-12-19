@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import type { Category } from '@/lib/api/client';
 import { chipClass } from '@/components/ui/chip-style';
 import { cn } from '@/lib/cn';
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function CategoryMultiPicker({ categories, value, onToggle, error }: Props) {
+  const { t: tr } = useTranslation();
   const parents = categories.filter((category) => !category.parentId);
   const ordered = parents.flatMap((parent) => [
     parent,
@@ -19,8 +21,8 @@ export function CategoryMultiPicker({ categories, value, onToggle, error }: Prop
   ]);
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-body-strong">الفئات</legend>
-      <div role="group" aria-label="الفئات" className="flex flex-wrap gap-2">
+      <legend className="mb-2 text-body-strong">{tr('الفئات')}</legend>
+      <div role="group" aria-label={tr('الفئات')} className="flex flex-wrap gap-2">
         {ordered.map((category) => {
           const Icon = CATEGORY_ICONS[category.icon];
           const active = value.includes(category.id);

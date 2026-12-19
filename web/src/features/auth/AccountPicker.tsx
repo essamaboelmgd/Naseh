@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check } from 'lucide-react';
 import { TONE_CLASSES } from '@/features/finance/tones';
 import { currencyLabel } from '@/features/finance/labels';
@@ -46,6 +47,7 @@ const inlineInput =
   'relative z-10 min-w-0 bg-transparent outline-none placeholder:font-normal placeholder:text-ink-400';
 
 function Tile({ choice, draft, currency, onChange }: TileProps) {
+  const { t: tr } = useTranslation();
   const { icon: Icon, label } = choice;
   const { selected } = draft;
   return (
@@ -85,8 +87,8 @@ function Tile({ choice, draft, currency, onChange }: TileProps) {
 
       {choice.custom && selected ? (
         <input
-          aria-label="اسم الحساب"
-          placeholder="اسم الحساب"
+          aria-label={tr('اسم الحساب')}
+          placeholder={tr('اسم الحساب')}
           maxLength={40}
           className={`${inlineInput} w-full text-body-strong`}
           value={draft.name}

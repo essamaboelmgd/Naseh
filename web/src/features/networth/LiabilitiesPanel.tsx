@@ -1,9 +1,11 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Car, CreditCard, HandCoins, Landmark, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { AssetTile } from '@/features/holdings/AssetTile';
 import type { NetWorth, NetWorthLiability } from '@/lib/api/client';
-import { formatAmount, formatCount, formatDayMonth } from '@/lib/format';
+import { formatCount, formatDayMonth } from '@/lib/format';
+import { useBalanceFormatter } from '@/features/settings/preferences';
 import { INSTALLMENT_NOUN, countNoun } from '@/lib/plural';
 
 const ICON: Record<NetWorthLiability['kind'], LucideIcon> = {
@@ -43,6 +45,7 @@ const liabilityHref = (item: NetWorthLiability) => {
 };
 
 export function LiabilityRows({ items }: { items: NetWorth['liabilities']['items'] }) {
+  const balance = useBalanceFormatter();
   return (
     <>
       {items.map((item) => (
@@ -57,7 +60,7 @@ export function LiabilityRows({ items }: { items: NetWorth['liabilities']['items
             <span className="truncate text-caption text-ink-600">{liabilitySubtitle(item)}</span>
           </span>
           <span className="tabular text-body-strong whitespace-nowrap text-danger-500">
-            − {formatAmount(item.amount)} ج.م
+            − {balance(item.amount)} ج.م
           </span>
         </Link>
       ))}
@@ -67,16 +70,20 @@ export function LiabilityRows({ items }: { items: NetWorth['liabilities']['items
 
 /** "عليك": what is still owed, a row each. */
 export function LiabilitiesPanel({ liabilities }: { liabilities: NetWorth['liabilities'] }) {
+  const { t: tr } = useTranslation();
+  const balance = useBalanceFormatter();
   return (
     <Card className="flex min-w-0 flex-col px-5 py-2">
       <div className="flex items-center justify-between gap-3 py-3">
-        <h2 className="text-h3">عليك</h2>
+        <h2 className="text-h3">{tr('عليك')}</h2>
         <span dir="ltr" className="tabular text-caption-medium text-brand-600">
-          {formatAmount(liabilities.total)}
+          {balance(liabilities.total)}
         </span>
       </div>
       {liabilities.items.length === 0 ? (
-        <p className="py-8 text-center text-caption text-ink-600">مفيش عليك التزامات. بالهنا.</p>
+        <p className="py-8 text-center text-caption text-ink-600">
+          {tr('مفيش عليك التزامات. بالهنا.')}
+        </p>
       ) : (
         <LiabilityRows items={liabilities.items} />
       )}

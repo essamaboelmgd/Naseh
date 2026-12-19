@@ -1,7 +1,7 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { CalendarDays } from 'lucide-react';
 import { FieldShell } from '@/components/ui/Field';
 import { controlClass } from '@/components/ui/field-style';
-import { formatRelativeDay, formatTime } from '@/lib/format';
 
 /** Reads "النهارده · 11:05ص"; the browser's own picker sits invisibly on top. */
 export function DateField({
@@ -11,9 +11,11 @@ export function DateField({
   value: string;
   onChange: (value: string) => void;
 }) {
-  const shown = value ? `${formatRelativeDay(value)} · ${formatTime(value)}` : 'اختار التاريخ';
+  const { dates } = useTranslation();
+  const { t: translateCopy } = useTranslation();
+  const shown = value ? `${dates.relativeDay(value)} · ${dates.time(value)}` : 'اختار التاريخ';
   return (
-    <FieldShell label="التاريخ">
+    <FieldShell label={translateCopy('التاريخ')}>
       {({ id }) => (
         <div className={controlClass(false, 'relative flex items-center gap-2.5')}>
           <CalendarDays className="size-5 shrink-0 text-ink-400" aria-hidden />

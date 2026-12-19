@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { DayField } from '@/components/ui/DayField';
 import { Button } from '@/components/ui/Button';
@@ -18,6 +19,7 @@ import {
 } from './payment-form';
 
 export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: () => void }) {
+  const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const pay = usePayDebt();
   const usable = (accounts.data?.accounts ?? []).filter(
@@ -45,14 +47,14 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
     <Dialog
       open
       onClose={onClose}
-      title="سجّل سداد"
+      title={tr('سجّل سداد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={pay.isPending} onClick={submit}>
-            سجّل السداد
+            {tr('سجّل السداد')}
           </Button>
         </>
       }
@@ -66,7 +68,7 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
         }}
       >
         <Input
-          label="المبلغ"
+          label={tr('المبلغ')}
           inputMode="decimal"
           addon={currencyLabel(debt.currency)}
           value={state.amount}
@@ -88,7 +90,7 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
           }}
         />
         <DayField
-          label="التاريخ"
+          label={tr('التاريخ')}
           value={state.date}
           error={errors.date}
           max={todayKey()}
@@ -97,8 +99,8 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
           }}
         />
         <Input
-          label="ملاحظة"
-          placeholder="اختياري"
+          label={tr('ملاحظة')}
+          placeholder={tr('اختياري')}
           maxLength={280}
           value={state.note}
           onChange={(event) => {

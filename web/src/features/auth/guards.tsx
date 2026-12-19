@@ -1,12 +1,24 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useMe, useSession } from './session-hooks';
+
+const LandingPage = lazy(() =>
+  import('@/features/landing/LandingPage').then((module) => ({
+    default: module.LandingPage,
+  })),
+);
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status } = useSession();
   const location = useLocation();
   if (status === 'unknown') return <PageSpinner />;
+  if (status === 'signed-out' && location.pathname === '/')
+    return (
+      <Suspense fallback={<PageSpinner />}>
+        <LandingPage />
+      </Suspense>
+    );
   if (status === 'signed-out')
     return <Navigate to="/signin" replace state={{ from: location.pathname }} />;
   return children;

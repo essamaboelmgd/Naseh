@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -10,6 +11,7 @@ import { toPoundsText } from '@/lib/format';
 import { signedPounds } from './account-form';
 
 export function AdjustDialog({ account, onClose }: { account: Account; onClose: () => void }) {
+  const { t: tr } = useTranslation();
   const adjust = useAdjustBalance();
   const [text, setText] = useState(toPoundsText(account.balance));
   const [error, setError] = useState<string>();
@@ -27,14 +29,14 @@ export function AdjustDialog({ account, onClose }: { account: Account; onClose: 
     <Dialog
       open
       onClose={onClose}
-      title="عدّل الرصيد"
+      title={tr('عدّل الرصيد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={adjust.isPending} onClick={submit}>
-            احفظ الرصيد
+            {tr('احفظ الرصيد')}
           </Button>
         </>
       }
@@ -52,7 +54,7 @@ export function AdjustDialog({ account, onClose }: { account: Account; onClose: 
           دخل.
         </p>
         <Input
-          label="الرصيد الحقيقي"
+          label={tr('الرصيد الحقيقي')}
           inputMode="decimal"
           autoFocus
           value={text}

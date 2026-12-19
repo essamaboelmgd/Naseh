@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -22,6 +23,7 @@ export function PlanSettingsDialog({
   plan: FinancialPlan;
   onClose: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const update = useUpdatePlan();
   const [state, setState] = useState<PlanFormState>(() => initialPlanState(plan.settings));
   const [errors, setErrors] = useState<PlanFormErrors>({});
@@ -42,14 +44,14 @@ export function PlanSettingsDialog({
     <Dialog
       open
       onClose={onClose}
-      title="عدّل الخطة"
+      title={tr('عدّل الخطة')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={update.isPending} onClick={submit}>
-            احفظ
+            {tr('احفظ')}
           </Button>
         </>
       }
@@ -62,7 +64,7 @@ export function PlanSettingsDialog({
           submit();
         }}
       >
-        <div role="radiogroup" aria-label="الاستراتيجية" className="flex flex-col gap-2.5">
+        <div role="radiogroup" aria-label={tr('الاستراتيجية')} className="flex flex-col gap-2.5">
           {plan.strategies.map((strategy) => {
             const active = state.strategy === strategy.code;
             return (
@@ -91,7 +93,7 @@ export function PlanSettingsDialog({
         </div>
         {state.strategy === 'PAY_YOURSELF_FIRST' && (
           <Input
-            label="نسبة الادخار"
+            label={tr('نسبة الادخار')}
             inputMode="numeric"
             addon="%"
             value={state.savingsPercent}
@@ -102,8 +104,8 @@ export function PlanSettingsDialog({
           />
         )}
         <Input
-          label="المرتب المتوقع (اختياري)"
-          hint="سيبه فاضي وناصح هيحسبه من دخلك."
+          label={tr('المرتب المتوقع (اختياري)')}
+          hint={tr('سيبه فاضي وناصح هيحسبه من دخلك.')}
           inputMode="decimal"
           addon="ج.م"
           value={state.expectedIncome}
@@ -113,7 +115,7 @@ export function PlanSettingsDialog({
           }}
         />
         <Input
-          label="صندوق الطوارئ يغطي كام شهر؟"
+          label={tr('صندوق الطوارئ يغطي كام شهر؟')}
           inputMode="numeric"
           addon="شهور"
           value={state.emergencyMonths}

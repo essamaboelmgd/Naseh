@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Globe, Shield } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -11,11 +12,13 @@ type Step = { name: 'phone' } | { name: 'code'; phone: string; resendAt: number 
 
 /** A green welcome card on phones, a plain heading beside the brand panel on desktop. */
 function Welcome() {
+  const { t: tr } = useTranslation();
   return (
     <div className="flex flex-col items-center gap-4 rounded-[32px] bg-hero px-6 py-7 text-center text-white lg:items-start lg:rounded-none lg:bg-none lg:p-0 lg:text-start lg:text-ink-900">
       <LogoMark inverted className="size-20 lg:hidden" />
       <h1 className="text-[30px] leading-[1.3] font-bold lg:text-[44px] lg:leading-[1.1] lg:tracking-[-0.02em]">
-        أهلاً بيك<span className="lg:hidden"> في ناصح</span>
+        {tr('أهلاً بيك')}
+        <span className="lg:hidden">{tr('في ناصح')}</span>
       </h1>
       <p className="max-w-[300px] text-body text-white/90 lg:hidden">
         مستشارك المالي اللي بيتكلم مصري. سجل دخولك وابدأ في دقيقة.
@@ -28,6 +31,7 @@ function Welcome() {
 }
 
 export function SignInPage() {
+  const { t: tr } = useTranslation();
   const [step, setStep] = useState<Step>({ name: 'phone' });
 
   return (
@@ -83,7 +87,9 @@ export function SignInPage() {
             <span className="lg:hidden">
               لما تكمّل انت موافق على شروط الاستخدام وسياسة الخصوصية. بياناتك متشفرة ومش بنبيعها لحد.
             </span>
-            <span className="hidden lg:inline">بدخولك انت موافق على الشروط وسياسة الخصوصية.</span>
+            <span className="hidden lg:inline">
+              {tr('بدخولك انت موافق على الشروط وسياسة الخصوصية.')}
+            </span>
           </p>
         </footer>
       </main>

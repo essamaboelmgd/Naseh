@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Send, X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -25,6 +26,7 @@ import { SplitItems } from './SplitItems';
 import { SplitShares } from './SplitShares';
 
 export function SplitDetailPage() {
+  const { t: tr } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const detail = useSplit(id);
@@ -54,7 +56,7 @@ export function SplitDetailPage() {
   return (
     <>
       <PageHeader
-        title="قسّم فاتورة"
+        title={tr('قسّم فاتورة')}
         description={`${split.title} · ${formatDate(split.occurredAt)}`}
         deskDescription
         action={

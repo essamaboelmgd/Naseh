@@ -18,6 +18,47 @@
   }
 }
 
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg-canvas: #101518;
+  --color-bg-surface: #192125;
+  --color-bg-soft: #253036;
+  --color-line-default: #344148;
+  --color-ink-900: #f0f4f2;
+  --color-ink-800: #d7e0dc;
+  --color-ink-600: #a9b5b0;
+  --color-ink-400: #86948e;
+  --color-brand-50: #153b2d;
+  --color-brand-600: #42d99a;
+  --color-brand-700: #69e5ae;
+  --color-danger-50: #402528;
+  --color-danger-500: #ff777d;
+  --color-warning-50: #3b321c;
+  --color-warning-700: #ffd16b;
+  --color-accent-50: #3b321c;
+  --color-info-50: #222f50;
+  --color-info-500: #9eafff;
+  --color-orange-50: #402c1f;
+  --color-pink-50: #402538;
+  --color-pink-100: #48283a;
+  --color-violet-50: #302748;
+  --color-violet-100: #392d55;
+  --color-teal-50: #19383d;
+  --color-sky-100: #203847;
+}
+
+html[data-theme='dark'] .bg-ink-900 {
+  background-color: #253036;
+}
+
+html[data-theme='dark'] .bg-brand-500.text-white {
+  color: #10251c;
+}
+
+html[data-theme='dark'] .bg-brand-500.text-white:hover {
+  color: #10251c;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

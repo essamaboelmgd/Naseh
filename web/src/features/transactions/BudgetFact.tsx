@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useBudgets } from '@/features/finance/hooks';
 import { currencyLabel } from '@/features/finance/labels';
 import type { Transaction } from '@/lib/api/client';
@@ -8,6 +9,7 @@ import { Fact } from './Fact';
 
 /** What is left in the budget this expense counted towards, as the API reports it. */
 export function BudgetFact({ transaction }: { transaction: Transaction }) {
+  const { t: translateCopy } = useTranslation();
   const budgets = useBudgets();
   if (transaction.type !== 'EXPENSE' || !transaction.category) return null;
   const budget = budgetFor(
@@ -18,10 +20,10 @@ export function BudgetFact({ transaction }: { transaction: Transaction }) {
   if (!budget) return null;
   const over = budget.remaining < 0;
   return (
-    <Fact label="الميزانية">
+    <Fact label={translateCopy('الميزانية')}>
       <span className={cn(over && 'text-danger-500')}>
-        {over ? 'عدّت بـ' : 'فاضل فيها'} {formatAmount(Math.abs(budget.remaining))}{' '}
-        {currencyLabel('EGP')}
+        {over ? translateCopy('عدّت بـ') : translateCopy('فاضل فيها')}{' '}
+        {formatAmount(Math.abs(budget.remaining))} {currencyLabel('EGP')}
       </span>
     </Fact>
   );

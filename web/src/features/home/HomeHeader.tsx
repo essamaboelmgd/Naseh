@@ -1,10 +1,12 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useQuery } from '@tanstack/react-query';
 import { Bell, ChevronDown, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { FINANCE } from '@/features/finance/hooks';
 import { getTransactions, unwrap } from '@/lib/api/client';
-import { formatCount, formatMonth } from '@/lib/format';
+import { formatCount } from '@/lib/format';
+import type { Locale } from '@/lib/i18n/translations';
 
 function greeting(hour: number) {
   if (hour < 12) return 'صباح الخير';
@@ -12,7 +14,9 @@ function greeting(hour: number) {
   return 'مساء الخير';
 }
 
-function recordedToday(count: number) {
+function recordedToday(count: number, locale: Locale) {
+  if (locale === 'en')
+    return `You recorded ${formatCount(count)} ${count === 1 ? 'transaction' : 'transactions'} today`;
   if (count === 0) return 'لسه مسجلتش حاجة النهارده';
   if (count === 1) return 'سجّلت عملية واحدة النهارده';
   if (count === 2) return 'سجّلت عمليتين النهارده';
@@ -28,14 +32,16 @@ function useTodayCount() {
 }
 
 export function HomeHeader({ name, onRecord }: { name: string; onRecord?: (() => void) | null }) {
+  const { t: tr, locale, dates } = useTranslation();
   const today = useTodayCount();
-  const title = `${greeting(new Date().getHours())} يا ${name}`;
+  const hello = tr(greeting(new Date().getHours()));
+  const title = locale === 'en' ? `${hello}, ${name}` : `${hello} يا ${name}`;
   return (
     <div className="hidden items-center justify-between gap-4 lg:flex">
       <div className="flex min-w-0 flex-col gap-0.5">
         <h1 className="truncate text-h1 tracking-[-0.01em]">{title}</h1>
         <p className="text-body text-ink-600">
-          {today.data ? recordedToday(today.data.total) : 'ده ملخص فلوسك الشهر ده'}
+          {today.data ? recordedToday(today.data.total, locale) : tr('ده ملخص فلوسك الشهر ده')}
         </p>
       </div>
       <div className="flex items-center gap-2.5">
@@ -43,12 +49,12 @@ export function HomeHeader({ name, onRecord }: { name: string; onRecord?: (() =>
           to="/transactions"
           className="flex h-10 items-center gap-1.5 rounded-sm border border-line-default bg-bg-surface px-3.5 text-caption-medium"
         >
-          {formatMonth(new Date())}
+          {dates.month(new Date())}
           <ChevronDown className="size-4" aria-hidden />
         </Link>
         {onRecord && (
           <Button icon={<Plus />} onClick={onRecord}>
-            سجّل عملية
+            {tr('سجّل عملية')}
           </Button>
         )}
       </div>
@@ -58,16 +64,16 @@ export function HomeHeader({ name, onRecord }: { name: string; onRecord?: (() =>
 
 /** The phone's home starts on the green hero: avatar on one side, the bell on the other. */
 export function HomeTopBar({ name }: { name: string }) {
+  const { t: tr, locale } = useTranslation();
+  const hello = tr(greeting(new Date().getHours()));
   const circle = 'grid size-10 place-items-center rounded-full bg-white/20 text-white';
   return (
     <div className="flex items-center justify-between px-5 pt-5 lg:hidden">
-      <h1 className="sr-only">
-        {greeting(new Date().getHours())} يا {name}
-      </h1>
-      <Link to="/more" aria-label="المزيد" className={`${circle} text-h3`}>
+      <h1 className="sr-only">{locale === 'en' ? `${hello}, ${name}` : `${hello} يا ${name}`}</h1>
+      <Link to="/more" aria-label={tr('المزيد')} className={`${circle} text-h3`}>
         {name.trim().charAt(0) || 'ن'}
       </Link>
-      <Link to="/notifications" aria-label="التنبيهات" className={circle}>
+      <Link to="/notifications" aria-label={tr('التنبيهات')} className={circle}>
         <Bell className="size-5" aria-hidden />
       </Link>
     </div>

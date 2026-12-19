@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -31,6 +32,7 @@ export function ManualCapture({
   onStage: (item: CaptureInput) => Promise<void>;
   onPreviewSms?: (body: SmsPreviewInput) => Promise<SmsPreviewResult>;
 }) {
+  const { t: tr, locale } = useTranslation();
   const [type, setType] = useState<CaptureInput['type']>('EXPENSE');
   const [amount, setAmount] = useState('');
   const [title, setTitle] = useState('');
@@ -101,7 +103,11 @@ export function ManualCapture({
   return (
     <Dialog
       open
-      title={`ضيف ${sourceLabel(source)} يدويًا`}
+      title={
+        locale === 'en'
+          ? `Add ${tr(sourceLabel(source))} manually`
+          : `ضيف ${sourceLabel(source)} يدويًا`
+      }
       onClose={onClose}
       footer={
         pasting ? undefined : draft ? (
@@ -114,7 +120,7 @@ export function ManualCapture({
                 setError('');
               }}
             >
-              عدّل البيانات
+              {tr('عدّل البيانات')}
             </Button>
             <Button
               loading={busy}
@@ -122,11 +128,11 @@ export function ManualCapture({
                 void stage();
               }}
             >
-              وافق وضيف للمراجعة
+              {tr('وافق وضيف للمراجعة')}
             </Button>
           </>
         ) : (
-          <Button onClick={review}>راجع البيانات</Button>
+          <Button onClick={review}>{tr('راجع البيانات')}</Button>
         )
       }
     >
@@ -147,15 +153,20 @@ export function ManualCapture({
         />
       ) : draft ? (
         <div className="flex flex-col gap-3 text-body">
-          <p>راجع البيانات دي قبل إرسالها لقائمة المراجعة. التسجيل في حسابك يحتاج تأكيد تاني.</p>
+          <p>
+            {tr('راجع البيانات دي قبل إرسالها لقائمة المراجعة. التسجيل في حسابك يحتاج تأكيد تاني.')}
+          </p>
           <p className="text-body-strong">
-            {draft.title || sourceLabel(source)} · {draft.type === 'EXPENSE' ? 'مصروف' : 'دخل'}
+            {draft.title || tr(sourceLabel(source))} ·{' '}
+            {draft.type === 'EXPENSE' ? tr('مصروف') : tr('دخل')}
           </p>
           <p>
             <bdi>{formatPiastres(draft.amount, draft.currency)}</bdi> · {date.replace('T', ' ')}
           </p>
           {draft.sender && <p>البنك: {draft.sender}</p>}
-          <p>الحساب: {account?.name ?? 'هتختاره وقت التسجيل'}</p>
+          <p>
+            {tr('الحساب:')} {account?.name ?? 'هتختاره وقت التسجيل'}
+          </p>
           {error && (
             <p role="alert" className="text-danger-500">
               {error}
@@ -164,7 +175,9 @@ export function ManualCapture({
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="text-caption text-ink-600">راجع البيانات قبل إضافتها لقائمة المراجعة.</p>
+          <p className="text-caption text-ink-600">
+            {tr('راجع البيانات قبل إضافتها لقائمة المراجعة.')}
+          </p>
           {originalTime && (
             <p className="text-caption text-brand-600">
               دي بيانات المعاينة. تقدر تعدّل أي حقل قبل إضافتها.
@@ -179,11 +192,11 @@ export function ManualCapture({
                 setPasting(true);
               }}
             >
-              الصق رسالة للمعاينة
+              {tr('الصق رسالة للمعاينة')}
             </Button>
           )}
           <label className="flex flex-col gap-1 text-caption-medium">
-            النوع
+            {tr('النوع')}
             <select
               className={controlClass(false)}
               value={type}
@@ -191,12 +204,12 @@ export function ManualCapture({
                 setType(event.target.value as CaptureInput['type']);
               }}
             >
-              <option value="EXPENSE">مصروف</option>
-              <option value="INCOME">دخل</option>
+              <option value="EXPENSE">{tr('مصروف')}</option>
+              <option value="INCOME">{tr('دخل')}</option>
             </select>
           </label>
           <label className="flex flex-col gap-1 text-caption-medium">
-            المبلغ
+            {tr('المبلغ')}
             <input
               className={controlClass(false)}
               inputMode="decimal"
@@ -207,7 +220,7 @@ export function ManualCapture({
             />
           </label>
           <label className="flex flex-col gap-1 text-caption-medium">
-            التاريخ والوقت
+            {tr('التاريخ والوقت')}
             <input
               className={controlClass(false)}
               type="datetime-local"
@@ -218,7 +231,7 @@ export function ManualCapture({
             />
           </label>
           <label className="flex flex-col gap-1 text-caption-medium">
-            الوصف (اختياري)
+            {tr('الوصف (اختياري)')}
             <input
               className={controlClass(false)}
               maxLength={60}
@@ -230,7 +243,7 @@ export function ManualCapture({
           </label>
           {source === 'SMS' && (
             <label className="flex flex-col gap-1 text-caption-medium">
-              اسم البنك أو المرسل
+              {tr('اسم البنك أو المرسل')}
               <input
                 className={controlClass(false)}
                 maxLength={80}
@@ -242,7 +255,7 @@ export function ManualCapture({
             </label>
           )}
           <label className="flex flex-col gap-1 text-caption-medium">
-            الحساب (اختياري)
+            {tr('الحساب (اختياري)')}
             <select
               className={controlClass(false)}
               value={accountId}
@@ -261,7 +274,7 @@ export function ManualCapture({
             </select>
           </label>
           <label className="flex flex-col gap-1 text-caption-medium">
-            العملة
+            {tr('العملة')}
             <select
               className={controlClass(false)}
               value={unit}

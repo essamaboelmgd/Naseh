@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import {
   ArrowDownLeft,
   BatteryFull,
@@ -39,6 +40,7 @@ const ACCOUNTS = [
 const CHART = 'M0 66 L40 70 L70 58 L110 54 L140 56 L175 40 L210 34 L245 36 L280 24 L320 18 L352 12';
 
 function Hero() {
+  const { t: tr } = useTranslation();
   return (
     <div className="flex flex-col items-center gap-3.5 bg-hero px-5 pt-4 pb-12 text-white">
       <p
@@ -81,7 +83,7 @@ function Hero() {
         ))}
       </div>
       <p className="flex items-center gap-1 text-body-strong">
-        صرفك الشهر ده
+        {tr('صرفك الشهر ده')}
         <ChevronDown className="size-4" />
       </p>
       <p className="flex items-end gap-2 font-bold">
@@ -113,12 +115,13 @@ function Hero() {
 }
 
 function Sheet() {
+  const { t: tr } = useTranslation();
   return (
     <div className="relative -mt-7 flex flex-col gap-4 rounded-t-[28px] bg-bg-canvas px-5 pt-2.5 text-ink-900">
       <span className="h-1 w-10 self-center rounded-xs bg-line-default" />
       <p className="flex items-center justify-between">
-        <span className="text-h3">حساباتك</span>
-        <span className="text-caption-medium text-brand-600">عرض الكل</span>
+        <span className="text-h3">{tr('حساباتك')}</span>
+        <span className="text-caption-medium text-brand-600">{tr('عرض الكل')}</span>
       </p>
       <div className="flex gap-3">
         {ACCOUNTS.map(({ name, note, amount, icon: Icon, tone }) => (

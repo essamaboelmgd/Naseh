@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -29,6 +30,7 @@ interface BudgetDialogProps {
 }
 
 export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps) {
+  const { t: tr } = useTranslation();
   const categories = useCategories();
   const create = useCreateBudget();
   const update = useUpdateBudget();
@@ -62,14 +64,14 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
     <Dialog
       open
       onClose={onClose}
-      title={budget ? 'تعديل الميزانية' : 'ميزانية جديدة'}
+      title={budget ? tr('تعديل الميزانية') : tr('ميزانية جديدة')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {budget ? 'احفظ' : 'ضيف الميزانية'}
+            {budget ? tr('احفظ') : 'ضيف الميزانية'}
           </Button>
         </>
       }
@@ -83,7 +85,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
         }}
       >
         <Input
-          label="اسم الميزانية"
+          label={tr('اسم الميزانية')}
           placeholder="مثلاً: الأكل"
           value={state.name}
           error={errors.name}
@@ -93,7 +95,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
           }}
         />
         <Input
-          label="الحد الأقصى"
+          label={tr('الحد الأقصى')}
           inputMode="decimal"
           placeholder="0"
           addon="ج.م"
@@ -104,7 +106,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
           }}
         />
         <Segmented
-          label="المدة"
+          label={tr('المدة')}
           value={state.period}
           onChange={(period) => {
             set('period', period);

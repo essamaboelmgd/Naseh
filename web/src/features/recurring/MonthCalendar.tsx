@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -38,6 +39,7 @@ function gridDays(year: number, month: number) {
 }
 
 export function MonthCalendar() {
+  const { t: tr } = useTranslation();
   const now = new Date();
   const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() });
   const calendar = useRecurringCalendar(
@@ -60,8 +62,12 @@ export function MonthCalendar() {
       <div className="flex items-center justify-between">
         <h2 className="text-h3">{formatMonth(cursor.year, cursor.month)}</h2>
         <div className="flex">
-          <NavButton label="الشهر اللي فات" onClick={() => shift(-1)} icon={<ChevronRight />} />
-          <NavButton label="الشهر الجاي" onClick={() => shift(1)} icon={<ChevronLeft />} />
+          <NavButton
+            label={tr('الشهر اللي فات')}
+            onClick={() => shift(-1)}
+            icon={<ChevronRight />}
+          />
+          <NavButton label={tr('الشهر الجاي')} onClick={() => shift(1)} icon={<ChevronLeft />} />
         </div>
       </div>
       <ErrorNote message={calendar.isError ? messageFor(calendar.error) : null} />

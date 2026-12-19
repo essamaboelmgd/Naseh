@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useBulkCategorize, useBulkDelete, useCategories } from '@/features/finance/hooks';
@@ -5,6 +6,7 @@ import { messageFor } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 
 export function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) {
+  const { t: translateCopy } = useTranslation();
   const categories = useCategories();
   const remove = useBulkDelete();
   const categorize = useBulkCategorize();
@@ -14,12 +16,14 @@ export function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) 
   return (
     <div
       role="region"
-      aria-label="العمليات المحددة"
+      aria-label={translateCopy('العمليات المحددة')}
       className="fixed inset-x-3 bottom-20 z-20 mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-lg bg-ink-900 px-5 py-3 text-white shadow-float lg:bottom-6"
     >
-      <span className="text-body-strong">{formatCount(ids.length)} محددة</span>
+      <span className="text-body-strong">
+        {formatCount(ids.length)} {translateCopy('محددة')}
+      </span>
       <label className="flex items-center gap-2 text-caption">
-        <span className="sr-only">انقلهم لفئة</span>
+        <span className="sr-only">{translateCopy('انقلهم لفئة')}</span>
         <select
           className="h-9 rounded-pill bg-white/10 px-3 text-caption text-white"
           defaultValue=""
@@ -30,7 +34,7 @@ export function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) 
           }}
         >
           <option value="" className="text-ink-900">
-            انقلهم لفئة…
+            {translateCopy('انقلهم لفئة…')}
           </option>
           {(categories.data?.categories ?? [])
             .filter((category) => !category.archived)
@@ -54,7 +58,7 @@ export function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) 
           remove.mutate(ids, { onSuccess: onDone });
         }}
       >
-        {confirming ? 'أكيد؟ امسحهم' : 'امسحهم'}
+        {confirming ? translateCopy('أكيد؟ امسحهم') : translateCopy('امسحهم')}
       </Button>
       {error && <p className="w-full text-caption text-danger-50">{messageFor(error)}</p>}
     </div>

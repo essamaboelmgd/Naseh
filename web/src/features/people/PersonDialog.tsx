@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -24,6 +25,7 @@ interface PersonDialogProps {
 }
 
 export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
+  const { t: tr } = useTranslation();
   const create = useCreatePerson();
   const update = useUpdatePerson();
   const mutation = person ? update : create;
@@ -59,14 +61,14 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
     <Dialog
       open
       onClose={onClose}
-      title={person ? 'تعديل الشخص' : 'شخص جديد'}
+      title={person ? 'تعديل الشخص' : tr('شخص جديد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {person ? 'احفظ' : 'ضيف الشخص'}
+            {person ? tr('احفظ') : 'ضيف الشخص'}
           </Button>
         </>
       }
@@ -80,7 +82,7 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
         }}
       >
         <Input
-          label="الاسم"
+          label={tr('الاسم')}
           value={state.name}
           error={errors.name}
           maxLength={60}
@@ -92,7 +94,7 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
         <Input
           label="الموبايل"
           inputMode="tel"
-          placeholder="اختياري"
+          placeholder={tr('اختياري')}
           dir="ltr"
           value={state.phone}
           error={errors.phone}
@@ -104,7 +106,7 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
           <div className="flex items-end gap-2">
             <div className="flex-1">
               <Input
-                label="أسماء تانية"
+                label={tr('أسماء تانية')}
                 hint="لو بتناديه بأكتر من اسم، عشان البحث يلاقيه."
                 placeholder="مثلاً: مونا"
                 value={draft}
@@ -132,7 +134,7 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
             </Button>
           </div>
           {state.aliases.length > 0 && (
-            <ul className="flex flex-wrap gap-2" aria-label="الأسماء التانية">
+            <ul className="flex flex-wrap gap-2" aria-label={tr('الأسماء التانية')}>
               {state.aliases.map((alias) => (
                 <li
                   key={alias}
@@ -158,8 +160,8 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
           )}
         </div>
         <Input
-          label="ملاحظة"
-          placeholder="اختياري"
+          label={tr('ملاحظة')}
+          placeholder={tr('اختياري')}
           value={state.note}
           maxLength={280}
           onChange={(event) => {

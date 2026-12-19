@@ -1,4 +1,5 @@
 import type { AuthSession } from './generated';
+import { clearAllDrafts, DRAFT_LOGOUT_KEY } from '@/features/offline/draft-store';
 
 export type SessionStatus = 'unknown' | 'signed-in' | 'signed-out';
 
@@ -16,6 +17,8 @@ const listeners = new Set<Listener>();
 let refreshing: Promise<boolean> | null = null;
 let accessExpiresAt = 0;
 let refreshWindowMs = 0;
+let ownerId: string | null = null;
+let generation = 0;
 
 const configuredEarlySeconds = Number(import.meta.env.VITE_REFRESH_EARLY_SECONDS ?? 30);
 const earlyMs = Number.isFinite(configuredEarlySeconds)
@@ -30,6 +33,7 @@ function set(next: SessionState) {
 }
 
 async function refreshCookie(): Promise<boolean> {
+  const started = generation;
   try {
     const response = await fetch(`${API_URL}/v1/auth/refresh`, {
       method: 'POST',
@@ -37,14 +41,26 @@ async function refreshCookie(): Promise<boolean> {
       headers: { 'Content-Type': 'application/json', 'X-Client': 'web' },
       body: '{}',
     });
+    if (started !== generation) return false;
     if (!response.ok) {
-      session.clear();
+      if (response.status === 401 || response.status === 403) {
+        if (state.status === 'signed-in') await clearAllDrafts().catch(() => undefined);
+        if (started === generation) session.clear();
+      } else if (state.status !== 'signed-in') session.clear();
       return false;
     }
-    session.signIn((await response.json()) as AuthSession);
+    const auth = (await response.json()) as AuthSession;
+    if (started !== generation) return false;
+    if (ownerId && ownerId !== auth.user.id) {
+      await clearAllDrafts().catch(() => undefined);
+      if (started === generation) session.clear();
+      return false;
+    }
+    session.signIn(auth);
     return true;
   } catch {
-    session.clear();
+    // Keep an active in-memory session for local drafts during a network outage.
+    if (started === generation && state.status !== 'signed-in') session.clear();
     return false;
   }
 }
@@ -64,14 +80,22 @@ export const session = {
   },
   accessToken: () => state.accessToken,
   shouldRefresh: () =>
-    state.status === 'signed-in' && refreshWindowMs > 0 && Date.now() >= accessExpiresAt - refreshWindowMs,
-  signIn: (auth: Pick<AuthSession, 'accessToken' | 'accessTokenExpiresIn'>) => {
+    state.status === 'signed-in' &&
+    refreshWindowMs > 0 &&
+    Date.now() >= accessExpiresAt - refreshWindowMs,
+  signIn: (
+    auth: Pick<AuthSession, 'accessToken' | 'accessTokenExpiresIn'> & { user?: { id: string } },
+  ) => {
+    generation++;
+    ownerId = auth.user?.id ?? ownerId;
     const lifetimeMs = auth.accessTokenExpiresIn * 1000;
     accessExpiresAt = Number.isFinite(lifetimeMs) && lifetimeMs > 0 ? Date.now() + lifetimeMs : 0;
     refreshWindowMs = Math.min(earlyMs, Math.max(0, lifetimeMs / 2)) || 0;
     set({ status: 'signed-in', accessToken: auth.accessToken });
   },
   clear: () => {
+    generation++;
+    ownerId = null;
     accessExpiresAt = 0;
     refreshWindowMs = 0;
     set({ status: 'signed-out', accessToken: null });
@@ -83,3 +107,7 @@ export const session = {
     return refreshing;
   },
 };
+
+window.addEventListener('storage', (event) => {
+  if (event.key === DRAFT_LOGOUT_KEY && event.newValue) session.clear();
+});

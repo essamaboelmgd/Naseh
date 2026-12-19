@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { DayField } from '@/components/ui/DayField';
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export function ContributionDialog({ goal, type, onClose }: Props) {
+  const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const add = useAddContribution();
   const deposit = type === 'DEPOSIT';
@@ -62,7 +64,7 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={add.isPending} onClick={submit}>
             {deposit ? 'ضيف' : 'اسحب'}
@@ -79,7 +81,7 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
         }}
       >
         <Input
-          label="المبلغ"
+          label={tr('المبلغ')}
           inputMode="decimal"
           placeholder="0"
           addon="ج.م"
@@ -91,7 +93,7 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
         />
         <Select
           label={deposit ? 'من حساب' : 'على حساب'}
-          hint="الرصيد مش بيتحرك، ده تسجيل لفلوس الهدف بس."
+          hint={tr('الرصيد مش بيتحرك، ده تسجيل لفلوس الهدف بس.')}
           options={options}
           value={state.accountId}
           onChange={(event) => {
@@ -99,14 +101,14 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
           }}
         />
         <DayField
-          label="التاريخ"
+          label={tr('التاريخ')}
           value={state.day}
           onChange={(value) => {
             set('day', value);
           }}
         />
         <Input
-          label="ملاحظة (اختياري)"
+          label={tr('ملاحظة (اختياري)')}
           value={state.note}
           maxLength={80}
           onChange={(event) => {

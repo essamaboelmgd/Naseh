@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Bell, CalendarDays, Check, Clock, ListTodo, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -17,6 +18,7 @@ import { OrganizerGroup } from './OrganizerGroup';
 import { OrganizerReminderDialog } from './OrganizerReminderDialog';
 
 export function OrganizerPage() {
+  const { t: tr, dir } = useTranslation();
   const query = useOrganizerItems();
   const { update, reserve } = useOrganizerActions();
   const [dialog, setDialog] = useState<{ item?: OrganizerItem } | null>(null);
@@ -34,10 +36,10 @@ export function OrganizerPage() {
     update.mutate({ id: item.id, body: { completed: !item.completed } });
 
   return (
-    <div dir="rtl" className="flex flex-col gap-5">
+    <div dir={dir} className="flex flex-col gap-5">
       <PageHeader
-        title="مهامك ومواعيدك"
-        description="نظّم مهامك ومواعيدك في مكان واحد"
+        title={tr('مهامك ومواعيدك')}
+        description={tr('نظّم مهامك ومواعيدك في مكان واحد')}
         deskDescription
         className="mb-0!"
         action={
@@ -53,10 +55,10 @@ export function OrganizerPage() {
                 })}
               >
                 <CalendarDays className="size-[18px]" aria-hidden />
-                إضافة إلى Google Calendar
+                {tr('إضافة إلى Google Calendar')}
               </a>
             )}
-            <Button onClick={() => setDialog({})}>مهمة جديدة</Button>
+            <Button onClick={() => setDialog({})}>{tr('مهمة جديدة')}</Button>
           </>
         }
       />
@@ -70,13 +72,13 @@ export function OrganizerPage() {
       )}
       {next?.dueAt && (
         <section
-          aria-label="الميعاد الجاي"
+          aria-label={tr('الميعاد الجاي')}
           className="flex flex-wrap items-center justify-between gap-5 rounded-lg bg-ink-900 p-6 text-white sm:px-7"
         >
           <div className="min-w-0">
             <p className="mb-1 flex items-center gap-2 text-caption-medium text-brand-400">
               <Clock className="size-[18px]" aria-hidden />
-              الميعاد الجاي · {dueLabel(next.dueAt, now, true)}
+              {tr('الميعاد الجاي ·')} {dueLabel(next.dueAt, now, true)}
             </p>
             <button
               type="button"
@@ -99,7 +101,7 @@ export function OrganizerPage() {
             )}
             {next.remindAt && (
               <p className="mt-1 text-caption text-ink-400">
-                التذكير · {dueLabel(next.remindAt, now)} · {formatTime(next.remindAt)}
+                {tr('التذكير ·')} {dueLabel(next.remindAt, now)} · {formatTime(next.remindAt)}
               </p>
             )}
           </div>
@@ -110,7 +112,7 @@ export function OrganizerPage() {
               disabled={update.isPending || reserve.isPending}
               onClick={() => toggle(next)}
             >
-              خلصت
+              {tr('خلصت')}
             </Button>
             {next.amount !== null && next.currency && (
               <Button
@@ -129,7 +131,7 @@ export function OrganizerPage() {
               disabled={update.isPending || reserve.isPending}
               onClick={() => setReminding(next)}
             >
-              {next.remindAt ? 'عدّل التذكير' : 'فكّرني'}
+              {next.remindAt ? tr('عدّل التذكير') : tr('فكّرني')}
             </Button>
           </div>
         </section>
@@ -139,9 +141,9 @@ export function OrganizerPage() {
         <Card>
           <EmptyState
             icon={<ListTodo className="size-6" />}
-            title="لسه مفيش مهام أو مواعيد"
-            body="ضيف مهمة أو ميعاد عشان تتابعهم هنا."
-            action={<Button onClick={() => setDialog({})}>مهمة جديدة</Button>}
+            title={tr('لسه مفيش مهام أو مواعيد')}
+            body={tr('ضيف مهمة أو ميعاد عشان تتابعهم هنا.')}
+            action={<Button onClick={() => setDialog({})}>{tr('مهمة جديدة')}</Button>}
           />
         </Card>
       ) : (
@@ -155,7 +157,7 @@ export function OrganizerPage() {
           ).map(([key, title]) => (
             <OrganizerGroup
               key={key}
-              title={title}
+              title={tr(title)}
               items={groups[key]}
               now={now}
               busy={update.isPending || reserve.isPending}

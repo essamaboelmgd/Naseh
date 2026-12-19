@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, Clock } from 'lucide-react';
 import { useParams } from 'react-router';
 import { ErrorNote } from '@/components/ui/Alert';
@@ -14,11 +15,12 @@ import { ME_NAME } from './split-form';
 type Participant = PublicSplit['participants'][number];
 
 function ShareStatus({ participant }: { participant: Participant }) {
+  const { t: tr } = useTranslation();
   if (participant.settled) {
     return (
       <span className="inline-flex items-center gap-1.5 text-caption-medium text-brand-600">
         <Check className="size-4" aria-hidden />
-        اتسدد
+        {tr('اتسدد')}
       </span>
     );
   }
@@ -80,11 +82,15 @@ interface SplitBodyProps {
 }
 
 function SplitBody({ split, claiming, error, onClaim }: SplitBodyProps) {
+  const { t: tr } = useTranslation();
   const names = new Map(split.participants.map((entry) => [entry.id, entry.name]));
   return (
     <>
       <Card className="flex flex-col gap-3 p-6">
-        <p className="text-caption text-ink-600">{split.ownerName} قسّم الحساب ده</p>
+        <p className="text-caption text-ink-600">
+          {split.ownerName}
+          {tr('قسّم الحساب ده')}
+        </p>
         <h1 className="text-h1">{split.title}</h1>
         <p className="text-caption text-ink-600">{formatDate(split.occurredAt)}</p>
         <Money value={split.total} currency={split.currency} size="xl" />
@@ -99,7 +105,7 @@ function SplitBody({ split, claiming, error, onClaim }: SplitBodyProps) {
 
       {split.items.length > 0 && (
         <Card className="p-6">
-          <h2 className="text-h3">الأصناف</h2>
+          <h2 className="text-h3">{tr('الأصناف')}</h2>
           <ul className="mt-3 flex flex-col divide-y divide-line-default">
             {split.items.map((item, index) => (
               <li
@@ -125,7 +131,7 @@ function SplitBody({ split, claiming, error, onClaim }: SplitBodyProps) {
       )}
 
       <Card className="p-6">
-        <h2 className="text-h3">نصيب كل واحد</h2>
+        <h2 className="text-h3">{tr('نصيب كل واحد')}</h2>
         <ul className="mt-3 flex flex-col divide-y divide-line-default">
           {split.participants.map((participant) => {
             const done =

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -9,6 +10,7 @@ import { NotificationRows } from './NotificationRows';
 import { useNotificationActions, useNotifications } from './notifications-api';
 
 export function NotificationsPage() {
+  const { t: tr } = useTranslation();
   const query = useNotifications();
   const actions = useNotificationActions();
   if (query.isPending) return <PageSpinner />;
@@ -21,14 +23,14 @@ export function NotificationsPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
       <PageHeader
-        title="الإشعارات"
+        title={tr('الإشعارات')}
         action={
           <Button
             variant="secondary"
             disabled={!query.data.unreadCount}
             onClick={() => actions.all.mutate()}
           >
-            اعتبرهم مقروئين
+            {tr('اعتبرهم مقروئين')}
           </Button>
         }
       />
@@ -42,7 +44,7 @@ export function NotificationsPage() {
           </section>
         ))
       ) : (
-        <Card className="p-6 text-caption text-ink-600">مفيش إشعارات دلوقت</Card>
+        <Card className="p-6 text-caption text-ink-600">{tr('مفيش إشعارات دلوقت')}</Card>
       )}
       {(actions.read.isError || actions.all.isError) && (
         <PageError message="تعذّر تحديث الإشعارات، جرّب تاني" />

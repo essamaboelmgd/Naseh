@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import {
   Archive,
   ArrowDownLeft,
@@ -33,8 +34,9 @@ import { STATUS_BADGE_TONE, STATUS_LABEL } from './goal-visuals';
 import { useDeleteContribution, useDeleteGoal, useGoal, useUpdateGoal } from './hooks';
 
 function GoalHero({ goal }: { goal: Goal }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const detail = goal.deadline
-    ? `فاضل ${formatAmount(goal.remainingAmount)} · الميعاد ${monthYearOf(goal.deadline)}`
+    ? `فاضل ${formatAmount(goal.remainingAmount)} · الميعاد ${monthYearOf(goal.deadline, uiLocale)}`
     : `فاضل ${formatAmount(goal.remainingAmount)}`;
   return (
     <section
@@ -47,7 +49,7 @@ function GoalHero({ goal }: { goal: Goal }) {
           {formatAmount(goal.savedAmount)}
         </span>
         <span className="text-h3 text-white/80">
-          من {formatAmount(goal.targetAmount)} {currencyLabel('EGP')}
+          {tr('من')} {formatAmount(goal.targetAmount)} {currencyLabel('EGP')}
         </span>
       </p>
       <div className="w-full">
@@ -76,6 +78,7 @@ function ContributionRow({
   onDelete: () => void;
   busy: boolean;
 }) {
+  const { t: tr } = useTranslation();
   const deposit = entry.type === 'DEPOSIT';
   return (
     <li className="flex items-center justify-between gap-3 py-3">
@@ -100,7 +103,7 @@ function ContributionRow({
         <Money value={deposit ? entry.amount : -entry.amount} signed size="s" />
         <button
           type="button"
-          aria-label="امسح الحركة"
+          aria-label={tr('امسح الحركة')}
           disabled={busy}
           onClick={onDelete}
           className="grid size-8 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-danger-500"
@@ -127,10 +130,11 @@ function DesktopActions({
   archiving: boolean;
   deleting: boolean;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <>
       <Button variant="secondary" icon={<Pencil className="size-5" />} onClick={onEdit}>
-        تعديل الهدف
+        {tr('تعديل الهدف')}
       </Button>
       <Button
         variant="secondary"
@@ -138,7 +142,7 @@ function DesktopActions({
         icon={<Archive className="size-5" />}
         onClick={onArchive}
       >
-        أرشف الهدف
+        {tr('أرشف الهدف')}
       </Button>
       <Button
         variant={confirmDelete ? 'danger' : 'secondary'}
@@ -154,6 +158,7 @@ function DesktopActions({
 }
 
 export function GoalDetailPage() {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const desktop = useMediaQuery('(min-width: 640px)');
@@ -198,7 +203,7 @@ export function GoalDetailPage() {
             />
           ) : (
             <Menu
-              label="خيارات الهدف"
+              label={tr('خيارات الهدف')}
               trigger={<Ellipsis className="size-5" aria-hidden />}
               triggerClassName="grid size-10 place-items-center rounded-full bg-bg-surface"
               items={[
@@ -220,14 +225,14 @@ export function GoalDetailPage() {
           <>
             <div className="flex items-center gap-2.5">
               <h1 className="text-h2 sm:text-h1">{goal.name}</h1>
-              <Badge tone={STATUS_BADGE_TONE[goal.status]}>{STATUS_LABEL[goal.status]}</Badge>
+              <Badge tone={STATUS_BADGE_TONE[goal.status]}>{tr(STATUS_LABEL[goal.status])}</Badge>
             </div>
             <GoalHero goal={goal} />
             <div className="grid grid-cols-3 gap-3.5">
-              <Stat label="متوقع" value={goal.etaDate ? monthOf(goal.etaDate) : '—'} />
+              <Stat label="متوقع" value={goal.etaDate ? monthOf(goal.etaDate, uiLocale) : '—'} />
               <Stat
-                label="بقالك"
-                value={goal.monthsLeft === null ? '—' : monthsLabel(goal.monthsLeft)}
+                label={tr('بقالك')}
+                value={goal.monthsLeft === null ? '—' : monthsLabel(goal.monthsLeft, uiLocale)}
               />
               <Stat label="شهريًا" value={formatAmount(goal.monthlyContribution)} />
             </div>
@@ -239,7 +244,7 @@ export function GoalDetailPage() {
                   setMoving('DEPOSIT');
                 }}
               >
-                ضيف فلوس
+                {tr('ضيف فلوس')}
               </Button>
               <Button
                 size="lg"
@@ -256,7 +261,7 @@ export function GoalDetailPage() {
         }
         aside={
           <Card className="p-6">
-            <CardHeader title="الإيداعات" />
+            <CardHeader title={tr('الإيداعات')} />
             {contributions.length === 0 ? (
               <p className="py-6 text-body text-ink-600">لسه مفيش حركات على الهدف ده.</p>
             ) : (
@@ -303,7 +308,7 @@ export function GoalDetailPage() {
                   remove.mutate(goal.id, leave);
                 }}
               >
-                امسح نهائي
+                {tr('امسح نهائي')}
               </Button>
             </>
           }

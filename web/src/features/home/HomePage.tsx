@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { WalletCards } from 'lucide-react';
 import { Link } from 'react-router';
 import { PageError } from '@/components/ui/Alert';
@@ -105,6 +106,7 @@ function Overview({
 }
 
 function NoAccounts({ name, subscription }: { name: string; subscription: Subscription }) {
+  const { t: tr } = useTranslation();
   return (
     <>
       <div className="max-lg:bg-hero max-lg:-mx-5 max-lg:-mt-10 max-lg:pb-5 lg:hidden">
@@ -114,11 +116,11 @@ function NoAccounts({ name, subscription }: { name: string; subscription: Subscr
         <Card>
           <EmptyState
             icon={<WalletCards className="size-6" />}
-            title="لسه مفيش حسابات"
-            body="ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا."
+            title={tr('لسه مفيش حسابات')}
+            body={tr('ضيف حساب البنك أو المحفظة أو الكاش، وكل مصروف هيتسجل عليه ويظهر هنا.')}
             action={
               <Link to="/accounts" className={buttonClass({ className: 'mt-3' })}>
-                ضيف أول حساب
+                {tr('ضيف أول حساب')}
               </Link>
             }
           />

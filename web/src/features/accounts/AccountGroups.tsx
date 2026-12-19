@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { AccountIcon } from '@/features/finance/icons';
@@ -5,12 +6,11 @@ import {
   ACCOUNT_GROUP_LABEL,
   ACCOUNT_KIND_LABEL,
   currencyLabel,
-  formatSigned,
   maskedNumber,
 } from '@/features/finance/labels';
 import type { Account } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatAmount } from '@/lib/format';
+import { useBalanceFormatter } from '@/features/settings/preferences';
 
 interface AccountGroupsProps {
   accounts: Account[];
@@ -20,6 +20,8 @@ interface AccountGroupsProps {
 
 /** The phone's list: one card per kind of account, with the kind's total above it. */
 export function AccountGroups({ accounts, byKind, currency }: AccountGroupsProps) {
+  const { t: tr } = useTranslation();
+  const balance = useBalanceFormatter();
   const groups = (Object.keys(ACCOUNT_GROUP_LABEL) as Account['kind'][])
     .map((kind) => ({ kind, items: accounts.filter((account) => account.kind === kind) }))
     .filter((group) => group.items.length > 0);
@@ -35,10 +37,10 @@ export function AccountGroups({ accounts, byKind, currency }: AccountGroupsProps
             className="flex flex-col gap-2"
           >
             <div className="flex items-center justify-between gap-3 text-caption-medium text-ink-600">
-              <h2 id={`group-${group.kind}`}>{ACCOUNT_GROUP_LABEL[group.kind]}</h2>
+              <h2 id={`group-${group.kind}`}>{tr(ACCOUNT_GROUP_LABEL[group.kind])}</h2>
               {total !== undefined && (
                 <span className="tabular">
-                  {formatAmount(total)} {currencyLabel(currency)}
+                  {balance(total)} {currencyLabel(currency)}
                 </span>
               )}
             </div>
@@ -55,6 +57,8 @@ export function AccountGroups({ accounts, byKind, currency }: AccountGroupsProps
 }
 
 function Row({ account }: { account: Account }) {
+  const { t: tr } = useTranslation();
+  const balance = useBalanceFormatter();
   const number = maskedNumber(account.last4);
   return (
     <Link
@@ -68,18 +72,16 @@ function Row({ account }: { account: Account }) {
           {number ? (
             <bdi dir="ltr">{number}</bdi>
           ) : account.kind === 'CASH' ? (
-            'في المحفظة'
+            tr('في المحفظة')
           ) : (
-            ACCOUNT_KIND_LABEL[account.kind]
+            tr(ACCOUNT_KIND_LABEL[account.kind])
           )}
           {account.excludeFromTotal && ' · برا الإجمالي'}
           {account.archived && ' · مؤرشف'}
         </span>
       </span>
       <span className="tabular text-body-strong">
-        <span dir="ltr">
-          {account.balance < 0 ? formatSigned(account.balance) : formatAmount(account.balance)}
-        </span>
+        <span dir="ltr">{balance(account.balance, account.balance < 0)}</span>
         {account.currency !== 'EGP' && ` ${currencyLabel(account.currency)}`}
       </span>
     </Link>

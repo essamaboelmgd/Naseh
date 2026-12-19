@@ -1,4 +1,5 @@
-import { formatMonth } from '@/lib/format';
+import { localizedDates } from '@/lib/i18n/dates';
+import { translate, type Locale } from '@/lib/i18n/translations';
 
 const MONTHS_OFFERED = 12;
 
@@ -8,12 +9,13 @@ const keyOf = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}`;
 
 export const currentMonthKey = (now = new Date()) => keyOf(now);
 
-export function monthOptions(now = new Date()) {
+export function monthOptions(now = new Date(), locale: Locale = 'ar') {
+  const dates = localizedDates(locale);
   const months = Array.from({ length: MONTHS_OFFERED }, (_, back) => {
     const date = new Date(now.getFullYear(), now.getMonth() - back, 1);
-    return { value: keyOf(date), label: formatMonth(date) };
+    return { value: keyOf(date), label: dates.month(date) };
   });
-  return [...months, { value: ALL_TIME, label: 'كل الوقت' }];
+  return [...months, { value: ALL_TIME, label: translate(locale, 'كل الوقت') }];
 }
 
 /** The API's `from` (inclusive) and `to` (exclusive) for one calendar month. */

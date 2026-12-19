@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { usePaidOutside, useSkipRecurring, useUndoRecurring } from '@/features/finance/hooks';
@@ -11,6 +12,7 @@ interface RecurringActionsProps {
 }
 
 export function RecurringActions({ item, showUndo = false }: RecurringActionsProps) {
+  const { t: tr } = useTranslation();
   const [paying, setPaying] = useState(false);
   const paidOutside = usePaidOutside();
   const skip = useSkipRecurring();
@@ -28,7 +30,7 @@ export function RecurringActions({ item, showUndo = false }: RecurringActionsPro
                 setPaying(true);
               }}
             >
-              ادفع
+              {tr('ادفع')}
             </Button>
             <Button
               size="sm"
@@ -38,7 +40,7 @@ export function RecurringActions({ item, showUndo = false }: RecurringActionsPro
                 paidOutside.mutate(item.id);
               }}
             >
-              اتدفع برّه
+              {tr('اتدفع برّه')}
             </Button>
             <Button
               size="sm"
@@ -48,7 +50,7 @@ export function RecurringActions({ item, showUndo = false }: RecurringActionsPro
                 skip.mutate(item.id);
               }}
             >
-              مش مستحق
+              {tr('مش مستحق')}
             </Button>
           </>
         )}
@@ -61,7 +63,7 @@ export function RecurringActions({ item, showUndo = false }: RecurringActionsPro
               undo.mutate(item.id);
             }}
           >
-            تراجع
+            {tr('تراجع')}
           </Button>
         )}
       </div>

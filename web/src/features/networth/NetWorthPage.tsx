@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -17,6 +18,7 @@ import { donutSlices } from './allocation';
 import { buildAssetRows } from './asset-rows';
 
 export function NetWorthPage() {
+  const { t: tr } = useTranslation();
   const [range, setRange] = useState<NetWorthRange>('3m');
   const [adding, setAdding] = useState(false);
   const desktop = useMediaQuery('(min-width: 1024px)');
@@ -34,11 +36,11 @@ export function NetWorthPage() {
 
   return (
     <>
-      {!desktop && <h1 className="sr-only">صافي الثروة</h1>}
+      {!desktop && <h1 className="sr-only">{tr('صافي الثروة')}</h1>}
       {desktop && (
         <PageHeader
-          title="صافي الثروة"
-          description="كل اللي بتملكه ناقص اللي عليك · حسب آخر الأسعار المسجلة"
+          title={tr('صافي الثروة')}
+          description={tr('كل اللي بتملكه ناقص اللي عليك · حسب آخر الأسعار المسجلة')}
           action={
             <>
               <Button
@@ -48,11 +50,11 @@ export function NetWorthPage() {
                   window.print();
                 }}
               >
-                تقرير PDF
+                {tr('تقرير PDF')}
                 <Download aria-hidden />
               </Button>
               <Button icon={<Plus />} onClick={add} className="print:hidden">
-                ضيف أصل
+                {tr('ضيف أصل')}
               </Button>
             </>
           }
@@ -62,7 +64,7 @@ export function NetWorthPage() {
         <NetWorthHero data={data} range={range} onRange={setRange} />
         {data.pricesStale && (
           <p className="rounded-field bg-warning-50 px-4 py-3 text-caption-medium text-warning-700">
-            بعض الأسعار قديمة أو لسه متسجلتش، فالقيم دي ممكن تفرق عن السوق.
+            {tr('بعض الأسعار قديمة أو لسه متسجلتش، فالقيم دي ممكن تفرق عن السوق.')}
           </p>
         )}
         {desktop ? (

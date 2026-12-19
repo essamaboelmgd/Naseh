@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router';
 import { ApiError, session } from '@/lib/api/client';
+import { ThemeSync } from '@/features/settings/ThemeSync';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { router } from './router';
 
 function createQueryClient() {
@@ -16,6 +18,15 @@ function createQueryClient() {
   });
 }
 
+function DocumentLocale() {
+  const { locale, dir } = useTranslation();
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = dir;
+  }, [locale, dir]);
+  return null;
+}
+
 export function App() {
   const [queryClient] = useState(createQueryClient);
 
@@ -25,6 +36,8 @@ export function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <DocumentLocale />
+      <ThemeSync />
       <RouterProvider router={router} />
     </QueryClientProvider>
   );

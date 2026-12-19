@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Tag, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Chip } from '@/components/ui/Chip';
@@ -33,6 +34,7 @@ interface FilterBarProps {
 }
 
 export function FilterBar({ filters, onChange, showMore, autoFocus, menu }: FilterBarProps) {
+  const { t: translateCopy } = useTranslation();
   const accounts = useAccounts(true);
   const categories = useCategories();
   const more = cn(!showMore && 'max-lg:hidden');
@@ -40,10 +42,10 @@ export function FilterBar({ filters, onChange, showMore, autoFocus, menu }: Filt
   return (
     <div className="mb-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:gap-2.5">
       <SearchField
-        label="دوّر"
+        label={translateCopy('دوّر')}
         className="flex-1"
         autoFocus={autoFocus}
-        placeholder="دوّر بالتاجر، الفئة، المبلغ أو الملاحظة"
+        placeholder={translateCopy('دوّر بالتاجر، الفئة، المبلغ أو الملاحظة')}
         value={filters.search}
         onChange={(search) => {
           onChange({ search });
@@ -52,7 +54,7 @@ export function FilterBar({ filters, onChange, showMore, autoFocus, menu }: Filt
       <div
         className="flex items-center gap-2.5 max-lg:flex-wrap"
         role="group"
-        aria-label="نوع العملية"
+        aria-label={translateCopy('نوع العملية')}
       >
         {TYPE_CHIPS.map((chip) => (
           <Chip
@@ -64,16 +66,16 @@ export function FilterBar({ filters, onChange, showMore, autoFocus, menu }: Filt
               onChange({ type: chip.value });
             }}
           >
-            {chip.label}
+            {translateCopy(chip.label)}
           </Chip>
         ))}
         <FilterSelect
-          label="الحساب"
+          label={translateCopy('الحساب')}
           icon={<Wallet className="size-4" aria-hidden />}
           className={chipClass(filters.accountId !== '', more)}
           value={filters.accountId}
           options={[
-            { value: '', label: 'كل الحسابات' },
+            { value: '', label: translateCopy('كل الحسابات') },
             ...(accounts.data?.accounts ?? []).map((account) => ({
               value: account.id,
               label: account.name,
@@ -84,12 +86,12 @@ export function FilterBar({ filters, onChange, showMore, autoFocus, menu }: Filt
           }}
         />
         <FilterSelect
-          label="الفئة"
+          label={translateCopy('الفئة')}
           icon={<Tag className="size-4" aria-hidden />}
           className={chipClass(filters.categoryId !== '', more)}
           value={filters.categoryId}
           options={[
-            { value: '', label: 'كل الفئات' },
+            { value: '', label: translateCopy('كل الفئات') },
             ...(categories.data?.categories ?? [])
               .filter((category) => !category.parentId)
               .map((category) => ({ value: category.id, label: category.name })),

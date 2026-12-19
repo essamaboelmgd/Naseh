@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 
 interface DialogProps {
   open: boolean;
@@ -23,6 +24,7 @@ export function Dialog({
   className,
   phoneSheet = false,
 }: DialogProps) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -66,7 +68,7 @@ export function Dialog({
             </h2>
             <button
               type="button"
-              aria-label="اقفل"
+              aria-label={t('اقفل')}
               onClick={onClose}
               className="grid size-10 place-items-center rounded-full text-ink-900 hover:bg-bg-soft"
             >

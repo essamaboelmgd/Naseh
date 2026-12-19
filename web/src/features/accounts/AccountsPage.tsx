@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowLeftRight, Plus, WalletCards } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -16,6 +17,7 @@ import { AccountDialog } from './AccountDialog';
 import { AccountsOverview } from './AccountsOverview';
 
 export function AccountsPage() {
+  const { t: tr } = useTranslation();
   const record = useRecord();
   const [showArchived, setShowArchived] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -33,7 +35,7 @@ export function AccountsPage() {
     <>
       <div className="relative">
         <PageHeader
-          title="حساباتك"
+          title={tr('حساباتك')}
           description={list.length > 0 ? `${formatCount(list.length)} حسابات` : undefined}
           deskDescription
           action={
@@ -47,11 +49,11 @@ export function AccountsPage() {
                       record({ type: 'TRANSFER' });
                     }}
                   >
-                    تحويل بين حساباتك
+                    {tr('تحويل بين حساباتك')}
                   </Button>
                 )}
                 <Button icon={<Plus />} onClick={add}>
-                  حساب جديد
+                  {tr('حساب جديد')}
                 </Button>
               </>
             )
@@ -60,7 +62,7 @@ export function AccountsPage() {
         {!desktop && (
           <button
             type="button"
-            aria-label="حساب جديد"
+            aria-label={tr('حساب جديد')}
             onClick={add}
             className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
@@ -73,8 +75,8 @@ export function AccountsPage() {
         <Card>
           <EmptyState
             icon={<WalletCards className="size-6" />}
-            title="ضيف أول حساب"
-            body="حساب البنك اللي بييجي عليه المرتب، أو فودافون كاش، أو الكاش اللي في جيبك."
+            title={tr('ضيف أول حساب')}
+            body={tr('حساب البنك اللي بييجي عليه المرتب، أو فودافون كاش، أو الكاش اللي في جيبك.')}
           />
         </Card>
       ) : (
@@ -83,7 +85,7 @@ export function AccountsPage() {
 
       <div className="mt-5">
         <Checkbox
-          label="اعرض الحسابات المؤرشفة"
+          label={tr('اعرض الحسابات المؤرشفة')}
           checked={showArchived}
           onChange={(event) => {
             setShowArchived(event.target.checked);

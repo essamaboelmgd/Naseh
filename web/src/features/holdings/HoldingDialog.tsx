@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -28,6 +29,7 @@ interface Props {
 
 /** Adds an asset of any kind, or corrects an existing one. */
 export function HoldingDialog({ holding, initialKind, onClose }: Props) {
+  const { t: tr } = useTranslation();
   const create = useCreateHolding();
   const update = useUpdateHolding();
   const mutation = holding ? update : create;
@@ -70,14 +72,14 @@ export function HoldingDialog({ holding, initialKind, onClose }: Props) {
     <Dialog
       open
       onClose={onClose}
-      title={holding ? 'تعديل الأصل' : 'ضيف أصل'}
+      title={holding ? 'تعديل الأصل' : tr('ضيف أصل')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {holding ? 'احفظ' : 'ضيف الأصل'}
+            {holding ? tr('احفظ') : 'ضيف الأصل'}
           </Button>
         </>
       }
@@ -91,7 +93,7 @@ export function HoldingDialog({ holding, initialKind, onClose }: Props) {
         }}
       >
         {!holding && (
-          <div role="group" aria-label="نوع الأصل" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={tr('نوع الأصل')} className="flex flex-wrap gap-2">
             {KINDS.map((kind) => {
               const Icon = KIND_ICON[kind];
               return (
@@ -104,7 +106,7 @@ export function HoldingDialog({ holding, initialKind, onClose }: Props) {
                     pickKind(kind);
                   }}
                 >
-                  {KIND_LABEL[kind]}
+                  {tr(KIND_LABEL[kind])}
                 </Chip>
               );
             })}

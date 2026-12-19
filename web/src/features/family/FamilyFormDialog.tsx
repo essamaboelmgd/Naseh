@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useId, useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -17,6 +18,7 @@ export function FamilyFormDialog({
   family?: Family;
   onClose: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const action = useFamilyAction();
   const formId = useId();
   const [name, setName] = useState(family?.name ?? '');
@@ -60,16 +62,16 @@ export function FamilyFormDialog({
         mode === 'create'
           ? 'اعمل عيلة جديدة'
           : mode === 'join'
-            ? 'انضم لعيلة'
+            ? tr('انضم لعيلة')
             : 'تعديل ميزانية العيلة'
       }
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button type="submit" form={formId} loading={action.isPending}>
-            {mode === 'join' ? 'انضم' : mode === 'edit' ? 'احفظ' : 'اعمل العيلة'}
+            {mode === 'join' ? 'انضم' : mode === 'edit' ? tr('احفظ') : 'اعمل العيلة'}
           </Button>
         </>
       }
@@ -85,7 +87,7 @@ export function FamilyFormDialog({
       >
         {mode === 'join' ? (
           <Input
-            label="كود الدعوة"
+            label={tr('كود الدعوة')}
             dir="ltr"
             value={code}
             error={errors.code}
@@ -94,14 +96,14 @@ export function FamilyFormDialog({
         ) : (
           <>
             <Input
-              label="اسم العيلة"
+              label={tr('اسم العيلة')}
               value={name}
               maxLength={60}
               error={errors.name}
               onChange={(event) => setName(event.target.value)}
             />
             <Input
-              label="ميزانية البيت"
+              label={tr('ميزانية البيت')}
               inputMode="decimal"
               value={budget}
               error={errors.budget}
@@ -109,7 +111,7 @@ export function FamilyFormDialog({
             />
             {mode === 'create' && (
               <Select
-                label="العملة"
+                label={tr('العملة')}
                 value={currency}
                 options={currencies}
                 onChange={(event) => setCurrency(event.target.value)}
@@ -119,7 +121,7 @@ export function FamilyFormDialog({
         )}
         {mode !== 'edit' && (
           <p className="text-caption text-ink-600">
-            مشاركة مصاريفك مقفولة تلقائيًا. تقدر تفعّلها من الصلاحيات لما تحب.
+            {tr('مشاركة مصاريفك مقفولة تلقائيًا. تقدر تفعّلها من الصلاحيات لما تحب.')}
           </p>
         )}
         {action.error && <ErrorNote message={messageFor(action.error)} />}

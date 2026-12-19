@@ -1,4 +1,5 @@
-import { formatCount, formatShortDate } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n/useTranslation';
+import { formatCount } from '@/lib/format';
 
 interface Point {
   date: string;
@@ -6,6 +7,7 @@ interface Point {
 }
 
 export function SignupChart({ data }: { data: readonly Point[] }) {
+  const { dates } = useTranslation();
   const max = Math.max(1, ...data.map((point) => point.count));
   const total = data.reduce((sum, point) => sum + point.count, 0);
   const first = data[0];
@@ -29,15 +31,15 @@ export function SignupChart({ data }: { data: readonly Point[] }) {
               }}
             />
             <span className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 rounded-[6px] bg-ink-900 px-2 py-1 text-micro whitespace-nowrap text-white group-hover:block">
-              {formatShortDate(point.date)} · {formatCount(point.count)}
+              {dates.shortDate(point.date)} · {formatCount(point.count)}
             </span>
           </div>
         ))}
       </div>
       {first && last && (
         <figcaption dir="ltr" className="flex justify-between text-micro text-ink-400">
-          <span>{formatShortDate(first.date)}</span>
-          <span>{formatShortDate(last.date)}</span>
+          <span>{dates.shortDate(first.date)}</span>
+          <span>{dates.shortDate(last.date)}</span>
         </figcaption>
       )}
     </figure>

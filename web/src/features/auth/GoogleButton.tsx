@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { GOOGLE_CLIENT_ID as CLIENT_ID } from './google-config';
 
 interface GoogleCredential {
@@ -39,6 +40,7 @@ function loadScript(): Promise<GoogleIdentity> {
 }
 
 export function GoogleButton({ onCredential }: { onCredential: (idToken: string) => void }) {
+  const { locale } = useTranslation();
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef(onCredential);
   useEffect(() => {
@@ -63,13 +65,13 @@ export function GoogleButton({ onCredential }: { onCredential: (idToken: string)
         shape: 'pill',
         width: container.current.offsetWidth,
         text: 'continue_with',
-        locale: 'ar',
+        locale,
       });
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   if (!CLIENT_ID) return null;
   return <div ref={container} className="flex h-11 w-full justify-center" />;

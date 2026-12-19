@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState, type SubmitEvent } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote, PageError } from '@/components/ui/Alert';
@@ -14,6 +15,7 @@ const toPounds = (piastres: number) => String(piastres / 100);
 const toPiastres = (pounds: string) => Math.round(Number(pounds) * 100);
 
 export function PlansPage() {
+  const { t: translateCopy } = useTranslation();
   const plans = usePlans();
   if (plans.isPending) return <PageSpinner />;
   if (plans.isError) return <PageError message={messageFor(plans.error)} />;
@@ -22,8 +24,8 @@ export function PlansPage() {
   return (
     <>
       <PageHeader
-        title="الخطط والأسعار"
-        description="أي تغيير هنا بيظهر للمستخدمين فوراً ويتسجل في السجل."
+        title={translateCopy('الخطط والأسعار')}
+        description={translateCopy('أي تغيير هنا بيظهر للمستخدمين فوراً ويتسجل في السجل.')}
       />
       <div className="grid gap-6 lg:grid-cols-3">
         {plans.data.plans
@@ -33,7 +35,7 @@ export function PlansPage() {
           ))}
         {free && (
           <Card className="flex flex-col gap-3 p-6">
-            <CardHeader title={PLAN_NAMES.FREE} description="من غير سعر" />
+            <CardHeader title={PLAN_NAMES.FREE} description={translateCopy('من غير سعر')} />
             <ul className="flex flex-col gap-1.5 text-body text-ink-600">
               {planHighlights(free.limits).map((line) => (
                 <li key={line}>{line}</li>
@@ -47,6 +49,7 @@ export function PlansPage() {
 }
 
 function PlanEditor({ plan }: { plan: Plan }) {
+  const { t: translateCopy } = useTranslation();
   const [monthly, setMonthly] = useState(toPounds(plan.monthlyPrice));
   const [yearly, setYearly] = useState(toPounds(plan.yearlyPrice));
   const update = useUpdatePlan();
@@ -64,7 +67,7 @@ function PlanEditor({ plan }: { plan: Plan }) {
       <form onSubmit={submit} className="flex flex-col gap-4">
         <CardHeader title={PLAN_NAMES[plan.code]} />
         <Input
-          label="شهري (ج.م)"
+          label={translateCopy('شهري (ج.م)')}
           type="number"
           min={0}
           step="0.01"
@@ -74,7 +77,7 @@ function PlanEditor({ plan }: { plan: Plan }) {
           }}
         />
         <Input
-          label="سنوي (ج.م)"
+          label={translateCopy('سنوي (ج.م)')}
           type="number"
           min={0}
           step="0.01"
@@ -86,11 +89,11 @@ function PlanEditor({ plan }: { plan: Plan }) {
         <ErrorNote message={update.error ? messageFor(update.error) : null} />
         <div className="flex items-center gap-3">
           <Button type="submit" loading={update.isPending}>
-            احفظ
+            {translateCopy('احفظ')}
           </Button>
           {update.isSuccess && (
             <span role="status" className="text-caption-medium text-brand-600">
-              اتحفظ
+              {translateCopy('اتحفظ')}
             </span>
           )}
         </div>

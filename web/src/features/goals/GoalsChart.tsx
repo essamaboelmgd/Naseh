@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { currencyLabel } from '@/features/finance/labels';
 import type { GoalList } from '@/lib/api/client';
@@ -11,6 +12,7 @@ const PAD = 8;
 
 /** The saved total over the last six months (solid) and the next six (dashed). */
 function GoalsLine({ series }: { series: Summary['series'] }) {
+  const { t: tr } = useTranslation();
   const values = series.map((point) => point.saved);
   const max = Math.max(1, ...values);
   const min = Math.min(0, ...values);
@@ -34,7 +36,7 @@ function GoalsLine({ series }: { series: Summary['series'] }) {
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
         role="img"
-        aria-label="الأموال المحوّشة على 12 شهر"
+        aria-label={tr('الأموال المحوّشة على 12 شهر')}
         className="size-full overflow-visible"
       >
         <defs>
@@ -80,9 +82,10 @@ function GoalsLine({ series }: { series: Summary['series'] }) {
 }
 
 export function GoalsChart({ summary }: { summary: Summary }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="flex min-w-0 flex-col gap-2.5 p-6">
-      <p className="text-caption text-ink-600">اتحوّش لحد دلوقتي</p>
+      <p className="text-caption text-ink-600">{tr('اتحوّش لحد دلوقتي')}</p>
       <p className="tabular flex items-baseline gap-2.5">
         <span dir="ltr" className="text-number-xl">
           {formatAmount(summary.totalSaved)}
@@ -95,7 +98,7 @@ export function GoalsChart({ summary }: { summary: Summary }) {
       <div className="mt-2 flex flex-1 flex-col justify-end">
         <GoalsLine series={summary.series} />
       </div>
-      <p className="text-caption text-ink-400">الخط المتقطع = توقعك لو كمّلت كده</p>
+      <p className="text-caption text-ink-400">{tr('الخط المتقطع = توقعك لو كمّلت كده')}</p>
     </Card>
   );
 }

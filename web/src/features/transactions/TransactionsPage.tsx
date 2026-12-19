@@ -1,7 +1,9 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import {
   CalendarDays,
   ChevronDown,
   Download,
+  FileClock,
   Ellipsis,
   ListChecks,
   ListFilter,
@@ -17,6 +19,7 @@ import { Button } from '@/components/ui/Button';
 import { buttonClass } from '@/components/ui/button-style';
 import { chipClass } from '@/components/ui/chip-style';
 import { useTransactions } from '@/features/finance/hooks';
+import { draftCopy } from '@/features/offline/draft-copy';
 import { formatCount } from '@/lib/format';
 import { BulkBar } from './BulkBar';
 import { FilterBar } from './FilterBar';
@@ -30,17 +33,18 @@ const roundButton =
   'grid size-10 place-items-center rounded-full border border-line-default bg-bg-surface';
 
 export function TransactionsPage() {
+  const { t: translateCopy, locale } = useTranslation();
   const record = useRecord();
   const location = useLocation();
   const view = useFilters();
   const picking = usePicking();
   const [showMore, setShowMore] = useState(false);
   const transactions = useTransactions(view.query);
-  const months = monthOptions();
+  const months = monthOptions(new Date(), locale);
   const monthLabel = months.find((option) => option.value === view.month)?.label ?? '';
   const total = transactions.data?.total;
   const monthSelect = {
-    label: 'الشهر',
+    label: translateCopy('الشهر'),
     value: view.month,
     options: months,
     onChange: view.changeMonth,
@@ -48,19 +52,19 @@ export function TransactionsPage() {
 
   const menu = (
     <Menu
-      label="خيارات تانية"
+      label={translateCopy('خيارات تانية')}
       triggerClassName={chipClass(view.filters.type === 'REFUND', 'w-9 px-0')}
       trigger={<Ellipsis aria-hidden />}
       items={[
         {
-          label: 'المرتجعات بس',
+          label: translateCopy('المرتجعات بس'),
           icon: RotateCcw,
           onSelect: () => {
             view.change({ type: view.filters.type === 'REFUND' ? 'ALL' : 'REFUND' });
           },
         },
         {
-          label: picking.picked ? 'خلّصت التحديد' : 'تحديد',
+          label: picking.picked ? translateCopy('خلّصت التحديد') : translateCopy('تحديد'),
           icon: ListChecks,
           onSelect: picking.toggle,
         },
@@ -72,10 +76,12 @@ export function TransactionsPage() {
     <>
       <div className="relative">
         <PageHeader
-          title="العمليات"
+          title={translateCopy('العمليات')}
           deskDescription
           description={
-            total === undefined ? monthLabel : `${monthLabel} · ${formatCount(total)} عملية`
+            total === undefined
+              ? monthLabel
+              : `${monthLabel} · ${formatCount(total)} ${translateCopy('عملية')}`
           }
           action={
             <div className="hidden items-center gap-2.5 lg:flex">
@@ -84,13 +90,13 @@ export function TransactionsPage() {
                 icon={<ChevronDown className="order-1 size-4" aria-hidden />}
                 className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-line-default bg-bg-surface px-3.5 text-caption-medium"
               />
-              <Link to="/export" className={buttonClass({ variant: 'secondary' })}>
+              <Link to="/settings#data" className={buttonClass({ variant: 'secondary' })}>
                 <Download className="size-[18px]" aria-hidden />
-                تصدير Excel
+                {translateCopy('تصدير Excel')}
               </Link>
               <Link to="/import" className={buttonClass({ variant: 'secondary' })}>
                 <Upload className="size-[18px]" aria-hidden />
-                استيراد كشف
+                {translateCopy('استيراد كشف')}
               </Link>
               <Button
                 icon={<Plus />}
@@ -98,7 +104,7 @@ export function TransactionsPage() {
                   record();
                 }}
               >
-                سجّل عملية
+                {translateCopy('سجّل عملية')}
               </Button>
             </div>
           }
@@ -106,7 +112,7 @@ export function TransactionsPage() {
         <div className="absolute end-0 top-0 flex gap-2 lg:hidden">
           <button
             type="button"
-            aria-label="فلترة"
+            aria-label={translateCopy('فلترة')}
             aria-expanded={showMore}
             onClick={() => {
               setShowMore((current) => !current);
@@ -123,6 +129,13 @@ export function TransactionsPage() {
           />
         </div>
       </div>
+
+      <Link
+        to="/drafts"
+        className="mb-4 inline-flex items-center gap-2 text-body-strong text-brand-600"
+      >
+        <FileClock className="size-4" aria-hidden /> {draftCopy(locale === 'en').title}
+      </Link>
 
       <FilterBar
         filters={view.filters}

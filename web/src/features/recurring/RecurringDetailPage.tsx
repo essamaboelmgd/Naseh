@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Archive, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -32,6 +33,7 @@ const OCCURRENCE_LABEL: Record<RecurringOccurrence['status'], string> = {
 };
 
 export function RecurringDetailPage() {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const detail = useRecurring(id);
@@ -49,7 +51,7 @@ export function RecurringDetailPage() {
     <>
       <DetailShell
         backTo="/recurring"
-        backLabel="المدفوعات المتكررة"
+        backLabel={tr('المدفوعات المتكررة')}
         actions={
           <>
             <Button
@@ -59,7 +61,7 @@ export function RecurringDetailPage() {
                 setEditing(true);
               }}
             >
-              تعديل الدفعة
+              {tr('تعديل الدفعة')}
             </Button>
             <Button
               variant="secondary"
@@ -76,7 +78,7 @@ export function RecurringDetailPage() {
                 );
               }}
             >
-              أرشف الدفعة
+              {tr('أرشف الدفعة')}
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
@@ -108,18 +110,19 @@ export function RecurringDetailPage() {
                   <div className="flex flex-col">
                     <h1 className="text-h2">{item.name}</h1>
                     <span className="text-caption text-ink-600">
-                      {KIND_LABEL[item.kind]} · {FREQUENCY_LABEL[item.frequency]}
+                      {tr(KIND_LABEL[item.kind])} · {tr(FREQUENCY_LABEL[item.frequency])}
                       {item.account && ` · ${item.account.name}`}
                       {item.category && ` · ${item.category.name}`}
                     </span>
                   </div>
                 </div>
-                <Badge tone={STATUS_TONE[item.status]}>{STATUS_LABEL[item.status]}</Badge>
+                <Badge tone={STATUS_TONE[item.status]}>{tr(STATUS_LABEL[item.status])}</Badge>
               </div>
               <Money value={item.amount} currency={item.currency} size="xl" />
               {item.status !== 'FINISHED' && (
                 <p className="text-body text-ink-600">
-                  الاستحقاق الجاي {formatKeyLong(item.nextDueDate)} · {dueLabel(item.daysUntilDue)}
+                  {tr('الاستحقاق الجاي')} {formatKeyLong(item.nextDueDate)} ·{' '}
+                  {dueLabel(item.daysUntilDue, uiLocale)}
                 </p>
               )}
               {installment && item.totalInstallments && (
@@ -129,7 +132,7 @@ export function RecurringDetailPage() {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={installment.progressPercent}
-                    aria-label="تقدم الأقساط"
+                    aria-label={tr('تقدم الأقساط')}
                     className="h-3 overflow-hidden rounded-pill bg-bg-soft"
                   >
                     <div
@@ -140,7 +143,7 @@ export function RecurringDetailPage() {
                   <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-600">
                     <span>{installmentText(installment, item.totalInstallments)}</span>
                     <span className="inline-flex items-baseline gap-1">
-                      فاضل{' '}
+                      {tr('فاضل')}{' '}
                       <Money
                         value={installment.remainingAmount}
                         currency={item.currency}
@@ -157,9 +160,9 @@ export function RecurringDetailPage() {
         aside={
           <>
             <Card className="p-6">
-              <CardHeader title="السجل" />
+              <CardHeader title={tr('السجل')} />
               {occurrences.length === 0 ? (
-                <p className="mt-4 text-body text-ink-600">لسه مفيش دفعات اتسجلت.</p>
+                <p className="mt-4 text-body text-ink-600">{tr('لسه مفيش دفعات اتسجلت.')}</p>
               ) : (
                 <ul className="mt-3 flex flex-col divide-y divide-line-default">
                   {occurrences.map((occurrence) => (

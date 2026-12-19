@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Bell } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -31,6 +32,7 @@ export function SelectedPanel({
   onToggleAlert: (enabled: boolean) => void;
   onNewAlert: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const [days, setDays] = useState<number>(30);
   const marketKind = holding.kind === 'CRYPTO' ? 'CRYPTO' : 'STOCK';
   const symbol = holding.kind === 'STOCK' || holding.kind === 'CRYPTO' ? holding.symbol : null;
@@ -60,7 +62,7 @@ export function SelectedPanel({
           positions={positions}
           fitValues
           grid
-          label="الأسعار المسجلة في الفترة"
+          label={tr('الأسعار المسجلة في الفترة')}
           className="h-[150px]"
         />
       ) : (
@@ -73,7 +75,7 @@ export function SelectedPanel({
         </div>
       )}
       <p className="text-caption text-ink-600">
-        {history.data?.truncated ? 'آخر 1000 سعر مسجل' : 'الأسعار المسجلة في الفترة'}
+        {history.data?.truncated ? 'آخر 1000 سعر مسجل' : tr('الأسعار المسجلة في الفترة')}
       </p>
       <div
         role="radiogroup"
@@ -118,7 +120,7 @@ export function SelectedPanel({
             className="flex w-full items-center gap-2.5 rounded-field bg-bg-soft px-3.5 py-3 text-start text-body hover:bg-line-default"
           >
             <Bell className="size-[18px]" aria-hidden />
-            <span className="flex-1">ضيف تنبيه للسعر</span>
+            <span className="flex-1">{tr('ضيف تنبيه للسعر')}</span>
           </button>
         ))}
     </Card>

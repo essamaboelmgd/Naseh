@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 import { AccountMenu } from './AccountMenu';
 import { isActive, type NavMatch } from './nav-match';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 
 export interface NavItem extends NavMatch {
   label: string;
@@ -28,6 +29,7 @@ const circle =
   'grid size-10 place-items-center rounded-full border border-line-default bg-bg-surface text-ink-900 hover:bg-bg-soft';
 
 export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShellProps) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const half = onRecord ? Math.ceil(bottomNav.length / 2) : bottomNav.length;
 
@@ -41,7 +43,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
           {badge}
         </div>
         <nav
-          aria-label="القائمة الرئيسية"
+          aria-label={t('القائمة الرئيسية')}
           className="flex items-center gap-1 rounded-pill border border-line-default bg-bg-surface p-1"
         >
           {nav.map((item) => {
@@ -58,13 +60,18 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
                     : 'text-caption-medium text-ink-600 hover:text-ink-900',
                 )}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
         </nav>
         <div className="flex w-52 items-center justify-end gap-2.5">
-          <Link to="/transactions" state={{ search: true }} aria-label="دوّر" className={circle}>
+          <Link
+            to="/transactions"
+            state={{ search: true }}
+            aria-label={t('دوّر')}
+            className={circle}
+          >
             <Search className="size-5" aria-hidden />
           </Link>
           {onRecord && <NotificationBell className={circle} />}
@@ -77,7 +84,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
       </main>
 
       <nav
-        aria-label="القائمة"
+        aria-label={t('القائمة')}
         className="fixed inset-x-[18px] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 mx-auto flex h-[68px] max-w-[420px] items-center rounded-pill border border-line-default bg-bg-surface px-2 shadow-float lg:hidden print:hidden"
       >
         {bottomNav.slice(0, half).map((item) => (
@@ -87,7 +94,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
           <div className="flex flex-1 justify-center">
             <button
               type="button"
-              aria-label="سجّل عملية"
+              aria-label={t('سجّل عملية')}
               onClick={onRecord}
               className="grid size-[50px] place-items-center rounded-full bg-ink-900 text-white"
             >
@@ -104,6 +111,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
 }
 
 function BottomLink({ item, active }: { item: BottomItem; active: boolean }) {
+  const { t } = useTranslation();
   return (
     <Link
       to={item.to}
@@ -114,7 +122,7 @@ function BottomLink({ item, active }: { item: BottomItem; active: boolean }) {
       )}
     >
       <item.icon className="size-6" aria-hidden />
-      {item.label}
+      {t(item.label)}
     </Link>
   );
 }

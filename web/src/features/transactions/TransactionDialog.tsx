@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Dialog } from '@/components/ui/Dialog';
 import { Segmented } from '@/components/ui/Segmented';
@@ -27,6 +28,7 @@ interface TransactionDialogProps {
 }
 
 export function TransactionDialog({ open, request, onClose }: TransactionDialogProps) {
+  const { t: translateCopy } = useTranslation();
   const form = useTransactionForm(request, onClose);
   const { state, set, errors, editing, saving } = form;
 
@@ -35,7 +37,15 @@ export function TransactionDialog({ open, request, onClose }: TransactionDialogP
       phoneSheet
       open={open}
       onClose={onClose}
-      title={editing ? 'تعديل العملية' : 'سجّل عملية'}
+      title={
+        form.english
+          ? editing
+            ? 'Edit transaction'
+            : 'Record transaction'
+          : editing
+            ? translateCopy('تعديل العملية')
+            : translateCopy('سجّل عملية')
+      }
       footer={<DialogActions form={form} onClose={onClose} />}
     >
       <form
@@ -49,17 +59,17 @@ export function TransactionDialog({ open, request, onClose }: TransactionDialogP
         {!editing && (
           <Segmented
             block
-            label="نوع العملية"
+            label={translateCopy('نوع العملية')}
             value={state.type}
             onChange={(type) => {
               set('type', type);
               set('categoryId', null);
             }}
-            options={TYPES}
+            options={TYPES.map((type) => ({ ...type, label: translateCopy(type.label) }))}
           />
         )}
         {form.noAccounts && (
-          <ErrorNote message="ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه." />
+          <ErrorNote message={translateCopy('ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.')} />
         )}
         {!form.wordsOnly && (
           <AmountField
@@ -81,6 +91,17 @@ export function TransactionDialog({ open, request, onClose }: TransactionDialogP
         <BudgetWarning form={form} />
         <CaptureShortcuts onClose={onClose} />
         <ErrorNote message={saving.error ? messageFor(saving.error) : null} />
+        {form.draft.error && (
+          <ErrorNote
+            message={
+              form.english
+                ? 'Could not save the encrypted draft. Check browser storage and try again.'
+                : translateCopy(
+                    'مقدرناش نحفظ المسودة المشفرة على الجهاز. اتأكد إن تخزين المتصفح متاح وجرّب تاني.',
+                  )
+            }
+          />
+        )}
         <button type="submit" hidden />
       </form>
     </Dialog>
@@ -107,15 +128,24 @@ function Categories({ form }: { form: TransactionForm }) {
 
 /** Phones show what is left in the chosen budget; wider screens say what to type. */
 function AmountHint({ form }: { form: TransactionForm }) {
+  const { t: translateCopy } = useTranslation();
   const budget = useDialogBudget(form);
   return (
     <>
       <span className={budget && budget.remaining > 0 ? 'max-sm:hidden' : undefined}>
-        اكتب المبلغ
+        {translateCopy('اكتب المبلغ')}
       </span>
       {budget && budget.remaining > 0 && (
         <span className="text-brand-600 sm:hidden">
-          فاضلك {formatAmount(budget.remaining)} في ميزانية {budget.name}
+          {form.english ? (
+            <>
+              {formatAmount(budget.remaining)} EGP remaining in {budget.name}
+            </>
+          ) : (
+            <>
+              فاضلك {formatAmount(budget.remaining)} في ميزانية {budget.name}
+            </>
+          )}
         </span>
       )}
     </>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Bell } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -5,6 +6,7 @@ import { NotificationRows } from './NotificationRows';
 import { useNotificationActions, useNotifications } from './notifications-api';
 
 export function NotificationBell({ className }: { className: string }) {
+  const { t: tr } = useTranslation();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -34,7 +36,7 @@ export function NotificationBell({ className }: { className: string }) {
         ref={trigger}
         type="button"
         className={className}
-        aria-label="التنبيهات"
+        aria-label={tr('التنبيهات')}
         aria-expanded={open}
         aria-controls="notification-popover"
         onClick={() => setOpen(!open)}
@@ -47,18 +49,18 @@ export function NotificationBell({ className }: { className: string }) {
       {open && (
         <section
           id="notification-popover"
-          aria-label="الإشعارات"
+          aria-label={tr('الإشعارات')}
           className="absolute end-[-42px] top-12 z-30 w-[min(420px,85vw)] rounded-lg border border-line-default bg-bg-surface p-4 shadow-float"
         >
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-h3">الإشعارات</h2>
+            <h2 className="text-h3">{tr('الإشعارات')}</h2>
             <button
               type="button"
               className="text-caption-medium text-brand-600"
               onClick={() => actions.all.mutate()}
               disabled={actions.all.isPending || !query.data?.unreadCount}
             >
-              اعتبرهم مقروئين
+              {tr('اعتبرهم مقروئين')}
             </button>
           </div>
           {query.data?.items.length ? (
@@ -68,7 +70,7 @@ export function NotificationBell({ className }: { className: string }) {
             />
           ) : (
             <p className="py-4 text-caption text-ink-600">
-              {query.isError ? 'تعذّر تحميل الإشعارات' : 'مفيش إشعارات دلوقت'}
+              {query.isError ? 'تعذّر تحميل الإشعارات' : tr('مفيش إشعارات دلوقت')}
             </p>
           )}
           <Link
@@ -76,7 +78,7 @@ export function NotificationBell({ className }: { className: string }) {
             onClick={() => setOpen(false)}
             className="mt-3 block rounded-field border border-line-default py-2.5 text-center text-body-strong"
           >
-            كل الإشعارات
+            {tr('كل الإشعارات')}
           </Link>
         </section>
       )}

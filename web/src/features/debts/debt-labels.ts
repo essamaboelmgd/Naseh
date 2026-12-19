@@ -1,5 +1,6 @@
 import { daysWord } from '@/features/recurring/recurring-labels';
 import type { Debt, PersonRef } from '@/lib/api/client';
+import type { Locale } from '@/lib/i18n/translations';
 
 export type DebtDirection = Debt['direction'];
 export type DebtStatus = Debt['status'];
@@ -37,7 +38,16 @@ export const DIRECTION_TONE: Record<DebtDirection, string> = {
 type DueFields = Pick<Debt, 'status' | 'daysUntilDue'>;
 
 /** "من غير ميعاد", "النهارده", "بعد 3 أيام", "متأخر يومين". */
-export function debtDueLabel(debt: DueFields) {
+export function debtDueLabel(debt: DueFields, locale: Locale = 'ar') {
+  if (locale === 'en') {
+    if (debt.status === 'SETTLED') return 'Settled';
+    const days = debt.daysUntilDue;
+    if (days === null) return 'No due date';
+    if (days === 0) return 'Due today';
+    if (days === 1) return 'Due tomorrow';
+    const label = `${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'}`;
+    return days < 0 ? `${label} overdue` : `Due in ${label}`;
+  }
   if (debt.status === 'SETTLED') return 'اتسدد';
   const days = debt.daysUntilDue;
   if (days === null) return 'من غير ميعاد';

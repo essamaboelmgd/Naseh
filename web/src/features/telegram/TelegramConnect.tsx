@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
@@ -16,6 +17,7 @@ import {
 } from '@/lib/api/client';
 
 export function TelegramConnect() {
+  const { t: tr } = useTranslation();
   const client = useQueryClient();
   const [link, setLink] = useState<TelegramLinkCode | null>(null);
   const [copied, setCopied] = useState(false);
@@ -43,18 +45,20 @@ export function TelegramConnect() {
     <div className="flex flex-col gap-4">
       <div className="rounded-lg bg-gradient-to-br from-[#36a8e8] to-[#1976bb] p-6 text-white">
         <Send className="mb-3 size-6" aria-hidden />
-        <h2 className="text-h2">سجّل مع ناصح على تليجرام</h2>
+        <h2 className="text-h2">{tr('سجّل مع ناصح على تليجرام')}</h2>
         <p className="mt-2 text-body">
-          ابعت «قهوة 65 كاش» وراجع المصروف قبل التسجيل. فعّل ملخص الصبح بـ /daily on.
+          {tr('ابعت «قهوة 65 كاش» وراجع المصروف قبل التسجيل. فعّل ملخص الصبح بـ /daily on.')}
         </p>
       </div>
       {!status.data.configured ? (
-        <Card className="p-5 text-ink-600">الربط مش متاح لحد ما يتم إعداد البوت على السيرفر.</Card>
+        <Card className="p-5 text-ink-600">
+          {tr('الربط مش متاح لحد ما يتم إعداد البوت على السيرفر.')}
+        </Card>
       ) : status.data.linked ? (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <span>تليجرام متصل بحسابك</span>
+          <span>{tr('تليجرام متصل بحسابك')}</span>
           <Button variant="secondary" loading={unlink.isPending} onClick={() => unlink.mutate()}>
-            افصل الربط
+            {tr('افصل الربط')}
           </Button>
         </Card>
       ) : (
@@ -70,8 +74,8 @@ export function TelegramConnect() {
                   {index + 1}
                 </span>
                 <div>
-                  <p className="text-body-strong">{title}</p>
-                  <p className="text-caption text-ink-600">{note}</p>
+                  <p className="text-body-strong">{tr(title ?? '')}</p>
+                  <p className="text-caption text-ink-600">{tr(note ?? '')}</p>
                 </div>
               </div>
             ))}
@@ -103,16 +107,16 @@ export function TelegramConnect() {
                   rel="noopener noreferrer"
                   onClick={refresh}
                 >
-                  افتح تليجرام <Send className="size-4" />
+                  {tr('افتح تليجرام')} <Send className="size-4" />
                 </a>
                 <Button variant="secondary" onClick={refresh}>
-                  حدّث حالة الربط
+                  {tr('حدّث حالة الربط')}
                 </Button>
               </div>
             </>
           ) : (
             <Button loading={create.isPending} onClick={() => create.mutate()}>
-              اعمل كود ربط
+              {tr('اعمل كود ربط')}
             </Button>
           )}
           {link && (

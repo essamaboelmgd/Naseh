@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { Money } from '@/features/finance/Money';
 import type { SplitPreview } from '@/lib/api/client';
@@ -11,6 +12,7 @@ interface SharePreviewProps {
 
 /** Display only: the numbers come from the server, the same ones it saves with the bill. */
 export function SharePreview({ preview, participants, pending = false }: SharePreviewProps) {
+  const { t: tr } = useTranslation();
   const shares = new Map(preview?.shares.map((entry) => [entry.key, entry.share]));
   return (
     <Card
@@ -29,7 +31,7 @@ export function SharePreview({ preview, participants, pending = false }: SharePr
       </ul>
       <dl className="flex flex-col gap-1.5 border-t border-line-default pt-3 text-caption text-ink-600">
         <div className="flex justify-between">
-          <dt>قبل الضريبة والخدمة</dt>
+          <dt>{tr('قبل الضريبة والخدمة')}</dt>
           <dd>
             <Money value={preview?.subtotal ?? 0} />
           </dd>
@@ -51,7 +53,7 @@ export function SharePreview({ preview, participants, pending = false }: SharePr
           </div>
         )}
         <div className="flex justify-between text-ink-900">
-          <dt className="text-body-strong">الإجمالي</dt>
+          <dt className="text-body-strong">{tr('الإجمالي')}</dt>
           <dd>
             <Money value={preview?.total ?? 0} size="m" />
           </dd>

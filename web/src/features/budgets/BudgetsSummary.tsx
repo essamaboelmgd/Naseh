@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { StatGrid, StatPanel } from '@/components/ui/StatPanel';
 import { Money } from '@/features/finance/Money';
 import type { Budget } from '@/lib/api/client';
@@ -13,17 +14,18 @@ function overNote(over: Budget[]) {
 }
 
 export function BudgetsSummary({ totals }: { totals: Totals }) {
+  const { t: tr } = useTranslation();
   const exceeded = totals.remaining < 0;
   return (
     <StatGrid>
-      <StatPanel label="الميزانية الكلية">
+      <StatPanel label={tr('الميزانية الكلية')}>
         <Money value={totals.budgeted} size="l" className="gap-1.5" />
       </StatPanel>
-      <StatPanel label="صرفت" note={`${formatCount(totals.percent)}% من الميزانية`}>
+      <StatPanel label={tr('صرفت')} note={`${formatCount(totals.percent)}% من الميزانية`}>
         <Money value={totals.spent} size="l" className="gap-1.5" />
       </StatPanel>
       <StatPanel
-        label={exceeded ? 'زيادة' : 'فاضل'}
+        label={exceeded ? tr('زيادة') : tr('فاضل')}
         noteClassName={exceeded ? 'text-danger-500' : 'text-brand-600'}
         note={
           exceeded
@@ -38,7 +40,7 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
         />
       </StatPanel>
       <StatPanel
-        label="عدّى الحد"
+        label={tr('عدّى الحد')}
         noteClassName={totals.over.length > 0 ? 'text-danger-500' : 'text-brand-600'}
         note={overNote(totals.over)}
       >

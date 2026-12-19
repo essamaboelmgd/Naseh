@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { IconBadge } from '@/features/finance/icons';
@@ -17,6 +18,7 @@ import {
 } from './recurring-labels';
 
 export function RecurringRow({ item }: { item: Recurring }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const finished = item.status === 'FINISHED';
   const { installment } = item;
   return (
@@ -28,7 +30,7 @@ export function RecurringRow({ item }: { item: Recurring }) {
             {item.name}
           </Link>
           <span className="truncate text-caption text-ink-600">
-            {KIND_LABEL[item.kind]} · {FREQUENCY_LABEL[item.frequency]}
+            {tr(KIND_LABEL[item.kind])} · {tr(FREQUENCY_LABEL[item.frequency])}
             {item.account && ` · ${item.account.name}`}
           </span>
         </div>
@@ -40,12 +42,14 @@ export function RecurringRow({ item }: { item: Recurring }) {
               item.status === 'OVERDUE' ? 'text-danger-500' : 'text-ink-600',
             )}
           >
-            {finished ? 'خلص' : `${dueLabel(item.daysUntilDue)} · ${formatKey(item.nextDueDate)}`}
+            {finished
+              ? tr('خلص')
+              : `${dueLabel(item.daysUntilDue, uiLocale)} · ${formatKey(item.nextDueDate)}`}
           </span>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={STATUS_TONE[item.status]}>{STATUS_LABEL[item.status]}</Badge>
+        <Badge tone={STATUS_TONE[item.status]}>{tr(STATUS_LABEL[item.status])}</Badge>
         {installment && item.totalInstallments && (
           <div className="flex min-w-40 flex-1 items-center gap-2">
             <div

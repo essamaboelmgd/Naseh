@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link, ReceiptText } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -15,20 +16,23 @@ import { familyApi } from './family-api';
 const colors = ['bg-ink-900', 'bg-[#d92674]', 'bg-[#7438ef]', 'bg-brand-500'];
 
 export function FamilyBudget({ family }: { family: Family }) {
+  const { t: tr } = useTranslation();
   const month = new Intl.DateTimeFormat(LOCALE, { month: 'long', timeZone: 'Africa/Cairo' }).format(
     new Date(),
   );
   const percent = Math.max(0, Math.min(100, family.percent));
   const currency = currencyLabel(family.currency);
   return (
-    <section aria-label="ميزانية البيت" className="rounded-lg bg-hero p-6 text-white sm:px-7">
+    <section aria-label={tr('ميزانية البيت')} className="rounded-lg bg-hero p-6 text-white sm:px-7">
       <p className="text-body-strong">ميزانية البيت · {month}</p>
       <div className="mt-1 flex items-end justify-between gap-4">
         <p className="flex flex-wrap items-baseline gap-2">
           <strong className="text-[40px] leading-tight sm:text-[48px]">
             {formatAmount(family.spent)}
           </strong>
-          <span className="text-body-strong">من {formatPiastres(family.budget, currency)}</span>
+          <span className="text-body-strong">
+            {tr('من')} {formatPiastres(family.budget, currency)}
+          </span>
         </p>
         <div
           className="hidden shrink-0 items-center -space-x-2 space-x-reverse sm:flex"
@@ -49,7 +53,7 @@ export function FamilyBudget({ family }: { family: Family }) {
       </div>
       <div
         role="progressbar"
-        aria-label="نسبة الميزانية المستخدمة"
+        aria-label={tr('نسبة الميزانية المستخدمة')}
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
@@ -68,9 +72,10 @@ export function FamilyBudget({ family }: { family: Family }) {
 }
 
 export function FamilyMembers({ family }: { family: Family }) {
+  const { t: tr } = useTranslation();
   const members = [...family.members].sort((a, b) => Number(b.owner) - Number(a.owner));
   return (
-    <section aria-label="أعضاء العيلة" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <section aria-label={tr('أعضاء العيلة')} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       {members.map((member, index) => (
         <Card key={member.id} className="min-w-0 p-5">
           <div className="flex items-center gap-3">
@@ -106,7 +111,7 @@ export function FamilyMembers({ family }: { family: Family }) {
             <div
               className="mt-2 h-2 overflow-hidden rounded-pill bg-bg-soft"
               role="progressbar"
-              aria-label="نسبة من المصاريف المشتركة"
+              aria-label={tr('نسبة من المصاريف المشتركة')}
               aria-valuenow={member.sharePercent}
               aria-valuemin={0}
               aria-valuemax={100}
@@ -124,15 +129,16 @@ export function FamilyMembers({ family }: { family: Family }) {
 }
 
 export function FamilyRecent({ family }: { family: Family }) {
+  const { t: tr } = useTranslation();
   const members = new Map(
     family.members.filter((member) => member.shareSpending).map((member) => [member.id, member]),
   );
   const recent = family.recent.filter((entry) => members.has(entry.memberId));
   return (
     <Card className="min-w-0 p-5">
-      <h2 className="mb-2 text-h3">آخر مصاريف البيت</h2>
+      <h2 className="mb-2 text-h3">{tr('آخر مصاريف البيت')}</h2>
       {recent.length === 0 ? (
-        <p className="py-4 text-body text-ink-600">لسه مفيش مصاريف مشتركة.</p>
+        <p className="py-4 text-body text-ink-600">{tr('لسه مفيش مصاريف مشتركة.')}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {recent.map((entry, index) => {
@@ -153,11 +159,11 @@ export function FamilyRecent({ family }: { family: Family }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-body-strong">
-                    {entry.title ?? (refund ? 'استرجاع' : 'مصروف')} ·{' '}
+                    {entry.title ?? (refund ? tr('استرجاع') : tr('مصروف'))} ·{' '}
                     {members.get(entry.memberId)?.name}
                   </p>
                   <p className="text-caption text-ink-600">
-                    {refund ? 'استرجاع' : 'مصروف'} · {formatRelativeDay(entry.occurredAt)}
+                    {refund ? tr('استرجاع') : tr('مصروف')} · {formatRelativeDay(entry.occurredAt)}
                   </p>
                 </div>
                 <span className="shrink-0 text-body-strong">
@@ -174,6 +180,7 @@ export function FamilyRecent({ family }: { family: Family }) {
 }
 
 export function FamilyInvite({ family }: { family: Family }) {
+  const { t: tr } = useTranslation();
   const invite = useMutation({ mutationFn: familyApi.invite });
   const input = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
@@ -191,7 +198,8 @@ export function FamilyInvite({ family }: { family: Family }) {
   return (
     <section id="family-invite" className="flex flex-col gap-3 rounded-lg bg-warning-50 p-5">
       <h2 className="flex items-center gap-2 text-h3">
-        <Link className="size-5" aria-hidden /> ادعي حد لبيتك
+        <Link className="size-5" aria-hidden />
+        {tr('ادعي حد لبيتك')}
       </h2>
       <p className="text-body">
         كود الدعوة صالح 24 ساعة ولمرة واحدة. مشاركة المصاريف اختيارية لكل عضو.
@@ -200,7 +208,7 @@ export function FamilyInvite({ family }: { family: Family }) {
         <>
           <input
             ref={input}
-            aria-label="كود الدعوة"
+            aria-label={tr('كود الدعوة')}
             readOnly
             dir="ltr"
             value={invite.data.code}
@@ -241,7 +249,7 @@ export function FamilyInvite({ family }: { family: Family }) {
           <p className="text-caption text-ink-600">
             الدعوات محتاجة خطة العيلة.{' '}
             <RouterLink className="text-brand-600 underline" to="/subscription">
-              شوف الخطط
+              {tr('شوف الخطط')}
             </RouterLink>
           </p>
         ) : (

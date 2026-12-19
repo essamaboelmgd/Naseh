@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { SectionHeader } from '@/features/home/SectionHeader';
 import type { Dashboard } from '@/lib/api/client';
@@ -43,6 +44,7 @@ function slicesOf(dashboard: Dashboard): Slice[] {
 }
 
 export function SpendDonut({ dashboard, month }: { dashboard: Dashboard; month: string }) {
+  const { t: tr } = useTranslation();
   const slices = slicesOf(dashboard);
   const arcs = slices.reduce<{ slice: Slice; length: number; offset: number }[]>((acc, slice) => {
     const last = acc[acc.length - 1];
@@ -53,16 +55,16 @@ export function SpendDonut({ dashboard, month }: { dashboard: Dashboard; month: 
 
   return (
     <Card className="flex flex-col gap-4 p-5">
-      <SectionHeader title="صرفك راح فين" action={month} />
+      <SectionHeader title={tr('صرفك راح فين')} action={month} />
       {slices.length === 0 ? (
-        <p className="py-6 text-center text-body text-ink-600">لسه مصرفتش حاجة الشهر ده.</p>
+        <p className="py-6 text-center text-body text-ink-600">{tr('لسه مصرفتش حاجة الشهر ده.')}</p>
       ) : (
         <>
           <svg
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             className="mx-auto size-[200px] -rotate-90"
             role="img"
-            aria-label="توزيع المصروفات على الفئات"
+            aria-label={tr('توزيع المصروفات على الفئات')}
           >
             {arcs.map(({ slice, length, offset }, index) => (
               <circle

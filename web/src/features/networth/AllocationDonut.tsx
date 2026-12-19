@@ -1,5 +1,7 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
-import { formatAmount, formatShare } from '@/lib/format';
+import { formatShare } from '@/lib/format';
+import { useBalanceFormatter, useBalancesHidden } from '@/features/settings/preferences';
 import type { DonutSlice } from './allocation';
 
 const SIZE = 180;
@@ -10,11 +12,12 @@ const GAP = 3.5;
 const FULL = 10000;
 
 function Ring({ slices }: { slices: readonly DonutSlice[] }) {
+  const { t: tr } = useTranslation();
   return (
     <svg
       viewBox={`0 0 ${SIZE} ${SIZE}`}
       role="img"
-      aria-label="توزيع أصولك"
+      aria-label={tr('توزيع أصولك')}
       className="size-[180px]"
     >
       {slices.map((slice, index) => {
@@ -50,39 +53,44 @@ export function AllocationDonut({
   slices: readonly DonutSlice[];
   assetsTotal: number;
 }) {
+  const { t: tr } = useTranslation();
+  const balance = useBalanceFormatter();
+  const hidden = useBalancesHidden();
   return (
     <Card className="flex flex-col gap-4 p-[22px]">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-h3">بتملك إيه</h2>
+        <h2 className="text-h3">{tr('بتملك إيه')}</h2>
         <span dir="ltr" className="tabular text-caption-medium text-brand-600">
-          {formatAmount(assetsTotal)}
+          {balance(assetsTotal)}
         </span>
       </div>
       {slices.length === 0 ? (
         <p className="py-10 text-center text-caption text-ink-600">
-          ضيف أول أصل وهيظهر توزيعه هنا.
+          {tr('ضيف أول أصل وهيظهر توزيعه هنا.')}
         </p>
       ) : (
-        <>
-          <div className="flex justify-center">
-            <Ring slices={slices} />
-          </div>
-          <ul className="flex flex-col gap-4">
-            {slices.map((slice) => (
-              <li key={slice.key} className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: slice.color }}
-                />
-                <span className="flex-1 text-body">{slice.label}</span>
-                <span dir="ltr" className="tabular text-body-strong">
-                  {formatShare(slice.shareBp)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
+        !hidden && (
+          <>
+            <div className="flex justify-center">
+              <Ring slices={slices} />
+            </div>
+            <ul className="flex flex-col gap-4">
+              {slices.map((slice) => (
+                <li key={slice.key} className="flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: slice.color }}
+                  />
+                  <span className="flex-1 text-body">{tr(slice.label)}</span>
+                  <span dir="ltr" className="tabular text-body-strong">
+                    {formatShare(slice.shareBp)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
       )}
     </Card>
   );

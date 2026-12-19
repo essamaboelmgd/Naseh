@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { StatGrid, StatPanel } from '@/components/ui/StatPanel';
 import { Money } from '@/features/finance/Money';
 import type { Recurring, RecurringList } from '@/lib/api/client';
@@ -31,6 +32,7 @@ export function RecurringSummary({
   /** Payments still to make this month, once the calendar has loaded. */
   unpaidCount: number | undefined;
 }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const next = items
     .filter((item) => item.status !== 'FINISHED')
     .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate))[0];
@@ -41,16 +43,19 @@ export function RecurringSummary({
         <Money value={summary.monthlyTotal} size="l" className="gap-1.5" />
       </StatPanel>
       <StatPanel
-        label="اتدفع"
+        label={tr('اتدفع')}
         note={paidNote(summary.paidCount, unpaidCount)}
         noteClassName="text-brand-600"
       >
         <Money value={summary.paidThisMonth} size="l" className="gap-1.5 text-brand-600" />
       </StatPanel>
-      <StatPanel label="لسه" note={next && `أقربها ${next.name} ${dueLabel(next.daysUntilDue)}`}>
+      <StatPanel
+        label={tr('لسه')}
+        note={next && `أقربها ${next.name} ${dueLabel(next.daysUntilDue, uiLocale)}`}
+      >
         <Money value={unpaid} size="l" className={cn('gap-1.5')} />
       </StatPanel>
-      <StatPanel label="اشتراكات" note={`${formatCount(subscriptions.count)} اشتراكات`}>
+      <StatPanel label={tr('اشتراكات')} note={`${formatCount(subscriptions.count)} اشتراكات`}>
         <Money value={subscriptions.monthly} size="l" className="gap-1.5" />
       </StatPanel>
     </StatGrid>

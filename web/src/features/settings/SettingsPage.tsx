@@ -4,164 +4,184 @@ import {
   Crown,
   Download,
   Globe,
+  Languages,
   Lock,
   MessageSquare,
+  Palette,
   Tag,
   User as UserIcon,
-  type LucideIcon,
 } from 'lucide-react';
-import { useState, type ReactNode, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { Link } from 'react-router';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
+import { ErrorNote, PageError } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { buttonClass } from '@/components/ui/button-style';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
+import { Segmented } from '@/components/ui/Segmented';
 import { PageSpinner } from '@/components/ui/Spinner';
+import { Toggle } from '@/components/ui/Toggle';
 import { useMe, useSetMe, useSignOut } from '@/features/auth/session-hooks';
+import { PushSettings } from '@/features/push/PushSettings';
+import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor, patchMe, unwrap, type User } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatPhone } from '@/lib/format';
-import { PLAN_NAMES } from '@/features/subscription/plan-copy';
+import { DataSettings } from './DataSettings';
+import { SettingRow } from './SettingRow';
+import { setBalancesHidden, setLocalTheme, useBalancesHidden, useLocalTheme } from './preferences';
+import { settingsCopy } from './settings-copy';
+import { savePreferences, type Locale, type Theme } from './settings-api';
 import { CURRENCIES, SALARY_DAYS } from './options';
-import { PushSettings } from '@/features/push/PushSettings';
 
-const SECTIONS = [
-  { id: 'account', label: 'الحساب', icon: UserIcon },
-  { id: 'security', label: 'الأمان', icon: Lock },
-  { to: '/capture', label: 'التسجيل التلقائي', icon: MessageSquare },
-  { to: '/accounts', label: 'الحسابات والفئات', icon: Tag },
-  { to: '/notifications', label: 'الإشعارات', icon: Bell },
-  { to: '/subscription', label: 'الاشتراك', icon: Crown },
-  { id: 'data', label: 'بياناتك', icon: Download },
-] as const;
-
-const memberSince = (iso: string) =>
-  `عضو من ${new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }).format(new Date(iso))}`;
-
-function SectionNav() {
-  const [active, setActive] = useState<string>('account');
-  const row = 'flex h-11 items-center gap-3 rounded-sm px-3.5 text-body transition-colors';
-  return (
-    <Card className="hidden flex-col gap-1 p-3 lg:flex lg:w-[280px] lg:shrink-0">
-      {SECTIONS.map((section) => {
-        const Icon = section.icon;
-        if ('to' in section) {
-          return (
-            <Link
-              key={section.to}
-              to={section.to}
-              className={cn(row, 'text-ink-600 hover:bg-bg-soft')}
-            >
-              <Icon className="size-[18px]" aria-hidden />
-              {section.label}
-            </Link>
-          );
-        }
-        return (
-          <a
-            key={section.id}
-            href={`#${section.id}`}
-            onClick={() => {
-              setActive(section.id);
-            }}
-            className={cn(
-              row,
-              active === section.id
-                ? 'bg-bg-soft text-body-strong'
-                : 'text-ink-600 hover:bg-bg-soft',
-            )}
-          >
-            <Icon className="size-[18px]" aria-hidden />
-            {section.label}
-          </a>
-        );
-      })}
-    </Card>
-  );
-}
-
-function SettingRow({
-  icon: Icon,
-  title,
-  note,
-  children,
-}: {
-  icon: LucideIcon;
-  title: string;
-  note: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-bg-soft">
-        <Icon className="size-5" aria-hidden />
-      </span>
-      <span className="flex min-w-[160px] flex-1 flex-col">
-        <span className="text-body-strong">{title}</span>
-        <span className="text-caption text-ink-600">{note}</span>
-      </span>
-      {children}
-    </div>
-  );
-}
+type Copy = ReturnType<typeof settingsCopy>;
 
 export function SettingsPage() {
   const me = useMe();
   const signOut = useSignOut();
+  const localTheme = useLocalTheme();
+  const hidden = useBalancesHidden();
+  const setMe = useSetMe();
   const [leaving, setLeaving] = useState(false);
-  if (!me.data) return <PageSpinner />;
+  const locale: Locale = me.data?.user.locale === 'en' ? 'en' : 'ar';
+  const copy = settingsCopy(locale);
+  const user = me.data?.user;
+  const userId = user?.id;
+  const theme = user?.theme ?? localTheme;
+  const preferences = useMutation({
+    mutationFn: (body: Parameters<typeof savePreferences>[0]) => savePreferences(body),
+    onSuccess: (result, changes) => {
+      if (changes.theme) setLocalTheme(changes.theme);
+      setMe(result);
+    },
+  });
+
+  useEffect(() => {
+    if (!userId || !window.location.hash) return;
+    const target = document.getElementById(window.location.hash.slice(1));
+    target?.scrollIntoView();
+  }, [userId]);
+
+  if (me.isPending) return <PageSpinner />;
+  if (!me.data || !user) return <PageError message={copy.loadError} />;
 
   return (
-    <>
-      <PageHeader title="الإعدادات" />
+    <div lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+      <h1 className="mb-5 text-h1 tracking-[-0.01em]">{copy.title}</h1>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-        <SectionNav />
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <ProfileForm user={me.data.user} planCode={me.data.subscription.planCode} />
-          <Card id="security" className="flex scroll-mt-6 flex-col gap-5 p-6">
-            <CardHeader title="الأمان" />
-            <SettingRow
-              icon={Globe}
-              title="الأجهزة المتصلة"
-              note="لو نسيت حسابك مفتوح على جهاز تاني، اقفله من هنا."
-            >
+        <SectionNav copy={copy} />
+        <div className="order-1 flex min-w-0 flex-1 flex-col gap-5">
+          <ProfileForm user={user} planCode={me.data.subscription.planCode} copy={copy} />
+          <Card id="security" className="scroll-mt-6 px-6 py-3">
+            <CardHeader title={copy.security} />
+            <SettingRow icon={Lock} title={copy.hide} note={copy.hideNote}>
+              <Toggle label={copy.hide} checked={hidden} onChange={setBalancesHidden} />
+            </SettingRow>
+            <SettingRow icon={Globe} title={copy.devices} note={copy.devicesNote}>
               <Button
-                variant="danger"
+                size="sm"
+                variant="secondary"
                 loading={leaving}
                 onClick={() => {
                   setLeaving(true);
-                  void signOut(true);
+                  void signOut(true).catch(() => undefined);
                 }}
               >
-                اخرج من كل الأجهزة
+                {copy.signOut}
               </Button>
             </SettingRow>
           </Card>
-          <PushSettings />
-          <Card id="data" className="flex scroll-mt-6 flex-col gap-5 p-6">
-            <CardHeader title="بياناتك" />
-            <SettingRow icon={Download} title="صدّر بياناتك" note="فيه كل عملياتك CSV أو Excel">
-              <Link to="/export" className={buttonClass({ variant: 'secondary' })}>
-                تصدير
-                <Download className="size-[18px]" aria-hidden />
-              </Link>
+          <Card id="appearance" className="flex scroll-mt-6 flex-col gap-4 p-6">
+            <CardHeader title={copy.appearance} />
+            <SettingRow icon={Languages} title={copy.language} note="">
+              <Segmented
+                label={copy.language}
+                value={locale}
+                options={[
+                  { value: 'ar', label: 'العربية' },
+                  { value: 'en', label: 'English' },
+                ]}
+                onChange={(value) => preferences.mutate({ locale: value })}
+              />
             </SettingRow>
+            <SettingRow icon={Palette} title={copy.theme} note="">
+              <Segmented<Theme>
+                label={copy.theme}
+                value={theme}
+                options={[
+                  { value: 'light', label: copy.light },
+                  { value: 'dark', label: copy.dark },
+                  { value: 'system', label: copy.system },
+                ]}
+                onChange={(value) => preferences.mutate({ theme: value })}
+              />
+            </SettingRow>
+            <ErrorNote message={preferences.error ? messageFor(preferences.error) : null} />
           </Card>
+          <PushSettings locale={locale} />
+          <DataSettings copy={copy} exportAvailable={me.data.subscription.limits.exports} />
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
-function ProfileForm({ user, planCode }: { user: User; planCode: string }) {
+function SectionNav({ copy }: { copy: Copy }) {
+  const sections = [
+    { href: '#account', label: copy.account, icon: UserIcon },
+    { href: '#security', label: copy.security, icon: Lock },
+    { href: '#appearance', label: copy.appearance, icon: Palette },
+    { to: '/capture', label: copy.capture, icon: MessageSquare },
+    { to: '/accounts', label: copy.accounts, icon: Tag },
+    { to: '/notifications', label: copy.notifications, icon: Bell },
+    { to: '/subscription', label: copy.subscription, icon: Crown },
+    { href: '#data', label: copy.data, icon: Download },
+  ];
+  const [active, setActive] = useState(() => window.location.hash || '#account');
+  const row =
+    'flex min-h-11 items-center gap-2.5 rounded-sm px-3 text-body text-ink-600 hover:bg-bg-soft';
+  return (
+    <nav
+      aria-label={copy.title}
+      className="order-0 flex flex-wrap gap-1 rounded-md border border-line-default bg-bg-surface p-3 lg:w-[280px] lg:shrink-0 lg:flex-col"
+    >
+      {sections.map((section) => {
+        const Icon = section.icon;
+        const content = (
+          <>
+            <Icon className="size-[18px] shrink-0" aria-hidden />
+            {section.label}
+          </>
+        );
+        if (section.to)
+          return (
+            <Link key={section.to} to={section.to} className={row}>
+              {content}
+            </Link>
+          );
+        return (
+          <a
+            key={section.href}
+            href={section.href}
+            aria-current={active === section.href ? 'location' : undefined}
+            onClick={() => setActive(section.href ?? '#account')}
+            className={cn(
+              row,
+              active === section.href && 'bg-bg-soft text-body-strong text-ink-900',
+            )}
+          >
+            {content}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ProfileForm({ user, planCode, copy }: { user: User; planCode: string; copy: Copy }) {
   const [name, setName] = useState(user.name ?? '');
   const [currency, setCurrency] = useState(user.currency);
   const [salaryDay, setSalaryDay] = useState(user.salaryDay ? String(user.salaryDay) : '');
   const setMe = useSetMe();
-
   const save = useMutation({
     mutationFn: () =>
       unwrap(
@@ -175,12 +195,25 @@ function ProfileForm({ user, planCode }: { user: User; planCode: string }) {
       ),
     onSuccess: setMe,
   });
-
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     save.mutate();
   };
-
+  const memberSince = new Intl.DateTimeFormat(
+    copy.title === 'Settings' ? 'en-GB' : 'ar-EG-u-nu-latn',
+    {
+      month: 'long',
+      year: 'numeric',
+    },
+  ).format(new Date(user.createdAt));
+  const currencyNames: Record<string, string> = {
+    EGP: 'Egyptian pound',
+    USD: 'US dollar',
+    SAR: 'Saudi riyal',
+    AED: 'UAE dirham',
+    KWD: 'Kuwaiti dinar',
+    EUR: 'Euro',
+  };
   return (
     <Card id="account" className="scroll-mt-6 p-6">
       <form onSubmit={submit} className="flex flex-col gap-5">
@@ -191,56 +224,58 @@ function ProfileForm({ user, planCode }: { user: User; planCode: string }) {
           >
             {(user.name ?? '?').trim().charAt(0)}
           </span>
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="min-w-0 flex-1">
             <h2 className="truncate text-h2">{user.name}</h2>
             <p className="text-caption text-ink-600">
-              {memberSince(user.createdAt)}
-              {' · '}
-              <bdi dir="ltr">{user.phone ? formatPhone(user.phone) : user.email}</bdi>
+              {copy.member} {memberSince}
             </p>
           </div>
           {planCode !== 'FREE' && (
             <Badge tone="warning">
-              <Crown className="size-3.5" aria-hidden />
-              {PLAN_NAMES[planCode as keyof typeof PLAN_NAMES]}
+              <Crown aria-hidden />
+              {copy.title === 'Settings'
+                ? planCode === 'FAMILY'
+                  ? 'Family'
+                  : 'Premium'
+                : PLAN_NAMES[planCode as keyof typeof PLAN_NAMES]}
             </Badge>
           )}
         </div>
         <div className="grid gap-5 md:grid-cols-3">
           <Input
-            label="الاسم"
+            label={copy.name}
             value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
+            onChange={(event) => setName(event.target.value)}
             minLength={2}
             required
           />
           <Select
-            label="العملة"
-            value={currency}
-            onChange={(event) => {
-              setCurrency(event.target.value);
-            }}
-            options={CURRENCIES}
+            label={copy.salary}
+            value={salaryDay}
+            onChange={(event) => setSalaryDay(event.target.value)}
+            options={SALARY_DAYS.map(({ value }) => ({
+              value,
+              label: value ? `${copy.day} ${value}` : copy.irregular,
+            }))}
           />
           <Select
-            label="يوم المرتب"
-            value={salaryDay}
-            onChange={(event) => {
-              setSalaryDay(event.target.value);
-            }}
-            options={SALARY_DAYS}
+            label={copy.currency}
+            value={currency}
+            onChange={(event) => setCurrency(event.target.value)}
+            options={CURRENCIES.map(({ value, label }) => ({
+              value,
+              label: copy.title === 'Settings' ? (currencyNames[value] ?? value) : label,
+            }))}
           />
         </div>
         <ErrorNote message={save.error ? messageFor(save.error) : null} />
         <div className="flex items-center gap-3">
           <Button type="submit" loading={save.isPending}>
-            احفظ
+            {copy.save}
           </Button>
           {save.isSuccess && (
             <span role="status" className="text-caption-medium text-brand-600">
-              اتحفظ
+              {copy.saved}
             </span>
           )}
         </div>

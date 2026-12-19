@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, MessageSquareText } from 'lucide-react';
 import { PhoneArt } from './PhoneArt';
 
@@ -6,6 +7,7 @@ const floating =
 
 /** Illustration only: the figures are the design's example, not anyone's money. */
 export function BrandPanel() {
+  const { t: tr } = useTranslation();
   return (
     <div className="hidden p-4 lg:block">
       <aside className="relative h-full min-h-[760px] overflow-hidden rounded-[32px] bg-[linear-gradient(140deg,var(--color-brand-400)_0%,var(--color-brand-700)_71%)] text-white">
@@ -20,12 +22,14 @@ export function BrandPanel() {
 
         <div className="relative flex flex-col gap-4 px-8 pt-14 xl:px-14">
           <h2 className="text-[34px] leading-[1.25] font-bold tracking-[-0.02em] xl:text-[46px]">
-            مصاريفك بتتسجل لوحدها،
+            {tr('مصاريفك بتتسجل لوحدها،')}
             <br />
-            وانت مطمّن.
+            {tr('وانت مطمّن.')}
           </h2>
           <p className="max-w-[460px] text-[16px] leading-[1.6] text-white/85">
-            ناصح بيقرا رسايل البنك والمحفظة، وبيقولك كل يوم تقدر تصرف كام من غير ما تكتب حاجة.
+            {tr(
+              'ناصح بيقرا رسايل البنك والمحفظة، وبيقولك كل يوم تقدر تصرف كام من غير ما تكتب حاجة.',
+            )}
           </p>
         </div>
 
@@ -52,13 +56,13 @@ export function BrandPanel() {
               <Check className="size-3.5" strokeWidth={3} />
             </span>
             <span className="text-body-strong">اتسجلت: طلبات · 185 ج.م</span>
-            <span className="text-caption-medium text-brand-400">تراجع</span>
+            <span className="text-caption-medium text-brand-400">{tr('تراجع')}</span>
           </div>
           <div
             dir="rtl"
             className={`${floating} top-[310px] left-14 w-[200px] text-ink-900 [animation-delay:240ms]`}
           >
-            <p className="text-caption-medium text-ink-600">تقدر تصرف النهارده</p>
+            <p className="text-caption-medium text-ink-600">{tr('تقدر تصرف النهارده')}</p>
             <p className="flex items-end gap-1">
               <span className="text-number-l">420</span>
               <span className="text-caption-medium text-ink-600">ج.م</span>

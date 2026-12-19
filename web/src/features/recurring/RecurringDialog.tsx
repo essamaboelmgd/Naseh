@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { DayField } from '@/components/ui/DayField';
 import { Button } from '@/components/ui/Button';
@@ -40,6 +41,7 @@ interface RecurringDialogProps {
 }
 
 export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps) {
+  const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const categories = useCategories();
   const create = useCreateRecurring();
@@ -72,14 +74,14 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
     <Dialog
       open
       onClose={onClose}
-      title={item ? 'تعديل الدفعة' : 'دفعة متكررة جديدة'}
+      title={item ? tr('تعديل الدفعة') : 'دفعة متكررة جديدة'}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {item ? 'احفظ' : 'ضيف الدفعة'}
+            {item ? tr('احفظ') : 'ضيف الدفعة'}
           </Button>
         </>
       }
@@ -94,7 +96,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
       >
         {!item && (
           <Segmented
-            label="النوع"
+            label={tr('النوع')}
             value={state.kind}
             onChange={(kind) => {
               set('kind', kind);
@@ -103,8 +105,8 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
           />
         )}
         <Input
-          label="الاسم"
-          placeholder="مثلاً: فاتورة الكهربا"
+          label={tr('الاسم')}
+          placeholder={tr('مثلاً: فاتورة الكهربا')}
           value={state.name}
           error={errors.name}
           maxLength={60}
@@ -114,7 +116,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
-            label="المبلغ"
+            label={tr('المبلغ')}
             inputMode="decimal"
             placeholder="0"
             addon={currencyLabel(account?.currency ?? 'EGP')}
@@ -126,7 +128,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
           />
           {state.kind === 'INSTALLMENT' && (
             <Input
-              label="عدد الأقساط"
+              label={tr('عدد الأقساط')}
               inputMode="numeric"
               value={state.totalInstallments}
               error={errors.totalInstallments}
@@ -138,7 +140,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
-            label="الحساب"
+            label={tr('الحساب')}
             value={state.accountId}
             options={[
               { value: '', label: 'اختار وقت الدفع' },
@@ -152,7 +154,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
             }}
           />
           <Select
-            label="الفئة"
+            label={tr('الفئة')}
             value={state.categoryId}
             options={[
               { value: '', label: 'من غير فئة' },
@@ -165,7 +167,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
-            label="بتتكرر"
+            label={tr('بتتكرر')}
             value={state.frequency}
             options={FREQUENCIES}
             onChange={(event) => {
@@ -173,7 +175,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
             }}
           />
           <DayField
-            label="الاستحقاق الجاي"
+            label={tr('الاستحقاق الجاي')}
             value={state.nextDueDate}
             error={errors.nextDueDate}
             onChange={(value) => {
@@ -182,7 +184,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
           />
         </div>
         <Input
-          label="فكّرني قبلها بـ"
+          label={tr('فكّرني قبلها بـ')}
           inputMode="numeric"
           addon="يوم"
           value={state.remindDaysBefore}
@@ -192,8 +194,8 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
           }}
         />
         <Input
-          label="ملاحظة"
-          placeholder="اختياري"
+          label={tr('ملاحظة')}
+          placeholder={tr('اختياري')}
           value={state.note}
           maxLength={500}
           onChange={(event) => {

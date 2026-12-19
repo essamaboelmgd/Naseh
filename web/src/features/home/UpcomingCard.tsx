@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { IconBadge } from '@/features/finance/icons';
@@ -8,10 +9,11 @@ import type { Dashboard } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 
 export function UpcomingCard({ items }: { items: Dashboard['upcoming'] }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   return (
     <Card className="p-5">
       <CardHeader
-        title="مدفوعات جاية"
+        title={tr('مدفوعات جاية')}
         action={
           <Link to="/recurring" className="text-caption-medium text-brand-600 hover:underline">
             {items.length > 0 ? 'ادفع أو شوف الكل' : 'ضيف دفعة'}
@@ -20,7 +22,7 @@ export function UpcomingCard({ items }: { items: Dashboard['upcoming'] }) {
       />
       {items.length === 0 ? (
         <p className="mt-4 text-body text-ink-600">
-          مفيش فواتير أو أقساط جاية. ضيفها وهنفكّرك قبل ميعادها.
+          {tr('مفيش فواتير أو أقساط جاية. ضيفها وهنفكّرك قبل ميعادها.')}
         </p>
       ) : (
         <ul className="mt-4 flex flex-col gap-4">
@@ -37,7 +39,7 @@ export function UpcomingCard({ items }: { items: Dashboard['upcoming'] }) {
                     item.status === 'OVERDUE' ? 'text-danger-500' : 'text-ink-600',
                   )}
                 >
-                  {dueLabel(item.daysUntilDue)}
+                  {dueLabel(item.daysUntilDue, uiLocale)}
                 </span>
               </div>
               <Money value={item.amount} currency={item.currency} />

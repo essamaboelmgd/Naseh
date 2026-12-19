@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Clock } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
@@ -26,6 +27,7 @@ export function RecurringHero({
   month: string;
   soon: number;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="flex flex-col items-start gap-2.5 p-[18px]">
       <div className="flex w-full items-center justify-between gap-3">
@@ -33,7 +35,8 @@ export function RecurringHero({
         {soon > 0 && (
           <Badge tone="warning" className="gap-1">
             <Clock aria-hidden />
-            {formatCount(soon)} قربوا
+            {formatCount(soon)}
+            {tr('قربوا')}
           </Badge>
         )}
       </div>
@@ -52,7 +55,8 @@ export function RecurringHero({
         />
       </div>
       <p className="tabular text-caption text-ink-600">
-        دفعت {formatAmount(paid)} من {formatAmount(monthly)}
+        دفعت {formatAmount(paid)}
+        {tr('من')} {formatAmount(monthly)}
       </p>
     </Card>
   );
@@ -111,6 +115,7 @@ function subtitle(item: Recurring) {
 }
 
 export function RecurringRows({ items }: { items: readonly Recurring[] }) {
+  const { locale: uiLocale } = useTranslation();
   return (
     <Card className="p-4">
       <ul className="flex flex-col gap-4">
@@ -133,7 +138,7 @@ export function RecurringRows({ items }: { items: readonly Recurring[] }) {
                         : 'neutral'
                   }
                 >
-                  {dueLabel(item.daysUntilDue)}
+                  {dueLabel(item.daysUntilDue, uiLocale)}
                 </Badge>
               </div>
             </Link>

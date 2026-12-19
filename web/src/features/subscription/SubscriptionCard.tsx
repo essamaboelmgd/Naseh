@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Crown, Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
 import { ErrorNote } from '@/components/ui/Alert';
@@ -16,6 +17,7 @@ export function SubscriptionCard({
   subscription: Subscription;
   compact?: boolean;
 }) {
+  const { t: tr } = useTranslation();
   const trial = useSubscriptionAction('trial');
   const paid = subscription.planCode !== 'FREE';
 
@@ -31,7 +33,7 @@ export function SubscriptionCard({
             </span>
             <div>
               <p className={`text-caption ${paid ? 'text-white/60' : 'text-ink-600'}`}>
-                خطتك الحالية
+                {tr('خطتك الحالية')}
               </p>
               <p className="text-h2">{PLAN_NAMES[subscription.planCode]}</p>
             </div>
@@ -54,7 +56,9 @@ export function SubscriptionCard({
 
         {subscription.trialAvailable && (
           <div className="flex flex-col gap-3">
-            <p className="text-body text-ink-600">جرّب بريميوم 7 أيام ببلاش. مش محتاج كارت.</p>
+            <p className="text-body text-ink-600">
+              {tr('جرّب بريميوم 7 أيام ببلاش. مش محتاج كارت.')}
+            </p>
             <ErrorNote message={trial.error ? messageFor(trial.error) : null} />
             <Button
               variant="brand"
@@ -64,14 +68,14 @@ export function SubscriptionCard({
               }}
               className="self-start"
             >
-              ابدأ التجربة المجانية
+              {tr('ابدأ التجربة المجانية')}
             </Button>
           </div>
         )}
 
         {!compact && !subscription.trialAvailable && !paid && (
           <p className="text-body text-ink-600">
-            الدفع أونلاين جاي قريب. لحد ما يتفتح، تقدر تكلمنا ونفعّلك الخطة.
+            {tr('الدفع أونلاين جاي قريب. لحد ما يتفتح، تقدر تكلمنا ونفعّلك الخطة.')}
           </p>
         )}
 
@@ -80,7 +84,7 @@ export function SubscriptionCard({
             to="/subscription"
             className={`text-caption-medium ${paid ? 'text-brand-400' : 'text-brand-600'} hover:underline`}
           >
-            تفاصيل الاشتراك
+            {tr('تفاصيل الاشتراك')}
           </Link>
         )}
       </div>
@@ -89,8 +93,9 @@ export function SubscriptionCard({
 }
 
 function StatusBadge({ subscription }: { subscription: Subscription }) {
-  if (subscription.cancelAtPeriodEnd) return <Badge tone="warning">متلغي التجديد</Badge>;
-  if (subscription.status === 'TRIALING') return <Badge tone="accent">تجربة</Badge>;
-  if (subscription.status === 'ACTIVE') return <Badge tone="brand">مفعّل</Badge>;
-  return <Badge>مجاني</Badge>;
+  const { t: tr } = useTranslation();
+  if (subscription.cancelAtPeriodEnd) return <Badge tone="warning">{tr('متلغي التجديد')}</Badge>;
+  if (subscription.status === 'TRIALING') return <Badge tone="accent">{tr('تجربة')}</Badge>;
+  if (subscription.status === 'ACTIVE') return <Badge tone="brand">{tr('مفعّل')}</Badge>;
+  return <Badge>{tr('مجاني')}</Badge>;
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { X } from 'lucide-react';
 import { TransactionIcon } from '@/features/finance/icons';
 import {
@@ -9,7 +10,7 @@ import {
   transactionTitle,
 } from '@/features/finance/labels';
 import type { AccountRef, Transaction } from '@/lib/api/client';
-import { formatAmount, formatTime, formatWeekday } from '@/lib/format';
+import { formatAmount } from '@/lib/format';
 import { BudgetFact } from './BudgetFact';
 import { DetailActions } from './DetailActions';
 import { Fact } from './Fact';
@@ -27,14 +28,15 @@ export function TransactionDetail({
   onClose,
   titled = false,
 }: TransactionDetailProps) {
+  const { t: translateCopy } = useTranslation();
   return (
-    <article aria-label="تفاصيل العملية" className="flex flex-col gap-4">
+    <article aria-label={translateCopy('تفاصيل العملية')} className="flex flex-col gap-4">
       {titled && (
         <header className="flex items-center justify-between gap-3">
-          <p className="text-h3">تفاصيل العملية</p>
+          <p className="text-h3">{translateCopy('تفاصيل العملية')}</p>
           <button
             type="button"
-            aria-label="اقفل التفاصيل"
+            aria-label={translateCopy('اقفل التفاصيل')}
             onClick={onClose}
             className="grid size-9 place-items-center rounded-full hover:bg-bg-soft"
           >
@@ -86,31 +88,37 @@ function AccountName({ account }: { account: AccountRef }) {
 }
 
 function Facts({ transaction }: { transaction: Transaction }) {
+  const { dates } = useTranslation();
+  const { t: translateCopy } = useTranslation();
   const money = (value: number) => `${formatAmount(value)} ${currencyLabel(transaction.currency)}`;
   return (
     <dl className="flex flex-col">
-      <Fact label={transaction.type === 'TRANSFER' ? 'من' : 'الحساب'}>
+      <Fact label={transaction.type === 'TRANSFER' ? translateCopy('من') : translateCopy('الحساب')}>
         <AccountName account={transaction.account} />
       </Fact>
       {transaction.toAccount && (
-        <Fact label="إلى">
+        <Fact label={translateCopy('إلى')}>
           <AccountName account={transaction.toAccount} />
         </Fact>
       )}
-      {transaction.category && <Fact label="الفئة">{transaction.category.name}</Fact>}
-      <Fact label="التاريخ">
-        {formatWeekday(transaction.occurredAt)} · {formatTime(transaction.occurredAt)}
+      {transaction.category && (
+        <Fact label={translateCopy('الفئة')}>{transaction.category.name}</Fact>
+      )}
+      <Fact label={translateCopy('التاريخ')}>
+        {dates.weekday(transaction.occurredAt)} · {dates.time(transaction.occurredAt)}
       </Fact>
-      <Fact label="النوع">{TYPE_LABEL[transaction.type]}</Fact>
+      <Fact label={translateCopy('النوع')}>{translateCopy(TYPE_LABEL[transaction.type])}</Fact>
       <BudgetFact transaction={transaction} />
-      {transaction.fee > 0 && <Fact label="الرسوم">{money(transaction.fee)}</Fact>}
+      {transaction.fee > 0 && <Fact label={translateCopy('الرسوم')}>{money(transaction.fee)}</Fact>}
       {transaction.toAmount !== null && transaction.toAccount && (
-        <Fact label="وصل">{formatAmount(transaction.toAmount)}</Fact>
+        <Fact label={translateCopy('وصل')}>{formatAmount(transaction.toAmount)}</Fact>
       )}
       {transaction.refundedAmount > 0 && (
-        <Fact label="اترجع منها">{money(transaction.refundedAmount)}</Fact>
+        <Fact label={translateCopy('اترجع منها')}>{money(transaction.refundedAmount)}</Fact>
       )}
-      {transaction.excludeFromStats && <Fact label="الإحصائيات">مش محسوبة</Fact>}
+      {transaction.excludeFromStats && (
+        <Fact label={translateCopy('الإحصائيات')}>{translateCopy('مش محسوبة')}</Fact>
+      )}
     </dl>
   );
 }

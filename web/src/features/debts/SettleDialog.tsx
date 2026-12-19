@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -25,6 +26,7 @@ export function SettleDialog({
   onSubmit,
   onClose,
 }: SettleDialogProps) {
+  const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const [accountId, setAccountId] = useState('');
 
@@ -36,7 +38,7 @@ export function SettleDialog({
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button
             loading={pending}
@@ -52,7 +54,7 @@ export function SettleDialog({
       <div className="flex flex-col gap-5">
         <p className="text-body text-ink-600">{body}</p>
         <Select
-          label="الحساب"
+          label={tr('الحساب')}
           value={accountId}
           hint="الفلوس اللي داخلة أو خارجة هتتسجل على الحساب ده."
           options={[

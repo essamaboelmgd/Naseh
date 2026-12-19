@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { HandCoins, Pencil, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -25,6 +26,7 @@ import { useDebt, useDeleteDebt, useDeletePayment } from './hooks';
 import { PaymentDialog } from './PaymentDialog';
 
 export function DebtDetailPage() {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const detail = useDebt(id);
@@ -44,7 +46,7 @@ export function DebtDetailPage() {
     <>
       <DetailShell
         backTo="/debts"
-        backLabel="الديون"
+        backLabel={tr('الديون')}
         actions={
           <>
             <Button
@@ -54,7 +56,7 @@ export function DebtDetailPage() {
                 setEditing(true);
               }}
             >
-              تعديل الدين
+              {tr('تعديل الدين')}
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
@@ -84,7 +86,7 @@ export function DebtDetailPage() {
                   <h1 className="text-h2">{debt.title}</h1>
                   <span className="text-caption text-ink-600">
                     <span className={DIRECTION_TONE[debt.direction]}>
-                      {DIRECTION_LABEL[debt.direction]}
+                      {tr(DIRECTION_LABEL[debt.direction])}
                     </span>
                     {' · '}
                     <Link to={`/people/${debt.person.id}`} className="hover:underline">
@@ -93,38 +95,42 @@ export function DebtDetailPage() {
                     {debt.groupName && ` · ${debt.groupName}`}
                   </span>
                 </div>
-                <Badge tone={STATUS_TONE[debt.status]}>{STATUS_LABEL[debt.status]}</Badge>
+                <Badge tone={STATUS_TONE[debt.status]}>{tr(STATUS_LABEL[debt.status])}</Badge>
               </div>
 
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-1">
-                  <span className="text-caption text-ink-600">لسه فاضل</span>
+                  <span className="text-caption text-ink-600">{tr('لسه فاضل')}</span>
                   <Money value={debt.remaining} currency={debt.currency} size="xl" />
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className="text-caption text-ink-600">إجمالي الدين</span>
+                  <span className="text-caption text-ink-600">{tr('إجمالي الدين')}</span>
                   <Money value={debt.amount} currency={debt.currency} size="m" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-2">
-                <DebtProgress debt={debt} label="نسبة السداد" className="h-3" />
+                <DebtProgress debt={debt} label={tr('نسبة السداد')} className="h-3" />
                 <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-600">
                   <span className="inline-flex items-baseline gap-1">
-                    اتسدد <Money value={debt.paid} currency={debt.currency} size="s" />
+                    {tr('اتسدد')} <Money value={debt.paid} currency={debt.currency} size="s" />
                   </span>
-                  <span>{debtDueLabel(debt)}</span>
+                  <span>{debtDueLabel(debt, uiLocale)}</span>
                 </div>
               </div>
 
               <dl className="divide-y divide-line-default border-y border-line-default text-body">
                 <Fact label="اتسجل">{formatDate(debt.occurredAt)}</Fact>
                 {debt.dueAt && (
-                  <Fact label="ميعاد السداد">{formatKeyLong(toDateKey(new Date(debt.dueAt)))}</Fact>
+                  <Fact label={tr('ميعاد السداد')}>
+                    {formatKeyLong(toDateKey(new Date(debt.dueAt)))}
+                  </Fact>
                 )}
-                {debt.account && <Fact label="الحساب">{debt.account.name}</Fact>}
-                <Fact label="صافي الثروة">{debt.includeInNetWorth ? 'محسوب' : 'مش محسوب'}</Fact>
-                {debt.note && <Fact label="ملاحظة">{debt.note}</Fact>}
+                {debt.account && <Fact label={tr('الحساب')}>{debt.account.name}</Fact>}
+                <Fact label={tr('صافي الثروة')}>
+                  {debt.includeInNetWorth ? 'محسوب' : 'مش محسوب'}
+                </Fact>
+                {debt.note && <Fact label={tr('ملاحظة')}>{debt.note}</Fact>}
               </dl>
 
               {!settled && (
@@ -134,7 +140,7 @@ export function DebtDetailPage() {
                     setPaying(true);
                   }}
                 >
-                  سجّل سداد
+                  {tr('سجّل سداد')}
                 </Button>
               )}
             </Card>
@@ -143,9 +149,9 @@ export function DebtDetailPage() {
         aside={
           <>
             <Card className="p-6">
-              <CardHeader title="السداد" />
+              <CardHeader title={tr('السداد')} />
               {debt.payments.length === 0 ? (
-                <p className="mt-4 text-body text-ink-600">لسه مفيش سداد اتسجل.</p>
+                <p className="mt-4 text-body text-ink-600">{tr('لسه مفيش سداد اتسجل.')}</p>
               ) : (
                 <ul className="mt-3 flex flex-col divide-y divide-line-default">
                   {debt.payments.map((payment) => (
@@ -174,7 +180,7 @@ export function DebtDetailPage() {
                             );
                           }}
                         >
-                          أكيد؟ امسحه
+                          {tr('أكيد؟ امسحه')}
                         </Button>
                       ) : (
                         <button

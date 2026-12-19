@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
 import { IconBadge } from '@/features/finance/icons';
@@ -18,12 +19,15 @@ const BAR_TONES: Record<string, string> = {
 };
 
 export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
+  const { t: tr } = useTranslation();
   const entries = dashboard.topCategories;
   return (
     <Card className="p-5">
-      <CardHeader title="صرفت على إيه" description="أكبر الفئات الشهر ده" />
+      <CardHeader title={tr('صرفت على إيه')} description={tr('أكبر الفئات الشهر ده')} />
       {entries.length === 0 ? (
-        <p className="mt-6 text-body text-ink-600">لما تسجّل مصروفات هتظهر هنا مقسمة على الفئات.</p>
+        <p className="mt-6 text-body text-ink-600">
+          {tr('لما تسجّل مصروفات هتظهر هنا مقسمة على الفئات.')}
+        </p>
       ) : (
         <ul className="mt-6 flex flex-col gap-5">
           {entries.map(({ category, total, share }) => (

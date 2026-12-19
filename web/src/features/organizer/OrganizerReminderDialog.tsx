@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -13,6 +14,7 @@ export function OrganizerReminderDialog({
   item: OrganizerItem;
   onClose: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const { reminder } = useOrganizerActions();
   const [value, setValue] = useState(item.remindAt ? toLocalInput(item.remindAt) : '');
   const [error, setError] = useState<string>();
@@ -37,7 +39,7 @@ export function OrganizerReminderDialog({
     <Dialog
       open
       onClose={onClose}
-      title="تذكير بالميعاد"
+      title={tr('تذكير بالميعاد')}
       footer={
         <>
           {item.remindAt && (
@@ -48,14 +50,14 @@ export function OrganizerReminderDialog({
                 reminder.mutate({ id: item.id, remindAt: null }, { onSuccess: onClose })
               }
             >
-              امسح التذكير
+              {tr('امسح التذكير')}
             </Button>
           )}
           <Button variant="secondary" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button type="submit" form={formId} loading={reminder.isPending}>
-            احفظ التذكير
+            {tr('احفظ التذكير')}
           </Button>
         </>
       }
@@ -73,7 +75,7 @@ export function OrganizerReminderDialog({
           {item.dueAt && `ميعادك ${formatDate(item.dueAt)} · ${formatTime(item.dueAt)}`}
         </p>
         <Input
-          label="وقت التذكير"
+          label={tr('وقت التذكير')}
           type="datetime-local"
           dir="ltr"
           value={value}

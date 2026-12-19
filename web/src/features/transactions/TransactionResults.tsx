@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ListFilter, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -11,7 +12,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatSigned } from '@/features/finance/labels';
 import { messageFor, type Transaction } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatAmount, formatCount, formatDate } from '@/lib/format';
+import { formatAmount, formatCount } from '@/lib/format';
 import { FirstRunEmpty } from './FirstRunEmpty';
 import { Pager } from './Pager';
 import { TransactionDays } from './TransactionDays';
@@ -33,6 +34,7 @@ type Page = NonNullable<TransactionResultsProps['result']['data']>;
 type ListingProps = Omit<TransactionResultsProps, 'result' | 'narrowed'> & { data: Page };
 
 export function TransactionResults({ result, narrowed, ...rest }: TransactionResultsProps) {
+  const { t: translateCopy } = useTranslation();
   if (result.isPending) {
     return (
       <Card className="grid h-60 place-items-center">
@@ -50,7 +52,7 @@ export function TransactionResults({ result, narrowed, ...rest }: TransactionRes
           {narrowed ? (
             <EmptyState
               icon={<ListFilter className="size-6" />}
-              title="مفيش عمليات بالشروط دي"
+              title={translateCopy('مفيش عمليات بالشروط دي')}
               body="جرّب تشيل فلتر أو تدوّر بكلمة تانية."
             />
           ) : (
@@ -65,6 +67,7 @@ export function TransactionResults({ result, narrowed, ...rest }: TransactionRes
 }
 
 function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps) {
+  const { t: translateCopy } = useTranslation();
   const desktop = useMediaQuery('(min-width: 1024px)');
   const sidePanel = useMediaQuery('(min-width: 1280px)');
   // Undefined until the user chooses: the side panel then shows the newest transaction.
@@ -109,7 +112,7 @@ function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps)
         </Card>
       )}
       {!sidePanel && (
-        <Dialog open={open !== null} title="تفاصيل العملية" onClose={close}>
+        <Dialog open={open !== null} title={translateCopy('تفاصيل العملية')} onClose={close}>
           {open && <TransactionDetail transaction={open} onClose={close} />}
         </Dialog>
       )}
@@ -118,18 +121,19 @@ function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps)
 }
 
 function Totals({ totals }: { totals: Page['totals'] }) {
+  const { t: translateCopy } = useTranslation();
   return (
     <div className="grid grid-cols-3 gap-2.5">
       <Card className="flex flex-col gap-1 p-3.5">
-        <span className="text-caption text-ink-600">دخل</span>
+        <span className="text-caption text-ink-600">{translateCopy('دخل')}</span>
         <span className="tabular text-number-m">{formatAmount(totals.income)}</span>
       </Card>
       <Card className="flex flex-col gap-1 p-3.5">
-        <span className="text-caption text-ink-600">صرف</span>
+        <span className="text-caption text-ink-600">{translateCopy('صرف')}</span>
         <span className="tabular text-number-m">{formatAmount(totals.spending)}</span>
       </Card>
       <Card className="flex flex-col gap-1 p-3.5">
-        <span className="text-caption text-ink-600">صافي</span>
+        <span className="text-caption text-ink-600">{translateCopy('صافي')}</span>
         <span
           dir="ltr"
           className={cn('tabular text-start text-number-m', totals.net > 0 && 'text-brand-600')}
@@ -142,17 +146,28 @@ function Totals({ totals }: { totals: Page['totals'] }) {
 }
 
 function HistoryNotice({ history }: { history: Page['history'] }) {
+  const { dates, locale, t: translateCopy } = useTranslation();
   if (history.hiddenCount === 0) return null;
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md bg-accent-50 px-4 py-3">
       <p className="flex items-center gap-2 text-caption-medium">
         <Sparkles className="size-4 text-warning-700" aria-hidden />
-        فيه {formatCount(history.hiddenCount)} عملية أقدم من{' '}
-        {history.limitedFrom ? formatDate(history.limitedFrom) : '90 يوم'}. الخطة المجانية بتعرض آخر
-        90 يوم.
+        {locale === 'en' ? (
+          <>
+            The free plan shows the last 90 days. {formatCount(history.hiddenCount)} older
+            transactions are hidden
+            {history.limitedFrom ? ` before ${dates.date(history.limitedFrom)}` : ''}.
+          </>
+        ) : (
+          <>
+            فيه {formatCount(history.hiddenCount)} عملية أقدم من{' '}
+            {history.limitedFrom ? dates.date(history.limitedFrom) : '90 يوم'}. الخطة المجانية بتعرض
+            آخر 90 يوم.
+          </>
+        )}
       </p>
       <Link to="/subscription" className="text-caption-medium text-brand-600 hover:underline">
-        اعرض كل التاريخ
+        {translateCopy('اعرض كل التاريخ')}
       </Link>
     </div>
   );

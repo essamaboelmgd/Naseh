@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useMutation } from '@tanstack/react-query';
 import { Mail } from 'lucide-react';
 import { Link } from 'react-router';
@@ -22,6 +23,7 @@ function Continue({ name }: { name: string }) {
 
 /** The ways in besides a text message. Those not built yet lead to a «قريبًا» page. */
 export function SignInOptions() {
+  const { t: tr } = useTranslation();
   const complete = useCompleteSignIn();
   const google = useMutation({
     mutationFn: async (idToken: string) =>
@@ -64,8 +66,8 @@ export function SignInOptions() {
         className="flex h-[52px] items-center justify-center gap-2 rounded-field bg-brand-50 text-body-strong text-brand-600 lg:h-auto lg:justify-start lg:gap-1.5 lg:self-start lg:bg-transparent lg:text-ink-900 lg:hover:underline"
       >
         <Mail className="size-[18px] lg:size-4" aria-hidden />
-        <span className="lg:hidden">كمّل بالإيميل</span>
-        <span className="hidden lg:inline">سجّل بالإيميل بدل كده</span>
+        <span className="lg:hidden">{tr('كمّل بالإيميل')}</span>
+        <span className="hidden lg:inline">{tr('سجّل بالإيميل بدل كده')}</span>
       </Link>
     </div>
   );

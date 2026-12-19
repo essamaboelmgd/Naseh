@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { DayField } from '@/components/ui/DayField';
 import { Button } from '@/components/ui/Button';
@@ -33,6 +34,7 @@ interface DebtDialogProps {
 }
 
 export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
+  const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const people = usePeople('');
   const groups = useDebtGroups();
@@ -75,14 +77,14 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
     <Dialog
       open
       onClose={onClose}
-      title={debt ? 'تعديل الدين' : 'دين جديد'}
+      title={debt ? tr('تعديل الدين') : tr('دين جديد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={pending} onClick={submit}>
-            {debt ? 'احفظ' : 'ضيف الدين'}
+            {debt ? tr('احفظ') : 'ضيف الدين'}
           </Button>
         </>
       }
@@ -97,23 +99,23 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
       >
         {debt ? (
           <p className="text-body text-ink-600">
-            {DIRECTION_LABEL[debt.direction]} · {debt.person.name}
+            {tr(DIRECTION_LABEL[debt.direction])} · {debt.person.name}
           </p>
         ) : (
           <>
             <div className="flex flex-col gap-2">
               <Segmented
-                label="النوع"
+                label={tr('النوع')}
                 value={state.direction}
                 onChange={(direction) => {
                   set('direction', direction);
                 }}
                 options={DIRECTIONS}
               />
-              <p className="text-caption text-ink-600">{DIRECTION_HINT[state.direction]}</p>
+              <p className="text-caption text-ink-600">{tr(DIRECTION_HINT[state.direction])}</p>
             </div>
             <PersonCombobox
-              label="الشخص"
+              label={tr('الشخص')}
               people={known}
               name={state.personName}
               personId={state.personId}
@@ -126,7 +128,7 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
           </>
         )}
         <Input
-          label="المبلغ"
+          label={tr('المبلغ')}
           inputMode="decimal"
           placeholder="0"
           addon={currencyLabel(debt?.currency ?? account?.currency ?? 'EGP')}
@@ -138,7 +140,7 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
         />
         {!debt && (
           <Select
-            label="الحساب"
+            label={tr('الحساب')}
             value={state.accountId}
             hint={
               state.direction === 'LENT'
@@ -158,8 +160,8 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
           />
         )}
         <Input
-          label="العنوان"
-          placeholder="اختياري، مثلاً: إيجار الشهر"
+          label={tr('العنوان')}
+          placeholder={tr('اختياري، مثلاً: إيجار الشهر')}
           value={state.title}
           maxLength={60}
           onChange={(event) => {
@@ -168,7 +170,7 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <DayField
-            label="ميعاد السداد"
+            label={tr('ميعاد السداد')}
             value={state.dueDate}
             error={errors.dueDate}
             onChange={(value) => {
@@ -176,8 +178,8 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
             }}
           />
           <Input
-            label="المجموعة"
-            placeholder="اختياري، مثلاً: الشغل"
+            label={tr('المجموعة')}
+            placeholder={tr('اختياري، مثلاً: الشغل')}
             list="debt-groups"
             value={state.groupName}
             maxLength={40}
@@ -192,8 +194,8 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
           </datalist>
         </div>
         <Input
-          label="ملاحظة"
-          placeholder="اختياري"
+          label={tr('ملاحظة')}
+          placeholder={tr('اختياري')}
           value={state.note}
           maxLength={280}
           onChange={(event) => {
@@ -209,7 +211,7 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
               set('includeInNetWorth', event.target.checked);
             }}
           />
-          احسبه في صافي ثروتي
+          {tr('احسبه في صافي ثروتي')}
         </label>
         <MutationError error={createPerson.error ?? create.error ?? update.error} />
         <button type="submit" hidden />

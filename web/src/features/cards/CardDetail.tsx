@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
@@ -13,6 +14,7 @@ import { formatKeyLong } from '@/lib/date-key';
 import { formatCount } from '@/lib/format';
 
 function StatementBanner({ account }: { account: Account }) {
+  const { t: tr, locale: uiLocale } = useTranslation();
   const record = useRecord();
   const summary = useCardSummary(account.id, true);
   if (!summary.data) return null;
@@ -22,14 +24,16 @@ function StatementBanner({ account }: { account: Account }) {
   };
   return (
     <section
-      aria-label="كشف الكارت"
+      aria-label={tr('كشف الكارت')}
       className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-md bg-accent-50 p-5"
     >
       <div className="flex min-w-0 basis-full flex-col gap-1 lg:basis-0 lg:flex-1">
-        <span className="text-caption-medium text-ink-600">آخر ميعاد للسداد · {account.name}</span>
+        <span className="text-caption-medium text-ink-600">
+          {tr('آخر ميعاد للسداد ·')} {account.name}
+        </span>
         <span className="text-h3 lg:text-h2">
           {card.dueDate ? formatKeyLong(card.dueDate) : 'لسه متحددش'}
-          {card.daysUntilDue !== null && ` · ${dueLabel(card.daysUntilDue)}`}
+          {card.daysUntilDue !== null && ` · ${dueLabel(card.daysUntilDue, uiLocale)}`}
         </span>
       </div>
       <div className="flex flex-col gap-0.5">
@@ -37,7 +41,7 @@ function StatementBanner({ account }: { account: Account }) {
         <Money value={card.owed} currency={account.currency} size="l" />
       </div>
       <div className="flex flex-col gap-0.5">
-        <span className="text-caption-medium text-ink-600">الحد الأدنى</span>
+        <span className="text-caption-medium text-ink-600">{tr('الحد الأدنى')}</span>
         <Money value={card.minimumPayment} currency={account.currency} size="l" />
       </div>
       <div className="flex w-full gap-2.5 lg:w-auto">
@@ -48,7 +52,7 @@ function StatementBanner({ account }: { account: Account }) {
             pay(card.owed);
           }}
         >
-          سدّد الكشف كله
+          {tr('سدّد الكشف كله')}
         </Button>
         <Button
           variant="secondary"
@@ -57,7 +61,7 @@ function StatementBanner({ account }: { account: Account }) {
             pay(card.minimumPayment);
           }}
         >
-          الحد الأدنى
+          {tr('الحد الأدنى')}
         </Button>
       </div>
     </section>
@@ -65,23 +69,26 @@ function StatementBanner({ account }: { account: Account }) {
 }
 
 function CardTransactions({ account }: { account: Account }) {
+  const { t: tr } = useTranslation();
   const recent = useTransactions({ accountId: account.id, pageSize: 6 });
   return (
     <Card className="flex min-w-0 flex-1 flex-col gap-2 p-6">
       <CardHeader
-        title="عمليات البطاقة"
+        title={tr('عمليات البطاقة')}
         action={
           <Link
             to={`/transactions?accountId=${account.id}`}
             className="text-caption-medium text-brand-600 hover:underline"
           >
-            الكل
+            {tr('الكل')}
           </Link>
         }
       />
       <div className="-mx-3">
         {recent.data?.items.length === 0 && (
-          <p className="px-3 py-6 text-body text-ink-600">مفيش عمليات على البطاقة دي لسه.</p>
+          <p className="px-3 py-6 text-body text-ink-600">
+            {tr('مفيش عمليات على البطاقة دي لسه.')}
+          </p>
         )}
         {recent.data?.items.map((transaction) => (
           <TransactionRow key={transaction.id} transaction={transaction} accountId={account.id} />
@@ -92,6 +99,7 @@ function CardTransactions({ account }: { account: Account }) {
 }
 
 function Installments({ account }: { account: Account }) {
+  const { t: tr } = useTranslation();
   const list = useRecurringList();
   const items = (list.data?.items ?? []).filter(
     (item) => item.account?.id === account.id && item.installment && !item.archived,
@@ -100,7 +108,7 @@ function Installments({ account }: { account: Account }) {
   return (
     <Card className="flex flex-col gap-4 p-6 xl:w-[380px] xl:shrink-0">
       <CardHeader
-        title="أقساط على البطاقة"
+        title={tr('أقساط على البطاقة')}
         action={<Badge tone="brand">{formatCount(items.length)}</Badge>}
       />
       <ul className="flex flex-col gap-4">
@@ -120,8 +128,8 @@ function Installments({ account }: { account: Account }) {
                   />
                 </span>
                 <span className="text-caption text-ink-600">
-                  {formatCount(item.installment?.paidCount ?? 0)} من{' '}
-                  {formatCount(item.totalInstallments ?? 0)}
+                  {formatCount(item.installment?.paidCount ?? 0)}
+                  {tr('من')} {formatCount(item.totalInstallments ?? 0)}
                 </span>
               </Link>
             </li>

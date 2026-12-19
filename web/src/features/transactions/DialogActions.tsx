@@ -1,8 +1,10 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Camera, Check, MessageSquare, Mic } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { buttonClass } from '@/components/ui/button-style';
 import { currencyLabel } from '@/features/finance/labels';
+import { draftCopy } from '@/features/offline/draft-copy';
 import { formatAmount } from '@/lib/format';
 import type { TransactionForm } from './use-transaction-form';
 
@@ -32,22 +34,36 @@ export function CaptureShortcuts({ onClose }: { onClose: () => void }) {
 }
 
 export function DialogActions({ form, onClose }: { form: TransactionForm; onClose: () => void }) {
-  const { editing, amount, from, saving, submit } = form;
-  const label = editing ? 'احفظ التعديل' : 'سجّل';
+  const { t: translateCopy } = useTranslation();
+  const { editing, amount, from, saving, submit, draft, saveDraft, online, canSaveDraft, english } =
+    form;
+  const label = english ? (editing ? 'Save changes' : 'Record') : editing ? 'احفظ التعديل' : 'سجّل';
   return (
     <>
       <span className="me-auto text-caption text-ink-400 max-sm:hidden">
-        للإلغاء Esc · للحفظ Enter
+        {english ? 'Esc to cancel · Enter to save' : translateCopy('للإلغاء Esc · للحفظ Enter')}
       </span>
       <Button variant="secondary" size="lg" className="max-sm:hidden" onClick={onClose}>
-        إلغاء
+        {english ? 'Cancel' : translateCopy('إلغاء')}
       </Button>
+      {canSaveDraft && (
+        <Button
+          variant="secondary"
+          size="lg"
+          loading={draft.isPending}
+          disabled={saving.isPending || draft.isPending}
+          onClick={saveDraft}
+        >
+          {draftCopy(english).saveDraft}
+        </Button>
+      )}
       <Button
         size="lg"
         className="max-sm:w-full"
         aria-label={label}
         icon={<Check />}
         loading={saving.isPending}
+        disabled={!online || saving.isPending || draft.isPending}
         onClick={submit}
       >
         {label}

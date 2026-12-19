@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { PiggyBank, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -19,6 +20,7 @@ import { SpendDonut } from './SpendDonut';
 import { periodLine } from './period-line';
 
 export function BudgetsPage() {
+  const { t: tr } = useTranslation();
   const budgets = useBudgets();
   const dashboard = useDashboard();
   const desktop = useMediaQuery('(min-width: 1024px)');
@@ -38,14 +40,14 @@ export function BudgetsPage() {
     <>
       <div className="relative">
         <PageHeader
-          title="الميزانيات"
+          title={tr('الميزانيات')}
           description={list.length > 0 ? period.line : 'حدّد سقف لكل فئة وشوف فاضل كام.'}
           deskDescription
           className="max-lg:mb-3.5"
           action={
             desktop && (
               <Button icon={<Plus />} onClick={add}>
-                ميزانية جديدة
+                {tr('ميزانية جديدة')}
               </Button>
             )
           }
@@ -53,7 +55,7 @@ export function BudgetsPage() {
         {!desktop && (
           <button
             type="button"
-            aria-label="ميزانية جديدة"
+            aria-label={tr('ميزانية جديدة')}
             onClick={add}
             className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
@@ -66,8 +68,8 @@ export function BudgetsPage() {
         <Card>
           <EmptyState
             icon={<PiggyBank className="size-6" />}
-            title="لسه معندكش ميزانيات"
-            body="حط حد للأكل أو المواصلات أو أي فئة، وهنقولك لما تقرّب منه."
+            title={tr('لسه معندكش ميزانيات')}
+            body={tr('حط حد للأكل أو المواصلات أو أي فئة، وهنقولك لما تقرّب منه.')}
           />
         </Card>
       ) : desktop ? (

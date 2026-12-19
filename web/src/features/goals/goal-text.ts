@@ -1,6 +1,7 @@
 import type { Goal } from '@/lib/api/client';
 import { formatAmount, formatCount, formatDayMonth } from '@/lib/format';
 import { formatKeyLong } from '@/lib/date-key';
+import type { Locale } from '@/lib/i18n/translations';
 
 const monthYear = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' });
 const monthOnly = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long' });
@@ -9,12 +10,22 @@ const yearOnly = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { year: 'numeric' })
 const parse = (key: string) => new Date(`${key.slice(0, 10)}T12:00:00`);
 
 /** "سبتمبر 2027". */
-export const monthYearOf = (key: string) => monthYear.format(parse(key));
-export const monthOf = (key: string) => monthOnly.format(parse(key));
+export const monthYearOf = (key: string, locale: Locale = 'ar') =>
+  locale === 'en'
+    ? new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(parse(key))
+    : monthYear.format(parse(key));
+export const monthOf = (key: string, locale: Locale = 'ar') =>
+  locale === 'en'
+    ? new Intl.DateTimeFormat('en-GB', { month: 'long' }).format(parse(key))
+    : monthOnly.format(parse(key));
 export const yearOf = (key: string) => yearOnly.format(parse(key));
 
 /** "5 شهور", "شهر", "شهرين". */
-export function monthsLabel(months: number) {
+export function monthsLabel(months: number, locale: Locale = 'ar') {
+  if (locale === 'en')
+    return months <= 0
+      ? 'less than a month'
+      : `${formatCount(months)} ${months === 1 ? 'month' : 'months'}`;
   if (months <= 0) return 'أقل من شهر';
   if (months === 1) return 'شهر';
   if (months === 2) return 'شهرين';
@@ -22,7 +33,8 @@ export function monthsLabel(months: number) {
 }
 
 /** "هدف واحد", "هدفين", "3 أهداف" or "12 هدف". */
-export function goalsLabel(count: number) {
+export function goalsLabel(count: number, locale: Locale = 'ar') {
+  if (locale === 'en') return `${formatCount(count)} ${count === 1 ? 'goal' : 'goals'}`;
   if (count === 1) return 'هدف واحد';
   if (count === 2) return 'هدفين';
   return `${formatCount(count)} ${count <= 10 ? 'أهداف' : 'هدف'}`;
@@ -35,13 +47,24 @@ export function monthsAhead(goal: Pick<Goal, 'monthsLeft' | 'etaMonths'>): numbe
   return gap > 0 ? gap : null;
 }
 
-export const deadlineLabel = (goal: Pick<Goal, 'deadline'>) =>
-  goal.deadline ? monthYearOf(goal.deadline) : 'من غير ميعاد';
+export const deadlineLabel = (goal: Pick<Goal, 'deadline'>, locale: Locale = 'ar') =>
+  goal.deadline
+    ? monthYearOf(goal.deadline, locale)
+    : locale === 'en'
+      ? 'No deadline'
+      : 'من غير ميعاد';
 
 export const deadlineLong = (goal: Pick<Goal, 'deadline'>) =>
   goal.deadline ? formatKeyLong(goal.deadline) : 'من غير ميعاد';
 
-export function etaSentence(goal: Goal) {
+export function etaSentence(goal: Goal, locale: Locale = 'ar') {
+  if (locale === 'en') {
+    const left = `${formatAmount(goal.remainingAmount)} left`;
+    if (goal.monthlyContribution <= 0 || !goal.etaDate) return left;
+    const ahead = monthsAhead(goal);
+    const base = `${left} · At ${formatAmount(goal.monthlyContribution)} per month, you will finish in ${monthOf(goal.etaDate, locale)}`;
+    return ahead ? `${base}, ${monthsLabel(ahead, locale)} early` : base;
+  }
   const left = `فاضل ${formatAmount(goal.remainingAmount)}`;
   if (goal.monthlyContribution <= 0 || !goal.etaDate) return left;
   const ahead = monthsAhead(goal);

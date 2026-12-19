@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Link } from 'react-router';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Money } from '@/features/finance/Money';
@@ -5,11 +6,12 @@ import type { Dashboard } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 
 export function DebtsCard({ debts, currency }: { debts: Dashboard['debts']; currency: string }) {
+  const { t: tr } = useTranslation();
   const empty = debts.lent === 0 && debts.borrowed === 0;
   return (
     <Card className="p-5">
       <CardHeader
-        title="الديون"
+        title={tr('الديون')}
         action={
           <Link to="/debts" className="text-caption-medium text-brand-600 hover:underline">
             {empty ? 'سجّل دين' : 'شوف الكل'}
@@ -17,16 +19,16 @@ export function DebtsCard({ debts, currency }: { debts: Dashboard['debts']; curr
         }
       />
       {empty ? (
-        <p className="mt-4 text-body text-ink-600">مفيش ديون ليك ولا عليك دلوقتي.</p>
+        <p className="mt-4 text-body text-ink-600">{tr('مفيش ديون ليك ولا عليك دلوقتي.')}</p>
       ) : (
         <>
           <div className="mt-4 grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
-              <span className="text-caption text-ink-600">ليك</span>
+              <span className="text-caption text-ink-600">{tr('ليك')}</span>
               <Money value={debts.lent} currency={currency} size="m" className="text-brand-600" />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-caption text-ink-600">عليك</span>
+              <span className="text-caption text-ink-600">{tr('عليك')}</span>
               <Money
                 value={debts.borrowed}
                 currency={currency}

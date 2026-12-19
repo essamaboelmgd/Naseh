@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { DayField } from '@/components/ui/DayField';
@@ -18,6 +19,7 @@ import { GOAL_ICON_KEYS, GOAL_ICON_LABEL, GOAL_ICONS } from './goal-visuals';
 import { useCreateGoal, useUpdateGoal } from './hooks';
 
 export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void }) {
+  const { t: tr } = useTranslation();
   const create = useCreateGoal();
   const update = useUpdateGoal();
   const mutation = goal ? update : create;
@@ -43,14 +45,14 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
     <Dialog
       open
       onClose={onClose}
-      title={goal ? 'تعديل الهدف' : 'هدف جديد'}
+      title={goal ? tr('تعديل الهدف') : tr('هدف جديد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
-            إلغاء
+            {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {goal ? 'احفظ' : 'ضيف الهدف'}
+            {goal ? tr('احفظ') : 'ضيف الهدف'}
           </Button>
         </>
       }
@@ -64,7 +66,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
         }}
       >
         <Input
-          label="اسم الهدف"
+          label={tr('اسم الهدف')}
           placeholder="مثلاً: مصيف الساحل"
           value={state.name}
           error={errors.name}
@@ -75,7 +77,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
         />
         <div className="grid gap-5 sm:grid-cols-2">
           <Input
-            label="المبلغ المطلوب"
+            label={tr('المبلغ المطلوب')}
             inputMode="decimal"
             placeholder="0"
             addon="ج.م"
@@ -105,8 +107,8 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
           }}
         />
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-caption-medium">الأيقونة</legend>
-          <div role="group" aria-label="الأيقونة" className="flex flex-wrap gap-2">
+          <legend className="mb-2 text-caption-medium">{tr('الأيقونة')}</legend>
+          <div role="group" aria-label={tr('الأيقونة')} className="flex flex-wrap gap-2">
             {GOAL_ICON_KEYS.map((key) => {
               const Icon = GOAL_ICONS[key];
               const active = state.icon === key;
@@ -114,7 +116,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
                 <button
                   key={key}
                   type="button"
-                  aria-label={GOAL_ICON_LABEL[key]}
+                  aria-label={tr(GOAL_ICON_LABEL[key])}
                   aria-pressed={active}
                   onClick={() => {
                     set('icon', key);
@@ -133,8 +135,8 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
           </div>
         </fieldset>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-caption-medium">اللون</legend>
-          <div role="group" aria-label="اللون" className="flex flex-wrap gap-2">
+          <legend className="mb-2 text-caption-medium">{tr('اللون')}</legend>
+          <div role="group" aria-label={tr('اللون')} className="flex flex-wrap gap-2">
             {TONES.map((tone) => (
               <button
                 key={tone}
@@ -154,7 +156,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
           </div>
         </fieldset>
         <Checkbox
-          label="هدف ذو أولوية"
+          label={tr('هدف ذو أولوية')}
           checked={state.priority}
           onChange={(event) => {
             set('priority', event.target.checked);

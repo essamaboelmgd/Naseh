@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { SearchField } from '@/components/ui/SearchField';
@@ -16,6 +17,7 @@ import { BalanceLines } from './BalanceLine';
 import { PersonDialog } from './PersonDialog';
 
 export function PeoplePage() {
+  const { t: tr } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
@@ -30,18 +32,22 @@ export function PeoplePage() {
         setAdding(true);
       }}
     >
-      شخص جديد
+      {tr('شخص جديد')}
     </Button>
   );
 
   return (
     <>
-      <PageHeader title="الناس" description="اللي بتتعامل معاهم في الفلوس." action={addButton} />
+      <PageHeader
+        title={tr('الناس')}
+        description={tr('اللي بتتعامل معاهم في الفلوس.')}
+        action={addButton}
+      />
       <div className="flex flex-col gap-6">
         <SearchField
-          label="دوّر بالاسم"
+          label={tr('دوّر بالاسم')}
           value={search}
-          placeholder="دوّر بالاسم أو اسم تاني"
+          placeholder={tr('دوّر بالاسم أو اسم تاني')}
           onChange={setSearch}
         />
 

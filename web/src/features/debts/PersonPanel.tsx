@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Clock, FileDown, Send } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -44,6 +45,7 @@ function Tile({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Tiles({ person, block }: { person: Person; block: Block }) {
+  const { t: tr } = useTranslation();
   const { net } = person.balance;
   const first = person.name.trim().split(/\s+/)[0] ?? person.name;
   const asked = block.totals.lent > 0 || block.totals.borrowed === 0;
@@ -52,7 +54,9 @@ function Tiles({ person, block }: { person: Person; block: Block }) {
   const currency = block.currency;
   return (
     <div className="grid grid-cols-3 gap-4">
-      <Tile label={net === 0 ? 'الصافي' : net > 0 ? `الصافي: ${first} عليه` : 'الصافي: إنت عليك'}>
+      <Tile
+        label={net === 0 ? tr('الصافي') : net > 0 ? `الصافي: ${first} عليه` : 'الصافي: إنت عليك'}
+      >
         <Money
           value={Math.abs(net)}
           currency={currency}
@@ -71,24 +75,25 @@ function Tiles({ person, block }: { person: Person; block: Block }) {
 }
 
 function Ledger({ block }: { block: Block }) {
+  const { t: tr } = useTranslation();
   const entries = [...block.entries].reverse();
   return (
-    <div className="flex flex-col" role="table" aria-label="كشف الحساب">
+    <div className="flex flex-col" role="table" aria-label={tr('كشف الحساب')}>
       <div
         role="row"
         className="flex items-center rounded-sm bg-bg-soft px-3.5 py-3 text-caption-medium text-ink-600"
       >
         <span role="columnheader" className="w-24 shrink-0 sm:w-40">
-          التاريخ
+          {tr('التاريخ')}
         </span>
         <span role="columnheader" className="min-w-0 flex-1">
-          البيان
+          {tr('البيان')}
         </span>
         <span role="columnheader" className="w-28 shrink-0 text-left sm:w-36">
-          المبلغ
+          {tr('المبلغ')}
         </span>
         <span role="columnheader" className="w-20 shrink-0 text-left sm:w-28">
-          الرصيد
+          {tr('الرصيد')}
         </span>
       </div>
       {entries.map((entry, index) => {
@@ -138,6 +143,7 @@ const oldestOpen = (debts: readonly Debt[]) =>
     .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))[0];
 
 export function PersonPanel({ person, slot }: { person: Person; slot: number }) {
+  const { t: tr } = useTranslation();
   const statement = usePersonStatement(person.id);
   const debts = useDebts({ personId: person.id });
   const [paying, setPaying] = useState(false);
@@ -204,7 +210,7 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
                     setPaying(true);
                   }}
                 >
-                  سجّل سداد
+                  {tr('سجّل سداد')}
                 </Button>
               )}
             </div>
@@ -218,7 +224,7 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
         to={`/people/${person.id}`}
         className="self-start text-caption-medium text-brand-600 hover:underline"
       >
-        ديون {person.name} وإدارتها
+        {tr('ديون')} {person.name} وإدارتها
       </Link>
 
       {paying && target && (

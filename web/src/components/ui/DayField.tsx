@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react';
-import { formatKeyLong } from '@/lib/date-key';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { FieldShell } from './Field';
 import { controlClass } from './field-style';
 
@@ -20,6 +20,7 @@ export function DayField({
   max?: string;
   placeholder?: string;
 }) {
+  const { dates, t } = useTranslation();
   return (
     <FieldShell label={label} error={error}>
       {({ id, describedBy, invalid }) => (
@@ -31,7 +32,11 @@ export function DayField({
               value ? 'truncate text-body text-ink-900' : 'truncate text-body text-ink-400'
             }
           >
-            {value ? formatKeyLong(value) : placeholder}
+            {value
+              ? dates.keyLong(value)
+              : placeholder === 'اختار التاريخ'
+                ? t(placeholder)
+                : placeholder}
           </span>
           <input
             id={id}

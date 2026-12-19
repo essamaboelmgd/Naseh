@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ChevronLeft } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { SearchField } from '@/components/ui/SearchField';
@@ -10,7 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor, type AdminUserRow } from '@/lib/api/client';
-import { formatCount, formatDate, formatPhone } from '@/lib/format';
+import { formatCount, formatPhone } from '@/lib/format';
 import { useUsers, type UserFilters } from './hooks';
 import { STATUS_LABELS } from './labels';
 
@@ -19,6 +20,8 @@ const filterClass =
   'h-[46px] rounded-sm border border-line-default bg-bg-surface px-3 text-body focus:border-brand-500 focus:outline-none';
 
 export function UsersPage() {
+  const { dates } = useTranslation();
+  const { t: translateCopy } = useTranslation();
   const [search, setSearch] = useState('');
   const [plan, setPlan] = useState<UserFilters['plan']>();
   const [status, setStatus] = useState<UserFilters['status']>();
@@ -37,14 +40,14 @@ export function UsersPage() {
   return (
     <>
       <PageHeader
-        title="المستخدمين"
+        title={translateCopy('المستخدمين')}
         description={users.data ? `${formatCount(users.data.meta.total)} مستخدم` : undefined}
       />
       <div className="mb-5 flex flex-col gap-3 md:flex-row">
         <SearchField
-          label="بحث"
+          label={translateCopy('بحث')}
           className="flex-1"
-          placeholder="ابحث بالاسم أو الرقم أو الإيميل"
+          placeholder={translateCopy('ابحث بالاسم أو الرقم أو الإيميل')}
           value={search}
           onChange={(value) => {
             setSearch(value);
@@ -53,7 +56,7 @@ export function UsersPage() {
         />
         <div className="grid grid-cols-2 gap-3 md:flex">
           <select
-            aria-label="الخطة"
+            aria-label={translateCopy('الخطة')}
             className={filterClass}
             value={plan ?? ''}
             onChange={(event) => {
@@ -61,7 +64,7 @@ export function UsersPage() {
               setPage(1);
             }}
           >
-            <option value="">كل الخطط</option>
+            <option value="">{translateCopy('كل الخطط')}</option>
             {(['FREE', 'PREMIUM', 'FAMILY'] as const).map((code) => (
               <option key={code} value={code}>
                 {PLAN_NAMES[code]}
@@ -69,7 +72,7 @@ export function UsersPage() {
             ))}
           </select>
           <select
-            aria-label="الحالة"
+            aria-label={translateCopy('الحالة')}
             className={filterClass}
             value={status ?? ''}
             onChange={(event) => {
@@ -77,7 +80,7 @@ export function UsersPage() {
               setPage(1);
             }}
           >
-            <option value="">كل الحالات</option>
+            <option value="">{translateCopy('كل الحالات')}</option>
             <option value="ACTIVE">{STATUS_LABELS.ACTIVE}</option>
             <option value="SUSPENDED">{STATUS_LABELS.SUSPENDED}</option>
           </select>
@@ -89,16 +92,18 @@ export function UsersPage() {
       ) : users.isError ? (
         <ErrorNote message={messageFor(users.error)} />
       ) : users.data.items.length === 0 ? (
-        <Card className="p-10 text-center text-body text-ink-600">مفيش نتايج.</Card>
+        <Card className="p-10 text-center text-body text-ink-600">
+          {translateCopy('مفيش نتايج.')}
+        </Card>
       ) : (
         <Card className="overflow-hidden">
           <table className="hidden w-full text-start md:table">
             <thead className="bg-bg-soft text-caption-medium text-ink-600">
               <tr>
-                <th className="px-5 py-3 text-start font-medium">المستخدم</th>
-                <th className="px-5 py-3 text-start font-medium">الخطة</th>
-                <th className="px-5 py-3 text-start font-medium">الحالة</th>
-                <th className="px-5 py-3 text-start font-medium">التسجيل</th>
+                <th className="px-5 py-3 text-start font-medium">{translateCopy('المستخدم')}</th>
+                <th className="px-5 py-3 text-start font-medium">{translateCopy('الخطة')}</th>
+                <th className="px-5 py-3 text-start font-medium">{translateCopy('الحالة')}</th>
+                <th className="px-5 py-3 text-start font-medium">{translateCopy('التسجيل')}</th>
                 <th className="w-12" />
               </tr>
             </thead>
@@ -115,7 +120,7 @@ export function UsersPage() {
                     <StatusBadge status={user.status} />
                   </td>
                   <td className="px-5 py-3.5 text-caption text-ink-600">
-                    {formatDate(user.createdAt)}
+                    {dates.date(user.createdAt)}
                   </td>
                   <td className="px-3">
                     <Link
@@ -159,10 +164,10 @@ export function UsersPage() {
               setPage(page - 1);
             }}
           >
-            السابق
+            {translateCopy('السابق')}
           </Button>
           <span className="tabular text-caption text-ink-600">
-            {page} من {pages}
+            {page} {translateCopy('من')} {pages}
           </span>
           <Button
             variant="secondary"
@@ -172,7 +177,7 @@ export function UsersPage() {
               setPage(page + 1);
             }}
           >
-            التالي
+            {translateCopy('التالي')}
           </Button>
         </div>
       )}
@@ -181,17 +186,18 @@ export function UsersPage() {
 }
 
 function UserIdentity({ user }: { user: AdminUserRow }) {
+  const { t: translateCopy } = useTranslation();
   return (
     <div className="flex min-w-0 items-center gap-3">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-body-strong text-brand-600">
-        {user.name?.charAt(0) ?? '؟'}
+        {user.name?.charAt(0) ?? translateCopy('؟')}
       </span>
       <div className="min-w-0">
         <p className="truncate text-body-strong">
-          {user.name ?? 'بدون اسم'}
+          {user.name ?? translateCopy('بدون اسم')}
           {user.role === 'ADMIN' && (
             <Badge tone="info" className="ms-2">
-              أدمن
+              {translateCopy('أدمن')}
             </Badge>
           )}
         </p>
@@ -204,13 +210,15 @@ function UserIdentity({ user }: { user: AdminUserRow }) {
 }
 
 export function PlanBadge({ code }: { code: AdminUserRow['planCode'] }) {
+  const { t } = useTranslation();
   return (
     <Badge tone={code === 'FREE' ? 'neutral' : code === 'PREMIUM' ? 'brand' : 'accent'}>
-      {PLAN_NAMES[code]}
+      {t(PLAN_NAMES[code])}
     </Badge>
   );
 }
 
 export function StatusBadge({ status }: { status: AdminUserRow['status'] }) {
-  return <Badge tone={status === 'ACTIVE' ? 'brand' : 'danger'}>{STATUS_LABELS[status]}</Badge>;
+  const { t } = useTranslation();
+  return <Badge tone={status === 'ACTIVE' ? 'brand' : 'danger'}>{t(STATUS_LABELS[status])}</Badge>;
 }

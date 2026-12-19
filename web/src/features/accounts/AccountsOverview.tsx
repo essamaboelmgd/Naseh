@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Plus } from 'lucide-react';
 import type { useAccounts } from '@/features/finance/hooks';
 import { AccountCard } from './AccountCard';
@@ -13,6 +14,7 @@ interface AccountsOverviewProps {
 }
 
 export function AccountsOverview({ data, desktop, onAdd }: AccountsOverviewProps) {
+  const { t: tr } = useTranslation();
   const { accounts, summary } = data;
   return (
     <div className="flex flex-col gap-5">
@@ -28,7 +30,7 @@ export function AccountsOverview({ data, desktop, onAdd }: AccountsOverviewProps
             className="flex h-[108px] flex-col items-center justify-center gap-2 self-center rounded-md border-[1.5px] border-dashed border-ink-400 hover:bg-bg-surface"
           >
             <Plus className="size-5" aria-hidden />
-            <span className="text-body-strong">ضيف حساب أو محفظة</span>
+            <span className="text-body-strong">{tr('ضيف حساب أو محفظة')}</span>
           </button>
         </div>
       ) : (

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { MessageSquare, Pencil, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -18,6 +19,7 @@ import { TimelineCard } from './TimelineCard';
 import { usePlan, useUpdatePlan } from './hooks';
 
 export function PlanPage() {
+  const { t: tr } = useTranslation();
   const plan = usePlan();
   const update = useUpdatePlan();
   const desktop = useMediaQuery('(min-width: 1024px)');
@@ -34,19 +36,19 @@ export function PlanPage() {
     <>
       <div className="relative">
         <PageHeader
-          title="خطتك المالية"
-          description="بتتعمل لوحدها من مرتبك والتزاماتك"
+          title={tr('خطتك المالية')}
+          description={tr('بتتعمل لوحدها من مرتبك والتزاماتك')}
           deskDescription
           className="max-lg:mb-3.5"
           action={
             desktop && (
               <>
                 <Link to="/naseh" className={buttonClass({ className: 'gap-2' })}>
-                  اسأل ناصح عن خطتك
+                  {tr('اسأل ناصح عن خطتك')}
                   <MessageSquare aria-hidden />
                 </Link>
                 <Button variant="secondary" icon={<Pencil />} onClick={edit}>
-                  عدّل الخطة
+                  {tr('عدّل الخطة')}
                 </Button>
               </>
             )
@@ -55,7 +57,7 @@ export function PlanPage() {
         {!desktop && (
           <button
             type="button"
-            aria-label="عدّل الخطة"
+            aria-label={tr('عدّل الخطة')}
             onClick={edit}
             className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-bg-surface"
           >

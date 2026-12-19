@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, Flame, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -11,9 +12,15 @@ import { messageFor } from '@/lib/api/client';
 import { useCompleteReview, useDailyReview } from './notifications-api';
 
 const weekdays = ['ح', 'ن', 'ت', 'ر', 'خ', 'ج', 'س'];
-const dayLabel = (date: string) => weekdays[new Date(`${date}T12:00:00Z`).getUTCDay()];
+const dayLabel = (date: string, english: boolean) => {
+  const day = new Date(`${date}T12:00:00Z`);
+  return english
+    ? new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(day)
+    : weekdays[day.getUTCDay()];
+};
 
 export function DailyReviewPage() {
+  const { t: tr, locale, dir } = useTranslation();
   const query = useDailyReview();
   const complete = useCompleteReview();
   const record = useRecord();
@@ -21,11 +28,16 @@ export function DailyReviewPage() {
   if (query.isError) return <PageError message={messageFor(query.error)} />;
   const review = query.data;
   return (
-    <div dir="rtl" className="mx-auto flex max-w-3xl flex-col gap-5">
-      <PageHeader title="مراجعة النهارده" />
+    <div dir={dir} className="mx-auto flex max-w-3xl flex-col gap-5">
+      <PageHeader title={tr('مراجعة النهارده')} />
       <Card className="flex flex-col gap-4 bg-brand-600 p-6 text-white">
         <h2 className="flex items-center gap-2 text-h2">
-          <Flame aria-hidden /> {review.streak} يوم ورا بعض!
+          <Flame aria-hidden /> {review.streak}{' '}
+          {locale === 'en'
+            ? review.streak === 1
+              ? 'day in a row!'
+              : 'days in a row!'
+            : tr('يوم ورا بعض!')}
         </h2>
         <div className="flex gap-3">
           {review.days.map((day) => (
@@ -35,14 +47,18 @@ export function DailyReviewPage() {
               >
                 {day.reviewed && <Check className="size-5" aria-hidden />}
               </span>
-              <span className="text-caption">{dayLabel(day.date)}</span>
+              <span className="text-caption">{dayLabel(day.date, locale === 'en')}</span>
             </div>
           ))}
         </div>
-        <p className="text-caption">راجع {review.transactions.length} عمليات وخلّص.</p>
+        <p className="text-caption">
+          {locale === 'en'
+            ? `Review ${review.transactions.length} ${review.transactions.length === 1 ? 'transaction' : 'transactions'}.`
+            : `راجع ${review.transactions.length} عمليات وخلّص.`}
+        </p>
       </Card>
       <section className="flex flex-col gap-3">
-        <h2 className="text-h3">صح ولا محتاج تعديل؟</h2>
+        <h2 className="text-h3">{tr('صح ولا محتاج تعديل؟')}</h2>
         <Card className="divide-y divide-line-default px-4">
           {review.transactions.length ? (
             review.transactions.map((item) => (
@@ -54,32 +70,32 @@ export function DailyReviewPage() {
                 <Check className="size-5 text-brand-600" aria-hidden />
                 <span className="flex-1">
                   <strong className="block text-body-strong">
-                    {item.title ?? item.categoryName ?? 'عملية'}
+                    {item.title ?? item.categoryName ?? tr('عملية')}
                   </strong>
                   <span className="text-caption text-ink-600">
-                    {item.categoryName ?? 'عملية'} · {item.accountName}
+                    {item.categoryName ?? tr('عملية')} · {item.accountName}
                   </span>
                 </span>
                 <Money value={item.amount} currency={item.currency} />
               </Link>
             ))
           ) : (
-            <p className="py-4 text-caption text-ink-600">مفيش عمليات للمراجعة النهارده.</p>
+            <p className="py-4 text-caption text-ink-600">{tr('مفيش عمليات للمراجعة النهارده.')}</p>
           )}
         </Card>
       </section>
       <Card className="flex flex-col gap-3 p-5">
-        <h2 className="text-body-strong">نسيت حاجة النهارده؟</h2>
+        <h2 className="text-body-strong">{tr('نسيت حاجة النهارده؟')}</h2>
         <div className="flex flex-wrap gap-2">
           {['قهوة', 'مواصلات', 'سوبر ماركت', 'حاجة تانية'].map((label) => (
             <Button
               key={label}
               variant="secondary"
               onClick={() =>
-                record({ type: 'EXPENSE', ...(label === 'حاجة تانية' ? {} : { title: label }) })
+                record({ type: 'EXPENSE', ...(label === 'حاجة تانية' ? {} : { title: tr(label) }) })
               }
             >
-              <Plus className="size-4" aria-hidden /> {label}
+              <Plus className="size-4" aria-hidden /> {tr(label)}
             </Button>
           ))}
         </div>
@@ -90,7 +106,7 @@ export function DailyReviewPage() {
         onClick={() => complete.mutate()}
       >
         <Check className="size-5" aria-hidden />{' '}
-        {review.reviewed ? 'المراجعة خلصت' : 'تمام، خلّصت المراجعة'}
+        {tr(review.reviewed ? 'المراجعة خلصت' : 'تمام، خلّصت المراجعة')}
       </Button>
       {complete.isError && <PageError message={messageFor(complete.error)} />}
     </div>

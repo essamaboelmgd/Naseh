@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { FileSpreadsheet, Upload } from 'lucide-react';
 import { useRef, useState, type DragEvent } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -33,6 +34,7 @@ export function CsvImport({
   onImport: (body: CaptureStatement, name: string) => Promise<void>;
   onExtract: (body: StatementExtractInput) => Promise<StatementExtractResult>;
 }) {
+  const { t: tr } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const documentInput = useRef<HTMLInputElement>(null);
   const extractionId = useRef(0);
@@ -164,7 +166,7 @@ export function CsvImport({
         <span className="grid size-10 place-items-center rounded-full bg-brand-50 text-brand-600">
           <Upload className="size-5" aria-hidden />
         </span>
-        <h2 className="text-h3">اسحب كشف حساب هنا</h2>
+        <h2 className="text-h3">{tr('اسحب كشف حساب هنا')}</h2>
         <p className="text-caption text-ink-600">CSV · PDF · XLSX · راجع البيانات قبل الاستيراد</p>
         <input
           ref={input}
@@ -185,7 +187,7 @@ export function CsvImport({
             input.current?.click();
           }}
         >
-          اختار ملف CSV
+          {tr('اختار ملف CSV')}
         </Button>
         <input
           ref={documentInput}
@@ -206,7 +208,7 @@ export function CsvImport({
             documentInput.current?.click();
           }}
         >
-          اختار PDF أو XLSX
+          {tr('اختار PDF أو XLSX')}
         </Button>
         {error && !preview && (
           <p role="alert" className="text-caption text-danger-500">
@@ -216,7 +218,7 @@ export function CsvImport({
       </div>
       <Dialog
         open={document !== null}
-        title="استخراج بيانات الكشف"
+        title={tr('استخراج بيانات الكشف')}
         onClose={closeDocument}
         footer={
           <Button
@@ -232,11 +234,12 @@ export function CsvImport({
         <div className="flex flex-col gap-3">
           <p className="break-words text-body-strong">{document?.name}</p>
           <p className="text-caption text-ink-600">
-            الملف هيتبعت للخادم لاستخراج النص أو الخلايا. راجع القيم والأعمدة قبل الاستيراد.
+            {tr('الملف هيتبعت للخادم لاستخراج النص أو الخلايا. راجع القيم والأعمدة قبل الاستيراد.')}
           </p>
           <p className="text-caption text-ink-600">
-            الحد 4 ميجابايت. PDF نصي حتى 20 صفحة، الصور والملفات المشفرة مش مدعومة. XLSX بورقة واحدة
-            حتى 101 صف و50 عمود.
+            {tr(
+              'الحد 4 ميجابايت. PDF نصي حتى 20 صفحة، الصور والملفات المشفرة مش مدعومة. XLSX بورقة واحدة حتى 101 صف و50 عمود.',
+            )}
           </p>
           {error && (
             <p role="alert" className="text-caption text-danger-500">
@@ -262,7 +265,7 @@ export function CsvImport({
           setPreview(null);
           setError('');
         }}
-        title="راجع أعمدة الكشف"
+        title={tr('راجع أعمدة الكشف')}
         footer={
           <Button
             loading={busy}
@@ -271,7 +274,7 @@ export function CsvImport({
               void submit();
             }}
           >
-            استورد للمراجعة
+            {tr('استورد للمراجعة')}
           </Button>
         }
       >
@@ -290,7 +293,7 @@ export function CsvImport({
                   setAccountId(event.target.value);
                 }}
               >
-                <option value="">اختار حساب</option>
+                <option value="">{tr('اختار حساب')}</option>
                 {accounts
                   .filter((entry) => !entry.archived)
                   .map((entry) => (
@@ -301,7 +304,7 @@ export function CsvImport({
               </select>
             </label>
             <p className="text-caption text-ink-600">
-              حدد الأعمدة. التاريخ بصيغة YYYY-MM-DD والمبلغ برقم موجب أو سالب.
+              {tr('حدد الأعمدة. التاريخ بصيغة YYYY-MM-DD والمبلغ برقم موجب أو سالب.')}
             </p>
             {FIELDS.map(([field, label]) => (
               <label key={field} className="flex flex-col gap-1 text-caption-medium">
@@ -314,7 +317,7 @@ export function CsvImport({
                     changeColumn(field, event.target.value);
                   }}
                 >
-                  <option value="">اختار عمود</option>
+                  <option value="">{tr('اختار عمود')}</option>
                   {preview.headers.map((header, index) => (
                     <option key={index} value={index}>
                       {index + 1} · {header}
@@ -360,7 +363,7 @@ export function CsvImport({
             </div>
             {!validColumns(preview.columns) && (
               <p className="text-caption text-ink-600">
-                اختار أعمدة مختلفة للتاريخ والمبلغ والوصف لو موجود.
+                {tr('اختار أعمدة مختلفة للتاريخ والمبلغ والوصف لو موجود.')}
               </p>
             )}
             {error && (

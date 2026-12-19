@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowUpRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import type { HealthScore } from '@/lib/api/client';
@@ -21,6 +22,7 @@ const arc = (from: number, to: number) => {
 
 /** The score on its dark card: a half ring on desktop, five coloured bands on phones. */
 export function HealthCard({ health }: { health: HealthScore }) {
+  const { t: tr } = useTranslation();
   const score = health.score;
   const fraction = Math.min(1, Math.max(0, (score ?? 0) / 100));
   const delta = deltaText(health.delta);
@@ -29,7 +31,7 @@ export function HealthCard({ health }: { health: HealthScore }) {
 
   return (
     <section
-      aria-label="صحتك المالية"
+      aria-label={tr('صحتك المالية')}
       className="flex min-w-0 flex-col rounded-lg bg-ink-900 p-6 text-white max-lg:gap-4 lg:items-center lg:justify-end lg:px-8 lg:pb-8"
     >
       <div className="hidden lg:block">
@@ -37,7 +39,7 @@ export function HealthCard({ health }: { health: HealthScore }) {
           viewBox="0 0 200 110"
           className="h-[110px] w-[200px]"
           role="img"
-          aria-label="مؤشر الصحة"
+          aria-label={tr('مؤشر الصحة')}
         >
           <path d={arc(0, 1)} fill="none" stroke="#2A2F37" strokeWidth={14} strokeLinecap="round" />
           {score !== null && fraction > 0 && (
@@ -53,7 +55,7 @@ export function HealthCard({ health }: { health: HealthScore }) {
       </div>
       <div className="flex flex-col gap-2 lg:items-center">
         <div className="flex items-start justify-between gap-3 lg:hidden">
-          <p className="text-caption-medium text-ink-400">صحتك المالية</p>
+          <p className="text-caption-medium text-ink-400">{tr('صحتك المالية')}</p>
           {delta && (
             <Badge tone="brand">
               <ArrowUpRight aria-hidden />
@@ -73,7 +75,9 @@ export function HealthCard({ health }: { health: HealthScore }) {
           </span>
         </p>
         {health.labelText && (
-          <p className="hidden text-h3 lg:block">صحتك المالية {health.labelText}</p>
+          <p className="hidden text-h3 lg:block">
+            {tr('صحتك المالية')} {health.labelText}
+          </p>
         )}
         {note && <p className="hidden text-caption text-ink-400 lg:block">{note}</p>}
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { CreditCard, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -25,6 +26,7 @@ function TileWithSummary(props: {
 }
 
 export function CardsPage() {
+  const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState(false);
@@ -38,8 +40,8 @@ export function CardsPage() {
   return (
     <>
       <PageHeader
-        title="بطاقات الائتمان"
-        description="ناصح بيحسب ميعاد السداد والحد الأدنى من بيانات البطاقة"
+        title={tr('بطاقات الائتمان')}
+        description={tr('ناصح بيحسب ميعاد السداد والحد الأدنى من بيانات البطاقة')}
         deskDescription
         action={
           <Button
@@ -48,7 +50,7 @@ export function CardsPage() {
               setAdding(true);
             }}
           >
-            ضيف بطاقة
+            {tr('ضيف بطاقة')}
           </Button>
         }
       />
@@ -56,8 +58,8 @@ export function CardsPage() {
         <Card>
           <EmptyState
             icon={<CreditCard className="size-6" />}
-            title="لسه مفيش بطاقات ائتمان"
-            body="ضيف بطاقتك وهنحسب لك ميعاد السداد والحد الأدنى."
+            title={tr('لسه مفيش بطاقات ائتمان')}
+            body={tr('ضيف بطاقتك وهنحسب لك ميعاد السداد والحد الأدنى.')}
           />
         </Card>
       ) : (
