@@ -1,3 +1,6 @@
+import { zipSync, strToU8 } from 'fflate';
+import { randomBytes } from 'node:crypto';
+import { extractStatement } from '../src/modules/capture/statement-extract.js';
 import { describe, expect, it } from 'vitest';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
@@ -145,5 +148,118 @@ describe('capture review', () => {
     await stage({ ...body, csv: csv + '\n2026-02-31,1,Invalid' }).expect(400);
     expect(await db.captureCandidate.count()).toBe(3);
     expect(await f.balance(accountId)).toBe(0);
+  });
+});
+
+const workbookParts = {
+  '[Content_Types].xml':
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+  '_rels/.rels':
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+  'xl/workbook.xml':
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Statement" sheetId="1" r:id="rId1"/></sheets></workbook>',
+  'xl/_rels/workbook.xml.rels':
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+};
+
+function workbook(sheet: string, extra: Record<string, string> = {}) {
+  const parts = {
+    ...workbookParts,
+    'xl/worksheets/sheet1.xml':
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +
+      sheet +
+      '</sheetData></worksheet>',
+    ...extra,
+  };
+  return Buffer.from(
+    zipSync(
+      Object.fromEntries(Object.entries(parts).map(([name, value]) => [name, strToU8(value)])),
+    ),
+  ).toString('base64');
+}
+
+function pdf(content: string) {
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Length ' + String(Buffer.byteLength(content)) + ' >>\nstream\n' + content + '\nendstream',
+  ];
+  let output = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((object, index) => {
+    offsets.push(Buffer.byteLength(output));
+    output += String(index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+  });
+  const xref = Buffer.byteLength(output);
+  output += 'xref\n0 6\n0000000000 65535 f \n';
+  for (const offset of offsets.slice(1)) output += String(offset).padStart(10, '0') + ' 00000 n \n';
+  output += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + String(xref) + '\n%%EOF\n';
+  return Buffer.from(output).toString('base64');
+}
+
+describe('statement file extraction', () => {
+  const url = '/v1/capture/statement/extract';
+  const data =
+    '<row r="1"><c r="A1" t="inlineStr"><is><t>Date</t></is></c><c r="B1" t="inlineStr"><is><t>Amount</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>2026-01-01</t></is></c><c r="B2"><v>-12.05</v></c></row>';
+  it('requires authentication and entitlement, then extracts rows and PDF text without staging', async () => {
+    const body = { format: 'XLSX', base64: workbook(data) };
+    await http.post(url).send(body).expect(401);
+    const session = await signIn();
+    const f = finance(http, session.bearer);
+    await f.auth(http.post(url)).send(body).expect(402);
+    await container.subscriptions.startTrial(session.user.id);
+    const largeFile = workbook(data, {
+      'padding.xml': '<padding>' + randomBytes(130_000).toString('base64') + '</padding>',
+    });
+    expect(Buffer.from(largeFile, 'base64').length).toBeGreaterThan(100_000);
+    const rows = await f
+      .auth(http.post(url))
+      .send({ ...body, base64: largeFile })
+      .expect(200);
+    expect(rows.body).toEqual({
+      rows: [
+        ['Date', 'Amount'],
+        ['2026-01-01', '-12.05'],
+      ],
+    });
+    const text = await f
+      .auth(http.post(url))
+      .send({ format: 'PDF', base64: pdf('BT /F1 12 Tf 72 700 Td (Statement) Tj ET') })
+      .expect(200);
+    expect(text.body).toEqual({ text: 'Statement' });
+    expect(await db.captureCandidate.count()).toBe(0);
+    expect(await db.transaction.count()).toBe(0);
+  });
+
+  it('rejects malformed, oversized, scanned and oversized expanded files', async () => {
+    const session = await signIn();
+    const f = finance(http, session.bearer);
+    await container.subscriptions.startTrial(session.user.id);
+    const extract = (format: string, base64: string) =>
+      f.auth(http.post(url)).send({ format, base64 }).expect(400);
+    await extract('CSV', 'AAAA');
+    await extract('PDF', '!!!!');
+    await extract('PDF', 'AAAA');
+    await extract('XLSX', 'AAAA');
+    await extract('PDF', workbook(data));
+    await extract('XLSX', pdf(''));
+    await extract('PDF', Buffer.alloc(4 * 1024 * 1024 + 1).toString('base64'));
+    await extract('PDF', 'A'.repeat(6_000_000));
+    const scanned = await extract('PDF', pdf(''));
+    expect(scanned.body.error.message).toMatch(/scanned PDFs/);
+    await extract('XLSX', workbook('<row r="102"><c r="A102"><v>1</v></c></row>'));
+    await extract('XLSX', workbook(data, { 'oversize.xml': 'a'.repeat(4 * 1024 * 1024 + 1) }));
+  });
+  it('limits concurrent workers and releases capacity after success and rejection', async () => {
+    const valid = { format: 'XLSX' as const, base64: workbook(data) };
+    const failed = { format: 'PDF' as const, base64: 'AAAA' };
+    const first = extractStatement(valid);
+    const second = extractStatement(failed);
+    const results = Promise.allSettled([first, second]);
+    await expect(extractStatement(valid)).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    expect((await results).map((outcome) => outcome.status)).toEqual(['fulfilled', 'rejected']);
+    await expect(extractStatement(valid)).resolves.toMatchObject({ rows: expect.any(Array) });
   });
 });

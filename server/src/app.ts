@@ -1,4 +1,5 @@
 import { captureEndpoints } from './modules/capture/capture.routes.js';
+import { statementFileBody } from './modules/capture/statement-file-body.js';
 import { OpenAPIRegistry, OpenApiGeneratorV31 } from '@asteasolutions/zod-to-openapi';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -49,6 +50,17 @@ export function createApp(container: Container) {
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
+  const extractionLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: env.NODE_ENV === 'test' ? 1000 : 10,
+    keyGenerator: (_req, res) => (res.locals.auth as { userId: string }).userId,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many statement extractions. Try again later');
+    },
+  });
+  app.post('/v1/capture/statement/extract', guards.authenticate, extractionLimiter, statementFileBody);
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   if (env.NODE_ENV !== 'test') app.use(pinoHttp({ logger }));

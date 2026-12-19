@@ -529,6 +529,20 @@ export type CaptureImport = {
     items: Array<CaptureInput>;
 };
 
+export type StatementExtractResult = {
+    rows: Array<Array<string>>;
+} | {
+    text: string;
+};
+
+export type StatementExtractInput = {
+    format: 'PDF' | 'XLSX';
+    /**
+     * Canonical base64, at most 4 MiB decoded
+     */
+    base64: string;
+};
+
 export type CaptureStatement = {
     csv: string;
     accountId: string;
@@ -3697,6 +3711,31 @@ export type PostCaptureImportResponses = {
 };
 
 export type PostCaptureImportResponse = PostCaptureImportResponses[keyof PostCaptureImportResponses];
+
+export type PostCaptureStatementExtractData = {
+    body?: StatementExtractInput;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/statement/extract';
+};
+
+export type PostCaptureStatementExtractErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureStatementExtractError = PostCaptureStatementExtractErrors[keyof PostCaptureStatementExtractErrors];
+
+export type PostCaptureStatementExtractResponses = {
+    /**
+     * Success
+     */
+    200: StatementExtractResult;
+};
+
+export type PostCaptureStatementExtractResponse = PostCaptureStatementExtractResponses[keyof PostCaptureStatementExtractResponses];
 
 export type PostCaptureStatementData = {
     body?: CaptureStatement;

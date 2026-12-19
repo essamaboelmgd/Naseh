@@ -12,8 +12,10 @@ import type {
   captureQuery,
   confirmBody,
   statementBody,
+  statementExtractBody,
 } from './capture.schemas.js';
 import { statementCandidates } from './statement.js';
+import { extractStatement } from './statement-extract.js';
 
 type Input = z.output<typeof candidateInput>;
 
@@ -150,7 +152,11 @@ export function createCaptureService(
   }
 
   async function list(userId: string, query: z.output<typeof captureQuery>) {
-    const where = { userId, status: query.status, ...(query.source ? { source: query.source } : {}) };
+    const where = {
+      userId,
+      status: query.status,
+      ...(query.source ? { source: query.source } : {}),
+    };
     const [rows, total] = await Promise.all([
       db.captureCandidate.findMany({
         where,
@@ -213,6 +219,14 @@ export function createCaptureService(
     stage,
     confirm,
     dismiss,
+    extract: async (userId: string, input: z.output<typeof statementExtractBody>) => {
+      const { limits } = await subscriptions.current(userId);
+      if (!limits.statementImport)
+        throw new AppError('PLAN_LIMIT_REACHED', 'Your plan does not include this import', {
+          feature: 'statementImport',
+        });
+      return extractStatement(input);
+    },
     statement: (userId: string, input: z.output<typeof statementBody>) =>
       stage(userId, statementCandidates(input)),
   };

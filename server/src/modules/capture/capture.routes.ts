@@ -10,6 +10,8 @@ import {
   smsPreviewBody,
   smsPreviewResult,
   statementBody,
+  statementExtractBody,
+  statementExtractResult,
 } from './capture.schemas.js';
 import type { CaptureService } from './capture.service.js';
 import { previewSms } from './sms.js';
@@ -47,6 +49,16 @@ export function captureEndpoints(capture: CaptureService) {
       body: captureImportBody,
       response: captureImportResult,
       handler: ({ auth, body }) => capture.stage(auth.userId, body.items),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/capture/statement/extract',
+      tag,
+      summary: 'Extract raw statement content for manual review',
+      access: 'user',
+      body: statementExtractBody,
+      response: statementExtractResult,
+      handler: ({ auth, body }) => capture.extract(auth.userId, body),
     }),
     endpoint({
       method: 'post',

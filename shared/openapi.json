@@ -2180,6 +2180,66 @@
         ],
         "additionalProperties": false
       },
+      "StatementExtractResult": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50
+                },
+                "maxItems": 101
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 60000
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "StatementExtractInput": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "PDF",
+              "XLSX"
+            ]
+          },
+          "base64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 5592408,
+            "description": "Canonical base64, at most 4 MiB decoded"
+          }
+        },
+        "required": [
+          "format",
+          "base64"
+        ],
+        "additionalProperties": false
+      },
       "CaptureStatement": {
         "type": "object",
         "properties": {
@@ -10966,6 +11026,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CaptureImportResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capture/statement/extract": {
+      "post": {
+        "operationId": "postCaptureStatementExtract",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Extract raw statement content for manual review",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatementExtractInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementExtractResult"
                 }
               }
             }

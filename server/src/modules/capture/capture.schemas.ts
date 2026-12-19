@@ -83,3 +83,22 @@ export const confirmBody = createTransactionBody
   .extend({ type: z.enum(['EXPENSE', 'INCOME']) })
   .strict()
   .meta({ id: 'ConfirmCapture' });
+export const MAX_STATEMENT_FILE_BYTES = 4 * 1024 * 1024;
+export const MAX_STATEMENT_BASE64 = Math.ceil(MAX_STATEMENT_FILE_BYTES / 3) * 4;
+export const statementExtractBody = z
+  .object({
+    format: z.enum(['PDF', 'XLSX']),
+    base64: z
+      .string()
+      .min(4)
+      .max(MAX_STATEMENT_BASE64)
+      .describe('Canonical base64, at most 4 MiB decoded'),
+  })
+  .strict()
+  .meta({ id: 'StatementExtractInput' });
+export const statementExtractResult = z
+  .union([
+    z.object({ rows: z.array(z.array(z.string()).max(50)).max(101) }).strict(),
+    z.object({ text: z.string().max(60_000) }).strict(),
+  ])
+  .meta({ id: 'StatementExtractResult' });
