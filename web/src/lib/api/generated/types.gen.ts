@@ -475,6 +475,74 @@ export type Refund = {
     occurredAt?: string;
 };
 
+export type CapturePage = {
+    page: number;
+    pageSize: number;
+    total: number;
+    items: Array<CaptureCandidate>;
+};
+
+export type CaptureCandidate = {
+    source: 'SMS' | 'STATEMENT' | 'RECEIPT' | 'VOICE';
+    type: 'EXPENSE' | 'INCOME';
+    amount: number;
+    currency: string;
+    occurredAt: string;
+    title: string | null;
+    sender: string | null;
+    accountId: string | null;
+    id: string;
+    status: 'PENDING' | 'CONFIRMED' | 'DISMISSED';
+    transactionId: string | null;
+    createdAt: string;
+};
+
+export type CaptureImportResult = {
+    items: Array<CaptureCandidate>;
+    duplicateCount: number;
+};
+
+export type CaptureImport = {
+    items: Array<CaptureInput>;
+};
+
+export type CaptureInput = {
+    source: 'SMS' | 'STATEMENT' | 'RECEIPT' | 'VOICE';
+    type: 'EXPENSE' | 'INCOME';
+    amount: number;
+    currency: string;
+    occurredAt: string;
+    title?: string;
+    sender?: string;
+    accountId?: string;
+    externalId?: string;
+};
+
+export type CaptureStatement = {
+    csv: string;
+    accountId: string;
+    currency: string;
+    columns: {
+        date: number;
+        amount: number;
+        title?: number;
+    };
+    positiveIsIncome?: boolean;
+};
+
+export type ConfirmCapture = {
+    type: 'EXPENSE' | 'INCOME';
+    accountId: string;
+    amount: number;
+    categoryId?: string | null;
+    title?: string | null;
+    note?: string | null;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+};
+
 export type BudgetList = {
     budgets: Array<Budget>;
     summary: {
@@ -3538,6 +3606,139 @@ export type PostTransactionsByIdRefundResponses = {
 };
 
 export type PostTransactionsByIdRefundResponse = PostTransactionsByIdRefundResponses[keyof PostTransactionsByIdRefundResponses];
+
+export type GetCaptureData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        status?: 'PENDING' | 'CONFIRMED' | 'DISMISSED';
+    };
+    url: '/v1/capture';
+};
+
+export type GetCaptureErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetCaptureError = GetCaptureErrors[keyof GetCaptureErrors];
+
+export type GetCaptureResponses = {
+    /**
+     * Success
+     */
+    200: CapturePage;
+};
+
+export type GetCaptureResponse = GetCaptureResponses[keyof GetCaptureResponses];
+
+export type PostCaptureImportData = {
+    body?: CaptureImport;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/import';
+};
+
+export type PostCaptureImportErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureImportError = PostCaptureImportErrors[keyof PostCaptureImportErrors];
+
+export type PostCaptureImportResponses = {
+    /**
+     * Success
+     */
+    200: CaptureImportResult;
+};
+
+export type PostCaptureImportResponse = PostCaptureImportResponses[keyof PostCaptureImportResponses];
+
+export type PostCaptureStatementData = {
+    body?: CaptureStatement;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/statement';
+};
+
+export type PostCaptureStatementErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureStatementError = PostCaptureStatementErrors[keyof PostCaptureStatementErrors];
+
+export type PostCaptureStatementResponses = {
+    /**
+     * Success
+     */
+    200: CaptureImportResult;
+};
+
+export type PostCaptureStatementResponse = PostCaptureStatementResponses[keyof PostCaptureStatementResponses];
+
+export type PostCaptureByIdConfirmData = {
+    body?: ConfirmCapture;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/capture/{id}/confirm';
+};
+
+export type PostCaptureByIdConfirmErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureByIdConfirmError = PostCaptureByIdConfirmErrors[keyof PostCaptureByIdConfirmErrors];
+
+export type PostCaptureByIdConfirmResponses = {
+    /**
+     * Success
+     */
+    200: CaptureCandidate;
+};
+
+export type PostCaptureByIdConfirmResponse = PostCaptureByIdConfirmResponses[keyof PostCaptureByIdConfirmResponses];
+
+export type PostCaptureByIdDismissData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/capture/{id}/dismiss';
+};
+
+export type PostCaptureByIdDismissErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureByIdDismissError = PostCaptureByIdDismissErrors[keyof PostCaptureByIdDismissErrors];
+
+export type PostCaptureByIdDismissResponses = {
+    /**
+     * Success
+     */
+    200: CaptureCandidate;
+};
+
+export type PostCaptureByIdDismissResponse = PostCaptureByIdDismissResponses[keyof PostCaptureByIdDismissResponses];
 
 export type GetBudgetsData = {
     body?: never;

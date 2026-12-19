@@ -1,3 +1,4 @@
+import { captureEndpoints } from './modules/capture/capture.routes.js';
 import { OpenAPIRegistry, OpenApiGeneratorV31 } from '@asteasolutions/zod-to-openapi';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -106,6 +107,7 @@ export function createApp(container: Container) {
         ...accountEndpoints(container.accounts),
         ...categoryEndpoints(container.categories),
         ...transactionEndpoints(container.transactions),
+        ...captureEndpoints(container.capture),
         ...budgetEndpoints(container.budgets),
         ...recurringEndpoints(container.recurring),
         ...peopleEndpoints(container.people, container.debts),

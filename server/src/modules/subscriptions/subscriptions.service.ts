@@ -1,5 +1,10 @@
 import type { Database } from '../../lib/prisma.js';
-import type { BillingInterval, PlanCode, Subscription } from '../../generated/prisma/client.js';
+import type {
+  BillingInterval,
+  PlanCode,
+  Prisma,
+  Subscription,
+} from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { DAY, addMs } from '../../lib/time.js';
 import {
@@ -32,31 +37,37 @@ export function createSubscriptionService(db: Database) {
     }));
   }
 
-  async function limitsOf(code: PlanCode): Promise<PlanLimits> {
-    const plan = await db.plan.findUniqueOrThrow({ where: { code } });
+  async function limitsOf(
+    code: PlanCode,
+    client: Prisma.TransactionClient = db,
+  ): Promise<PlanLimits> {
+    const plan = await client.plan.findUniqueOrThrow({ where: { code } });
     return planLimitsSchema.parse(plan.limits);
   }
 
-  async function expireEnded(userId: string, now: Date) {
-    await db.subscription.updateMany({
+  async function expireEnded(userId: string, now: Date, client: Prisma.TransactionClient = db) {
+    await client.subscription.updateMany({
       where: { userId, status: { in: [...LIVE_STATUSES] }, currentPeriodEnd: { lte: now } },
       data: { status: 'EXPIRED' },
     });
   }
 
-  async function liveSubscription(userId: string): Promise<Subscription | null> {
+  async function liveSubscription(
+    userId: string,
+    client: Prisma.TransactionClient = db,
+  ): Promise<Subscription | null> {
     const now = new Date();
-    await expireEnded(userId, now);
-    return db.subscription.findFirst({
+    await expireEnded(userId, now, client);
+    return client.subscription.findFirst({
       where: { userId, status: { in: [...LIVE_STATUSES] }, currentPeriodEnd: { gt: now } },
       orderBy: { currentPeriodEnd: 'desc' },
     });
   }
 
-  async function current(userId: string) {
+  async function current(userId: string, client: Prisma.TransactionClient = db) {
     const [live, user] = await Promise.all([
-      liveSubscription(userId),
-      db.user.findUniqueOrThrow({ where: { id: userId }, select: { trialUsedAt: true } }),
+      liveSubscription(userId, client),
+      client.user.findUniqueOrThrow({ where: { id: userId }, select: { trialUsedAt: true } }),
     ]);
     const planCode = live?.planCode ?? 'FREE';
     return {
@@ -71,7 +82,7 @@ export function createSubscriptionService(db: Database) {
       currentPeriodEnd: live?.currentPeriodEnd.toISOString() ?? null,
       cancelAtPeriodEnd: live?.cancelAtPeriodEnd ?? false,
       trialAvailable: !user.trialUsedAt && !live,
-      limits: await limitsOf(planCode),
+      limits: await limitsOf(planCode, client),
     };
   }
 

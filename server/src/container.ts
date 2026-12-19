@@ -1,3 +1,4 @@
+import { createCaptureService } from './modules/capture/capture.service.js';
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
 import type { Database } from './lib/prisma.js';
@@ -90,6 +91,7 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
     accounts,
     categories,
     transactions,
+    capture: createCaptureService(db, subscriptions, transactions),
     budgets,
     recurring,
     people,

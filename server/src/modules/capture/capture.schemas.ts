@@ -1,0 +1,68 @@
+import { z } from 'zod';
+import { isoDate, pagination, pageMeta } from '../../lib/http/schemas.js';
+import { amountSchema, currencySchema } from '../../lib/money.js';
+import { createTransactionBody } from '../transactions/transactions.schemas.js';
+
+export const captureSource = z.enum(['SMS', 'STATEMENT', 'RECEIPT', 'VOICE']);
+export const captureStatus = z.enum(['PENDING', 'CONFIRMED', 'DISMISSED']);
+const fields = {
+  source: captureSource,
+  type: z.enum(['EXPENSE', 'INCOME']),
+  amount: amountSchema,
+  currency: currencySchema,
+  occurredAt: isoDate,
+  title: z.string().trim().min(1).max(60).optional(),
+  sender: z.string().trim().min(1).max(80).optional(),
+  accountId: z.uuid().optional(),
+};
+export const candidateInput = z
+  .object({
+    ...fields,
+    externalId: z.string().trim().min(1).max(200).optional(),
+  })
+  .strict()
+  .meta({ id: 'CaptureInput' });
+export const captureImportBody = z
+  .object({
+    items: z.array(candidateInput).min(1).max(100),
+  })
+  .strict()
+  .meta({ id: 'CaptureImport' });
+export const candidateSchema = z
+  .object({
+    ...fields,
+    id: z.uuid(),
+    status: captureStatus,
+    title: fields.title.unwrap().nullable(),
+    sender: fields.sender.unwrap().nullable(),
+    accountId: z.uuid().nullable(),
+    transactionId: z.uuid().nullable(),
+    createdAt: isoDate,
+  })
+  .meta({ id: 'CaptureCandidate' });
+export const capturePage = pageMeta
+  .extend({ items: z.array(candidateSchema) })
+  .meta({ id: 'CapturePage' });
+export const captureQuery = pagination.extend({ status: captureStatus.default('PENDING') });
+export const captureImportResult = z
+  .object({
+    items: z.array(candidateSchema),
+    duplicateCount: z.number().int(),
+  })
+  .meta({ id: 'CaptureImportResult' });
+const column = z.number().int().min(0).max(49);
+export const statementBody = z
+  .object({
+    csv: z.string().min(1).max(60_000),
+    accountId: z.uuid(),
+    currency: currencySchema,
+    columns: z.object({ date: column, amount: column, title: column.optional() }).strict(),
+    positiveIsIncome: z.boolean().default(true),
+  })
+  .strict()
+  .meta({ id: 'CaptureStatement' });
+export const confirmBody = createTransactionBody
+  .omit({ excludeFromStats: true, toAccountId: true, toAmount: true, fee: true })
+  .extend({ type: z.enum(['EXPENSE', 'INCOME']) })
+  .strict()
+  .meta({ id: 'ConfirmCapture' });

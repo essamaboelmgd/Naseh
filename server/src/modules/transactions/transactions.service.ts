@@ -317,9 +317,9 @@ export function createTransactionService({
     return rows.map(present);
   }
 
-  async function validate(userId: string, draft: Draft) {
+  async function validate(userId: string, draft: Draft, client: Prisma.TransactionClient = db) {
     const ids = [draft.accountId, draft.toAccountId].filter((id): id is string => id !== null);
-    const found = await db.account.findMany({ where: { userId, id: { in: ids } } });
+    const found = await client.account.findMany({ where: { userId, id: { in: ids } } });
     const account = found.find((a) => a.id === draft.accountId);
     if (!account) throw new AppError('NOT_FOUND', 'Account not found');
     if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
@@ -350,7 +350,8 @@ export function createTransactionService({
       invalid('toAccountId', 'NOT_ALLOWED', 'Only transfers have a destination or a fee');
     }
     if (!draft.categoryId) invalid('categoryId', 'REQUIRED', 'Choose a category');
-    const category = await categories.owned(userId, draft.categoryId);
+    const category = await client.category.findFirst({ where: { userId, id: draft.categoryId } });
+    if (!category) throw new AppError('NOT_FOUND', 'Category not found');
     if (category.kind !== draft.type) {
       invalid(
         'categoryId',
@@ -376,7 +377,7 @@ export function createTransactionService({
     occurredAt: draft.occurredAt,
   });
 
-  async function create(userId: string, input: CreateInput) {
+  async function create(userId: string, input: CreateInput, client: Prisma.TransactionClient = db) {
     const draft: Draft = {
       type: input.type,
       accountId: input.accountId,
@@ -389,8 +390,8 @@ export function createTransactionService({
       note: input.note ?? null,
       occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
     };
-    await validate(userId, draft);
-    const row = await db.transaction.create({
+    await validate(userId, draft, client);
+    const row = await client.transaction.create({
       data: {
         userId,
         type: draft.type,
