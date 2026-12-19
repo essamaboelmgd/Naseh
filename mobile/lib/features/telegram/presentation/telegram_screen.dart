@@ -185,7 +185,11 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
                             'الكود صالح 10 دقايق',
                             active: true,
                           ),
-                          _step(3, 'خلاص! جرّب تبعت أي مصروف', 'مثلًا: قهوة 65 كاش'),
+                          _step(
+                            3,
+                            'خلاص! جرّب تبعت أي مصروف',
+                            'مثلًا: قهوة 65 كاش',
+                          ),
                         ],
                       ),
                     ),
