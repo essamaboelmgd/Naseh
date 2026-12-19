@@ -69,7 +69,7 @@ pm2 startup
 ```
 
 - `pm2 startup` هيطبعلك أمر `sudo ...` انسخه ونفّذه، عشان pm2 يشتغل لوحده بعد إعادة تشغيل السيرفر.
-- ملف `ecosystem.config.cjs` في جذر المشروع بيشغّل حاجتين: `naseh-api` (الـ API)، و`naseh-networth-snapshot` (مهمة بتشتغل كل يوم ١٢:١٠ بعد منتصف الليل بتسجّل لقطة صافي الثروة).
+- ملف `ecosystem.config.cjs` بيشغّل الـ API ومهمة لقطة صافي الثروة ومهمة ملخص تليجرام الاختياري. تفاصيل تفعيل تليجرام في [دليل المرحلة ٩](PHASE-9-TESTING.md).
 - تتأكد: `pm2 status` و`curl http://127.0.0.1:4000/health`.
 - أوامر مفيدة: `pm2 logs naseh-api`، `pm2 restart naseh-api`، `pm2 stop naseh-api`.
 
@@ -182,3 +182,8 @@ flutter build apk --release --dart-define=API_URL=https://api.example.com --dart
 - إذن `READ_SMS` في نسخة Android الحاليّة مقيّد من Google Play. استخدام إدارة الميزانية عبر SMS موجود ضمن الاستثناءات المحتملة، لكنه يحتاج مراجعة وموافقة Google، مع نموذج Permissions Declaration في Play Console وتوضيح الميزة الأساسية في وصف التطبيق. [سياسة أذونات SMS في Google Play](https://support.google.com/googleplay/android-developer/answer/10208820).
 - قبل رفع نسخة تحتوي على الإذن إلى Google Play، احصل على الموافقة المناسبة. لو لم يتم قبول الاستثناء، أزل `READ_SMS` من الـ manifest قبل النشر واستخدم مسار مشاركة الرسالة يدويًا والمراجعة. الإذن نفسه hard restricted على Android، ولذلك قد يرفضه النظام أو مثبّت التطبيق حتى عند موافقة المستخدم. [توثيق READ_SMS في Android](https://developer.android.com/reference/android/Manifest.permission#READ_SMS).
 - مسح الرسائل في ناصح يبدأ بطلب المستخدم للبحث عن مرسل محدد، ثم موافقة صريحة وطلب إذن Android عند الحاجة. يعيد أحدث ٥٠ رسالة مطابقة كحد أقصى للمراجعة فقط. لا توجد قراءة دورية أو مستقبل رسائل في الخلفية، ولا تسجيل تلقائي للعمليات. لا يقرأ iOS صندوق الرسائل ويستخدم Shortcuts أو الإدخال اليدوي.
+# تليجرام
+
+إعداد البوت اختياري. ضيف `TELEGRAM_BOT_TOKEN` و`TELEGRAM_BOT_USERNAME` و`TELEGRAM_WEBHOOK_SECRET` في `server/.env` فقط. بعد تشغيل الـ API على HTTPS نفّذ `npm run telegram:webhook -w server -- https://api.example.com` مع دومينك الفعلي. راجع [دليل المرحلة ٩](PHASE-9-TESTING.md) للربط والتجربة.
+
+عملية PM2 المسماة `naseh-telegram-daily` بتراجع الملخص كل ١٥ دقيقة. الإرسال متوقف لكل مستخدم لحد ما يبعث `/daily on` للبوت. المدة المسموحة من ٨ لحد قبل ١٠ صباحًا بتوقيت القاهرة.

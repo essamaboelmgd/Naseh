@@ -16,10 +16,14 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 | 6 | Net worth: gold, EGX stocks, certificates, real estate, crypto, price alerts | ⏳ |
 | 7 | Smart capture: Android SMS, iOS Shortcuts link, statement import, receipts, voice | ⏳ |
 | 8 | Ask Naseh (Gemini on the server, confirm-then-execute, undo) | ⏳ |
-| 9 | Telegram bot | ⬜ |
+| 9 | Telegram bot | ⏳ |
 | 10 | Family, tasks and appointments, daily review and streak, push notifications | ⬜ |
 | 11 | Settings, export, dark mode, English, offline sync, paid plans checkout | ⬜ |
 | 12 | Landing page (prerendered), legal pages, security review, iOS build on Codemagic | ⬜ |
+
+## Phase 9 scope
+
+Owner test guide: [PHASE-9-TESTING.md](PHASE-9-TESTING.md). Telegram linking, explicit expense confirmation and opt-in daily summaries are implemented. Additional commands for debts, transfers, tasks and appointments remain pending. Live testing requires a bot token and public HTTPS endpoint.
 
 ## Phase 8 scope
 

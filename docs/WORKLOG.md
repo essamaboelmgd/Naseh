@@ -1,5 +1,12 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · Phase 9 Telegram
+
+- Added private-chat linking with a one-time hashed code, a protected webhook, account-scoped summaries and an explicit expense preview/confirmation. Confirmation locks the user and consumes the draft once. Added opt-in morning summaries and a separate PM2 worker.
+- Added server-only Telegram settings, an explicit webhook setup command, database migration and regenerated API bindings. No bot credentials were supplied. Live delivery remains unverified.
+- Connected web and mobile linking screens. Compared mobile E7 with Figma and added its golden. The code is longer than the sample frame to provide sufficient randomness. The app opens only HTTPS t.me links through the native bridge.
+- Added owner steps in `PHASE-9-TESTING.md` and the master guide. Commands for transfers, debt changes, tasks, appointments and general AI conversation remain open. No external credentials were committed.
+
 ## 2026-12-19 · Codex · Phase 8 Ask Naseh
 
 - Added authenticated assistant endpoints, a Prisma migration, server-side Gemini configuration, consent, quota enforcement, optional history and atomic confirmation/undo for income and expense proposals. Provider tests use a mock. No live key was supplied.
