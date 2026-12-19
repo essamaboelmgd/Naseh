@@ -1,0 +1,116 @@
+import type { Notification } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/errors.js';
+import { addLocalDays, dateKey, startOfToday } from '../../lib/period.js';
+import type { Database } from '../../lib/prisma.js';
+import type { BudgetService } from '../budgets/budgets.service.js';
+
+function present(row: Notification) {
+  return {
+    id: row.id,
+    title: row.title,
+    body: row.body,
+    kind: row.kind,
+    read: row.readAt !== null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function createNotificationService(db: Database, budgets: BudgetService) {
+  async function sync(userId: string) {
+    const today = startOfToday();
+    const [budgetList, prices, recurring, appointments] = await Promise.all([
+      budgets.list(userId),
+      db.priceAlertEvent.findMany({
+        where: { userId },
+        orderBy: { occurredAt: 'desc' },
+        take: 100,
+      }),
+      db.recurringPayment.findMany({
+        where: { userId, archivedAt: null },
+        select: {
+          id: true,
+          name: true,
+          nextDueDate: true,
+          remindDaysBefore: true,
+        },
+      }),
+      db.task.findMany({
+        where: {
+          userId,
+          kind: 'APPOINTMENT',
+          completed: false,
+          dueAt: {
+            gte: today,
+            lt: addLocalDays(today, 1),
+          },
+        },
+        select: { id: true, title: true, dueAt: true },
+      }),
+    ]);
+    const entries = [
+      ...budgetList.budgets
+        .filter((budget) => budget.status !== 'ON_TRACK')
+        .map((budget) => ({
+          userId,
+          sourceKey: `budget:${budget.id}:${budget.range.start}:${budget.status}`,
+          kind: 'BUDGET' as const,
+          title: budget.name,
+          body: budget.status === 'OVER' ? 'عدّيت حد الميزانية' : 'قربت من حد الميزانية',
+        })),
+      ...prices.map((price) => ({
+        userId,
+        sourceKey: `price:${price.id}`,
+        kind: 'PRICE' as const,
+        title: price.symbol,
+        body: 'السعر وصل للحد اللي حددته',
+        createdAt: price.occurredAt,
+      })),
+      ...recurring
+        .filter((item) => item.nextDueDate < addLocalDays(today, item.remindDaysBefore + 1))
+        .map((item) => ({
+          userId,
+          sourceKey: `recurring:${item.id}:${dateKey(item.nextDueDate)}`,
+          kind: 'REMINDER' as const,
+          title: item.name,
+          body: 'تذكير بموعد الدفعة',
+        })),
+      ...appointments.map((item) => ({
+        userId,
+        sourceKey: `appointment:${item.id}:${item.dueAt?.toISOString() ?? ''}`,
+        kind: 'REMINDER' as const,
+        title: item.title,
+        body: 'عندك موعد النهارده',
+      })),
+    ];
+    if (entries.length) await db.notification.createMany({ data: entries, skipDuplicates: true });
+  }
+
+  async function list(userId: string) {
+    await sync(userId);
+    const [rows, unreadCount] = await Promise.all([
+      db.notification.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 100 }),
+      db.notification.count({ where: { userId, readAt: null } }),
+    ]);
+    return { items: rows.map(present), unreadCount };
+  }
+  async function read(userId: string, id: string) {
+    await db.notification.updateMany({
+      where: { id, userId, readAt: null },
+      data: { readAt: new Date() },
+    });
+    const row = await db.notification.findFirst({ where: { id, userId } });
+    if (!row) throw new AppError('NOT_FOUND', 'Notification not found');
+    return present(row);
+  }
+  async function readAll(userId: string) {
+    await sync(userId);
+    await db.notification.updateMany({
+      where: { userId, readAt: null },
+      data: { readAt: new Date() },
+    });
+    return { unreadCount: 0 };
+  }
+  return { list, read, readAll };
+}
+
+export type NotificationService = ReturnType<typeof createNotificationService>;

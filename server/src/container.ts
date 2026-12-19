@@ -2,6 +2,9 @@ import { createCaptureService } from './modules/capture/capture.service.js';
 import { createAssistantService } from './modules/assistant/assistant.service.js';
 import { createTelegramService } from './modules/telegram/telegram.service.js';
 import { createOrganizerService } from './modules/organizer/organizer.service.js';
+import { createDailyReviewService } from './modules/daily-review/daily-review.service.js';
+import { createNotificationService } from './modules/notifications/notifications.service.js';
+import { createFamilyService } from './modules/family/family.service.js';
 import { createGeminiProvider } from './modules/assistant/gemini.js';
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
@@ -97,6 +100,9 @@ export function createContainer(env: Env, db: Database, logger: Logger, override
 
   return {
     organizer: createOrganizerService(db),
+    dailyReview: createDailyReviewService(db),
+    notifications: createNotificationService(db, budgets),
+    family: createFamilyService(db, subscriptions),
     env,
     db,
     logger,

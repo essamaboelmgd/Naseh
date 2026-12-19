@@ -18,6 +18,9 @@ import { accountEndpoints } from './modules/accounts/accounts.routes.js';
 import { assistantEndpoints } from './modules/assistant/assistant.routes.js';
 import { telegramEndpoints } from './modules/telegram/telegram.routes.js';
 import { organizerEndpoints } from './modules/organizer/organizer.routes.js';
+import { dailyReviewEndpoints } from './modules/daily-review/daily-review.routes.js';
+import { notificationEndpoints } from './modules/notifications/notifications.routes.js';
+import { familyEndpoints } from './modules/family/family.routes.js';
 import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
@@ -161,6 +164,9 @@ export function createApp(container: Container) {
         ...assistantEndpoints(container.assistant),
         ...telegramEndpoints(container.telegram),
         ...organizerEndpoints(container.organizer),
+        ...dailyReviewEndpoints(container.dailyReview),
+        ...notificationEndpoints(container.notifications),
+        ...familyEndpoints(container.family),
         ...categoryEndpoints(container.categories),
         ...transactionEndpoints(container.transactions),
         ...captureEndpoints(container.capture),

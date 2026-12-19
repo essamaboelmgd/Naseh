@@ -88,8 +88,77 @@ model User {
   priceAlertEvents  PriceAlertEvent[]
   netWorthSnapshots NetWorthSnapshot[]
   tasks             Task[]
+  dailyReviews      DailyReview[]
+  notifications     Notification[]
+  familyMembership  FamilyMember?
+  ownedFamily       Family? @relation("familyOwner")
 
   @@index([createdAt])
+}
+
+model Family {
+  id              String         @id @default(uuid()) @db.Uuid
+  ownerId         String         @unique @db.Uuid
+  owner           User           @relation("familyOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  name            String         @db.VarChar(60)
+  budget          BigInt
+  currency        String         @db.Char(3)
+  members         FamilyMember[]
+  invitations     FamilyInvite[]
+  createdAt       DateTime       @default(now())
+}
+
+model FamilyMember {
+  id           String   @id @default(uuid()) @db.Uuid
+  familyId     String   @db.Uuid
+  userId       String   @unique @db.Uuid
+  shareSpending Boolean @default(false)
+  joinedAt     DateTime @default(now())
+  family       Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+}
+
+model FamilyInvite {
+  id        String   @id @default(uuid()) @db.Uuid
+  familyId  String   @db.Uuid
+  tokenHash String   @unique @db.Char(64)
+  expiresAt DateTime
+  family    Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+}
+
+model DailyReview {
+  userId String   @db.Uuid
+  day    String   @db.VarChar(10)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completedAt DateTime @default(now())
+
+  @@id([userId, day])
+}
+
+enum NotificationKind {
+  BUDGET
+  PRICE
+  REMINDER
+  GENERAL
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  sourceKey String           @db.VarChar(160)
+  kind      NotificationKind
+  title     String           @db.VarChar(120)
+  body      String           @db.VarChar(500)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceKey])
+  @@index([userId, createdAt(sort: Desc)])
 }
 
 enum TaskKind {

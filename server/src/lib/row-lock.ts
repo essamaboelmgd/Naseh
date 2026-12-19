@@ -1,6 +1,6 @@
 import { Prisma } from '../generated/prisma/client.js';
 
-type LockableTable = 'Transaction' | 'Debt' | 'Goal' | 'Account' | 'Holding' | 'User' | 'Task';
+type LockableTable = 'Transaction' | 'Debt' | 'Goal' | 'Account' | 'Holding' | 'User' | 'Task' | 'Family';
 
 /** Holds a row until the surrounding database transaction ends, so a check and its write cannot interleave. */
 export async function lockRow(tx: Prisma.TransactionClient, table: LockableTable, id: string) {

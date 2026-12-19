@@ -365,6 +365,61 @@ export type Task = {
     currency: string | null;
 };
 
+export type DailyReview = {
+    date: string;
+    streak: number;
+    reviewed: boolean;
+    days: Array<{
+        date: string;
+        reviewed: boolean;
+    }>;
+    transactions: Array<{
+        id: string;
+        title: string | null;
+        type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT' | 'DEBT_OUT' | 'DEBT_IN';
+        amount: number;
+        currency: string;
+    }>;
+};
+
+export type Notification = {
+    id: string;
+    title: string;
+    body: string;
+    kind: 'BUDGET' | 'PRICE' | 'REMINDER' | 'GENERAL';
+    read: boolean;
+    createdAt: string;
+};
+
+export type Family = {
+    id: string;
+    name: string;
+    budget: number;
+    currency: string;
+    spent: number;
+    remaining: number;
+    percent: number;
+    owner: boolean;
+    shareSpending: boolean;
+    memberLimit: number;
+    members: Array<{
+        id: string;
+        name: string;
+        owner: boolean;
+        isMe: boolean;
+        shareSpending: boolean;
+        spent: number;
+    }>;
+    recent: Array<{
+        id: string;
+        memberId: string;
+        title: string | null;
+        type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT' | 'DEBT_OUT' | 'DEBT_IN';
+        amount: number;
+        occurredAt: string;
+    }>;
+};
+
 export type CategoryList = {
     categories: Array<Category>;
 };
@@ -3727,6 +3782,389 @@ export type PatchTasksByIdResponses = {
 };
 
 export type PatchTasksByIdResponse = PatchTasksByIdResponses[keyof PatchTasksByIdResponses];
+
+export type GetDailyReviewData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/daily-review';
+};
+
+export type GetDailyReviewErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetDailyReviewError = GetDailyReviewErrors[keyof GetDailyReviewErrors];
+
+export type GetDailyReviewResponses = {
+    /**
+     * Success
+     */
+    200: DailyReview;
+};
+
+export type GetDailyReviewResponse = GetDailyReviewResponses[keyof GetDailyReviewResponses];
+
+export type PostDailyReviewCompleteData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/daily-review/complete';
+};
+
+export type PostDailyReviewCompleteErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostDailyReviewCompleteError = PostDailyReviewCompleteErrors[keyof PostDailyReviewCompleteErrors];
+
+export type PostDailyReviewCompleteResponses = {
+    /**
+     * Success
+     */
+    200: DailyReview;
+};
+
+export type PostDailyReviewCompleteResponse = PostDailyReviewCompleteResponses[keyof PostDailyReviewCompleteResponses];
+
+export type GetNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/notifications';
+};
+
+export type GetNotificationsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetNotificationsError = GetNotificationsErrors[keyof GetNotificationsErrors];
+
+export type GetNotificationsResponses = {
+    /**
+     * Success
+     */
+    200: {
+        unreadCount: number;
+        items: Array<Notification>;
+    };
+};
+
+export type GetNotificationsResponse = GetNotificationsResponses[keyof GetNotificationsResponses];
+
+export type PatchNotificationsByIdReadData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/notifications/{id}/read';
+};
+
+export type PatchNotificationsByIdReadErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchNotificationsByIdReadError = PatchNotificationsByIdReadErrors[keyof PatchNotificationsByIdReadErrors];
+
+export type PatchNotificationsByIdReadResponses = {
+    /**
+     * Success
+     */
+    200: Notification;
+};
+
+export type PatchNotificationsByIdReadResponse = PatchNotificationsByIdReadResponses[keyof PatchNotificationsByIdReadResponses];
+
+export type PostNotificationsReadAllData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/notifications/read-all';
+};
+
+export type PostNotificationsReadAllErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostNotificationsReadAllError = PostNotificationsReadAllErrors[keyof PostNotificationsReadAllErrors];
+
+export type PostNotificationsReadAllResponses = {
+    /**
+     * Success
+     */
+    200: {
+        unreadCount: number;
+    };
+};
+
+export type PostNotificationsReadAllResponse = PostNotificationsReadAllResponses[keyof PostNotificationsReadAllResponses];
+
+export type DeleteFamilyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/family';
+};
+
+export type DeleteFamilyErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteFamilyError = DeleteFamilyErrors[keyof DeleteFamilyErrors];
+
+export type DeleteFamilyResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteFamilyResponse = DeleteFamilyResponses[keyof DeleteFamilyResponses];
+
+export type GetFamilyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/family';
+};
+
+export type GetFamilyErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetFamilyError = GetFamilyErrors[keyof GetFamilyErrors];
+
+export type GetFamilyResponses = {
+    /**
+     * Success
+     */
+    200: {
+        family: Family | null;
+    };
+};
+
+export type GetFamilyResponse = GetFamilyResponses[keyof GetFamilyResponses];
+
+export type PatchFamilyData = {
+    body?: {
+        name?: string;
+        budget?: number;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/family';
+};
+
+export type PatchFamilyErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchFamilyError = PatchFamilyErrors[keyof PatchFamilyErrors];
+
+export type PatchFamilyResponses = {
+    /**
+     * Success
+     */
+    200: {
+        family: Family | null;
+    };
+};
+
+export type PatchFamilyResponse = PatchFamilyResponses[keyof PatchFamilyResponses];
+
+export type PostFamilyData = {
+    body?: {
+        name: string;
+        budget: number;
+        currency: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/family';
+};
+
+export type PostFamilyErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostFamilyError = PostFamilyErrors[keyof PostFamilyErrors];
+
+export type PostFamilyResponses = {
+    /**
+     * Success
+     */
+    201: {
+        family: Family | null;
+    };
+};
+
+export type PostFamilyResponse = PostFamilyResponses[keyof PostFamilyResponses];
+
+export type PostFamilyInviteData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/family/invite';
+};
+
+export type PostFamilyInviteErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostFamilyInviteError = PostFamilyInviteErrors[keyof PostFamilyInviteErrors];
+
+export type PostFamilyInviteResponses = {
+    /**
+     * Success
+     */
+    200: {
+        code: string;
+        expiresAt: string;
+    };
+};
+
+export type PostFamilyInviteResponse = PostFamilyInviteResponses[keyof PostFamilyInviteResponses];
+
+export type PostFamilyJoinData = {
+    body?: {
+        code: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/family/join';
+};
+
+export type PostFamilyJoinErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostFamilyJoinError = PostFamilyJoinErrors[keyof PostFamilyJoinErrors];
+
+export type PostFamilyJoinResponses = {
+    /**
+     * Success
+     */
+    200: {
+        family: Family | null;
+    };
+};
+
+export type PostFamilyJoinResponse = PostFamilyJoinResponses[keyof PostFamilyJoinResponses];
+
+export type PatchFamilySharingData = {
+    body?: {
+        shareSpending: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/family/sharing';
+};
+
+export type PatchFamilySharingErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchFamilySharingError = PatchFamilySharingErrors[keyof PatchFamilySharingErrors];
+
+export type PatchFamilySharingResponses = {
+    /**
+     * Success
+     */
+    200: {
+        family: Family | null;
+    };
+};
+
+export type PatchFamilySharingResponse = PatchFamilySharingResponses[keyof PatchFamilySharingResponses];
+
+export type DeleteFamilyMembershipData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/family/membership';
+};
+
+export type DeleteFamilyMembershipErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteFamilyMembershipError = DeleteFamilyMembershipErrors[keyof DeleteFamilyMembershipErrors];
+
+export type DeleteFamilyMembershipResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteFamilyMembershipResponse = DeleteFamilyMembershipResponses[keyof DeleteFamilyMembershipResponses];
+
+export type DeleteFamilyMembersByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/family/members/{id}';
+};
+
+export type DeleteFamilyMembersByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteFamilyMembersByIdError = DeleteFamilyMembersByIdErrors[keyof DeleteFamilyMembersByIdErrors];
+
+export type DeleteFamilyMembersByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteFamilyMembersByIdResponse = DeleteFamilyMembersByIdResponses[keyof DeleteFamilyMembersByIdResponses];
 
 export type GetCategoriesData = {
     body?: never;
