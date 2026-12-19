@@ -6406,6 +6406,11 @@
                 "type": "string",
                 "format": "date-time",
                 "description": "When it was bought; defaults to now"
+              },
+              "accountId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Explicit EGP account purchase or sale; omitted for tracking only"
               }
             },
             "required": [
@@ -6459,6 +6464,11 @@
                 "type": "string",
                 "format": "date-time",
                 "description": "When it was bought; defaults to now"
+              },
+              "accountId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Explicit EGP account purchase or sale; omitted for tracking only"
               }
             },
             "required": [
@@ -6513,6 +6523,11 @@
                 "type": "string",
                 "format": "date-time",
                 "description": "When it was bought; defaults to now"
+              },
+              "accountId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Explicit EGP account purchase or sale; omitted for tracking only"
               }
             },
             "required": [
@@ -6579,7 +6594,8 @@
               "startDate",
               "endDate",
               "payoutFrequency"
-            ]
+            ],
+            "additionalProperties": false
           },
           {
             "type": "object",
@@ -6619,7 +6635,8 @@
               "kind",
               "name",
               "manualValue"
-            ]
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -6654,6 +6671,14 @@
               "BUY",
               "SELL"
             ]
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Account that funded or received this trade"
           },
           "quantity": {
             "type": "string"
@@ -6765,6 +6790,11 @@
       "HoldingTradeInput": {
         "type": "object",
         "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Explicit EGP account purchase or sale; omitted for tracking only"
+          },
           "quantity": {
             "type": "string",
             "pattern": "^(\\d{1,10})(?:\\.(\\d{1,8}))?$",
@@ -13062,7 +13092,7 @@
         "tags": [
           "Holdings"
         ],
-        "summary": "Delete a holding and its trades",
+        "summary": "Delete a holding and its trades when none are account-linked",
         "security": [
           {
             "bearer": []

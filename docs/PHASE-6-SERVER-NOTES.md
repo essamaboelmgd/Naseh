@@ -104,7 +104,7 @@ All divisions round half away from zero (`divRound`), once, at the last step.
 
 ## 4. Assumptions to confirm
 
-1. **Buying and selling do not move account balances.** Same envelope model as goals. If the user pays for gold from the bank and does not also record the payment, net worth counts both. The clients should offer to record the matching expense or transfer. Same for certificate payouts: interest paid out leaves the certificate's value and only reaches net worth if the user records it as income.
+1. **Gold, stock and crypto trades can move an account balance.** Pass `accountId` on creation, buy or sell to debit or credit an active EGP account owned by the user. The profile must also use EGP. Linked trades do not count as income or spending. Omitting the account records the holding only, so the owner must reconcile the account separately. Certificates and manual assets remain unlinked. Linked holdings cannot be financially corrected or deleted through the API. Account deletion and changing the profile away from EGP are blocked while linked trades exist. Trade reversal and request idempotency are still open work. Certificate payouts reach an account when recorded separately as income.
 2. **Certificate value excludes paid interest** (design shows 50,000 for a 50,000 certificate). Interest uses 365 days a year; simple interest, no compounding. The advertised payout is nominal (rate / 12 per month) while accrual is by actual days, so a 31-day month accrues slightly more than the nominal payout.
 3. **Matured certificates stay in net worth at principal** until the user closes them (`PATCH { closed: true }`) because the money has not yet been recorded in an account.
 4. **A future-dated certificate counts at its principal** with status `PENDING`.

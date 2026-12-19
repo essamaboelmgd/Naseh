@@ -3,6 +3,7 @@ import {
   addLocalDays,
   addLocalMonths,
   dateKey,
+  daysBetween,
   localDate,
   startOfToday,
 } from '../src/lib/period.js';
@@ -227,7 +228,10 @@ describe('net worth totals', () => {
     });
     await s.m.holding({ kind: 'STOCK', symbol: 'COMI', quantity: '10', averageCost: 8_000 });
     const body = await overview(s);
-    const unpaid = interestForDays(5_000_000n, 2700, 47) - interestForDays(5_000_000n, 2700, 31);
+    const start = addLocalDays(startOfToday(), -47);
+    const paidDays = daysBetween(start, addLocalMonths(start, 1, localDate(start).day));
+    const unpaid =
+      interestForDays(5_000_000n, 2700, 47) - interestForDays(5_000_000n, 2700, paidDays);
     const cert = body.allocation.find((entry: { class: string }) => entry.class === 'CERTIFICATE');
     expect(cert.total).toBe(5_000_000 + Number(unpaid));
     expect(body.pricesStale).toBe(true);

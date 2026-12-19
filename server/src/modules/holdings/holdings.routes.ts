@@ -63,7 +63,7 @@ export function holdingEndpoints(holdings: HoldingService) {
       method: 'delete',
       path: '/holdings/:id',
       tag,
-      summary: 'Delete a holding and its trades',
+      summary: 'Delete a holding and its trades when none are account-linked',
       access: 'user',
       params: idParams,
       response: null,

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { addLocalDays, dateKey, startOfToday } from '../src/lib/period.js';
+import {
+  addLocalDays,
+  addLocalMonths,
+  dateKey,
+  daysBetween,
+  localDate,
+  startOfToday,
+} from '../src/lib/period.js';
 import { interestForDays } from '../src/modules/holdings/certificates.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
@@ -348,7 +355,11 @@ describe('certificates', () => {
   it('values principal plus interest not yet paid out, by actual days', async () => {
     const { m } = await setup();
     const cert = await m.holding(certificate());
-    const unpaid = interestForDays(5_000_000n, 2700, 47) - interestForDays(5_000_000n, 2700, 31);
+    const start = addLocalDays(startOfToday(), -47);
+    const anchor = localDate(start).day;
+    const paidDays = daysBetween(start, addLocalMonths(start, 1, anchor));
+    const unpaid =
+      interestForDays(5_000_000n, 2700, 47) - interestForDays(5_000_000n, 2700, paidDays);
     expect(cert).toMatchObject({
       kind: 'CERTIFICATE',
       costBasis: 5_000_000,
@@ -366,7 +377,7 @@ describe('certificates', () => {
       unpaidInterest: Number(unpaid),
       daysToMaturity: 318,
     });
-    expect(cert.certificate.nextPayoutDate).toBe(inDays(-47 + 61));
+    expect(cert.certificate.nextPayoutDate).toBe(dateKey(addLocalMonths(start, 2, anchor)));
   });
 
   it('accrues nothing before it starts and nothing past maturity', async () => {
@@ -649,5 +660,106 @@ describe('free plan quota', () => {
       .expect(200);
     await m.holding({ kind: 'OTHER', name: 'سابع', manualValue: 5_000 });
     expect(user.bearer).toBeTruthy();
+  });
+});
+describe('account-linked holding trades', () => {
+  it('moves cash once, preserves net worth at cost, and excludes trades from income and spending', async () => {
+    const { m, f } = await setup();
+    const accountId = await f.account({ openingBalance: 100_000 });
+    const asset = await m.holding(
+      stock({
+        quantity: '10',
+        averageCost: undefined,
+        totalCost: 20_000,
+        accountId,
+        boughtAt: addLocalDays(new Date(), -2).toISOString(),
+      }),
+    );
+    const path = `/v1/holdings/${asset.id}`;
+    expect(await f.balance(accountId)).toBe(80_000);
+    const detail = await m.auth(http.get(path)).expect(200);
+    expect(detail.body.trades[0]).toMatchObject({ accountId, type: 'BUY', amount: 20_000 });
+    await m
+      .auth(http.post(path + '/buy'))
+      .send({ quantity: '5', totalAmount: 10_000, accountId })
+      .expect(201);
+    const sale = await m
+      .auth(http.post(path + '/sell'))
+      .send({ quantity: '5', totalAmount: 12_000, accountId })
+      .expect(201);
+    expect(sale.body.holding).toMatchObject({
+      quantity: '10',
+      costBasis: 20_000,
+      realizedProfit: 2_000,
+    });
+    expect(await f.balance(accountId)).toBe(82_000);
+    const account = await f.auth(http.get(`/v1/accounts/${accountId}`)).expect(200);
+    expect(account.body.history.at(-2).balance).toBe(80_000);
+    expect(account.body.history.at(-1).balance).toBe(82_000);
+    const transactions = await f.auth(http.get('/v1/transactions')).expect(200);
+    expect(transactions.body.totals).toMatchObject({ spending: 0, income: 0 });
+    const netWorth = await f.auth(http.get('/v1/net-worth')).expect(200);
+    expect(netWorth.body.netWorth).toBe(102_000);
+    await m.auth(http.patch(path)).send({ note: 'updated' }).expect(200);
+    await m.auth(http.patch(path)).send({ quantity: '11' }).expect(409);
+    await m.auth(http.delete(path)).expect(409);
+    await f.auth(http.delete(`/v1/accounts/${accountId}`)).expect(409);
+    await f.auth(http.patch('/v1/me')).send({ currency: 'USD' }).expect(409);
+    expect(await f.balance(accountId)).toBe(82_000);
+  });
+
+  it('rolls back invalid links and supports tracking-only trades', async () => {
+    const { m, f } = await setup();
+    const other = await signIn('01012341234');
+    const foreign = await finance(http, other.bearer).account();
+    const usd = await f.account({ currency: 'USD' });
+    const archived = await f.account();
+    await f
+      .auth(http.patch(`/v1/accounts/${archived}`))
+      .send({ archived: true })
+      .expect(200);
+    await m.addHolding(stock({ accountId: foreign })).expect(404);
+    await m.addHolding(stock({ accountId: usd })).expect(400);
+    await m.addHolding(stock({ accountId: archived })).expect(404);
+    const asset = await m.holding(stock());
+    const path = `/v1/holdings/${asset.id}`;
+    await m
+      .auth(http.post(path + '/buy'))
+      .send({ quantity: '1', totalAmount: 100, accountId: foreign })
+      .expect(404);
+    await m
+      .auth(http.post(path + '/sell'))
+      .send({ quantity: '1', totalAmount: 100, accountId: usd })
+      .expect(400);
+    const detail = await m.auth(http.get(path)).expect(200);
+    expect(detail.body.holding.quantity).toBe('40');
+    expect(detail.body.trades).toHaveLength(1);
+    expect(detail.body.trades[0].accountId).toBeNull();
+    await m.auth(http.delete(path)).expect(204);
+  });
+
+  it('serializes competing sales and concurrent buys', async () => {
+    const { m, f } = await setup();
+    const accountId = await f.account({ openingBalance: 100_000 });
+    const asset = await m.holding(
+      stock({ quantity: '10', averageCost: undefined, totalCost: 10_000, accountId }),
+    );
+    const path = `/v1/holdings/${asset.id}`;
+    const buy = () =>
+      m.auth(http.post(path + '/buy')).send({ quantity: '1', totalAmount: 1000, accountId });
+    const buys = await Promise.all([buy(), buy()]);
+    expect(buys.map((response) => response.status)).toEqual([201, 201]);
+    const sell = () =>
+      m.auth(http.post(path + '/sell')).send({ quantity: '8', totalAmount: 9000, accountId });
+    const sales = await Promise.all([sell(), sell()]);
+    expect(sales.map((response) => response.status).sort()).toEqual([201, 400]);
+    const detail = await m.auth(http.get(path)).expect(200);
+    expect(detail.body.holding).toMatchObject({
+      quantity: '4',
+      costBasis: 4000,
+      realizedProfit: 1000,
+    });
+    expect(detail.body.trades).toHaveLength(4);
+    expect(await f.balance(accountId)).toBe(97_000);
   });
 });

@@ -1,4 +1,4 @@
-import type { Account } from '../../generated/prisma/client.js';
+import type { Account, Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
 import { lockRow } from '../../lib/row-lock.js';
@@ -66,20 +66,22 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     return account.openingBalance + (moved.get(account.id) ?? 0n);
   }
 
-  async function list(userId: string, includeArchived = false) {
-    const user = await db.user.findUniqueOrThrow({
+  async function list(
+    userId: string,
+    includeArchived = false,
+    client: Prisma.TransactionClient = db,
+  ) {
+    const user = await client.user.findUniqueOrThrow({
       where: { id: userId },
       select: { currency: true, salaryDay: true },
     });
     const period = periodContaining(new Date(), user.salaryDay ?? 1);
-    const [accounts, moved, movedThisPeriod] = await Promise.all([
-      db.account.findMany({
-        where: { userId, ...(includeArchived ? {} : { archivedAt: null }) },
-        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-      }),
-      movements(db, userId),
-      movements(db, userId, period.start),
-    ]);
+    const accounts = await client.account.findMany({
+      where: { userId, ...(includeArchived ? {} : { archivedAt: null }) },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    });
+    const moved = await movements(client, userId);
+    const movedThisPeriod = await movements(client, userId, period.start);
 
     const presented = accounts.map((account) =>
       presentAccount(account, account.openingBalance + (moved.get(account.id) ?? 0n)),
@@ -137,12 +139,21 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
       },
     });
 
+    const trades = await db.holdingTrade.findMany({
+      where: { accountId: id, holding: { userId }, occurredAt: { gte: firstDay } },
+    });
     const history = Array.from({ length: HISTORY_DAYS }, (_, index) => {
       const dayEnd = addLocalDays(firstDay, index + 1);
       const later = recent
         .filter((tx) => tx.occurredAt >= dayEnd)
         .reduce((sum, tx) => sum + effectOn(tx, id), 0n);
-      return { date: dateKey(addLocalDays(firstDay, index)), balance: toNumber(balance - later) };
+      const laterTrades = trades
+        .filter((trade) => trade.occurredAt >= dayEnd)
+        .reduce((sum, trade) => sum + (trade.type === 'BUY' ? -trade.amount : trade.amount), 0n);
+      return {
+        date: dateKey(addLocalDays(firstDay, index)),
+        balance: toNumber(balance - later - laterTrades),
+      };
     });
 
     return { account: presentAccount(account, balance), history };
@@ -215,18 +226,25 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
   }
 
   async function remove(userId: string, id: string) {
-    await owned(userId, id);
-    const transfers = await db.transaction.count({
-      where: { type: 'TRANSFER', OR: [{ accountId: id }, { toAccountId: id }] },
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Account', id);
+      if (!(await tx.account.findFirst({ where: { id, userId } })))
+        throw new AppError('NOT_FOUND', 'Account not found');
+      if (await tx.holdingTrade.count({ where: { accountId: id } })) {
+        throw new AppError('CONFLICT', 'This account has holding trades. Archive it instead');
+      }
+      const transfers = await tx.transaction.count({
+        where: { type: 'TRANSFER', OR: [{ accountId: id }, { toAccountId: id }] },
+      });
+      if (transfers > 0) {
+        throw new AppError(
+          'CONFLICT',
+          'This account has transfers. Archive it instead; deleting would change the other account',
+          { reason: 'HAS_TRANSFERS', count: transfers },
+        );
+      }
+      await tx.account.delete({ where: { id } });
     });
-    if (transfers > 0) {
-      throw new AppError(
-        'CONFLICT',
-        'This account has transfers. Archive it instead; deleting would change the other account',
-        { reason: 'HAS_TRANSFERS', count: transfers },
-      );
-    }
-    await db.account.delete({ where: { id } });
   }
 
   async function adjust(userId: string, id: string, target: number) {

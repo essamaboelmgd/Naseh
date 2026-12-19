@@ -1,3 +1,4 @@
+import type { Prisma } from '../../generated/prisma/client.js';
 import type { z } from 'zod';
 import { toNumber, ratioBp } from '../../lib/money.js';
 import {
@@ -81,8 +82,13 @@ interface Dependencies {
 }
 
 export function createNetWorthService({ db, accounts, recurring, holdings, prices }: Dependencies) {
-  async function accountParts(userId: string, currency: string, now: Date) {
-    const { accounts: rows } = await accounts.list(userId);
+  async function accountParts(
+    userId: string,
+    currency: string,
+    now: Date,
+    client: Prisma.TransactionClient,
+  ) {
+    const { accounts: rows } = await accounts.list(userId, false, client);
     const counted = rows.filter((row) => !row.excludeFromTotal);
     const sameCurrency = counted.filter((row) => row.currency === currency);
     const positive = sameCurrency.filter((row) => row.balance > 0);
@@ -168,16 +174,22 @@ export function createNetWorthService({ db, accounts, recurring, holdings, price
 
   /** Everything the user owns and owes right now. */
   async function position(userId: string, now: Date) {
-    const user = await db.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { currency: true },
-    });
     const market = await prices.market(now);
-    const [cash, debt, installments, open] = await Promise.all([
-      accountParts(userId, user.currency, now),
+    const { user, cash, open } = await db.$transaction(
+      async (tx) => {
+        const user = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { currency: true },
+        });
+        const cash = await accountParts(userId, user.currency, now, tx);
+        const open = await holdings.openHoldings(userId, market, tx);
+        return { user, cash, open };
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
+    const [debt, installments] = await Promise.all([
       debtParts(userId, user.currency),
       installmentItems(userId, user.currency),
-      holdings.openHoldings(userId, market),
     ]);
 
     const totals = new Map<AssetClass, { total: number; count: number }>();

@@ -85,6 +85,11 @@ export const tradeSchema = z
   .object({
     id: z.uuid(),
     type: tradeType,
+    accountId: z
+      .uuid()
+      .nullable()
+      .optional()
+      .describe('Account that funded or received this trade'),
     quantity: z.string(),
     amount: money.describe('Total paid or received'),
     unitPrice: money.describe('Average price per unit of this trade'),
@@ -162,6 +167,10 @@ const cryptoSymbol = z
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9]{2,10}$/, 'Use the coin symbol, for example BTC');
+const linkedAccount = z
+  .uuid()
+  .optional()
+  .describe('Explicit EGP account purchase or sale; omitted for tracking only');
 const bought = isoDate.optional().describe('When it was bought; defaults to now');
 
 export const createHoldingBody = z
@@ -176,6 +185,7 @@ export const createHoldingBody = z
         ...costFields,
         note: note.nullish(),
         boughtAt: bought,
+        accountId: linkedAccount,
       })
       .refine(exactlyOneCost.check, exactlyOneCost.options),
     z
@@ -187,6 +197,7 @@ export const createHoldingBody = z
         ...costFields,
         note: note.nullish(),
         boughtAt: bought,
+        accountId: linkedAccount,
       })
       .refine(exactlyOneCost.check, exactlyOneCost.options),
     z
@@ -198,9 +209,10 @@ export const createHoldingBody = z
         ...costFields,
         note: note.nullish(),
         boughtAt: bought,
+        accountId: linkedAccount,
       })
       .refine(exactlyOneCost.check, exactlyOneCost.options),
-    z.object({
+    z.strictObject({
       kind: z.literal('CERTIFICATE'),
       name,
       principal: amountSchema,
@@ -210,7 +222,7 @@ export const createHoldingBody = z
       payoutFrequency,
       note: note.nullish(),
     }),
-    z.object({
+    z.strictObject({
       kind: z.enum(['REAL_ESTATE', 'OTHER']),
       name,
       manualValue: amountSchema.describe('What it is worth today, by the owner’s estimate'),
@@ -244,6 +256,7 @@ export const updateHoldingBody = z
   .meta({ id: 'UpdateHolding' });
 
 const tradeFields = {
+  accountId: linkedAccount,
   quantity: quantitySchema,
   unitPrice: amountSchema.optional().describe('Piastres per unit; give this or totalAmount'),
   totalAmount: amountSchema.optional().describe('Total paid or received, piastres'),

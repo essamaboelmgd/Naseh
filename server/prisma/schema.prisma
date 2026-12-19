@@ -231,6 +231,7 @@ model Account {
   splits       SplitBill[]
   payments     DebtPayment[]
   goalEntries  GoalContribution[]
+  holdingTrades HoldingTrade[]
 
   @@index([userId])
 }
@@ -724,6 +725,7 @@ model Holding {
 model HoldingTrade {
   id             String    @id @default(uuid()) @db.Uuid
   holdingId      String    @db.Uuid
+  accountId      String?   @db.Uuid
   type           TradeType
   quantity       BigInt
   amount         BigInt
@@ -732,7 +734,9 @@ model HoldingTrade {
   createdAt      DateTime  @default(now())
 
   holding Holding @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  account Account? @relation(fields: [accountId], references: [id], onDelete: NoAction)
 
+  @@index([accountId, occurredAt])
   @@index([holdingId, occurredAt(sort: Desc)])
 }
 

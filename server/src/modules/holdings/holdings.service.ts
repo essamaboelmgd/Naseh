@@ -1,8 +1,9 @@
 import type { z } from 'zod';
 import type { Holding, HoldingTrade, Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
-import { divRound, ratioBp, toNumber } from '../../lib/money.js';
+import { MAX_AMOUNT, divRound, ratioBp, toNumber } from '../../lib/money.js';
 import { dateKey, parseDateKey } from '../../lib/period.js';
+import { lockRow } from '../../lib/row-lock.js';
 import type { Database } from '../../lib/prisma.js';
 import type { Market } from '../prices/market.js';
 import type { PriceBook } from '../prices/prices.service.js';
@@ -64,6 +65,11 @@ const costOf = (
   }
   return undefined;
 };
+
+function assertSupportedCost(amount: bigint) {
+  if (amount > BigInt(MAX_AMOUNT))
+    invalid('totalAmount', 'TOO_LARGE', 'Amount exceeds the supported maximum');
+}
 
 const averageOf = (row: Holding): bigint | null =>
   row.quantity && row.quantity > 0n && row.costBasis !== null
@@ -139,6 +145,7 @@ function presentTrade(trade: HoldingTrade) {
   return {
     id: trade.id,
     type: trade.type,
+    accountId: trade.accountId,
     quantity: formatQuantity(trade.quantity),
     amount: toNumber(trade.amount),
     unitPrice: toNumber(divRound(trade.amount * QUANTITY_SCALE, trade.quantity)),
@@ -189,17 +196,55 @@ interface Dependencies {
 }
 
 export function createHoldingService({ db, subscriptions, prices }: Dependencies) {
-  async function owned(userId: string, id: string) {
-    const row = await db.holding.findFirst({ where: { id, userId } });
+  async function owned(userId: string, id: string, client: Prisma.TransactionClient = db) {
+    const row = await client.holding.findFirst({ where: { id, userId } });
     if (!row) throw new AppError('NOT_FOUND', 'Holding not found');
     return row;
   }
 
+  async function linkedAccount(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    accountId: string | undefined,
+    amount: bigint,
+  ) {
+    if (!accountId) return;
+    if (amount <= 0n || amount > BigInt(MAX_AMOUNT)) {
+      invalid(
+        'accountId',
+        'INVALID_AMOUNT',
+        'An account-linked trade requires a positive supported amount',
+      );
+    }
+    await lockRow(tx, 'Account', accountId);
+    const account = await tx.account.findFirst({
+      where: { id: accountId, userId, archivedAt: null },
+    });
+    if (!account) throw new AppError('NOT_FOUND', 'Active account not found');
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { currency: true },
+    });
+    if (account.currency !== 'EGP' || user.currency !== 'EGP') {
+      invalid(
+        'accountId',
+        'CURRENCY_MISMATCH',
+        'Account-linked holdings require an EGP account and profile',
+      );
+    }
+  }
+
+  async function assertUnlinked(tx: Prisma.TransactionClient, id: string) {
+    if (await tx.holdingTrade.count({ where: { holdingId: id, accountId: { not: null } } })) {
+      throw new AppError('CONFLICT', 'This holding has account-linked trades');
+    }
+  }
+
   const openCount = (userId: string) => db.holding.count({ where: { userId, closedAt: null } });
 
-  async function realizedByHolding(holdingIds: string[]) {
+  async function realizedByHolding(holdingIds: string[], client: Prisma.TransactionClient = db) {
     if (holdingIds.length === 0) return new Map<string, bigint>();
-    const sums = await db.holdingTrade.groupBy({
+    const sums = await client.holdingTrade.groupBy({
       by: ['holdingId'],
       where: { holdingId: { in: holdingIds }, type: 'SELL' },
       _sum: { realizedProfit: true },
@@ -207,18 +252,29 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     return new Map(sums.map((entry) => [entry.holdingId, entry._sum.realizedProfit ?? 0n]));
   }
 
-  async function presentAll(rows: Holding[], market: Market) {
-    const realized = await realizedByHolding(rows.map((row) => row.id));
+  async function presentAll(
+    rows: Holding[],
+    market: Market,
+    client: Prisma.TransactionClient = db,
+  ) {
+    const realized = await realizedByHolding(
+      rows.map((row) => row.id),
+      client,
+    );
     return rows.map((row) => presentHolding(row, market, realized.get(row.id) ?? 0n));
   }
 
   /** Every open holding, valued. Net worth and the gold screen read this. */
-  async function openHoldings(userId: string, market: Market) {
-    const rows = await db.holding.findMany({
+  async function openHoldings(
+    userId: string,
+    market: Market,
+    client: Prisma.TransactionClient = db,
+  ) {
+    const rows = await client.holding.findMany({
       where: { userId, closedAt: null },
       orderBy: { createdAt: 'asc' },
     });
-    return presentAll(rows, market);
+    return presentAll(rows, market, client);
   }
 
   async function list(userId: string, kinds: Holding['kind'][], includeClosed: boolean) {
@@ -325,20 +381,32 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
 
   async function create(userId: string, input: CreateInput) {
     if ('boughtAt' in input) assertNotFuture(input.boughtAt, 'boughtAt');
-    await subscriptions.assertWithinQuota(userId, 'holdings', await openCount(userId));
     const data = buildData(userId, input);
-    const row = await db.holding.create({ data });
-    if (isQuantityKind(row.kind) && row.quantity !== null) {
-      await db.holdingTrade.create({
-        data: {
-          holdingId: row.id,
-          type: 'BUY',
-          quantity: row.quantity,
-          amount: row.costBasis ?? 0n,
-          occurredAt: row.createdAt,
-        },
-      });
-    }
+    if (typeof data.costBasis === 'bigint') assertSupportedCost(data.costBasis);
+    const row = await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      await subscriptions.assertWithinQuota(
+        userId,
+        'holdings',
+        await tx.holding.count({ where: { userId, closedAt: null } }),
+      );
+      const created = await tx.holding.create({ data });
+      if (isQuantityKind(created.kind) && created.quantity !== null) {
+        const accountId = 'accountId' in input ? input.accountId : undefined;
+        await linkedAccount(tx, userId, accountId, created.costBasis ?? 0n);
+        await tx.holdingTrade.create({
+          data: {
+            holdingId: created.id,
+            accountId,
+            type: 'BUY',
+            quantity: created.quantity,
+            amount: created.costBasis ?? 0n,
+            occurredAt: created.createdAt,
+          },
+        });
+      }
+      return created;
+    });
     return (await detail(userId, row.id)).holding;
   }
 
@@ -390,45 +458,62 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
-    const row = await owned(userId, id);
-    if (row.closedAt && input.closed !== false) {
-      throw new AppError('CONFLICT', 'This holding is closed');
-    }
-    assertAllowed(row, input);
-    if (input.closed === false && row.closedAt) {
-      await subscriptions.assertWithinQuota(userId, 'holdings', await openCount(userId));
-    }
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Holding', id);
+      const row = await owned(userId, id, tx);
+      if (
+        input.quantity !== undefined ||
+        input.averageCost !== undefined ||
+        input.totalCost !== undefined
+      )
+        await assertUnlinked(tx, id);
+      if (row.closedAt && input.closed !== false) {
+        throw new AppError('CONFLICT', 'This holding is closed');
+      }
+      assertAllowed(row, input);
+      if (input.closed === false && row.closedAt) {
+        await subscriptions.assertWithinQuota(userId, 'holdings', await openCount(userId));
+      }
 
-    const data: Prisma.HoldingUpdateInput = {
-      ...(input.name === undefined ? {} : { name: input.name }),
-      ...(input.note === undefined ? {} : { note: input.note }),
-      ...(row.kind === 'CERTIFICATE' ? certificateChanges(row, input) : {}),
-      ...(input.closed === undefined ? {} : { closedAt: input.closed ? new Date() : null }),
-    };
-    if (input.manualValue !== undefined) {
-      data.manualValue = BigInt(input.manualValue);
-      data.valueUpdatedAt = new Date();
-    }
-    if (isQuantityKind(row.kind)) {
-      const quantity =
-        input.quantity === undefined ? row.quantity : quantityFor(input.quantity, row);
-      if (input.quantity !== undefined) data.quantity = quantity;
-      const cost = costOf(quantity ?? 0n, input);
-      if (cost !== undefined) data.costBasis = cost;
-    } else if (isManualKind(row.kind) && input.totalCost !== undefined) {
-      data.costBasis = BigInt(input.totalCost);
-    }
-    await db.holding.update({ where: { id }, data });
+      const data: Prisma.HoldingUpdateInput = {
+        ...(input.name === undefined ? {} : { name: input.name }),
+        ...(input.note === undefined ? {} : { note: input.note }),
+        ...(row.kind === 'CERTIFICATE' ? certificateChanges(row, input) : {}),
+        ...(input.closed === undefined ? {} : { closedAt: input.closed ? new Date() : null }),
+      };
+      if (input.manualValue !== undefined) {
+        data.manualValue = BigInt(input.manualValue);
+        data.valueUpdatedAt = new Date();
+      }
+      if (isQuantityKind(row.kind)) {
+        const quantity =
+          input.quantity === undefined ? row.quantity : quantityFor(input.quantity, row);
+        if (input.quantity !== undefined) data.quantity = quantity;
+        const cost = costOf(quantity ?? 0n, input);
+        if (cost !== undefined) {
+          assertSupportedCost(cost);
+          data.costBasis = cost;
+        }
+      } else if (isManualKind(row.kind) && input.totalCost !== undefined) {
+        data.costBasis = BigInt(input.totalCost);
+      }
+      await tx.holding.update({ where: { id }, data });
+    });
     return (await detail(userId, id)).holding;
   }
 
   async function remove(userId: string, id: string) {
-    await owned(userId, id);
-    await db.holding.delete({ where: { id } });
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Holding', id);
+      await owned(userId, id, tx);
+      await assertUnlinked(tx, id);
+      await tx.holding.delete({ where: { id } });
+    });
   }
 
-  async function quantityHolding(userId: string, id: string) {
-    const row = await owned(userId, id);
+  async function quantityHolding(userId: string, id: string, tx: Prisma.TransactionClient) {
+    await lockRow(tx, 'Holding', id);
+    const row = await owned(userId, id, tx);
     if (!isQuantityKind(row.kind) || row.quantity === null) {
       invalid('holding', 'NOT_ALLOWED', 'Only gold, stocks and crypto are bought and sold');
     }
@@ -443,58 +528,67 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
 
   async function buy(userId: string, id: string, input: TradeInput) {
     assertNotFuture(input.occurredAt, 'occurredAt');
-    const row = await quantityHolding(userId, id);
-    const quantity = quantityFor(input.quantity, row);
-    const amount = tradeAmount(quantity, input);
-    await db.$transaction([
-      db.holding.update({
+    await db.$transaction(async (tx) => {
+      if (input.accountId) await lockRow(tx, 'User', userId);
+      const row = await quantityHolding(userId, id, tx);
+      const quantity = quantityFor(input.quantity, row);
+      const amount = tradeAmount(quantity, input);
+      quantityFor(formatQuantity(row.quantity + quantity), row);
+      assertSupportedCost((row.costBasis ?? 0n) + amount);
+      await linkedAccount(tx, userId, input.accountId, amount);
+      await tx.holding.update({
         where: { id },
         data: { quantity: row.quantity + quantity, costBasis: (row.costBasis ?? 0n) + amount },
-      }),
-      db.holdingTrade.create({
+      });
+      await tx.holdingTrade.create({
         data: {
           holdingId: id,
+          accountId: input.accountId,
           type: 'BUY',
           quantity,
           amount,
           occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
         },
-      }),
-    ]);
+      });
+    });
     return detail(userId, id);
   }
 
   async function sell(userId: string, id: string, input: TradeInput) {
     assertNotFuture(input.occurredAt, 'occurredAt');
-    const row = await quantityHolding(userId, id);
-    const quantity = quantityFor(input.quantity, row);
-    if (quantity > row.quantity) {
-      invalid('quantity', 'EXCEEDS_HELD', 'You cannot sell more than you hold');
-    }
-    const proceeds = tradeAmount(quantity, input);
-    const cost = row.costBasis ?? 0n;
-    const costSold = quantity === row.quantity ? cost : divRound(cost * quantity, row.quantity);
-    const remaining = row.quantity - quantity;
-    await db.$transaction([
-      db.holding.update({
+    await db.$transaction(async (tx) => {
+      if (input.accountId) await lockRow(tx, 'User', userId);
+      const row = await quantityHolding(userId, id, tx);
+      const quantity = quantityFor(input.quantity, row);
+      if (quantity > row.quantity) {
+        invalid('quantity', 'EXCEEDS_HELD', 'You cannot sell more than you hold');
+      }
+      const proceeds = tradeAmount(quantity, input);
+      assertSupportedCost(proceeds);
+      const cost = row.costBasis ?? 0n;
+      const costSold = quantity === row.quantity ? cost : divRound(cost * quantity, row.quantity);
+      const remaining = row.quantity - quantity;
+      await linkedAccount(tx, userId, input.accountId, proceeds);
+      await tx.holding.update({
         where: { id },
         data: {
           quantity: remaining,
           costBasis: cost - costSold,
           closedAt: remaining === 0n ? new Date() : null,
         },
-      }),
-      db.holdingTrade.create({
+      });
+      await tx.holdingTrade.create({
         data: {
           holdingId: id,
+          accountId: input.accountId,
           type: 'SELL',
           quantity,
           amount: proceeds,
           realizedProfit: proceeds - costSold,
           occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
         },
-      }),
-    ]);
+      });
+    });
     return detail(userId, id);
   }
 

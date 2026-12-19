@@ -968,7 +968,7 @@ export const postHoldings = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
- * Delete a holding and its trades
+ * Delete a holding and its trades when none are account-linked
  */
 export const deleteHoldingsById = <ThrowOnError extends boolean = false>(options: Options<DeleteHoldingsByIdData, ThrowOnError>): RequestResult<DeleteHoldingsByIdResponses, DeleteHoldingsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteHoldingsByIdResponses, DeleteHoldingsByIdErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

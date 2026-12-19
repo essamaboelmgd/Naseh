@@ -42,6 +42,7 @@ export async function movements(
   since?: Date,
 ): Promise<Map<string, bigint>> {
   const window = since ? Prisma.sql`AND "occurredAt" >= ${since}` : Prisma.empty;
+  const tradeWindow = since ? Prisma.sql`AND t."occurredAt" >= ${since}` : Prisma.empty;
   const rows = await db.$queryRaw<{ accountId: string; delta: bigint }[]>`
     SELECT "accountId", SUM(delta)::bigint AS delta FROM (
       SELECT "accountId",
@@ -56,6 +57,10 @@ export async function movements(
       SELECT "toAccountId" AS "accountId", COALESCE("toAmount", "amount") AS delta
       FROM "Transaction"
       WHERE "userId" = ${userId}::uuid AND "type" = 'TRANSFER' ${window}
+      UNION ALL
+      SELECT t."accountId", CASE t."type" WHEN 'BUY' THEN -t."amount" ELSE t."amount" END
+      FROM "HoldingTrade" t JOIN "Holding" h ON h.id = t."holdingId"
+      WHERE h."userId" = ${userId}::uuid AND t."accountId" IS NOT NULL ${tradeWindow}
     ) AS moves
     GROUP BY "accountId"`;
   return new Map(rows.map((row) => [row.accountId, row.delta]));

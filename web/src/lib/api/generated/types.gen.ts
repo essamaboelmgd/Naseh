@@ -1869,6 +1869,10 @@ export type CreateHolding = {
      * When it was bought; defaults to now
      */
     boughtAt?: string;
+    /**
+     * Explicit EGP account purchase or sale; omitted for tracking only
+     */
+    accountId?: string;
 } | {
     kind: 'STOCK';
     symbol: string;
@@ -1890,6 +1894,10 @@ export type CreateHolding = {
      * When it was bought; defaults to now
      */
     boughtAt?: string;
+    /**
+     * Explicit EGP account purchase or sale; omitted for tracking only
+     */
+    accountId?: string;
 } | {
     kind: 'CRYPTO';
     symbol: string;
@@ -1911,6 +1919,10 @@ export type CreateHolding = {
      * When it was bought; defaults to now
      */
     boughtAt?: string;
+    /**
+     * Explicit EGP account purchase or sale; omitted for tracking only
+     */
+    accountId?: string;
 } | {
     kind: 'CERTIFICATE';
     name: string;
@@ -1939,6 +1951,10 @@ export type HoldingDetail = {
 export type HoldingTrade = {
     id: string;
     type: 'BUY' | 'SELL';
+    /**
+     * Account that funded or received this trade
+     */
+    accountId?: string | null;
     quantity: string;
     /**
      * Total paid or received
@@ -1983,6 +1999,10 @@ export type UpdateHolding = {
 };
 
 export type HoldingTradeInput = {
+    /**
+     * Explicit EGP account purchase or sale; omitted for tracking only
+     */
+    accountId?: string;
     /**
      * Decimal string; grams up to 3 decimals, pounds 2, shares whole, coins 8
      */
