@@ -1,5 +1,10 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · Telegram transaction follow-up
+
+- Added income and same-currency transfer previews, server-calculated transfer fees, and a ten-minute undo for unchanged transactions without dependent records. The additional migration preserves the previously deployed migration.
+- Six Telegram integration tests passed, including concurrent confirmation, cross-account access, transfer fees and undo after an edit. Server typecheck and lint passed.
+
 ## 2026-12-19 · Codex · Phase 9 Telegram
 
 - Added private-chat linking with a one-time hashed code, a protected webhook, account-scoped summaries and an explicit expense preview/confirmation. Confirmation locks the user and consumes the draft once. Added opt-in morning summaries and a separate PM2 worker.

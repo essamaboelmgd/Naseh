@@ -23,7 +23,7 @@ Status: ✅ done and approved · 🔨 in progress · ⏳ waiting for approval ·
 
 ## Phase 9 scope
 
-Owner test guide: [PHASE-9-TESTING.md](PHASE-9-TESTING.md). Telegram linking, explicit expense confirmation and opt-in daily summaries are implemented. Additional commands for debts, transfers, tasks and appointments remain pending. Live testing requires a bot token and public HTTPS endpoint.
+Owner test guide: [PHASE-9-TESTING.md](PHASE-9-TESTING.md). Telegram linking, account summaries, income, expenses, same-currency transfers, confirmation, undo and opt-in daily summaries are implemented. Commands for recording debts, tasks and appointments remain pending. Live testing requires a bot token and public HTTPS endpoint.
 
 ## Phase 8 scope
 
