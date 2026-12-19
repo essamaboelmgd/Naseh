@@ -39,3 +39,5 @@ cd mobile && flutter test   # Flutter tests
 ## Where things stand
 
 See `docs/ROADMAP.md`. Design lives in Figma file `DmhNpguH4CWB7jr7Uo1Ak6` (pages: Foundations, Components, App · Mobile, Web · Desktop, Landing).
+
+Read `docs/WORKLOG.md` before editing and record changes and verification there. Owner testing starts at `docs/MASTER-TESTING.md` when available.
