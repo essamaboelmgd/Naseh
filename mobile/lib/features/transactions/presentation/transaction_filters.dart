@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -34,14 +35,17 @@ class TransactionSearchField extends StatelessWidget {
         textInputAction: TextInputAction.search,
         style: NasehType.body,
         decoration: InputDecoration(
-          hintText: 'دوّر بالتاجر، الفئة أو المبلغ',
-          fillColor: NasehColors.bgSurface,
+          hintText: nasehTranslate(context, 'دوّر بالتاجر، الفئة أو المبلغ'),
+          fillColor: NasehPalette.of(context).surface,
           contentPadding: EdgeInsets.zero,
-          enabledBorder: border(NasehColors.lineDefault),
+          enabledBorder: border(NasehPalette.of(context).line),
           focusedBorder: border(NasehColors.brand500),
-          prefixIcon: const Padding(
-            padding: EdgeInsetsDirectional.only(start: 17, end: 10),
-            child: LucideIcon(Lucide.search, color: NasehColors.ink400),
+          prefixIcon: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 17, end: 10),
+            child: LucideIcon(
+              Lucide.search,
+              color: NasehPalette.of(context).subtle,
+            ),
           ),
           prefixIconConstraints: const BoxConstraints(),
         ),
@@ -146,18 +150,26 @@ class TotalsTiles extends StatelessWidget {
     return Row(
       spacing: 10,
       children: [
-        _tile('دخل', formatAmount(totals.income)),
-        _tile('صرف', formatAmount(totals.spending)),
+        _tile(context, 'دخل', formatAmount(totals.income)),
+        _tile(context, 'صرف', formatAmount(totals.spending)),
         _tile(
+          context,
           'صافي',
           formatSigned(totals.net),
-          color: totals.net > 0 ? NasehColors.brand600 : NasehColors.ink900,
+          color: totals.net > 0
+              ? NasehColors.brand600
+              : NasehPalette.of(context).ink,
         ),
       ],
     );
   }
 
-  Widget _tile(String label, String value, {Color color = NasehColors.ink900}) {
+  Widget _tile(
+    BuildContext context,
+    String label,
+    String value, {
+    Color? color,
+  }) {
     return Expanded(
       child: NasehCard(
         radius: NasehShape.tile,
@@ -169,14 +181,18 @@ class TotalsTiles extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   value,
                   textDirection: TextDirection.ltr,
-                  style: NasehType.numberM.copyWith(color: color),
+                  style: NasehType.numberM.copyWith(
+                    color: color ?? NasehPalette.of(context).ink,
+                  ),
                 ),
               ),
             ],

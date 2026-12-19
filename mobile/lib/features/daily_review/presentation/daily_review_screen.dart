@@ -1,10 +1,10 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
@@ -117,7 +117,9 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                               const SizedBox(height: 14),
                               if (review.transactions.isEmpty)
                                 const NasehCard(
-                                  child: Text('مفيش عمليات للمراجعة النهارده.'),
+                                  child: NasehText(
+                                    'مفيش عمليات للمراجعة النهارده.',
+                                  ),
                                 )
                               else
                                 NasehCard(
@@ -302,7 +304,7 @@ class _ReviewRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: NasehType.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                 ],
@@ -354,7 +356,7 @@ class _ForgotCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('نسيت حاجة النهارده؟', style: NasehType.bodyStrong),
+          NasehText('نسيت حاجة النهارده؟', style: NasehType.bodyStrong),
           const SizedBox(height: 10),
           Wrap(
             spacing: 6,
@@ -362,7 +364,7 @@ class _ForgotCard extends StatelessWidget {
             children: [
               for (final (label, icon) in suggestions)
                 Material(
-                  color: NasehColors.bgSoft,
+                  color: NasehPalette.of(context).soft,
                   shape: const StadiumBorder(),
                   child: InkWell(
                     onTap: () => onAdd(label),

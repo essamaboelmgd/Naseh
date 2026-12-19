@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/form_page.dart';
@@ -100,7 +101,7 @@ class CategoryChips extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('الفئة'),
+        FieldLabel(nasehTranslate(context, 'الفئة')),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -143,7 +144,7 @@ class AccountDropdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FieldLabel(label),
+        FieldLabel(nasehTranslate(context, label)),
         NasehDropdown<String>(
           value: choices.any((c) => c.id == selectedId) ? selectedId : null,
           hint: hint,

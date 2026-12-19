@@ -23,7 +23,8 @@ class ApiClient {
   Future<Json> patch(String path, Object body) =>
       _send(() => _dio.patch<Object?>(path, data: body));
 
-  Future<void> delete(String path) => _send(() => _dio.delete<Object?>(path));
+  Future<void> delete(String path, {Object? body}) =>
+      _send(() => _dio.delete<Object?>(path, data: body));
 
   Future<Json> _send(Future<Response<Object?>> Function() request) async {
     try {

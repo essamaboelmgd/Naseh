@@ -20,6 +20,7 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/data/finance_repository.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../settings/application/balance_visibility.dart';
 import '../application/record_form.dart';
 import 'account_picker.dart';
 import 'record_fields.dart';
@@ -210,7 +211,12 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
   /// its own fee; a fee the user typed makes that figure wrong, so it hides.
   String? _balanceNote(Account? from) {
     final quote = _quote;
-    if (quote == null || from == null || _feeTyped) return null;
+    if (quote == null ||
+        from == null ||
+        _feeTyped ||
+        (ref.watch(balanceVisibilityProvider).value ?? true)) {
+      return null;
+    }
     final left = formatMoney(quote.balanceAfter, currency: from.currency);
     return 'فاضل في ${from.name} بعد التحويل $left';
   }

@@ -4,11 +4,45 @@ import 'naseh_design.dart';
 import 'tokens.g.dart';
 
 export 'naseh_design.dart';
+export 'naseh_palette.dart';
 
 /// Material defaults dressed as the Figma Components page, so screens
 /// without their own frame look the same as the ones that have one.
 abstract final class AppTheme {
   static const _hairline = BorderSide(color: NasehColors.lineDefault);
+
+  static ThemeData dark() {
+    final base = light();
+    const canvas = Color(0xFF101513);
+    const surface = Color(0xFF1B2320);
+    const ink = Color(0xFFE7EEEA);
+    const muted = Color(0xFFB1BDB6);
+    const line = Color(0xFF34413A);
+    final scheme = ColorScheme.fromSeed(
+      seedColor: NasehColors.brand500,
+      brightness: Brightness.dark,
+      primary: NasehColors.brand400,
+      surface: surface,
+      onSurface: ink,
+    ).copyWith(onSurfaceVariant: muted, outline: line, outlineVariant: line);
+    return base.copyWith(
+      brightness: Brightness.dark,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: canvas,
+      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+      iconTheme: const IconThemeData(color: ink, size: 20),
+      cardTheme: const CardThemeData(color: surface, elevation: 0),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: surface,
+        modalBackgroundColor: surface,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        titleTextStyle: NasehType.h2.copyWith(color: ink),
+        contentTextStyle: NasehType.body.copyWith(color: muted),
+      ),
+    );
+  }
 
   static ThemeData light() {
     final scheme =

@@ -1,3 +1,5 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -149,12 +151,14 @@ class _EmptySplits extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            const Text('لسه مقسمتش فواتير', style: NasehTextStyles.h3),
+            const NasehText('لسه مقسمتش فواتير', style: NasehTextStyles.h3),
             const SizedBox(height: 6),
-            Text(
+            NasehText(
               'اكتب الفاتورة والأشخاص، وهنحسب نصيب كل واحد ونسجّله ديون.',
               textAlign: TextAlign.center,
-              style: NasehTextStyles.body.copyWith(color: NasehColors.ink600),
+              style: NasehTextStyles.body.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
           ],
         ),

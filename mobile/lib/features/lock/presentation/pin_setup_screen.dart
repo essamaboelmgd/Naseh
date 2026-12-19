@@ -123,7 +123,9 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                 subtitle,
                 textAlign: TextAlign.center,
                 style: NasehType.body.copyWith(
-                  color: _mismatch ? NasehColors.danger500 : NasehColors.ink600,
+                  color: _mismatch
+                      ? NasehColors.danger500
+                      : NasehPalette.of(context).muted,
                 ),
               ),
             ),

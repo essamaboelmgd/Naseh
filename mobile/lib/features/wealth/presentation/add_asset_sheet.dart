@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/data/wealth_models.dart';
 import 'holding_form_sheet.dart';
@@ -73,16 +72,16 @@ class _KindPicker extends StatelessWidget {
                               Text(
                                 _kindHelp[kind]!,
                                 style: NasehType.caption.copyWith(
-                                  color: NasehColors.ink600,
+                                  color: NasehPalette.of(context).muted,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const LucideIcon(
+                        LucideIcon(
                           Lucide.chevronLeft,
                           size: 18,
-                          color: NasehColors.ink400,
+                          color: NasehPalette.of(context).subtle,
                         ),
                       ],
                     ),

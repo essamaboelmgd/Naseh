@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.g.dart';
+import '../theme/naseh_palette.dart';
 
 /// The design's 46×28 switch.
 class NasehToggle extends StatelessWidget {
@@ -24,7 +25,7 @@ class NasehToggle extends StatelessWidget {
           height: 28,
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: value ? NasehColors.brand500 : NasehColors.lineDefault,
+            color: value ? NasehColors.brand500 : NasehPalette.of(context).line,
             borderRadius: BorderRadius.circular(NasehRadius.pill),
           ),
           child: AnimatedAlign(

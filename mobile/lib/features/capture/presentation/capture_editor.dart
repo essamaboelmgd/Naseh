@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,16 +176,16 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تجاهل العملية؟'),
-        content: const Text('العملية دي مش هتتسجل في حسابك.'),
+        title: const NasehText('تجاهل العملية؟'),
+        content: const NasehText('العملية دي مش هتتسجل في حسابك.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('رجوع'),
+            child: const NasehText('رجوع'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('تجاهل'),
+            child: const NasehText('تجاهل'),
           ),
         ],
       ),
@@ -230,7 +232,7 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
                   ..invalidate(accountsProvider)
                   ..invalidate(categoriesProvider);
               },
-              child: const Text('جرّب تاني'),
+              child: const NasehText('جرّب تاني'),
             ),
         ],
       );
@@ -278,17 +280,22 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
           TextField(
             controller: _raw,
             maxLines: 5,
-            decoration: const InputDecoration(
-              labelText: 'النص للمراجعة',
-              helperText: 'النص للمراجعة فقط. مش هيتبعت مع بيانات العملية.',
+            decoration: InputDecoration(
+              labelText: nasehTranslate(context, 'النص للمراجعة'),
+              helperText: nasehTranslate(
+                context,
+                'النص للمراجعة فقط. مش هيتبعت مع بيانات العملية.',
+              ),
             ),
           ),
         DropdownButtonFormField<bool>(
           initialValue: _income,
-          decoration: const InputDecoration(labelText: 'نوع العملية'),
+          decoration: InputDecoration(
+            labelText: nasehTranslate(context, 'نوع العملية'),
+          ),
           items: const [
-            DropdownMenuItem(value: false, child: Text('مصروف')),
-            DropdownMenuItem(value: true, child: Text('دخل')),
+            DropdownMenuItem(value: false, child: NasehText('مصروف')),
+            DropdownMenuItem(value: true, child: NasehText('دخل')),
           ],
           onChanged: (value) => setState(() {
             _income = value!;
@@ -298,25 +305,31 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
         TextField(
           controller: _title,
           maxLength: 60,
-          decoration: const InputDecoration(labelText: 'وصف العملية'),
+          decoration: InputDecoration(
+            labelText: nasehTranslate(context, 'وصف العملية'),
+          ),
         ),
         TextField(
           controller: _amount,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'المبلغ'),
+          decoration: InputDecoration(
+            labelText: nasehTranslate(context, 'المبلغ'),
+          ),
         ),
         if (widget.source == CaptureSource.sms)
           TextField(
             controller: _sender,
             maxLength: 80,
             readOnly: draft != null || widget.smsPreview != null,
-            decoration: const InputDecoration(
-              labelText: 'اسم مرسل رسالة البنك',
+            decoration: InputDecoration(
+              labelText: nasehTranslate(context, 'اسم مرسل رسالة البنك'),
             ),
           ),
         DropdownButtonFormField<String>(
           initialValue: selected,
-          decoration: const InputDecoration(labelText: 'الحساب'),
+          decoration: InputDecoration(
+            labelText: nasehTranslate(context, 'الحساب'),
+          ),
           items: [
             for (final a in available)
               DropdownMenuItem(
@@ -338,7 +351,9 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
           DropdownButtonFormField<String>(
             key: ValueKey(_income),
             initialValue: selectedCategory,
-            decoration: const InputDecoration(labelText: 'الفئة'),
+            decoration: InputDecoration(
+              labelText: nasehTranslate(context, 'الفئة'),
+            ),
             items: [
               for (final c in visibleCategories)
                 DropdownMenuItem(value: c.id, child: Text(c.ref.name)),
@@ -354,12 +369,14 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
             contentPadding: EdgeInsets.zero,
             value: _consent,
             onChanged: (value) => setState(() => _consent = value ?? false),
-            title: const Text('أوافق على إرسال البيانات المكتوبة للمراجعة'),
+            title: const NasehText(
+              'أوافق على إرسال البيانات المكتوبة للمراجعة',
+            ),
           ),
         if (draft != null)
           TextButton(
             onPressed: _busy ? null : _dismiss,
-            child: const Text('تجاهل العملية'),
+            child: const NasehText('تجاهل العملية'),
           ),
         if (_error != null)
           Text(

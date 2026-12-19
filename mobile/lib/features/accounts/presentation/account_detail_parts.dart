@@ -1,4 +1,7 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
@@ -11,17 +14,19 @@ import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/application/record_form.dart';
 import '../../record/presentation/record_sheet.dart';
+import '../../settings/application/balance_visibility.dart';
+import '../../settings/presentation/private_balance.dart';
 import 'account_card.dart';
 import 'adjust_balance_dialog.dart';
 
 /// The dark card with the balance and how it moved.
-class BalanceCard extends StatelessWidget {
+class BalanceCard extends ConsumerWidget {
   const BalanceCard({super.key, required this.detail});
 
   final AccountDetail detail;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final account = detail.account;
     final history = detail.history;
     final last4 = account.last4;
@@ -62,11 +67,11 @@ class BalanceCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (account.archived) Text('مؤرشف', style: muted),
+              if (account.archived) NasehText('مؤرشف', style: muted),
             ],
           ),
           const SizedBox(height: 10),
-          Text('الرصيد', style: muted),
+          NasehText('الرصيد', style: muted),
           const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -75,9 +80,8 @@ class BalanceCard extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               spacing: 8,
               children: [
-                Text(
-                  formatAmount(account.balance),
-                  textDirection: TextDirection.ltr,
+                PrivateBalance(
+                  balance: account.balance,
                   style: NasehType.display.copyWith(color: Colors.white),
                 ),
                 Text(
@@ -88,7 +92,8 @@ class BalanceCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          if (history.length > 1)
+          if (history.length > 1 &&
+              ref.watch(balanceVisibilityProvider).value == false)
             LineChart(
               values: [for (final point in history) point.balance],
               color: NasehColors.brand400,

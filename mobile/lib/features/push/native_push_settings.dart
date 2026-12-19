@@ -1,3 +1,5 @@
+import '../../core/localization/naseh_localizations.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +63,7 @@ class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SwitchListTile(
-              title: Text('إشعارات الجهاز', style: NasehType.bodyStrong),
+              title: NasehText('إشعارات الجهاز', style: NasehType.bodyStrong),
               subtitle: Text(
                 description,
                 style: NasehType.caption.copyWith(color: NasehColors.ink600),
@@ -76,7 +78,7 @@ class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
             if (state.phase == NativePushPhase.error)
               TextButton(
                 onPressed: () => unawaited(_service.restore(widget.userId)),
-                child: const Text('جرّب تاني'),
+                child: const NasehText('جرّب تاني'),
               ),
           ],
         ),

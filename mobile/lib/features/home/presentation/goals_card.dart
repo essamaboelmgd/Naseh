@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../finance/data/goal_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
@@ -66,7 +65,7 @@ class _GoalRow extends StatelessWidget {
                       '${formatAmount(goal.targetAmount)}',
                       textDirection: TextDirection.ltr,
                       style: NasehType.captionMedium.copyWith(
-                        color: NasehColors.ink600,
+                        color: NasehPalette.of(context).muted,
                       ),
                     ),
                   ],

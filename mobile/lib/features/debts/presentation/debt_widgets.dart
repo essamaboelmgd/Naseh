@@ -1,3 +1,4 @@
+import '../../../core/theme/naseh_palette.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,7 @@ class DebtTile extends StatelessWidget {
                     style: NasehTextStyles.caption.copyWith(
                       color: debt.status == DebtStatus.overdue
                           ? NasehColors.danger500
-                          : NasehColors.ink600,
+                          : NasehPalette.of(context).muted,
                     ),
                   ),
                 ],
@@ -74,14 +75,14 @@ class DebtTile extends StatelessWidget {
                   shown,
                   currency: debt.currency,
                   color: debt.isSettled
-                      ? NasehColors.ink400
+                      ? NasehPalette.of(context).subtle
                       : debtDirectionColor(debt.direction),
                 ),
                 if (debt.status == DebtStatus.partial)
                   Text(
                     'من ${formatAmount(debt.amount)}',
                     style: NasehTextStyles.micro.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
               ],
@@ -119,7 +120,9 @@ class QuietText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+    style: NasehTextStyles.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    ),
   );
 }
 
@@ -173,13 +176,17 @@ class StatementRow extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: isDebt ? NasehColors.bgSoft : NasehColors.brand50,
+              color: isDebt
+                  ? NasehPalette.of(context).soft
+                  : NasehColors.brand50,
               borderRadius: BorderRadius.circular(NasehRadius.sm),
             ),
             child: LucideIcon(
               isDebt ? Lucide.arrowUp : Lucide.arrowDown,
               size: 20,
-              color: isDebt ? NasehColors.ink600 : NasehColors.brand600,
+              color: isDebt
+                  ? NasehPalette.of(context).muted
+                  : NasehColors.brand600,
             ),
           ),
           Expanded(
@@ -190,7 +197,9 @@ class StatementRow extends StatelessWidget {
                 Text(statementEntryLabel(entry), style: NasehType.bodyStrong),
                 Text(
                   _lineDay.format(entry.date.toLocal()),
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ],
             ),
@@ -207,7 +216,9 @@ class StatementRow extends StatelessWidget {
               ),
               Text(
                 'الرصيد ${formatAmount(entry.runningBalance)}',
-                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             ],
           ),

@@ -26,6 +26,8 @@ class ReceiptFileProvider : FileProvider()
 
 class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
+    private var exportResult: MethodChannel.Result? = null
+    private var exportBytes: ByteArray? = null
     private val shared = ArrayDeque<String>()
     private var events: EventChannel.EventSink? = null
     private var cameraFile: File? = null
@@ -57,6 +59,36 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "app.naseh/settings").setMethodCallHandler { call, result ->
+            if (call.method != "saveExport") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val name = call.argument<String>("fileName")?.substringAfterLast('/')?.substringAfterLast('\\')
+            val bytes = call.argument<ByteArray>("bytes")
+            val mime = call.argument<String>("mimeType")
+            if (name.isNullOrBlank() || bytes == null || mime.isNullOrBlank()) {
+                result.error("invalid_file", null, null)
+                return@setMethodCallHandler
+            }
+            if (exportResult != null || pending != null) {
+                result.error("busy", null, null)
+                return@setMethodCallHandler
+            }
+            exportResult = result
+            exportBytes = bytes
+            try {
+                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = mime.substringBefore(';').trim()
+                    putExtra(Intent.EXTRA_TITLE, name)
+                }, EXPORT)
+            } catch (_: Exception) {
+                exportResult = null
+                exportBytes = null
+                result.error("unavailable", null, null)
+            }
+        }
         MethodChannel(messenger, "app.naseh/telegram").setMethodCallHandler { call, result ->
             if (call.method != "open") { result.notImplemented(); return@setMethodCallHandler }
             val uri = Uri.parse(call.argument<String>("url") ?: "")
@@ -194,6 +226,27 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == EXPORT) {
+            val result = exportResult ?: return
+            val bytes = exportBytes
+            exportResult = null
+            exportBytes = null
+            val uri = data?.data
+            if (resultCode != Activity.RESULT_OK || uri == null || bytes == null) {
+                result.success(false)
+                return
+            }
+            Thread {
+                try {
+                    val stream = contentResolver.openOutputStream(uri) ?: throw java.io.IOException()
+                    stream.use { it.write(bytes) }
+                    runOnUiThread { result.success(true) }
+                } catch (_: Exception) {
+                    runOnUiThread { result.error("save_failed", null, null) }
+                }
+            }.start()
+            return
+        }
         if (requestCode !in setOf(VOICE, RECEIPT, CAMERA, STATEMENT) || pending == null) return
         if (resultCode != Activity.RESULT_OK) { finishCapture(null); return }
         if (requestCode == STATEMENT) {
@@ -287,6 +340,9 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        exportResult?.error("unavailable", null, null)
+        exportResult = null
+        exportBytes = null
         bankSmsReader.cancel()
         fail("capture_failed")
         shared.clear()
@@ -309,6 +365,7 @@ class MainActivity : FlutterFragmentActivity() {
         private const val RECEIPT = 7202
         private const val CAMERA = 7203
         private const val STATEMENT = 7205
+        private const val EXPORT = 7206
         private const val MAX_STATEMENT_BYTES = 4 * 1024 * 1024
         private val activeCameraFiles = mutableSetOf<File>()
     }

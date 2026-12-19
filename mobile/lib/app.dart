@@ -11,6 +11,9 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/application/session_controller.dart';
 import 'features/capture/presentation/capture_flow.dart';
 import 'features/lock/application/lock_controller.dart';
+import 'features/offline/data/draft_catalog.dart';
+import 'features/offline/data/transaction_drafts.dart';
+import 'features/finance/data/finance_repository.dart';
 import 'features/push/native_push_service.dart';
 
 class NasehApp extends ConsumerStatefulWidget {
@@ -63,16 +66,27 @@ class _NasehAppState extends ConsumerState<NasehApp> {
 
   @override
   Widget build(BuildContext context) {
+    final session = ref.watch(sessionProvider).value;
+    final user = session is SignedIn ? session.me.user : null;
     ref.listen(sessionProvider, (previous, next) {
       final before = previous?.value;
       final after = next.value;
       if (after is SignedIn &&
           (before is! SignedIn || before.me.user.id != after.me.user.id)) {
+        if (after.me.user.onboarded) {
+          unawaited(_cacheDraftCatalog(after.me.user.id));
+        }
         unawaited(
           resumeNativePush(ref, after.me.user.id).then((_) {
             if (mounted) _scheduleNotification();
           }),
         );
+      }
+      if (before is SignedIn &&
+          after is SignedIn &&
+          !before.me.user.onboarded &&
+          after.me.user.onboarded) {
+        unawaited(_cacheDraftCatalog(after.me.user.id));
       }
       if (previous?.value is SignedIn && next.value is SignedOut) {
         unawaited(_discardShared());
@@ -88,11 +102,36 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       title: 'ناصح',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: switch (user?.theme) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
       routerConfig: ref.watch(routerProvider),
-      locale: const Locale('ar', 'EG'),
+      locale: user?.locale == 'en'
+          ? const Locale('en')
+          : const Locale('ar', 'EG'),
       supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
     );
+  }
+
+  Future<void> _cacheDraftCatalog(String userId) async {
+    try {
+      await refreshDraftCatalog(
+        userId: userId,
+        finance: ref.read(financeRepositoryProvider),
+        store: ref.read(transactionDraftStoreProvider),
+        isCurrent: () {
+          if (!mounted) return false;
+          final session = ref.read(sessionProvider).value;
+          return session is SignedIn && session.me.user.id == userId;
+        },
+      );
+    } on Object {
+      // Offline startup keeps the last saved catalog.
+    }
   }
 
   void _scheduleNotification() {

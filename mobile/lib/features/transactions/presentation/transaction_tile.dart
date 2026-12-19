@@ -79,7 +79,7 @@ class TransactionTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: NasehType.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                 ],
@@ -94,7 +94,7 @@ class TransactionTile extends StatelessWidget {
                   currency: transaction.currency,
                   signed: true,
                   color: transaction.type == TransactionType.transfer
-                      ? NasehColors.ink600
+                      ? NasehPalette.of(context).muted
                       : null,
                 ),
                 if (flag != null)

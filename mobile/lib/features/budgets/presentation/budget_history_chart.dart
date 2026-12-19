@@ -83,7 +83,9 @@ class BudgetHistoryChart extends StatelessWidget {
                   _label(point),
                   maxLines: 1,
                   textAlign: TextAlign.center,
-                  style: NasehType.micro.copyWith(color: NasehColors.ink600),
+                  style: NasehType.micro.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ),
           ],

@@ -40,7 +40,9 @@ class SplitTotalCard extends StatelessWidget {
             Text(
               split.title,
               textAlign: TextAlign.center,
-              style: NasehType.body.copyWith(color: NasehColors.ink600),
+              style: NasehType.body.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
             const SizedBox(height: 6),
             MoneyText(
@@ -54,12 +56,14 @@ class SplitTotalCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: NasehColors.bgSoft,
+                  color: NasehPalette.of(context).soft,
                   borderRadius: BorderRadius.circular(NasehRadius.pill),
                 ),
                 child: Text(
                   included,
-                  style: NasehType.micro.copyWith(color: NasehColors.ink600),
+                  style: NasehType.micro.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ),
             ],
@@ -123,7 +127,7 @@ class _ParticipantRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final me = participant.isMe;
-    final (status, color) = _state;
+    final (status, color) = _state(context);
     final settled = !me && participant.isSettled;
     final canMarkPaid = !me && !participant.isSettled && canSettle;
     return InkWell(
@@ -181,13 +185,16 @@ class _ParticipantRow extends StatelessWidget {
     );
   }
 
-  (String, Color) get _state {
+  (String, Color) _state(BuildContext context) {
     if (participant.isMe) {
-      return (split.paidByMe ? 'دفعت الفاتورة' : 'نصيبك', NasehColors.ink600);
+      return (
+        split.paidByMe ? 'دفعت الفاتورة' : 'نصيبك',
+        NasehPalette.of(context).muted,
+      );
     }
     if (participant.isSettled) return ('دفعت', NasehColors.brand600);
     if (participant.isClaimed) return ('بيقول إنه دفع', NasehColors.warning500);
-    return ('لسه', NasehColors.ink600);
+    return ('لسه', NasehPalette.of(context).muted);
   }
 }
 

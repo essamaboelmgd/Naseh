@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -144,16 +146,16 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تمسح العنصر؟'),
-        content: const Text('مش هتقدر ترجع العنصر بعد الحذف.'),
+        title: const NasehText('تمسح العنصر؟'),
+        content: const NasehText('مش هتقدر ترجع العنصر بعد الحذف.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
+            child: const NasehText('إلغاء'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('امسح'),
+            child: const NasehText('امسح'),
           ),
         ],
       ),
@@ -215,13 +217,15 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                 TextFormField(
                   controller: _title,
                   maxLength: 80,
-                  decoration: const InputDecoration(labelText: 'العنوان'),
+                  decoration: InputDecoration(
+                    labelText: nasehTranslate(context, 'العنوان'),
+                  ),
                   validator: (value) => value == null || value.trim().length < 2
                       ? 'اكتب عنوان من حرفين على الأقل.'
                       : null,
                 ),
                 const SizedBox(height: 16),
-                Text('الأولوية', style: NasehType.bodyStrong),
+                NasehText('الأولوية', style: NasehType.bodyStrong),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -251,7 +255,7 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                     onPressed: _saving
                         ? null
                         : () => setState(() => _due = null),
-                    child: const Text('شيل الميعاد'),
+                    child: const NasehText('شيل الميعاد'),
                   ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -259,8 +263,11 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'المبلغ المتوقع (اختياري)',
+                  decoration: InputDecoration(
+                    labelText: nasehTranslate(
+                      context,
+                      'المبلغ المتوقع (اختياري)',
+                    ),
                   ),
                   validator: (value) =>
                       value != null &&
@@ -272,7 +279,9 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: _currency,
-                  decoration: const InputDecoration(labelText: 'العملة'),
+                  decoration: InputDecoration(
+                    labelText: nasehTranslate(context, 'العملة'),
+                  ),
                   items: [
                     for (final code in {'EGP', 'USD', 'EUR', 'SAR', _currency})
                       DropdownMenuItem(

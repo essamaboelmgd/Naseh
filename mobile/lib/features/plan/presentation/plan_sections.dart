@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,11 +32,11 @@ class BucketsPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text('توزيع دخلك', style: NasehType.h3)),
+              Expanded(child: NasehText('توزيع دخلك', style: NasehType.h3)),
               Text(
                 formatMoney(plan.expectedIncome, currency: plan.currency),
                 style: NasehType.captionMedium.copyWith(
-                  color: NasehColors.ink600,
+                  color: NasehPalette.of(context).muted,
                 ),
               ),
             ],
@@ -73,7 +74,7 @@ class _BucketRow extends StatelessWidget {
               style: NasehType.captionMedium.copyWith(
                 color: bucket.status == BucketStatus.over
                     ? NasehColors.danger500
-                    : NasehColors.ink600,
+                    : NasehPalette.of(context).muted,
               ),
             ),
           ],
@@ -119,14 +120,14 @@ class EmergencyCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('صندوق الطوارئ', style: NasehType.bodyStrong),
+                    NasehText('صندوق الطوارئ', style: NasehType.bodyStrong),
                     Text(
                       months == null
                           ? 'مفيش مصاريف نقيس عليها'
                           : 'بيغطي ${months.toStringAsFixed(months % 1 == 0 ? 0 : 1)} '
                                 'من ${monthCount(fund.targetMonths)}',
                       style: NasehType.caption.copyWith(
-                        color: NasehColors.ink600,
+                        color: NasehPalette.of(context).muted,
                       ),
                     ),
                   ],
@@ -140,7 +141,9 @@ class EmergencyCard extends StatelessWidget {
             eta == null
                 ? 'الهدف المقترح ${formatMoney(fund.recommendedTarget)}'
                 : 'هتكمّله ${monthYear(eta)}',
-            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+            style: NasehType.caption.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
         ],
       ),
@@ -179,13 +182,15 @@ class _StartFund extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ابدأ صندوق طوارئ', style: NasehType.bodyStrong),
+                NasehText('ابدأ صندوق طوارئ', style: NasehType.bodyStrong),
                 Text(
                   fund.recommendedTarget == 0
                       ? 'يغطي مصاريفك ${monthCount(fund.targetMonths)}'
                       : 'الهدف المقترح ${formatMoney(fund.recommendedTarget)} '
                             '(${monthCount(fund.targetMonths)} مصاريف)',
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ],
             ),
@@ -275,7 +280,7 @@ class _TimelineRow extends StatelessWidget {
                   Text(
                     dayMonth(date),
                     style: NasehType.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
               ],
@@ -322,7 +327,7 @@ class InsightsPanel extends StatelessWidget {
                 size: 18,
                 color: NasehColors.ink900,
               ),
-              Text('نصايح للخطة', style: NasehType.bodyStrong),
+              NasehText('نصايح للخطة', style: NasehType.bodyStrong),
             ],
           ),
           for (final insight in insights)
@@ -366,10 +371,10 @@ class PlanShortcuts extends StatelessWidget {
                   children: [
                     LucideIcon(icon, size: 20),
                     Expanded(child: Text(label, style: NasehType.bodyStrong)),
-                    const LucideIcon(
+                    LucideIcon(
                       Lucide.chevronLeft,
                       size: 18,
-                      color: NasehColors.ink400,
+                      color: NasehPalette.of(context).subtle,
                     ),
                   ],
                 ),

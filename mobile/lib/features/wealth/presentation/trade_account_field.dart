@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +23,9 @@ class TradeAccountField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(meProvider);
     if (me.user.currency != 'EGP') {
-      return const Text('ربط الحساب متاح لما تكون عملة ملفك الجنيه المصري.');
+      return const NasehText(
+        'ربط الحساب متاح لما تكون عملة ملفك الجنيه المصري.',
+      );
     }
     final accounts = ref.watch(accountsProvider);
     final data = accounts.value;

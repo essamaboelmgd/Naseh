@@ -1,3 +1,5 @@
+import '../../../../core/localization/naseh_localizations.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/icons/lucide_icon.dart';
@@ -148,7 +150,7 @@ class AutoRecordIllustration extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: NasehText(
                         'رسالة من CIB · دلوقتي',
                         style: NasehType.captionMedium.copyWith(
                           color: NasehColors.ink600,
@@ -159,7 +161,7 @@ class AutoRecordIllustration extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              NasehText(
                 'تم خصم 185.00 EGP من بطاقتك المنتهية بـ 4821 لدى TALABAT',
                 style: NasehType.caption.copyWith(color: NasehColors.ink900),
               ),
@@ -198,14 +200,14 @@ class AutoRecordIllustration extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      NasehText(
                         'طلبات',
                         style: NasehType.bodyStrong.copyWith(
                           color: NasehColors.ink900,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      NasehText(
                         'أكل · CIB · اتسجلت لوحدها',
                         style: NasehType.caption.copyWith(
                           color: NasehColors.ink600,
@@ -215,7 +217,7 @@ class AutoRecordIllustration extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
+                NasehText(
                   '− 185 ج.م',
                   style: NasehType.bodyStrong.copyWith(
                     color: NasehColors.ink900,
@@ -246,12 +248,12 @@ class AutoRecordIllustration extends StatelessWidget {
                     color: NasehColors.brand400,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  NasehText(
                     'اتسجلت ✓ من غير ما تكتب حاجة',
                     style: NasehType.bodyStrong.copyWith(color: Colors.white),
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  NasehText(
                     'تراجع',
                     style: NasehType.captionMedium.copyWith(
                       color: NasehColors.brand400,
@@ -285,7 +287,7 @@ class SafeToSpendIllustration extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: NasehText(
                       'تقدر تصرف النهارده',
                       style: NasehType.captionMedium.copyWith(
                         color: NasehColors.ink600,
@@ -305,14 +307,14 @@ class SafeToSpendIllustration extends StatelessWidget {
                 children: [
                   Text('420', style: NasehType.numberL),
                   const SizedBox(width: 6),
-                  Text(
+                  NasehText(
                     'ج.م',
                     style: NasehType.captionMedium.copyWith(
                       color: NasehColors.ink600,
                     ),
                   ),
                   const Spacer(),
-                  Text(
+                  NasehText(
                     'من 600',
                     style: NasehType.captionMedium.copyWith(
                       color: NasehColors.ink600,
@@ -436,7 +438,7 @@ class TalkIllustration extends StatelessWidget {
               color: NasehColors.ink900,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Text(
+            child: NasehText(
               'صرفت 350 بنزين من الكاش',
               style: NasehType.bodyStrong.copyWith(color: Colors.white),
             ),
@@ -456,7 +458,7 @@ class TalkIllustration extends StatelessWidget {
                     size: 26,
                   ),
                   const SizedBox(width: 8),
-                  Text(
+                  NasehText(
                     'ناصح',
                     style: NasehType.bodyStrong.copyWith(
                       color: NasehColors.ink900,
@@ -465,7 +467,7 @@ class TalkIllustration extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
+              NasehText(
                 'تمام، سجلت 350 ج.م بنزين من نقدي. فاضلك في ميزانية المواصلات 650 ج.م.',
                 style: NasehType.body.copyWith(color: NasehColors.ink900),
               ),
@@ -490,7 +492,7 @@ class TalkIllustration extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
+                child: NasehText(
                   'اكتب أو اتكلم بالمصري…',
                   style: NasehType.body.copyWith(color: NasehColors.ink400),
                 ),

@@ -3,7 +3,23 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
-import '../../../core/widgets/naseh_card.dart';
+
+class _Panel extends StatelessWidget {
+  const _Panel({required this.child, required this.padding});
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: NasehPalette.of(context).surface,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(NasehRadius.md),
+      side: BorderSide(color: NasehPalette.of(context).line),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(padding: padding.add(const EdgeInsets.all(1)), child: child),
+  );
+}
 
 class SettingsSection extends StatelessWidget {
   const SettingsSection({super.key, this.title, required this.rows});
@@ -19,13 +35,14 @@ class SettingsSection extends StatelessWidget {
         if (title != null) ...[
           Text(
             title!,
-            style: NasehType.captionMedium.copyWith(color: NasehColors.ink600),
+            style: NasehType.captionMedium.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
           const SizedBox(height: 12),
         ],
-        NasehCard(
+        _Panel(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          radius: NasehRadius.md,
           child: Column(children: rows),
         ),
       ],
@@ -58,12 +75,12 @@ class SettingsRow extends StatelessWidget {
         ? NasehColors.danger50
         : accentTile
         ? NasehColors.brand50
-        : NasehColors.bgSoft;
+        : NasehPalette.of(context).soft;
     final tint = danger
         ? NasehColors.danger500
         : accentTile
         ? NasehColors.brand600
-        : NasehColors.ink900;
+        : NasehPalette.of(context).ink;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -84,7 +101,9 @@ class SettingsRow extends StatelessWidget {
               child: Text(
                 label,
                 style: NasehType.body.copyWith(
-                  color: danger ? NasehColors.danger500 : NasehColors.ink900,
+                  color: danger
+                      ? NasehColors.danger500
+                      : NasehPalette.of(context).ink,
                 ),
               ),
             ),
@@ -105,7 +124,9 @@ class SettingsValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: NasehType.caption.copyWith(color: color ?? NasehColors.ink600),
+    style: NasehType.caption.copyWith(
+      color: color ?? NasehPalette.of(context).muted,
+    ),
   );
 }
 
@@ -138,9 +159,8 @@ class ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trimmed = name.trim();
-    return NasehCard(
+    return _Panel(
       padding: const EdgeInsets.all(16),
-      radius: NasehRadius.md,
       child: Row(
         children: [
           Container(
@@ -163,7 +183,9 @@ class ProfileCard extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  style: NasehType.h3.copyWith(color: NasehColors.ink900),
+                  style: NasehType.h3.copyWith(
+                    color: NasehPalette.of(context).ink,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 FittedBox(
@@ -172,7 +194,7 @@ class ProfileCard extends StatelessWidget {
                   child: Text(
                     subtitle,
                     style: NasehType.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                 ),
@@ -203,7 +225,9 @@ class _PremiumBadge extends StatelessWidget {
           const LucideIcon(Lucide.crown, size: 12, color: NasehColors.ink900),
           const SizedBox(width: 4),
           Text(
-            'بريميوم',
+            Localizations.localeOf(context).languageCode == 'en'
+                ? 'Premium'
+                : 'بريميوم',
             style: NasehType.micro.copyWith(color: NasehColors.ink900),
           ),
         ],

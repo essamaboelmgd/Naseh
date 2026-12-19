@@ -1,3 +1,5 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -99,7 +101,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
                   textAlign: TextAlign.center,
                   style: NasehTextStyles.body.copyWith(
                     color: _remaining == null
-                        ? NasehColors.ink600
+                        ? NasehPalette.of(context).muted
                         : NasehColors.danger500,
                   ),
                 ),
@@ -118,7 +120,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
               ),
               TextButton(
                 onPressed: () => ref.read(sessionProvider.notifier).signOut(),
-                child: const Text('نسيت الرقم؟ ادخل من الأول'),
+                child: const NasehText('نسيت الرقم؟ ادخل من الأول'),
               ),
             ],
           ),

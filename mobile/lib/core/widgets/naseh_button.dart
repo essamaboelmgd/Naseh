@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/lucide_icon.dart';
+import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 
@@ -47,13 +48,11 @@ class NasehButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
     final (background, foreground) = switch (variant) {
-      NasehButtonVariant.primary => (NasehColors.ink900, Colors.white),
+      NasehButtonVariant.primary => (palette.ink, palette.onInk),
       NasehButtonVariant.brand => (NasehColors.brand500, Colors.white),
-      NasehButtonVariant.secondary => (
-        NasehColors.bgSurface,
-        NasehColors.ink900,
-      ),
+      NasehButtonVariant.secondary => (palette.surface, palette.ink),
       NasehButtonVariant.soft => (NasehColors.brand50, NasehColors.brand600),
       NasehButtonVariant.danger => (
         NasehColors.danger50,
@@ -90,7 +89,7 @@ class NasehButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(size.radius),
         ),
         side: variant == NasehButtonVariant.secondary
-            ? const BorderSide(color: NasehColors.lineDefault)
+            ? BorderSide(color: palette.line)
             : null,
       ),
       child: loading
@@ -108,7 +107,9 @@ class NasehButton extends StatelessWidget {
                   LucideIcon(icon!, size: size.icon),
                   const SizedBox(width: 8),
                 ],
-                Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                Flexible(
+                  child: NasehText(label, overflow: TextOverflow.ellipsis),
+                ),
               ],
             ),
     );

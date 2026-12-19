@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,9 +97,9 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                   TextField(
                     autofocus: true,
                     onChanged: _onChanged,
-                    decoration: const InputDecoration(
-                      hintText: 'دوّر بالاسم',
-                      prefixIcon: FieldIcon(Lucide.search),
+                    decoration: InputDecoration(
+                      hintText: nasehTranslate(context, 'دوّر بالاسم'),
+                      prefixIcon: const FieldIcon(Lucide.search),
                     ),
                   ),
                 ],
@@ -126,7 +127,7 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                   else if (people.isEmpty && typed.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(24),
-                      child: Text(
+                      child: NasehText(
                         'لسه مفيش ناس. اكتب اسم عشان تضيف أول شخص.',
                         textAlign: TextAlign.center,
                         style: NasehTextStyles.body,

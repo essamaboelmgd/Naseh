@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -127,7 +129,9 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
           if (joining)
             TextFormField(
               controller: _code,
-              decoration: const InputDecoration(labelText: 'كود الدعوة'),
+              decoration: InputDecoration(
+                labelText: nasehTranslate(context, 'كود الدعوة'),
+              ),
               textDirection: TextDirection.ltr,
               validator: (v) =>
                   RegExp(r'^[a-f0-9]{64}$').hasMatch(v?.trim() ?? '')
@@ -138,7 +142,9 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
             TextFormField(
               controller: _name,
               maxLength: 60,
-              decoration: const InputDecoration(labelText: 'اسم العيلة'),
+              decoration: InputDecoration(
+                labelText: nasehTranslate(context, 'اسم العيلة'),
+              ),
               validator: (v) => (v?.trim().length ?? 0) < 2
                   ? 'اكتب اسم من حرفين على الأقل.'
                   : null,
@@ -148,7 +154,9 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(labelText: 'الميزانية الشهرية'),
+              decoration: InputDecoration(
+                labelText: nasehTranslate(context, 'الميزانية الشهرية'),
+              ),
               validator: (v) =>
                   parsePiastres(v ?? '') == null ? 'اكتب ميزانية صحيحة.' : null,
             ),
@@ -156,7 +164,9 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _currency,
-                decoration: const InputDecoration(labelText: 'العملة'),
+                decoration: InputDecoration(
+                  labelText: nasehTranslate(context, 'العملة'),
+                ),
                 items: [
                   for (final code in ['EGP', 'USD', 'EUR', 'SAR'])
                     DropdownMenuItem(
@@ -167,7 +177,7 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
                 onChanged: _busy ? null : (v) => setState(() => _currency = v!),
               ),
               const SizedBox(height: 12),
-              Text(
+              NasehText(
                 'مشاركة مصروفاتك مقفولة افتراضيًا.',
                 style: NasehType.caption,
               ),
@@ -273,14 +283,14 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
     if (family == null || state.hasError) {
       return TextButton(
         onPressed: () => ref.invalidate(familyProvider),
-        child: const Text('جرّب تاني'),
+        child: const NasehText('جرّب تاني'),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('إدارة العيلة', style: NasehType.h2),
+        NasehText('إدارة العيلة', style: NasehType.h2),
         SwitchRow(
           title: 'شارك مصروفاتك',
           subtitle:
@@ -304,14 +314,14 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
               if (family.owner && !member.isMe && !member.owner)
                 TextButton(
                   onPressed: _busy ? null : () => _remove(member),
-                  child: const Text('شيل'),
+                  child: const NasehText('شيل'),
                 ),
             ],
           ),
         if (family.owner) ...[
           TextButton(
             onPressed: _busy ? null : () => showFamilyInvite(context),
-            child: const Text('ادعي عضو'),
+            child: const NasehText('ادعي عضو'),
           ),
           TextButton(
             onPressed: _busy
@@ -321,7 +331,7 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
                     FamilyEditMode.edit,
                     family: family,
                   ),
-            child: const Text('تعديل الميزانية'),
+            child: const NasehText('تعديل الميزانية'),
           ),
         ],
         if (_error != null)
@@ -381,9 +391,9 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text('دعوة للعيلة', style: NasehType.h2),
+      NasehText('دعوة للعيلة', style: NasehType.h2),
       const SizedBox(height: 8),
-      Text(
+      NasehText(
         'الكود صالح لمرة واحدة لمدة 24 ساعة. إنشاء كود جديد يلغي القديم.',
         style: NasehType.body,
       ),
@@ -418,9 +428,9 @@ class _ExpensesSheet extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text('المصروفات المشتركة', style: NasehType.h2),
+      NasehText('المصروفات المشتركة', style: NasehType.h2),
       if (family.recent.isEmpty)
-        const Text('مفيش مصروفات مشتركة الشهر ده.')
+        const NasehText('مفيش مصروفات مشتركة الشهر ده.')
       else
         for (final expense in family.recent)
           ListTile(

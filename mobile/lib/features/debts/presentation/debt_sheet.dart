@@ -1,3 +1,6 @@
+import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -209,7 +212,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
 
   List<Widget> _fields(bool editing, List<Account>? accounts) {
     return [
-      const FieldLabel('الشخص'),
+      const LocalizedFieldLabel('الشخص'),
       InkWell(
         onTap: editing ? null : _pickPerson,
         borderRadius: BorderRadius.circular(NasehRadius.sm),
@@ -221,7 +224,9 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
           child: Text(
             _form.personName.isEmpty ? 'اختار أو ضيف شخص' : _form.personName,
             style: NasehTextStyles.body.copyWith(
-              color: _form.personName.isEmpty ? NasehColors.ink400 : null,
+              color: _form.personName.isEmpty
+                  ? NasehPalette.of(context).subtle
+                  : null,
             ),
           ),
         ),
@@ -240,7 +245,9 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
           _form.direction == DebtDirection.lent
               ? 'سلّفت فلوس لحد، وهترجعلك.'
               : 'استلفت فلوس من حد، وهترجعله.',
-          style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+          style: NasehTextStyles.caption.copyWith(
+            color: NasehPalette.of(context).muted,
+          ),
         ),
       ),
       const SizedBox(height: 16),
@@ -280,9 +287,11 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text(
+          child: NasehText(
             'لو اخترت حساب، رصيده هيتعدّل.',
-            style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+            style: NasehTextStyles.caption.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
         ),
       ],
@@ -334,7 +343,7 @@ class _DueDateField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('ميعاد السداد (اختياري)'),
+        const LocalizedFieldLabel('ميعاد السداد (اختياري)'),
         InkWell(
           onTap: onPick,
           borderRadius: BorderRadius.circular(NasehRadius.sm),
@@ -353,7 +362,7 @@ class _DueDateField extends StatelessWidget {
                   ? 'من غير ميعاد'
                   : DateFormat('EEEE d MMMM y', 'ar_EG').format(picked),
               style: NasehTextStyles.body.copyWith(
-                color: picked == null ? NasehColors.ink400 : null,
+                color: picked == null ? NasehPalette.of(context).subtle : null,
               ),
             ),
           ),
@@ -382,7 +391,7 @@ class _GroupChips extends ConsumerWidget {
             ActionChip(
               label: Text(group.name),
               onPressed: () => onPick(group.name),
-              backgroundColor: NasehColors.bgSoft,
+              backgroundColor: NasehPalette.of(context).soft,
               side: BorderSide.none,
               shape: const StadiumBorder(),
               labelStyle: NasehTextStyles.captionMedium,

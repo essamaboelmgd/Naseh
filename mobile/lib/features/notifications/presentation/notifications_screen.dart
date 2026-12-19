@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,7 +6,6 @@ import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_card.dart';
@@ -128,14 +128,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           children: [
             ListTile(
               leading: const LucideIcon(Lucide.check),
-              title: const Text('تحديد الكل كمقروء'),
+              title: const NasehText('تحديد الكل كمقروء'),
               enabled: !_busy && (_page?.unreadCount ?? 0) > 0,
               onTap: () => Navigator.pop(context, 'read'),
             ),
             if (widget.onSettings != null)
               ListTile(
                 leading: const LucideIcon(Lucide.settings),
-                title: const Text('إعدادات الإشعارات'),
+                title: const NasehText('إعدادات الإشعارات'),
                 onTap: () => Navigator.pop(context, 'settings'),
               ),
           ],
@@ -174,7 +174,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 34),
                       children: [
                         if (page.items.isEmpty)
-                          const NasehCard(child: Text('مفيش إشعارات لسه.')),
+                          const NasehCard(
+                            child: NasehText('مفيش إشعارات لسه.'),
+                          ),
                         for (final group in _groups(page.items, widget.clock()))
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12),
@@ -184,7 +186,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 Text(
                                   group.key,
                                   style: NasehType.captionMedium.copyWith(
-                                    color: NasehColors.ink600,
+                                    color: NasehPalette.of(context).muted,
                                   ),
                                 ),
                                 const SizedBox(height: 12),
@@ -275,7 +277,7 @@ class _NotificationRow extends StatelessWidget {
                   Text(
                     item.body,
                     style: NasehType.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                 ],
@@ -288,7 +290,9 @@ class _NotificationRow extends StatelessWidget {
                 Text(
                   formatTime(item.createdAt),
                   textDirection: TextDirection.ltr,
-                  style: NasehType.micro.copyWith(color: NasehColors.ink400),
+                  style: NasehType.micro.copyWith(
+                    color: NasehPalette.of(context).subtle,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 if (!item.read)

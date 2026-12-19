@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +34,7 @@ class RecurringSuggestions extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 10,
           children: [
-            Text('لقينا اشتراكات بتتكرر', style: NasehType.h3),
+            NasehText('لقينا اشتراكات بتتكرر', style: NasehType.h3),
             for (final suggestion in suggestions.take(_maxRows))
               _SuggestionRow(suggestion: suggestion),
           ],
@@ -64,7 +65,9 @@ class _SuggestionRow extends StatelessWidget {
               Text(suggestion.name, style: NasehType.bodyStrong),
               Text(
                 '$amount · ${frequencyLabels[suggestion.frequency]}',
-                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             ],
           ),

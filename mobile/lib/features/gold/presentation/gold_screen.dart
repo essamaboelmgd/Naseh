@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,9 +31,9 @@ class GoldScreen extends ConsumerWidget {
         if (!holding.closed) holding,
     ];
     if (open.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('مفيش دهب مسجّل تبيعه.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: NasehText('مفيش دهب مسجّل تبيعه.')),
+      );
       return;
     }
     final holding = open.length == 1
@@ -147,7 +148,7 @@ class GoldScreen extends ConsumerWidget {
       ),
       if (open.isNotEmpty) ...[
         const SizedBox(height: 14),
-        Text('مشترياتك', style: NasehType.h3),
+        NasehText('مشترياتك', style: NasehType.h3),
         const SizedBox(height: 8),
         RowsPanel(
           children: [

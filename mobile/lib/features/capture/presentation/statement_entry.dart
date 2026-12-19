@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -258,7 +259,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
           Text('البنك · ${widget.bank}', style: NasehType.bodyStrong),
         OutlinedButton(
           onPressed: _picking || _busy ? null : _pickFile,
-          child: const Text('اختار ملف كشف الحساب'),
+          child: const NasehText('اختار ملف كشف الحساب'),
         ),
         if (_file != null)
           NasehCard(
@@ -279,7 +280,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
                           _titleColumn = null;
                           _consent = false;
                         }),
-                  child: const Text('إزالة'),
+                  child: const NasehText('إزالة'),
                 ),
               ],
             ),
@@ -290,7 +291,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
             value: _extractConsent,
             onChanged: (value) =>
                 setState(() => _extractConsent = value ?? false),
-            title: const Text('أوافق على إرسال الملف لاستخراج البيانات'),
+            title: const NasehText('أوافق على إرسال الملف لاستخراج البيانات'),
           ),
         if (_pdfText != null) ...[
           const SectionHeader(title: 'النص المستخرج من PDF'),
@@ -310,8 +311,8 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
             maxLength: 60000,
             maxLines: 5,
             textDirection: TextDirection.ltr,
-            decoration: const InputDecoration(
-              labelText: 'بيانات CSV',
+            decoration: InputDecoration(
+              labelText: nasehTranslate(context, 'بيانات CSV'),
               alignLabelWithHint: true,
             ),
             onChanged: (_) => setState(() {
@@ -329,7 +330,9 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
           else
             DropdownButtonFormField<String>(
               initialValue: _account,
-              decoration: const InputDecoration(labelText: 'حساب كشف الحساب'),
+              decoration: InputDecoration(
+                labelText: nasehTranslate(context, 'حساب كشف الحساب'),
+              ),
               items: [
                 for (final a in accounts.value!.accounts.where(
                   (a) => !a.archived,
@@ -345,8 +348,8 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
             DropdownButtonFormField<int>(
               key: ValueKey('date${header.join('|')}'),
               initialValue: _dateColumn,
-              decoration: const InputDecoration(
-                labelText: 'عمود التاريخ (YYYY-MM-DD)',
+              decoration: InputDecoration(
+                labelText: nasehTranslate(context, 'عمود التاريخ (YYYY-MM-DD)'),
               ),
               items: options(),
               onChanged: (value) => setState(() => _dateColumn = value),
@@ -354,15 +357,17 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
             DropdownButtonFormField<int>(
               key: ValueKey('amount${header.join('|')}'),
               initialValue: _amountColumn,
-              decoration: const InputDecoration(labelText: 'عمود المبلغ'),
+              decoration: InputDecoration(
+                labelText: nasehTranslate(context, 'عمود المبلغ'),
+              ),
               items: options(),
               onChanged: (value) => setState(() => _amountColumn = value),
             ),
             DropdownButtonFormField<int>(
               key: ValueKey('title${header.join('|')}'),
               initialValue: _titleColumn,
-              decoration: const InputDecoration(
-                labelText: 'عمود الوصف (اختياري)',
+              decoration: InputDecoration(
+                labelText: nasehTranslate(context, 'عمود الوصف (اختياري)'),
               ),
               items: options(),
               onChanged: (value) => setState(() => _titleColumn = value),
@@ -370,7 +375,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _positiveIsIncome,
-              title: const Text('المبلغ الموجب دخل'),
+              title: const NasehText('المبلغ الموجب دخل'),
               onChanged: (value) => setState(() => _positiveIsIncome = value),
             ),
           ],
@@ -378,7 +383,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
             contentPadding: EdgeInsets.zero,
             value: _consent,
             onChanged: (value) => setState(() => _consent = value ?? false),
-            title: const Text('أوافق على إرسال CSV للمراجعة'),
+            title: const NasehText('أوافق على إرسال CSV للمراجعة'),
           ),
         ],
         if (_error != null)

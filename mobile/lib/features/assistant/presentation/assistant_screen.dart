@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,14 +115,14 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
-          title: const Text('خصوصيتك مع ناصح'),
+          title: const NasehText('خصوصيتك مع ناصح'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 8,
               children: [
-                const Text(
+                const NasehText(
                   'هنرسل سؤالك وأسماء الحسابات والفئات وملخصك المالي إلى Gemini. البيانات بتتحدث مع كل سؤال.',
                 ),
                 Text(
@@ -141,21 +143,21 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 Text(_safeStatus(preview.status)),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('افتكر المحادثات'),
-                  subtitle: const Text(
+                  title: const NasehText('افتكر المحادثات'),
+                  subtitle: const NasehText(
                     'احفظ آخر 20 سؤال ورد، واستخدم آخر 6 محادثات في الردود القادمة.',
                   ),
                   value: remember,
                   onChanged: (value) => update(() => remember = value ?? false),
                 ),
-                const Text('تقدر توقف المشاركة أو تمسح السجل من القائمة.'),
+                const NasehText('تقدر توقف المشاركة أو تمسح السجل من القائمة.'),
               ],
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('مش دلوقتي'),
+              child: const NasehText('مش دلوقتي'),
             ),
             FilledButton(
               onPressed: () {
@@ -274,7 +276,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           children: [
             ListTile(
               leading: const LucideIcon(Lucide.plus),
-              title: const Text('محادثة جديدة'),
+              title: const NasehText('محادثة جديدة'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 setState(() {
@@ -289,7 +291,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             ),
             ListTile(
               leading: const LucideIcon(Lucide.list),
-              title: const Text('سجل المحادثات في الشاشة دي'),
+              title: const NasehText('سجل المحادثات في الشاشة دي'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _history();
@@ -297,7 +299,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             ),
             ListTile(
               leading: const LucideIcon(Lucide.shield),
-              title: const Text('الخصوصية والذاكرة'),
+              title: const NasehText('الخصوصية والذاكرة'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _openPrivacy();
@@ -305,7 +307,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             ),
             ListTile(
               leading: const LucideIcon(Lucide.trash),
-              title: const Text('مسح السجل المحفوظ'),
+              title: const NasehText('مسح السجل المحفوظ'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _clearHistory();
@@ -327,18 +329,18 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تمسح سجل ناصح؟'),
-        content: const Text(
+        title: const NasehText('تمسح سجل ناصح؟'),
+        content: const NasehText(
           'هنمسح نصوص المحادثات المحفوظة من السجل. العمليات المالية المسجلة هتفضل زي ما هي.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
+            child: const NasehText('إلغاء'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('امسح السجل'),
+            child: const NasehText('امسح السجل'),
           ),
         ],
       ),
@@ -371,7 +373,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         child: _conversations.every((c) => c.messages.isEmpty)
             ? const Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('لسه مفيش محادثات'),
+                child: NasehText('لسه مفيش محادثات'),
               )
             : ListView(
                 shrinkWrap: true,
@@ -414,7 +416,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget build(BuildContext context) => Directionality(
     textDirection: ui.TextDirection.rtl,
     child: Scaffold(
-      backgroundColor: NasehColors.bgCanvas,
+      backgroundColor: NasehPalette.of(context).canvas,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -431,7 +433,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            const NasehText(
                               'ناصح',
                               style: TextStyle(
                                 fontFamily: NasehFonts.wordmark,
@@ -451,10 +453,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                                   ),
                                   child: SizedBox.square(dimension: 7),
                                 ),
-                                Text(
+                                NasehText(
                                   'بيفهم مصري',
                                   style: NasehType.caption.copyWith(
-                                    color: NasehColors.ink600,
+                                    color: NasehPalette.of(context).muted,
                                   ),
                                 ),
                               ],
@@ -479,10 +481,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                     ),
                     children: [
                       Center(
-                        child: Text(
+                        child: NasehText(
                           'النهارده',
                           style: NasehType.micro.copyWith(
-                            color: NasehColors.ink400,
+                            color: NasehPalette.of(context).subtle,
                           ),
                         ),
                       ),
@@ -544,8 +546,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                           4,
                         ),
                         decoration: BoxDecoration(
-                          color: NasehColors.bgSurface,
-                          border: Border.all(color: NasehColors.lineDefault),
+                          color: NasehPalette.of(context).surface,
+                          border: Border.all(
+                            color: NasehPalette.of(context).line,
+                          ),
                           borderRadius: BorderRadius.circular(26),
                         ),
                         child: Row(
@@ -561,8 +565,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                                 textInputAction: TextInputAction.send,
                                 onSubmitted: (_) => _send(),
                                 style: NasehType.body,
-                                decoration: const InputDecoration(
-                                  hintText: 'اكتب بالمصري...',
+                                decoration: InputDecoration(
+                                  hintText: nasehTranslate(
+                                    context,
+                                    'اكتب بالمصري...',
+                                  ),
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none,
@@ -593,9 +600,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   );
 
   Widget _suggestion(String text) => Material(
-    color: NasehColors.bgSurface,
-    shape: const StadiumBorder(
-      side: BorderSide(color: NasehColors.lineDefault),
+    color: NasehPalette.of(context).surface,
+    shape: StadiumBorder(
+      side: BorderSide(color: NasehPalette.of(context).line),
     ),
     child: InkWell(
       customBorder: const StadiumBorder(),
@@ -644,8 +651,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget _bubble(String text, {required bool user}) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     decoration: BoxDecoration(
-      color: user ? NasehColors.ink900 : NasehColors.bgSurface,
-      border: user ? null : Border.all(color: NasehColors.lineDefault),
+      color: user ? NasehColors.ink900 : NasehPalette.of(context).surface,
+      border: user ? null : Border.all(color: NasehPalette.of(context).line),
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(user ? 6 : 20),
         topRight: Radius.circular(user ? 20 : 6),
@@ -657,7 +664,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       text,
       textAlign: TextAlign.right,
       style: NasehType.body.copyWith(
-        color: user ? Colors.white : NasehColors.ink900,
+        color: user ? Colors.white : NasehPalette.of(context).ink,
       ),
     ),
   );

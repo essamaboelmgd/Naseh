@@ -1,3 +1,6 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -59,10 +62,12 @@ class StatementScreen extends ConsumerWidget {
                     ),
                   ),
                 if (statement.currencies.isEmpty)
-                  Text(
+                  NasehText(
                     'مفيش حركات لسه.',
                     textAlign: TextAlign.center,
-                    style: NasehType.body.copyWith(color: NasehColors.ink600),
+                    style: NasehType.body.copyWith(
+                      color: NasehPalette.of(context).muted,
+                    ),
                   ),
                 const SizedBox(height: 14),
                 NasehButton(
@@ -96,11 +101,13 @@ class _Document extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = currency.entries;
     final balance = currency.totals.balance;
-    final muted = NasehType.micro.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.micro.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: NasehColors.bgSurface,
+        color: NasehPalette.of(context).surface,
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [
           BoxShadow(
@@ -127,14 +134,16 @@ class _Document extends StatelessWidget {
             Text(
               'من ${_long.format(entries.first.date.toLocal())} '
               'لـ ${_long.format(entries.last.date.toLocal())} · اتعمل بـ ناصح',
-              style: NasehType.caption.copyWith(color: NasehColors.ink600),
+              style: NasehType.caption.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
           const _Rule(),
           Row(
             children: [
-              Expanded(child: Text('البيان', style: muted)),
-              Expanded(child: Text('المبلغ', style: muted)),
-              Expanded(child: Text('الرصيد', style: muted)),
+              Expanded(child: NasehText('البيان', style: muted)),
+              Expanded(child: NasehText('المبلغ', style: muted)),
+              Expanded(child: NasehText('الرصيد', style: muted)),
             ],
           ),
           for (final entry in entries) _Line(entry: entry),
@@ -171,7 +180,7 @@ class _Rule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const Divider(height: 1, thickness: 1, color: NasehColors.lineDefault);
+      Divider(height: 1, thickness: 1, color: NasehPalette.of(context).line);
 }
 
 class _Line extends StatelessWidget {

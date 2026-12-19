@@ -1,13 +1,12 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/format/money.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../settings/presentation/private_balance.dart';
 
 /// The user's accounts as cards that scroll sideways to the screen's edge.
 class HomeAccounts extends StatelessWidget {
@@ -84,13 +83,14 @@ class _AccountTile extends StatelessWidget {
               _detail,
               // Keeps the stars before the digits, as on a card.
               textDirection: account.last4 == null ? null : TextDirection.ltr,
-              style: NasehType.caption.copyWith(color: NasehColors.ink600),
+              style: NasehType.caption.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
-                formatAmount(account.balance),
-                textDirection: TextDirection.ltr,
+              child: PrivateBalance(
+                balance: account.balance,
                 style: NasehType.numberM,
               ),
             ),

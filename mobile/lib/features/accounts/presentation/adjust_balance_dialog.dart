@@ -1,11 +1,11 @@
+import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
-import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/data/finance_models.dart';
@@ -74,15 +74,17 @@ class _AdjustBalanceDialogState extends ConsumerState<_AdjustBalanceDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('عدّل الرصيد', style: NasehType.h2),
+            NasehText('عدّل الرصيد', style: NasehType.h2),
             const SizedBox(height: 8),
             Text(
               'اكتب الرصيد الحقيقي اللي في ${widget.account.name} دلوقتي. '
               'الفرق هيتسجل كتعديل، ومش هيتحسب صرف ولا دخل.',
-              style: NasehType.body.copyWith(color: NasehColors.ink600),
+              style: NasehType.body.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
             const SizedBox(height: 16),
-            const FieldLabel('الرصيد الحقيقي'),
+            const LocalizedFieldLabel('الرصيد الحقيقي'),
             TextField(
               controller: _balance,
               autofocus: true,

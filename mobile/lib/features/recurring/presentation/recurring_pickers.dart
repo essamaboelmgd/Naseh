@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -47,7 +48,7 @@ Future<int?> showReminderSheet(BuildContext context, {required int selected}) =>
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 14,
           children: [
-            Text('فكّرني', style: NasehType.h3),
+            NasehText('فكّرني', style: NasehType.h3),
             Wrap(
               spacing: 8,
               runSpacing: 8,

@@ -1,9 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../settings/application/balance_visibility.dart';
 import 'record_fields.dart';
 
 /// Returns the id of the picked account, or null when dismissed.
@@ -29,7 +31,16 @@ Future<String?> showAccountPicker(
           title: Text(choice.name),
           subtitle: choice.balance == null
               ? null
-              : Text(formatMoney(choice.balance!, currency: choice.currency)),
+              : Consumer(
+                  builder: (context, ref, _) => Text(
+                    (ref.watch(balanceVisibilityProvider).value ?? true)
+                        ? '••••'
+                        : formatMoney(
+                            choice.balance!,
+                            currency: choice.currency,
+                          ),
+                  ),
+                ),
           trailing: choice.id == selectedId
               ? const LucideIcon(Lucide.check, color: NasehColors.brand500)
               : null,

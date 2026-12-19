@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/goal_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'goal_style.dart';
@@ -66,7 +65,7 @@ class ContributionTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: NasehType.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                 ],
@@ -75,7 +74,7 @@ class ContributionTile extends StatelessWidget {
             MoneyText(
               deposit ? contribution.amount : -contribution.amount,
               signed: true,
-              color: NasehColors.ink600,
+              color: NasehPalette.of(context).muted,
               style: NasehType.bodyStrong,
             ),
           ],

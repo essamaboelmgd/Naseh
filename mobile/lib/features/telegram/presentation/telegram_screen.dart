@@ -1,3 +1,5 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +8,6 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/naseh_design.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 
@@ -156,12 +157,12 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
                             child: LucideIcon(Lucide.send, color: Colors.white),
                           ),
                           const SizedBox(height: 12),
-                          Text(
+                          NasehText(
                             'سجّل مع ناصح على تليجرام',
                             style: NasehType.h2.copyWith(color: Colors.white),
                           ),
                           const SizedBox(height: 8),
-                          Text(
+                          NasehText(
                             'ابعت «قهوة 65 كاش» وراجع المصروف قبل التسجيل. فعّل ملخص الصبح بـ /daily on.',
                             style: NasehType.body.copyWith(color: Colors.white),
                           ),
@@ -208,12 +209,12 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('اتنسخ الكود'),
+                                      content: NasehText('اتنسخ الكود'),
                                     ),
                                   );
                                 }
                               },
-                              child: const Text('انسخ'),
+                              child: const NasehText('انسخ'),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -237,7 +238,7 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
                     if (_status != null && !configured)
                       const Padding(
                         padding: EdgeInsets.all(12),
-                        child: Text(
+                        child: NasehText(
                           'تفعيل الربط محتاج إعداد البوت على السيرفر.',
                         ),
                       ),
@@ -272,9 +273,9 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
   Widget _panel(Widget child) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: NasehColors.bgSurface,
+      color: NasehPalette.of(context).surface,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: NasehColors.lineDefault),
+      border: Border.all(color: NasehPalette.of(context).line),
     ),
     child: child,
   );
@@ -290,11 +291,13 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
       children: [
         CircleAvatar(
           radius: 14,
-          backgroundColor: active ? NasehColors.ink900 : NasehColors.bgSoft,
+          backgroundColor: active
+              ? NasehPalette.of(context).ink
+              : NasehPalette.of(context).soft,
           child: Text(
             '$number',
             style: NasehType.captionMedium.copyWith(
-              color: active ? Colors.white : NasehColors.ink900,
+              color: active ? Colors.white : NasehPalette.of(context).ink,
             ),
           ),
         ),
@@ -309,7 +312,9 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
                 textDirection: subtitle.startsWith('@')
                     ? TextDirection.ltr
                     : null,
-                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             ],
           ),

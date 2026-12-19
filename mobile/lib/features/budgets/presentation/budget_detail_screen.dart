@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,7 +81,9 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = budgetColor(budget.status);
     final category = budget.categories.firstOrNull;
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
     return NasehCard(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -113,13 +116,13 @@ class _Summary extends StatelessWidget {
                           style: NasehType.numberL.copyWith(
                             color: budget.isOver
                                 ? NasehColors.danger500
-                                : NasehColors.ink900,
+                                : NasehPalette.of(context).ink,
                           ),
                         ),
                         Text(
                           currencyLabel('EGP'),
                           style: NasehType.captionMedium.copyWith(
-                            color: NasehColors.ink600,
+                            color: NasehPalette.of(context).muted,
                           ),
                         ),
                       ],
@@ -142,7 +145,7 @@ class _Summary extends StatelessWidget {
                   'صرفت ${formatAmount(budget.spent)} من '
                   '${formatAmount(budget.amount)}',
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
               ),
@@ -182,16 +185,18 @@ class _History extends StatelessWidget {
           Row(
             spacing: 6,
             children: [
-              const LucideIcon(
+              LucideIcon(
                 Lucide.info,
                 size: 14,
-                color: NasehColors.ink400,
+                color: NasehPalette.of(context).subtle,
               ),
               Expanded(
                 child: Text(
                   'الخط الأحمر = ${formatMoney(budget.amount)} حد كل '
                   '${weekly ? 'أسبوع' : 'شهر'}',
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ),
             ],
@@ -214,9 +219,11 @@ class _Matching extends StatelessWidget {
       child: transactions.isEmpty
           ? Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Text(
+              child: NasehText(
                 'مفيش مصروفات على الميزانية دي الفترة دي.',
-                style: NasehType.body.copyWith(color: NasehColors.ink600),
+                style: NasehType.body.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             )
           : Column(

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format/format.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/data/plan_models.dart';
 import 'plan_style.dart';
@@ -65,7 +64,7 @@ class _Line extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: NasehColors.bgSoft,
+            color: NasehPalette.of(context).soft,
             borderRadius: BorderRadius.circular(12),
           ),
           alignment: Alignment.center,
@@ -86,7 +85,9 @@ class _Line extends StatelessWidget {
               ),
               Text(
                 component.reason,
-                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             ],
           ),

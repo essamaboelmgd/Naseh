@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
@@ -27,7 +28,9 @@ class HealthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink400);
+    final muted = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).subtle,
+    );
     final score = health.score;
     final step = health.nextStep?.message;
     return Container(
@@ -43,9 +46,11 @@ class HealthCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: NasehText(
                   'صحتك المالية',
-                  style: NasehType.body.copyWith(color: NasehColors.ink400),
+                  style: NasehType.body.copyWith(
+                    color: NasehPalette.of(context).subtle,
+                  ),
                 ),
               ),
               if (health.delta != null && health.delta != 0)
@@ -53,9 +58,11 @@ class HealthCard extends StatelessWidget {
             ],
           ),
           if (score == null)
-            Text(
+            NasehText(
               'لسه مفيش بيانات كفاية نحسب بيها صحتك المالية.',
-              style: NasehType.body.copyWith(color: NasehColors.ink400),
+              style: NasehType.body.copyWith(
+                color: NasehPalette.of(context).subtle,
+              ),
             )
           else
             Row(
@@ -144,7 +151,7 @@ class PillarCard extends StatelessWidget {
                   child: Text(
                     healthTitles[component.key]!,
                     style: NasehType.captionMedium.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                 ),

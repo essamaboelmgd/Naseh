@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
@@ -121,9 +122,9 @@ class _Sheet extends StatelessWidget {
       offset: const Offset(0, -HomeHero.overlap),
       child: Container(
         padding: const EdgeInsets.only(top: 10, bottom: bottomNavClearance),
-        decoration: const BoxDecoration(
-          color: NasehColors.bgCanvas,
-          borderRadius: BorderRadius.vertical(
+        decoration: BoxDecoration(
+          color: NasehPalette.of(context).canvas,
+          borderRadius: const BorderRadius.vertical(
             top: Radius.circular(NasehShape.sheet),
           ),
         ),
@@ -157,9 +158,11 @@ class _RecentCard extends StatelessWidget {
           if (data.recent.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
+              child: NasehText(
                 'لسه مسجلتش عمليات الشهر ده.',
-                style: NasehType.body.copyWith(color: NasehColors.ink600),
+                style: NasehType.body.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             )
           else

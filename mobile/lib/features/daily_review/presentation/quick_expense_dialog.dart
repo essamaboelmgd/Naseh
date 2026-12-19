@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,12 +95,16 @@ class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(labelText: 'المبلغ'),
+                    decoration: InputDecoration(
+                      labelText: nasehTranslate(context, 'المبلغ'),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     initialValue: _account,
-                    decoration: const InputDecoration(labelText: 'الحساب'),
+                    decoration: InputDecoration(
+                      labelText: nasehTranslate(context, 'الحساب'),
+                    ),
                     items: [
                       for (final account in list.where((a) => !a.archived))
                         DropdownMenuItem(
@@ -113,7 +119,9 @@ class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     initialValue: _category,
-                    decoration: const InputDecoration(labelText: 'الفئة'),
+                    decoration: InputDecoration(
+                      labelText: nasehTranslate(context, 'الفئة'),
+                    ),
                     items: [
                       for (final category in cats.where(
                         (c) => !c.archived && c.kind == CategoryKind.expense,
@@ -143,7 +151,7 @@ class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: const NasehText('إلغاء'),
         ),
       ],
     );

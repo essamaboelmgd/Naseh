@@ -1,3 +1,4 @@
+import '../../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/icons/lucide_icon.dart';
@@ -79,9 +80,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       padding: EdgeInsets.zero,
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      foregroundColor: NasehColors.ink600,
+                      foregroundColor: NasehPalette.of(context).muted,
                     ),
-                    child: Text('تخطي', style: NasehType.bodyStrong),
+                    child: NasehText('تخطي', style: NasehType.bodyStrong),
                   ),
                 ),
               ),
@@ -128,7 +129,7 @@ class _Page extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           slide.body,
-          style: NasehType.body.copyWith(color: NasehColors.ink600),
+          style: NasehType.body.copyWith(color: NasehPalette.of(context).muted),
         ),
       ],
     );
@@ -154,8 +155,8 @@ class _Dots extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               color: i == current
-                  ? NasehColors.ink900
-                  : NasehColors.lineDefault,
+                  ? NasehPalette.of(context).ink
+                  : NasehPalette.of(context).line,
               borderRadius: BorderRadius.circular(NasehRadius.pill),
             ),
           ),

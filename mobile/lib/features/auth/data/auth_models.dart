@@ -10,6 +10,8 @@ class User {
     required this.currency,
     required this.salaryDay,
     required this.onboarded,
+    this.locale = 'ar',
+    this.theme = 'system',
   });
 
   factory User.fromJson(Map<String, Object?> json) => User(
@@ -21,6 +23,12 @@ class User {
     currency: json['currency']! as String,
     salaryDay: json['salaryDay'] as int?,
     onboarded: json['onboarded']! as bool,
+    locale: json['locale'] == 'en' ? 'en' : 'ar',
+    theme: switch (json['theme']) {
+      'light' => 'light',
+      'dark' => 'dark',
+      _ => 'system',
+    },
   );
 
   final String id;
@@ -31,6 +39,8 @@ class User {
   final String currency;
   final int? salaryDay;
   final bool onboarded;
+  final String locale;
+  final String theme;
 }
 
 class Me {

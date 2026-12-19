@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,11 +41,13 @@ Future<void> showHoldingsLimitSheet(BuildContext context) {
                   color: NasehColors.warning700,
                 ),
               ),
-              Text(
+              NasehText(
                 'الباقة المجانية بتسمح بـ 5 أصول مفتوحة. اقفل أصل مش محتاجه، '
                 'أو رقّي باقتك علشان تتابع كل ثروتك من غير حد.',
                 textAlign: TextAlign.center,
-                style: NasehType.body.copyWith(color: NasehColors.ink600),
+                style: NasehType.body.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
               NasehButton(
                 label: 'شوف الباقات',

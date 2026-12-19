@@ -1,3 +1,4 @@
+import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -189,7 +190,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
                     error: _errors[GoalField.monthly],
                   ),
                   const SizedBox(height: 16),
-                  const FieldLabel('عايز توصل إمتى'),
+                  const LocalizedFieldLabel('عايز توصل إمتى'),
                   _DeadlineField(
                     deadline: _form.deadline,
                     onPick: _pickDeadline,
@@ -203,7 +204,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
                     maxLength: 200,
                   ),
                   const SizedBox(height: 16),
-                  const FieldLabel('الأيقونة'),
+                  const LocalizedFieldLabel('الأيقونة'),
                   _IconPicker(
                     selected: _form.icon,
                     tone: _form.tone,
@@ -211,7 +212,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
                         _update((form) => form.copyWith(icon: icon)),
                   ),
                   const SizedBox(height: 16),
-                  const FieldLabel('اللون'),
+                  const LocalizedFieldLabel('اللون'),
                   _TonePicker(
                     selected: _form.tone,
                     onSelect: (tone) =>
@@ -282,7 +283,9 @@ class _DeadlineField extends StatelessWidget {
         child: Text(
           date == null ? 'من غير ميعاد' : monthYear(date),
           style: NasehTextStyles.body.copyWith(
-            color: date == null ? NasehColors.ink400 : NasehColors.ink900,
+            color: date == null
+                ? NasehPalette.of(context).subtle
+                : NasehPalette.of(context).ink,
           ),
         ),
       ),
@@ -322,12 +325,12 @@ class _IconPicker extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: entry.key == selected
                       ? colors.background
-                      : NasehColors.bgSurface,
+                      : NasehPalette.of(context).surface,
                   borderRadius: BorderRadius.circular(NasehShape.tile),
                   border: Border.all(
                     color: entry.key == selected
                         ? colors.foreground
-                        : NasehColors.lineDefault,
+                        : NasehPalette.of(context).line,
                   ),
                 ),
                 alignment: Alignment.center,
@@ -336,7 +339,7 @@ class _IconPicker extends StatelessWidget {
                   size: 20,
                   color: entry.key == selected
                       ? colors.foreground
-                      : NasehColors.ink600,
+                      : NasehPalette.of(context).muted,
                 ),
               ),
             ),
@@ -374,7 +377,7 @@ class _TonePicker extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: tone == selected
-                        ? NasehColors.ink900
+                        ? NasehPalette.of(context).ink
                         : Colors.transparent,
                     width: 2,
                   ),

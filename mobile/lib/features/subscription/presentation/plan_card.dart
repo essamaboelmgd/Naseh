@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,8 +52,8 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
   Widget build(BuildContext context) {
     final subscription = ref.watch(meProvider).subscription;
     final paid = subscription.planCode != PlanCode.free;
-    final foreground = paid ? Colors.white : NasehColors.ink900;
-    final muted = paid ? Colors.white70 : NasehColors.ink600;
+    final foreground = paid ? Colors.white : NasehPalette.of(context).ink;
+    final muted = paid ? Colors.white70 : NasehPalette.of(context).muted;
     final end = subscription.currentPeriodEnd;
 
     final String status;
@@ -74,9 +75,9 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: paid ? NasehColors.ink900 : NasehColors.bgSurface,
+        color: paid ? NasehColors.ink900 : NasehPalette.of(context).surface,
         borderRadius: BorderRadius.circular(NasehShape.card),
-        border: paid ? null : Border.all(color: NasehColors.lineDefault),
+        border: paid ? null : Border.all(color: NasehPalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +100,7 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    NasehText(
                       'خطتك الحالية',
                       style: NasehType.caption.copyWith(color: muted),
                     ),
@@ -154,7 +155,7 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
                     : NasehColors.brand600,
                 padding: EdgeInsets.zero,
               ),
-              child: const Text('تفاصيل الاشتراك'),
+              child: const NasehText('تفاصيل الاشتراك'),
             ),
         ],
       ),

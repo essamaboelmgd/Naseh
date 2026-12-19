@@ -1,3 +1,6 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,9 +108,9 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                 TextField(
                   autofocus: true,
                   onChanged: (value) => setState(() => _query = value.trim()),
-                  decoration: const InputDecoration(
-                    hintText: 'دوّر بالاسم',
-                    prefixIcon: FieldIcon(Lucide.search),
+                  decoration: InputDecoration(
+                    hintText: nasehTranslate(context, 'دوّر بالاسم'),
+                    prefixIcon: const FieldIcon(Lucide.search),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -161,9 +164,11 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
         child: shown.isEmpty
             ? Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
+                child: NasehText(
                   'مفيش حد هنا.',
-                  style: NasehType.body.copyWith(color: NasehColors.ink600),
+                  style: NasehType.body.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               )
             : Column(
@@ -186,7 +191,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
         alignment: AlignmentDirectional.centerStart,
         child: TextButton(
           onPressed: () => context.push('/splits'),
-          child: const Text('فواتير متقسمة'),
+          child: const NasehText('فواتير متقسمة'),
         ),
       ),
     ];
@@ -249,7 +254,9 @@ class _TotalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
     return SizedBox(
       width: double.infinity,
       child: NasehCard(
@@ -272,7 +279,7 @@ class _TotalCard extends StatelessWidget {
                 Text(
                   currencyLabel(currency),
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
               ],
@@ -295,11 +302,13 @@ class _PersonRow extends StatelessWidget {
     final net = person.balance.net;
     final settled = net == 0;
     final color = settled
-        ? NasehColors.ink600
+        ? NasehPalette.of(context).muted
         : net > 0
         ? NasehColors.brand600
         : NasehColors.danger500;
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
     return InkWell(
       key: ValueKey('person-${person.id}'),
       onTap: () => context.push('/people/${person.id}'),
@@ -327,10 +336,10 @@ class _PersonRow extends StatelessWidget {
                         ),
                       ),
                       if (settled && person.debtCount > 0)
-                        const LucideIcon(
+                        LucideIcon(
                           Lucide.check,
                           size: 12,
-                          color: NasehColors.ink600,
+                          color: NasehPalette.of(context).muted,
                         ),
                     ],
                   ),
@@ -383,7 +392,7 @@ class _HighDebtWarning extends StatelessWidget {
           children: [
             const LucideIcon(Lucide.alert, color: NasehColors.warning500),
             Expanded(
-              child: Text(
+              child: NasehText(
                 'الديون اللي عليك كبيرة بالنسبة لدخلك. ابدأ بسداد الأكبر.',
                 style: NasehType.bodyStrong,
               ),
@@ -408,7 +417,7 @@ class _EmptyPeople extends StatelessWidget {
         builder: (context) => TextButton(
           onPressed: () =>
               showDebtSheet(context, direction: DebtDirection.lent),
-          child: const Text('دين جديد'),
+          child: const NasehText('دين جديد'),
         ),
       ),
     );

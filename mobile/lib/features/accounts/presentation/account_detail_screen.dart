@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
@@ -206,9 +206,11 @@ class _Recent extends ConsumerWidget {
             child: items.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text(
+                    child: NasehText(
                       'مفيش عمليات على الحساب ده لسه.',
-                      style: NasehType.body.copyWith(color: NasehColors.ink600),
+                      style: NasehType.body.copyWith(
+                        color: NasehPalette.of(context).muted,
+                      ),
                     ),
                   )
                 : Column(

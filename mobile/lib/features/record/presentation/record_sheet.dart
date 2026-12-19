@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -19,6 +20,7 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/data/finance_repository.dart';
 import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../settings/application/balance_visibility.dart';
 import '../application/record_form.dart';
 import 'account_picker.dart';
 import 'record_fields.dart';
@@ -308,9 +310,10 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
   String _accountValue(AccountChoice? choice) {
     if (choice == null) return 'اختار حساب';
     final balance = choice.balance;
+    final hidden = ref.watch(balanceVisibilityProvider).value ?? true;
     return balance == null
         ? choice.name
-        : '${choice.name} · ${formatAmount(balance)}';
+        : '${choice.name} · ${hidden ? '••••' : formatAmount(balance)}';
   }
 
   String get _dateValue {
@@ -337,7 +340,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
   String get _submitLabel {
     if (_editing != null) return 'احفظ التعديل';
     final amount = parsePiastres(_amount.text);
-    if (amount == null) return 'سجّل';
+    if (amount == null) return nasehTranslate(context, 'سجّل');
     final currency = _choice(_form.accountId)?.currency ?? 'EGP';
     return 'سجّل ${formatMoney(amount, currency: currency)}';
   }
@@ -464,7 +467,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             children: _spaced([
-              if (editing) Text('تعديل العملية', style: NasehType.h2),
+              if (editing) NasehText('تعديل العملية', style: NasehType.h2),
               if (_choices.isEmpty)
                 const ErrorText(
                   'ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.',
@@ -507,7 +510,9 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     return [
       if (_editing == null)
         NasehSegments<RecordType>(
-          options: _typeLabels,
+          options: _typeLabels.map(
+            (type, label) => MapEntry(type, nasehTranslate(context, label)),
+          ),
           selected: _form.type,
           onSelected: _selectType,
         ),

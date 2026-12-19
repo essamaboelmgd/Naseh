@@ -1,10 +1,12 @@
+import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_chip.dart';
-import '../../../core/widgets/form_page.dart';
 import '../../debts/presentation/debt_style.dart';
 import '../../debts/presentation/debt_widgets.dart';
 import '../../finance/data/split_models.dart';
@@ -40,7 +42,7 @@ class DraftField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FieldLabel(label),
+        LocalizedFieldLabel(label),
         TextFormField(
           initialValue: initialValue,
           onChanged: onChanged,
@@ -135,7 +137,7 @@ class ParticipantsSection extends StatelessWidget {
                 deleteButtonTooltipMessage: 'شيل ${p.name}',
                 backgroundColor: p.isMe
                     ? NasehColors.brand50
-                    : NasehColors.bgSoft,
+                    : NasehPalette.of(context).soft,
                 side: BorderSide.none,
                 shape: const StadiumBorder(),
                 labelStyle: NasehTextStyles.captionMedium,
@@ -143,10 +145,10 @@ class ParticipantsSection extends StatelessWidget {
             if (participants.length < maxParticipants)
               ActionChip(
                 avatar: const LucideIcon(Lucide.plus, size: 18),
-                label: const Text('ضيف شخص'),
+                label: const NasehText('ضيف شخص'),
                 onPressed: onAdd,
-                backgroundColor: NasehColors.bgSurface,
-                side: const BorderSide(color: NasehColors.lineDefault),
+                backgroundColor: NasehPalette.of(context).surface,
+                side: BorderSide(color: NasehPalette.of(context).line),
                 shape: const StadiumBorder(),
                 labelStyle: NasehTextStyles.captionMedium,
               ),
@@ -195,7 +197,7 @@ class ItemsSection extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onAdd,
               icon: const LucideIcon(Lucide.plus, size: 18),
-              label: const Text('ضيف صنف'),
+              label: const NasehText('ضيف صنف'),
             ),
           ),
       ],
@@ -229,7 +231,7 @@ class ItemEditor extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: NasehColors.bgSoft,
+        color: NasehPalette.of(context).soft,
         borderRadius: BorderRadius.circular(NasehRadius.sm),
       ),
       child: Column(
@@ -251,7 +253,10 @@ class ItemEditor extends StatelessWidget {
               IconButton(
                 tooltip: 'شيل الصنف',
                 onPressed: onRemove,
-                icon: const LucideIcon(Lucide.trash, color: NasehColors.ink400),
+                icon: LucideIcon(
+                  Lucide.trash,
+                  color: NasehPalette.of(context).subtle,
+                ),
               ),
             ],
           ),
@@ -278,7 +283,7 @@ class ItemEditor extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const FieldLabel('مين بيدفع فيه؟'),
+          const LocalizedFieldLabel('مين بيدفع فيه؟'),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -371,7 +376,7 @@ class PreviewCard extends StatelessWidget {
                 ],
               ),
             ),
-          const Divider(height: 24, color: NasehColors.lineDefault),
+          Divider(height: 24, color: NasehPalette.of(context).line),
           _Line('قبل الضريبة', data.subtotal),
           if (data.taxAmount > 0) _Line('الضريبة', data.taxAmount),
           if (data.serviceAmount > 0) _Line('الخدمة', data.serviceAmount),
@@ -400,7 +405,9 @@ class _Line extends StatelessWidget {
               label,
               style: strong
                   ? NasehTextStyles.bodyStrong
-                  : NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+                  : NasehTextStyles.caption.copyWith(
+                      color: NasehPalette.of(context).muted,
+                    ),
             ),
           ),
           MoneyText(

@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,7 +79,7 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
     if (_busy.contains(item.id)) return;
     if (!item.reserved && (item.amount == null || item.currency == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ضيف مبلغ وعملة للموعد الأول.')),
+        const SnackBar(content: NasehText('ضيف مبلغ وعملة للموعد الأول.')),
       );
       return;
     }
@@ -296,7 +297,7 @@ class _ItemPanel extends StatelessWidget {
                           border: Border.all(
                             color: item.completed
                                 ? NasehColors.brand500
-                                : NasehColors.lineDefault,
+                                : NasehPalette.of(context).line,
                             width: 2,
                           ),
                           borderRadius: BorderRadius.circular(8),
@@ -321,8 +322,8 @@ class _ItemPanel extends StatelessWidget {
                           item.title,
                           style: NasehType.bodyStrong.copyWith(
                             color: item.completed
-                                ? NasehColors.ink400
-                                : NasehColors.ink900,
+                                ? NasehPalette.of(context).subtle
+                                : NasehPalette.of(context).ink,
                             decoration: item.completed
                                 ? TextDecoration.lineThrough
                                 : null,
@@ -331,7 +332,7 @@ class _ItemPanel extends StatelessWidget {
                         Text(
                           organizerSubtitle(item, now),
                           style: NasehType.caption.copyWith(
-                            color: NasehColors.ink600,
+                            color: NasehPalette.of(context).muted,
                           ),
                         ),
                       ],
@@ -357,7 +358,11 @@ class _PriorityBadge extends StatelessWidget {
         ? ('خلصت', NasehColors.brand50, NasehColors.brand600)
         : item.priority == OrganizerPriority.important
         ? ('مهم', NasehColors.warning50, NasehColors.warning500)
-        : ('عادي', NasehColors.bgSoft, NasehColors.ink600);
+        : (
+            'عادي',
+            NasehPalette.of(context).soft,
+            NasehPalette.of(context).muted,
+          );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -422,14 +427,18 @@ class _AppointmentCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'رسوم متوقعة ${formatMoney(item.amount!, currency: item.currency ?? 'EGP')}',
-            style: NasehType.caption.copyWith(color: NasehColors.ink400),
+            style: NasehType.caption.copyWith(
+              color: NasehPalette.of(context).subtle,
+            ),
           ),
         ],
         if (item.remindAt != null) ...[
           const SizedBox(height: 4),
           Text(
             'التذكير · ${organizerDate(item.remindAt!, now, withTime: true)}',
-            style: NasehType.caption.copyWith(color: NasehColors.ink400),
+            style: NasehType.caption.copyWith(
+              color: NasehPalette.of(context).subtle,
+            ),
           ),
         ],
         const SizedBox(height: 8),

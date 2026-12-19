@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -8,9 +9,10 @@ import '../../../core/widgets/naseh_card.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../settings/application/balance_visibility.dart';
 
 /// One side of a transfer: the account and what it holds.
-class TransferAccountCard extends StatelessWidget {
+class TransferAccountCard extends ConsumerWidget {
   const TransferAccountCard({
     super.key,
     required this.label,
@@ -23,7 +25,7 @@ class TransferAccountCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final account = this.account;
     final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
     return NasehCard(
@@ -51,7 +53,7 @@ class TransferAccountCard extends StatelessWidget {
                 ),
                 if (account != null)
                   Text(
-                    'الرصيد ${formatMoney(account.balance, currency: account.currency)}',
+                    'الرصيد ${(ref.watch(balanceVisibilityProvider).value ?? true) ? '••••' : formatMoney(account.balance, currency: account.currency)}',
                     style: muted,
                   ),
               ],

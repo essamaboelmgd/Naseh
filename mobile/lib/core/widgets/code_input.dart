@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/tokens.g.dart';
+import '../theme/naseh_palette.dart';
 
 /// Six digit boxes backed by one hidden field, so paste and SMS autofill just work.
 class CodeInput extends StatefulWidget {
@@ -104,14 +105,14 @@ class _CodeInputState extends State<CodeInput> {
         ? NasehColors.danger500
         : active
         ? NasehColors.brand500
-        : NasehColors.lineDefault;
+        : NasehPalette.of(context).line;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),
       height: 60,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: NasehColors.bgSurface,
+        color: NasehPalette.of(context).surface,
         borderRadius: BorderRadius.circular(NasehRadius.sm),
         border: Border.all(
           color: borderColor,

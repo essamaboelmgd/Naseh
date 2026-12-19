@@ -1,9 +1,9 @@
+import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_chip.dart';
 import '../../finance/application/wealth_actions.dart';
@@ -167,7 +167,7 @@ class _AlertSheetState extends ConsumerState<AlertSheet> {
             error: _errors[AlertField.symbol],
           ),
         const SizedBox(height: 16),
-        const FieldLabel('نبهني لو السعر'),
+        const LocalizedFieldLabel('نبهني لو السعر'),
         NasehSegments<AlertDirection>(
           options: const {
             AlertDirection.below: 'نزل تحت',

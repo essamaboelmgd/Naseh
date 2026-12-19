@@ -146,7 +146,7 @@ class _LiabilitiesSheet extends StatelessWidget {
                                 Text(
                                   _liabilityDetail(item),
                                   style: NasehType.caption.copyWith(
-                                    color: NasehColors.ink600,
+                                    color: NasehPalette.of(context).muted,
                                   ),
                                 ),
                               ],

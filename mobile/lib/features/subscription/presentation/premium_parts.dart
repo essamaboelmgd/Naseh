@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -64,9 +65,12 @@ class PremiumHeader extends StatelessWidget {
         const SizedBox(height: 12),
         const LogoMark(size: 72, onBrand: true),
         const SizedBox(height: 12),
-        Text('ناصح بريميوم', style: NasehType.h1.copyWith(color: Colors.white)),
+        NasehText(
+          'ناصح بريميوم',
+          style: NasehType.h1.copyWith(color: Colors.white),
+        ),
         const SizedBox(height: 12),
-        Text(
+        NasehText(
           'خطة مالية كاملة، وتحليل ذكي بلا حدود.',
           style: NasehType.body.copyWith(color: soft),
         ),
@@ -139,10 +143,14 @@ class PriceOption extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: selected ? NasehColors.brand50 : NasehColors.bgSurface,
+            color: selected
+                ? NasehColors.brand50
+                : NasehPalette.of(context).surface,
             borderRadius: BorderRadius.circular(NasehRadius.md),
             border: Border.all(
-              color: selected ? NasehColors.brand500 : NasehColors.lineDefault,
+              color: selected
+                  ? NasehColors.brand500
+                  : NasehPalette.of(context).line,
               width: selected ? 2 : 1,
             ),
           ),
@@ -168,10 +176,10 @@ class PriceOption extends StatelessWidget {
                   const SizedBox(width: 4),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(
+                    child: NasehText(
                       'ج.م',
                       style: NasehType.captionMedium.copyWith(
-                        color: NasehColors.ink600,
+                        color: NasehPalette.of(context).muted,
                       ),
                     ),
                   ),
@@ -180,7 +188,9 @@ class PriceOption extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 note,
-                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             ],
           ),
@@ -227,7 +237,9 @@ class _PremiumActionState extends ConsumerState<PremiumAction> {
     final subscription = ref.watch(meProvider).subscription;
     final paid = subscription.planCode != PlanCode.free;
     final end = subscription.currentPeriodEnd;
-    final caption = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final caption = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
 
     if (!paid) {
       return Column(
@@ -239,7 +251,7 @@ class _PremiumActionState extends ConsumerState<PremiumAction> {
               onPressed: () => _run((repo) => repo.startTrial()),
             ),
           const SizedBox(height: 14),
-          Text(
+          NasehText(
             'الدفع أونلاين جاي قريب. لحد ما يشتغل، الترقية بتتم من خلال فريق ناصح.',
             textAlign: TextAlign.center,
             style: caption,

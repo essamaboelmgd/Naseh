@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,8 +39,8 @@ class SafeToSpendCard extends StatelessWidget {
       ),
       SafeToSpendStatus.noIncome => (
         'محتاج دخلك',
-        NasehColors.ink600,
-        NasehColors.bgSoft,
+        NasehPalette.of(context).muted,
+        NasehPalette.of(context).soft,
       ),
     };
     return NasehCard(
@@ -50,10 +52,10 @@ class SafeToSpendCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: NasehText(
                   'تقدر تصرف النهارده',
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
               ),
@@ -61,9 +63,11 @@ class SafeToSpendCard extends StatelessWidget {
             ],
           ),
           if (safe.status == SafeToSpendStatus.noIncome)
-            Text(
+            NasehText(
               'سجّل مرتبك أو حدّد دخلك المتوقع علشان نحسبلك رقم يومي.',
-              style: NasehType.body.copyWith(color: NasehColors.ink600),
+              style: NasehType.body.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             )
           else ...[
             MoneyText(
@@ -85,7 +89,9 @@ class SafeToSpendCard extends StatelessWidget {
                         'زيادة عن خطة الشهر.'
                   : 'من ${formatMoney(safe.dailyAllowance, currency: safe.currency)} '
                         'النهارده · فاضل ${dayCount(safe.daysLeft)} على المرتب',
-              style: NasehType.caption.copyWith(color: NasehColors.ink600),
+              style: NasehType.caption.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
           ],
         ],

@@ -1,10 +1,10 @@
+import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
-import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/wealth_actions.dart';
@@ -157,7 +157,7 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
           error: _errors[TradeField.quantity],
         ),
         const SizedBox(height: 16),
-        FieldLabel(buy ? 'دفعت كام' : 'استلمت كام'),
+        LocalizedFieldLabel(buy ? 'دفعت كام' : 'استلمت كام'),
         NasehSegments<CostMode>(
           options: const {
             CostMode.total: 'الإجمالي',
@@ -184,9 +184,11 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
           onChanged: (id) => setState(() => _accountId = id),
         ),
         const SizedBox(height: 8),
-        Text(
+        NasehText(
           'لو اخترت حساب بالجنيه، رصيده هيتغير تلقائيًا.',
-          style: NasehType.caption.copyWith(color: NasehColors.ink600),
+          style: NasehType.caption.copyWith(
+            color: NasehPalette.of(context).muted,
+          ),
         ),
       ],
     );

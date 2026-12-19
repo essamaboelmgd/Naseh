@@ -1,3 +1,4 @@
+import '../../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/icons/lucide_icon.dart';
@@ -35,7 +36,7 @@ class SalaryStep extends StatelessWidget {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          NasehText(
             'بتقبض يوم كام؟',
             style: NasehType.captionMedium.copyWith(color: NasehColors.ink900),
           ),
@@ -91,12 +92,12 @@ class _DayChip extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? NasehColors.ink900 : NasehColors.bgSurface,
+        color: selected ? NasehColors.ink900 : NasehPalette.of(context).surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(NasehShape.field),
           side: selected
               ? BorderSide.none
-              : const BorderSide(color: NasehColors.lineDefault),
+              : BorderSide(color: NasehPalette.of(context).line),
         ),
         child: InkWell(
           onTap: onTap,
@@ -110,7 +111,7 @@ class _DayChip extends StatelessWidget {
               child: Text(
                 last ? 'آخر يوم' : '$day',
                 style: NasehType.bodyStrong.copyWith(
-                  color: selected ? Colors.white : NasehColors.ink900,
+                  color: selected ? Colors.white : NasehPalette.of(context).ink,
                 ),
               ),
             ),

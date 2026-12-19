@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,7 +27,7 @@ class DebtsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text('الديون', style: NasehType.h3)),
+              Expanded(child: NasehText('الديون', style: NasehType.h3)),
               if (debts.overdueCount > 0)
                 StatusPill(
                   label: 'متأخر ${debtCount(debts.overdueCount)}',
@@ -81,7 +83,9 @@ class _Side extends StatelessWidget {
       children: [
         Text(
           label,
-          style: NasehType.caption.copyWith(color: NasehColors.ink600),
+          style: NasehType.caption.copyWith(
+            color: NasehPalette.of(context).muted,
+          ),
         ),
         FittedBox(
           fit: BoxFit.scaleDown,

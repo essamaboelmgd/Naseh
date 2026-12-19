@@ -24,12 +24,12 @@ class RecurringStrip extends StatelessWidget {
       spacing: 8,
       children: [
         for (var offset = 0; offset < _days; offset++)
-          Expanded(child: _day(offset)),
+          Expanded(child: _day(context, offset)),
       ],
     );
   }
 
-  Widget _day(int offset) {
+  Widget _day(BuildContext context, int offset) {
     final day = DateTime(today.year, today.month, today.day + offset);
     final current = offset == 0;
     final due = _isDue(day);
@@ -37,9 +37,11 @@ class RecurringStrip extends StatelessWidget {
       // The border takes the eighth point of padding.
       padding: EdgeInsets.symmetric(vertical: current ? 8 : 7),
       decoration: BoxDecoration(
-        color: current ? NasehColors.ink900 : NasehColors.bgSurface,
+        color: current ? NasehColors.ink900 : NasehPalette.of(context).surface,
         borderRadius: BorderRadius.circular(NasehShape.field),
-        border: current ? null : Border.all(color: NasehColors.lineDefault),
+        border: current
+            ? null
+            : Border.all(color: NasehPalette.of(context).line),
       ),
       child: Column(
         spacing: 2,
@@ -47,13 +49,13 @@ class RecurringStrip extends StatelessWidget {
           Text(
             weekdayNames[day.weekday - 1],
             style: NasehType.micro.copyWith(
-              color: current ? Colors.white : NasehColors.ink600,
+              color: current ? Colors.white : NasehPalette.of(context).muted,
             ),
           ),
           Text(
             '${day.day}',
             style: NasehType.h3.copyWith(
-              color: current ? Colors.white : NasehColors.ink900,
+              color: current ? Colors.white : NasehPalette.of(context).ink,
             ),
           ),
           Semantics(

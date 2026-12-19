@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/lucide_icon.dart';
+import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 import 'naseh_card.dart';
@@ -40,12 +41,14 @@ class EmptyState extends StatelessWidget {
               child: LucideIcon(icon, size: 32, color: NasehColors.brand500),
             ),
             const SizedBox(height: 12),
-            Text(title, textAlign: TextAlign.center, style: NasehType.h2),
+            NasehText(title, textAlign: TextAlign.center, style: NasehType.h2),
             const SizedBox(height: 12),
-            Text(
+            NasehText(
               body,
               textAlign: TextAlign.center,
-              style: NasehType.body.copyWith(color: NasehColors.ink600),
+              style: NasehType.body.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
             if (action != null) ...[const SizedBox(height: 16), action!],
           ],

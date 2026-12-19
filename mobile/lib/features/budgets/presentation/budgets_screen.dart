@@ -261,7 +261,7 @@ class BudgetRow extends StatelessWidget {
                       style: NasehType.captionMedium.copyWith(
                         color: budget.isOver
                             ? NasehColors.danger500
-                            : NasehColors.ink600,
+                            : NasehPalette.of(context).muted,
                       ),
                     ),
                   ],

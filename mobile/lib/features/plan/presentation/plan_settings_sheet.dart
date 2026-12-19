@@ -1,3 +1,4 @@
+import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -100,7 +101,7 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
               padding: const EdgeInsets.only(bottom: 16),
               onClose: () => Navigator.pop(context),
             ),
-            const FieldLabel('استراتيجية الشهر'),
+            const LocalizedFieldLabel('استراتيجية الشهر'),
             NasehSegments<PlanStrategy>(
               options: const {
                 PlanStrategy.rule503020: '50 / 30 / 20',
@@ -112,7 +113,7 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
             ),
             if (payFirst) ...[
               const SizedBox(height: 16),
-              FieldLabel(
+              LocalizedFieldLabel(
                 'هتدخر ${formatPercent(_form.savingsPercent)} من دخلك',
               ),
               Slider(
@@ -136,7 +137,7 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
               error: _incomeError,
             ),
             const SizedBox(height: 16),
-            FieldLabel(
+            LocalizedFieldLabel(
               'صندوق الطوارئ يغطي ${monthCount(_form.emergencyMonths)}',
             ),
             Slider(

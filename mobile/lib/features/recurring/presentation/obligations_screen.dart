@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -135,9 +136,11 @@ class _SummaryCard extends StatelessWidget {
             spacing: 6,
             children: [
               Expanded(
-                child: Text(
+                child: NasehText(
                   'بتدفع كل شهر',
-                  style: NasehType.body.copyWith(color: NasehColors.ink600),
+                  style: NasehType.body.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ),
               if (summary.overdueCount > 0)
@@ -169,7 +172,7 @@ class _SummaryCard extends StatelessWidget {
               Text(
                 currencyLabel('EGP'),
                 style: NasehType.captionMedium.copyWith(
-                  color: NasehColors.ink600,
+                  color: NasehPalette.of(context).muted,
                 ),
               ),
             ],
@@ -186,7 +189,7 @@ class _SummaryCard extends StatelessWidget {
               'دفعت ${formatAmount(summary.paidThisMonth)} '
               'من ${formatAmount(summary.monthlyTotal)}',
               style: NasehType.captionMedium.copyWith(
-                color: NasehColors.ink600,
+                color: NasehPalette.of(context).muted,
               ),
             ),
           ],

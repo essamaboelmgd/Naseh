@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -5,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/detail_row.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
@@ -188,7 +189,7 @@ class RecurringFormFields extends ConsumerWidget {
               ],
               ..._textFields(),
               const SizedBox(height: 14),
-              Text('بيتكرر كل', style: NasehType.captionMedium),
+              NasehText('بيتكرر كل', style: NasehType.captionMedium),
               const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
@@ -239,7 +240,7 @@ class RecurringFormFields extends ConsumerWidget {
 
   List<Widget> _textFields() {
     return [
-      Text('الاسم', style: NasehType.captionMedium),
+      NasehText('الاسم', style: NasehType.captionMedium),
       const SizedBox(height: 8),
       TextField(
         controller: name,
@@ -339,7 +340,7 @@ class _SwitchRow extends StatelessWidget {
       child: Row(
         spacing: 10,
         children: [
-          LucideIcon(icon, size: 18, color: NasehColors.ink400),
+          LucideIcon(icon, size: 18, color: NasehPalette.of(context).subtle),
           Expanded(
             child: InkWell(
               onTap: onTap,

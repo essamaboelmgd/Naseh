@@ -1,3 +1,5 @@
+import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/theme/naseh_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
@@ -95,7 +97,7 @@ class DateField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FieldLabel(label),
+        LocalizedFieldLabel(label),
         InkWell(
           onTap: onPick,
           borderRadius: BorderRadius.circular(NasehRadius.sm),
@@ -107,7 +109,9 @@ class DateField extends StatelessWidget {
             child: Text(
               text ?? 'اختار التاريخ',
               style: NasehTextStyles.body.copyWith(
-                color: text == null ? NasehColors.ink400 : NasehColors.ink900,
+                color: text == null
+                    ? NasehPalette.of(context).subtle
+                    : NasehPalette.of(context).ink,
               ),
             ),
           ),
@@ -128,7 +132,7 @@ class ChoiceRow extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      FieldLabel(label),
+      LocalizedFieldLabel(label),
       Wrap(spacing: 8, runSpacing: 8, children: children),
     ],
   );

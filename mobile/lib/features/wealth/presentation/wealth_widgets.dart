@@ -41,7 +41,11 @@ class ChangeBadge extends StatelessWidget {
     final (background, color, icon) = switch (bp) {
       > 0 => (NasehColors.brand50, NasehColors.brand600, Lucide.arrowUp),
       < 0 => (NasehColors.danger50, NasehColors.danger500, Lucide.arrowDown),
-      _ => (NasehColors.bgSoft, NasehColors.ink600, null),
+      _ => (
+        NasehPalette.of(context).soft,
+        NasehPalette.of(context).muted,
+        null,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -108,7 +112,7 @@ class HoldingRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: NasehType.caption.copyWith(
-                        color: NasehColors.ink600,
+                        color: NasehPalette.of(context).muted,
                       ),
                     ),
                   if (note != null)
@@ -150,9 +154,9 @@ class RowsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: NasehColors.bgSurface,
+        color: NasehPalette.of(context).surface,
         borderRadius: BorderRadius.circular(NasehRadius.md),
-        border: Border.all(color: NasehColors.lineDefault),
+        border: Border.all(color: NasehPalette.of(context).line),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 3),

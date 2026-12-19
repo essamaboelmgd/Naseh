@@ -1,3 +1,5 @@
+import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,13 +88,16 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
             padding: const EdgeInsets.only(bottom: 16),
             onClose: () => Navigator.pop(context),
           ),
-          const FieldLabel('المبلغ اللي رجع'),
+          const LocalizedFieldLabel('المبلغ اللي رجع'),
           TextField(
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               hintText: formatAmount(transaction.refundable),
-              helperText: 'سيبه فاضي لو المبلغ كله رجع.',
+              helperText: nasehTranslate(
+                context,
+                'سيبه فاضي لو المبلغ كله رجع.',
+              ),
               suffixText: currencyLabel(transaction.currency),
             ),
           ),

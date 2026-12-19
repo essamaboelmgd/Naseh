@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../subscription/data/subscription_models.dart';
 import '../../push/native_push_service.dart';
+import '../../offline/data/transaction_drafts.dart';
 import '../data/auth_models.dart';
 import '../data/auth_repository.dart';
 
@@ -28,13 +30,26 @@ class SessionController extends AsyncNotifier<Session> {
 
   @override
   Future<Session> build() async {
-    final expired = _auth.sessionExpired.listen(
-      (_) => state = const AsyncData(SignedOut()),
-    );
+    final expired = _auth.sessionExpired.listen((_) {
+      final current = state.value;
+      final drafts = ref.read(transactionDraftStoreProvider);
+      state = const AsyncData(SignedOut());
+      if (current is SignedIn) {
+        unawaited(drafts.clear(current.me.user.id).catchError((Object _) {}));
+      }
+      unawaited(_auth.clearCachedMe().catchError((Object _) {}));
+    });
     ref.onDispose(expired.cancel);
 
-    if (!await _auth.restore()) return const SignedOut();
-    return SignedIn(await _auth.me());
+    try {
+      if (!await _auth.restore()) return const SignedOut();
+      return SignedIn(await _auth.me());
+    } on ApiException catch (error) {
+      if (error.code != 'NETWORK') rethrow;
+      final cached = await _auth.cachedMe();
+      if (cached == null) rethrow;
+      return SignedIn(cached);
+    }
   }
 
   Future<CodeSent> requestCode(String phone) => _auth.requestCode(phone);
@@ -61,6 +76,29 @@ class SessionController extends AsyncNotifier<Session> {
     state = AsyncData(SignedIn(await _auth.updateProfile(changes)));
   }
 
+  Future<void> updatePreferences(Map<String, Object?> changes) async {
+    final current = state.value;
+    if (current is! SignedIn) return;
+    final user = await _auth.updatePreferences(changes);
+    if (state.value is SignedIn &&
+        (state.value as SignedIn).me.user.id == current.me.user.id) {
+      state = AsyncData(SignedIn(current.me.copyWith(user: user)));
+    }
+  }
+
+  Future<void> deleteAccount() async {
+    final current = state.value;
+    if (current is! SignedIn) return;
+    await _auth.deleteAccount();
+    final drafts = ref.read(transactionDraftStoreProvider);
+    try {
+      await cleanupNativePushBeforeSignOut(ref, current.me.user.id);
+    } finally {
+      state = const AsyncData(SignedOut());
+      await drafts.clear(current.me.user.id);
+    }
+  }
+
   void replaceSubscription(Subscription subscription) {
     final current = state.value;
     if (current is SignedIn) {
@@ -76,6 +114,7 @@ class SessionController extends AsyncNotifier<Session> {
 
   Future<void> signOut({bool everywhere = false}) async {
     final current = state.value;
+    final drafts = ref.read(transactionDraftStoreProvider);
     if (current is SignedIn) {
       await cleanupNativePushBeforeSignOut(ref, current.me.user.id);
     }
@@ -85,6 +124,7 @@ class SessionController extends AsyncNotifier<Session> {
       await _auth.signOut();
     }
     state = const AsyncData(SignedOut());
+    if (current is SignedIn) await drafts.clear(current.me.user.id);
   }
 
   /// Retry after a failed start (no connection).

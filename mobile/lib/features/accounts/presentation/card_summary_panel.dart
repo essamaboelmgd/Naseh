@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -198,7 +199,7 @@ class _DuePanel extends StatelessWidget {
             spacing: 8,
             children: [
               Expanded(
-                child: Text(
+                child: NasehText(
                   'الحد الأدنى '
                   '${formatMoney(summary.minimumPayment, currency: account.currency)}',
                   style: NasehType.caption,

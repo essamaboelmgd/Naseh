@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -75,7 +76,7 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
   Future<void> _copyLink(SplitDetail split) async {
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: splitShareUrl(split)));
-    messenger.showSnackBar(const SnackBar(content: Text('اتنسخ الرابط.')));
+    messenger.showSnackBar(const SnackBar(content: NasehText('اتنسخ الرابط.')));
   }
 
   Future<void> _regenerate() async {
@@ -170,10 +171,10 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
                           onCopy: () => _copyLink(split),
                         ),
                         const SizedBox(height: 14),
-                        Text(
+                        NasehText(
                           'اللي معاهوش ناصح يقدر يفتح اللينك ويشوف نصيبه ويدفع بإنستاباي.',
                           style: NasehType.caption.copyWith(
-                            color: NasehColors.ink600,
+                            color: NasehPalette.of(context).muted,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -181,14 +182,14 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
                           children: [
                             TextButton(
                               onPressed: _busy ? null : _regenerate,
-                              child: const Text('اعمل رابط جديد'),
+                              child: const NasehText('اعمل رابط جديد'),
                             ),
                             TextButton(
                               onPressed: _busy ? null : _delete,
                               style: TextButton.styleFrom(
                                 foregroundColor: NasehColors.danger500,
                               ),
-                              child: const Text('امسح الفاتورة'),
+                              child: const NasehText('امسح الفاتورة'),
                             ),
                           ],
                         ),
@@ -226,7 +227,7 @@ class _Items extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('الأصناف', style: NasehTextStyles.h3),
+            const NasehText('الأصناف', style: NasehTextStyles.h3),
             const SizedBox(height: 8),
             for (final item in split.items)
               Padding(

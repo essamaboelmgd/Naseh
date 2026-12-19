@@ -134,7 +134,7 @@ class FamilyTestApi extends ApiClient {
   }
 
   @override
-  Future<void> delete(String path) async {
+  Future<void> delete(String path, {Object? body}) async {
     _check();
     calls.add(('DELETE', path, null));
     if (path == '/family' || path == '/family/membership') {

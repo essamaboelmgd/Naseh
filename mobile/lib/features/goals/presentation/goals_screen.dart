@@ -162,7 +162,9 @@ class GoalsOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
     return NasehCard(
       radius: 20,
       child: Column(

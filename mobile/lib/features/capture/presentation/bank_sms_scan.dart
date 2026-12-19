@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,18 +50,18 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
     final consent = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('فحص رسايل مرسل محدد'),
+        title: const NasehText('فحص رسايل مرسل محدد'),
         content: Text(
           'هنطلب إذن قراءة الرسائل لعرض أحدث 50 رسالة مطابقة لـ $sender على الجهاز. اختار الرسائل بنفسك للمراجعة.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('رجوع'),
+            child: const NasehText('رجوع'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('وافق وافحص'),
+            child: const NasehText('وافق وافحص'),
           ),
         ],
       ),
@@ -117,7 +119,9 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
         controller: _sender,
         maxLength: 80,
         readOnly: _busy,
-        decoration: const InputDecoration(labelText: 'اسم مرسل البنك'),
+        decoration: InputDecoration(
+          labelText: nasehTranslate(context, 'اسم مرسل البنك'),
+        ),
         onChanged: (_) => setState(() {
           _messages = null;
           _error = null;
@@ -195,18 +199,18 @@ class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
     final consent = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('إرسال الرسالة للمعاينة؟'),
-        content: const Text(
+        title: const NasehText('إرسال الرسالة للمعاينة؟'),
+        content: const NasehText(
           'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام للخادم لتحليلها. مفيش عملية هتتسجل دلوقتي.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('رجوع'),
+            child: const NasehText('رجوع'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('أرسل للمعاينة'),
+            child: const NasehText('أرسل للمعاينة'),
           ),
         ],
       ),
@@ -256,7 +260,7 @@ class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
         ),
         TextButton(
           onPressed: _busy ? null : () => _edit(),
-          child: const Text('إدخال البيانات يدويًا'),
+          child: const NasehText('إدخال البيانات يدويًا'),
         ),
       ],
     ),

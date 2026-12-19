@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../localization/naseh_localizations.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
@@ -10,7 +11,7 @@ class NasehCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.radius = NasehShape.card,
-    this.color = NasehColors.bgSurface,
+    this.color,
     this.bordered = true,
     this.onTap,
   });
@@ -18,24 +19,23 @@ class NasehCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
-  final Color color;
+  final Color? color;
   final bool bordered;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
     final content = Padding(
       // The hairline is inside the design's padding box.
       padding: padding.add(EdgeInsets.all(bordered ? 1 : 0)),
       child: child,
     );
     return Material(
-      color: color,
+      color: color ?? palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        side: bordered
-            ? const BorderSide(color: NasehColors.lineDefault)
-            : BorderSide.none,
+        side: bordered ? BorderSide(color: palette.line) : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),
@@ -60,11 +60,11 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Text(title, style: NasehType.h3)),
+        Expanded(child: NasehText(title, style: NasehType.h3)),
         if (action != null)
           InkWell(
             onTap: onTap,
-            child: Text(
+            child: NasehText(
               action!,
               style: NasehType.captionMedium.copyWith(
                 color: NasehColors.brand600,
@@ -87,7 +87,7 @@ class SheetHandle extends StatelessWidget {
         width: 40,
         height: 5,
         decoration: BoxDecoration(
-          color: NasehColors.lineDefault,
+          color: NasehPalette.of(context).line,
           borderRadius: BorderRadius.circular(9),
         ),
       ),

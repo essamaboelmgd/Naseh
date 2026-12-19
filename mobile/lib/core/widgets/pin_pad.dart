@@ -20,6 +20,7 @@ class PinDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
     return Semantics(
       label: 'اتكتب $filled من $length',
       child: Row(
@@ -37,13 +38,13 @@ class PinDots extends StatelessWidget {
                     ? NasehColors.danger500
                     : i < filled
                     ? NasehColors.brand500
-                    : NasehColors.bgSurface,
+                    : palette.surface,
                 border: Border.all(
                   color: hasError
                       ? NasehColors.danger500
                       : i < filled
                       ? NasehColors.brand500
-                      : NasehColors.lineDefault,
+                      : palette.line,
                   width: 1.5,
                 ),
               ),
@@ -74,6 +75,7 @@ class PinPad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
     Widget digit(String value) => _Key(
       label: value,
       enabled: enabled,
@@ -84,7 +86,7 @@ class PinPad extends StatelessWidget {
         style: NasehType.bodyStrong.copyWith(
           fontSize: 24,
           height: 1,
-          color: NasehColors.ink900,
+          color: palette.ink,
         ),
       ),
     );
@@ -129,10 +131,10 @@ class PinPad extends StatelessWidget {
               label: 'امسح',
               enabled: enabled,
               onTap: onBackspace,
-              child: const LucideIcon(
+              child: LucideIcon(
                 Lucide.chevronLeft,
                 size: 24,
-                color: NasehColors.ink900,
+                color: palette.ink,
               ),
             ),
           ]),
@@ -164,7 +166,7 @@ class _Key extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: filled ? NasehColors.bgSurface : Colors.transparent,
+        color: filled ? NasehPalette.of(context).surface : Colors.transparent,
         borderRadius: BorderRadius.circular(NasehRadius.md),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

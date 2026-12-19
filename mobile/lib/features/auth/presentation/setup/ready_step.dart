@@ -1,3 +1,4 @@
+import '../../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/icons/lucide_icon.dart';
@@ -50,13 +51,13 @@ class ReadyStep extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                NasehText(
                   'كده خطتك جاهزة!',
                   textAlign: TextAlign.center,
                   style: NasehType.h1.copyWith(color: Colors.white),
                 ),
                 const SizedBox(height: 16),
-                Text(
+                NasehText(
                   'ناصح هيحسب شهرك من يوم القبض، وتقدر تظبط الباقي في أي وقت.',
                   textAlign: TextAlign.center,
                   style: NasehType.body.copyWith(color: Colors.white),

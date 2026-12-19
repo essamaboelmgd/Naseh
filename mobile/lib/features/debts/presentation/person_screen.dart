@@ -1,3 +1,6 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,7 +84,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
         direction: direction,
         accountId: choice.accountOrNull,
       );
-      messenger.showSnackBar(const SnackBar(content: Text('اتسدد كله.')));
+      messenger.showSnackBar(const SnackBar(content: NasehText('اتسدد كله.')));
     });
   }
 
@@ -140,7 +143,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
         children: [
           ListTile(
             leading: const LucideIcon(Lucide.edit),
-            title: const Text('تعديل البيانات'),
+            title: const NasehText('تعديل البيانات'),
             onTap: () {
               Navigator.pop(sheet);
               showPersonSheet(context, person);
@@ -149,7 +152,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
           ListTile(
             enabled: !_busy,
             leading: const LucideIcon(Lucide.link),
-            title: const Text('ضمّه لشخص تاني'),
+            title: const NasehText('ضمّه لشخص تاني'),
             onTap: () {
               Navigator.pop(sheet);
               _merge(person);
@@ -161,7 +164,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
               Lucide.trash,
               color: NasehColors.danger500,
             ),
-            title: Text(
+            title: NasehText(
               'امسح',
               style: NasehType.body.copyWith(color: NasehColors.danger500),
             ),
@@ -276,7 +279,7 @@ class _Header extends StatelessWidget {
     final balance = person.balance;
     final net = balance.net;
     final color = net == 0
-        ? NasehColors.ink600
+        ? NasehPalette.of(context).muted
         : net > 0
         ? NasehColors.brand600
         : NasehColors.danger500;
@@ -291,7 +294,7 @@ class _Header extends StatelessWidget {
         PersonAvatar(name: person.name, size: 56),
         Text(
           caption,
-          style: NasehType.body.copyWith(color: NasehColors.ink600),
+          style: NasehType.body.copyWith(color: NasehPalette.of(context).muted),
         ),
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -307,7 +310,9 @@ class _Header extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
                 currencyLabel(balance.currency),
-                style: NasehType.h3.copyWith(color: NasehColors.ink600),
+                style: NasehType.h3.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             ),
           ],
@@ -316,12 +321,16 @@ class _Header extends StatelessWidget {
           Text(
             'وبعملة ${currencyLabel(other.currency)}: '
             'ليك ${formatAmount(other.lent)} · عليك ${formatAmount(other.borrowed)}',
-            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+            style: NasehType.caption.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
         if (person.note != null && person.note!.isNotEmpty)
           Text(
             person.note!,
-            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+            style: NasehType.caption.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
       ],
     );
@@ -416,7 +425,9 @@ class _History extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(
                   statement == null ? '...' : 'مفيش حركات لسه.',
-                  style: NasehType.body.copyWith(color: NasehColors.ink600),
+                  style: NasehType.body.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               )
             : Column(

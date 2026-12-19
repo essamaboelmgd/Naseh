@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -48,10 +49,10 @@ class GoldHero extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 style: NasehType.numberXl.copyWith(color: NasehColors.ink900),
               ),
-              Text(
+              NasehText(
                 'ج.م',
                 style: NasehType.captionMedium.copyWith(
-                  color: NasehColors.ink600,
+                  color: NasehPalette.of(context).muted,
                 ),
               ),
             ],
@@ -122,16 +123,18 @@ class GoldPricesPanel extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
+                child: NasehText(
                   'سعر الجرام النهارده',
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
               ),
               Text(
                 gold.hasPrice ? updatedAt(gold.asOf) : '',
-                style: NasehType.caption.copyWith(color: NasehColors.ink400),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).subtle,
+                ),
               ),
             ],
           ),
@@ -139,7 +142,7 @@ class GoldPricesPanel extends StatelessWidget {
         if (!gold.hasPrice)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
+            child: NasehText(
               'لسه مفيش سعر للدهب، فالقيمة بسعر الشراء.',
               style: NasehType.caption.copyWith(color: NasehColors.warning700),
             ),
@@ -147,7 +150,7 @@ class GoldPricesPanel extends StatelessWidget {
         else if (gold.stale)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
+            child: NasehText(
               'السعر قديم، هيتحدّث أول ما يتسجل سعر جديد.',
               style: NasehType.caption.copyWith(color: NasehColors.warning700),
             ),
@@ -201,7 +204,9 @@ class _PriceRow extends StatelessWidget {
                 Text(title, style: NasehType.bodyStrong),
                 Text(
                   'معاك $holds',
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ],
             ),
@@ -257,9 +262,13 @@ class GoldAlertsPanel extends StatelessWidget {
         child: Row(
           spacing: 10,
           children: [
-            const LucideIcon(Lucide.bell, size: 18, color: NasehColors.ink600),
+            LucideIcon(
+              Lucide.bell,
+              size: 18,
+              color: NasehPalette.of(context).muted,
+            ),
             Expanded(
-              child: Text(
+              child: NasehText(
                 'نبهني لما سعر الدهب يوصل لرقم معين',
                 style: NasehType.body,
               ),
@@ -306,7 +315,7 @@ class _AlertRow extends StatelessWidget {
                 ? Lucide.bell
                 : Lucide.trend,
             size: 18,
-            color: NasehColors.ink600,
+            color: NasehPalette.of(context).muted,
           ),
           Expanded(
             child: InkWell(
@@ -316,7 +325,7 @@ class _AlertRow extends StatelessWidget {
                 children: [
                   Text(alertSentence(alert), style: NasehType.body),
                   if (triggered)
-                    Text(
+                    NasehText(
                       'السعر وصل للرقم ده، شغّل التنبيه تاني لو عايزه.',
                       style: NasehType.caption.copyWith(
                         color: NasehColors.warning700,

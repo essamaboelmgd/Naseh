@@ -1,3 +1,6 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -71,7 +74,9 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final saved = await showDebtPaymentSheet(context, debt);
     if (saved == true) {
-      messenger.showSnackBar(const SnackBar(content: Text('اتسجّل السداد.')));
+      messenger.showSnackBar(
+        const SnackBar(content: NasehText('اتسجّل السداد.')),
+      );
     }
   }
 
@@ -135,7 +140,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                     children: [
                       ListTile(
                         leading: const LucideIcon(Lucide.edit),
-                        title: const Text('تعديل الدين'),
+                        title: const NasehText('تعديل الدين'),
                         onTap: () =>
                             showDebtSheet(context, editing: detail.debt),
                       ),
@@ -145,7 +150,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                           Lucide.trash,
                           color: NasehColors.danger500,
                         ),
-                        title: Text(
+                        title: NasehText(
                           'امسح',
                           style: NasehTextStyles.body.copyWith(
                             color: NasehColors.danger500,
@@ -205,7 +210,7 @@ class _Summary extends StatelessWidget {
               debt.remaining,
               currency: debt.currency,
               style: NasehTextStyles.numberXl,
-              color: debt.isSettled ? NasehColors.ink400 : color,
+              color: debt.isSettled ? NasehPalette.of(context).subtle : color,
             ),
             const SizedBox(height: 16),
             ShareBar(share: debt.paidPercent.toDouble(), color: color),
@@ -261,7 +266,7 @@ class _Payments extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('السداد', style: NasehTextStyles.h3),
+            const NasehText('السداد', style: NasehTextStyles.h3),
             const SizedBox(height: 8),
             if (payments.isEmpty)
               const Padding(
@@ -335,10 +340,10 @@ class _PaymentRow extends StatelessWidget {
                 tooltip: 'امسح السداد',
                 visualDensity: VisualDensity.compact,
                 onPressed: onDelete,
-                icon: const LucideIcon(
+                icon: LucideIcon(
                   Lucide.trash,
                   size: 20,
-                  color: NasehColors.ink400,
+                  color: NasehPalette.of(context).subtle,
                 ),
               ),
             ],

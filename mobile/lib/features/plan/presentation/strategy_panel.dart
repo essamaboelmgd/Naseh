@@ -90,7 +90,10 @@ class _StrategyRow extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: selected
                       ? null
-                      : Border.all(color: NasehColors.lineDefault, width: 2),
+                      : Border.all(
+                          color: NasehPalette.of(context).line,
+                          width: 2,
+                        ),
                 ),
                 child: selected
                     ? const LucideIcon(
@@ -109,7 +112,7 @@ class _StrategyRow extends StatelessWidget {
                     Text(
                       subtitle,
                       style: NasehType.caption.copyWith(
-                        color: NasehColors.ink600,
+                        color: NasehPalette.of(context).muted,
                       ),
                     ),
                   ],

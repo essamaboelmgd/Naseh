@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -138,7 +139,7 @@ class _BudgetCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: NasehText(
                   'ميزانية البيت المشتركة',
                   style: NasehType.body.copyWith(
                     color: const Color(0xD9FFFFFF),
@@ -295,7 +296,9 @@ class _FamilyBar extends StatelessWidget {
     child: SizedBox(
       height: height,
       child: ColoredBox(
-        color: onGradient ? const Color(0x40FFFFFF) : NasehColors.bgSoft,
+        color: onGradient
+            ? const Color(0x40FFFFFF)
+            : NasehPalette.of(context).soft,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: FractionallySizedBox(
@@ -339,7 +342,7 @@ class _MembersPanel extends StatelessWidget {
                             ? 'عضو · بيشارك مصروفاته'
                             : 'عضو · مصروفاته خاصة',
                         style: NasehType.caption.copyWith(
-                          color: NasehColors.ink600,
+                          color: NasehPalette.of(context).muted,
                         ),
                       ),
                       if (member.shareSpending) ...[

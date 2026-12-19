@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/lucide_icon.dart';
+import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
-import '../theme/tokens.g.dart';
 import 'naseh_button.dart';
 import 'naseh_icon_button.dart';
 import 'naseh_toggle.dart';
@@ -35,11 +35,13 @@ class SheetHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: NasehType.h2),
+                NasehText(title, style: NasehType.h2),
                 if (subtitle != null)
-                  Text(
+                  NasehText(
                     subtitle!,
-                    style: NasehType.body.copyWith(color: NasehColors.ink600),
+                    style: NasehType.body.copyWith(
+                      color: NasehPalette.of(context).muted,
+                    ),
                   ),
               ],
             ),
@@ -101,14 +103,14 @@ class NasehDropdown<T> extends StatelessWidget {
       hint: hint == null ? null : Text(hint!),
       items: items,
       onChanged: onChanged,
-      icon: const LucideIcon(
+      icon: LucideIcon(
         Lucide.chevronDown,
         size: 20,
-        color: NasehColors.ink400,
+        color: NasehPalette.of(context).subtle,
       ),
       borderRadius: BorderRadius.circular(NasehShape.field),
-      dropdownColor: NasehColors.bgSurface,
-      style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
+      dropdownColor: NasehPalette.of(context).surface,
+      style: NasehType.bodyStrong.copyWith(color: NasehPalette.of(context).ink),
       decoration: InputDecoration(errorText: errorText),
     );
   }
@@ -145,7 +147,7 @@ class SwitchRow extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: NasehType.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
               ],
@@ -207,7 +209,9 @@ Future<bool> showNasehConfirm(
             const SizedBox(height: 8),
             Text(
               message,
-              style: NasehType.body.copyWith(color: NasehColors.ink600),
+              style: NasehType.body.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
             const SizedBox(height: 20),
             Row(

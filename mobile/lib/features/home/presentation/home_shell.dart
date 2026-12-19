@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../record/presentation/record_sheet.dart';
 
 /// Space a tab's scroll view leaves at its end so the floating bar covers nothing.
@@ -62,9 +62,9 @@ class NasehBottomNav extends StatelessWidget {
         height: 68,
         padding: const EdgeInsets.symmetric(horizontal: 19),
         decoration: BoxDecoration(
-          color: NasehColors.bgSurface,
+          color: NasehPalette.of(context).surface,
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: NasehColors.lineDefault),
+          border: Border.all(color: NasehPalette.of(context).line),
           boxShadow: NasehShadows.nav,
         ),
         child: Material(
@@ -72,11 +72,11 @@ class NasehBottomNav extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _tab(0),
-              _tab(1),
+              _tab(context, 0),
+              _tab(context, 1),
               _RecordButton(onTap: onRecord),
-              _tab(2),
-              _tab(3),
+              _tab(context, 2),
+              _tab(context, 3),
             ],
           ),
         ),
@@ -84,14 +84,15 @@ class NasehBottomNav extends StatelessWidget {
     );
   }
 
-  Widget _tab(int index) {
+  Widget _tab(BuildContext context, int index) {
     final (icon, label) = _tabs[index];
     final selected = index == current;
-    final color = selected ? NasehColors.ink900 : NasehColors.ink400;
+    final palette = NasehPalette.of(context);
+    final color = selected ? palette.ink : palette.subtle;
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
+      label: nasehTranslate(context, label),
       excludeSemantics: true,
       child: InkResponse(
         onTap: () => onSelect(index),
@@ -100,7 +101,7 @@ class NasehBottomNav extends StatelessWidget {
           children: [
             LucideIcon(icon, size: 22, color: color),
             const SizedBox(height: 3),
-            Text(
+            NasehText(
               label,
               style: NasehType.micro.copyWith(
                 color: color,
@@ -123,18 +124,22 @@ class _RecordButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'سجّل عملية',
+      label: nasehTranslate(context, 'سجّل عملية'),
       excludeSemantics: true,
       child: Material(
-        color: NasehColors.ink900,
+        color: NasehPalette.of(context).ink,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: const SizedBox.square(
+          child: SizedBox.square(
             dimension: 50,
             child: Center(
-              child: LucideIcon(Lucide.plus, size: 24, color: Colors.white),
+              child: LucideIcon(
+                Lucide.plus,
+                size: 24,
+                color: NasehPalette.of(context).onInk,
+              ),
             ),
           ),
         ),

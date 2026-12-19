@@ -1,3 +1,6 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -65,7 +68,7 @@ class _RecurringDetailScreenState extends ConsumerState<RecurringDetailScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final paid = await showPaySheet(context, item);
     if (paid == true) {
-      messenger.showSnackBar(const SnackBar(content: Text('اتدفعت.')));
+      messenger.showSnackBar(const SnackBar(content: NasehText('اتدفعت.')));
     }
   }
 
@@ -161,7 +164,7 @@ class _Summary extends StatelessWidget {
                         '${recurringKindLabels[item.kind]!}'
                         ' · ${frequencyLabels[item.frequency]!}',
                         style: NasehTextStyles.caption.copyWith(
-                          color: NasehColors.ink600,
+                          color: NasehPalette.of(context).muted,
                         ),
                       ),
                     ],
@@ -191,7 +194,7 @@ class _Summary extends StatelessWidget {
                 'اتدفع ${installmentProgressText(item)!} · '
                 'فاضل ${formatMoney(progress.remainingAmount, currency: item.currency)}',
                 style: NasehTextStyles.caption.copyWith(
-                  color: NasehColors.ink600,
+                  color: NasehPalette.of(context).muted,
                 ),
               ),
             ],
@@ -230,7 +233,9 @@ class _Fact extends StatelessWidget {
         children: [
           Text(
             label,
-            style: NasehTextStyles.caption.copyWith(color: NasehColors.ink600),
+            style: NasehTextStyles.caption.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -300,7 +305,7 @@ class _PayActions extends StatelessWidget {
             child: TextButton.icon(
               onPressed: busy ? null : onUndo,
               icon: const LucideIcon(Lucide.undo),
-              label: const Text('تراجع'),
+              label: const NasehText('تراجع'),
             ),
           ),
       ],
@@ -321,15 +326,15 @@ class _Occurrences extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('السجل', style: NasehTextStyles.h3),
+            const NasehText('السجل', style: NasehTextStyles.h3),
             const SizedBox(height: 8),
             if (occurrences.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
+                child: NasehText(
                   'لسه ما اتدفعش حاجة.',
                   style: NasehTextStyles.body.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
               )
@@ -363,7 +368,9 @@ class _OccurrenceRow extends StatelessWidget {
             LucideIcon(
               skipped ? Lucide.close : Lucide.tasks,
               size: 20,
-              color: skipped ? NasehColors.ink400 : NasehColors.brand500,
+              color: skipped
+                  ? NasehPalette.of(context).subtle
+                  : NasehColors.brand500,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -377,7 +384,7 @@ class _OccurrenceRow extends StatelessWidget {
                   Text(
                     _shortDay.format(occurrence.dueDate),
                     style: NasehTextStyles.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                 ],
@@ -409,7 +416,7 @@ class _ManageActions extends StatelessWidget {
         children: [
           ListTile(
             leading: const LucideIcon(Lucide.edit),
-            title: const Text('تعديل البيانات'),
+            title: const NasehText('تعديل البيانات'),
             onTap: () => showRecurringForm(context, editing: item),
           ),
           ListTile(
@@ -418,7 +425,7 @@ class _ManageActions extends StatelessWidget {
               Lucide.trash,
               color: NasehColors.danger500,
             ),
-            title: Text(
+            title: NasehText(
               'امسح',
               style: NasehTextStyles.body.copyWith(
                 color: NasehColors.danger500,

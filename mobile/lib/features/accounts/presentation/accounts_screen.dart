@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,10 +77,10 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(
+                  title: NasehText(
                     'اعرض الحسابات المؤرشفة',
                     style: NasehType.caption.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                   value: _showArchived,
@@ -102,7 +103,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     final total = list.summary.byKind
         .where((entry) => entry.kind == kind)
         .firstOrNull;
-    final style = NasehType.captionMedium.copyWith(color: NasehColors.ink600);
+    final style = NasehType.captionMedium.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 18, 4, 14),
@@ -156,7 +159,7 @@ class _TotalCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('إجمالي فلوسك', style: white),
+          NasehText('إجمالي فلوسك', style: white),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,

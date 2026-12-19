@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +47,9 @@ class CaptureRow extends StatelessWidget {
                 ),
                 Text(
                   '${draft.sender == null ? '' : '${draft.sender} · '}${DateFormat('d MMMM · HH:mm', 'ar_EG').format(draft.occurredAt)}',
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ],
             ),
@@ -203,7 +207,7 @@ class VoiceCaptureView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 6,
             children: [
-              Text('اللي سمعته', style: NasehType.caption),
+              NasehText('اللي سمعته', style: NasehType.caption),
               Text(transcript!, style: NasehType.bodyStrong),
             ],
           ),
@@ -216,7 +220,7 @@ class VoiceCaptureView extends StatelessWidget {
             ),
             TextButton(
               onPressed: onEnterText,
-              child: const Text('إدخال البيانات يدويًا'),
+              child: const NasehText('إدخال البيانات يدويًا'),
             ),
           ],
         ),
@@ -256,18 +260,21 @@ class _IdleWaveform extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: 'مؤشر الصوت غير نشط',
-    child: const ExcludeSemantics(
+    child: ExcludeSemantics(
       child: SizedBox(
         height: 48,
         width: double.infinity,
-        child: CustomPaint(painter: _IdleWaveformPainter()),
+        child: CustomPaint(
+          painter: _IdleWaveformPainter(NasehPalette.of(context).subtle),
+        ),
       ),
     ),
   );
 }
 
 class _IdleWaveformPainter extends CustomPainter {
-  const _IdleWaveformPainter();
+  const _IdleWaveformPainter(this.inactiveColor);
+  final Color inactiveColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -303,7 +310,7 @@ class _IdleWaveformPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     final step = size.width / (heights.length + 1);
     for (final (index, height) in heights.indexed) {
-      paint.color = index < 19 ? NasehColors.brand500 : NasehColors.ink400;
+      paint.color = index < 19 ? NasehColors.brand500 : inactiveColor;
       final x = step * (index + 1);
       canvas.drawLine(
         Offset(x, (size.height - height) / 2),
@@ -314,7 +321,8 @@ class _IdleWaveformPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_IdleWaveformPainter oldDelegate) => false;
+  bool shouldRepaint(_IdleWaveformPainter oldDelegate) =>
+      inactiveColor != oldDelegate.inactiveColor;
 }
 
 class _StatusPill extends StatelessWidget {
@@ -365,7 +373,7 @@ class ReceiptCameraView extends StatelessWidget {
                   style: NasehIconStyle.ink,
                   onPressed: () => Navigator.maybePop(context),
                 ),
-                Text(
+                NasehText(
                   'تصوير الإيصال',
                   style: NasehType.bodyStrong.copyWith(color: Colors.white),
                 ),
@@ -385,7 +393,7 @@ class ReceiptCameraView extends StatelessWidget {
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.all(24),
-                          child: Text(
+                          child: NasehText(
                             'صوّر الإيصال أو اختار صورة محفوظة. دعم قراءة العربي حسب الجهاز.',
                             textAlign: TextAlign.center,
                             style: NasehType.body.copyWith(
@@ -407,13 +415,13 @@ class ReceiptCameraView extends StatelessWidget {
               busy: busy,
               onPressed: onCapture,
             ),
-            Text(
+            NasehText(
               'التقط إيصال',
               style: NasehType.caption.copyWith(color: Colors.white70),
             ),
             TextButton(
               onPressed: onEnterText,
-              child: const Text(
+              child: const NasehText(
                 'إدخال بيانات الإيصال يدويًا',
                 style: TextStyle(color: Colors.white70),
               ),
@@ -421,7 +429,7 @@ class ReceiptCameraView extends StatelessWidget {
             if (onPending != null)
               TextButton(
                 onPressed: onPending,
-                child: const Text('إيصالات للمراجعة'),
+                child: const NasehText('إيصالات للمراجعة'),
               ),
           ],
         ),
@@ -546,7 +554,10 @@ class ReceiptReviewView extends StatelessWidget {
                     style: NasehType.bodyStrong,
                   ),
                 ),
-                TextButton(onPressed: onReview, child: const Text('تعديل')),
+                TextButton(
+                  onPressed: onReview,
+                  child: const NasehText('تعديل'),
+                ),
               ],
             ),
             Row(
@@ -560,7 +571,9 @@ class ReceiptReviewView extends StatelessWidget {
             ),
             Text(
               DateFormat('d MMMM y · HH:mm', 'ar_EG').format(draft.occurredAt),
-              style: NasehType.caption.copyWith(color: NasehColors.ink600),
+              style: NasehType.caption.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
           ],
         ),
@@ -659,10 +672,10 @@ class SmsReviewView extends StatelessWidget {
       ),
       SectionHeader(title: 'محتاجة مراجعة · ${summary.pending.length}'),
       if (summary.pending.isEmpty)
-        Text('مفيش عمليات محتاجة مراجعة.', style: NasehType.body),
+        NasehText('مفيش عمليات محتاجة مراجعة.', style: NasehType.body),
       for (final draft in summary.pending)
         Material(
-          color: NasehColors.bgSurface,
+          color: NasehPalette.of(context).surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
             side: const BorderSide(color: Color(0xfff59e0b)),
@@ -676,9 +689,11 @@ class SmsReviewView extends StatelessWidget {
                 CaptureRow(draft: draft, onTap: () => onReview(draft)),
                 Text(
                   draft.income ? 'دخل' : 'مصروف',
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
-                Text('دي كانت إيه؟', style: NasehType.caption),
+                NasehText('دي كانت إيه؟', style: NasehType.caption),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -706,7 +721,7 @@ class SmsReviewView extends StatelessWidget {
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
                     onPressed: () => onReview(draft),
-                    child: const Text('راجع العملية'),
+                    child: const NasehText('راجع العملية'),
                   ),
                 ),
               ],
@@ -773,8 +788,8 @@ class StatementCaptureView extends StatelessWidget {
                 spacing: 8,
                 children: [
                   const _BadgeIcon(Lucide.upload),
-                  Text('استورد كشف الحساب', style: NasehType.h3),
-                  Text(
+                  NasehText('استورد كشف الحساب', style: NasehType.h3),
+                  NasehText(
                     'اختار ملف PDF أو Excel أو CSV، أو الصق CSV',
                     style: NasehType.caption,
                   ),
@@ -783,7 +798,7 @@ class StatementCaptureView extends StatelessWidget {
             ),
           ),
         ),
-        Text('البنك (اختياري)', style: NasehType.captionMedium),
+        NasehText('البنك (اختياري)', style: NasehType.captionMedium),
         Wrap(
           spacing: 6,
           runSpacing: 6,
@@ -797,9 +812,11 @@ class StatementCaptureView extends StatelessWidget {
               ),
           ],
         ),
-        Text(
+        NasehText(
           'اختار أعمدة البيانات عند الاستيراد لكل البنوك.',
-          style: NasehType.caption.copyWith(color: NasehColors.ink600),
+          style: NasehType.caption.copyWith(
+            color: NasehPalette.of(context).muted,
+          ),
         ),
         if (data != null) ...[
           NasehCard(
@@ -830,7 +847,7 @@ class StatementCaptureView extends StatelessWidget {
                 ),
             ],
           ),
-          Text(
+          NasehText(
             'العمليات المكررة مش هتتضاف تاني. راجع كل عملية جديدة من قائمة المراجعة.',
             style: NasehType.caption,
           ),

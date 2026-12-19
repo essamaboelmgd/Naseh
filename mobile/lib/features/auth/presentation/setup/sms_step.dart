@@ -1,3 +1,4 @@
+import '../../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/icons/lucide_icon.dart';
@@ -61,9 +62,9 @@ class SmsStep extends StatelessWidget {
             padding: EdgeInsets.zero,
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            foregroundColor: NasehColors.ink600,
+            foregroundColor: NasehPalette.of(context).muted,
           ),
-          child: Text('هسجل بإيدي', style: NasehType.bodyStrong),
+          child: NasehText('هسجل بإيدي', style: NasehType.bodyStrong),
         ),
       ],
     );
@@ -91,14 +92,14 @@ class _Demo extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                NasehText(
                   'VF-Cash · دلوقتي',
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                NasehText(
                   'تم تحويل 500 جنيه إلى 0101xxxx45. رصيدك 3,150 جنيه.',
                   style: NasehType.caption.copyWith(color: NasehColors.ink900),
                 ),
@@ -118,7 +119,7 @@ class _Demo extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: NasehColors.bgSoft,
+                    color: NasehPalette.of(context).soft,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
@@ -133,7 +134,7 @@ class _Demo extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      NasehText(
                         'تحويل لأحمد',
                         style: NasehType.bodyStrong.copyWith(
                           color: NasehColors.ink900,
@@ -143,10 +144,10 @@ class _Demo extends StatelessWidget {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
-                        child: Text(
+                        child: NasehText(
                           'فودافون كاش · اتسجلت لوحدها',
                           style: NasehType.caption.copyWith(
-                            color: NasehColors.ink600,
+                            color: NasehPalette.of(context).muted,
                           ),
                         ),
                       ),
@@ -154,10 +155,10 @@ class _Demo extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
+                NasehText(
                   '− 500 ج.م',
                   style: NasehType.bodyStrong.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
               ],

@@ -84,7 +84,7 @@ class AssistantActionCard extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: NasehColors.bgSurface,
+              color: NasehPalette.of(context).surface,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
@@ -98,11 +98,15 @@ class AssistantActionCard extends ConsumerWidget {
                 ),
                 Text(
                   '${category?.ref.name ?? 'الفئة غير متاحة'} · ${account?.name ?? 'الحساب غير متاح'}',
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
                 Text(
                   DateFormat('yyyy/MM/dd').format(tx.occurredAt.toLocal()),
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ],
             ),

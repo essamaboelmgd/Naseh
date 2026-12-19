@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -157,7 +158,7 @@ class _SplitBuilderScreenState extends ConsumerState<SplitBuilderScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               children: [
-                const Text('فاتورة جديدة', style: NasehTextStyles.h1),
+                const NasehText('فاتورة جديدة', style: NasehTextStyles.h1),
                 const SizedBox(height: 16),
                 DraftField(
                   label: 'اسم الفاتورة',

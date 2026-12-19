@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
@@ -116,7 +118,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
   Widget build(BuildContext context) {
     final canSet = _due.isAfter(widget.clock());
     return AlertDialog(
-      title: const Text('فكّرني بالموعد'),
+      title: const NasehText('فكّرني بالموعد'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,14 +148,14 @@ class _ReminderDialogState extends State<_ReminderDialog> {
           TextButton(
             onPressed: () =>
                 Navigator.of(context).pop(const ReminderChoice(null)),
-            child: const Text('شيل التذكير'),
+            child: const NasehText('شيل التذكير'),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: const NasehText('إلغاء'),
         ),
         if (canSet)
-          TextButton(onPressed: _save, child: const Text('احفظ التذكير')),
+          TextButton(onPressed: _save, child: const NasehText('احفظ التذكير')),
       ],
     );
   }

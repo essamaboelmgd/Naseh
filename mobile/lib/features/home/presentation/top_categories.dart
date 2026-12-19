@@ -1,8 +1,8 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
@@ -20,16 +20,20 @@ class TopCategories extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('صرفت على إيه', style: NasehType.h3),
-          Text(
+          NasehText('صرفت على إيه', style: NasehType.h3),
+          NasehText(
             'أكبر الفئات الشهر ده',
-            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+            style: NasehType.caption.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
           const SizedBox(height: 16),
           if (entries.isEmpty)
-            Text(
+            NasehText(
               'لما تسجّل مصروفات هتظهر هنا مقسمة على الفئات.',
-              style: NasehType.body.copyWith(color: NasehColors.ink600),
+              style: NasehType.body.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             )
           else
             for (final entry in entries)

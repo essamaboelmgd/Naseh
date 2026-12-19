@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -133,7 +134,10 @@ class LiabilitiesBar extends StatelessWidget {
                 color: NasehColors.danger500,
               ),
               Expanded(
-                child: Text('التزامات وديون عليك', style: NasehType.bodyStrong),
+                child: NasehText(
+                  'التزامات وديون عليك',
+                  style: NasehType.bodyStrong,
+                ),
               ),
               Text(
                 '− ${formatAmount(total)}',
@@ -165,12 +169,18 @@ class WealthNote extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: LucideIcon(icon, size: 16, color: NasehColors.ink400),
+          child: LucideIcon(
+            icon,
+            size: 16,
+            color: NasehPalette.of(context).subtle,
+          ),
         ),
         Expanded(
           child: Text(
             text,
-            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+            style: NasehType.caption.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
         ),
       ],

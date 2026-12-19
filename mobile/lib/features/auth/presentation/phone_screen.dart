@@ -1,3 +1,6 @@
+import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,13 +69,15 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
         loading: _sending,
         onPressed: ready ? _submit : null,
       ),
-      footer: Text(
+      footer: NasehText(
         'بالدخول انت موافق على الشروط وسياسة الخصوصية.',
         textAlign: TextAlign.center,
-        style: NasehTextStyles.micro.copyWith(color: NasehColors.ink400),
+        style: NasehTextStyles.micro.copyWith(
+          color: NasehPalette.of(context).subtle,
+        ),
       ),
       children: [
-        const FieldLabel('رقم الموبايل'),
+        const LocalizedFieldLabel('رقم الموبايل'),
         Directionality(
           textDirection: TextDirection.ltr,
           child: TextField(
@@ -96,7 +101,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 alignment: Alignment.center,
                 width: 52,
                 decoration: BoxDecoration(
-                  color: NasehColors.bgSoft,
+                  color: NasehPalette.of(context).soft,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Text('+20', style: NasehTextStyles.bodyStrong),
@@ -133,7 +138,7 @@ class _PrivacyNote extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: NasehText(
               'عمرنا ما هنطلب منك باسورد البنك أو رقم الكارت. ناصح بيقرا رسايلك بس، ومش بيحرّك فلوسك.',
               style: NasehTextStyles.caption.copyWith(
                 color: NasehColors.brand700,

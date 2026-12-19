@@ -35,7 +35,7 @@ class MoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolved = color ?? NasehColors.ink900;
+    final resolved = color ?? NasehPalette.of(context).ink;
     final toneColor = signed && piastres > 0 && color == null
         ? NasehColors.brand600
         : resolved;
@@ -57,7 +57,9 @@ class MoneyText extends StatelessWidget {
         Text(
           currencyLabel(currency),
           style: (large ? NasehType.h3 : style).copyWith(
-            color: large && color == null ? NasehColors.ink600 : toneColor,
+            color: large && color == null
+                ? NasehPalette.of(context).muted
+                : toneColor,
           ),
         ),
       ],
@@ -142,14 +144,14 @@ class ShareBar extends StatelessWidget {
     super.key,
     required this.share,
     required this.color,
-    this.track = NasehColors.bgSoft,
+    this.track,
     this.height = 6,
   });
 
   /// 0 to 100.
   final double share;
   final Color color;
-  final Color track;
+  final Color? track;
   final double height;
 
   @override
@@ -159,7 +161,10 @@ class ShareBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(NasehRadius.pill),
       child: Stack(
         children: [
-          Container(height: height, color: track),
+          Container(
+            height: height,
+            color: track ?? NasehPalette.of(context).soft,
+          ),
           FractionallySizedBox(
             widthFactor: fraction,
             alignment: AlignmentDirectional.centerStart,
@@ -220,7 +225,9 @@ class AsyncBody extends StatelessWidget {
           Text(
             error!,
             textAlign: TextAlign.center,
-            style: NasehType.body.copyWith(color: NasehColors.ink600),
+            style: NasehType.body.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
           if (onRetry != null) ...[
             const SizedBox(height: 16),

@@ -1,3 +1,4 @@
+import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -184,7 +185,7 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
                 },
               ),
             const SizedBox(height: 16),
-            const FieldLabel('التاريخ'),
+            const LocalizedFieldLabel('التاريخ'),
             InkWell(
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(NasehRadius.sm),

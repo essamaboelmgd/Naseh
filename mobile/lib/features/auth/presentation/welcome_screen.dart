@@ -1,10 +1,10 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/brand_gradient.dart';
 import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/naseh_button.dart';
@@ -60,10 +60,12 @@ class LoginScreen extends StatelessWidget {
                 onPressed: () => SoonFeature.socialSignIn.open(context),
               ),
               const SizedBox(height: 14),
-              Text(
+              NasehText(
                 'لما تكمّل انت موافق على شروط الاستخدام وسياسة الخصوصية. بياناتك متشفرة ومش بنبيعها لحد.',
                 textAlign: TextAlign.center,
-                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             ],
           ),
@@ -88,12 +90,12 @@ class _Hero extends StatelessWidget {
           children: [
             const LogoMark(size: 80, onBrand: true),
             const SizedBox(height: 14),
-            Text(
+            NasehText(
               'أهلاً بيك في ناصح',
               style: NasehType.h1.copyWith(color: Colors.white),
             ),
             const SizedBox(height: 14),
-            Text(
+            NasehText(
               'مستشارك المالي اللي بيتكلم مصري. سجل دخولك وابدأ في دقيقة.',
               textAlign: TextAlign.center,
               style: NasehType.body.copyWith(color: Colors.white),

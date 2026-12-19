@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/brand_gradient.dart';
 import '../data/subscription_models.dart';
 import '../data/subscription_repository.dart';
@@ -25,7 +24,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final top = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      backgroundColor: NasehColors.bgSurface,
+      backgroundColor: NasehPalette.of(context).surface,
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(

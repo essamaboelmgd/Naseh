@@ -1,3 +1,4 @@
+import '../../../../core/localization/naseh_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,11 +140,13 @@ class _ChoiceRow extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: NasehColors.bgSurface,
+        color: NasehPalette.of(context).surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(NasehShape.tile),
           side: BorderSide(
-            color: selected ? NasehColors.brand500 : NasehColors.lineDefault,
+            color: selected
+                ? NasehColors.brand500
+                : NasehPalette.of(context).line,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -216,13 +219,13 @@ class _BalanceField extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               hintText: '0',
               hintStyle: NasehType.bodyStrong.copyWith(
-                color: NasehColors.ink400,
+                color: NasehPalette.of(context).subtle,
               ),
             ),
           ),
         ),
         const SizedBox(width: 4),
-        Text(
+        NasehText(
           'ج.م',
           style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
         ),
@@ -242,7 +245,7 @@ class _Check extends StatelessWidget {
       width: 24,
       height: 24,
       decoration: BoxDecoration(
-        color: selected ? NasehColors.brand500 : NasehColors.bgSoft,
+        color: selected ? NasehColors.brand500 : NasehPalette.of(context).soft,
         borderRadius: BorderRadius.circular(8),
       ),
       alignment: Alignment.center,

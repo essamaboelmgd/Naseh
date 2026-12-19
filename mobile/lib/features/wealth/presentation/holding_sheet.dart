@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,14 +74,16 @@ class HoldingSheet extends ConsumerWidget {
                 const SizedBox(height: 14),
                 Text(
                   holding.note!,
-                  style: NasehType.body.copyWith(color: NasehColors.ink600),
+                  style: NasehType.body.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ],
               const SizedBox(height: 16),
               _Actions(holding: holding),
               if (detail.trades.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                Text('العمليات', style: NasehType.h3),
+                NasehText('العمليات', style: NasehType.h3),
                 const SizedBox(height: 6),
                 RowsPanel(
                   children: [
@@ -239,7 +243,9 @@ class _TradeRow extends StatelessWidget {
                     formatDate(trade.occurredAt),
                     if (realized != null) 'ربح ${formatSigned(realized)}',
                   ].join(' · '),
-                  style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                  style: NasehType.caption.copyWith(
+                    color: NasehPalette.of(context).muted,
+                  ),
                 ),
               ],
             ),

@@ -1,3 +1,5 @@
+import '../../../core/theme/naseh_palette.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -112,19 +114,19 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
           children: [
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('غيّر الرقم'),
+              child: const NasehText('غيّر الرقم'),
             ),
             if (_resendIn > 0)
               Text(
                 'تقدر تطلب كود تاني بعد $_resendIn ثانية',
                 style: NasehTextStyles.caption.copyWith(
-                  color: NasehColors.ink600,
+                  color: NasehPalette.of(context).muted,
                 ),
               )
             else
               TextButton(
                 onPressed: _resending ? null : _resend,
-                child: const Text('ابعت كود تاني'),
+                child: const NasehText('ابعت كود تاني'),
               ),
           ],
         ),

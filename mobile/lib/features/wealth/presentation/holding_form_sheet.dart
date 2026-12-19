@@ -1,9 +1,9 @@
+import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/widgets/plan_limit_snack.dart';
 import '../../../core/widgets/sheet_parts.dart';
@@ -325,7 +325,7 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
   );
 
   List<Widget> _costFields() => [
-    FieldLabel(
+    LocalizedFieldLabel(
       _form.costMode == CostMode.total
           ? 'إجمالي اللي دفعته'
           : 'سعر الوحدة اللي اشتريت بيه',
@@ -391,7 +391,7 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
       error: _errors[HoldingField.dates],
     ),
     _gap(),
-    const FieldLabel('العائد بيتصرف'),
+    const LocalizedFieldLabel('العائد بيتصرف'),
     NasehDropdown<PayoutFrequency>(
       value: _form.payout,
       items: [

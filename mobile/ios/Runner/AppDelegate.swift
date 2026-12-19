@@ -9,10 +9,13 @@ import Vision
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let capture = NativeCapture()
+  private let exportSaver = NativeExportSaver()
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NativeCapture")!
+    FlutterMethodChannel(name: "app.naseh/settings", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler(exportSaver.handle)
     FlutterMethodChannel(name: "app.naseh/telegram", binaryMessenger: registrar.messenger())
       .setMethodCallHandler { call, result in
         guard call.method == "open", let args = call.arguments as? [String: String],
@@ -28,6 +31,65 @@ import Vision
 
   func receiveCaptureURL(_ url: URL) -> Bool {
     capture.receive(url)
+  }
+}
+
+private final class NativeExportSaver: NSObject, UIDocumentPickerDelegate {
+  private var pending: FlutterResult?
+  private var directory: URL?
+
+  override init() {
+    super.init()
+    let temp = FileManager.default.temporaryDirectory
+    let files = try? FileManager.default.contentsOfDirectory(at: temp, includingPropertiesForKeys: nil)
+    for file in files ?? [] where file.lastPathComponent.hasPrefix("naseh-export-") {
+      try? FileManager.default.removeItem(at: file)
+    }
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "saveExport" else { result(FlutterMethodNotImplemented); return }
+    guard pending == nil else { result(FlutterError(code: "busy", message: nil, details: nil)); return }
+    guard let args = call.arguments as? [String: Any],
+      let rawName = args["fileName"] as? String, !rawName.isEmpty,
+      let bytes = args["bytes"] as? FlutterStandardTypedData,
+      let root = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+        .flatMap({ $0.windows }).first(where: { $0.isKeyWindow })?.rootViewController else {
+      result(FlutterError(code: "unavailable", message: nil, details: nil)); return
+    }
+    var presenter = root
+    while let next = presenter.presentedViewController { presenter = next }
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("naseh-export-" + UUID().uuidString)
+    let name = (rawName as NSString).lastPathComponent
+    guard name != ".", name != "..", !name.isEmpty else {
+      result(FlutterError(code: "invalid_file", message: nil, details: nil)); return
+    }
+    do {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      directory = folder
+      let file = folder.appendingPathComponent(name)
+      try bytes.data.write(to: file, options: [.atomic, .completeFileProtection])
+      pending = result
+      let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
+      picker.delegate = self
+      presenter.present(picker, animated: true)
+    } catch {
+      finish(false)
+      result(FlutterError(code: "save_failed", message: nil, details: nil))
+    }
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish(false) }
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    finish(!urls.isEmpty)
+  }
+
+  private func finish(_ saved: Bool) {
+    if let folder = directory { try? FileManager.default.removeItem(at: folder) }
+    directory = nil
+    let result = pending
+    pending = nil
+    result?(saved)
   }
 }
 

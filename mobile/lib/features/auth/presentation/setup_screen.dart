@@ -1,3 +1,4 @@
+import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -196,7 +197,7 @@ class _ProfileStep extends StatelessWidget {
         onPressed: name.text.trim().isEmpty ? null : onNext,
       ),
       children: [
-        const FieldLabel('اسمك'),
+        const LocalizedFieldLabel('اسمك'),
         TextField(
           key: const Key('name-field'),
           controller: name,
@@ -206,7 +207,7 @@ class _ProfileStep extends StatelessWidget {
           decoration: const InputDecoration(counterText: ''),
         ),
         const SizedBox(height: 20),
-        const FieldLabel('العملة الأساسية'),
+        const LocalizedFieldLabel('العملة الأساسية'),
         NasehDropdown<String>(
           value: currency,
           items: [

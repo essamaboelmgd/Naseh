@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
@@ -48,16 +49,18 @@ class _BiometricScreenState extends State<BiometricScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              Text(
+              NasehText(
                 'افتح ناصح ببصمتك',
                 textAlign: TextAlign.center,
                 style: NasehType.h1,
               ),
               const SizedBox(height: 18),
-              Text(
+              NasehText(
                 'أسرع من الرمز، وفلوسك محدش يشوفها غيرك. تقدر تغيرها بعدين من الإعدادات.',
                 textAlign: TextAlign.center,
-                style: NasehType.body.copyWith(color: NasehColors.ink600),
+                style: NasehType.body.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
               const SizedBox(height: 18),
               Container(
@@ -66,14 +69,14 @@ class _BiometricScreenState extends State<BiometricScreen> {
                   vertical: 14,
                 ),
                 decoration: BoxDecoration(
-                  color: NasehColors.bgSurface,
+                  color: NasehPalette.of(context).surface,
                   borderRadius: BorderRadius.circular(NasehRadius.md),
-                  border: Border.all(color: NasehColors.lineDefault),
+                  border: Border.all(color: NasehPalette.of(context).line),
                 ),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: NasehText(
                         'البصمة أو Face ID',
                         style: NasehType.bodyStrong.copyWith(
                           color: NasehColors.ink900,
@@ -100,9 +103,9 @@ class _BiometricScreenState extends State<BiometricScreen> {
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: NasehColors.ink600,
+                  foregroundColor: NasehPalette.of(context).muted,
                 ),
-                child: Text('مش دلوقتي', style: NasehType.bodyStrong),
+                child: NasehText('مش دلوقتي', style: NasehType.bodyStrong),
               ),
             ],
           ),

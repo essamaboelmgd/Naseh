@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -200,24 +201,26 @@ class _FigureCard extends StatelessWidget {
   const _FigureCard({
     required this.label,
     required this.amount,
-    this.color = NasehColors.ink900,
+    this.color,
     this.footer,
   });
 
   final String label;
   final String amount;
-  final Color color;
+  final Color? color;
   final String? footer;
 
   @override
   Widget build(BuildContext context) {
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: NasehColors.bgSurface,
+        color: NasehPalette.of(context).surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: NasehColors.lineDefault),
+        border: Border.all(color: NasehPalette.of(context).line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,9 +236,14 @@ class _FigureCard extends StatelessWidget {
               Text(
                 amount,
                 textDirection: TextDirection.ltr,
-                style: NasehType.numberM.copyWith(color: color),
+                style: NasehType.numberM.copyWith(
+                  color: color ?? NasehPalette.of(context).ink,
+                ),
               ),
-              Text('ج.م', style: muted.copyWith(fontWeight: FontWeight.w500)),
+              NasehText(
+                'ج.م',
+                style: muted.copyWith(fontWeight: FontWeight.w500),
+              ),
             ],
           ),
           if (footer != null)
@@ -263,7 +271,9 @@ class _FixedIncome extends StatelessWidget {
         spacing: 10,
         children: [
           const LucideIcon(Lucide.cash, size: 18, color: NasehColors.brand600),
-          Expanded(child: Text('عائد شهري ثابت', style: NasehType.bodyStrong)),
+          Expanded(
+            child: NasehText('عائد شهري ثابت', style: NasehType.bodyStrong),
+          ),
           Text(
             '${formatAmount(amount)} ج.م',
             textDirection: TextDirection.ltr,

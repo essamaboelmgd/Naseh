@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -95,7 +96,7 @@ class _Hero extends StatelessWidget {
               HeroTab('المدفوعات', () => context.go('/planning/obligations')),
             ],
           ),
-          Text(
+          NasehText(
             'صافي ثروتك',
             style: NasehType.bodyStrong.copyWith(
               color: const Color(0xD9FFFFFF),
@@ -178,9 +179,9 @@ class _Sheet extends StatelessWidget {
       offset: const Offset(0, -_heroOverlap),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, bottomNavClearance),
-        decoration: const BoxDecoration(
-          color: NasehColors.bgCanvas,
-          borderRadius: BorderRadius.vertical(
+        decoration: BoxDecoration(
+          color: NasehPalette.of(context).canvas,
+          borderRadius: const BorderRadius.vertical(
             top: Radius.circular(NasehShape.sheet),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 
@@ -23,26 +24,34 @@ class HeroTabRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: Row(spacing: 4, children: [for (final tab in tabs) _tab(tab)]),
+      child: Row(
+        spacing: 4,
+        children: [for (final tab in tabs) _tab(context, tab)],
+      ),
     );
   }
 
-  Widget _tab(HeroTab tab) {
+  Widget _tab(BuildContext context, HeroTab tab) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       button: true,
       selected: tab.active,
       child: Material(
-        color: tab.active ? NasehColors.bgSurface : Colors.transparent,
+        color: tab.active
+            ? NasehPalette.of(context).surface
+            : Colors.transparent,
         shape: const StadiumBorder(),
         child: InkWell(
           onTap: tab.onTap,
           customBorder: const StadiumBorder(),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
+            child: NasehText(
               tab.label,
               style: tab.active
-                  ? NasehType.bodyStrong.copyWith(color: NasehColors.brand600)
+                  ? NasehType.bodyStrong.copyWith(
+                      color: dark ? NasehColors.brand400 : NasehColors.brand600,
+                    )
                   : NasehType.captionMedium.copyWith(color: Colors.white),
             ),
           ),

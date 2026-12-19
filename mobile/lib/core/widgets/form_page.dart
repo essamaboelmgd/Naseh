@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/lucide_icon.dart';
 import '../theme/tokens.g.dart';
+import '../theme/naseh_palette.dart';
+import '../localization/naseh_localizations.dart';
 import 'naseh_app_bar.dart';
 
 /// Layout for the sign-in and setup steps: heading, scrolling body,
@@ -47,12 +49,12 @@ class FormPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                   ],
-                  Text(title, style: NasehTextStyles.h1),
+                  NasehText(title, style: NasehTextStyles.h1),
                   const SizedBox(height: 8),
-                  Text(
+                  NasehText(
                     subtitle,
                     style: NasehTextStyles.body.copyWith(
-                      color: NasehColors.ink600,
+                      color: NasehPalette.of(context).muted,
                     ),
                   ),
                   const SizedBox(height: 28),

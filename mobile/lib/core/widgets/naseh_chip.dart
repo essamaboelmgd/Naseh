@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/lucide_icon.dart';
+import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 
@@ -21,16 +22,15 @@ class NasehChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? Colors.white : NasehColors.ink900;
+    final palette = NasehPalette.of(context);
+    final foreground = selected ? palette.onInk : palette.ink;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? NasehColors.ink900 : NasehColors.bgSurface,
+        color: selected ? palette.ink : palette.surface,
         shape: StadiumBorder(
-          side: selected
-              ? BorderSide.none
-              : const BorderSide(color: NasehColors.lineDefault),
+          side: selected ? BorderSide.none : BorderSide(color: palette.line),
         ),
         child: InkWell(
           onTap: onTap,
@@ -47,7 +47,7 @@ class NasehChip extends StatelessWidget {
                   LucideIcon(icon!, size: 16, color: foreground),
                   const SizedBox(width: 6),
                 ],
-                Text(
+                NasehText(
                   label,
                   style: NasehType.captionMedium.copyWith(color: foreground),
                 ),
@@ -84,14 +84,14 @@ class NasehSegments<T> extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: NasehColors.bgSoft,
+          color: NasehPalette.of(context).soft,
           borderRadius: BorderRadius.circular(NasehRadius.pill),
         ),
         child: Row(
           children: [
             for (final (index, entry) in options.entries.indexed) ...[
               if (index > 0) const SizedBox(width: 2),
-              Expanded(child: _segment(entry.key, entry.value)),
+              Expanded(child: _segment(context, entry.key, entry.value)),
             ],
           ],
         ),
@@ -99,13 +99,13 @@ class NasehSegments<T> extends StatelessWidget {
     );
   }
 
-  Widget _segment(T value, String label) {
+  Widget _segment(BuildContext context, T value, String label) {
     final active = value == selected;
     return Semantics(
       button: true,
       selected: active,
       child: Material(
-        color: active ? NasehColors.bgSurface : Colors.transparent,
+        color: active ? NasehPalette.of(context).surface : Colors.transparent,
         shape: const StadiumBorder(),
         child: InkWell(
           onTap: enabled ? () => onSelected(value) : null,
@@ -113,11 +113,13 @@ class NasehSegments<T> extends StatelessWidget {
           child: Container(
             height: 33,
             alignment: Alignment.center,
-            child: Text(
+            child: NasehText(
               label,
               style: active
                   ? NasehType.bodyStrong
-                  : NasehType.captionMedium.copyWith(color: NasehColors.ink600),
+                  : NasehType.captionMedium.copyWith(
+                      color: NasehPalette.of(context).muted,
+                    ),
             ),
           ),
         ),

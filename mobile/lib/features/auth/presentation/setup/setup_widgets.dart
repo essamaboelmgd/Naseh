@@ -26,7 +26,7 @@ class SetupProgress extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: i < done
                       ? NasehColors.brand500
-                      : NasehColors.lineDefault,
+                      : NasehPalette.of(context).line,
                   borderRadius: BorderRadius.circular(9),
                 ),
               ),
@@ -70,7 +70,10 @@ class SetupStepPage extends StatelessWidget {
       SizedBox(height: gap),
       Text(title, style: NasehType.h1),
       SizedBox(height: gap),
-      Text(subtitle, style: NasehType.body.copyWith(color: NasehColors.ink600)),
+      Text(
+        subtitle,
+        style: NasehType.body.copyWith(color: NasehPalette.of(context).muted),
+      ),
       SizedBox(height: gap),
     ];
     return Scaffold(

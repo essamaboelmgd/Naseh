@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,17 +42,17 @@ class _TransactionDetailScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تمسح العملية؟'),
-        content: const Text('العملية هتتمسح ورصيد الحساب هيتعدّل.'),
+        title: const NasehText('تمسح العملية؟'),
+        content: const NasehText('العملية هتتمسح ورصيد الحساب هيتعدّل.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
+            child: const NasehText('إلغاء'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
-            child: const Text('أكيد، امسحها'),
+            child: const NasehText('أكيد، امسحها'),
           ),
         ],
       ),
@@ -137,9 +138,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final amount = transaction.signedAmount();
     final color = switch (transaction.type) {
-      TransactionType.transfer => NasehColors.ink600,
+      TransactionType.transfer => NasehPalette.of(context).muted,
       _ when amount > 0 => NasehColors.brand600,
-      _ => NasehColors.ink900,
+      _ => NasehPalette.of(context).ink,
     };
     return Column(
       spacing: 16,
@@ -164,7 +165,9 @@ class _Header extends StatelessWidget {
               ),
               Text(
                 currencyLabel(transaction.currency),
-                style: NasehType.h3.copyWith(color: NasehColors.ink600),
+                style: NasehType.h3.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
             ],
           ),
@@ -180,10 +183,12 @@ class _OriginalMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
     return NasehCard(
       radius: NasehShape.tile,
-      color: NasehColors.bgSoft,
+      color: NasehPalette.of(context).soft,
       bordered: false,
       padding: const EdgeInsets.all(14),
       onTap: () => context.push(SoonFeature.capture.location),
@@ -194,16 +199,20 @@ class _OriginalMessage extends StatelessWidget {
           Row(
             spacing: 6,
             children: [
-              const LucideIcon(Lucide.sms, size: 16, color: NasehColors.ink600),
-              Text(
+              LucideIcon(
+                Lucide.sms,
+                size: 16,
+                color: NasehPalette.of(context).muted,
+              ),
+              NasehText(
                 'الرسالة الأصلية',
                 style: NasehType.captionMedium.copyWith(
-                  color: NasehColors.ink600,
+                  color: NasehPalette.of(context).muted,
                 ),
               ),
             ],
           ),
-          Text('قريبًا: رسالة البنك هتظهر هنا.', style: muted),
+          NasehText('قريبًا: رسالة البنك هتظهر هنا.', style: muted),
         ],
       ),
     );
@@ -229,10 +238,12 @@ class _Actions extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 12,
         children: [
-          Text(
+          NasehText(
             'العملية دي تبع دين، عدّلها من الديون.',
             textAlign: TextAlign.center,
-            style: NasehType.caption.copyWith(color: NasehColors.ink600),
+            style: NasehType.caption.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
           if (debt != null)
             NasehButton(

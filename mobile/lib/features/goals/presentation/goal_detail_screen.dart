@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -215,10 +216,15 @@ class _GoalMenu extends StatelessWidget {
       _GoalAction action,
       LucideIconData icon,
       String label, {
-      Color color = NasehColors.ink900,
+      Color? color,
     }) => ListTile(
-      leading: LucideIcon(icon, color: color),
-      title: Text(label, style: NasehType.bodyStrong.copyWith(color: color)),
+      leading: LucideIcon(icon, color: color ?? NasehPalette.of(context).ink),
+      title: NasehText(
+        label,
+        style: NasehType.bodyStrong.copyWith(
+          color: color ?? NasehPalette.of(context).ink,
+        ),
+      ),
       onTap: () => Navigator.pop(context, action),
     );
 
@@ -270,7 +276,7 @@ class _Summary extends StatelessWidget {
       child: Column(
         spacing: 4,
         children: [
-          Text('جمعت', style: NasehType.body.copyWith(color: soft)),
+          NasehText('جمعت', style: NasehType.body.copyWith(color: soft)),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -338,7 +344,7 @@ class _Facts extends StatelessWidget {
                     Text(
                       label,
                       style: NasehType.caption.copyWith(
-                        color: NasehColors.ink600,
+                        color: NasehPalette.of(context).muted,
                       ),
                     ),
                     FittedBox(
@@ -387,9 +393,11 @@ class _History extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: SizedBox(
                     width: double.infinity,
-                    child: Text(
+                    child: NasehText(
                       'لسه مفيش إيداعات على الهدف ده.',
-                      style: NasehType.body.copyWith(color: NasehColors.ink600),
+                      style: NasehType.body.copyWith(
+                        color: NasehPalette.of(context).muted,
+                      ),
                     ),
                   ),
                 )

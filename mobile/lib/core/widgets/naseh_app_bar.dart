@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import '../localization/naseh_localizations.dart';
 
 import '../icons/lucide_icon.dart';
 import '../theme/app_theme.dart';
-import '../theme/tokens.g.dart';
 import 'naseh_icon_button.dart';
 
 /// Back button, centred title and one optional action, as in the design.
@@ -56,12 +56,14 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: NasehText(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: NasehType.h2.copyWith(color: NasehColors.ink900),
+                style: NasehType.h2.copyWith(
+                  color: NasehPalette.of(context).ink,
+                ),
               ),
             ),
             if (action != null || balanced) ...[
@@ -95,7 +97,7 @@ class PageHeader extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(title, style: NasehType.h1)),
+            Expanded(child: NasehText(title, style: NasehType.h1)),
             for (final action in actions) ...[
               const SizedBox(width: 10),
               action,
@@ -103,9 +105,11 @@ class PageHeader extends StatelessWidget {
           ],
         ),
         if (subtitle != null)
-          Text(
+          NasehText(
             subtitle!,
-            style: NasehType.body.copyWith(color: NasehColors.ink600),
+            style: NasehType.body.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
           ),
       ],
     );

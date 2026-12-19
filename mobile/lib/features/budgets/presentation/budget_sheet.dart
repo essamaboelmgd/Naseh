@@ -1,3 +1,4 @@
+import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -211,7 +212,7 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
                 error: _errors[BudgetField.amount],
               ),
               const SizedBox(height: 16),
-              const FieldLabel('كل قد إيه'),
+              const LocalizedFieldLabel('كل قد إيه'),
               NasehSegments<BudgetPeriod>(
                 options: budgetPeriodLabels,
                 selected: _form.period,
@@ -226,7 +227,7 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
                 onToggle: (id) => _update((form) => form.toggleCategory(id)),
               ),
               const SizedBox(height: 16),
-              FieldLabel('نبّهني لما أوصل ${_alertText()}'),
+              LocalizedFieldLabel('نبّهني لما أوصل ${_alertText()}'),
               Slider(
                 value: _form.alertPercent.toDouble(),
                 min: minAlertPercent.toDouble(),
@@ -300,7 +301,7 @@ class _CategoryPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('الفئات اللي تتحسب'),
+        const LocalizedFieldLabel('الفئات اللي تتحسب'),
         Wrap(
           spacing: 8,
           runSpacing: 8,

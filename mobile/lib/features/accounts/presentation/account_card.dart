@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../settings/presentation/private_balance.dart';
 
 /// The design's icon for an account: its kind, with Vodafone Cash set apart.
 (LucideIconData, String) accountBadge(Account account) =>
@@ -33,7 +35,9 @@ class AccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, tone) = accountBadge(account);
     final limit = account.creditLimit;
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.caption.copyWith(
+      color: NasehPalette.of(context).muted,
+    );
 
     return Opacity(
       opacity: account.archived ? 0.6 : 1,
@@ -69,15 +73,15 @@ class AccountCard extends StatelessWidget {
                                   : TextDirection.ltr,
                               style: muted,
                             ),
-                            if (account.archived) Text('· مؤرشف', style: muted),
+                            if (account.archived)
+                              NasehText('· مؤرشف', style: muted),
                           ],
                         ),
                       ],
                     ),
                   ),
-                  Text(
-                    formatAmount(account.balance),
-                    textDirection: TextDirection.ltr,
+                  PrivateBalance(
+                    balance: account.balance,
                     style: NasehType.bodyStrong,
                   ),
                 ],
@@ -93,7 +97,7 @@ class AccountCard extends StatelessWidget {
                 ),
               ],
               if (account.excludeFromTotal)
-                Text('مش محسوب في الإجمالي', style: muted),
+                NasehText('مش محسوب في الإجمالي', style: muted),
             ],
           ),
         ),

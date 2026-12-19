@@ -1,3 +1,5 @@
+import '../../../core/localization/naseh_localizations.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,18 +114,18 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       final consent = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('التسجيل الصوتي'),
-          content: const Text(
+          title: const NasehText('التسجيل الصوتي'),
+          content: const NasehText(
             'هنطلب إذن الميكروفون. خدمة التعرف على الكلام على أندرويد ممكن تستخدم الإنترنت. توافق تبدأ؟',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('رجوع'),
+              child: const NasehText('رجوع'),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('ابدأ'),
+              child: const NasehText('ابدأ'),
             ),
           ],
         ),
@@ -283,7 +285,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                 ..invalidate(captureCandidatesProvider)
                 ..invalidate(categoriesProvider);
             },
-            child: const Text('جرّب تاني'),
+            child: const NasehText('جرّب تاني'),
           ),
           NasehButton(
             label: source == CaptureSource.statement
@@ -317,7 +319,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                     ),
                   TextButton(
                     onPressed: _enter,
-                    child: const Text('أضف بيانات رسالة يدويًا'),
+                    child: const NasehText('أضف بيانات رسالة يدويًا'),
                   ),
                 ],
               ),
@@ -334,7 +336,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
             top: false,
             child: TextButton(
               onPressed: () => _list(pending),
-              child: const Text('كل العمليات للمراجعة'),
+              child: const NasehText('كل العمليات للمراجعة'),
             ),
           ),
         ],

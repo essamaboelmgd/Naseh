@@ -1,3 +1,4 @@
+import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -157,7 +158,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                 children: [
-                  const FieldLabel('نوع الحساب'),
+                  const LocalizedFieldLabel('نوع الحساب'),
                   _KindChips(selected: _form.kind, onSelected: _pickKind),
                   if (choices.isNotEmpty) ...[
                     const SizedBox(height: 16),
@@ -310,7 +311,7 @@ class _InstitutionDropdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FieldLabel(label),
+        LocalizedFieldLabel(label),
         NasehDropdown<String>(
           value: choices.any((i) => i.code == selected) ? selected : null,
           hint: 'اختار (اختياري)',
@@ -346,7 +347,7 @@ class _CurrencyPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('العملة'),
+        const LocalizedFieldLabel('العملة'),
         NasehSegments<String>(
           options: {for (final code in accountCurrencies) code: code},
           selected: selected,

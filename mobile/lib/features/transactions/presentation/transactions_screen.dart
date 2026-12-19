@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/icons/lucide_icon.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
@@ -115,7 +116,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       ),
                       NasehIconButton(
                         icon: Lucide.calendar,
-                        tooltip: 'فلترة بالتاريخ',
+                        tooltip: nasehTranslate(context, 'فلترة بالتاريخ'),
                         onPressed: () =>
                             context.push(SoonFeature.dateFilter.location),
                       ),
@@ -256,7 +257,7 @@ class _DaySection extends StatelessWidget {
                 child: Text(
                   dayLabel(group.day, now: now),
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
               ),
@@ -265,7 +266,7 @@ class _DaySection extends StatelessWidget {
                   '${formatSigned(day.net)} ${currencyLabel(currency)}',
                   textDirection: TextDirection.ltr,
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehColors.ink600,
+                    color: NasehPalette.of(context).muted,
                   ),
                 ),
             ],
@@ -320,7 +321,7 @@ class _HistoryBanner extends StatelessWidget {
               minimumSize: const Size(0, 32),
               foregroundColor: NasehColors.brand600,
             ),
-            child: const Text('اعرض كل التاريخ'),
+            child: const NasehText('عرض الكل'),
           ),
         ],
       ),
