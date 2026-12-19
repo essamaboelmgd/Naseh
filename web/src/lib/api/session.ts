@@ -7,6 +7,7 @@ export type SessionStatus = 'unknown' | 'signed-in' | 'signed-out';
 interface SessionState {
   status: SessionStatus;
   accessToken: string | null;
+  expired?: boolean;
 }
 
 type Listener = () => void;
@@ -15,6 +16,17 @@ const API_URL = (import.meta.env.VITE_API_URL as string | undefined) || window.l
 
 let state: SessionState = { status: 'unknown', accessToken: null };
 const listeners = new Set<Listener>();
+const ACTIVE_SESSION = 'naseh.session.active';
+
+function rememberSession(active?: boolean) {
+  try {
+    if (active === true) sessionStorage.setItem(ACTIVE_SESSION, '1');
+    if (active === false) sessionStorage.removeItem(ACTIVE_SESSION);
+    return sessionStorage.getItem(ACTIVE_SESSION) === '1';
+  } catch {
+    return false;
+  }
+}
 let refreshing: Promise<boolean> | null = null;
 let accessExpiresAt = 0;
 let refreshWindowMs = 0;
@@ -46,8 +58,9 @@ async function refreshCookie(): Promise<boolean> {
     if (started !== generation) return false;
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
+        const expired = state.status === 'signed-in' || rememberSession();
         if (state.status === 'signed-in') await clearAllDrafts().catch(() => undefined);
-        if (started === generation) session.clear();
+        if (started === generation) session.clear(expired);
       } else if (state.status !== 'signed-in') session.clear();
       return false;
     }
@@ -99,20 +112,22 @@ export const session = {
     if (!ownerId || ownerId !== auth.user?.id)
       currencyRevision = auth.user?.currencyRevision ?? null;
     ownerId = auth.user?.id ?? ownerId;
+    rememberSession(true);
     setFinancialOwner(ownerId);
     const lifetimeMs = auth.accessTokenExpiresIn * 1000;
     accessExpiresAt = Number.isFinite(lifetimeMs) && lifetimeMs > 0 ? Date.now() + lifetimeMs : 0;
     refreshWindowMs = Math.min(earlyMs, Math.max(0, lifetimeMs / 2)) || 0;
     set({ status: 'signed-in', accessToken: auth.accessToken });
   },
-  clear: () => {
+  clear: (expired = false) => {
     generation++;
     clearFinancialKeys();
     ownerId = null;
     currencyRevision = null;
     accessExpiresAt = 0;
     refreshWindowMs = 0;
-    set({ status: 'signed-out', accessToken: null });
+    rememberSession(false);
+    set({ status: 'signed-out', accessToken: null, expired });
   },
   refresh: (): Promise<boolean> => {
     refreshing ??= refreshAcrossTabs().finally(() => {

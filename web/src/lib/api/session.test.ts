@@ -61,6 +61,14 @@ describe('session refresh', () => {
     expect(session.getSnapshot().status).toBe('signed-out');
   });
 
+  it('marks a rejected session after a reload for sign-in', async () => {
+    sessionStorage.setItem('naseh.session.active', '1');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401 }));
+    expect(await session.refresh()).toBe(false);
+    expect(session.getSnapshot()).toMatchObject({ status: 'signed-out', expired: true });
+    expect(sessionStorage.getItem('naseh.session.active')).toBeNull();
+  });
+
   it('keeps the active session during a network outage', async () => {
     session.signIn({ accessToken: 'token', accessTokenExpiresIn: 120, user: { id: 'user-1' } });
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));

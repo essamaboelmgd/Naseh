@@ -10,9 +10,10 @@ const LandingPage = lazy(() =>
 );
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { status } = useSession();
+  const { status, expired } = useSession();
   const location = useLocation();
   if (status === 'unknown') return <PageSpinner />;
+  if (status === 'signed-out' && expired) return <Navigate to="/signin" replace />;
   if (status === 'signed-out' && location.pathname === '/')
     return (
       <Suspense fallback={<PageSpinner />}>
