@@ -92,6 +92,12 @@ function invalid(field: string, reason: string, message: string): never {
   throw new AppError('VALIDATION_FAILED', message, { field, reason });
 }
 
+function validateDate(date: Date) {
+  if (date.getTime() > Date.now() + DAY) {
+    invalid('occurredAt', 'FUTURE_DATE', 'Transactions cannot be dated in the future');
+  }
+}
+
 const ARABIC_DIGITS = /[٠-٩]/g;
 function searchedAmount(q: string): bigint | null {
   const normalized = q
@@ -323,9 +329,7 @@ export function createTransactionService({
     const account = found.find((a) => a.id === draft.accountId);
     if (!account) throw new AppError('NOT_FOUND', 'Account not found');
     if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
-    if (draft.occurredAt.getTime() > Date.now() + DAY) {
-      invalid('occurredAt', 'FUTURE_DATE', 'Transactions cannot be dated in the future');
-    }
+    validateDate(draft.occurredAt);
 
     if (draft.type === 'TRANSFER') {
       if (!draft.toAccountId) invalid('toAccountId', 'REQUIRED', 'Choose where the money goes');
@@ -404,64 +408,79 @@ export function createTransactionService({
   }
 
   /** What created this transaction, when it is not a plain manual entry. */
-  async function linkedTo(id: string) {
+  async function linkedTo(id: string, client: Prisma.TransactionClient = db) {
     const [occurrence, split] = await Promise.all([
-      db.recurringOccurrence.findFirst({ where: { transactionId: id }, select: { id: true } }),
-      db.splitBill.findFirst({ where: { transactionId: id }, select: { id: true } }),
+      client.recurringOccurrence.findFirst({ where: { transactionId: id }, select: { id: true } }),
+      client.splitBill.findFirst({ where: { transactionId: id }, select: { id: true } }),
     ]);
     return { occurrence, split };
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
-    const current = await owned(userId, id);
-    if (isDebtMove(current.type) || current.debtPayment) {
-      invalid('type', 'NOT_ALLOWED', 'Change the debt instead; its money movement follows it');
-    }
-    if (current.type === 'REFUND' || current.type === 'ADJUSTMENT') {
-      const touched = Object.keys(input).filter(
-        (key) => input[key as keyof UpdateInput] !== undefined,
-      );
-      const fixed = touched.filter((key) => !['title', 'note', 'occurredAt'].includes(key));
-      const [first] = fixed;
-      if (first) invalid(first, 'NOT_EDITABLE', 'Only the title, note and date can change here');
-      const row = await db.transaction.update({
-        where: { id },
-        data: {
-          ...(input.title === undefined ? {} : { title: input.title || null }),
-          ...(input.note === undefined ? {} : { note: input.note || null }),
-          ...(input.occurredAt ? { occurredAt: new Date(input.occurredAt) } : {}),
-        },
-        include,
-      });
-      return present(row);
-    }
-
-    const kept = <T>(value: T | undefined, fallback: T) => (value === undefined ? fallback : value);
-    const draft: Draft = {
-      type: current.type,
-      accountId: input.accountId ?? current.accountId,
-      toAccountId: kept(input.toAccountId, current.toAccountId),
-      amount: input.amount ?? toNumber(current.amount),
-      toAmount: kept(input.toAmount, current.toAmount === null ? null : toNumber(current.toAmount)),
-      fee: input.fee ?? toNumber(current.fee),
-      categoryId: kept(input.categoryId, current.categoryId),
-      title: kept(input.title, current.title),
-      note: kept(input.note, current.note),
-      occurredAt: input.occurredAt ? new Date(input.occurredAt) : current.occurredAt,
-    };
-    const linked = await linkedTo(id);
-    if (linked.split && (input.amount !== undefined || input.accountId !== undefined)) {
-      throw new AppError(
-        'CONFLICT',
-        'This expense is part of a split bill. Delete the split to change it',
-        { reason: 'MANAGED_BY_SPLIT' },
-      );
-    }
-    await validate(userId, draft);
-    const row = await db.$transaction(async (tx) => {
+    return db.$transaction(async (tx) => {
       await lockRow(tx, 'Transaction', id);
-      const fresh = await owned(userId, id, tx);
-      if (BigInt(draft.amount) < refunded(fresh)) {
+      const current = await owned(userId, id, tx);
+      if (isDebtMove(current.type) || current.debtPayment) {
+        invalid('type', 'NOT_ALLOWED', 'Change the debt instead; its money movement follows it');
+      }
+      if (current.type === 'REFUND' || current.type === 'ADJUSTMENT') {
+        if (input.occurredAt) validateDate(new Date(input.occurredAt));
+        const touched = Object.keys(input).filter(
+          (key) => input[key as keyof UpdateInput] !== undefined,
+        );
+        const fixed = touched.filter((key) => !['title', 'note', 'occurredAt'].includes(key));
+        const [first] = fixed;
+        if (first) invalid(first, 'NOT_EDITABLE', 'Only the title, note and date can change here');
+        const row = await tx.transaction.update({
+          where: { id },
+          data: {
+            ...(input.title === undefined ? {} : { title: input.title || null }),
+            ...(input.note === undefined ? {} : { note: input.note || null }),
+            ...(input.occurredAt ? { occurredAt: new Date(input.occurredAt) } : {}),
+          },
+          include,
+        });
+        return present(row);
+      }
+
+      const kept = <T>(value: T | undefined, fallback: T) =>
+        value === undefined ? fallback : value;
+      const draft: Draft = {
+        type: current.type,
+        accountId: input.accountId ?? current.accountId,
+        toAccountId: kept(input.toAccountId, current.toAccountId),
+        amount: input.amount ?? toNumber(current.amount),
+        toAmount: kept(
+          input.toAmount,
+          current.toAmount === null ? null : toNumber(current.toAmount),
+        ),
+        fee: input.fee ?? toNumber(current.fee),
+        categoryId: kept(input.categoryId, current.categoryId),
+        title: kept(input.title, current.title),
+        note: kept(input.note, current.note),
+        occurredAt: input.occurredAt ? new Date(input.occurredAt) : current.occurredAt,
+      };
+      const linked = await linkedTo(id, tx);
+      if (linked.split && (input.amount !== undefined || input.accountId !== undefined)) {
+        throw new AppError(
+          'CONFLICT',
+          'This expense is part of a split bill. Delete the split to change it',
+          { reason: 'MANAGED_BY_SPLIT' },
+        );
+      }
+      if (
+        input.accountId !== undefined &&
+        input.accountId !== current.accountId &&
+        current.refunds.length
+      ) {
+        invalid(
+          'accountId',
+          'NOT_EDITABLE',
+          'An expense with refunds must keep its original account',
+        );
+      }
+      await validate(userId, draft, tx);
+      if (BigInt(draft.amount) < refunded(current)) {
         invalid('amount', 'BELOW_REFUNDED', 'Lower than what was already refunded');
       }
       const updated = await tx.transaction.update({
@@ -480,15 +499,20 @@ export function createTransactionService({
           data: { excludeFromStats: input.excludeFromStats },
         });
       }
+      if (input.categoryId !== undefined && current.type === 'EXPENSE') {
+        await tx.transaction.updateMany({
+          where: { refundOfId: id },
+          data: { categoryId: draft.categoryId },
+        });
+      }
       if (linked.occurrence && input.amount !== undefined) {
         await tx.recurringOccurrence.updateMany({
           where: { transactionId: id },
           data: { amount: BigInt(input.amount) },
         });
       }
-      return updated;
+      return present(updated);
     });
-    return present(row);
   }
 
   async function remove(userId: string, id: string) {
@@ -517,6 +541,7 @@ export function createTransactionService({
   }
 
   async function refund(userId: string, id: string, input: z.output<typeof refundBody>) {
+    if (input.occurredAt) validateDate(new Date(input.occurredAt));
     await owned(userId, id);
     const row = await db.$transaction(async (tx) => {
       await lockRow(tx, 'Transaction', id);

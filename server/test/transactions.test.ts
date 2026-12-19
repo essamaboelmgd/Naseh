@@ -298,6 +298,54 @@ describe('listing', () => {
 });
 
 describe('changing', () => {
+  it('keeps independent concurrent edits and refuses to move refunded expenses', async () => {
+    const { f, cash } = await setup();
+    const other = await f.account({ name: 'بنك' });
+    const { id } = await f.expense(cash, 10_000);
+    await Promise.all([
+      f
+        .auth(http.patch(`/v1/transactions/${id}`))
+        .send({ amount: 12_000 })
+        .expect(200),
+      f
+        .auth(http.patch(`/v1/transactions/${id}`))
+        .send({ title: 'مشتريات' })
+        .expect(200),
+    ]);
+    const updated = await f.auth(http.get(`/v1/transactions/${id}`)).expect(200);
+    expect(updated.body).toMatchObject({ amount: 12_000, title: 'مشتريات' });
+    await f
+      .auth(http.post(`/v1/transactions/${id}/refund`))
+      .send({ amount: 2_000 })
+      .expect(201);
+    const moved = await f
+      .auth(http.patch(`/v1/transactions/${id}`))
+      .send({ accountId: other })
+      .expect(400);
+    expect(moved.body.error.details.reason).toBe('NOT_EDITABLE');
+    expect(await f.balance(cash)).toBe(990_000);
+  });
+
+  it('validates future dates on refunds and edits', async () => {
+    const { f, cash } = await setup();
+    const { id } = await f.expense(cash, 10_000);
+    const future = new Date(Date.now() + 3 * DAY).toISOString();
+    const refused = await f
+      .auth(http.post(`/v1/transactions/${id}/refund`))
+      .send({ occurredAt: future })
+      .expect(400);
+    expect(refused.body.error.details.reason).toBe('FUTURE_DATE');
+    const refund = await f
+      .auth(http.post(`/v1/transactions/${id}/refund`))
+      .send({ amount: 1_000 })
+      .expect(201);
+    const edit = await f
+      .auth(http.patch(`/v1/transactions/${refund.body.id}`))
+      .send({ occurredAt: future })
+      .expect(400);
+    expect(edit.body.error.details.reason).toBe('FUTURE_DATE');
+  });
+
   it('edits an expense and moves the balance with it', async () => {
     const { f, cash } = await setup();
     const { id } = await f.expense(cash, 10_000);
@@ -323,6 +371,10 @@ describe('changing', () => {
       title: 'كارفور',
       refundOfId: id,
     });
+    const food = await f.categoryId('food');
+    await f.auth(http.patch(`/v1/transactions/${id}`)).send({ categoryId: food }).expect(200);
+    const recategorized = await f.auth(http.get(`/v1/transactions/${part.body.id}`)).expect(200);
+    expect(recategorized.body.category.id).toBe(food);
 
     const tooMuch = await f
       .auth(http.post(`/v1/transactions/${id}/refund`))
