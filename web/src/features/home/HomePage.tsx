@@ -18,7 +18,7 @@ import { HomeHeader, HomeTopBar } from './HomeHeader';
 import { RecentCard } from './RecentCard';
 import { GoalsCard } from './GoalsCard';
 import { SafeToSpendCard } from './SafeToSpendCard';
-import { AdvisorSoon } from './SoonCards';
+import { AdvisorCard } from './SoonCards';
 import { StatPanels } from './StatPanels';
 import { TopCategories } from './TopCategories';
 import { UpcomingCard } from './UpcomingCard';
@@ -81,7 +81,7 @@ function Overview({
           <div className="flex flex-col gap-4 lg:order-2 lg:gap-5">
             <SafeToSpendCard safe={data.safeToSpend} />
             <StatPanels dashboard={data} />
-            <AdvisorSoon />
+            <AdvisorCard />
           </div>
           <div className="flex flex-col lg:order-4 [&>*]:flex-1">
             <BudgetsCard budgets={data.budgets} periodEnd={data.period.end} />

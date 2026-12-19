@@ -1,0 +1,586 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, LockKeyhole, Plus, Send, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { Button } from '@/components/ui/Button';
+import { FINANCE, useAccounts, useCategories } from '@/features/finance/hooks';
+import { Money } from '@/features/finance/Money';
+import { ApiError, messageFor } from '@/lib/api/client';
+import { formatDate, formatDay } from '@/lib/format';
+import { assistantApi, type AssistantAction, type AssistantContext } from './assistant-api';
+
+type Exchange = { id: string; question: string; reply: string; action: AssistantAction | null };
+type Conversation = { id: string; createdAt: string; exchanges: Exchange[] };
+
+const suggestions = ['مصروفي الفترة دي كام؟', 'دخلي الفترة دي كام؟', 'متاحلي أصرف كام النهارده؟'];
+const surface = 'rounded-[20px] border border-line-default bg-bg-surface';
+const chip =
+  'inline-flex items-center gap-1.5 rounded-pill border border-line-default bg-bg-surface px-3.5 py-2 text-caption-medium hover:bg-bg-soft disabled:opacity-50';
+const primary =
+  'inline-flex items-center justify-center gap-2 rounded-sm bg-ink-900 px-4 py-2.5 text-caption-medium text-white hover:opacity-90 disabled:opacity-50';
+
+function Insights({ data }: { data: AssistantContext | undefined }) {
+  const safe = data?.safeToSpend;
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-h3">ناصح شايف إيه</h2>
+      {safe ? (
+        <>
+          <div className={`${surface} flex flex-col gap-2.5 p-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-caption-medium text-ink-600">تقدر تصرف النهارده</span>
+              <span className="rounded-pill bg-brand-50 px-2 py-1 text-micro text-brand-600">
+                الخطة
+              </span>
+            </div>
+            {safe.status === 'NO_INCOME' ? (
+              <p className="text-caption text-ink-600">ضيف دخلك عشان نحسب المتاح.</p>
+            ) : (
+              <>
+                <Money value={safe.availableToday} currency={data.currency} size="l" />
+                {safe.dailyAllowance > 0 && (
+                  <div className="h-2 overflow-hidden rounded-pill bg-bg-soft">
+                    <div
+                      className="h-full rounded-pill bg-brand-500"
+                      style={{
+                        width: `${Math.min(100, (safe.availableToday / safe.dailyAllowance) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          <dl className="flex flex-col gap-1">
+            {(
+              [
+                ['الدخل في الفترة', data.income],
+                ['الصرف في الفترة', data.spending],
+                ['حصة اليوم', safe.dailyAllowance],
+              ] as const
+            ).map(([label, amount]) => (
+              <div
+                key={label}
+                className="flex flex-wrap items-center justify-between gap-2 py-2 text-caption"
+              >
+                <dt className="text-ink-600">{label}</dt>
+                <dd>
+                  <Money value={amount} currency={data.currency} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-micro text-ink-400">
+            {formatDate(data.period.start)} – {formatDate(data.period.end)}
+          </p>
+        </>
+      ) : (
+        <p className="text-caption text-ink-600">ملخص الخطة غير متاح دلوقتي.</p>
+      )}
+      <p className="flex items-start gap-2 rounded-field bg-bg-soft p-3 text-caption text-ink-600">
+        <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
+        سؤالك وملخصك المالي وبعض بيانات الحسابات والفئات بتتبعت بعد موافقتك.
+      </p>
+    </div>
+  );
+}
+
+function ActionCard({
+  action,
+  busy,
+  accountName,
+  categoryName,
+  onChange,
+}: {
+  action: AssistantAction;
+  busy: boolean;
+  accountName: string | undefined;
+  categoryName: string | undefined;
+  onChange: (action: AssistantAction) => void;
+}) {
+  const [error, setError] = useState('');
+  const [working, setWorking] = useState(false);
+  const inFlight = useRef(false);
+  const { transaction } = action;
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => {
+        setExpired(true);
+      },
+      Math.min(2_147_483_647, Math.max(0, new Date(action.expiresAt).getTime() - Date.now())),
+    );
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [action.expiresAt]);
+  async function run(kind: 'confirm' | 'undo') {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setWorking(true);
+    setError('');
+    try {
+      onChange(await assistantApi[kind](action.id));
+    } catch (failure) {
+      setError(messageFor(failure));
+    } finally {
+      inFlight.current = false;
+      setWorking(false);
+    }
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-field border border-line-default bg-bg-soft p-3">
+      <p className="text-body-strong">
+        {transaction.type === 'EXPENSE' ? 'مصروف مقترح' : 'دخل مقترح'}
+      </p>
+      <p className="break-words text-body">{transaction.title}</p>
+      <Money value={transaction.amount} currency={transaction.currency} />
+      <p className="text-caption text-ink-600">{formatDate(transaction.occurredAt)}</p>
+      <p className="break-words text-caption text-ink-600">
+        الحساب: {accountName ?? transaction.accountId} · الفئة:{' '}
+        {categoryName ?? transaction.categoryId}
+      </p>
+      {action.status === 'PENDING' && !expired && (
+        <button
+          type="button"
+          className={primary}
+          disabled={busy || working}
+          onClick={() => void run('confirm')}
+        >
+          وافق وسجّل العملية
+        </button>
+      )}
+      {expired && <p className="text-caption text-ink-600">وقت الموافقة خلص. اطلب اقتراح جديد.</p>}
+      {action.status === 'CONFIRMED' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-caption text-brand-600">اتسجلت العملية</span>
+          <button
+            type="button"
+            className={chip}
+            disabled={busy || working}
+            onClick={() => void run('undo')}
+          >
+            تراجع عن التسجيل
+          </button>
+        </div>
+      )}
+      {action.status === 'UNDONE' && (
+        <p className="text-caption text-ink-600">تم التراجع عن التسجيل.</p>
+      )}
+      {error && (
+        <p role="alert" className="text-caption text-danger-500">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function AssistantPage() {
+  const context = useQuery({
+    queryKey: [FINANCE, 'assistant-context'],
+    queryFn: assistantApi.context,
+  });
+  const historyQuery = useQuery({
+    queryKey: ['assistant-history'],
+    queryFn: assistantApi.history,
+    retry: false,
+  });
+  const accounts = useAccounts();
+  const categories = useCategories();
+  const queryClient = useQueryClient();
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [active, setActive] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [review, setReview] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [remember, setRemember] = useState(false);
+  const [clearReview, setClearReview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [providerFailed, setDisabled] = useState(false);
+  const disabled = providerFailed || context.data?.enabled !== true;
+  const [error, setError] = useState('');
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const historyPanel = useRef<HTMLDetailsElement>(null);
+  const sending = useRef(false);
+  const hydrated = useRef(false);
+  const selected = conversations.find((item) => item.id === active);
+
+  useEffect(() => {
+    if (!historyQuery.data || hydrated.current) return;
+    hydrated.current = true;
+    const restored = historyQuery.data.items
+      .map((item) => ({
+        id: item.id,
+        createdAt: item.createdAt,
+        exchanges: [
+          { id: item.id, question: item.message, reply: item.reply, action: item.action },
+        ],
+      }))
+      .reverse();
+    setConversations((old) => [...old, ...restored]);
+  }, [historyQuery.data]);
+
+  function choose(id: string | null) {
+    setActive(id);
+    setDraft('');
+    setReview(false);
+    setConsent(false);
+    setRemember(false);
+    setError('');
+    if (historyPanel.current) historyPanel.current.open = false;
+  }
+  function prepare(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!draft.trim() || busy || disabled) return;
+    setReview(true);
+    setConsent(false);
+    setError('');
+  }
+  async function send() {
+    const question = draft.trim();
+    if (!consent || !review || !question || sending.current || disabled) return;
+    sending.current = true;
+    setBusy(true);
+    setError('');
+    const id = active ?? crypto.randomUUID();
+    try {
+      const answer = await assistantApi.ask(question, remember);
+      const exchange = { id: crypto.randomUUID(), question, ...answer };
+      setConversations((old) =>
+        old.some((item) => item.id === id)
+          ? old.map((item) =>
+              item.id === id ? { ...item, exchanges: [...item.exchanges, exchange] } : item,
+            )
+          : [{ id, createdAt: new Date().toISOString(), exchanges: [exchange] }, ...old],
+      );
+      setActive(id);
+      setDraft('');
+      setReview(false);
+      setConsent(false);
+      if (remember) void queryClient.invalidateQueries({ queryKey: ['assistant-history'] });
+      setRemember(false);
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.code === 'PROVIDER_DISABLED') {
+        setDisabled(true);
+        setReview(false);
+      } else setError(messageFor(failure));
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  }
+  async function clearHistory() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await assistantApi.clearHistory();
+      queryClient.setQueryData(['assistant-history'], { items: [] });
+      setConversations([]);
+      setActive(null);
+      setDraft('');
+      setReview(false);
+      setConsent(false);
+      setRemember(false);
+      setClearReview(false);
+    } catch (failure) {
+      setError(messageFor(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+  function updateAction(action: AssistantAction) {
+    setConversations((old) =>
+      old.map((item) => ({
+        ...item,
+        exchanges: item.exchanges.map((exchange) =>
+          exchange.action?.id === action.id ? { ...exchange, action } : exchange,
+        ),
+      })),
+    );
+    void queryClient.invalidateQueries({ queryKey: [FINANCE] });
+    void queryClient.invalidateQueries({ queryKey: ['assistant-history'] });
+  }
+  const history = (
+    <div className="flex flex-col gap-1.5">
+      <button
+        type="button"
+        className={`${primary} mb-3 min-h-11 w-full`}
+        disabled={busy}
+        onClick={() => {
+          choose(null);
+        }}
+      >
+        <Plus className="size-[18px]" aria-hidden /> محادثة جديدة
+      </button>
+      <p className="text-caption text-ink-400">المحادثات الأخيرة</p>
+      {historyQuery.isError && (
+        <p className="text-caption text-ink-600">
+          تعذّر تحميل السجل.{' '}
+          <button type="button" className="underline" onClick={() => void historyQuery.refetch()}>
+            جرّب تاني
+          </button>
+        </p>
+      )}
+      {!conversations.length && <p className="py-2 text-caption text-ink-600">لسه مفيش محادثات.</p>}
+      {conversations.map((item) => (
+        <div key={item.id}>
+          <p className="py-1 text-micro text-ink-400">{formatDay(item.createdAt)}</p>
+          <button
+            type="button"
+            disabled={busy}
+            aria-current={active === item.id ? 'true' : undefined}
+            className={`w-full rounded-field px-3 py-2.5 text-start text-body ${active === item.id ? 'bg-bg-soft' : 'text-ink-600 hover:bg-bg-soft'}`}
+            onClick={() => {
+              choose(item.id);
+            }}
+          >
+            <span className="block truncate">{item.exchanges[0]?.question}</span>
+          </button>
+        </div>
+      ))}
+      {(conversations.length > 0 || Boolean(historyQuery.data?.items.length)) &&
+        (clearReview ? (
+          <div className="flex flex-col gap-2 rounded-field bg-bg-soft p-3 text-caption">
+            <p>تمسح سجل المحادثات المحفوظ والظاهر هنا؟</p>
+            <button
+              type="button"
+              className={primary}
+              disabled={busy}
+              onClick={() => void clearHistory()}
+            >
+              أكّد مسح السجل
+            </button>
+            <button
+              type="button"
+              className={chip}
+              disabled={busy}
+              onClick={() => {
+                setClearReview(false);
+              }}
+            >
+              إلغاء
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="self-start py-2 text-caption text-ink-600 underline"
+            disabled={busy}
+            onClick={() => {
+              setClearReview(true);
+            }}
+          >
+            امسح السجل
+          </button>
+        ))}
+    </div>
+  );
+  return (
+    <section dir="rtl" aria-label="اسأل ناصح" className="flex min-w-0 flex-col gap-4">
+      <h1 className="text-h1 lg:sr-only">اسأل ناصح</h1>
+      <div className="grid min-w-0 items-start gap-4 lg:-mx-8 lg:-mt-4 lg:min-h-[calc(100dvh-80px)] lg:grid-cols-[minmax(190px,0.8fr)_minmax(0,2fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px] xl:gap-6 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+        <aside
+          aria-label="المحادثات"
+          className="hidden border border-line-default bg-bg-surface p-4 lg:block lg:min-h-[calc(100dvh-80px)]"
+        >
+          {history}
+        </aside>
+        <details ref={historyPanel} className={`${surface} p-3 lg:hidden`}>
+          <summary className="flex cursor-pointer items-center justify-between text-body-strong">
+            المحادثات <ChevronDown className="size-4" aria-hidden />
+          </summary>
+          <div className="mt-3">{history}</div>
+        </details>
+        <div className="flex min-h-[min(620px,70dvh)] min-w-0 flex-col gap-4 rounded-[20px] bg-bg-canvas p-3 sm:p-5 lg:min-h-[calc(100dvh-80px)] lg:rounded-none lg:px-8">
+          <div
+            role="log"
+            aria-label="المحادثة"
+            aria-live="polite"
+            className="flex flex-1 flex-col items-start gap-4"
+          >
+            {!selected && (
+              <div className="flex flex-col items-start gap-2 py-4">
+                <span className="grid size-10 place-items-center rounded-field bg-brand-50 text-brand-600">
+                  <Sparkles className="size-5" aria-hidden />
+                </span>
+                <h2 className="text-h3">أهلاً، أنا ناصح</h2>
+                <p className="text-body text-ink-600">
+                  اسألني عن فلوسك أو اكتب عملية عشان أجهزها للمراجعة.
+                </p>
+              </div>
+            )}
+            {selected?.exchanges.map((exchange) => (
+              <div key={exchange.id} className="flex w-full min-w-0 flex-col items-start gap-3">
+                <p className="max-w-[90%] self-end rounded-[20px] rounded-bl-[6px] bg-ink-900 px-4 py-3 text-body break-words text-white">
+                  {exchange.question}
+                </p>
+                <article
+                  className={`${surface} flex w-full min-w-0 flex-col gap-3 rounded-tr-[6px] p-4`}
+                >
+                  <p className="text-body whitespace-pre-wrap break-words">{exchange.reply}</p>
+                  {exchange.action && (
+                    <ActionCard
+                      action={exchange.action}
+                      busy={busy}
+                      accountName={
+                        accounts.data?.accounts.find(
+                          (account) => account.id === exchange.action?.transaction.accountId,
+                        )?.name
+                      }
+                      categoryName={
+                        categories.data?.categories.find(
+                          (category) => category.id === exchange.action?.transaction.categoryId,
+                        )?.name
+                      }
+                      onChange={updateAction}
+                    />
+                  )}
+                </article>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                className={chip}
+                disabled={busy || disabled}
+                onClick={() => {
+                  setDraft(suggestion);
+                  setReview(false);
+                  setConsent(false);
+                  inputRef.current?.focus();
+                }}
+              >
+                <Sparkles className="size-4" aria-hidden />
+                {suggestion}
+              </button>
+            ))}
+          </div>
+          {disabled && (
+            <div role="status" className="rounded-field bg-bg-soft p-3 text-caption">
+              خدمة ناصح مش متاحة دلوقتي.{' '}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => {
+                  setDisabled(false);
+                  void context.refetch();
+                }}
+              >
+                جرّب تاني
+              </button>
+            </div>
+          )}
+          {review ? (
+            <div className={`${surface} flex flex-col gap-3 p-4`}>
+              <h2 className="text-body-strong">الموافقة على إرسال السؤال</h2>
+              <p className="text-body whitespace-pre-wrap break-words">{draft}</p>
+              <p className="text-caption text-ink-600">
+                هيتبعت سؤالك وتاريخ اليوم وملخص الدخل والصرف والمتاح اليوم ومعرّفات وأسماء الحسابات
+                والفئات والعملات وأنواع الفئات إلى Gemini. راجع سؤالك قبل الإرسال.
+              </p>
+              {context.data ? (
+                <details className="rounded-field bg-bg-soft p-3">
+                  <summary className="cursor-pointer text-caption-medium">
+                    معاينة الملخص المالي المرسل
+                  </summary>
+                  <div className="mt-3">
+                    <Insights data={context.data} />
+                  </div>
+                </details>
+              ) : (
+                <p className="text-caption text-ink-600">الملخص المالي غير متاح للمعاينة دلوقتي.</p>
+              )}
+              <label className="flex items-start gap-2 text-caption">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setRemember(event.target.checked);
+                  }}
+                />
+                احفظ السؤال والإجابة واستخدم آخر محادثات محفوظة كسياق للأسئلة القادمة
+              </label>
+              <label className="flex items-start gap-2 text-caption">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setConsent(event.target.checked);
+                  }}
+                />
+                أوافق على إرسال البيانات دي
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <Button loading={busy} disabled={!consent || busy} onClick={() => void send()}>
+                  وافق وابعت
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setReview(false);
+                    setConsent(false);
+                  }}
+                >
+                  رجوع للتعديل
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={prepare} className={`${surface} flex items-end gap-2 p-2`}>
+              <textarea
+                ref={inputRef}
+                aria-label="سؤالك لناصح"
+                rows={2}
+                maxLength={2000}
+                placeholder="اسأل أي حاجة عن فلوسك، أو اكتب «قهوة 65 كاش»"
+                value={draft}
+                disabled={busy || disabled}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                }}
+                className="min-w-0 flex-1 resize-y bg-transparent px-2 py-1 text-body placeholder:text-ink-400"
+              />
+              <button
+                type="submit"
+                aria-label="راجع الإرسال"
+                disabled={!draft.trim() || busy || disabled}
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-500 text-white disabled:opacity-50"
+              >
+                <Send className="size-5" aria-hidden />
+              </button>
+            </form>
+          )}
+          {error && (
+            <p role="alert" className="text-caption text-danger-500">
+              {error}
+            </p>
+          )}
+          <p className="text-center text-micro text-ink-400">
+            ناصح ممكن يغلط. أي عملية بيسجلها بتستنى موافقتك الأول.
+          </p>
+        </div>
+        <aside
+          aria-label="ملخص الخطة"
+          className="hidden border border-line-default bg-bg-surface p-4 lg:min-h-[calc(100dvh-80px)] xl:block"
+        >
+          <Insights data={context.data} />
+        </aside>
+        <details className={`${surface} p-3 lg:col-span-2 xl:hidden`}>
+          <summary className="flex cursor-pointer items-center justify-between text-body-strong">
+            ناصح شايف إيه <ChevronDown className="size-4" aria-hidden />
+          </summary>
+          <div className="mt-3">
+            <Insights data={context.data} />
+          </div>
+        </details>
+      </div>
+    </section>
+  );
+}

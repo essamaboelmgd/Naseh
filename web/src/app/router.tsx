@@ -1,4 +1,5 @@
 import { CardsPage } from '@/features/cards/CardsPage';
+import { AssistantPage } from '@/features/assistant/AssistantPage';
 import { createBrowserRouter, Outlet } from 'react-router';
 import { AdminShell, NotFound, UserShell } from './shells';
 import { AuditPage } from '@/features/admin/AuditPage';
@@ -102,7 +103,7 @@ export const router = createBrowserRouter([
           { path: 'gold', element: <GoldPage /> },
           { path: 'holdings/:id', element: <HoldingDetailPage /> },
           { path: 'price-alerts', element: <AlertsPage /> },
-          { path: 'naseh', element: <ComingSoonPage topic={SOON_TOPICS.naseh} /> },
+          { path: 'naseh', element: <AssistantPage /> },
           {
             path: 'notifications',
             element: <ComingSoonPage topic={SOON_TOPICS.notifications} />,

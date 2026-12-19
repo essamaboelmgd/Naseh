@@ -1,9 +1,7 @@
 import { Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
 
-/* The design's advisor card, whose text arrives in a later phase: same place and shape, no figures. */
-
-export function AdvisorSoon() {
+export function AdvisorCard() {
   return (
     <Link to="/naseh" className="flex flex-col gap-2.5 rounded-md bg-brand-50 p-4">
       <span className="flex items-center gap-2">
@@ -12,7 +10,9 @@ export function AdvisorSoon() {
         </span>
         <span className="text-h3">ناصح بيقولك</span>
       </span>
-      <span className="text-body">قريبًا هقولك هنا فين تقدر توفّر من صرفك.</span>
+      <span className="text-body">اسأل ناصح عن مصاريفك وخطتك المالية.</span>
     </Link>
   );
 }
+
+export { AdvisorCard as AdvisorSoon };
