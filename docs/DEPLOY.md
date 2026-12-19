@@ -162,3 +162,13 @@ flutter build apk --release --dart-define=API_URL=https://api.example.com --dart
 - الـ APK موقّع حالياً بمفتاح debug، يصلح للتجربة على موبايلك لكن **مش** للرفع على Google Play. للنشر هنعمل مفتاح توقيع حقيقي في المرحلة ١٢، وماحدش يحطه في Git.
 - iOS: محتاج جهاز Mac أو خدمة Codemagic، وده مجدول في المرحلة ١٢.
 - لو غيّرت عنوان الـ API لازم تبني الـ APK من جديد (العنوان بيتحط وقت البناء).
+
+## ١٠. إصدار أندرويد موقّع من GitHub
+
+1. جهّز مفتاح توقيع خاص بيك واحتفظ بنسخة احتياطية آمنة منه. ماترفعش المفتاح أو كلمات السر في Git.
+2. في إعدادات المستودع، افتح Secrets and variables ثم Actions. أضف أسرار `ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD` و`ANDROID_KEY_ALIAS` و`ANDROID_KEY_PASSWORD`. قيمة الأول هي ملف المفتاح مشفّر بصيغة Base64، وده ترميز فقط فاحفظه في Secrets.
+3. أضف متغيري `API_URL` و`WEB_ORIGIN` بعنواني HTTPS الفعليين للسيرفر والموقع.
+4. حدّث `version` في `mobile/pubspec.yaml`، واعمل commit وpush. بعد كده أنشئ وادفع tag مطابق لرقم النسخة، زي `v0.1.0` للنسخة `0.1.0+1`.
+5. افتح Actions وتابع Android release. لو البيانات أو التوقيع ناقصين، البناء هيفشل. بعد النجاح هتلاقي APK وAAB في مسودة Release تراجعها وتنشرها لما تكون جاهز.
+
+بناء CI العادي للمراجعة لسه بيستخدم توقيع التطوير. مسار الإصدار الموقّع بيطلب كل بيانات التوقيع. تقدر كمان تضبط متغيرات `NASEH_KEYSTORE_PATH` و`NASEH_KEYSTORE_PASSWORD` و`NASEH_KEY_ALIAS` و`NASEH_KEY_PASSWORD` محليًا وقت البناء، مع `NASEH_REQUIRE_RELEASE_SIGNING=true` لمنع الرجوع لتوقيع التطوير.

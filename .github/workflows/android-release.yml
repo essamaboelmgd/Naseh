@@ -1,0 +1,59 @@
+name: Android release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Check version and deployment settings
+        env:
+          API_URL: ${{ vars.API_URL }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+        run: |
+          version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' mobile/pubspec.yaml)
+          test "${GITHUB_REF_NAME}" = "v${version}"
+          [[ "$API_URL" == https://* && "$WEB_ORIGIN" == https://* ]]
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/naseh-release.jks"
+          chmod 600 "$RUNNER_TEMP/naseh-release.jks"
+      - name: Build signed APK and app bundle
+        working-directory: mobile
+        env:
+          NASEH_REQUIRE_RELEASE_SIGNING: 'true'
+          NASEH_KEYSTORE_PATH: ${{ runner.temp }}/naseh-release.jks
+          NASEH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          NASEH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          NASEH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          API_URL: ${{ vars.API_URL }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+        run: |
+          flutter pub get
+          flutter test --exclude-tags golden
+          flutter build apk --release --dart-define="API_URL=$API_URL" --dart-define="WEB_ORIGIN=$WEB_ORIGIN"
+          flutter build appbundle --release --dart-define="API_URL=$API_URL" --dart-define="WEB_ORIGIN=$WEB_ORIGIN"
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes \
+            mobile/build/app/outputs/flutter-apk/app-release.apk \
+            mobile/build/app/outputs/bundle/release/app-release.aab

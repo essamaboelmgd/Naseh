@@ -4,6 +4,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val signingValues = listOf(
+    "NASEH_KEYSTORE_PATH",
+    "NASEH_KEYSTORE_PASSWORD",
+    "NASEH_KEY_ALIAS",
+    "NASEH_KEY_PASSWORD",
+).map { System.getenv(it)?.takeIf(String::isNotBlank) }
+val hasReleaseSigning = signingValues.all { it != null }
+require(hasReleaseSigning || signingValues.all { it == null }) { "Incomplete release signing settings" }
+require(System.getenv("NASEH_REQUIRE_RELEASE_SIGNING") != "true" || hasReleaseSigning) {
+    "Release signing settings are required"
+}
+
 android {
     namespace = "app.naseh.naseh"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +41,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("production") {
+                storeFile = file(signingValues[0]!!)
+                storePassword = signingValues[1]
+                keyAlias = signingValues[2]
+                keyPassword = signingValues[3]
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasReleaseSigning) "production" else "debug")
         }
     }
 }

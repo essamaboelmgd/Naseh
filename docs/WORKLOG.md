@@ -19,3 +19,8 @@ Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before work
 - Added optional account selection in `web/src/features/holdings/TradeAccountField.tsx`, `HoldingDialog.tsx` and `TradeDialog.tsx`. Only active EGP accounts are offered for EGP profiles. Existing finance mutations invalidate finance queries on success. Added form tests for linked and unlinked trades.
 - Web typecheck and targeted lint passed. All 142 web tests passed. Checked both screens in an isolated browser preview with sample responses at 390, 768 and 1440 pixels, with no horizontal overflow. The full Playwright run could not start its temporary database and exited before tests ran.
 - The investment chart uses recorded execution prices and the latest available quote. A market-price history endpoint would be needed for a true market history chart. No commit was made. Owner acceptance remains pending.
+
+## 2026-12-19 · Codex · Android release setup
+
+- Added a tag-triggered Android release workflow that requires a signing key and HTTPS deployment variables. It creates a draft GitHub release with APK and AAB files. Local and regular CI builds retain development signing when no release key is supplied.
+- Updated `docs/DEPLOY.md` with the required secrets, variables and tag procedure. No signing key or credentials were created or uploaded. The signed workflow needs the owner’s key and repository settings for an end-to-end run.
