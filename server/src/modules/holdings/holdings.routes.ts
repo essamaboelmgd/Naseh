@@ -9,6 +9,14 @@ import {
   parseKinds,
   tradeBody,
   updateHoldingBody,
+  recordYieldBody,
+  redeemCertificateBody,
+  yieldParams,
+  voidYieldBody,
+  investmentTypeSchema,
+  investmentTypesResponse,
+  createInvestmentTypeBody,
+  updateInvestmentTypeBody,
 } from './holdings.schemas.js';
 import type { HoldingService } from './holdings.service.js';
 
@@ -16,6 +24,37 @@ const tag = 'Holdings';
 
 export function holdingEndpoints(holdings: HoldingService) {
   return [
+    endpoint({
+      method: 'get',
+      path: '/investment-types',
+      tag,
+      summary: 'Investment type catalog including inactive historical labels',
+      access: 'user',
+      response: investmentTypesResponse,
+      handler: () => holdings.investmentTypes(),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/admin/investment-types',
+      tag,
+      summary: 'Create a labeled investment type for a supported holding kind',
+      access: 'admin',
+      body: createInvestmentTypeBody,
+      response: investmentTypeSchema,
+      status: 201,
+      handler: ({ body }) => holdings.createInvestmentType(body),
+    }),
+    endpoint({
+      method: 'patch',
+      path: '/admin/investment-types/:id',
+      tag,
+      summary: 'Rename or deactivate an investment type',
+      access: 'admin',
+      params: idParams,
+      body: updateInvestmentTypeBody,
+      response: investmentTypeSchema,
+      handler: ({ params, body }) => holdings.updateInvestmentType(params.id, body),
+    }),
     endpoint({
       method: 'get',
       path: '/holdings',
@@ -71,6 +110,58 @@ export function holdingEndpoints(holdings: HoldingService) {
         await holdings.remove(auth.userId, params.id);
         return undefined;
       },
+    }),
+    endpoint({
+      method: 'post',
+      path: '/holdings/:id/yields',
+      financialMutation: true,
+      tag,
+      summary: 'Record an actual cash or reinvested distribution',
+      access: 'user',
+      params: idParams,
+      body: recordYieldBody,
+      response: holdingDetailResponse,
+      status: 201,
+      handler: ({ auth, params, body }) => holdings.recordYield(auth.userId, params.id, body),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/holdings/:id/redeem',
+      financialMutation: true,
+      tag,
+      summary: 'Record full certificate redemption and actual principal returned',
+      access: 'user',
+      params: idParams,
+      body: redeemCertificateBody,
+      response: holdingDetailResponse,
+      status: 201,
+      handler: ({ auth, params, body }) => holdings.redeem(auth.userId, params.id, body),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/holdings/:id/yields/:yieldId/correct',
+      financialMutation: true,
+      tag,
+      summary: 'Replace a distribution and update its account movement by the correction',
+      access: 'user',
+      params: yieldParams,
+      body: recordYieldBody,
+      response: holdingDetailResponse,
+      handler: ({ auth, params, body }) =>
+        holdings.recordYield(auth.userId, params.id, body, params.yieldId),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/holdings/:id/yields/:yieldId/void',
+      financialMutation: true,
+      tag,
+      summary: 'Remove an incorrect distribution and its account movement',
+      access: 'user',
+      params: yieldParams,
+      body: voidYieldBody,
+      response: holdingDetailResponse,
+      handler: ({ auth, params, body }) =>
+        holdings.voidYield(auth.userId, params.id, params.yieldId, body),
     }),
     endpoint({
       method: 'post',

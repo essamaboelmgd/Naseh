@@ -3,20 +3,22 @@ import type { Database } from '../lib/prisma.js';
 import { AppError } from '../lib/errors.js';
 import { MINUTE } from '../lib/time.js';
 import type { TokenService } from '../modules/auth/tokens.js';
+import { assertDemoAccess } from '../modules/auth/demo-access.js';
 
 const LAST_SEEN_RESOLUTION = 5 * MINUTE;
 
 const bearerToken = (header: string | undefined): string | null =>
   header?.startsWith('Bearer ') ? header.slice('Bearer '.length).trim() || null : null;
 
-export function createAuthGuards(db: Database, tokens: TokenService) {
+export function createAuthGuards(db: Database, tokens: TokenService, demoEnabled = false) {
   async function resolve(token: string) {
     const claims = await tokens.verifyAccessToken(token);
     const user = await db.user.findUnique({
       where: { id: claims.userId },
-      select: { id: true, role: true, status: true, lastSeenAt: true },
+      select: { id: true, role: true, status: true, lastSeenAt: true, demoExpiresAt: true },
     });
     if (!user) throw new AppError('UNAUTHENTICATED', 'Session is no longer valid');
+    assertDemoAccess(user, demoEnabled);
     if (user.status === 'SUSPENDED')
       throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended');
 
@@ -30,6 +32,7 @@ export function createAuthGuards(db: Database, tokens: TokenService) {
       authTime: claims.authTime ?? 0,
       currency: claims.currency,
       currencyRevision: claims.currencyRevision,
+      isDemo: Boolean(user.demoExpiresAt),
     };
   }
 

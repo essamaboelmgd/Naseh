@@ -3,6 +3,7 @@ import { AppError } from '../../lib/errors.js';
 import { hmac, numericCode, safeEqual } from '../../lib/crypto.js';
 import { HOUR, MINUTE, addMs } from '../../lib/time.js';
 import type { SmsSender } from './sms.js';
+import { assertDemoAccess } from './demo-access.js';
 
 export const OTP_LENGTH = 6;
 export const OTP_TTL_MS = 5 * MINUTE;
@@ -15,12 +16,17 @@ interface OtpOptions {
   sms: SmsSender;
   pepper: string;
   fixedCode?: string | undefined;
+  demoCode?: string | undefined;
 }
 
-export function createOtpService({ db, sms, pepper, fixedCode }: OtpOptions) {
+export function createOtpService({ db, sms, pepper, fixedCode, demoCode }: OtpOptions) {
   const hashCode = (phone: string, code: string) => hmac(pepper, `${phone}:${code}`);
 
-  async function request(phone: string) {
+  async function requestFor(
+    phone: string,
+    send: (code: string) => Promise<void>,
+    codeOverride?: string,
+  ) {
     const now = new Date();
     const recent = await db.otpChallenge.findMany({
       where: { phone, createdAt: { gt: addMs(now, -HOUR) } },
@@ -45,11 +51,16 @@ export function createOtpService({ db, sms, pepper, fixedCode }: OtpOptions) {
       });
     }
 
-    const code = fixedCode ?? numericCode(OTP_LENGTH);
-    await db.otpChallenge.create({
+    const code = codeOverride ?? fixedCode ?? numericCode(OTP_LENGTH);
+    const challenge = await db.otpChallenge.create({
       data: { phone, codeHash: hashCode(phone, code), expiresAt: addMs(now, OTP_TTL_MS) },
     });
-    await sms.send(phone, `كود الدخول لناصح: ${code}\nمتديش الكود ده لأي حد.`);
+    try {
+      await send(code);
+    } catch (error) {
+      await db.otpChallenge.delete({ where: { id: challenge.id } });
+      throw error;
+    }
 
     return {
       expiresInSeconds: OTP_TTL_MS / 1000,
@@ -57,7 +68,22 @@ export function createOtpService({ db, sms, pepper, fixedCode }: OtpOptions) {
     };
   }
 
-  async function verify(phone: string, code: string) {
+  async function request(phone: string) {
+    const user = await db.user.findUnique({
+      where: { phone },
+      select: { demoExpiresAt: true, role: true, status: true },
+    });
+    if (user?.demoExpiresAt) {
+      assertDemoAccess(user, Boolean(demoCode));
+      if (user.status !== 'ACTIVE') throw new AppError('ACCOUNT_SUSPENDED', 'Account suspended');
+      return requestFor(phone, () => Promise.resolve(), demoCode);
+    }
+    return requestFor(phone, (code) =>
+      sms.send(phone, `كود الدخول لناصح: ${code}\nمتديش الكود ده لأي حد.`),
+    );
+  }
+
+  async function verify(phone: string, code: string, beforeConsume?: () => Promise<unknown>) {
     const challenge = await db.otpChallenge.findFirst({
       where: { phone, consumedAt: null },
       orderBy: { createdAt: 'desc' },
@@ -71,23 +97,31 @@ export function createOtpService({ db, sms, pepper, fixedCode }: OtpOptions) {
     }
 
     if (!safeEqual(challenge.codeHash, hashCode(phone, code))) {
-      const { attempts } = await db.otpChallenge.update({
-        where: { id: challenge.id },
+      const updated = await db.otpChallenge.updateMany({
+        where: { id: challenge.id, consumedAt: null, attempts: { lt: OTP_MAX_ATTEMPTS } },
         data: { attempts: { increment: 1 } },
       });
+      if (!updated.count)
+        throw new AppError('OTP_LOCKED', 'Too many wrong attempts. Request a new code');
       throw new AppError('OTP_INVALID', 'Wrong code', {
-        remainingAttempts: Math.max(0, OTP_MAX_ATTEMPTS - attempts),
+        remainingAttempts: Math.max(0, OTP_MAX_ATTEMPTS - challenge.attempts - 1),
       });
     }
 
+    await beforeConsume?.();
     const consumed = await db.otpChallenge.updateMany({
-      where: { id: challenge.id, consumedAt: null },
+      where: {
+        id: challenge.id,
+        consumedAt: null,
+        attempts: { lt: OTP_MAX_ATTEMPTS },
+        expiresAt: { gt: new Date() },
+      },
       data: { consumedAt: new Date() },
     });
     if (consumed.count === 0) throw new AppError('OTP_EXPIRED', 'The code was already used');
   }
 
-  return { request, verify };
+  return { request, requestFor, verify };
 }
 
 export type OtpService = ReturnType<typeof createOtpService>;

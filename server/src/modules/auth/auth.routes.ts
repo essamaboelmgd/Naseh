@@ -4,6 +4,14 @@ import { endpoint } from '../../lib/http/endpoint.js';
 import type { AuthService } from './auth.service.js';
 import {
   authSession,
+  emailBody,
+  emailVerifyBody,
+  emailRequested,
+  passwordLoginBody,
+  passwordSetBody,
+  factorBody,
+  totpSetup,
+  totpRecovery,
   googleBody,
   otpRequested,
   phoneBody,
@@ -82,7 +90,7 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
         deliver(
           req,
           res,
-          await auth.signInWithPhone(body.phone, body.code, req.get('user-agent')),
+          await auth.signInWithPhone(body.phone, body.code, req.get('user-agent'), body.totp),
           cookie,
         ),
     }),
@@ -95,7 +103,144 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
       body: googleBody,
       response: authSession,
       handler: async ({ req, res, body }) =>
-        deliver(req, res, await auth.signInWithGoogle(body.idToken, req.get('user-agent')), cookie),
+        deliver(
+          req,
+          res,
+          await auth.signInWithGoogle(body.idToken, req.get('user-agent'), body.totp),
+          cookie,
+        ),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/email/request',
+      tag,
+      summary: 'Send an email sign-in code',
+      access: 'public',
+      body: emailBody,
+      response: emailRequested,
+      handler: ({ body }) => auth.requestEmail(body.email),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/email/verify',
+      tag,
+      summary: 'Verify an email sign-in code',
+      access: 'public',
+      body: emailVerifyBody,
+      response: authSession,
+      handler: async ({ req, res, body }) =>
+        deliver(
+          req,
+          res,
+          await auth.signInWithEmail(body.email, body.code, req.get('user-agent'), body.totp),
+          cookie,
+        ),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/password/login',
+      tag,
+      summary: 'Sign in with a password',
+      access: 'public',
+      body: passwordLoginBody,
+      response: authSession,
+      handler: async ({ req, res, body }) =>
+        deliver(
+          req,
+          res,
+          await auth.signInWithPassword(
+            body.identifier,
+            body.password,
+            req.get('user-agent'),
+            body.totp,
+          ),
+          cookie,
+        ),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/password/set',
+      tag,
+      summary: 'Set a password after recent sign-in',
+      access: 'user',
+      body: passwordSetBody,
+      response: null,
+      handler: async ({ auth: session, body }) => {
+        await auth.setPassword(session.userId, session.authTime, body.password);
+        return undefined;
+      },
+    }),
+    endpoint({
+      method: 'post',
+      path: '/link/google',
+      tag,
+      summary: 'Link a verified Google identity',
+      access: 'user',
+      body: googleBody,
+      response: null,
+      handler: async ({ auth: session, body }) => {
+        await auth.linkGoogle(session.userId, session.authTime, body.idToken);
+        return undefined;
+      },
+    }),
+    endpoint({
+      method: 'post',
+      path: '/link/email',
+      tag,
+      summary: 'Link a verified email address',
+      access: 'user',
+      body: emailVerifyBody,
+      response: null,
+      handler: async ({ auth: session, body }) => {
+        await auth.linkEmail(session.userId, session.authTime, body.email, body.code);
+        return undefined;
+      },
+    }),
+    endpoint({
+      method: 'post',
+      path: '/link/phone',
+      tag,
+      summary: 'Link a verified mobile number',
+      access: 'user',
+      body: verifyBody,
+      response: null,
+      handler: async ({ auth: session, body }) => {
+        await auth.linkPhone(session.userId, session.authTime, body.phone, body.code);
+        return undefined;
+      },
+    }),
+    endpoint({
+      method: 'post',
+      path: '/totp/setup',
+      tag,
+      summary: 'Create an authenticator setup secret',
+      access: 'user',
+      response: totpSetup,
+      handler: ({ auth: session }) => auth.setupTotp(session.userId, session.authTime),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/totp/enable',
+      tag,
+      summary: 'Enable an authenticator',
+      access: 'user',
+      body: factorBody,
+      response: totpRecovery,
+      handler: ({ auth: session, body }) =>
+        auth.enableTotp(session.userId, session.authTime, body.code),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/totp/disable',
+      tag,
+      summary: 'Disable an authenticator',
+      access: 'user',
+      body: factorBody,
+      response: null,
+      handler: async ({ auth: session, body }) => {
+        await auth.disableTotp(session.userId, session.authTime, body.code);
+        return undefined;
+      },
     }),
     endpoint({
       method: 'post',

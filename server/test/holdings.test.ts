@@ -352,21 +352,20 @@ describe('buying and selling', () => {
 });
 
 describe('certificates', () => {
-  it('values principal plus interest not yet paid out, by actual days', async () => {
+  it('separates projected accrued interest from principal and recorded payments', async () => {
     const { m } = await setup();
     const cert = await m.holding(certificate());
     const start = addLocalDays(startOfToday(), -47);
     const anchor = localDate(start).day;
     const paidDays = daysBetween(start, addLocalMonths(start, 1, anchor));
-    const unpaid =
-      interestForDays(5_000_000n, 2700, 47) - interestForDays(5_000_000n, 2700, paidDays);
+    const accrued = interestForDays(5_000_000n, 2700, 47);
     expect(cert).toMatchObject({
       kind: 'CERTIFICATE',
       costBasis: 5_000_000,
       valueSource: 'CERTIFICATE',
       priceStatus: 'NOT_APPLICABLE',
-      value: 5_000_000 + Number(unpaid),
-      profit: Number(interestForDays(5_000_000n, 2700, 47)),
+      value: 5_000_000,
+      profit: 0,
     });
     expect(cert.certificate).toMatchObject({
       status: 'ACTIVE',
@@ -374,7 +373,9 @@ describe('certificates', () => {
       payoutAmount: 112_500,
       monthlyIncome: 112_500,
       accruedInterest: Number(interestForDays(5_000_000n, 2700, 47)),
-      unpaidInterest: Number(unpaid),
+      paidInterest: 0,
+      scheduledPaidInterest: Number(interestForDays(5_000_000n, 2700, paidDays)),
+      unpaidInterest: Number(accrued),
       daysToMaturity: 318,
     });
     expect(cert.certificate.nextPayoutDate).toBe(dateKey(addLocalMonths(start, 2, anchor)));
@@ -388,7 +389,7 @@ describe('certificates', () => {
     const matured = await m.holding(certificate({ startDate: inDays(-400), endDate: inDays(-35) }));
     expect(matured.certificate).toMatchObject({
       status: 'MATURED',
-      unpaidInterest: 0,
+      unpaidInterest: Number(interestForDays(5_000_000n, 2700, 365)),
       nextPayoutDate: null,
       daysToMaturity: 0,
       accruedInterest: Number(interestForDays(5_000_000n, 2700, 365)),

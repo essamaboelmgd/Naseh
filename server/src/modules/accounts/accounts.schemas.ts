@@ -23,6 +23,7 @@ export const accountSchema = z
     minPaymentPercent: z.number().int().nullable(),
     excludeFromTotal: z.boolean(),
     archived: z.boolean(),
+    sortOrder: z.number().int().optional(),
     createdAt: isoDate,
   })
   .meta({ id: 'Account' });
@@ -146,4 +147,19 @@ export const listAccountsQuery = z.object({
     .enum(['true', 'false'])
     .optional()
     .transform((value) => value === 'true'),
+});
+
+export const accountOrderBody = z.strictObject({ accountIds: z.array(z.uuid()).max(1000) });
+
+export const paymentMethodSchema = z.object({
+  id: z.uuid(),
+  accountId: z.uuid(),
+  name: z.string(),
+  institution: institutionCode.nullable(),
+});
+export const paymentMethodsResponse = z.object({ paymentMethods: z.array(paymentMethodSchema) });
+export const paymentMethodBody = z.strictObject({
+  accountId: z.uuid(),
+  name: accountFields.name,
+  institution: institutionCode.nullable().optional(),
 });

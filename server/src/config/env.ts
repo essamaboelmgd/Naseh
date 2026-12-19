@@ -50,6 +50,21 @@ const schema = z
       .regex(/^\d{6}$/)
       .optional()
       .or(z.literal('').transform(() => undefined)),
+    DEMO_OTP_CODE: z
+      .string()
+      .regex(/^\d{6}$/)
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    TOTP_ENCRYPTION_KEY: z
+      .string()
+      .regex(/^[a-fA-F0-9]{64}$/)
+      .or(z.literal(''))
+      .default(''),
+    SMTP_HOST: z.string().trim().default(''),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_USER: z.string().trim().default(''),
+    SMTP_PASSWORD: z.string().default(''),
+    SMTP_FROM: z.string().trim().default(''),
     SMS_PROVIDER: z.enum(['none', 'log']).default('none'),
     WIQA_MODE: z.enum(['off', 'monitor', 'block']).default('monitor'),
     COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('strict'),
@@ -101,6 +116,10 @@ const schema = z
   .refine((env) => !(env.NODE_ENV === 'production' && env.OTP_FIXED_CODE), {
     error: 'OTP_FIXED_CODE must not be set in production',
     path: ['OTP_FIXED_CODE'],
+  })
+  .refine((env) => !(env.NODE_ENV === 'production' && env.SMS_PROVIDER === 'log'), {
+    error: 'SMS_PROVIDER=log must not be used in production',
+    path: ['SMS_PROVIDER'],
   })
   .refine((env) => env.COOKIE_SAME_SITE !== 'none' || env.NODE_ENV === 'production', {
     error: 'COOKIE_SAME_SITE=none needs HTTPS, so only production may use it',

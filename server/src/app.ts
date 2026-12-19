@@ -54,13 +54,17 @@ export function createApp(container: Container) {
   });
 
   const guards = {
-    ...createAuthGuards(container.db, container.tokens),
+    ...createAuthGuards(container.db, container.tokens, Boolean(env.DEMO_OTP_CODE)),
     financialRequests: container.financialRequests,
     currencyWrite: container.currencyWrite,
   };
   const app = express();
 
   app.disable('x-powered-by');
+  app.use('/v1/auth', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));

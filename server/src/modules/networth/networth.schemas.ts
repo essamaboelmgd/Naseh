@@ -8,6 +8,7 @@ export const assetClass = z.enum([
   'GOLD',
   'CASH_BANK',
   'CERTIFICATE',
+  'FUND',
   'STOCK',
   'CRYPTO',
   'REAL_ESTATE',

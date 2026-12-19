@@ -7,7 +7,11 @@ import { addLocalDays, dateKey, periodContaining } from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
 import type { z } from 'zod';
-import type { createAccountBody, updateAccountBody } from './accounts.schemas.js';
+import type {
+  createAccountBody,
+  paymentMethodBody,
+  updateAccountBody,
+} from './accounts.schemas.js';
 import { effectOn, movements } from './balances.js';
 import { DEFAULT_MIN_PAYMENT_PERCENT, summarizeCard } from './card.js';
 import type { InstitutionCode } from './institutions.js';
@@ -51,6 +55,7 @@ export function presentAccount(account: Account, balance: bigint) {
     minPaymentPercent: account.minPaymentPercent,
     excludeFromTotal: account.excludeFromTotal,
     archived: account.archivedAt !== null,
+    sortOrder: account.sortOrder,
     createdAt: account.createdAt.toISOString(),
   };
 }
@@ -79,7 +84,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     const period = periodContaining(new Date(), user.salaryDay ?? 1);
     const accounts = await client.account.findMany({
       where: { userId, ...(includeArchived ? {} : { archivedAt: null }) },
-      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     });
     const moved = await movements(client, userId);
     const movedThisPeriod = await movements(client, userId, period.start);
@@ -143,6 +148,12 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     const trades = await db.holdingTrade.findMany({
       where: { accountId: id, holding: { userId }, occurredAt: { gte: firstDay } },
     });
+    const yields = await db.holdingYield.findMany({
+      where: { accountId: id, holding: { userId }, occurredAt: { gte: firstDay } },
+    });
+    const redemptions = await db.certificateRedemption.findMany({
+      where: { accountId: id, holding: { userId }, occurredAt: { gte: firstDay } },
+    });
     const history = Array.from({ length: HISTORY_DAYS }, (_, index) => {
       const dayEnd = addLocalDays(firstDay, index + 1);
       const later = recent
@@ -151,9 +162,15 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
       const laterTrades = trades
         .filter((trade) => trade.occurredAt >= dayEnd)
         .reduce((sum, trade) => sum + (trade.type === 'BUY' ? -trade.amount : trade.amount), 0n);
+      const laterYields = yields
+        .filter((entry) => entry.occurredAt >= dayEnd)
+        .reduce((sum, entry) => sum + entry.amount, 0n);
+      const laterRedemptions = redemptions
+        .filter((entry) => entry.occurredAt >= dayEnd)
+        .reduce((sum, entry) => sum + entry.amount, 0n);
       return {
         date: dateKey(addLocalDays(firstDay, index)),
-        balance: toNumber(balance - later - laterTrades),
+        balance: toNumber(balance - later - laterTrades - laterYields - laterRedemptions),
       };
     });
 
@@ -167,6 +184,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
         tx.account.count({ where: { userId, archivedAt: null } }),
       ]);
       await subscriptions.assertWithinQuota(userId, 'accounts', active, tx);
+      const last = await tx.account.aggregate({ where: { userId }, _max: { sortOrder: true } });
       assertCardFieldsAllowed(input.kind, input);
       const isCard = input.kind === 'CREDIT_CARD';
       return tx.account.create({
@@ -185,7 +203,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
           minPaymentPercent: isCard
             ? (input.minPaymentPercent ?? DEFAULT_MIN_PAYMENT_PERCENT)
             : null,
-          sortOrder: active,
+          sortOrder: (last._max.sortOrder ?? -1) + 1,
         },
       });
     });
@@ -197,11 +215,28 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
       const current = await owned(userId, id, tx);
       const { archived, openingBalance, creditLimit, ...rest } = input;
       const kind = input.kind ?? current.kind;
+      if (
+        kind !== 'BANK' &&
+        current.kind === 'BANK' &&
+        (await tx.paymentMethod.count({ where: { accountId: id } }))
+      ) {
+        throw new AppError(
+          'CONFLICT',
+          'Remove linked payment methods before changing the bank account kind',
+        );
+      }
       assertCardFieldsAllowed(kind, rest);
       if (archived === false && current.archivedAt) {
         const active = await tx.account.count({ where: { userId, archivedAt: null } });
         await subscriptions.assertWithinQuota(userId, 'accounts', active, tx);
       }
+      const last =
+        archived === false && current.archivedAt
+          ? await tx.account.aggregate({
+              where: { userId, archivedAt: null },
+              _max: { sortOrder: true },
+            })
+          : null;
       const cardDefaults =
         kind !== 'CREDIT_CARD'
           ? { statementDay: null, dueDay: null, minPaymentPercent: null }
@@ -218,6 +253,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
             ? {}
             : { creditLimit: creditLimit === null ? null : BigInt(creditLimit) }),
           ...(archived === undefined ? {} : { archivedAt: archived ? new Date() : null }),
+          ...(last ? { sortOrder: (last._max.sortOrder ?? -1) + 1 } : {}),
         },
       });
     });
@@ -233,12 +269,21 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
   }
 
   async function remove(userId: string, id: string) {
-    await db.$transaction(async (tx) => {
+    await withQuotaLock(db, userId, async (tx) => {
       await lockRow(tx, 'Account', id);
       if (!(await tx.account.findFirst({ where: { id, userId } })))
         throw new AppError('NOT_FOUND', 'Account not found');
       if (await tx.holdingTrade.count({ where: { accountId: id } })) {
         throw new AppError('CONFLICT', 'This account has holding trades. Archive it instead');
+      }
+      if (await tx.holdingYield.count({ where: { accountId: id } })) {
+        throw new AppError('CONFLICT', 'This account has investment payouts. Archive it instead');
+      }
+      if (await tx.certificateRedemption.count({ where: { accountId: id } })) {
+        throw new AppError(
+          'CONFLICT',
+          'This account has certificate redemptions. Archive it instead',
+        );
       }
       const transfers = await tx.transaction.count({
         where: { type: 'TRANSFER', OR: [{ accountId: id }, { toAccountId: id }] },
@@ -275,7 +320,88 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     return presentAccount(account, BigInt(target));
   }
 
-  return { owned, balanceOf, list, detail, card, create, update, remove, adjust };
+  async function reorder(userId: string, accountIds: string[]) {
+    await withQuotaLock(db, userId, async (tx) => {
+      const active = await tx.account.findMany({
+        where: { userId, archivedAt: null },
+        select: { id: true },
+      });
+      const ids = new Set(accountIds);
+      if (
+        ids.size !== accountIds.length ||
+        ids.size !== active.length ||
+        active.some(({ id }) => !ids.has(id))
+      ) {
+        throw new AppError('VALIDATION_FAILED', 'Provide every active account exactly once');
+      }
+      for (const [sortOrder, id] of accountIds.entries()) {
+        await tx.account.update({ where: { id }, data: { sortOrder } });
+      }
+    });
+    return list(userId);
+  }
+
+  async function paymentMethods(userId: string) {
+    const rows = await db.paymentMethod.findMany({
+      where: { account: { userId, archivedAt: null } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return { paymentMethods: rows.map(presentPaymentMethod) };
+  }
+
+  function presentPaymentMethod(row: {
+    id: string;
+    accountId: string;
+    name: string;
+    institution: string | null;
+  }) {
+    return {
+      id: row.id,
+      accountId: row.accountId,
+      name: row.name,
+      institution: row.institution as InstitutionCode | null,
+    };
+  }
+
+  async function savePaymentMethod(
+    userId: string,
+    input: z.output<typeof paymentMethodBody>,
+    id?: string,
+  ) {
+    return withQuotaLock(db, userId, async (tx) => {
+      const bank = await owned(userId, input.accountId, tx);
+      if (bank.kind !== 'BANK' || bank.archivedAt)
+        throw new AppError('VALIDATION_FAILED', 'Select an active bank account');
+      const data = { ...input, institution: input.institution ?? null };
+      if (!id) return presentPaymentMethod(await tx.paymentMethod.create({ data }));
+      const method = await tx.paymentMethod.findFirst({ where: { id, account: { userId } } });
+      if (!method) throw new AppError('NOT_FOUND', 'Payment method not found');
+      return presentPaymentMethod(await tx.paymentMethod.update({ where: { id }, data }));
+    });
+  }
+
+  async function removePaymentMethod(userId: string, id: string) {
+    await withQuotaLock(db, userId, async (tx) => {
+      const result = await tx.paymentMethod.deleteMany({ where: { id, account: { userId } } });
+      if (!result.count) throw new AppError('NOT_FOUND', 'Payment method not found');
+    });
+  }
+
+  return {
+    owned,
+    balanceOf,
+    list,
+    detail,
+    card,
+    create,
+    update,
+    remove,
+    adjust,
+    reorder,
+    paymentMethods,
+    savePaymentMethod,
+    removePaymentMethod,
+  };
 }
 
 export type AccountService = ReturnType<typeof createAccountService>;

@@ -1,5 +1,11 @@
 import type { z } from 'zod';
-import type { Holding, HoldingTrade, Prisma } from '../../generated/prisma/client.js';
+import type {
+  CertificateRedemption,
+  Holding,
+  HoldingTrade,
+  HoldingYield,
+  Prisma,
+} from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { MAX_AMOUNT, divRound, ratioBp } from '../../lib/money.js';
 import { dateKey, parseDateKey } from '../../lib/period.js';
@@ -8,7 +14,16 @@ import type { Database } from '../../lib/prisma.js';
 import type { Market } from '../prices/market.js';
 import type { PriceBook } from '../prices/prices.service.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
-import type { createHoldingBody, tradeBody, updateHoldingBody } from './holdings.schemas.js';
+import type {
+  createHoldingBody,
+  createInvestmentTypeBody,
+  recordYieldBody,
+  redeemCertificateBody,
+  tradeBody,
+  updateHoldingBody,
+  updateInvestmentTypeBody,
+  voidYieldBody,
+} from './holdings.schemas.js';
 import { QUANTITY_DECIMALS, QUANTITY_SCALE, formatQuantity, parseQuantity } from './quantity.js';
 import { karatOf, profitBpOf, unitOf, valueHolding } from './valuation.js';
 import { addValuations, valuationNumber as toNumber } from './valuation-amount.js';
@@ -21,7 +36,7 @@ const TRADES_SHOWN = 200;
 const MAX_TERM_DAYS = 365 * 20;
 const MAX_FUTURE_MS = 5 * 60_000;
 const QUANTITY_KINDS = ['GOLD', 'STOCK', 'CRYPTO'] as const;
-const MANUAL_KINDS = ['REAL_ESTATE', 'OTHER'] as const;
+const MANUAL_KINDS = ['REAL_ESTATE', 'OTHER', 'FUND'] as const;
 
 const isQuantityKind = (kind: Holding['kind']) =>
   (QUANTITY_KINDS as readonly string[]).includes(kind);
@@ -77,9 +92,22 @@ const averageOf = (row: Holding): bigint | null =>
     ? divRound(row.costBasis * QUANTITY_SCALE, row.quantity)
     : null;
 
-export function presentHolding(row: Holding, market: Market, realized: bigint) {
+export function presentHolding(
+  row: Holding,
+  market: Market,
+  realized: bigint,
+  cashYield = 0n,
+  reinvestedYield = 0n,
+  redemption?: CertificateRedemption,
+) {
   const valuation = valueHolding(row, market);
-  const { certificate } = valuation;
+  const certificate = !row.closedAt || redemption ? valuation.certificate : null;
+  const principalLoss = redemption ? (row.principal ?? 0n) - redemption.amount : 0n;
+  const profit = redemption
+    ? cashYield - principalLoss
+    : row.kind === 'CERTIFICATE' && !row.closedAt
+      ? cashYield
+      : valuation.profit;
   const average = averageOf(row);
   const marketName =
     row.kind === 'STOCK' || row.kind === 'CRYPTO'
@@ -89,6 +117,7 @@ export function presentHolding(row: Holding, market: Market, realized: bigint) {
     id: row.id,
     currency: 'EGP' as const,
     kind: row.kind,
+    investmentTypeId: row.investmentTypeId,
     name: row.name ?? marketName ?? row.symbol,
     symbol: row.symbol,
     karat: row.kind === 'GOLD' ? (karatOf(row) as 24 | 21 | 18) : null,
@@ -99,12 +128,14 @@ export function presentHolding(row: Holding, market: Market, realized: bigint) {
     costBasis: row.costBasis === null ? null : toNumber(row.costBasis),
     unitPrice: valuation.unitPrice === null ? null : toNumber(valuation.unitPrice),
     value: toNumber(valuation.value),
-    valueSource: valuation.source,
+    valueSource: redemption ? ('CERTIFICATE' as const) : valuation.source,
     valueAsOf: valuation.asOf?.toISOString() ?? null,
     priceStatus: valuation.priceStatus,
-    profit: valuation.profit === null ? null : toNumber(valuation.profit),
-    profitBp: profitBpOf(valuation.profit, row.costBasis),
-    realizedProfit: toNumber(realized),
+    profit: profit === null ? null : toNumber(profit),
+    profitBp: profitBpOf(profit, row.costBasis),
+    realizedProfit: toNumber(redemption ? realized + cashYield - principalLoss : realized),
+    cashYield: toNumber(cashYield),
+    reinvestedYield: toNumber(reinvestedYield),
     dayChangeAmount:
       valuation.dayChangeAmount === null ? null : toNumber(valuation.dayChangeAmount),
     dayChangeBp: valuation.dayChangeBp,
@@ -117,22 +148,40 @@ export function presentHolding(row: Holding, market: Market, realized: bigint) {
             startDate: dateKey(row.startDate),
             endDate: dateKey(row.endDate),
             payoutFrequency: row.payoutFrequency ?? 'AT_MATURITY',
-            status: certificate.status,
+            status: redemption ? ('REDEEMED' as const) : certificate.status,
             termDays: certificate.termDays,
             elapsedDays: certificate.elapsedDays,
-            daysToMaturity: certificate.daysToMaturity,
+            daysToMaturity: redemption ? 0 : certificate.daysToMaturity,
             accruedInterest: toNumber(certificate.accrued),
-            paidInterest: toNumber(certificate.paid),
-            unpaidInterest: toNumber(certificate.unpaid),
+            paidInterest: toNumber(cashYield),
+            scheduledPaidInterest: toNumber(certificate.paid),
+            unpaidInterest: toNumber(
+              !redemption && certificate.accrued > cashYield ? certificate.accrued - cashYield : 0n,
+            ),
             totalInterest: toNumber(certificate.totalInterest),
             payoutAmount:
-              certificate.payoutAmount === null ? null : toNumber(certificate.payoutAmount),
+              redemption || certificate.payoutAmount === null
+                ? null
+                : toNumber(certificate.payoutAmount),
             monthlyIncome:
-              certificate.monthlyIncome === null ? null : toNumber(certificate.monthlyIncome),
+              redemption || certificate.monthlyIncome === null
+                ? null
+                : toNumber(certificate.monthlyIncome),
             lastPayoutDate: certificate.lastPayoutDate ? dateKey(certificate.lastPayoutDate) : null,
-            nextPayoutDate: certificate.nextPayoutDate ? dateKey(certificate.nextPayoutDate) : null,
+            nextPayoutDate:
+              !redemption && certificate.nextPayoutDate
+                ? dateKey(certificate.nextPayoutDate)
+                : null,
           }
         : null,
+    redemption: redemption
+      ? {
+          amount: toNumber(redemption.amount),
+          accountId: redemption.accountId,
+          occurredAt: redemption.occurredAt.toISOString(),
+          principalLoss: toNumber(principalLoss),
+        }
+      : null,
     note: row.note,
     closed: row.closedAt !== null,
     closedAt: row.closedAt?.toISOString() ?? null,
@@ -153,6 +202,16 @@ function presentTrade(trade: HoldingTrade) {
     unitPrice: toNumber(divRound(trade.amount * QUANTITY_SCALE, trade.quantity)),
     realizedProfit: trade.realizedProfit === null ? null : toNumber(trade.realizedProfit),
     occurredAt: trade.occurredAt.toISOString(),
+  };
+}
+
+function presentYield(row: HoldingYield) {
+  return {
+    id: row.id,
+    disposition: row.disposition,
+    amount: toNumber(row.amount),
+    accountId: row.accountId,
+    occurredAt: row.occurredAt.toISOString(),
   };
 }
 
@@ -185,9 +244,9 @@ function summarize(holdings: PresentedHolding[]) {
     ),
     monthlyFixedIncome: open.reduce(
       (sum, holding) =>
-        holding.certificate?.status === 'MATURED'
+        holding.certificate?.status !== 'ACTIVE'
           ? sum
-          : addValuations(sum, holding.certificate?.monthlyIncome ?? 0),
+          : addValuations(sum, holding.certificate.monthlyIncome ?? 0),
       0,
     ),
     pricesStale: open.some(
@@ -207,6 +266,41 @@ interface Dependencies {
 }
 
 export function createHoldingService({ db, subscriptions, prices }: Dependencies) {
+  async function investmentTypes() {
+    const types = await db.investmentType.findMany({ orderBy: [{ nameAr: 'asc' }, { id: 'asc' }] });
+    return { types };
+  }
+
+  async function createInvestmentType(input: z.output<typeof createInvestmentTypeBody>) {
+    return db.investmentType.create({ data: input });
+  }
+
+  async function updateInvestmentType(
+    id: string,
+    input: z.output<typeof updateInvestmentTypeBody>,
+  ) {
+    const result = await db.investmentType.updateMany({ where: { id }, data: input });
+    if (!result.count) throw new AppError('NOT_FOUND', 'Investment type not found');
+    return db.investmentType.findUniqueOrThrow({ where: { id } });
+  }
+
+  async function assertInvestmentType(
+    tx: Prisma.TransactionClient,
+    kind: Holding['kind'],
+    id?: string | null,
+  ) {
+    if (!id) return;
+    const [type] = await tx.$queryRaw<
+      { kind: Holding['kind']; active: boolean }[]
+    >`SELECT "kind", "active" FROM "InvestmentType" WHERE "id" = ${id}::uuid FOR SHARE`;
+    if (!type || !type.active || type.kind !== kind)
+      invalid(
+        'investmentTypeId',
+        'INVALID',
+        'Select an active investment type for this holding kind',
+      );
+  }
+
   async function owned(userId: string, id: string, client: Prisma.TransactionClient = db) {
     const row = await client.holding.findFirst({ where: { id, userId } });
     if (!row) throw new AppError('NOT_FOUND', 'Holding not found');
@@ -218,6 +312,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     userId: string,
     accountId: string | undefined,
     amount: bigint,
+    allowArchived = false,
   ) {
     if (!accountId) return;
     if (amount <= 0n || amount > BigInt(MAX_AMOUNT)) {
@@ -229,7 +324,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     }
     await lockRow(tx, 'Account', accountId);
     const account = await tx.account.findFirst({
-      where: { id: accountId, userId, archivedAt: null },
+      where: { id: accountId, userId, ...(allowArchived ? {} : { archivedAt: null }) },
     });
     if (!account) throw new AppError('NOT_FOUND', 'Active account not found');
     const user = await tx.user.findUniqueOrThrow({
@@ -249,6 +344,12 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     if (await tx.holdingTrade.count({ where: { holdingId: id, accountId: { not: null } } })) {
       throw new AppError('CONFLICT', 'This holding has account-linked trades');
     }
+    if (await tx.holdingYield.count({ where: { holdingId: id } })) {
+      throw new AppError('CONFLICT', 'This holding has recorded distributions');
+    }
+    if (await tx.certificateRedemption.findUnique({ where: { holdingId: id } })) {
+      throw new AppError('CONFLICT', 'This certificate has been redeemed');
+    }
   }
 
   async function realizedByHolding(holdingIds: string[], client: Prisma.TransactionClient = db) {
@@ -266,11 +367,30 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     market: Market,
     client: Prisma.TransactionClient = db,
   ) {
-    const realized = await realizedByHolding(
-      rows.map((row) => row.id),
-      client,
+    const ids = rows.map((row) => row.id);
+    const [realized, yields, redemptions] = await Promise.all([
+      realizedByHolding(ids, client),
+      client.holdingYield.groupBy({
+        by: ['holdingId', 'disposition'],
+        where: { holdingId: { in: ids } },
+        _sum: { amount: true },
+      }),
+      client.certificateRedemption.findMany({ where: { holdingId: { in: ids } } }),
+    ]);
+    const redemptionByHolding = new Map(redemptions.map((entry) => [entry.holdingId, entry]));
+    const totals = new Map(
+      yields.map((entry) => [`${entry.holdingId}:${entry.disposition}`, entry._sum.amount ?? 0n]),
     );
-    return rows.map((row) => presentHolding(row, market, realized.get(row.id) ?? 0n));
+    return rows.map((row) =>
+      presentHolding(
+        row,
+        market,
+        realized.get(row.id) ?? 0n,
+        totals.get(`${row.id}:CASH`),
+        totals.get(`${row.id}:REINVESTED`),
+        redemptionByHolding.get(row.id),
+      ),
+    );
   }
 
   /** Every open holding, valued. Net worth and the gold screen read this. */
@@ -304,16 +424,25 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
 
   async function detail(userId: string, id: string) {
     const row = await owned(userId, id);
-    const [trades, market] = await Promise.all([
+    const [trades, market, yields] = await Promise.all([
       db.holdingTrade.findMany({
         where: { holdingId: id },
         orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
         take: TRADES_SHOWN,
       }),
       prices.market(),
+      db.holdingYield.findMany({
+        where: { holdingId: id },
+        orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+        take: TRADES_SHOWN,
+      }),
     ]);
     const [holding] = await presentAll([row], market);
-    return { holding: holding as PresentedHolding, trades: trades.map(presentTrade) };
+    return {
+      holding: holding as PresentedHolding,
+      trades: trades.map(presentTrade),
+      yields: yields.map(presentYield),
+    };
   }
 
   function buildData(userId: string, input: CreateInput): Prisma.HoldingUncheckedCreateInput {
@@ -384,6 +513,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
           valueUpdatedAt: now,
           costBasis: input.totalCost === undefined ? null : BigInt(input.totalCost),
           note: input.note ?? null,
+          createdAt: input.boughtAt ? new Date(input.boughtAt) : now,
         };
     }
   }
@@ -401,7 +531,10 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
         await tx.holding.count({ where: { userId, closedAt: null } }),
         tx,
       );
-      const created = await tx.holding.create({ data });
+      await assertInvestmentType(tx, input.kind, input.investmentTypeId);
+      const created = await tx.holding.create({
+        data: { ...data, investmentTypeId: input.investmentTypeId },
+      });
       presentHolding(created, market, 0n);
       if (isQuantityKind(created.kind) && created.quantity !== null) {
         const accountId = 'accountId' in input ? input.accountId : undefined;
@@ -476,6 +609,12 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       await lockRow(tx, 'Holding', id);
       const row = await owned(userId, id, tx);
       if (
+        row.closedAt &&
+        (await tx.certificateRedemption.findUnique({ where: { holdingId: id } }))
+      ) {
+        throw new AppError('CONFLICT', 'A redeemed certificate cannot be reopened or edited');
+      }
+      if (
         input.quantity !== undefined ||
         input.averageCost !== undefined ||
         input.totalCost !== undefined
@@ -485,6 +624,9 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
         throw new AppError('CONFLICT', 'This holding is closed');
       }
       assertAllowed(row, input);
+      if (input.investmentTypeId !== undefined && input.investmentTypeId !== row.investmentTypeId) {
+        await assertInvestmentType(tx, row.kind, input.investmentTypeId);
+      }
       if (input.closed === false && row.closedAt) {
         await subscriptions.assertWithinQuota(
           userId,
@@ -495,6 +637,13 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       }
 
       const data: Prisma.HoldingUpdateInput = {
+        ...(input.investmentTypeId === undefined
+          ? {}
+          : {
+              investmentType: input.investmentTypeId
+                ? { connect: { id: input.investmentTypeId } }
+                : { disconnect: true },
+            }),
         ...(input.name === undefined ? {} : { name: input.name }),
         ...(input.note === undefined ? {} : { note: input.note }),
         ...(row.kind === 'CERTIFICATE' ? certificateChanges(row, input) : {}),
@@ -616,7 +765,173 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     return detail(userId, id);
   }
 
-  return { list, detail, create, update, remove, buy, sell, openHoldings, presentAll };
+  async function confirmYieldValue(
+    tx: Prisma.TransactionClient,
+    row: Holding,
+    manualValue: number | undefined,
+    correction: boolean,
+  ) {
+    if (row.kind === 'FUND' && correction && manualValue === undefined) {
+      invalid(
+        'manualValue',
+        'REQUIRED',
+        'Confirm the current fund value when correcting a distribution',
+      );
+    }
+    if (manualValue === undefined) return;
+    if (row.kind !== 'FUND')
+      invalid(
+        'manualValue',
+        'NOT_ALLOWED',
+        'Only funds accept an updated value with a distribution',
+      );
+    await tx.holding.update({
+      where: { id: row.id },
+      data: { manualValue: BigInt(manualValue), valueUpdatedAt: new Date() },
+    });
+  }
+
+  async function recordYield(
+    userId: string,
+    id: string,
+    input: z.output<typeof recordYieldBody>,
+    yieldId?: string,
+  ) {
+    assertNotFuture(input.occurredAt, 'occurredAt');
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      await lockRow(tx, 'Holding', id);
+      const row = await owned(userId, id, tx);
+      const previous = yieldId
+        ? await tx.holdingYield.findFirst({ where: { id: yieldId, holdingId: id } })
+        : null;
+      if (yieldId && !previous) throw new AppError('NOT_FOUND', 'Distribution not found');
+      if (
+        !previous &&
+        row.closedAt &&
+        !(
+          row.kind === 'CERTIFICATE' &&
+          (await tx.certificateRedemption.findUnique({ where: { holdingId: id } }))
+        )
+      ) {
+        throw new AppError('CONFLICT', 'This holding is closed');
+      }
+      if (row.kind !== 'FUND' && row.kind !== 'CERTIFICATE' && row.kind !== 'STOCK') {
+        invalid(
+          'holding',
+          'NOT_ALLOWED',
+          'Only funds, stocks and certificates support distributions',
+        );
+      }
+      const occurredAt = input.occurredAt
+        ? new Date(input.occurredAt)
+        : (previous?.occurredAt ?? new Date());
+      if (occurredAt < (row.startDate ?? row.createdAt))
+        invalid('occurredAt', 'BEFORE_START', 'Distribution predates the investment');
+      const amount = BigInt(input.amount);
+      const accountId = input.disposition === 'CASH' ? input.accountId : undefined;
+      if (input.disposition === 'REINVESTED' && row.kind !== 'FUND') {
+        invalid(
+          'disposition',
+          'NOT_ALLOWED',
+          'Reinvested distributions are supported for manually valued funds',
+        );
+      }
+      if (previous?.accountId) await lockRow(tx, 'Account', previous.accountId);
+      await linkedAccount(
+        tx,
+        userId,
+        accountId,
+        amount,
+        !!previous && previous.accountId === accountId,
+      );
+      const total = await tx.holdingYield.aggregate({
+        where: {
+          holdingId: id,
+          disposition: input.disposition,
+          ...(previous ? { id: { not: previous.id } } : {}),
+        },
+        _sum: { amount: true },
+      });
+      assertSupportedCost((total._sum.amount ?? 0n) + amount);
+      await confirmYieldValue(tx, row, input.manualValue, !!previous);
+      const data = {
+        holdingId: id,
+        accountId: accountId ?? null,
+        amount,
+        disposition: input.disposition,
+        occurredAt,
+      };
+      if (previous) await tx.holdingYield.update({ where: { id: previous.id }, data });
+      else await tx.holdingYield.create({ data });
+    });
+    return detail(userId, id);
+  }
+
+  async function voidYield(
+    userId: string,
+    id: string,
+    yieldId: string,
+    input: z.output<typeof voidYieldBody>,
+  ) {
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      await lockRow(tx, 'Holding', id);
+      const row = await owned(userId, id, tx);
+      const previous = await tx.holdingYield.findFirst({ where: { id: yieldId, holdingId: id } });
+      if (!previous) throw new AppError('NOT_FOUND', 'Distribution not found');
+      if (previous.accountId) await lockRow(tx, 'Account', previous.accountId);
+      await confirmYieldValue(tx, row, input.manualValue, true);
+      await tx.holdingYield.delete({ where: { id: yieldId } });
+    });
+    return detail(userId, id);
+  }
+
+  async function redeem(userId: string, id: string, input: z.output<typeof redeemCertificateBody>) {
+    assertNotFuture(input.occurredAt, 'occurredAt');
+    const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      await lockRow(tx, 'Holding', id);
+      const row = await owned(userId, id, tx);
+      if (row.kind !== 'CERTIFICATE' || row.principal === null || !row.startDate)
+        invalid('holding', 'NOT_ALLOWED', 'Only certificates can be redeemed');
+      if (row.closedAt) throw new AppError('CONFLICT', 'This certificate is already closed');
+      if (occurredAt < row.startDate)
+        invalid('occurredAt', 'BEFORE_START', 'Redemption predates the certificate');
+      const amount = BigInt(input.amount);
+      if (amount > row.principal)
+        invalid(
+          'amount',
+          'EXCEEDS_PRINCIPAL',
+          'Record interest separately from returned principal',
+        );
+      await linkedAccount(tx, userId, input.accountId, amount);
+      await tx.certificateRedemption.create({
+        data: { holdingId: id, accountId: input.accountId, amount, occurredAt },
+      });
+      await tx.holding.update({ where: { id }, data: { closedAt: occurredAt } });
+    });
+    return detail(userId, id);
+  }
+
+  return {
+    list,
+    detail,
+    create,
+    update,
+    remove,
+    buy,
+    sell,
+    recordYield,
+    voidYield,
+    redeem,
+    openHoldings,
+    presentAll,
+    investmentTypes,
+    createInvestmentType,
+    updateInvestmentType,
+  };
 }
 
 export type HoldingService = ReturnType<typeof createHoldingService>;

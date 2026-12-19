@@ -62,7 +62,13 @@ describe('dashboard', () => {
     ).toEqual(['food', 'shopping', 'fees']);
     expect(body.topCategories[0].total).toBe(25_000);
 
-    expect(body.daily.at(-1)).toMatchObject({ spending: 45_100, income: 1_200_000 });
+    expect(body.daily.at(-1)).toMatchObject({
+      spending: 45_100,
+      income: 1_200_000,
+      daySpending: 45_100,
+      dayIncome: 1_200_000,
+      dayNet: 1_154_900,
+    });
     expect(body.accounts.accounts).toHaveLength(3);
     expect(body.recent.length).toBeGreaterThan(0);
   });

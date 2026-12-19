@@ -841,76 +841,6 @@
           "limits"
         ]
       },
-      "InstitutionList": {
-        "type": "object",
-        "properties": {
-          "institutions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "string",
-                  "enum": [
-                    "nbe",
-                    "banque_misr",
-                    "cib",
-                    "qnb",
-                    "alex_bank",
-                    "banque_du_caire",
-                    "aaib",
-                    "hsbc",
-                    "adib",
-                    "faisal",
-                    "emirates_nbd",
-                    "egypt_post",
-                    "instapay",
-                    "vodafone_cash",
-                    "etisalat_cash",
-                    "orange_cash",
-                    "we_pay",
-                    "fawry",
-                    "telda",
-                    "valu",
-                    "payoneer",
-                    "paypal",
-                    "wise"
-                  ]
-                },
-                "name": {
-                  "type": "string"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "BANK",
-                    "WALLET"
-                  ]
-                },
-                "tone": {
-                  "type": "string"
-                },
-                "currency": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "code",
-                "name",
-                "kind",
-                "tone",
-                "currency"
-              ]
-            }
-          }
-        },
-        "required": [
-          "institutions"
-        ]
-      },
       "AccountList": {
         "type": "object",
         "properties": {
@@ -1027,6 +957,9 @@
           "archived": {
             "type": "boolean"
           },
+          "sortOrder": {
+            "type": "integer"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -1114,6 +1047,76 @@
           "changeThisPeriod",
           "byKind",
           "otherCurrencies"
+        ]
+      },
+      "InstitutionList": {
+        "type": "object",
+        "properties": {
+          "institutions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "nbe",
+                    "banque_misr",
+                    "cib",
+                    "qnb",
+                    "alex_bank",
+                    "banque_du_caire",
+                    "aaib",
+                    "hsbc",
+                    "adib",
+                    "faisal",
+                    "emirates_nbd",
+                    "egypt_post",
+                    "instapay",
+                    "vodafone_cash",
+                    "etisalat_cash",
+                    "orange_cash",
+                    "we_pay",
+                    "fawry",
+                    "telda",
+                    "valu",
+                    "payoneer",
+                    "paypal",
+                    "wise"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "BANK",
+                    "WALLET"
+                  ]
+                },
+                "tone": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "kind",
+                "tone",
+                "currency"
+              ]
+            }
+          }
+        },
+        "required": [
+          "institutions"
         ]
       },
       "CreateAccount": {
@@ -6338,6 +6341,41 @@
                 "type": "integer",
                 "description": "Used by PAY_YOURSELF_FIRST"
               },
+              "allocation": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "essentials": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "wants": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "savings": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "essentials",
+                  "wants",
+                  "savings"
+                ],
+                "additionalProperties": false
+              },
+              "investmentPercent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage of the savings allocation earmarked for investment"
+              },
               "expectedIncome": {
                 "type": [
                   "integer",
@@ -6613,6 +6651,29 @@
                 "status"
               ]
             }
+          },
+          "investment": {
+            "type": "object",
+            "properties": {
+              "percentOfSavings": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "planned": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "remainingSavings": {
+                "type": "integer",
+                "description": "Piastres"
+              }
+            },
+            "required": [
+              "percentOfSavings",
+              "planned",
+              "remainingSavings"
+            ]
           },
           "emergency": {
             "type": "object",
@@ -6982,6 +7043,40 @@
             "minimum": 1,
             "maximum": 90
           },
+          "allocation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "essentials": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "wants": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "savings": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "essentials",
+              "wants",
+              "savings"
+            ],
+            "additionalProperties": false
+          },
+          "investmentPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
           "expectedIncome": {
             "type": [
               "integer",
@@ -7164,7 +7259,7 @@
               },
               "monthlyFixedIncome": {
                 "type": "integer",
-                "description": "What the certificates pay each month"
+                "description": "Estimated monthly contractual certificate payouts"
               },
               "pricesStale": {
                 "type": "boolean",
@@ -7183,7 +7278,8 @@
                         "CERTIFICATE",
                         "REAL_ESTATE",
                         "CRYPTO",
-                        "OTHER"
+                        "OTHER",
+                        "FUND"
                       ]
                     },
                     "count": {
@@ -7242,8 +7338,16 @@
               "CERTIFICATE",
               "REAL_ESTATE",
               "CRYPTO",
-              "OTHER"
+              "OTHER",
+              "FUND"
             ]
+          },
+          "investmentTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           },
           "name": {
             "type": [
@@ -7359,6 +7463,7 @@
               "FRESH",
               "STALE",
               "MISSING",
+              "MISSING_PROVIDER",
               "NOT_APPLICABLE"
             ]
           },
@@ -7367,7 +7472,7 @@
               "integer",
               "null"
             ],
-            "description": "Value minus cost; interest earned for certificates"
+            "description": "Value minus cost; recorded interest less principal loss for redeemed certificates"
           },
           "profitBp": {
             "type": [
@@ -7377,7 +7482,15 @@
           },
           "realizedProfit": {
             "type": "integer",
-            "description": "Profit locked in by sales"
+            "description": "Realized net profit from sales or certificate redemption and actual interest"
+          },
+          "cashYield": {
+            "type": "integer",
+            "description": "Recorded cash distributions"
+          },
+          "reinvestedYield": {
+            "type": "integer",
+            "description": "Recorded reinvested distributions"
           },
           "dayChangeAmount": {
             "type": [
@@ -7400,6 +7513,37 @@
           },
           "certificate": {
             "$ref": "#/components/schemas/CertificateTerms"
+          },
+          "redemption": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer"
+              },
+              "accountId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "occurredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "principalLoss": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "amount",
+              "accountId",
+              "occurredAt",
+              "principalLoss"
+            ]
           },
           "note": {
             "type": [
@@ -7493,7 +7637,8 @@
             "enum": [
               "PENDING",
               "ACTIVE",
-              "MATURED"
+              "MATURED",
+              "REDEEMED"
             ]
           },
           "termDays": {
@@ -7507,19 +7652,23 @@
           },
           "accruedInterest": {
             "type": "integer",
-            "description": "Interest earned since the start, by actual days of 365"
+            "description": "Estimated contractual interest accrued by actual days of 365"
           },
           "paidInterest": {
             "type": "integer",
-            "description": "Part of it already paid out on the payout dates"
+            "description": "Actual cash interest recorded by the user"
+          },
+          "scheduledPaidInterest": {
+            "type": "integer",
+            "description": "Estimated interest due by the scheduled payout dates"
           },
           "unpaidInterest": {
             "type": "integer",
-            "description": "Earned but not paid yet; this is what is added to the value"
+            "description": "Estimated accrued interest less recorded cash interest, floored at zero"
           },
           "totalInterest": {
             "type": "integer",
-            "description": "Interest over the whole term"
+            "description": "Estimated contractual interest over the whole term"
           },
           "payoutAmount": {
             "type": [
@@ -7533,7 +7682,7 @@
               "integer",
               "null"
             ],
-            "description": "Principal x rate / 12; null when paid at maturity"
+            "description": "Estimated principal x rate / 12; null when paid at maturity"
           },
           "lastPayoutDate": {
             "type": [
@@ -7580,6 +7729,10 @@
                 "enum": [
                   "GOLD"
                 ]
+              },
+              "investmentTypeId": {
+                "type": "string",
+                "format": "uuid"
               },
               "name": {
                 "type": "string",
@@ -7667,6 +7820,10 @@
                   "STOCK"
                 ]
               },
+              "investmentTypeId": {
+                "type": "string",
+                "format": "uuid"
+              },
               "symbol": {
                 "type": "string",
                 "pattern": "^[A-Z0-9.]{1,12}$"
@@ -7725,6 +7882,10 @@
                 "enum": [
                   "CRYPTO"
                 ]
+              },
+              "investmentTypeId": {
+                "type": "string",
+                "format": "uuid"
               },
               "symbol": {
                 "type": "string",
@@ -7785,6 +7946,10 @@
                   "CERTIFICATE"
                 ]
               },
+              "investmentTypeId": {
+                "type": "string",
+                "format": "uuid"
+              },
               "name": {
                 "type": "string",
                 "minLength": 1,
@@ -7844,8 +8009,13 @@
                 "type": "string",
                 "enum": [
                   "REAL_ESTATE",
-                  "OTHER"
+                  "OTHER",
+                  "FUND"
                 ]
+              },
+              "investmentTypeId": {
+                "type": "string",
+                "format": "uuid"
               },
               "name": {
                 "type": "string",
@@ -7857,6 +8027,11 @@
                 "exclusiveMinimum": 0,
                 "maximum": 1000000000000,
                 "description": "What it is worth today, by the owner’s estimate"
+              },
+              "boughtAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When it was bought; defaults to now"
               },
               "totalCost": {
                 "type": "integer",
@@ -7890,6 +8065,46 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/HoldingTrade"
+            }
+          },
+          "yields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "disposition": {
+                  "type": "string",
+                  "enum": [
+                    "CASH",
+                    "REINVESTED"
+                  ]
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "accountId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "occurredAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "disposition",
+                "amount",
+                "accountId",
+                "occurredAt"
+              ]
             }
           }
         },
@@ -7962,6 +8177,13 @@
             ],
             "minLength": 1,
             "maxLength": 60
+          },
+          "investmentTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           },
           "note": {
             "type": [
@@ -8280,6 +8502,7 @@
               "GOLD",
               "CASH_BANK",
               "CERTIFICATE",
+              "FUND",
               "STOCK",
               "CRYPTO",
               "REAL_ESTATE",
@@ -9172,12 +9395,24 @@
                 },
                 "income": {
                   "type": "integer"
+                },
+                "daySpending": {
+                  "type": "integer"
+                },
+                "dayIncome": {
+                  "type": "integer"
+                },
+                "dayNet": {
+                  "type": "integer"
                 }
               },
               "required": [
                 "date",
                 "spending",
-                "income"
+                "income",
+                "daySpending",
+                "dayIncome",
+                "dayNet"
               ]
             },
             "description": "Running totals for each day of this month so far"
@@ -10128,6 +10363,10 @@
                   "code": {
                     "type": "string",
                     "pattern": "^\\d{6}$"
+                  },
+                  "totp": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
                   }
                 },
                 "required": [
@@ -10179,6 +10418,10 @@
                   "idToken": {
                     "type": "string",
                     "minLength": 20
+                  },
+                  "totp": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
                   }
                 },
                 "required": [
@@ -10198,6 +10441,563 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/email/request": {
+      "post": {
+        "operationId": "postAuthEmailRequest",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Send an email sign-in code",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "expiresInSeconds": {
+                      "type": "integer"
+                    },
+                    "resendInSeconds": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "expiresInSeconds",
+                    "resendInSeconds"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/email/verify": {
+      "post": {
+        "operationId": "postAuthEmailVerify",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Verify an email sign-in code",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "totp": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+                  }
+                },
+                "required": [
+                  "email",
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/password/login": {
+      "post": {
+        "operationId": "postAuthPasswordLogin",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign in with a password",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "identifier": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 254
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "totp": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+                  }
+                },
+                "required": [
+                  "identifier",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/password/set": {
+      "post": {
+        "operationId": "postAuthPasswordSet",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Set a password after recent sign-in",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/link/google": {
+      "post": {
+        "operationId": "postAuthLinkGoogle",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Link a verified Google identity",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idToken": {
+                    "type": "string",
+                    "minLength": 20
+                  },
+                  "totp": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+                  }
+                },
+                "required": [
+                  "idToken"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/link/email": {
+      "post": {
+        "operationId": "postAuthLinkEmail",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Link a verified email address",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "totp": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+                  }
+                },
+                "required": [
+                  "email",
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/link/phone": {
+      "post": {
+        "operationId": "postAuthLinkPhone",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Link a verified mobile number",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 20
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "totp": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+                  }
+                },
+                "required": [
+                  "phone",
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/totp/setup": {
+      "post": {
+        "operationId": "postAuthTotpSetup",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Create an authenticator setup secret",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "secret": {
+                      "type": "string"
+                    },
+                    "uri": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "secret",
+                    "uri"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/totp/enable": {
+      "post": {
+        "operationId": "postAuthTotpEnable",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Enable an authenticator",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recoveryCodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "recoveryCodes"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/totp/disable": {
+      "post": {
+        "operationId": "postAuthTotpDisable",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Disable an authenticator",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
           },
           "default": {
             "description": "Error",
@@ -10804,6 +11604,511 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-methods": {
+      "get": {
+        "operationId": "getPaymentMethods",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Payment methods linked to active bank accounts",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paymentMethods": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "accountId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "institution": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "nbe",
+                              "banque_misr",
+                              "cib",
+                              "qnb",
+                              "alex_bank",
+                              "banque_du_caire",
+                              "aaib",
+                              "hsbc",
+                              "adib",
+                              "faisal",
+                              "emirates_nbd",
+                              "egypt_post",
+                              "instapay",
+                              "vodafone_cash",
+                              "etisalat_cash",
+                              "orange_cash",
+                              "we_pay",
+                              "fawry",
+                              "telda",
+                              "valu",
+                              "payoneer",
+                              "paypal",
+                              "wise",
+                              null
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "accountId",
+                          "name",
+                          "institution"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "paymentMethods"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postPaymentMethods",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Add a payment method without a separate balance",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "institution": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "nbe",
+                      "banque_misr",
+                      "cib",
+                      "qnb",
+                      "alex_bank",
+                      "banque_du_caire",
+                      "aaib",
+                      "hsbc",
+                      "adib",
+                      "faisal",
+                      "emirates_nbd",
+                      "egypt_post",
+                      "instapay",
+                      "vodafone_cash",
+                      "etisalat_cash",
+                      "orange_cash",
+                      "we_pay",
+                      "fawry",
+                      "telda",
+                      "valu",
+                      "payoneer",
+                      "paypal",
+                      "wise",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "accountId",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "institution": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "nbe",
+                        "banque_misr",
+                        "cib",
+                        "qnb",
+                        "alex_bank",
+                        "banque_du_caire",
+                        "aaib",
+                        "hsbc",
+                        "adib",
+                        "faisal",
+                        "emirates_nbd",
+                        "egypt_post",
+                        "instapay",
+                        "vodafone_cash",
+                        "etisalat_cash",
+                        "orange_cash",
+                        "we_pay",
+                        "fawry",
+                        "telda",
+                        "valu",
+                        "payoneer",
+                        "paypal",
+                        "wise",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "accountId",
+                    "name",
+                    "institution"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-methods/{id}": {
+      "patch": {
+        "operationId": "patchPaymentMethodsById",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Change a linked payment method",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "institution": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "nbe",
+                      "banque_misr",
+                      "cib",
+                      "qnb",
+                      "alex_bank",
+                      "banque_du_caire",
+                      "aaib",
+                      "hsbc",
+                      "adib",
+                      "faisal",
+                      "emirates_nbd",
+                      "egypt_post",
+                      "instapay",
+                      "vodafone_cash",
+                      "etisalat_cash",
+                      "orange_cash",
+                      "we_pay",
+                      "fawry",
+                      "telda",
+                      "valu",
+                      "payoneer",
+                      "paypal",
+                      "wise",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "accountId",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "institution": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "nbe",
+                        "banque_misr",
+                        "cib",
+                        "qnb",
+                        "alex_bank",
+                        "banque_du_caire",
+                        "aaib",
+                        "hsbc",
+                        "adib",
+                        "faisal",
+                        "emirates_nbd",
+                        "egypt_post",
+                        "instapay",
+                        "vodafone_cash",
+                        "etisalat_cash",
+                        "orange_cash",
+                        "we_pay",
+                        "fawry",
+                        "telda",
+                        "valu",
+                        "payoneer",
+                        "paypal",
+                        "wise",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "accountId",
+                    "name",
+                    "institution"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePaymentMethodsById",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Remove a linked payment method",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/order": {
+      "put": {
+        "operationId": "putAccountsOrder",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Set the order of every active account",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 1000
+                  }
+                },
+                "required": [
+                  "accountIds"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountList"
                 }
               }
             }
@@ -17311,6 +18616,314 @@
         }
       }
     },
+    "/v1/investment-types": {
+      "get": {
+        "operationId": "getInvestmentTypes",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Investment type catalog including inactive historical labels",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "types": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "GOLD",
+                              "STOCK",
+                              "CERTIFICATE",
+                              "REAL_ESTATE",
+                              "CRYPTO",
+                              "OTHER",
+                              "FUND"
+                            ]
+                          },
+                          "nameAr": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "nameEn": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "active": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "nameAr",
+                          "nameEn",
+                          "active"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "types"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/investment-types": {
+      "post": {
+        "operationId": "postAdminInvestmentTypes",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Create a labeled investment type for a supported holding kind",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "GOLD",
+                      "STOCK",
+                      "CERTIFICATE",
+                      "REAL_ESTATE",
+                      "CRYPTO",
+                      "OTHER",
+                      "FUND"
+                    ]
+                  },
+                  "nameAr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "nameEn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "kind",
+                  "nameAr",
+                  "nameEn"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "GOLD",
+                        "STOCK",
+                        "CERTIFICATE",
+                        "REAL_ESTATE",
+                        "CRYPTO",
+                        "OTHER",
+                        "FUND"
+                      ]
+                    },
+                    "nameAr": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "nameEn": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "nameAr",
+                    "nameEn",
+                    "active"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/investment-types/{id}": {
+      "patch": {
+        "operationId": "patchAdminInvestmentTypesById",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Rename or deactivate an investment type",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nameAr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "nameEn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "GOLD",
+                        "STOCK",
+                        "CERTIFICATE",
+                        "REAL_ESTATE",
+                        "CRYPTO",
+                        "OTHER",
+                        "FUND"
+                      ]
+                    },
+                    "nameAr": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "nameEn": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "nameAr",
+                    "nameEn",
+                    "active"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/holdings": {
       "get": {
         "operationId": "getHoldings",
@@ -17574,6 +19187,501 @@
         "responses": {
           "204": {
             "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}/yields": {
+      "post": {
+        "operationId": "postHoldingsByIdYields",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Record an actual cash or reinvested distribution",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": true,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "disposition": {
+                        "type": "string",
+                        "enum": [
+                          "CASH"
+                        ]
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000000000
+                      },
+                      "accountId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Explicit EGP account purchase or sale; omitted for tracking only"
+                      },
+                      "manualValue": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000000,
+                        "description": "Confirmed current fund value after distribution"
+                      },
+                      "occurredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "disposition",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "disposition": {
+                        "type": "string",
+                        "enum": [
+                          "REINVESTED"
+                        ]
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000000000
+                      },
+                      "manualValue": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000000
+                      },
+                      "occurredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "disposition",
+                      "amount",
+                      "manualValue"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}/redeem": {
+      "post": {
+        "operationId": "postHoldingsByIdRedeem",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Record full certificate redemption and actual principal returned",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": true,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000000,
+                    "description": "Actual principal returned after any principal penalty, excluding interest"
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Explicit EGP account purchase or sale; omitted for tracking only"
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}/yields/{yieldId}/correct": {
+      "post": {
+        "operationId": "postHoldingsByIdYieldsByYieldIdCorrect",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Replace a distribution and update its account movement by the correction",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "yieldId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": true,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "disposition": {
+                        "type": "string",
+                        "enum": [
+                          "CASH"
+                        ]
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000000000
+                      },
+                      "accountId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Explicit EGP account purchase or sale; omitted for tracking only"
+                      },
+                      "manualValue": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000000,
+                        "description": "Confirmed current fund value after distribution"
+                      },
+                      "occurredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "disposition",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "disposition": {
+                        "type": "string",
+                        "enum": [
+                          "REINVESTED"
+                        ]
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000000000
+                      },
+                      "manualValue": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000000
+                      },
+                      "occurredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "disposition",
+                      "amount",
+                      "manualValue"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}/yields/{yieldId}/void": {
+      "post": {
+        "operationId": "postHoldingsByIdYieldsByYieldIdVoid",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Remove an incorrect distribution and its account movement",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "yieldId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$",
+              "description": "Reuse the same key and payload when retrying an uncertain financial write."
+            },
+            "required": true,
+            "description": "Reuse the same key and payload when retrying an uncertain financial write.",
+            "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "manualValue": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
           },
           "default": {
             "description": "Error",

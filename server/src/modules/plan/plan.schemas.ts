@@ -15,6 +15,14 @@ const split = z.object({
   savings: z.number().int(),
 });
 
+const percentage = z.number().int().min(0).max(100);
+const customAllocation = z
+  .strictObject({ essentials: percentage, wants: percentage, savings: percentage })
+  .refine(
+    (value) => value.essentials + value.wants + value.savings === 100,
+    'Allocation must add up to 100',
+  );
+
 export const safeToSpendSchema = z
   .object({
     currency: z.string(),
@@ -73,6 +81,10 @@ export const planSchema = z
     settings: z.object({
       strategy: strategyCode,
       savingsPercent: z.number().int().describe('Used by PAY_YOURSELF_FIRST'),
+      allocation: customAllocation.nullable().optional(),
+      investmentPercent: percentage
+        .optional()
+        .describe('Percentage of the savings allocation earmarked for investment'),
       expectedIncome: money.nullable().describe('Set by the user; null means derive it'),
       emergencyMonths: z
         .number()
@@ -110,6 +122,9 @@ export const planSchema = z
       remaining: money,
     }),
     buckets: z.array(bucket),
+    investment: z
+      .object({ percentOfSavings: percentage, planned: money, remainingSavings: money })
+      .optional(),
     emergency: z.object({
       goalId: z.uuid().nullable(),
       saved: money,
@@ -130,6 +145,8 @@ export const updatePlanBody = z
   .object({
     strategy: strategyCode.optional(),
     savingsPercent: z.number().int().min(1).max(90).optional(),
+    allocation: customAllocation.nullable().optional(),
+    investmentPercent: percentage.optional(),
     expectedIncome: amountSchema.nullable().optional(),
     emergencyMonths: z.number().int().min(1).max(24).optional(),
   })

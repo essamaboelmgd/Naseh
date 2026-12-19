@@ -19,11 +19,22 @@ const MONTHS_PER_YEAR = 12;
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 
 function presentBuckets(current: Position) {
-  const split = splitFor(current.settings.strategy, current.settings.savingsPercent);
+  const split =
+    current.settings.allocation ??
+    splitFor(current.settings.strategy, current.settings.savingsPercent);
   const income = current.income.expected;
-  const wants = toNumber((BigInt(income) * BigInt(split.wants)) / 100n);
-  const savings = toNumber((BigInt(income) * BigInt(split.savings)) / 100n);
-  const essentials = income - wants - savings;
+  const amounts = (['essentials', 'wants', 'savings'] as const).map((key) => ({
+    key,
+    numerator: BigInt(income) * BigInt(split[key]),
+  }));
+  const planned = new Map(amounts.map(({ key, numerator }) => [key, numerator / 100n]));
+  const leftover = BigInt(income) - [...planned.values()].reduce((sum, amount) => sum + amount, 0n);
+  amounts.sort((a, b) => Number((b.numerator % 100n) - (a.numerator % 100n)));
+  for (const { key } of amounts.slice(0, Number(leftover)))
+    planned.set(key, (planned.get(key) ?? 0n) + 1n);
+  const essentials = toNumber(planned.get('essentials'));
+  const wants = toNumber(planned.get('wants'));
+  const savings = toNumber(planned.get('savings'));
   const over = (spent: number, planned: number) =>
     spent > planned ? ('OVER' as const) : ('ON_TRACK' as const);
   return [
@@ -127,6 +138,16 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
     const data = {
       ...(input.strategy === undefined ? {} : { strategy: input.strategy }),
       ...(input.savingsPercent === undefined ? {} : { savingsPercent: input.savingsPercent }),
+      ...(input.allocation === undefined && input.strategy === undefined
+        ? {}
+        : {
+            customEssentialsPercent: input.allocation?.essentials ?? null,
+            customWantsPercent: input.allocation?.wants ?? null,
+            customSavingsPercent: input.allocation?.savings ?? null,
+          }),
+      ...(input.investmentPercent === undefined
+        ? {}
+        : { investmentPercent: input.investmentPercent }),
       ...(input.emergencyMonths === undefined ? {} : { emergencyMonths: input.emergencyMonths }),
       ...(input.expectedIncome === undefined
         ? {}
@@ -169,6 +190,10 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
       ),
     );
 
+    const buckets = presentBuckets(current);
+    const savings = buckets.find(({ key }) => key === 'SAVINGS')?.planned ?? 0;
+    const percentOfSavings = current.settings.investmentPercent ?? 0;
+    const investment = toNumber((BigInt(savings) * BigInt(percentOfSavings)) / 100n);
     return {
       currency: current.currency,
       period: {
@@ -208,7 +233,8 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
       },
       budgets: { count: budgetList.budgets.length, monthlyTotal: monthlyBudgeted },
       discretionary: { pool, spent: current.spending.discretionary, remaining },
-      buckets: presentBuckets(current),
+      buckets,
+      investment: { percentOfSavings, planned: investment, remainingSavings: savings - investment },
       emergency: {
         goalId: emergencyGoal?.id ?? null,
         saved,

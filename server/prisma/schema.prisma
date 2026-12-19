@@ -57,6 +57,12 @@ model User {
   id          String     @id @default(uuid()) @db.Uuid
   phone       String?    @unique
   email       String?    @unique
+  passwordHash       String?
+  totpSecret         String?
+  totpEnabledAt      DateTime?
+  totpLastStep       BigInt?
+  totpRecoveryHashes Json?
+  demoExpiresAt      DateTime?
   name        String?
   role        Role       @default(USER)
   status      UserStatus @default(ACTIVE)
@@ -437,8 +443,22 @@ model Account {
   payments     DebtPayment[]
   goalEntries  GoalContribution[]
   holdingTrades HoldingTrade[]
+  paymentMethods PaymentMethod[]
+  holdingYields HoldingYield[]
+  certificateRedemptions CertificateRedemption[]
 
   @@index([userId])
+}
+
+model PaymentMethod {
+  id          String   @id @default(uuid()) @db.Uuid
+  accountId   String   @db.Uuid
+  name        String   @db.VarChar(40)
+  institution String?
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([accountId])
 }
 
 /// Every user gets their own copy of the default categories at sign-up, so all of
@@ -835,6 +855,10 @@ model PlanSettings {
   userId          String       @id @db.Uuid
   strategy        PlanStrategy @default(RULE_50_30_20)
   savingsPercent  Int          @default(20) @db.SmallInt
+  customEssentialsPercent Int? @db.SmallInt
+  customWantsPercent Int? @db.SmallInt
+  customSavingsPercent Int? @db.SmallInt
+  investmentPercent Int @default(0) @db.SmallInt
   expectedIncome  BigInt?
   emergencyMonths Int          @default(3) @db.SmallInt
   updatedAt       DateTime     @updatedAt
@@ -862,6 +886,7 @@ enum HoldingKind {
   REAL_ESTATE
   CRYPTO
   OTHER
+  FUND
 }
 
 enum GoldForm {
@@ -914,6 +939,7 @@ model Holding {
   startDate       DateTime?
   endDate         DateTime?
   payoutFrequency PayoutFrequency?
+  investmentTypeId String? @db.Uuid
   note            String?
   closedAt        DateTime?
   createdAt       DateTime         @default(now())
@@ -921,8 +947,54 @@ model Holding {
 
   user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   trades HoldingTrade[]
+  yields HoldingYield[]
+  redemption CertificateRedemption?
+  investmentType InvestmentType? @relation(fields: [investmentTypeId], references: [id], onDelete: Restrict)
 
   @@index([userId, closedAt])
+}
+
+model InvestmentType {
+  id        String      @id @default(uuid()) @db.Uuid
+  kind      HoldingKind
+  nameAr    String      @db.VarChar(60)
+  nameEn    String      @db.VarChar(60)
+  active    Boolean     @default(true)
+  holdings  Holding[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model CertificateRedemption {
+  holdingId  String   @id @db.Uuid
+  accountId  String?  @db.Uuid
+  amount     BigInt
+  occurredAt DateTime
+  createdAt  DateTime @default(now())
+  holding    Holding  @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  account    Account? @relation(fields: [accountId], references: [id], onDelete: NoAction)
+
+  @@index([accountId, occurredAt])
+}
+
+enum YieldDisposition {
+  CASH
+  REINVESTED
+}
+
+model HoldingYield {
+  id          String           @id @default(uuid()) @db.Uuid
+  holdingId   String           @db.Uuid
+  accountId   String?          @db.Uuid
+  disposition YieldDisposition
+  amount      BigInt
+  occurredAt  DateTime
+  createdAt   DateTime         @default(now())
+  holding     Holding          @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  account     Account?         @relation(fields: [accountId], references: [id], onDelete: NoAction)
+
+  @@index([holdingId, occurredAt])
+  @@index([accountId, occurredAt])
 }
 
 /// A purchase or sale on a quantity-based holding. `amount` is the total paid or received.

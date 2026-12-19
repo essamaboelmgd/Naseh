@@ -6,7 +6,7 @@ import { POUND_KARAT } from './gold.js';
 import { QUANTITY_SCALE, type QuantityUnit } from './quantity.js';
 
 export type ValueSource = 'PRICE' | 'COST' | 'MANUAL' | 'CERTIFICATE';
-export type PriceStatus = 'FRESH' | 'STALE' | 'MISSING' | 'NOT_APPLICABLE';
+export type PriceStatus = 'FRESH' | 'STALE' | 'MISSING' | 'MISSING_PROVIDER' | 'NOT_APPLICABLE';
 
 export interface Valuation {
   unit: QuantityUnit | 'NONE';
@@ -72,9 +72,9 @@ function valueCertificate(row: Holding, now: Date): Valuation {
   );
   return {
     ...empty('NONE'),
-    value: (row.principal ?? 0n) + summary.unpaid,
+    value: row.principal ?? 0n,
     source: 'CERTIFICATE',
-    profit: summary.accrued,
+    profit: null,
     certificate: summary,
   };
 }
@@ -107,14 +107,18 @@ function valueQuantity(row: Holding, market: Market, unit: Valuation['unit']): V
 /** What a holding is worth now, and how far that is from what it cost. */
 export function valueHolding(row: Holding, market: Market): Valuation {
   const unit = unitOf(row);
+  if (row.kind === 'CERTIFICATE') {
+    const valuation = valueCertificate(row, row.closedAt ?? market.now);
+    return row.closedAt ? { ...empty(unit), certificate: valuation.certificate } : valuation;
+  }
   if (row.closedAt) return empty(unit);
-  if (row.kind === 'CERTIFICATE') return valueCertificate(row, market.now);
-  if (row.kind === 'REAL_ESTATE' || row.kind === 'OTHER') {
+  if (row.kind === 'REAL_ESTATE' || row.kind === 'OTHER' || row.kind === 'FUND') {
     const value = row.manualValue ?? 0n;
     return {
       ...empty(unit),
       value,
       source: 'MANUAL',
+      priceStatus: row.kind === 'FUND' ? 'MISSING_PROVIDER' : 'NOT_APPLICABLE',
       asOf: row.valueUpdatedAt,
       profit: row.costBasis === null ? null : value - row.costBasis,
     };

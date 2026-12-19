@@ -18,6 +18,8 @@ import { createAccountService } from './modules/accounts/accounts.service.js';
 import { createAdminService } from './modules/admin/admin.service.js';
 import { createBudgetService } from './modules/budgets/budgets.service.js';
 import { createAuthService } from './modules/auth/auth.service.js';
+import { createCredentialsService } from './modules/auth/credentials.js';
+import { createAuthMail } from './modules/auth/mail.js';
 import { createGoogleVerifier, type IdTokenVerifier } from './modules/auth/google.js';
 import { createOtpService } from './modules/auth/otp.js';
 import { createSessionStore } from './modules/auth/sessions.js';
@@ -46,6 +48,7 @@ import { createUserService } from './modules/users/users.service.js';
 
 export interface Overrides {
   sms?: SmsSender;
+  mail?: ReturnType<typeof createAuthMail>;
   google?: IdTokenVerifier;
   assistant?: AssistantProvider;
   /** Live price feeds; none ship by default, so prices are entered by hand from the admin console. */
@@ -67,6 +70,7 @@ export function createContainer(
     sms: overrides.sms ?? createSmsSender(env.NODE_ENV, logger, env.SMS_PROVIDER),
     pepper: env.OTP_PEPPER,
     fixedCode: env.OTP_FIXED_CODE,
+    demoCode: env.DEMO_OTP_CODE,
   });
   const google = overrides.google ?? createGoogleVerifier(env.GOOGLE_CLIENT_IDS);
   const subscriptions = createSubscriptionService(db);
@@ -124,7 +128,16 @@ export function createContainer(
     db,
     logger,
     tokens,
-    auth: createAuthService({ db, otp, sessions, tokens, google }),
+    auth: createAuthService({
+      db,
+      otp,
+      sessions,
+      tokens,
+      google,
+      credentials: createCredentialsService(db, env.TOTP_ENCRYPTION_KEY),
+      mail: overrides.mail ?? createAuthMail(env),
+      demoEnabled: Boolean(env.DEMO_OTP_CODE),
+    }),
     users: createUserService(db, subscriptions),
     subscriptions,
     accounts,

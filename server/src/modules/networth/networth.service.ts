@@ -31,6 +31,7 @@ const CLASS_ORDER: AssetClass[] = [
   'GOLD',
   'CASH_BANK',
   'CERTIFICATE',
+  'FUND',
   'STOCK',
   'CRYPTO',
   'REAL_ESTATE',

@@ -206,16 +206,6 @@ export type Plan = {
     limits: PlanLimits;
 };
 
-export type InstitutionList = {
-    institutions: Array<{
-        code: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise';
-        name: string;
-        kind: 'BANK' | 'WALLET';
-        tone: string;
-        currency: string | null;
-    }>;
-};
-
 export type AccountList = {
     accounts: Array<Account>;
     summary: AccountsSummary;
@@ -239,6 +229,7 @@ export type Account = {
     minPaymentPercent: number | null;
     excludeFromTotal: boolean;
     archived: boolean;
+    sortOrder?: number;
     createdAt: string;
 };
 
@@ -259,6 +250,16 @@ export type AccountsSummary = {
     otherCurrencies: Array<{
         currency: string;
         total: number;
+    }>;
+};
+
+export type InstitutionList = {
+    institutions: Array<{
+        code: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise';
+        name: string;
+        kind: 'BANK' | 'WALLET';
+        tone: string;
+        currency: string | null;
     }>;
 };
 
@@ -1715,6 +1716,15 @@ export type FinancialPlan = {
          * Used by PAY_YOURSELF_FIRST
          */
         savingsPercent: number;
+        allocation?: {
+            essentials: number;
+            wants: number;
+            savings: number;
+        } | null;
+        /**
+         * Percentage of the savings allocation earmarked for investment
+         */
+        investmentPercent?: number;
         /**
          * Set by the user; null means derive it
          */
@@ -1812,6 +1822,17 @@ export type FinancialPlan = {
         spent: number;
         status: 'ON_TRACK' | 'OVER' | 'BEHIND';
     }>;
+    investment?: {
+        percentOfSavings: number;
+        /**
+         * Piastres
+         */
+        planned: number;
+        /**
+         * Piastres
+         */
+        remainingSavings: number;
+    };
     emergency: {
         goalId: string | null;
         /**
@@ -1923,6 +1944,12 @@ export type HealthComponent = {
 export type UpdatePlan = {
     strategy?: 'RULE_50_30_20' | 'PAY_YOURSELF_FIRST';
     savingsPercent?: number;
+    allocation?: {
+        essentials: number;
+        wants: number;
+        savings: number;
+    } | null;
+    investmentPercent?: number;
     expectedIncome?: number | null;
     emergencyMonths?: number;
 };
@@ -2012,7 +2039,7 @@ export type HoldingList = {
         realizedProfit: number;
         dayChangeAmount: number;
         /**
-         * What the certificates pay each month
+         * Estimated monthly contractual certificate payouts
          */
         monthlyFixedIncome: number;
         /**
@@ -2020,7 +2047,7 @@ export type HoldingList = {
          */
         pricesStale: boolean;
         byKind: Array<{
-            kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+            kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
             count: number;
             value: number;
         }>;
@@ -2033,7 +2060,8 @@ export type Holding = {
      * Currency of holding values, costs and market prices
      */
     currency: 'EGP';
-    kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+    kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
+    investmentTypeId?: string | null;
     /**
      * What the user typed, else the market name
      */
@@ -2067,16 +2095,24 @@ export type Holding = {
      */
     valueSource: 'PRICE' | 'COST' | 'MANUAL' | 'CERTIFICATE';
     valueAsOf: string | null;
-    priceStatus: 'FRESH' | 'STALE' | 'MISSING' | 'NOT_APPLICABLE';
+    priceStatus: 'FRESH' | 'STALE' | 'MISSING' | 'MISSING_PROVIDER' | 'NOT_APPLICABLE';
     /**
-     * Value minus cost; interest earned for certificates
+     * Value minus cost; recorded interest less principal loss for redeemed certificates
      */
     profit: number | null;
     profitBp: number | null;
     /**
-     * Profit locked in by sales
+     * Realized net profit from sales or certificate redemption and actual interest
      */
     realizedProfit: number;
+    /**
+     * Recorded cash distributions
+     */
+    cashYield?: number;
+    /**
+     * Recorded reinvested distributions
+     */
+    reinvestedYield?: number;
     /**
      * Value change since the last price before today
      */
@@ -2084,6 +2120,12 @@ export type Holding = {
     dayChangeBp: number | null;
     weekChangeBp: number | null;
     certificate: CertificateTerms;
+    redemption?: {
+        amount: number;
+        accountId: string | null;
+        occurredAt: string;
+        principalLoss: number;
+    } | null;
     note: string | null;
     closed: boolean;
     closedAt: string | null;
@@ -2100,24 +2142,28 @@ export type CertificateTerms = {
     startDate: string;
     endDate: string;
     payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY';
-    status: 'PENDING' | 'ACTIVE' | 'MATURED';
+    status: 'PENDING' | 'ACTIVE' | 'MATURED' | 'REDEEMED';
     termDays: number;
     elapsedDays: number;
     daysToMaturity: number;
     /**
-     * Interest earned since the start, by actual days of 365
+     * Estimated contractual interest accrued by actual days of 365
      */
     accruedInterest: number;
     /**
-     * Part of it already paid out on the payout dates
+     * Actual cash interest recorded by the user
      */
     paidInterest: number;
     /**
-     * Earned but not paid yet; this is what is added to the value
+     * Estimated interest due by the scheduled payout dates
+     */
+    scheduledPaidInterest?: number;
+    /**
+     * Estimated accrued interest less recorded cash interest, floored at zero
      */
     unpaidInterest: number;
     /**
-     * Interest over the whole term
+     * Estimated contractual interest over the whole term
      */
     totalInterest: number;
     /**
@@ -2125,7 +2171,7 @@ export type CertificateTerms = {
      */
     payoutAmount: number | null;
     /**
-     * Principal x rate / 12; null when paid at maturity
+     * Estimated principal x rate / 12; null when paid at maturity
      */
     monthlyIncome: number | null;
     lastPayoutDate: string | null;
@@ -2134,6 +2180,7 @@ export type CertificateTerms = {
 
 export type CreateHolding = {
     kind: 'GOLD';
+    investmentTypeId?: string;
     name?: string;
     /**
      * POUND counts gold pounds of 8 g at 21 karat
@@ -2166,6 +2213,7 @@ export type CreateHolding = {
     accountId?: string;
 } | {
     kind: 'STOCK';
+    investmentTypeId?: string;
     symbol: string;
     name?: string;
     /**
@@ -2191,6 +2239,7 @@ export type CreateHolding = {
     accountId?: string;
 } | {
     kind: 'CRYPTO';
+    investmentTypeId?: string;
     symbol: string;
     name?: string;
     /**
@@ -2216,6 +2265,7 @@ export type CreateHolding = {
     accountId?: string;
 } | {
     kind: 'CERTIFICATE';
+    investmentTypeId?: string;
     name: string;
     principal: number;
     annualRateBp: number;
@@ -2224,12 +2274,17 @@ export type CreateHolding = {
     payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY';
     note?: string | null;
 } | {
-    kind: 'REAL_ESTATE' | 'OTHER';
+    kind: 'REAL_ESTATE' | 'OTHER' | 'FUND';
+    investmentTypeId?: string;
     name: string;
     /**
      * What it is worth today, by the owner’s estimate
      */
     manualValue: number;
+    /**
+     * When it was bought; defaults to now
+     */
+    boughtAt?: string;
     totalCost?: number;
     note?: string | null;
 };
@@ -2237,6 +2292,13 @@ export type CreateHolding = {
 export type HoldingDetail = {
     holding: Holding;
     trades: Array<HoldingTrade>;
+    yields?: Array<{
+        id: string;
+        disposition: 'CASH' | 'REINVESTED';
+        amount: number;
+        accountId: string | null;
+        occurredAt: string;
+    }>;
 };
 
 export type HoldingTrade = {
@@ -2261,6 +2323,7 @@ export type HoldingTrade = {
 
 export type UpdateHolding = {
     name?: string | null;
+    investmentTypeId?: string | null;
     note?: string | null;
     /**
      * Correct the quantity without recording a trade
@@ -2392,7 +2455,7 @@ export type NetWorth = {
 };
 
 export type NetWorthAllocation = {
-    class: 'GOLD' | 'CASH_BANK' | 'CERTIFICATE' | 'STOCK' | 'CRYPTO' | 'REAL_ESTATE' | 'OTHER' | 'RECEIVABLE';
+    class: 'GOLD' | 'CASH_BANK' | 'CERTIFICATE' | 'FUND' | 'STOCK' | 'CRYPTO' | 'REAL_ESTATE' | 'OTHER' | 'RECEIVABLE';
     total: number;
     /**
      * Basis points; all shares add up to exactly 10000
@@ -2684,6 +2747,9 @@ export type Dashboard = {
         date: string;
         spending: number;
         income: number;
+        daySpending: number;
+        dayIncome: number;
+        dayNet: number;
     }>;
     topCategories: Array<{
         category: CategoryRef;
@@ -2939,6 +3005,7 @@ export type PostAuthOtpVerifyData = {
     body?: {
         phone: string;
         code: string;
+        totp?: string;
     };
     path?: never;
     query?: never;
@@ -2966,6 +3033,7 @@ export type PostAuthOtpVerifyResponse = PostAuthOtpVerifyResponses[keyof PostAut
 export type PostAuthGoogleData = {
     body?: {
         idToken: string;
+        totp?: string;
     };
     path?: never;
     query?: never;
@@ -2989,6 +3057,291 @@ export type PostAuthGoogleResponses = {
 };
 
 export type PostAuthGoogleResponse = PostAuthGoogleResponses[keyof PostAuthGoogleResponses];
+
+export type PostAuthEmailRequestData = {
+    body?: {
+        email: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/email/request';
+};
+
+export type PostAuthEmailRequestErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthEmailRequestError = PostAuthEmailRequestErrors[keyof PostAuthEmailRequestErrors];
+
+export type PostAuthEmailRequestResponses = {
+    /**
+     * Success
+     */
+    200: {
+        expiresInSeconds: number;
+        resendInSeconds: number;
+    };
+};
+
+export type PostAuthEmailRequestResponse = PostAuthEmailRequestResponses[keyof PostAuthEmailRequestResponses];
+
+export type PostAuthEmailVerifyData = {
+    body?: {
+        email: string;
+        code: string;
+        totp?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/email/verify';
+};
+
+export type PostAuthEmailVerifyErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthEmailVerifyError = PostAuthEmailVerifyErrors[keyof PostAuthEmailVerifyErrors];
+
+export type PostAuthEmailVerifyResponses = {
+    /**
+     * Success
+     */
+    200: AuthSession;
+};
+
+export type PostAuthEmailVerifyResponse = PostAuthEmailVerifyResponses[keyof PostAuthEmailVerifyResponses];
+
+export type PostAuthPasswordLoginData = {
+    body?: {
+        identifier: string;
+        password: string;
+        totp?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/login';
+};
+
+export type PostAuthPasswordLoginErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthPasswordLoginError = PostAuthPasswordLoginErrors[keyof PostAuthPasswordLoginErrors];
+
+export type PostAuthPasswordLoginResponses = {
+    /**
+     * Success
+     */
+    200: AuthSession;
+};
+
+export type PostAuthPasswordLoginResponse = PostAuthPasswordLoginResponses[keyof PostAuthPasswordLoginResponses];
+
+export type PostAuthPasswordSetData = {
+    body?: {
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/set';
+};
+
+export type PostAuthPasswordSetErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthPasswordSetError = PostAuthPasswordSetErrors[keyof PostAuthPasswordSetErrors];
+
+export type PostAuthPasswordSetResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type PostAuthPasswordSetResponse = PostAuthPasswordSetResponses[keyof PostAuthPasswordSetResponses];
+
+export type PostAuthLinkGoogleData = {
+    body?: {
+        idToken: string;
+        totp?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/link/google';
+};
+
+export type PostAuthLinkGoogleErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthLinkGoogleError = PostAuthLinkGoogleErrors[keyof PostAuthLinkGoogleErrors];
+
+export type PostAuthLinkGoogleResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type PostAuthLinkGoogleResponse = PostAuthLinkGoogleResponses[keyof PostAuthLinkGoogleResponses];
+
+export type PostAuthLinkEmailData = {
+    body?: {
+        email: string;
+        code: string;
+        totp?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/link/email';
+};
+
+export type PostAuthLinkEmailErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthLinkEmailError = PostAuthLinkEmailErrors[keyof PostAuthLinkEmailErrors];
+
+export type PostAuthLinkEmailResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type PostAuthLinkEmailResponse = PostAuthLinkEmailResponses[keyof PostAuthLinkEmailResponses];
+
+export type PostAuthLinkPhoneData = {
+    body?: {
+        phone: string;
+        code: string;
+        totp?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/link/phone';
+};
+
+export type PostAuthLinkPhoneErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthLinkPhoneError = PostAuthLinkPhoneErrors[keyof PostAuthLinkPhoneErrors];
+
+export type PostAuthLinkPhoneResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type PostAuthLinkPhoneResponse = PostAuthLinkPhoneResponses[keyof PostAuthLinkPhoneResponses];
+
+export type PostAuthTotpSetupData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/totp/setup';
+};
+
+export type PostAuthTotpSetupErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthTotpSetupError = PostAuthTotpSetupErrors[keyof PostAuthTotpSetupErrors];
+
+export type PostAuthTotpSetupResponses = {
+    /**
+     * Success
+     */
+    200: {
+        secret: string;
+        uri: string;
+    };
+};
+
+export type PostAuthTotpSetupResponse = PostAuthTotpSetupResponses[keyof PostAuthTotpSetupResponses];
+
+export type PostAuthTotpEnableData = {
+    body?: {
+        code: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/totp/enable';
+};
+
+export type PostAuthTotpEnableErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthTotpEnableError = PostAuthTotpEnableErrors[keyof PostAuthTotpEnableErrors];
+
+export type PostAuthTotpEnableResponses = {
+    /**
+     * Success
+     */
+    200: {
+        recoveryCodes: Array<string>;
+    };
+};
+
+export type PostAuthTotpEnableResponse = PostAuthTotpEnableResponses[keyof PostAuthTotpEnableResponses];
+
+export type PostAuthTotpDisableData = {
+    body?: {
+        code: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/totp/disable';
+};
+
+export type PostAuthTotpDisableErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthTotpDisableError = PostAuthTotpDisableErrors[keyof PostAuthTotpDisableErrors];
+
+export type PostAuthTotpDisableResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type PostAuthTotpDisableResponse = PostAuthTotpDisableResponses[keyof PostAuthTotpDisableResponses];
 
 export type PostAuthRefreshData = {
     body?: {
@@ -3367,6 +3720,168 @@ export type PostSubscriptionResumeResponses = {
 };
 
 export type PostSubscriptionResumeResponse = PostSubscriptionResumeResponses[keyof PostSubscriptionResumeResponses];
+
+export type GetPaymentMethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/payment-methods';
+};
+
+export type GetPaymentMethodsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPaymentMethodsError = GetPaymentMethodsErrors[keyof GetPaymentMethodsErrors];
+
+export type GetPaymentMethodsResponses = {
+    /**
+     * Success
+     */
+    200: {
+        paymentMethods: Array<{
+            id: string;
+            accountId: string;
+            name: string;
+            institution: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise' | null;
+        }>;
+    };
+};
+
+export type GetPaymentMethodsResponse = GetPaymentMethodsResponses[keyof GetPaymentMethodsResponses];
+
+export type PostPaymentMethodsData = {
+    body?: {
+        accountId: string;
+        name: string;
+        institution?: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise' | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payment-methods';
+};
+
+export type PostPaymentMethodsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPaymentMethodsError = PostPaymentMethodsErrors[keyof PostPaymentMethodsErrors];
+
+export type PostPaymentMethodsResponses = {
+    /**
+     * Success
+     */
+    201: {
+        id: string;
+        accountId: string;
+        name: string;
+        institution: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise' | null;
+    };
+};
+
+export type PostPaymentMethodsResponse = PostPaymentMethodsResponses[keyof PostPaymentMethodsResponses];
+
+export type DeletePaymentMethodsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/payment-methods/{id}';
+};
+
+export type DeletePaymentMethodsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeletePaymentMethodsByIdError = DeletePaymentMethodsByIdErrors[keyof DeletePaymentMethodsByIdErrors];
+
+export type DeletePaymentMethodsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeletePaymentMethodsByIdResponse = DeletePaymentMethodsByIdResponses[keyof DeletePaymentMethodsByIdResponses];
+
+export type PatchPaymentMethodsByIdData = {
+    body?: {
+        accountId: string;
+        name: string;
+        institution?: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise' | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/payment-methods/{id}';
+};
+
+export type PatchPaymentMethodsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchPaymentMethodsByIdError = PatchPaymentMethodsByIdErrors[keyof PatchPaymentMethodsByIdErrors];
+
+export type PatchPaymentMethodsByIdResponses = {
+    /**
+     * Success
+     */
+    200: {
+        id: string;
+        accountId: string;
+        name: string;
+        institution: 'nbe' | 'banque_misr' | 'cib' | 'qnb' | 'alex_bank' | 'banque_du_caire' | 'aaib' | 'hsbc' | 'adib' | 'faisal' | 'emirates_nbd' | 'egypt_post' | 'instapay' | 'vodafone_cash' | 'etisalat_cash' | 'orange_cash' | 'we_pay' | 'fawry' | 'telda' | 'valu' | 'payoneer' | 'paypal' | 'wise' | null;
+    };
+};
+
+export type PatchPaymentMethodsByIdResponse = PatchPaymentMethodsByIdResponses[keyof PatchPaymentMethodsByIdResponses];
+
+export type PutAccountsOrderData = {
+    body?: {
+        accountIds: Array<string>;
+    };
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/accounts/order';
+};
+
+export type PutAccountsOrderErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PutAccountsOrderError = PutAccountsOrderErrors[keyof PutAccountsOrderErrors];
+
+export type PutAccountsOrderResponses = {
+    /**
+     * Success
+     */
+    200: AccountList;
+};
+
+export type PutAccountsOrderResponse = PutAccountsOrderResponses[keyof PutAccountsOrderResponses];
 
 export type GetInstitutionsData = {
     body?: never;
@@ -6825,6 +7340,111 @@ export type GetHealthScoreResponses = {
 
 export type GetHealthScoreResponse = GetHealthScoreResponses[keyof GetHealthScoreResponses];
 
+export type GetInvestmentTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/investment-types';
+};
+
+export type GetInvestmentTypesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetInvestmentTypesError = GetInvestmentTypesErrors[keyof GetInvestmentTypesErrors];
+
+export type GetInvestmentTypesResponses = {
+    /**
+     * Success
+     */
+    200: {
+        types: Array<{
+            id: string;
+            kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
+            nameAr: string;
+            nameEn: string;
+            active: boolean;
+        }>;
+    };
+};
+
+export type GetInvestmentTypesResponse = GetInvestmentTypesResponses[keyof GetInvestmentTypesResponses];
+
+export type PostAdminInvestmentTypesData = {
+    body?: {
+        kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
+        nameAr: string;
+        nameEn: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/investment-types';
+};
+
+export type PostAdminInvestmentTypesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminInvestmentTypesError = PostAdminInvestmentTypesErrors[keyof PostAdminInvestmentTypesErrors];
+
+export type PostAdminInvestmentTypesResponses = {
+    /**
+     * Success
+     */
+    201: {
+        id: string;
+        kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
+        nameAr: string;
+        nameEn: string;
+        active: boolean;
+    };
+};
+
+export type PostAdminInvestmentTypesResponse = PostAdminInvestmentTypesResponses[keyof PostAdminInvestmentTypesResponses];
+
+export type PatchAdminInvestmentTypesByIdData = {
+    body?: {
+        nameAr?: string;
+        nameEn?: string;
+        active?: boolean;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/investment-types/{id}';
+};
+
+export type PatchAdminInvestmentTypesByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchAdminInvestmentTypesByIdError = PatchAdminInvestmentTypesByIdErrors[keyof PatchAdminInvestmentTypesByIdErrors];
+
+export type PatchAdminInvestmentTypesByIdResponses = {
+    /**
+     * Success
+     */
+    200: {
+        id: string;
+        kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
+        nameAr: string;
+        nameEn: string;
+        active: boolean;
+    };
+};
+
+export type PatchAdminInvestmentTypesByIdResponse = PatchAdminInvestmentTypesByIdResponses[keyof PatchAdminInvestmentTypesByIdResponses];
+
 export type GetHoldingsData = {
     body?: never;
     path?: never;
@@ -6979,6 +7599,202 @@ export type PatchHoldingsByIdResponses = {
 };
 
 export type PatchHoldingsByIdResponse = PatchHoldingsByIdResponses[keyof PatchHoldingsByIdResponses];
+
+export type PostHoldingsByIdYieldsData = {
+    body?: {
+        disposition: 'CASH';
+        amount: number;
+        /**
+         * Explicit EGP account purchase or sale; omitted for tracking only
+         */
+        accountId?: string;
+        /**
+         * Confirmed current fund value after distribution
+         */
+        manualValue?: number;
+        occurredAt?: string;
+    } | {
+        disposition: 'REINVESTED';
+        amount: number;
+        manualValue: number;
+        occurredAt?: string;
+    };
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/yields';
+};
+
+export type PostHoldingsByIdYieldsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostHoldingsByIdYieldsError = PostHoldingsByIdYieldsErrors[keyof PostHoldingsByIdYieldsErrors];
+
+export type PostHoldingsByIdYieldsResponses = {
+    /**
+     * Success
+     */
+    201: HoldingDetail;
+};
+
+export type PostHoldingsByIdYieldsResponse = PostHoldingsByIdYieldsResponses[keyof PostHoldingsByIdYieldsResponses];
+
+export type PostHoldingsByIdRedeemData = {
+    body?: {
+        /**
+         * Actual principal returned after any principal penalty, excluding interest
+         */
+        amount: number;
+        /**
+         * Explicit EGP account purchase or sale; omitted for tracking only
+         */
+        accountId?: string;
+        occurredAt?: string;
+    };
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/redeem';
+};
+
+export type PostHoldingsByIdRedeemErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostHoldingsByIdRedeemError = PostHoldingsByIdRedeemErrors[keyof PostHoldingsByIdRedeemErrors];
+
+export type PostHoldingsByIdRedeemResponses = {
+    /**
+     * Success
+     */
+    201: HoldingDetail;
+};
+
+export type PostHoldingsByIdRedeemResponse = PostHoldingsByIdRedeemResponses[keyof PostHoldingsByIdRedeemResponses];
+
+export type PostHoldingsByIdYieldsByYieldIdCorrectData = {
+    body?: {
+        disposition: 'CASH';
+        amount: number;
+        /**
+         * Explicit EGP account purchase or sale; omitted for tracking only
+         */
+        accountId?: string;
+        /**
+         * Confirmed current fund value after distribution
+         */
+        manualValue?: number;
+        occurredAt?: string;
+    } | {
+        disposition: 'REINVESTED';
+        amount: number;
+        manualValue: number;
+        occurredAt?: string;
+    };
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+        yieldId: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/yields/{yieldId}/correct';
+};
+
+export type PostHoldingsByIdYieldsByYieldIdCorrectErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostHoldingsByIdYieldsByYieldIdCorrectError = PostHoldingsByIdYieldsByYieldIdCorrectErrors[keyof PostHoldingsByIdYieldsByYieldIdCorrectErrors];
+
+export type PostHoldingsByIdYieldsByYieldIdCorrectResponses = {
+    /**
+     * Success
+     */
+    200: HoldingDetail;
+};
+
+export type PostHoldingsByIdYieldsByYieldIdCorrectResponse = PostHoldingsByIdYieldsByYieldIdCorrectResponses[keyof PostHoldingsByIdYieldsByYieldIdCorrectResponses];
+
+export type PostHoldingsByIdYieldsByYieldIdVoidData = {
+    body?: {
+        manualValue?: number;
+    };
+    headers?: {
+        /**
+         * Reuse the same key and payload when retrying an uncertain financial write.
+         */
+        'Idempotency-Key'?: string;
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+        yieldId: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/yields/{yieldId}/void';
+};
+
+export type PostHoldingsByIdYieldsByYieldIdVoidErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostHoldingsByIdYieldsByYieldIdVoidError = PostHoldingsByIdYieldsByYieldIdVoidErrors[keyof PostHoldingsByIdYieldsByYieldIdVoidErrors];
+
+export type PostHoldingsByIdYieldsByYieldIdVoidResponses = {
+    /**
+     * Success
+     */
+    200: HoldingDetail;
+};
+
+export type PostHoldingsByIdYieldsByYieldIdVoidResponse = PostHoldingsByIdYieldsByYieldIdVoidResponses[keyof PostHoldingsByIdYieldsByYieldIdVoidResponses];
 
 export type PostHoldingsByIdBuyData = {
     body?: HoldingTradeInput;

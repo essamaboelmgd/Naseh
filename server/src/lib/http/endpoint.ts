@@ -9,6 +9,7 @@ export interface AuthContext {
   authTime: number;
   currency: string | null;
   currencyRevision: number | null;
+  isDemo?: boolean;
 }
 
 type Infer<T> = T extends ZodType ? z.output<T> : undefined;

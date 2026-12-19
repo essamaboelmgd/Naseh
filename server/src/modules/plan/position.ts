@@ -11,7 +11,7 @@ import type { GoalService } from '../goals/goals.service.js';
 import type { Obligation, RecurringService } from '../recurring/recurring.service.js';
 import { STAT_TYPES, statContribution } from '../transactions/stats.js';
 import { spendingClassOf } from './classification.js';
-import { DEFAULT_SAVINGS_PERCENT, type StrategyCode } from './strategies.js';
+import { DEFAULT_SAVINGS_PERCENT, type Split, type StrategyCode } from './strategies.js';
 
 const HISTORY_PERIODS = 3;
 
@@ -22,6 +22,8 @@ export interface Settings {
   savingsPercent: number;
   expectedIncome: number | null;
   emergencyMonths: number;
+  allocation?: Split | null;
+  investmentPercent?: number;
 }
 
 export interface IncomeEvent {
@@ -77,6 +79,18 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
       savingsPercent: row?.savingsPercent ?? DEFAULT_SAVINGS_PERCENT,
       expectedIncome: row?.expectedIncome === null || !row ? null : toNumber(row.expectedIncome),
       emergencyMonths: row?.emergencyMonths ?? 3,
+      allocation:
+        row &&
+        row.customEssentialsPercent !== null &&
+        row.customWantsPercent !== null &&
+        row.customSavingsPercent !== null
+          ? {
+              essentials: row.customEssentialsPercent,
+              wants: row.customWantsPercent,
+              savings: row.customSavingsPercent,
+            }
+          : null,
+      investmentPercent: row?.investmentPercent ?? 0,
     };
   }
 

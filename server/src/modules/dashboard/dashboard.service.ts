@@ -115,15 +115,22 @@ export function createDashboardService({
     let runningIncome = 0n;
     for (let day = period.start; day <= now && day < period.end; day = addLocalDays(day, 1)) {
       const next = addLocalDays(day, 1);
+      let daySpending = 0n;
+      let dayIncome = 0n;
       for (const row of current.filter((r) => r.occurredAt >= day && r.occurredAt < next)) {
         const { spending: s, income: i } = statContribution(row);
         runningSpending += s;
         runningIncome += i;
+        daySpending += s;
+        dayIncome += i;
       }
       daily.push({
         date: dateKey(day),
         spending: toNumber(runningSpending),
         income: toNumber(runningIncome),
+        daySpending: toNumber(daySpending),
+        dayIncome: toNumber(dayIncome),
+        dayNet: toNumber(dayIncome - daySpending),
       });
     }
 

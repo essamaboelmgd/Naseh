@@ -3,11 +3,9 @@ import {
   addLocalDays,
   addLocalMonths,
   dateKey,
-  daysBetween,
   localDate,
   startOfToday,
 } from '../src/lib/period.js';
-import { interestForDays } from '../src/modules/holdings/certificates.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 import { GOLD_BASE, markets, type Json } from './net-worth-helpers.js';
@@ -215,7 +213,7 @@ describe('net worth totals', () => {
     expect(body).toMatchObject({ netWorth: -500_000, assetsTotal: 0, allocation: [] });
   });
 
-  it('values certificates at principal plus unpaid interest and flags a missing price', async () => {
+  it('values certificates at principal and flags a missing price', async () => {
     const s = await setup();
     await s.m.holding({
       kind: 'CERTIFICATE',
@@ -228,12 +226,8 @@ describe('net worth totals', () => {
     });
     await s.m.holding({ kind: 'STOCK', symbol: 'COMI', quantity: '10', averageCost: 8_000 });
     const body = await overview(s);
-    const start = addLocalDays(startOfToday(), -47);
-    const paidDays = daysBetween(start, addLocalMonths(start, 1, localDate(start).day));
-    const unpaid =
-      interestForDays(5_000_000n, 2700, 47) - interestForDays(5_000_000n, 2700, paidDays);
     const cert = body.allocation.find((entry: { class: string }) => entry.class === 'CERTIFICATE');
-    expect(cert.total).toBe(5_000_000 + Number(unpaid));
+    expect(cert.total).toBe(5_000_000);
     expect(body.pricesStale).toBe(true);
     expect(body.allocation.find((entry: { class: string }) => entry.class === 'STOCK').total).toBe(
       80_000,

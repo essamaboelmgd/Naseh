@@ -21,7 +21,16 @@ export const dashboardSchema = z
     spending: comparison,
     income: comparison,
     daily: z
-      .array(z.object({ date: z.string(), spending: z.number().int(), income: z.number().int() }))
+      .array(
+        z.object({
+          date: z.string(),
+          spending: z.number().int(),
+          income: z.number().int(),
+          daySpending: z.number().int(),
+          dayIncome: z.number().int(),
+          dayNet: z.number().int(),
+        }),
+      )
       .describe('Running totals for each day of this month so far'),
     topCategories: z.array(
       z.object({ category: categoryRefSchema, total: z.number().int(), share: z.number() }),

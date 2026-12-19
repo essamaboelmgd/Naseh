@@ -10,6 +10,12 @@ if (!phone) {
 }
 
 const db = createDatabase(loadEnv().DATABASE_URL);
+const existing = await db.user.findUnique({ where: { phone }, select: { demoExpiresAt: true } });
+if (existing?.demoExpiresAt) {
+  console.error('Demo accounts cannot be promoted to admin.');
+  await db.$disconnect();
+  process.exit(1);
+}
 const user = await db.user.upsert({
   where: { phone },
   update: { role: 'ADMIN' },

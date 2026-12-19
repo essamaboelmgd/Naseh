@@ -11,6 +11,10 @@ import {
   institutionsResponse,
   listAccountsQuery,
   updateAccountBody,
+  accountOrderBody,
+  paymentMethodBody,
+  paymentMethodSchema,
+  paymentMethodsResponse,
 } from './accounts.schemas.js';
 import type { AccountService } from './accounts.service.js';
 
@@ -18,6 +22,60 @@ const tag = 'Accounts';
 
 export function accountEndpoints(accounts: AccountService) {
   return [
+    endpoint({
+      method: 'get',
+      path: '/payment-methods',
+      tag,
+      summary: 'Payment methods linked to active bank accounts',
+      access: 'user',
+      response: paymentMethodsResponse,
+      handler: ({ auth }) => accounts.paymentMethods(auth.userId),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/payment-methods',
+      tag,
+      summary: 'Add a payment method without a separate balance',
+      access: 'user',
+      body: paymentMethodBody,
+      response: paymentMethodSchema,
+      status: 201,
+      handler: ({ auth, body }) => accounts.savePaymentMethod(auth.userId, body),
+    }),
+    endpoint({
+      method: 'patch',
+      path: '/payment-methods/:id',
+      tag,
+      summary: 'Change a linked payment method',
+      access: 'user',
+      params: idParams,
+      body: paymentMethodBody,
+      response: paymentMethodSchema,
+      handler: ({ auth, params, body }) => accounts.savePaymentMethod(auth.userId, body, params.id),
+    }),
+    endpoint({
+      method: 'delete',
+      path: '/payment-methods/:id',
+      tag,
+      summary: 'Remove a linked payment method',
+      access: 'user',
+      params: idParams,
+      response: null,
+      handler: async ({ auth, params }) => {
+        await accounts.removePaymentMethod(auth.userId, params.id);
+        return undefined;
+      },
+    }),
+    endpoint({
+      method: 'put',
+      path: '/accounts/order',
+      tag,
+      summary: 'Set the order of every active account',
+      access: 'user',
+      body: accountOrderBody,
+      response: accountListResponse,
+      handler: ({ auth, body }) => accounts.reorder(auth.userId, body.accountIds),
+    }),
     endpoint({
       method: 'get',
       path: '/institutions',

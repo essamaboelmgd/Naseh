@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import type { OpenAPIRegistry, RouteConfig } from '@asteasolutions/zod-to-openapi';
 import { z, type ZodType } from 'zod';
 import { errorResponseSchema } from './schemas.js';
+import { AppError } from '../errors.js';
 import type { AnyEndpoint, AuthContext } from './endpoint.js';
 import { currencyWriteKind, needsCurrencyGuard } from './currency-writes.js';
 
@@ -111,6 +112,9 @@ export function mountEndpoints(
         return spec.response ? (spec.response as ZodType).parse(result) : undefined;
       };
       const auth = res.locals.auth as AuthContext | undefined;
+      if (auth?.isDemo && ['Family', 'Telegram'].includes(spec.tag)) {
+        throw new AppError('FORBIDDEN', 'This integration is unavailable for demo accounts');
+      }
       const write = () =>
         spec.financialMutation && auth
           ? guards.financialRequests.execute(req, auth.userId, run)

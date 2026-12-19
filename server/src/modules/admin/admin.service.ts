@@ -254,6 +254,8 @@ export function createAdminService({ db, subscriptions, sessions, prices, priceU
       throw new AppError('FORBIDDEN', 'You cannot change your own role or status');
     const target = await db.user.findUnique({ where: { id: userId } });
     if (!target) throw new AppError('NOT_FOUND', 'User not found');
+    if (target.demoExpiresAt && changes.role === 'ADMIN')
+      throw new AppError('FORBIDDEN', 'Demo accounts cannot be promoted');
 
     await db.user.update({ where: { id: userId }, data: changes });
     if (changes.status === 'SUSPENDED') await sessions.revokeAllForUser(userId);

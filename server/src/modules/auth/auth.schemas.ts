@@ -2,12 +2,32 @@ import { z } from 'zod';
 import { userSchema } from '../users/users.presenter.js';
 
 export const phoneBody = z.object({ phone: z.string().min(6).max(20) });
+export const factorCode = z.string().regex(/^(?:\d{6}|[a-fA-F0-9]{16})$/);
 
 export const verifyBody = phoneBody.extend({
   code: z.string().regex(/^\d{6}$/, 'Code must be 6 digits'),
+  totp: factorCode.optional(),
 });
 
-export const googleBody = z.object({ idToken: z.string().min(20) });
+export const googleBody = z.object({ idToken: z.string().min(20), totp: factorCode.optional() });
+export const emailBody = z.object({ email: z.email().max(254) });
+export const emailVerifyBody = emailBody.extend({
+  code: z.string().regex(/^\d{6}$/),
+  totp: factorCode.optional(),
+});
+export const passwordLoginBody = z.object({
+  identifier: z.string().min(6).max(254),
+  password: z.string().min(1).max(128),
+  totp: factorCode.optional(),
+});
+export const passwordSetBody = z.object({ password: z.string().min(10).max(128) });
+export const factorBody = z.object({ code: factorCode });
+export const emailRequested = z.object({
+  expiresInSeconds: z.number().int(),
+  resendInSeconds: z.number().int(),
+});
+export const totpSetup = z.object({ secret: z.string(), uri: z.string() });
+export const totpRecovery = z.object({ recoveryCodes: z.array(z.string()) });
 
 export const refreshBody = z.object({ refreshToken: z.string().min(20).optional() });
 

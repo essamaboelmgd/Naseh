@@ -61,6 +61,14 @@ export async function movements(
       SELECT t."accountId", CASE t."type" WHEN 'BUY' THEN -t."amount" ELSE t."amount" END
       FROM "HoldingTrade" t JOIN "Holding" h ON h.id = t."holdingId"
       WHERE h."userId" = ${userId}::uuid AND t."accountId" IS NOT NULL ${tradeWindow}
+      UNION ALL
+      SELECT t."accountId", t."amount"
+      FROM "HoldingYield" t JOIN "Holding" h ON h.id = t."holdingId"
+      WHERE h."userId" = ${userId}::uuid AND t."accountId" IS NOT NULL ${tradeWindow}
+      UNION ALL
+      SELECT t."accountId", t."amount"
+      FROM "CertificateRedemption" t JOIN "Holding" h ON h.id = t."holdingId"
+      WHERE h."userId" = ${userId}::uuid AND t."accountId" IS NOT NULL ${tradeWindow}
     ) AS moves
     GROUP BY "accountId"`;
   return new Map(rows.map((row) => [row.accountId, row.delta]));
