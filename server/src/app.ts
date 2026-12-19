@@ -41,6 +41,8 @@ import { recurringEndpoints } from './modules/recurring/recurring.routes.js';
 import { transactionEndpoints } from './modules/transactions/transactions.routes.js';
 import { subscriptionEndpoints } from './modules/subscriptions/subscriptions.routes.js';
 import { userEndpoints } from './modules/users/users.routes.js';
+import { exportEndpoints } from './modules/exports/exports.routes.js';
+import { syncEndpoints } from './modules/sync/sync.routes.js';
 
 export function createApp(container: Container) {
   const { env, logger } = container;
@@ -151,6 +153,24 @@ export function createApp(container: Container) {
     ),
   );
   app.use('/v1', mountEndpoints(registry, '/v1', userEndpoints(container.users), guards));
+  app.use(
+    '/v1/exports',
+    mountEndpoints(
+      registry,
+      '/v1/exports',
+      exportEndpoints(container.db, container.subscriptions),
+      guards,
+    ),
+  );
+  app.use(
+    '/v1/sync',
+    mountEndpoints(
+      registry,
+      '/v1/sync',
+      syncEndpoints(container.db, container.transactions),
+      guards,
+    ),
+  );
   app.use(
     '/v1',
     mountEndpoints(registry, '/v1', subscriptionEndpoints(container.subscriptions), guards),

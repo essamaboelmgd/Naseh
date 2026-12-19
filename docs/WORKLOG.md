@@ -1,5 +1,12 @@
 # Naseh work log
 
+## 2026-12-19 · Codex · Phase 11 account data and sync
+
+- Added server-backed language and theme preferences, transaction export in CSV and XLSX, and permanent account deletion. Exports follow the plan's export flag, enabled for Free by default. Exports contain up to 20,000 transactions and preserve amounts as exact decimal text.
+- Account deletion requires a sign-in within ten minutes. Refreshing a token does not renew that window. Deletion removes the user's records and keeps audit entries with the actor removed.
+- Added an idempotent endpoint for submitting reviewed offline transactions. A repeated identifier cannot create a duplicate or change the submitted data, and deleted transactions cannot be recreated by replay.
+- Focused account, export, authentication and sync tests passed. Type checking and lint passed. Live payments remain disabled while the project is free.
+
 ## 2026-12-19 · Codex · Phase 10 integration
 
 - Added device push registration and a separate PM2 delivery worker for browser Web Push and Firebase Messaging. Delivery uses generic text and tracks attempts per device. Provider credentials remain server-only. Browser and native permission prompts follow explicit user opt-in.

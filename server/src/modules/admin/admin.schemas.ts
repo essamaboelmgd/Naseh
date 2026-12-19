@@ -51,7 +51,7 @@ export const auditEntrySchema = z
   .object({
     id: z.uuid(),
     action: z.string(),
-    actor: z.object({ id: z.uuid(), name: z.string().nullable() }),
+    actor: z.union([z.object({ id: z.uuid(), name: z.string().nullable() }), z.null()]),
     targetUserId: z.uuid().nullable(),
     details: z.record(z.string(), z.unknown()).nullable(),
     createdAt: isoDate,

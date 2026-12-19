@@ -46,6 +46,7 @@ export type User = {
     currency: string;
     salaryDay: number | null;
     locale: string;
+    theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
     createdAt: string;
 };
@@ -103,12 +104,92 @@ export type UpdateProfile = {
     currency?: 'EGP' | 'USD' | 'SAR' | 'AED' | 'KWD' | 'EUR';
     salaryDay?: number | null;
     locale?: 'ar' | 'en';
+    theme?: 'system' | 'light' | 'dark';
 };
 
 export type Onboarding = {
     name: string;
     currency: 'EGP' | 'USD' | 'SAR' | 'AED' | 'KWD' | 'EUR';
     salaryDay: number | null;
+};
+
+export type TransactionExport = {
+    fileName: string;
+    mimeType: string;
+    contentBase64: string;
+};
+
+export type Transaction = {
+    id: string;
+    type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT' | 'DEBT_OUT' | 'DEBT_IN';
+    /**
+     * Piastres. Positive, except an ADJUSTMENT whose sign is the change
+     */
+    amount: number;
+    fee: number;
+    /**
+     * Set when a transfer changes currency
+     */
+    toAmount: number | null;
+    currency: string;
+    account: AccountRef;
+    toAccount: AccountRef | null;
+    category: CategoryRef | null;
+    /**
+     * Set on DEBT_OUT and DEBT_IN: the debt that moved this money
+     */
+    debt: DebtRef | null;
+    title: string | null;
+    note: string | null;
+    occurredAt: string;
+    source: 'MANUAL';
+    excludeFromStats: boolean;
+    refundOfId: string | null;
+    refundedAmount: number;
+    createdAt: string;
+};
+
+export type AccountRef = {
+    id: string;
+    name: string;
+    kind: 'CASH' | 'BANK' | 'WALLET' | 'CREDIT_CARD' | 'SAVINGS';
+    institution: string | null;
+    /**
+     * Last four digits of the account or card number
+     */
+    numberLast4: string | null;
+    currency: string;
+};
+
+export type CategoryRef = {
+    id: string;
+    key: string | null;
+    name: string;
+    icon: 'food' | 'cart' | 'bag' | 'car' | 'bolt' | 'home' | 'heart' | 'book' | 'game' | 'phone' | 'gift' | 'repeat' | 'receipt' | 'dots' | 'bank' | 'briefcase' | 'chart' | 'coffee' | 'plane' | 'shirt' | 'baby' | 'paw' | 'tools' | 'sparkles';
+    tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
+};
+
+export type DebtRef = {
+    id: string;
+    personName: string;
+    direction: 'LENT' | 'BORROWED';
+};
+
+export type SyncTransaction = {
+    mutationId: string;
+    transaction: {
+        type: 'EXPENSE' | 'INCOME' | 'TRANSFER';
+        accountId: string;
+        toAccountId?: string | null;
+        amount: number;
+        toAmount?: number | null;
+        fee?: number;
+        categoryId?: string | null;
+        title?: string | null;
+        note?: string | null;
+        occurredAt: string;
+        excludeFromStats?: boolean;
+    };
 };
 
 export type Plan = {
@@ -490,62 +571,6 @@ export type TransactionPage = {
         limitedFrom: string | null;
         hiddenCount: number;
     };
-};
-
-export type Transaction = {
-    id: string;
-    type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT' | 'DEBT_OUT' | 'DEBT_IN';
-    /**
-     * Piastres. Positive, except an ADJUSTMENT whose sign is the change
-     */
-    amount: number;
-    fee: number;
-    /**
-     * Set when a transfer changes currency
-     */
-    toAmount: number | null;
-    currency: string;
-    account: AccountRef;
-    toAccount: AccountRef | null;
-    category: CategoryRef | null;
-    /**
-     * Set on DEBT_OUT and DEBT_IN: the debt that moved this money
-     */
-    debt: DebtRef | null;
-    title: string | null;
-    note: string | null;
-    occurredAt: string;
-    source: 'MANUAL';
-    excludeFromStats: boolean;
-    refundOfId: string | null;
-    refundedAmount: number;
-    createdAt: string;
-};
-
-export type AccountRef = {
-    id: string;
-    name: string;
-    kind: 'CASH' | 'BANK' | 'WALLET' | 'CREDIT_CARD' | 'SAVINGS';
-    institution: string | null;
-    /**
-     * Last four digits of the account or card number
-     */
-    numberLast4: string | null;
-    currency: string;
-};
-
-export type CategoryRef = {
-    id: string;
-    key: string | null;
-    name: string;
-    icon: 'food' | 'cart' | 'bag' | 'car' | 'bolt' | 'home' | 'heart' | 'book' | 'game' | 'phone' | 'gift' | 'repeat' | 'receipt' | 'dots' | 'bank' | 'briefcase' | 'chart' | 'coffee' | 'plane' | 'shirt' | 'baby' | 'paw' | 'tools' | 'sparkles';
-    tone: 'green' | 'blue' | 'orange' | 'amber' | 'pink' | 'violet' | 'teal' | 'red' | 'gray';
-};
-
-export type DebtRef = {
-    id: string;
-    personName: string;
-    direction: 'LENT' | 'BORROWED';
 };
 
 export type DayTotals = {
@@ -2746,6 +2771,7 @@ export type AdminUserRow = {
     currency: string;
     salaryDay: number | null;
     locale: string;
+    theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
     createdAt: string;
     status: 'ACTIVE' | 'SUSPENDED';
@@ -2783,7 +2809,7 @@ export type AuditEntry = {
     actor: {
         id: string;
         name: string | null;
-    };
+    } | null;
     targetUserId: string | null;
     details: {
         [key: string]: unknown;
@@ -3029,6 +3055,33 @@ export type PostAuthLogoutAllResponses = {
 
 export type PostAuthLogoutAllResponse = PostAuthLogoutAllResponses[keyof PostAuthLogoutAllResponses];
 
+export type DeleteMeData = {
+    body?: {
+        confirmation: 'DELETE';
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me';
+};
+
+export type DeleteMeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteMeError = DeleteMeErrors[keyof DeleteMeErrors];
+
+export type DeleteMeResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteMeResponse = DeleteMeResponses[keyof DeleteMeResponses];
+
 export type GetMeData = {
     body?: never;
     path?: never;
@@ -3103,6 +3156,58 @@ export type PostMeOnboardingResponses = {
 };
 
 export type PostMeOnboardingResponse = PostMeOnboardingResponses[keyof PostMeOnboardingResponses];
+
+export type GetExportsTransactionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        format?: 'csv' | 'xlsx';
+    };
+    url: '/v1/exports/transactions';
+};
+
+export type GetExportsTransactionsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetExportsTransactionsError = GetExportsTransactionsErrors[keyof GetExportsTransactionsErrors];
+
+export type GetExportsTransactionsResponses = {
+    /**
+     * Success
+     */
+    200: TransactionExport;
+};
+
+export type GetExportsTransactionsResponse = GetExportsTransactionsResponses[keyof GetExportsTransactionsResponses];
+
+export type PostSyncTransactionsData = {
+    body?: SyncTransaction;
+    path?: never;
+    query?: never;
+    url: '/v1/sync/transactions';
+};
+
+export type PostSyncTransactionsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostSyncTransactionsError = PostSyncTransactionsErrors[keyof PostSyncTransactionsErrors];
+
+export type PostSyncTransactionsResponses = {
+    /**
+     * Success
+     */
+    200: Transaction;
+};
+
+export type PostSyncTransactionsResponse = PostSyncTransactionsResponses[keyof PostSyncTransactionsResponses];
 
 export type GetPlansData = {
     body?: never;

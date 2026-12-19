@@ -9,12 +9,14 @@ export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
     userId: string,
     userAgent: string | undefined,
     familyId: string = randomUUID(),
+    authenticatedAt = new Date(),
   ) {
     const refreshToken = randomToken();
     await db.session.create({
       data: {
         userId,
         familyId,
+        authenticatedAt,
         tokenHash: sha256(refreshToken),
         userAgent: userAgent?.slice(0, 255) ?? null,
         expiresAt: addMs(new Date(), refreshTokenTtlMs),
@@ -52,7 +54,13 @@ export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
 
     return {
       userId: session.userId,
-      refreshToken: await create(session.userId, userAgent, session.familyId),
+      authenticatedAt: session.authenticatedAt,
+      refreshToken: await create(
+        session.userId,
+        userAgent,
+        session.familyId,
+        session.authenticatedAt,
+      ),
     };
   }
 

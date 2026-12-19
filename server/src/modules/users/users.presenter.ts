@@ -12,6 +12,7 @@ export const userSchema = z
     currency: z.string(),
     salaryDay: z.number().int().nullable(),
     locale: z.string(),
+    theme: z.enum(['system', 'light', 'dark']),
     onboarded: z.boolean(),
     createdAt: isoDate,
   })
@@ -28,6 +29,7 @@ export const presentUser = (user: User): UserDto => ({
   currency: user.currency,
   salaryDay: user.salaryDay,
   locale: user.locale,
+  theme: user.theme,
   onboarded: user.onboardedAt !== null,
   createdAt: user.createdAt.toISOString(),
 });

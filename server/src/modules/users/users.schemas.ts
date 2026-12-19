@@ -7,7 +7,13 @@ const currency = z.enum(['EGP', 'USD', 'SAR', 'AED', 'KWD', 'EUR']);
 const salaryDay = z.number().int().min(1).max(31);
 
 export const updateProfileBody = z
-  .object({ name, currency, salaryDay: salaryDay.nullable(), locale: z.enum(['ar', 'en']) })
+  .object({
+    name,
+    currency,
+    salaryDay: salaryDay.nullable(),
+    locale: z.enum(['ar', 'en']),
+    theme: z.enum(['system', 'light', 'dark']),
+  })
   .partial()
   .meta({ id: 'UpdateProfile' });
 
@@ -18,3 +24,5 @@ export const onboardingBody = z
 export const meResponse = z
   .object({ user: userSchema, subscription: subscriptionSchema })
   .meta({ id: 'Me' });
+
+export const deleteProfileBody = z.object({ confirmation: z.literal('DELETE') });

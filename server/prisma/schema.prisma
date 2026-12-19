@@ -18,6 +18,12 @@ enum UserStatus {
   SUSPENDED
 }
 
+enum ThemePreference {
+  system
+  light
+  dark
+}
+
 enum IdentityProvider {
   GOOGLE
   APPLE
@@ -57,6 +63,7 @@ model User {
   currency    String     @default("EGP") @db.Char(3)
   salaryDay   Int?       @db.SmallInt
   locale      String     @default("ar")
+  theme       ThemePreference @default(system)
   onboardedAt DateTime?
   trialUsedAt DateTime?
   lastSeenAt  DateTime?
@@ -93,8 +100,20 @@ model User {
   familyMembership  FamilyMember?
   ownedFamily       Family? @relation("familyOwner")
   pushSubscriptions PushSubscription[]
+  syncMutations     SyncMutation[]
 
   @@index([createdAt])
+}
+
+model SyncMutation {
+  userId        String   @db.Uuid
+  mutationId    String   @db.Uuid
+  requestHash   String   @db.Char(64)
+  transactionId String   @db.Uuid
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, mutationId])
 }
 
 enum PushPlatform {
@@ -290,6 +309,7 @@ model Session {
   revokedAt  DateTime?
   replacedAt DateTime?
   createdAt  DateTime  @default(now())
+  authenticatedAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -330,13 +350,13 @@ model Subscription {
 
 model AuditLog {
   id           String   @id @default(uuid()) @db.Uuid
-  actorId      String   @db.Uuid
+  actorId      String?  @db.Uuid
   targetUserId String?  @db.Uuid
   action       String
   details      Json?
   createdAt    DateTime @default(now())
 
-  actor  User  @relation("actor", fields: [actorId], references: [id])
+  actor  User? @relation("actor", fields: [actorId], references: [id], onDelete: SetNull)
   target User? @relation("target", fields: [targetUserId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])

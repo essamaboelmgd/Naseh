@@ -594,7 +594,8 @@ export function createTransactionService({
     recent,
     matching,
     get,
-    getUnrestricted: async (userId: string, id: string) => present(await owned(userId, id)),
+    getUnrestricted: async (userId: string, id: string, client: Prisma.TransactionClient = db) =>
+      present(await owned(userId, id, client)),
     create,
     update,
     remove,

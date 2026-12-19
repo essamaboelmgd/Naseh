@@ -7,6 +7,7 @@ const AUDIENCE = 'naseh-api';
 export interface AccessClaims {
   userId: string;
   role: 'USER' | 'ADMIN';
+  authTime?: number;
 }
 
 export interface TokenService {
@@ -20,8 +21,8 @@ export function createTokenService(secret: string, accessTokenExpiresIn: number)
 
   return {
     accessTokenExpiresIn,
-    signAccessToken: ({ userId, role }) =>
-      new SignJWT({ role })
+    signAccessToken: ({ userId, role, authTime = Date.now() }) =>
+      new SignJWT({ role, authTime })
         .setProtectedHeader({ alg: 'HS256' })
         .setSubject(userId)
         .setIssuer(ISSUER)
@@ -40,7 +41,11 @@ export function createTokenService(secret: string, accessTokenExpiresIn: number)
         if (!payload.sub || (payload.role !== 'USER' && payload.role !== 'ADMIN')) {
           throw new AppError('UNAUTHENTICATED', 'Malformed access token');
         }
-        return { userId: payload.sub, role: payload.role };
+        const authTime =
+          typeof payload.authTime === 'number' && Number.isSafeInteger(payload.authTime)
+            ? payload.authTime
+            : 0;
+        return { userId: payload.sub, role: payload.role, authTime };
       } catch (error) {
         if (error instanceof AppError) throw error;
         const expired = error instanceof errors.JWTExpired;

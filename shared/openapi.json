@@ -154,6 +154,14 @@
           "locale": {
             "type": "string"
           },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ]
+          },
           "onboarded": {
             "type": "boolean"
           },
@@ -171,6 +179,7 @@
           "currency",
           "salaryDay",
           "locale",
+          "theme",
           "onboarded",
           "createdAt"
         ]
@@ -375,6 +384,14 @@
               "ar",
               "en"
             ]
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ]
           }
         }
       },
@@ -410,6 +427,383 @@
           "name",
           "currency",
           "salaryDay"
+        ]
+      },
+      "TransactionExport": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "contentBase64": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileName",
+          "mimeType",
+          "contentBase64"
+        ]
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "EXPENSE",
+              "INCOME",
+              "TRANSFER",
+              "REFUND",
+              "ADJUSTMENT",
+              "DEBT_OUT",
+              "DEBT_IN"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Piastres. Positive, except an ADJUSTMENT whose sign is the change"
+          },
+          "fee": {
+            "type": "integer"
+          },
+          "toAmount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Set when a transfer changes currency"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountRef"
+          },
+          "toAccount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CategoryRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DebtRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on DEBT_OUT and DEBT_IN: the debt that moved this money"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "MANUAL"
+            ]
+          },
+          "excludeFromStats": {
+            "type": "boolean"
+          },
+          "refundOfId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "refundedAmount": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "amount",
+          "fee",
+          "toAmount",
+          "currency",
+          "account",
+          "toAccount",
+          "category",
+          "debt",
+          "title",
+          "note",
+          "occurredAt",
+          "source",
+          "excludeFromStats",
+          "refundOfId",
+          "refundedAmount",
+          "createdAt"
+        ]
+      },
+      "AccountRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK",
+              "WALLET",
+              "CREDIT_CARD",
+              "SAVINGS"
+            ]
+          },
+          "institution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "numberLast4": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last four digits of the account or card number"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "institution",
+          "numberLast4",
+          "currency"
+        ]
+      },
+      "CategoryRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "food",
+              "cart",
+              "bag",
+              "car",
+              "bolt",
+              "home",
+              "heart",
+              "book",
+              "game",
+              "phone",
+              "gift",
+              "repeat",
+              "receipt",
+              "dots",
+              "bank",
+              "briefcase",
+              "chart",
+              "coffee",
+              "plane",
+              "shirt",
+              "baby",
+              "paw",
+              "tools",
+              "sparkles"
+            ]
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "green",
+              "blue",
+              "orange",
+              "amber",
+              "pink",
+              "violet",
+              "teal",
+              "red",
+              "gray"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "icon",
+          "tone"
+        ]
+      },
+      "DebtRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "personName": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "LENT",
+              "BORROWED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "personName",
+          "direction"
+        ]
+      },
+      "SyncTransaction": {
+        "type": "object",
+        "properties": {
+          "mutationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transaction": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "EXPENSE",
+                  "INCOME",
+                  "TRANSFER"
+                ]
+              },
+              "accountId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "toAccountId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000
+              },
+              "toAmount": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000
+              },
+              "fee": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000
+              },
+              "categoryId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 60
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 280
+              },
+              "occurredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "excludeFromStats": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "accountId",
+              "amount",
+              "occurredAt"
+            ]
+          }
+        },
+        "required": [
+          "mutationId",
+          "transaction"
         ]
       },
       "Plan": {
@@ -2015,275 +2409,6 @@
           "totals",
           "days",
           "history"
-        ]
-      },
-      "Transaction": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "EXPENSE",
-              "INCOME",
-              "TRANSFER",
-              "REFUND",
-              "ADJUSTMENT",
-              "DEBT_OUT",
-              "DEBT_IN"
-            ]
-          },
-          "amount": {
-            "type": "integer",
-            "description": "Piastres. Positive, except an ADJUSTMENT whose sign is the change"
-          },
-          "fee": {
-            "type": "integer"
-          },
-          "toAmount": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "description": "Set when a transfer changes currency"
-          },
-          "currency": {
-            "type": "string"
-          },
-          "account": {
-            "$ref": "#/components/schemas/AccountRef"
-          },
-          "toAccount": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AccountRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "category": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CategoryRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "debt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/DebtRef"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Set on DEBT_OUT and DEBT_IN: the debt that moved this money"
-          },
-          "title": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "source": {
-            "type": "string",
-            "enum": [
-              "MANUAL"
-            ]
-          },
-          "excludeFromStats": {
-            "type": "boolean"
-          },
-          "refundOfId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "refundedAmount": {
-            "type": "integer"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "id",
-          "type",
-          "amount",
-          "fee",
-          "toAmount",
-          "currency",
-          "account",
-          "toAccount",
-          "category",
-          "debt",
-          "title",
-          "note",
-          "occurredAt",
-          "source",
-          "excludeFromStats",
-          "refundOfId",
-          "refundedAmount",
-          "createdAt"
-        ]
-      },
-      "AccountRef": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "CASH",
-              "BANK",
-              "WALLET",
-              "CREDIT_CARD",
-              "SAVINGS"
-            ]
-          },
-          "institution": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "numberLast4": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Last four digits of the account or card number"
-          },
-          "currency": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "kind",
-          "institution",
-          "numberLast4",
-          "currency"
-        ]
-      },
-      "CategoryRef": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "key": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "icon": {
-            "type": "string",
-            "enum": [
-              "food",
-              "cart",
-              "bag",
-              "car",
-              "bolt",
-              "home",
-              "heart",
-              "book",
-              "game",
-              "phone",
-              "gift",
-              "repeat",
-              "receipt",
-              "dots",
-              "bank",
-              "briefcase",
-              "chart",
-              "coffee",
-              "plane",
-              "shirt",
-              "baby",
-              "paw",
-              "tools",
-              "sparkles"
-            ]
-          },
-          "tone": {
-            "type": "string",
-            "enum": [
-              "green",
-              "blue",
-              "orange",
-              "amber",
-              "pink",
-              "violet",
-              "teal",
-              "red",
-              "gray"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "key",
-          "name",
-          "icon",
-          "tone"
-        ]
-      },
-      "DebtRef": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "personName": {
-            "type": "string"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "LENT",
-              "BORROWED"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "personName",
-          "direction"
         ]
       },
       "DayTotals": {
@@ -9401,6 +9526,14 @@
           "locale": {
             "type": "string"
           },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ]
+          },
           "onboarded": {
             "type": "boolean"
           },
@@ -9440,6 +9573,7 @@
           "currency",
           "salaryDay",
           "locale",
+          "theme",
           "onboarded",
           "createdAt",
           "status",
@@ -9567,22 +9701,29 @@
             "type": "string"
           },
           "actor": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
                 ]
+              },
+              {
+                "type": "null"
               }
-            },
-            "required": [
-              "id",
-              "name"
             ]
           },
           "targetUserId": {
@@ -10143,6 +10284,53 @@
       }
     },
     "/v1/me": {
+      "delete": {
+        "operationId": "deleteMe",
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Permanently delete the signed-in account",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmation": {
+                    "type": "string",
+                    "enum": [
+                      "DELETE"
+                    ]
+                  }
+                },
+                "required": [
+                  "confirmation"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "operationId": "getMe",
         "tags": [
@@ -10249,6 +10437,102 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/exports/transactions": {
+      "get": {
+        "operationId": "getExportsTransactions",
+        "tags": [
+          "Exports"
+        ],
+        "summary": "Export your transactions",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "default": "csv"
+            },
+            "required": false,
+            "name": "format",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionExport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sync/transactions": {
+      "post": {
+        "operationId": "postSyncTransactions",
+        "tags": [
+          "Sync"
+        ],
+        "summary": "Submit a queued transaction once",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncTransaction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
                 }
               }
             }

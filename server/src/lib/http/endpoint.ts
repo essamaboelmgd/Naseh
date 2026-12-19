@@ -6,6 +6,7 @@ export type Access = 'public' | 'user' | 'admin';
 export interface AuthContext {
   userId: string;
   role: 'USER' | 'ADMIN';
+  authTime: number;
 }
 
 type Infer<T> = T extends ZodType ? z.output<T> : undefined;

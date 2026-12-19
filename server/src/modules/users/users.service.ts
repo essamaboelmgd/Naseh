@@ -9,6 +9,7 @@ interface ProfileChanges {
   currency?: string | undefined;
   salaryDay?: number | null | undefined;
   locale?: string | undefined;
+  theme?: 'system' | 'light' | 'dark' | undefined;
 }
 
 export function createUserService(db: Database, subscriptions: SubscriptionService) {
@@ -44,13 +45,27 @@ export function createUserService(db: Database, subscriptions: SubscriptionServi
 
   async function completeOnboarding(
     userId: string,
-    profile: Required<Omit<ProfileChanges, 'locale'>>,
+    profile: Required<Omit<ProfileChanges, 'locale' | 'theme'>>,
   ) {
     await saveProfile(userId, { ...profile, onboardedAt: new Date() });
     return me(userId);
   }
 
-  return { me, updateProfile, completeOnboarding };
+  async function deleteProfile(userId: string) {
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      const user = await tx.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { phone: true },
+      });
+      // Remove debts first because their person relation uses RESTRICT.
+      await tx.debt.deleteMany({ where: { userId } });
+      if (user.phone) await tx.otpChallenge.deleteMany({ where: { phone: user.phone } });
+      await tx.user.delete({ where: { id: userId } });
+    });
+  }
+
+  return { me, updateProfile, completeOnboarding, deleteProfile };
 }
 
 export type UserService = ReturnType<typeof createUserService>;

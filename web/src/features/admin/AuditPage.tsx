@@ -36,7 +36,7 @@ export function AuditPage() {
                     {ACTION_LABELS[entry.action] ?? entry.action}
                   </span>
                   <span className="text-caption text-ink-600">
-                    بواسطة {entry.actor.name ?? 'أدمن'}
+                    بواسطة {entry.actor?.name ?? 'أدمن'}
                     {entry.targetUserId && (
                       <>
                         {' · '}

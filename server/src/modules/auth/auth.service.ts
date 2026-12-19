@@ -28,9 +28,14 @@ export function createAuthService({ db, otp, sessions, tokens, google }: AuthSer
   async function issue(user: User, userAgent: string | undefined, isNewUser: boolean) {
     if (user.status === 'SUSPENDED')
       throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended');
+    const authenticatedAt = new Date();
     const [accessToken, refreshToken] = await Promise.all([
-      tokens.signAccessToken({ userId: user.id, role: user.role }),
-      sessions.create(user.id, userAgent),
+      tokens.signAccessToken({
+        userId: user.id,
+        role: user.role,
+        authTime: authenticatedAt.getTime(),
+      }),
+      sessions.create(user.id, userAgent, undefined, authenticatedAt),
     ]);
     return {
       accessToken,
@@ -88,7 +93,11 @@ export function createAuthService({ db, otp, sessions, tokens, google }: AuthSer
       throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended');
     }
     return {
-      accessToken: await tokens.signAccessToken({ userId: user.id, role: user.role }),
+      accessToken: await tokens.signAccessToken({
+        userId: user.id,
+        role: user.role,
+        authTime: rotated.authenticatedAt.getTime(),
+      }),
       accessTokenExpiresIn: tokens.accessTokenExpiresIn,
       refreshToken: rotated.refreshToken,
       isNewUser: false,

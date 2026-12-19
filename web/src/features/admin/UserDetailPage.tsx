@@ -122,7 +122,7 @@ export function UserDetailPage() {
                 >
                   <span>
                     {ACTION_LABELS[entry.action] ?? entry.action} ·{' '}
-                    <span className="text-ink-600">{entry.actor.name ?? 'أدمن'}</span>
+                    <span className="text-ink-600">{entry.actor?.name ?? 'أدمن'}</span>
                   </span>
                   <span className="text-caption text-ink-600">{formatDate(entry.createdAt)}</span>
                 </li>

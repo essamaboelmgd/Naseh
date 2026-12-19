@@ -24,7 +24,7 @@ export function createAuthGuards(db: Database, tokens: TokenService) {
     if (!user.lastSeenAt || now.getTime() - user.lastSeenAt.getTime() > LAST_SEEN_RESOLUTION) {
       await db.user.update({ where: { id: user.id }, data: { lastSeenAt: now } });
     }
-    return { userId: user.id, role: user.role };
+    return { userId: user.id, role: user.role, authTime: claims.authTime ?? 0 };
   }
 
   const authenticate: RequestHandler = async (req, res, next) => {
