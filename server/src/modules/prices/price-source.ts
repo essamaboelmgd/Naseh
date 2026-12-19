@@ -99,7 +99,16 @@ export function createManualPriceSource(db: Database) {
     );
   }
 
-  return { ...source, record };
+  async function history(kind: PriceKind, symbol: string, from: Date, to: Date, limit: number) {
+    return db.priceQuote.findMany({
+      where: { kind, symbol, asOf: { gte: from, lte: to } },
+      orderBy: { asOf: 'desc' },
+      take: limit,
+      select: { asOf: true, price: true, source: true },
+    });
+  }
+
+  return { ...source, record, history };
 }
 
 export type ManualPriceSource = ReturnType<typeof createManualPriceSource>;

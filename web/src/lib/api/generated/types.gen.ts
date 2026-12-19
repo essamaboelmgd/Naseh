@@ -2285,6 +2285,28 @@ export type PricePoint = {
     } | null;
 };
 
+export type PriceHistory = {
+    kind: 'GOLD' | 'STOCK' | 'CRYPTO';
+    symbol: string;
+    from: string;
+    to: string;
+    /**
+     * Recorded quotes in ascending timestamp order; gaps are retained
+     */
+    points: Array<{
+        asOf: string;
+        /**
+         * Recorded piastres per unit
+         */
+        price: number;
+        source: string;
+    }>;
+    /**
+     * True if only the newest 1000 quotes in the range are returned
+     */
+    truncated: boolean;
+};
+
 export type PriceAlertList = {
     alerts: Array<PriceAlert>;
 };
@@ -5176,6 +5198,41 @@ export type GetPricesResponses = {
 };
 
 export type GetPricesResponse = GetPricesResponses[keyof GetPricesResponses];
+
+export type GetPricesHistoryData = {
+    body?: never;
+    path?: never;
+    query: {
+        kind: 'GOLD' | 'STOCK' | 'CRYPTO';
+        /**
+         * Exchange or coin symbol; GOLD: 24 or POUND (recorded quotes)
+         */
+        symbol: string;
+        /**
+         * Rolling days ending at the request time
+         */
+        days?: number;
+    };
+    url: '/v1/prices/history';
+};
+
+export type GetPricesHistoryErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPricesHistoryError = GetPricesHistoryErrors[keyof GetPricesHistoryErrors];
+
+export type GetPricesHistoryResponses = {
+    /**
+     * Success
+     */
+    200: PriceHistory;
+};
+
+export type GetPricesHistoryResponse = GetPricesHistoryResponses[keyof GetPricesHistoryResponses];
 
 export type GetPriceAlertsData = {
     body?: never;

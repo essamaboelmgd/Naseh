@@ -1,7 +1,9 @@
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
 import type { Database } from '../../lib/prisma.js';
+import { addMs, DAY } from '../../lib/time.js';
 import { loadMarket, type Change, type Market, type PricePoint } from './market.js';
+import { MAX_HISTORY_POINTS } from './prices.schemas.js';
 import type { ManualPriceSource } from './price-source.js';
 import type { QuoteInput } from './price-source.js';
 
@@ -40,6 +42,26 @@ export function createPriceBook({ source }: Dependencies) {
     return { prices: points.map(presentPrice) };
   }
 
+  async function history(kind: PricePoint['kind'], symbol: string, days: number, now = new Date()) {
+    const from = addMs(now, -days * DAY);
+    const quotes = await source.history(kind, symbol, from, now, MAX_HISTORY_POINTS + 1);
+    return {
+      kind,
+      symbol,
+      from: from.toISOString(),
+      to: now.toISOString(),
+      points: quotes
+        .slice(0, MAX_HISTORY_POINTS)
+        .reverse()
+        .map((quote) => ({
+          asOf: quote.asOf.toISOString(),
+          price: toNumber(quote.price),
+          source: quote.source,
+        })),
+      truncated: quotes.length > MAX_HISTORY_POINTS,
+    };
+  }
+
   function assertNotFuture(inputs: readonly QuoteInput[], now: Date) {
     const future = inputs.find((input) => input.asOf.getTime() > now.getTime() + MAX_FUTURE_MS);
     if (future) {
@@ -56,7 +78,7 @@ export function createPriceBook({ source }: Dependencies) {
     await source.record(inputs, origin);
   }
 
-  return { market, list, record };
+  return { market, list, history, record };
 }
 
 export type PriceBook = ReturnType<typeof createPriceBook>;

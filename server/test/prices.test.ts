@@ -3,7 +3,7 @@ import { addLocalDays, startOfToday } from '../src/lib/period.js';
 import { useTestApp } from './harness.js';
 import { GOLD_BASE, markets } from './net-worth-helpers.js';
 
-const { http, signIn, signInAsAdmin } = useTestApp();
+const { http, db, signIn, signInAsAdmin } = useTestApp();
 
 const HOUR = 3_600_000;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -13,6 +13,108 @@ async function setup() {
   const user = await signIn('01011112222');
   return { m: markets(http, admin.bearer, user.bearer), admin, user };
 }
+
+describe('market price history', () => {
+  const path = '/v1/prices/history';
+
+  it('requires authentication and validates kind, symbol and range', async () => {
+    const { m } = await setup();
+    await http.get(path).query({ kind: 'STOCK', symbol: 'COMI' }).expect(401);
+    for (const query of [
+      { kind: 'CERTIFICATE', symbol: 'COMI' },
+      { kind: 'STOCK', symbol: 'bad symbol' },
+      { kind: 'CRYPTO', symbol: 'B' },
+      { kind: 'GOLD', symbol: '21' },
+      { kind: 'STOCK' },
+      { symbol: 'COMI' },
+      ...[0, 366, 1.5, 'bad'].map((days) => ({ kind: 'STOCK', symbol: 'COMI', days })),
+    ]) {
+      await m.auth(http.get(path)).query(query).expect(400);
+    }
+  });
+
+  it('returns only actual quotes for the instrument and rolling dates, oldest first', async () => {
+    const { m } = await setup();
+    const older = ago(5 * 24 * HOUR);
+    const newer = ago(HOUR);
+    await m.price(
+      { kind: 'STOCK', symbol: 'COMI', price: 8_401, asOf: newer },
+      { kind: 'STOCK', symbol: 'COMI', price: 8_000, asOf: older },
+      { kind: 'STOCK', symbol: 'COMI', price: 7_000, asOf: ago(8 * 24 * HOUR) },
+      { kind: 'STOCK', symbol: 'TMGH', price: 9_000, asOf: newer },
+      { kind: 'CRYPTO', symbol: 'COMI', price: 100_000, asOf: newer },
+      { kind: 'STOCK', symbol: 'COMI', price: 9_000, asOf: ago(-HOUR / 60) },
+    );
+    const { body } = await m
+      .auth(http.get(path))
+      .query({ kind: 'STOCK', symbol: ' comi ', days: 7 })
+      .expect(200);
+    expect(body).toMatchObject({
+      kind: 'STOCK',
+      symbol: 'COMI',
+      truncated: false,
+      points: [
+        { asOf: older, price: 8_000, source: 'manual' },
+        { asOf: newer, price: 8_401, source: 'manual' },
+      ],
+    });
+    expect(Date.parse(body.to) - Date.parse(body.from)).toBe(7 * 24 * HOUR);
+    const defaultRange = await m
+      .auth(http.get(path))
+      .query({ kind: 'STOCK', symbol: 'COMI' })
+      .expect(200);
+    expect(defaultRange.body.points).toHaveLength(3);
+    expect(Date.parse(defaultRange.body.to) - Date.parse(defaultRange.body.from)).toBe(
+      30 * 24 * HOUR,
+    );
+  });
+
+  it('returns an empty series for absent or out-of-range quotes without deriving gold points', async () => {
+    const { m } = await setup();
+    await m.price(
+      { kind: 'CRYPTO', symbol: 'BTC', price: 319_000_001, asOf: ago(48 * HOUR) },
+      { kind: 'GOLD', symbol: '24', price: GOLD_BASE, asOf: ago(HOUR) },
+    );
+    for (const query of [
+      { kind: 'STOCK', symbol: 'COMI' },
+      { kind: 'CRYPTO', symbol: 'BTC', days: 1 },
+      { kind: 'GOLD', symbol: 'POUND' },
+    ]) {
+      const { body } = await m.auth(http.get(path)).query(query).expect(200);
+      expect(body).toMatchObject({ points: [], truncated: false });
+    }
+    const crypto = await m
+      .auth(http.get(path))
+      .query({ kind: 'CRYPTO', symbol: 'btc', days: 365 })
+      .expect(200);
+    expect(crypto.body.points).toMatchObject([{ price: 319_000_001 }]);
+  });
+
+  it('caps dense histories at the latest 1000 quotes and signals truncation', async () => {
+    const { m } = await setup();
+    const start = Date.now() - HOUR;
+    await db.priceQuote.createMany({
+      data: Array.from({ length: 1001 }, (_, index) => ({
+        kind: 'STOCK',
+        symbol: 'COMI',
+        price: BigInt(8000 + index),
+        asOf: new Date(start + index),
+        source: 'manual',
+      })),
+    });
+    const { body } = await m
+      .auth(http.get(path))
+      .query({ kind: 'STOCK', symbol: 'COMI' })
+      .expect(200);
+    expect(body.truncated).toBe(true);
+    expect(body.points).toHaveLength(1000);
+    expect(body.points[0]).toMatchObject({ price: 8001, asOf: new Date(start + 1).toISOString() });
+    expect(body.points.at(-1)).toMatchObject({
+      price: 9000,
+      asOf: new Date(start + 1000).toISOString(),
+    });
+  });
+});
 
 describe('admin price entry', () => {
   it('is only open to admins', async () => {

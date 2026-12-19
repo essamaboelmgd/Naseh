@@ -48,6 +48,54 @@ export const priceListResponse = z
   .object({ prices: z.array(pricePointSchema) })
   .meta({ id: 'PriceList' });
 
+export const MAX_HISTORY_POINTS = 1000;
+
+export const priceHistoryQuery = z
+  .object({
+    kind: priceKind,
+    symbol: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .describe('Exchange or coin symbol; GOLD: 24 or POUND (recorded quotes)'),
+    days: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(365)
+      .default(30)
+      .describe('Rolling days ending at the request time'),
+  })
+  .refine(
+    ({ kind, symbol }) => {
+      if (kind === 'GOLD') return symbol === '24' || symbol === GOLD_POUND_SYMBOL;
+      return (kind === 'STOCK' ? stockSymbol : cryptoSymbol).safeParse(symbol).success;
+    },
+    { path: ['symbol'], error: 'Invalid recorded symbol for this price kind' },
+  );
+
+export const priceHistoryResponse = z
+  .object({
+    kind: priceKind,
+    symbol: z.string(),
+    from: isoDate,
+    to: isoDate,
+    points: z
+      .array(
+        z.object({
+          asOf: isoDate,
+          price: z.number().int().describe('Recorded piastres per unit'),
+          source: z.string(),
+        }),
+      )
+      .max(MAX_HISTORY_POINTS)
+      .describe('Recorded quotes in ascending timestamp order; gaps are retained'),
+    truncated: z
+      .boolean()
+      .describe('True if only the newest 1000 quotes in the range are returned'),
+  })
+  .meta({ id: 'PriceHistory' });
+
 const quoteBase = {
   price: unitPrice,
   asOf: isoDate.optional().describe('Defaults to now; cannot be in the future'),

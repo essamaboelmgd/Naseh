@@ -24,3 +24,8 @@ Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before work
 
 - Added a tag-triggered Android release workflow that requires a signing key and HTTPS deployment variables. It creates a draft GitHub release with APK and AAB files. Local and regular CI builds retain development signing when no release key is supplied.
 - Updated `docs/DEPLOY.md` with the required secrets, variables and tag procedure. No signing key or credentials were created or uploaded. The signed workflow needs the owner’s key and repository settings for an end-to-end run.
+
+## 2026-12-19 · Codex · Phase 6 W13 price history
+
+- Added authenticated `GET /v1/prices/history` in the server prices module for recorded stock, crypto and gold (24/POUND) quotes. The rolling range is 1–365 days (default 30), with up to 1000 newest quotes returned oldest first, and a truncation flag. Prices are integer piastres; missing history is empty.
+- Updated `server/test/prices.test.ts`, generated `shared/openapi.json` and the generated web API client/types. All 28 prices integration tests passed on embedded PostgreSQL; server typecheck and focused lint passed. No handwritten web/mobile changes or commit. W13 client integration and owner acceptance remain pending.
