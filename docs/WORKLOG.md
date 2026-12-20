@@ -4,6 +4,7 @@
 
 - Live desktop verification confirmed invalid percentages are rejected, 60/20/20 and 35% investment share persist after an unrelated edit and reload, and the timeline shows the unreceived 200 of 1,200 expected.
 - The phone screenshot exposed reversed percentage ordering in RTL, and the desktop summary showed the preset while a custom split was active. Corrected both displays and added an end-to-end assertion for the custom summary.
+- Published revision `1434ee3` to the static web host and verified the public index and API health. Live phone and desktop views showed the corrected ratios. GitHub CI run `50589607120` completed successfully for Server, Web, Mobile and generated files. Prepared Android version `0.1.4+4` for the signed release workflow.
 
 ## 2026-12-20 · Codex · Plan and phone layout follow-up
 
