@@ -226,7 +226,9 @@ class _TimelineRow extends StatelessWidget {
   final TimelineEntry entry;
 
   String get _title => switch (entry.type) {
-    TimelineType.goals => 'تحويلات الأهداف',
+    TimelineType.income when entry.status == TimelineStatus.expected =>
+      'دخل متوقع لسه ما اتقبضش',
+    TimelineType.goals => 'مخصص للأهداف',
     TimelineType.leftover => 'اللي هيفضل',
     _ => entry.title ?? '',
   };
@@ -246,7 +248,11 @@ class _TimelineRow extends StatelessWidget {
   };
 
   (String, Color, Color)? get _pill => switch (entry.status) {
-    TimelineStatus.done => ('اتدفع', NasehColors.brand600, NasehColors.brand50),
+    TimelineStatus.done => (
+      entry.type == TimelineType.income ? 'اتقبض' : 'اتدفع',
+      NasehColors.brand600,
+      NasehColors.brand50,
+    ),
     TimelineStatus.overdue => (
       'متأخر',
       NasehColors.danger500,
