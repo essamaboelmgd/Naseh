@@ -1,5 +1,11 @@
 # Naseh work log
 
+## 2026-12-20 · Codex · Live browser review
+
+- Verified the deployed revision, static index, API health and OpenAPI. PM2 reported the API online.
+- Tested the live demo account in desktop and phone-sized browser views, including balances, refunds, budgets, goals, debts, split previews, wealth and tasks. No real payments were made.
+- Recorded findings and device-testing steps in `docs/LIVE-QA-2026-12-20.md`. Plan settings need a safe custom-allocation save path, and the timeline needs clearer forecast wording. External providers and native-device behavior remain unverified. No application changes were deployed in this review.
+
 ## 2026-12-20 · Codex · Feedback fixes and production handoff
 
 - Fixed authentication and linked identities, account ordering and payment methods, financial plan allocations, certificate calculations and daily financial details. The server owns financial calculations.
