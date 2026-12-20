@@ -1,5 +1,10 @@
 # Naseh work log
 
+## 2026-12-20 · Codex · Live plan verification follow-up
+
+- Live desktop verification confirmed invalid percentages are rejected, 60/20/20 and 35% investment share persist after an unrelated edit and reload, and the timeline shows the unreceived 200 of 1,200 expected.
+- The phone screenshot exposed reversed percentage ordering in RTL, and the desktop summary showed the preset while a custom split was active. Corrected both displays and added an end-to-end assertion for the custom summary.
+
 ## 2026-12-20 · Codex · Plan and phone layout follow-up
 
 - Added web controls for custom plan percentages and investment share, with validation and explicit allocation on save. Existing custom settings now survive a save of unrelated fields.

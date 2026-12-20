@@ -82,11 +82,15 @@ export function PlanSettingsDialog({
                 )}
               >
                 <span className="text-body-strong">
-                  {strategy.code === 'RULE_50_30_20'
-                    ? splitLabel(strategy.split)
-                    : STRATEGY_TITLE[strategy.code]}
+                  {strategy.code === 'RULE_50_30_20' ? (
+                    <bdi dir="ltr">{splitLabel(strategy.split)}</bdi>
+                  ) : (
+                    STRATEGY_TITLE[strategy.code]
+                  )}
                 </span>
-                <span className="text-caption text-ink-600">{STRATEGY_NOTE[strategy.code]}</span>
+                <span className="text-caption text-ink-600">
+                  {tr(STRATEGY_NOTE[strategy.code])}
+                </span>
               </button>
             );
           })}

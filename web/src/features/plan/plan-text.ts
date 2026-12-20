@@ -32,7 +32,7 @@ export const STRATEGY_TITLE: Record<Strategy, string> = {
 
 export const STRATEGY_NOTE: Record<Strategy, string> = {
   RULE_50_30_20: 'ضروريات / رغبات / ادخار',
-  PAY_YOURSELF_FIRST: 'حوّل نسبة من المرتب أول ما تقبض',
+  PAY_YOURSELF_FIRST: 'خصص نسبة من المرتب للادخار',
 };
 
 export const splitLabel = (split: { essentials: number; wants: number; savings: number }) =>

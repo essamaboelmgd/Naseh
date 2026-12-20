@@ -98,6 +98,9 @@ test('goals, the plan and safe to spend work end to end', async ({ page }, info)
   await settings.getByLabel('نسبة الاستثمار من الادخار').fill('35');
   await settings.getByRole('button', { name: 'احفظ' }).click();
   await expect(settings).toBeHidden();
+  if (info.project.name === 'desktop') {
+    await expect(page.getByText('60 / 20 / 20', { exact: true })).toBeVisible();
+  }
   await page.reload();
   await page.getByRole('button', { name: 'عدّل الخطة' }).first().click();
   await expect(settings.getByLabel('تخصيص نسب الخطة')).toBeChecked();

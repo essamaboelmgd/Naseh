@@ -1,6 +1,7 @@
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
 تخصيص نسب الخطة|Customize plan percentages
+خصص نسبة من المرتب للادخار|Set aside a share of your salary for savings
 نسبة الاستثمار من الادخار|Investment share of savings
 دخل متوقع لسه ما اتقبضش|Expected income not yet received
 دخل اتسجل|Recorded income

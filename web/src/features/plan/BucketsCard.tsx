@@ -17,7 +17,7 @@ export function BucketsCard({ plan }: { plan: FinancialPlan }) {
         </h2>
         {strategy && (
           <span dir="ltr" className="text-caption-medium text-brand-600">
-            {splitLabel(strategy.split)}
+            {splitLabel(plan.settings.allocation ?? strategy.split)}
           </span>
         )}
       </div>

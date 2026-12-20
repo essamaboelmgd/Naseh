@@ -97,14 +97,16 @@ export function StrategyPhone({
               >
                 <span className="flex flex-col gap-0.5">
                   <span className="text-body-strong">
-                    {strategy.code === 'RULE_50_30_20'
-                      ? splitLabel(strategy.split)
-                      : STRATEGY_TITLE[strategy.code]}
+                    {strategy.code === 'RULE_50_30_20' ? (
+                      <bdi dir="ltr">{splitLabel(strategy.split)}</bdi>
+                    ) : (
+                      STRATEGY_TITLE[strategy.code]
+                    )}
                   </span>
                   <span className="text-caption text-ink-600">
                     {strategy.code === 'PAY_YOURSELF_FIRST' && active
                       ? `ادخر ${formatCount(plan.settings.savingsPercent)}% أول ما تقبض`
-                      : STRATEGY_NOTE[strategy.code]}
+                      : tr(STRATEGY_NOTE[strategy.code])}
                   </span>
                 </span>
                 <span
