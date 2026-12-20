@@ -91,7 +91,49 @@ export function PlanSettingsDialog({
             );
           })}
         </div>
-        {state.strategy === 'PAY_YOURSELF_FIRST' && (
+        <label className="flex min-h-11 items-center gap-3 text-body-strong">
+          <input
+            type="checkbox"
+            checked={state.custom}
+            onChange={(event) => {
+              set('custom', event.target.checked);
+              setErrors((current) => ({ ...current, allocation: undefined }));
+            }}
+            className="size-5 accent-brand-600"
+          />
+          {tr('تخصيص نسب الخطة')}
+        </label>
+        {state.custom && (
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  ['essentials', 'ضروريات'],
+                  ['wants', 'رغبات'],
+                  ['savings', 'ادخار'],
+                ] as const
+              ).map(([key, label]) => (
+                <Input
+                  key={key}
+                  label={tr(label)}
+                  inputMode="numeric"
+                  addon="%"
+                  value={state[key]}
+                  onChange={(event) => {
+                    set(key, event.target.value);
+                    setErrors((current) => ({ ...current, allocation: undefined }));
+                  }}
+                />
+              ))}
+            </div>
+            {errors.allocation && (
+              <p role="alert" className="text-caption text-danger-500">
+                {tr(errors.allocation)}
+              </p>
+            )}
+          </div>
+        )}
+        {state.strategy === 'PAY_YOURSELF_FIRST' && !state.custom && (
           <Input
             label={tr('نسبة الادخار')}
             inputMode="numeric"
@@ -103,6 +145,16 @@ export function PlanSettingsDialog({
             }}
           />
         )}
+        <Input
+          label={tr('نسبة الاستثمار من الادخار')}
+          inputMode="numeric"
+          addon="%"
+          value={state.investmentPercent}
+          error={errors.investmentPercent}
+          onChange={(event) => {
+            set('investmentPercent', event.target.value);
+          }}
+        />
         <Input
           label={tr('المرتب المتوقع (اختياري)')}
           hint={tr('سيبه فاضي وناصح هيحسبه من دخلك.')}

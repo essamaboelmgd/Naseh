@@ -1,5 +1,10 @@
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
+تخصيص نسب الخطة|Customize plan percentages
+نسبة الاستثمار من الادخار|Investment share of savings
+دخل متوقع لسه ما اتقبضش|Expected income not yet received
+دخل اتسجل|Recorded income
+مخصص للأهداف|Allocated to goals
 وسائل الدفع المرتبطة|Linked payment methods
 صندوق استثمار|Investment fund
 صناديق استثمار|Investment funds

@@ -59,7 +59,7 @@ export function Dialog({
           />
           <header
             className={cn(
-              'flex items-center justify-between gap-4 px-5 pt-3 pb-[18px] sm:px-7 sm:pt-7',
+              'flex shrink-0 items-center justify-between gap-4 px-5 pt-3 pb-[18px] sm:px-7 sm:pt-7',
             )}
           >
             <h2 id={titleId} className="text-h2">
@@ -75,12 +75,15 @@ export function Dialog({
             </button>
           </header>
           <div
-            className={cn('flex-1 overflow-y-auto px-5 pb-5 sm:px-7', phoneSheet && 'max-sm:pt-4')}
+            className={cn(
+              'min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 sm:px-7',
+              phoneSheet && 'max-sm:pt-4',
+            )}
           >
             {children}
           </div>
           {footer && (
-            <footer className="flex flex-wrap items-center justify-end gap-2.5 px-5 pb-5 sm:px-7 sm:pb-7 [&>button]:h-[52px] [&>button]:rounded-field [&>button]:px-6 max-sm:[&>button]:flex-1">
+            <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 px-5 pb-5 sm:px-7 sm:pb-7 [&>button]:h-[52px] [&>button]:rounded-field [&>button]:px-6 max-sm:[&>button]:flex-1">
               {footer}
             </footer>
           )}

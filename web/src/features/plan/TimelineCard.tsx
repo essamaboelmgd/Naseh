@@ -18,8 +18,8 @@ import { formatKey } from '@/lib/date-key';
 import type { Timeline } from './plan-text';
 
 const DEFAULT_TITLE: Record<Timeline['type'], string> = {
-  INCOME: 'المرتب نزل',
-  GOALS: 'للادخار أوتوماتيك',
+  INCOME: 'دخل اتسجل',
+  GOALS: 'مخصص للأهداف',
   OBLIGATION: 'التزام',
   LEFTOVER: 'فاضل للصرف',
 };
@@ -89,7 +89,11 @@ export function TimelineCard({ plan }: { plan: FinancialPlan }) {
               <span className="text-caption text-ink-600">
                 {item.date ? formatDayMonth(item.date) : ''}
               </span>
-              <span className="text-body-strong">{item.title ?? DEFAULT_TITLE[item.type]}</span>
+              <span className="text-body-strong">
+                {item.type === 'INCOME' && item.status === 'EXPECTED'
+                  ? tr('دخل متوقع لسه ما اتقبضش')
+                  : (item.title ?? tr(DEFAULT_TITLE[item.type]))}
+              </span>
               <span
                 dir="ltr"
                 className={cn(

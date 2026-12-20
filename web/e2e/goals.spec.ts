@@ -88,6 +88,21 @@ test('goals, the plan and safe to spend work end to end', async ({ page }, info)
   await page.reload();
   await page.getByRole('button', { name: 'عدّل الخطة' }).first().click();
   await expect(page.getByRole('dialog').getByLabel('نسبة الادخار')).toHaveValue('30');
+  await settings.getByLabel('تخصيص نسب الخطة').check();
+  await settings.getByLabel('ضروريات').fill('60');
+  await settings.getByLabel('رغبات').fill('20');
+  await settings.getByLabel('ادخار', { exact: true }).fill('10');
+  await settings.getByRole('button', { name: 'احفظ' }).click();
+  await expect(settings.getByRole('alert')).toContainText('100%');
+  await settings.getByLabel('ادخار', { exact: true }).fill('20');
+  await settings.getByLabel('نسبة الاستثمار من الادخار').fill('35');
+  await settings.getByRole('button', { name: 'احفظ' }).click();
+  await expect(settings).toBeHidden();
+  await page.reload();
+  await page.getByRole('button', { name: 'عدّل الخطة' }).first().click();
+  await expect(settings.getByLabel('تخصيص نسب الخطة')).toBeChecked();
+  await expect(settings.getByLabel('ضروريات')).toHaveValue('60');
+  await expect(settings.getByLabel('نسبة الاستثمار من الادخار')).toHaveValue('35');
 });
 
 test('the free plan stops at its goal limit with a pointer to the plans', async ({

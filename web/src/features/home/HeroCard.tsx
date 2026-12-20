@@ -43,7 +43,7 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
       aria-label={title}
       className="lg:bg-hero flex min-w-0 flex-col items-center gap-[18px] px-5 pt-6 pb-11 text-white lg:order-1 lg:items-start lg:gap-3.5 lg:rounded-lg lg:p-7"
     >
-      <div className="flex max-w-full items-center gap-1 overflow-x-auto">
+      <div className="flex max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((tab) => (
           <button
             key={tab.view}
