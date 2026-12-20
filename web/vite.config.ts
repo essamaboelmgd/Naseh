@@ -7,6 +7,7 @@ const apiTarget = process.env.VITE_API_PROXY ?? 'http://localhost:4000';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: { outDir: process.env.NASEH_WEB_BUILD_STAGING === '1' ? 'dist-next' : 'dist' },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 5173,

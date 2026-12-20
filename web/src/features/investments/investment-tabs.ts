@@ -11,11 +11,11 @@ export const TABS: readonly { value: InvestmentTab; label: string }[] = [
 ];
 
 const KINDS: Record<InvestmentTab, readonly Holding['kind'][]> = {
-  all: ['STOCK', 'CERTIFICATE', 'CRYPTO'],
+  all: ['STOCK', 'CERTIFICATE', 'CRYPTO', 'FUND'],
   stocks: ['STOCK'],
   certificates: ['CERTIFICATE'],
   crypto: ['CRYPTO'],
-  other: ['REAL_ESTATE', 'OTHER'],
+  other: ['REAL_ESTATE', 'OTHER', 'FUND'],
 };
 
 export const parseTab = (value: string | null): InvestmentTab =>

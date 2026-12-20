@@ -58,7 +58,7 @@ export function Menu({ label, trigger, triggerClassName, items, header }: MenuPr
         {trigger}
       </button>
       {open && (
-        <div className="absolute end-0 top-full z-30 mt-2 flex w-60 flex-col rounded-md border border-line-default bg-bg-surface p-2 shadow-float">
+        <div className="absolute end-0 top-full z-30 mt-2 flex max-h-[min(70dvh,520px)] w-60 flex-col overflow-y-auto rounded-md border border-line-default bg-bg-surface p-2 shadow-float">
           {header}
           {items.map((item) => {
             const content = (

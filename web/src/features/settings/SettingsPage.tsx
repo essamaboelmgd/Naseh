@@ -27,6 +27,8 @@ import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor, patchMe, unwrap, type User } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { DataSettings } from './DataSettings';
+import { AuthenticationSettings } from './AuthenticationSettings';
+import { IdentitySettings } from './IdentitySettings';
 import { SettingRow } from './SettingRow';
 import { setBalancesHidden, setLocalTheme, useBalancesHidden, useLocalTheme } from './preferences';
 import { settingsCopy } from './settings-copy';
@@ -73,6 +75,8 @@ export function SettingsPage() {
           <ProfileForm user={user} planCode={me.data.subscription.planCode} copy={copy} />
           <Card id="security" className="scroll-mt-6 px-6 py-3">
             <CardHeader title={copy.security} />
+            <AuthenticationSettings />
+            <IdentitySettings />
             <SettingRow icon={Lock} title={copy.hide} note={copy.hideNote}>
               <Toggle label={copy.hide} checked={hidden} onChange={setBalancesHidden} />
             </SettingRow>

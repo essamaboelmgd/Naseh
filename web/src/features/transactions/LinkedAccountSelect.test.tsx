@@ -1,0 +1,52 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Account } from '@/lib/api/client';
+import { setBalancesHidden } from '@/features/settings/preferences';
+import { LinkedAccountSelect } from './LinkedAccountSelect';
+
+const accounts = [{ id: 'bank', name: 'Bank', balance: 123400, currency: 'EGP' }] as Account[];
+const methods = [
+  { id: 'insta', accountId: 'bank', name: 'InstaPay', institution: null },
+  { id: 'other', accountId: 'missing', name: 'Unavailable', institution: null },
+];
+
+afterEach(() => setBalancesHidden(false));
+
+describe('linked account selection', () => {
+  it('maps a payment method to its bank account and does not repeat the balance', () => {
+    const change = vi.fn();
+    render(
+      <LinkedAccountSelect
+        label="من حساب"
+        accounts={accounts}
+        methods={methods}
+        value="bank"
+        onChange={change}
+      />,
+    );
+    const select = screen.getByRole('combobox');
+    expect(screen.queryByText(/Unavailable/)).not.toBeInTheDocument();
+    expect(screen.getByText('InstaPay · Bank')).toBeInTheDocument();
+    expect(screen.getAllByText(/1,234/)).toHaveLength(1);
+    fireEvent.change(select, { target: { value: 'method:insta' } });
+    expect(change).toHaveBeenLastCalledWith('bank');
+    expect(select).toHaveValue('method:insta');
+    fireEvent.change(select, { target: { value: 'bank' } });
+    expect(select).toHaveValue('bank');
+  });
+
+  it('respects hidden balances', () => {
+    setBalancesHidden(true);
+    render(
+      <LinkedAccountSelect
+        label="من حساب"
+        accounts={accounts}
+        methods={methods}
+        value="bank"
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText(/1,234/)).not.toBeInTheDocument();
+    expect(screen.getByText(/••••/)).toBeInTheDocument();
+  });
+});

@@ -1,5 +1,110 @@
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
+وسائل الدفع المرتبطة|Linked payment methods
+صندوق استثمار|Investment fund
+صناديق استثمار|Investment funds
+قيم اليوم المختار|Amounts for the selected day
+ربط طرق الدخول|Link sign-in methods
+ربط الإيميل|Link email
+ربط رقم الموبايل|Link phone number
+ربط Google|Link Google
+تم ربط طريقة الدخول.|Sign-in method linked.
+اربط طريقة الدخول|Link sign-in method
+ترتيب الحسابات|Reorder accounts
+حرّك لفوق|Move up
+حرّك لتحت|Move down
+وسائل الدفع|Payment methods
+اربط وسيلة الدفع بحساب بنكي موجود. الرصيد يفضل في الحساب.|Link a payment method to an existing bank account. Its balance stays in the account.
+ضيف حساب بنكي الأول عشان تربط وسيلة دفع.|Add a bank account first to link a payment method.
+ضيف وسيلة دفع|Add payment method
+حذف وسيلة الدفع|Remove payment method
+تعديل وسيلة الدفع|Edit payment method
+اسم وسيلة الدفع|Payment method name
+الحساب البنكي المرتبط|Linked bank account
+الجهة (اختياري)|Institution (optional)
+بيانات الدخول غير صحيحة أو الجلسة انتهت.|Your sign-in details are invalid or your session has expired.
+المسودات|Drafts
+لو مش متصل، تقدر تحفظ مسودة عملية على الجهاز وتراجعها قبل إرسالها.|When offline, you can save a transaction draft on this device and review it before sending.
+فعّل إشعارات الجهاز من الإعدادات لو حابب تستقبل التذكيرات.|Enable device notifications in Settings to receive reminders.
+مفيش اتصال. اتأكد من النت وجرّب تاني.|No connection. Check your internet connection and try again.
+الكود غلط.|Invalid code.
+الكود خلص وقته. اطلب كود جديد.|The code expired. Request a new one.
+استنى شوية وجرّب تاني.|Wait a moment and try again.
+راجع البيانات اللي كتبتها.|Check the details you entered.
+الطريقة دي مش متاحة دلوقتي.|This sign-in method is currently unavailable.
+حصلت مشكلة. جرّب تاني.|Something went wrong. Try again.
+يلا بينا|Finish setup
+رصيد|Balance
+ · تقدر تكمل بعدين| · You can finish later
+الرقم|Digit
+مستشارك المالي اللي بيتكلم مصري. سجل دخولك وابدأ في دقيقة.|Your financial companion. Sign in to get started.
+سجّل برقم موبايلك وكمّل من مكان ما وقفت على التليفون.|Sign in with your phone to pick up where you left off.
+هنبعتلك كود من 6 أرقام في رسالة.|We will send a six-digit code by text.
+ابعتلي الكود|Send code
+غيّر الرقم|Change number
+بعتنا كود من 6 أرقام على|We sent a six-digit code to
+ثانية|seconds
+ابعت كود جديد|Send a new code
+ابعت الكود|Send code
+كمّل بـ|Continue with
+أو كمّل بـ|Or continue with
+تفاصيل يوم بيوم|Daily details
+الإجمالي المتراكم حتى اليوم المختار|Running totals through the selected day
+اختار اليوم|Choose a day
+جولة ناصح|Naseh tour
+تخطي|Skip
+تم|Done
+هنا هتشوف ملخص الدخل والصرف وتقدر تعرف المتاح للصرف.|See your income, spending and safe-to-spend amount here.
+ضيف حساباتك من صفحة الحسابات وراجع أرصدتها.|Add accounts from the Accounts page and review their balances.
+استخدم زر التسجيل لإضافة دخل أو مصروف أو تحويل ومراجعته قبل الحفظ.|Use the record button to add income, spending or a transfer and review it before saving.
+تابع الميزانيات والأهداف والمدفوعات من صفحات الخطة.|Follow budgets, goals and payments in the Plan pages.
+الدخول بكلمة المرور|Sign in with a password
+الدخول بالإيميل|Sign in with email
+الإيميل أو رقم الموبايل|Email or phone number
+الإيميل|Email
+كلمة المرور|Password
+كود التحقق بخطوتين|Two-step verification code
+كود التحقق أو الاسترداد|Authenticator or recovery code
+كود الاسترداد|Recovery code
+استخدم تطبيق التحقق|Use authenticator app
+استخدم كود الاسترداد|Use a recovery code
+اكتب الكود اللي وصلك على الإيميل.|Enter the code sent to your email.
+غيّر بيانات الدخول|Change sign-in details
+اكتب كود التحقق أو كود الاسترداد للمتابعة.|Enter an authenticator or recovery code to continue.
+إعداد كلمة المرور|Set password
+إعداد تطبيق التحقق|Set up authenticator
+إيقاف تطبيق التحقق|Disable authenticator
+أعد كلمة المرور|Confirm password
+كلمتا المرور مش متطابقتين.|Passwords do not match.
+تم حفظ التغيير.|Change saved.
+احفظ أكواد الاسترداد في مكان آمن. كل كود يُستخدم مرة واحدة.|Store recovery codes somewhere safe. Each code can be used once.
+جهّز تطبيق التحقق قبل بدء الإعداد.|Have your authenticator app ready before starting.
+أضف المفتاح ده لتطبيق التحقق، وبعدها اكتب الكود من التطبيق.|Enter this key in your authenticator app, then enter its code.
+سجّل خروج وادخل تاني قبل تغيير إعدادات الأمان.|Sign out and sign in again before changing security settings.
+استخدم 10 حروف على الأقل.|Use at least 10 characters.
+اختار البنوك والمحافظ اللي معاك واكتب رصيد كل حساب. تقدر تضيف حسابات بعدين.|Choose your banks and wallets and enter each balance. You can add accounts later.
+اكتب الرصيد، حتى لو صفر.|Enter the balance, even if it is zero.
+اكتب اسم للحساب.|Enter an account name.
+اكتب رصيد صحيح.|Enter a valid balance.
+مرتبك بينزل يوم كام؟|Which day do you get paid?
+لو دخلك مش ثابت سيبها زي ما هي.|Leave this unchanged if your income is irregular.
+يوم|Day
+مش ثابت|Irregular
+نقدي|Cash
+البنك الأهلي|National Bank of Egypt
+بنك مصر|Banque Misr
+إنستاباي|InstaPay
+فودافون كاش|Vodafone Cash
+بطاقة ائتمان|Credit card
++ حساب تاني|Other account
+عليك كام؟|Amount owed
+رصيدك كام؟|Balance
+جنيه مصري|Egyptian pound
+دولار أمريكي|US dollar
+ريال سعودي|Saudi riyal
+درهم إماراتي|UAE dirham
+دينار كويتي|Kuwaiti dinar
+يورو|Euro
 عملات أخرى|Other currencies
 القيم دي مش محسوبة في الإجمالي لعدم تحويل العملات.|These amounts are excluded from the total because currencies are not converted.
 أصول|Assets

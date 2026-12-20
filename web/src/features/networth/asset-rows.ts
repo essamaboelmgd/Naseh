@@ -24,6 +24,7 @@ const HREF: Record<AssetClass, string> = {
   GOLD: '/gold',
   CASH_BANK: '/accounts',
   CERTIFICATE: '/investments?tab=certificates',
+  FUND: '/investments?tab=other',
   STOCK: '/investments?tab=stocks',
   CRYPTO: '/investments?tab=crypto',
   REAL_ESTATE: '/investments?tab=other',

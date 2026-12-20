@@ -1,5 +1,9 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/cn';
+import { useTranslation } from '@/lib/i18n/useTranslation';
+
+const digitsOnly = (value: string) =>
+  value.replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660)).replace(/\D/g, '');
 
 interface CodeInputProps {
   value: string;
@@ -20,6 +24,7 @@ export function CodeInput({
   autoFocus,
   label,
 }: CodeInputProps) {
+  const { t } = useTranslation();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const digits = Array.from({ length }, (_, index) => value[index] ?? '');
 
@@ -27,7 +32,7 @@ export function CodeInput({
     inputs.current[Math.max(0, Math.min(length - 1, index))]?.focus();
 
   const write = (index: number, typed: string) => {
-    const clean = typed.replace(/\D/g, '');
+    const clean = digitsOnly(typed);
     if (!clean) return;
     const next = (value.slice(0, index) + clean + value.slice(index + clean.length)).slice(
       0,
@@ -44,13 +49,19 @@ export function CodeInput({
       onChange(value.slice(0, Math.max(0, target)) + value.slice(target + 1));
       focus(target);
     }
-    if (event.key === 'ArrowLeft') focus(index + 1);
-    if (event.key === 'ArrowRight') focus(index - 1);
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      focus(index + 1);
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      focus(index - 1);
+    }
   };
 
   const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
-    const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, length);
+    const pasted = digitsOnly(event.clipboardData.getData('text')).slice(0, length);
     if (pasted) {
       onChange(pasted);
       focus(pasted.length);
@@ -71,7 +82,7 @@ export function CodeInput({
           maxLength={length}
           disabled={disabled}
           autoFocus={autoFocus && index === 0}
-          aria-label={`الرقم ${index + 1}`}
+          aria-label={`${t('الرقم')} ${index + 1}`}
           aria-invalid={invalid || undefined}
           onChange={(event) => {
             write(index, event.target.value.slice(digit ? 1 : 0) || event.target.value);

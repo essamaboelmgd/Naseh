@@ -85,6 +85,7 @@ const MESSAGES: Record<string, string> = {
   TRIAL_UNAVAILABLE: 'الفترة التجريبية متاحة مرة واحدة بس.',
   PROVIDER_DISABLED: 'الطريقة دي مش متاحة دلوقتي.',
   FORBIDDEN: 'مش مسموح لك تعمل كده.',
+  UNAUTHENTICATED: 'بيانات الدخول غير صحيحة أو الجلسة انتهت.',
 };
 
 export function messageFor(error: unknown): string {

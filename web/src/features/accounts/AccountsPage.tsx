@@ -14,6 +14,8 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { messageFor } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 import { AccountDialog } from './AccountDialog';
+import { AccountOrderDialog } from './AccountOrderDialog';
+import { PaymentMethodsPanel } from './PaymentMethodsPanel';
 import { AccountsOverview } from './AccountsOverview';
 
 export function AccountsPage() {
@@ -21,6 +23,7 @@ export function AccountsPage() {
   const record = useRecord();
   const [showArchived, setShowArchived] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   const accounts = useAccounts(showArchived);
   const desktop = useMediaQuery('(min-width: 1024px)');
 
@@ -84,6 +87,11 @@ export function AccountsPage() {
       )}
 
       <div className="mt-5">
+        {list.filter((account) => !account.archived).length > 1 && (
+          <Button variant="secondary" onClick={() => setOrdering(true)}>
+            {tr('ترتيب الحسابات')}
+          </Button>
+        )}
         <Checkbox
           label={tr('اعرض الحسابات المؤرشفة')}
           checked={showArchived}
@@ -92,6 +100,10 @@ export function AccountsPage() {
           }}
         />
       </div>
+      <PaymentMethodsPanel
+        accounts={list.filter((account) => !account.archived && account.kind === 'BANK')}
+      />
+      {ordering && <AccountOrderDialog accounts={list} onClose={() => setOrdering(false)} />}
 
       {adding && (
         <AccountDialog

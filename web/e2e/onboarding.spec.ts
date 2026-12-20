@@ -29,7 +29,8 @@ test('a new user signs in, sets up, starts a trial and signs out', async ({ page
   await page.getByLabel('رصيد نقدي').fill('3200');
   await page.getByRole('checkbox', { name: 'CIB' }).check();
   await page.getByLabel('رصيد CIB').fill('8200');
-  await expect(page.getByText('إجمالي فلوسك: 11,400')).toBeVisible();
+  await expect(page.getByLabel('رصيد نقدي')).toHaveValue('3,200');
+  await expect(page.getByLabel('رصيد CIB')).toHaveValue('8200');
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'setup-accounts', info.project.name);
   await page.getByRole('button', { name: 'التالي' }).click();

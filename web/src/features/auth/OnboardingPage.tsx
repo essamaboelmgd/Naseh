@@ -7,18 +7,10 @@ import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Field';
 import { Logo } from '@/components/ui/Logo';
 import { PageSpinner } from '@/components/ui/Spinner';
-import { currencyLabel } from '@/features/finance/labels';
 import { CURRENCIES, SALARY_DAYS } from '@/features/settings/options';
 import { messageFor } from '@/lib/api/client';
-import { formatAmount } from '@/lib/format';
 import { AccountPicker } from './AccountPicker';
-import {
-  draftError,
-  draftOf,
-  selectedChoices,
-  typedTotal,
-  type Drafts,
-} from './onboarding-accounts';
+import { draftError, draftOf, selectedChoices, type Drafts } from './onboarding-accounts';
 import { useMe } from './session-hooks';
 import { SetupCard } from './SetupCard';
 import { useFinishSetup } from './use-finish-setup';
@@ -38,8 +30,7 @@ const STEPS = [
   },
   {
     title: 'فلوسك فين؟',
-    description:
-      'اختار البنوك والمحافظ اللي معاك وحط رصيدها التقريبي. ناصح هيظبطه من الرسايل بعدين.',
+    description: 'اختار البنوك والمحافظ اللي معاك واكتب رصيد كل حساب. تقدر تضيف حسابات بعدين.',
     note: ' · تقدر تكمل بعدين',
   },
   {
@@ -116,7 +107,7 @@ function OnboardingForm({ initialName }: { initialName: string }) {
                   onChange={(event) => {
                     setCurrency(event.target.value);
                   }}
-                  options={CURRENCIES}
+                  options={CURRENCIES.map(({ value, label }) => ({ value, label: tr(label) }))}
                 />
               </div>
             )}
@@ -135,26 +126,28 @@ function OnboardingForm({ initialName }: { initialName: string }) {
             {step === 2 && (
               <div className="max-w-[340px]">
                 <Select
-                  label="مرتبك بينزل يوم كام؟"
+                  label={tr('مرتبك بينزل يوم كام؟')}
                   name="salaryDay"
-                  hint="لو دخلك مش ثابت سيبها زي ما هي."
+                  hint={tr('لو دخلك مش ثابت سيبها زي ما هي.')}
                   value={salaryDay}
                   onChange={(event) => {
                     setSalaryDay(event.target.value);
                   }}
-                  options={SALARY_DAYS}
+                  options={SALARY_DAYS.map(({ value, label }) => ({
+                    value,
+                    label: value ? tr('يوم') + ' ' + value : tr(label),
+                  }))}
                 />
               </div>
             )}
 
-            <ErrorNote message={accountError ?? (finish.error ? messageFor(finish.error) : null)} />
+            <ErrorNote
+              message={
+                accountError ? tr(accountError) : finish.error ? messageFor(finish.error) : null
+              }
+            />
 
             <div className="flex flex-wrap items-center justify-end gap-3">
-              {step === 1 && (
-                <p className="me-auto basis-full text-h3 sm:basis-auto">
-                  {tr('إجمالي فلوسك:')} {formatAmount(typedTotal(drafts))} {currencyLabel(currency)}
-                </p>
-              )}
               {step > 0 && (
                 <Button
                   variant="secondary"
@@ -171,11 +164,11 @@ function OnboardingForm({ initialName }: { initialName: string }) {
               <Button
                 type="submit"
                 size="lg"
-                icon={<ChevronLeft aria-hidden />}
+                icon={<ChevronLeft className="ltr:rotate-180" aria-hidden />}
                 loading={finish.isPending}
                 disabled={name.trim().length < 2}
               >
-                {last ? 'يلا بينا' : tr('التالي')}
+                {last ? tr('يلا بينا') : tr('التالي')}
               </Button>
             </div>
           </SetupCard>

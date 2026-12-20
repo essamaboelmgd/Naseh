@@ -31,7 +31,7 @@ export function DetailShell({
           to={backTo}
           className="inline-flex items-center gap-2 text-caption-medium text-ink-600 hover:text-ink-900"
         >
-          <ArrowRight className="size-4" aria-hidden />
+          <ArrowRight className="size-4 ltr:rotate-180" aria-hidden />
           {backLabel}
         </Link>
         {actions && (

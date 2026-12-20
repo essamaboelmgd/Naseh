@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { createServer } from 'vite';
 
-const dist = resolve('dist');
+const dist = resolve(process.env.NASEH_WEB_BUILD_STAGING === '1' ? 'dist-next' : 'dist');
 const template = await readFile(resolve(dist, 'index.html'), 'utf8');
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 

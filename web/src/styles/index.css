@@ -87,9 +87,9 @@ html[data-theme='dark'] .bg-brand-500.text-white:hover {
   }
 }
 
-/* The green hero surface: Figma gradient brand/400 to brand/500. */
+/* Keep the brand gradient readable with white text in both themes. */
 @utility bg-hero {
-  background-image: linear-gradient(149deg, var(--color-brand-400) 0%, var(--color-brand-500) 71%);
+  background-image: linear-gradient(149deg, #076f49 0%, #075638 71%);
 }
 
 /* On phones the recording sheet's fields are rows of one soft list, label beside value. */

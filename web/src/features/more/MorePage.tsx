@@ -1,5 +1,7 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
-import { LogOut, PiggyBank, Shield, HandCoins } from 'lucide-react';
+import { CircleHelp, LogOut, PiggyBank, Shield, HandCoins } from 'lucide-react';
+import { useState } from 'react';
+import { WelcomeTour } from '@/features/home/WelcomeTour';
 import { ACCOUNT_MENU } from '@/app/nav';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
@@ -11,6 +13,7 @@ export function MorePage() {
   const { t: tr } = useTranslation();
   const me = useMe();
   const signOut = useSignOut();
+  const [tour, setTour] = useState(false);
   const links = [
     { to: '/budgets', label: 'الميزانيات', icon: PiggyBank },
     { to: '/debts', label: 'الديون', icon: HandCoins },
@@ -26,6 +29,16 @@ export function MorePage() {
         ))}
         <button
           type="button"
+          onClick={() => setTour(true)}
+          className="flex h-16 items-center gap-3 px-5 text-start hover:bg-bg-soft"
+        >
+          <span className="grid size-10 place-items-center rounded-full bg-bg-soft">
+            <CircleHelp className="size-5" aria-hidden />
+          </span>
+          <span className="text-body-strong">{tr('جولة ناصح')}</span>
+        </button>
+        <button
+          type="button"
           onClick={() => void signOut()}
           className="flex h-16 items-center gap-3 px-5 text-start text-danger-500 hover:bg-danger-50"
         >
@@ -35,6 +48,7 @@ export function MorePage() {
           <span className="text-body-strong">{tr('خروج')}</span>
         </button>
       </Card>
+      <WelcomeTour open={tour} onClose={() => setTour(false)} />
     </>
   );
 }

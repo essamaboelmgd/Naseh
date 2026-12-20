@@ -2,7 +2,16 @@ import { withFinancialKey } from './financial-key';
 import { client } from './generated/client.gen';
 import { session } from './session';
 
-const NO_RETRY = ['/v1/auth/refresh', '/v1/auth/otp/', '/v1/auth/google', '/v1/auth/logout'];
+const NO_RETRY = [
+  '/v1/auth/refresh',
+  '/v1/auth/otp/',
+  '/v1/auth/google',
+  '/v1/auth/logout',
+  '/v1/auth/password/',
+  '/v1/auth/email/',
+  '/v1/auth/totp/',
+  '/v1/auth/link/',
+];
 
 export async function fetchWithRefresh(
   input: RequestInfo | URL,

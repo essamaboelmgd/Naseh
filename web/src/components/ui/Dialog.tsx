@@ -60,7 +60,6 @@ export function Dialog({
           <header
             className={cn(
               'flex items-center justify-between gap-4 px-5 pt-3 pb-[18px] sm:px-7 sm:pt-7',
-              phoneSheet && 'max-sm:sr-only',
             )}
           >
             <h2 id={titleId} className="text-h2">
@@ -72,7 +71,7 @@ export function Dialog({
               onClick={onClose}
               className="grid size-10 place-items-center rounded-full text-ink-900 hover:bg-bg-soft"
             >
-              <X className="size-5" />
+              <X className="size-5" aria-hidden />
             </button>
           </header>
           <div

@@ -6,6 +6,8 @@ import { AreaChart } from '@/features/finance/AreaChart';
 import type { Dashboard } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatAmount, formatCount } from '@/lib/format';
+import { useBalancesHidden } from '@/features/settings/preferences';
+import { DailyOverview } from './DailyOverview';
 
 type View = 'spending' | 'income';
 
@@ -30,6 +32,7 @@ const tabClass = (active: boolean) =>
 export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
   const { t: tr, dates, currency: currencyName, locale } = useTranslation();
   const [view, setView] = useState<View>('spending');
+  const hidden = useBalancesHidden();
   const { period, daily, currency } = dashboard;
   const figures = dashboard[view];
   const title = tr(view === 'spending' ? 'صرفك الشهر ده' : 'دخلك الشهر ده');
@@ -65,32 +68,39 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
         <p className="text-body-strong text-white/85">{title}</p>
         <p className="tabular flex items-baseline gap-2.5 font-bold">
           <span dir="ltr" className="text-[48px] leading-[1.1] tracking-[-0.02em] lg:text-[64px]">
-            {formatAmount(figures.total)}
+            {hidden ? '••••' : formatAmount(figures.total)}
           </span>
           <span className="text-h2 text-white/85">{currencyName(currency)}</span>
         </p>
-        <Change
-          percent={figures.changePercent}
-          previous={dates.monthName(
-            new Date(new Date(period.start).getTime() - 86_400_000).toISOString(),
-          )}
-        />
+        {!hidden && (
+          <Change
+            percent={figures.changePercent}
+            previous={dates.monthName(
+              new Date(new Date(period.start).getTime() - 86_400_000).toISOString(),
+            )}
+          />
+        )}
       </div>
 
-      <AreaChart
-        variant="onBrand"
-        className="h-[96px] w-full lg:mt-auto lg:h-[150px]"
-        values={daily.map((day) => day[view])}
-        label={
-          locale === 'en'
-            ? `${title} by day from ${dates.shortDate(period.start)}`
-            : `${title} يوم بيوم من ${dates.shortDate(period.start)}`
-        }
-      />
-      <div className="flex w-full justify-between text-micro text-white lg:hidden">
-        <span>{dates.shortDate(period.start)}</span>
-        {last && <span>{dates.shortDate(last.date)}</span>}
-      </div>
+      {!hidden && daily.length > 0 && (
+        <AreaChart
+          variant="onBrand"
+          className="h-[96px] w-full lg:mt-auto lg:h-[150px]"
+          values={daily.map((day) => day[view])}
+          label={
+            locale === 'en'
+              ? `${title}, running total by day`
+              : `${title}، الإجمالي المتراكم يوم بيوم`
+          }
+        />
+      )}
+      {!hidden && daily.length > 0 && (
+        <div dir="ltr" className="flex w-full justify-between text-micro text-white">
+          <span>{daily[0] && dates.key(daily[0].date)}</span>
+          {last && <span>{dates.key(last.date)}</span>}
+        </div>
+      )}
+      <DailyOverview daily={daily} currency={currency} />
     </section>
   );
 }

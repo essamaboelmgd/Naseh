@@ -1,21 +1,20 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import type { Locale } from '@/lib/i18n/translations';
-import { Input, Select } from '@/components/ui/Field';
+import { Input } from '@/components/ui/Field';
+import { useQuery } from '@tanstack/react-query';
+import { getPaymentMethods } from '@/features/accounts/account-management-api';
+import { FINANCE } from '@/features/finance/hooks';
+import { LinkedAccountSelect } from './LinkedAccountSelect';
 import { useTransferFee } from '@/features/finance/hooks';
 import { ACCOUNT_ICONS } from '@/features/finance/icon-maps';
 import { currencyLabel } from '@/features/finance/labels';
 import { useBalancesHidden } from '@/features/settings/preferences';
-import type { Account, TransferFee } from '@/lib/api/client';
+import type { TransferFee } from '@/lib/api/client';
 import { formatAmount, formatPercent, toPoundsText } from '@/lib/format';
 import { DateField } from './DateField';
 import type { TransactionForm } from './use-transaction-form';
 
 const BASIS_POINTS_PER_PERCENT = 100;
-
-const option = (account: Account, hidden: boolean) => ({
-  value: account.id,
-  label: `${account.name} · ${hidden ? '••••' : formatAmount(account.balance)} ${currencyLabel(account.currency)}`,
-});
 
 /** "إنستاباي بياخد 0.1% (من 0.5 لحد 20 ج.م): 5 ج.م على المبلغ ده." */
 function feeNote(quote: TransferFee, locale: Locale) {
@@ -37,45 +36,41 @@ function feeNote(quote: TransferFee, locale: Locale) {
   return `إنستاباي بياخد${rate}${bounds}: ${toPoundsText(quote.fee)} ج.م على المبلغ ده.`;
 }
 
-const CHOOSE = { value: '', label: 'اختار حساب' };
-
 export function AccountFields({ form }: { form: TransactionForm }) {
   const { t: translateCopy } = useTranslation();
-  const hidden = useBalancesHidden();
   const { state, set, errors, accounts, accountId, from, wordsOnly } = form;
   const Icon = ACCOUNT_ICONS[from?.kind ?? 'CASH'];
   const transfer = state.type === 'TRANSFER';
+  const methods = useQuery({
+    queryKey: [FINANCE, 'payment-methods'],
+    queryFn: getPaymentMethods,
+    enabled: !wordsOnly,
+  });
   return (
     <div className="grid sm:grid-cols-2 sm:gap-3">
       {!wordsOnly && (
-        <Select
-          label={state.type === 'INCOME' ? translateCopy('على حساب') : translateCopy('من حساب')}
+        <LinkedAccountSelect
+          label={state.type === 'INCOME' ? translateCopy('إلى حساب') : translateCopy('من حساب')}
           icon={<Icon aria-hidden />}
           addon={currencyLabel(from?.currency ?? 'EGP')}
           value={accountId}
+          accounts={accounts}
+          methods={methods.data?.paymentMethods ?? []}
           error={errors.accountId}
-          options={[
-            ...(accountId ? [] : [CHOOSE]),
-            ...accounts.map((account) => option(account, hidden)),
-          ]}
-          onChange={(event) => {
-            set('accountId', event.target.value);
+          onChange={(id) => {
+            set('accountId', id);
           }}
         />
       )}
       {!wordsOnly && transfer && (
-        <Select
+        <LinkedAccountSelect
           label={translateCopy('إلى حساب')}
           value={state.toAccountId}
           error={errors.toAccountId}
-          options={[
-            CHOOSE,
-            ...accounts
-              .filter((item) => item.id !== accountId)
-              .map((account) => option(account, hidden)),
-          ]}
-          onChange={(event) => {
-            set('toAccountId', event.target.value);
+          accounts={accounts.filter((item) => item.id !== accountId)}
+          methods={methods.data?.paymentMethods ?? []}
+          onChange={(id) => {
+            set('toAccountId', id);
           }}
         />
       )}

@@ -30,6 +30,32 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={active ? 0 : -1}
+            onKeyDown={(event) => {
+              const index = options.findIndex((item) => item.value === value);
+              const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+              const delta =
+                event.key === 'ArrowDown'
+                  ? 1
+                  : event.key === 'ArrowUp'
+                    ? -1
+                    : event.key === 'ArrowRight'
+                      ? rtl
+                        ? -1
+                        : 1
+                      : event.key === 'ArrowLeft'
+                        ? rtl
+                          ? 1
+                          : -1
+                        : 0;
+              if (!delta) return;
+              event.preventDefault();
+              const next = options[(index + delta + options.length) % options.length];
+              if (!next) return;
+              onChange(next.value);
+              const buttons = event.currentTarget.parentElement?.querySelectorAll('button');
+              buttons?.[(index + delta + options.length) % options.length]?.focus();
+            }}
             onClick={() => {
               onChange(option.value);
             }}

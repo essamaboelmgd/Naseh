@@ -55,7 +55,7 @@ export function Input({ label, hint, error, addon, icon, className, ...rest }: I
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             className={cn(
-              'h-full min-w-0 flex-1 bg-transparent text-body text-ink-900 outline-none placeholder:text-ink-400',
+              'h-full min-w-0 flex-1 bg-transparent text-body text-ink-900 outline-none placeholder:text-ink-600',
               className,
             )}
             {...rest}
@@ -76,6 +76,7 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   hint?: string;
   error?: string | undefined;
   options: readonly { value: string; label: string }[];
+  groups?: readonly { label: string; options: readonly { value: string; label: string }[] }[];
   icon?: ReactNode;
   /** A unit shown where the arrow would be. */
   addon?: ReactNode;
@@ -86,6 +87,7 @@ export function Select({
   hint,
   error,
   options,
+  groups,
   icon,
   addon,
   className,
@@ -107,10 +109,29 @@ export function Select({
             {...rest}
           >
             {options.map((option) => (
-              <option key={option.value} value={option.value}>
+              <option
+                key={option.value}
+                value={option.value}
+                className="bg-bg-surface text-ink-900"
+              >
                 {option.label}
               </option>
             ))}
+            {groups
+              ?.filter((group) => group.options.length > 0)
+              .map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.options.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                      className="bg-bg-surface text-ink-900"
+                    >
+                      {option.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
           </select>
           <span
             aria-hidden

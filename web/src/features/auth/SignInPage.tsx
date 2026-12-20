@@ -5,10 +5,14 @@ import { Link } from 'react-router';
 import { Logo, LogoMark } from '@/components/ui/Logo';
 import { BrandPanel } from './BrandPanel';
 import { CodeStep } from './CodeStep';
+import { CredentialsStep, type CredentialMethod } from './CredentialsStep';
 import { PhoneStep } from './PhoneStep';
 import { SignInOptions } from './SignInOptions';
 
-type Step = { name: 'phone' } | { name: 'code'; phone: string; resendAt: number };
+type Step =
+  | { name: 'phone' }
+  | { name: 'code'; phone: string; resendAt: number }
+  | { name: 'credentials'; method: CredentialMethod };
 
 /** A green welcome card on phones, a plain heading beside the brand panel on desktop. */
 function Welcome() {
@@ -21,10 +25,10 @@ function Welcome() {
         <span className="lg:hidden">{tr('في ناصح')}</span>
       </h1>
       <p className="max-w-[300px] text-body text-white/90 lg:hidden">
-        مستشارك المالي اللي بيتكلم مصري. سجل دخولك وابدأ في دقيقة.
+        {tr('مستشارك المالي اللي بيتكلم مصري. سجل دخولك وابدأ في دقيقة.')}
       </p>
       <p className="hidden text-body text-ink-600 lg:block">
-        سجّل برقم موبايلك وكمّل من مكان ما وقفت على التليفون.
+        {tr('سجّل برقم موبايلك وكمّل من مكان ما وقفت على التليفون.')}
       </p>
     </div>
   );
@@ -59,9 +63,15 @@ export function SignInPage() {
               />
             </div>
             <div className="lg:-mt-2">
-              <SignInOptions />
+              <SignInOptions onMethod={(method) => setStep({ name: 'credentials', method })} />
             </div>
           </div>
+        ) : step.name === 'credentials' ? (
+          <CredentialsStep
+            key={step.method}
+            method={step.method}
+            onBack={() => setStep({ name: 'phone' })}
+          />
         ) : (
           <div className="flex flex-col gap-8">
             <Logo className="self-center lg:hidden" />

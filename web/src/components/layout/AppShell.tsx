@@ -1,4 +1,4 @@
-import { Plus, Search, type LucideIcon } from 'lucide-react';
+import { Ellipsis, Plus, Search, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
@@ -52,7 +52,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
               <Link
                 key={item.to}
                 to={item.to}
-                aria-current={active ? 'page' : undefined}
+                aria-current={active ? (pathname === item.to ? 'page' : 'location') : undefined}
                 className={cn(
                   'flex h-[37px] items-center rounded-pill px-4 whitespace-nowrap transition-colors',
                   active
@@ -79,6 +79,19 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
         </div>
       </header>
 
+      {pathname !== '/' && (
+        <header className="flex items-center justify-between px-5 pt-4 lg:hidden print:hidden">
+          <Link to="/" aria-label={t('الرئيسية')}>
+            <Logo />
+          </Link>
+          {pathname !== '/more' && (
+            <Link to="/more" aria-label={t('المزيد')} className={circle}>
+              <Ellipsis className="size-5" aria-hidden />
+            </Link>
+          )}
+        </header>
+      )}
+
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 pt-5 lg:px-8 lg:pb-10 print:max-w-none print:p-0">
         <Outlet />
       </main>
@@ -88,7 +101,12 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
         className="fixed inset-x-[18px] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 mx-auto flex h-[68px] max-w-[420px] items-center rounded-pill border border-line-default bg-bg-surface px-2 shadow-float lg:hidden print:hidden"
       >
         {bottomNav.slice(0, half).map((item) => (
-          <BottomLink key={item.to} item={item} active={isActive(item, pathname)} />
+          <BottomLink
+            key={item.to}
+            item={item}
+            active={isActive(item, pathname)}
+            exact={item.to === pathname}
+          />
         ))}
         {onRecord && (
           <div className="flex flex-1 justify-center">
@@ -103,22 +121,35 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
           </div>
         )}
         {bottomNav.slice(half).map((item) => (
-          <BottomLink key={item.to} item={item} active={isActive(item, pathname)} />
+          <BottomLink
+            key={item.to}
+            item={item}
+            active={isActive(item, pathname)}
+            exact={item.to === pathname}
+          />
         ))}
       </nav>
     </div>
   );
 }
 
-function BottomLink({ item, active }: { item: BottomItem; active: boolean }) {
+function BottomLink({
+  item,
+  active,
+  exact,
+}: {
+  item: BottomItem;
+  active: boolean;
+  exact: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <Link
       to={item.to}
-      aria-current={active ? 'page' : undefined}
+      aria-current={active ? (exact ? 'page' : 'location') : undefined}
       className={cn(
         'flex h-full flex-1 flex-col items-center justify-center gap-1 text-micro whitespace-nowrap',
-        active ? 'font-semibold text-ink-900' : 'text-ink-400',
+        active ? 'font-semibold text-ink-900' : 'text-ink-600',
       )}
     >
       <item.icon className="size-6" aria-hidden />

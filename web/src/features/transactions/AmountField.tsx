@@ -24,6 +24,7 @@ export function AmountField({ value, currency, error, hint, onChange }: AmountFi
         <input
           id={id}
           inputMode="decimal"
+          dir="ltr"
           autoFocus
           autoComplete="off"
           placeholder="0"
@@ -32,7 +33,7 @@ export function AmountField({ value, currency, error, hint, onChange }: AmountFi
           aria-describedby={`${id}-hint`}
           style={{ width: `${Math.max(1, value.length) + 0.2}ch` }}
           className={cn(
-            'tabular max-w-64 bg-transparent text-center text-number-xl outline-none placeholder:text-ink-400',
+            'tabular max-w-64 rounded-sm bg-transparent text-center text-number-xl outline-none placeholder:text-ink-600 focus-visible:outline-2 focus-visible:outline-brand-600',
             error && 'text-danger-500',
           )}
           onChange={(event) => {
@@ -43,7 +44,7 @@ export function AmountField({ value, currency, error, hint, onChange }: AmountFi
       </div>
       <div
         id={`${id}-hint`}
-        className={cn('text-caption', error ? 'text-danger-500' : 'text-ink-400')}
+        className={cn('text-caption', error ? 'text-danger-500' : 'text-ink-600')}
       >
         {error ?? hint}
       </div>

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-next/
 coverage/
 .env
 .env.*
@@ -18,6 +19,8 @@ server/.pgdata-test/
 web/test-results/
 web/playwright-report/
 web/blob-report/
+web/dist-next/
+web/dist-old/
 
 # flutter
 mobile/.dart_tool/

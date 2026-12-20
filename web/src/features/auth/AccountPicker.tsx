@@ -68,7 +68,7 @@ function Tile({ choice, draft, currency, onChange }: TileProps) {
         <input
           type="checkbox"
           className="absolute inset-0 cursor-pointer appearance-none rounded-[18px] outline-none"
-          aria-label={label}
+          aria-label={tr(label)}
           checked={selected}
           onChange={(event) => {
             onChange({ ...draft, selected: event.target.checked });
@@ -98,17 +98,17 @@ function Tile({ choice, draft, currency, onChange }: TileProps) {
         />
       ) : (
         <span aria-hidden className="text-body-strong">
-          {label}
+          {tr(label)}
         </span>
       )}
 
       {selected ? (
         <span className="flex w-full items-center gap-1 text-caption-medium">
           <input
-            aria-label={`رصيد ${label}`}
+            aria-label={`${tr('رصيد')} ${tr(label)}`}
             inputMode="decimal"
             dir="ltr"
-            placeholder={choice.kind === 'CREDIT_CARD' ? 'عليك كام؟' : 'رصيدك كام؟'}
+            placeholder={tr(choice.kind === 'CREDIT_CARD' ? 'عليك كام؟' : 'رصيدك كام؟')}
             className={`${inlineInput} field-sizing-content max-w-[80%] text-right`}
             value={draft.balance}
             onChange={(event) => {

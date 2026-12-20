@@ -14,6 +14,7 @@ const GOLD_COLOR = '#F2B632';
 const COLORS: Record<NetWorthAllocation['class'], string> = {
   GOLD: GOLD_COLOR,
   CERTIFICATE: 'var(--color-info-500)',
+  FUND: 'var(--color-violet-500)',
   CASH_BANK: 'var(--color-brand-500)',
   STOCK: 'var(--color-violet-600)',
   CRYPTO: 'var(--color-violet-600)',

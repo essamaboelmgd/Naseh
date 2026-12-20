@@ -51,7 +51,7 @@ export function PhoneStep({
       <FieldShell
         roomy
         label={tr('رقم الموبايل')}
-        hint="هنبعتلك كود من 6 أرقام في رسالة."
+        hint={tr('هنبعتلك كود من 6 أرقام في رسالة.')}
         error={fieldError}
       >
         {({ id, describedBy, invalid }) => (
@@ -93,11 +93,11 @@ export function PhoneStep({
         type="submit"
         size="lg"
         block
-        icon={<ChevronLeft aria-hidden />}
+        icon={<ChevronLeft className="ltr:rotate-180" aria-hidden />}
         loading={request.isPending}
         disabled={phone.trim().length < 10}
       >
-        ابعتلي الكود
+        {tr('ابعتلي الكود')}
       </Button>
     </form>
   );

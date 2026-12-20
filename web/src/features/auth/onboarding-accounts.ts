@@ -100,15 +100,10 @@ function openingBalance(choice: AccountChoice, draft: AccountDraft) {
 
 export function draftError(choice: AccountChoice, draft: AccountDraft) {
   if (choice.custom && draft.name.trim().length < 2) return 'اكتب اسم للحساب.';
+  if (!draft.balance.trim()) return 'اكتب الرصيد، حتى لو صفر.';
   if (openingBalance(choice, draft) === null) return 'اكتب رصيد صحيح.';
   return null;
 }
-
-/** Echoes what was typed so far; what a card owes is not part of «فلوسك». */
-export const typedTotal = (drafts: Drafts) =>
-  selectedChoices(drafts)
-    .filter((choice) => choice.kind !== 'CREDIT_CARD')
-    .reduce((sum, choice) => sum + (signedPounds(draftOf(drafts, choice.key).balance) ?? 0), 0);
 
 export function toNewAccount(
   choice: AccountChoice,

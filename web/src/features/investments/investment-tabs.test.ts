@@ -18,6 +18,7 @@ describe('investment tabs', () => {
 
   it('groups real estate and other assets together', () => {
     expect(inTab(holding('REAL_ESTATE'), 'other')).toBe(true);
-    expect(kindsFor('other')).toBe('REAL_ESTATE,OTHER');
+    expect(inTab(holding('FUND'), 'other')).toBe(true);
+    expect(kindsFor('other')).toBe('REAL_ESTATE,OTHER,FUND');
   });
 });
