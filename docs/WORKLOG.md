@@ -1,5 +1,13 @@
 # Naseh work log
 
+## 2026-12-20 · Codex · Plan and phone layout follow-up
+
+- Added web controls for custom plan percentages and investment share, with validation and explicit allocation on save. Existing custom settings now survive a save of unrelated fields.
+- The plan timeline distinguishes received income from the unreceived forecast, and labels goal allocations without implying a bank transfer. Mobile timeline copy follows the same meaning.
+- Kept dialog headers and actions visible while scrolling, and fitted the daily-review indicators to narrow screens.
+- Server build, both type checks and lint passed. Focused server tests passed 37, web form tests passed 5, Playwright passed 4 across phone and desktop, and focused Flutter tests passed 20. Dart analysis passed.
+- External sign-in, push and Naseh service configuration still depend on provider credentials. No provider credentials were added.
+
 ## 2026-12-20 · Codex · Live browser review
 
 - Verified the deployed revision, static index, API health and OpenAPI. PM2 reported the API online.
