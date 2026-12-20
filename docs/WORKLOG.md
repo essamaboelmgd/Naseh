@@ -6,7 +6,9 @@
 - Added isolated, expiring demo accounts. The production API uses the demo code only for these accounts. Regular accounts retain their normal authentication.
 - Updated web and mobile screens using the Figma design language. Added local Android receipt recognition and on-device voice capture where the device supports it.
 - The server integration suite passed 534 tests. Web unit tests passed 232 tests. Mobile analysis passed and 18 focused mobile tests passed. Android Kotlin compilation passed.
-- The local browser test initially could not start because its Playwright browser was missing. Browser verification and the deployment results are recorded below when available.
+- Installed the missing Playwright browser and reran the finance and onboarding flows. All 12 checks passed across phone, tablet and desktop.
+- Deployed revision `c397db0` to the production API and static web host. The live index matched the staged build, API health and OpenAPI returned 200, and the web origin passed CORS. The previous static build and private backups were retained.
+- GitHub CI passed Server, Web, Mobile and generated-file checks. Published `v0.1.3` with the signed Android APK and app bundle after the release build succeeded.
 - Owner testing steps live in `docs/FEEDBACK-TESTING.md`. Production configuration and disabling demo access are documented in `docs/PRODUCTION-TEST-ACCESS.md`.
 - Real SMS delivery, Google and email provider configuration, device-specific speech and OCR checks, and the remaining limitations in `docs/FEEDBACK-REVIEW.md` still need verification or setup.
 
