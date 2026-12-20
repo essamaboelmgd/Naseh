@@ -1,5 +1,45 @@
 # Naseh work log
 
+## 2026-12-20 · Codex · Feedback fixes and production handoff
+
+- Fixed authentication and linked identities, account ordering and payment methods, financial plan allocations, certificate calculations and daily financial details. The server owns financial calculations.
+- Added isolated, expiring demo accounts. The production API uses the demo code only for these accounts. Regular accounts retain their normal authentication.
+- Updated web and mobile screens using the Figma design language. Added local Android receipt recognition and on-device voice capture where the device supports it.
+- The server integration suite passed 534 tests. Web unit tests passed 232 tests. Mobile analysis passed and 18 focused mobile tests passed. Android Kotlin compilation passed.
+- The local browser test initially could not start because its Playwright browser was missing. Browser verification and the deployment results are recorded below when available.
+- Owner testing steps live in `docs/FEEDBACK-TESTING.md`. Production configuration and disabling demo access are documented in `docs/PRODUCTION-TEST-ACCESS.md`.
+- Real SMS delivery, Google and email provider configuration, device-specific speech and OCR checks, and the remaining limitations in `docs/FEEDBACK-REVIEW.md` still need verification or setup.
+
+## 2026-12-19 · Codex · Transaction payment-method selection
+
+- Added linked payment methods to the transaction source and destination account selectors. Selections map to the existing account ID and display no separate balance.
+- Kept balance visibility preferences and excluded methods whose accounts are unavailable. Five focused tests and web type checking passed.
+- Server and mobile files were untouched. No commit.
+
+## 2026-12-19 · Codex · Daily detail and account management
+
+- Wired the dashboard disclosure to server-provided daily income, spending and signed net. Kept it secondary to the W3 hero and existing cards.
+- Added settings flows for verified email, phone and Google linking. Added payment-method management and explicit account ordering under Accounts. Payment methods reference an active bank account and have no separate balance.
+- Switched the new calls to the generated API client. Added fund labels and list inclusion to resolve the updated finance types.
+- Five focused test files passed with eight tests. Web type checking and ESLint passed. The daily detail test also passed after tightening the signed-net assertions.
+- Payment methods can be managed here. The transaction API does not currently accept a payment-method ID for recording individual transactions. No commit.
+
+## 2026-12-19 · Codex · Web UX and authentication handoff
+
+- Web work is in progress. Mobile and server changes are being handled separately. Please keep the shared auth flow aligned: phone OTP remains available, email requests a code then verifies it, password login accepts an identifier and password and prompts for TOTP on TOTP_REQUIRED. Google uses the existing provider flow.
+- Auth settings should support setting a password and explicit authenticator setup, code verification and recovery-code display. Keep recovery codes private and available for copying at setup. Confirm the final TOTP request and response shapes with the server owner before wiring.
+- The confirmed API also accepts TOTP on phone, email and Google verification. Web retains the initial credential during the second-step prompt. Security changes require a sign-in within ten minutes.
+- Mobile handoff: a wrong second factor after a valid phone or email code can consume that first code. The user may need to request a new code. Server owner should review whether factor validation and code consumption can be made atomic.
+
+## 2026-12-19 · Codex · Web feedback fixes
+
+- Updated the dashboard hero and daily details to show the API's running income and spending totals, with chronological dates, a keyboard-operable day selector and balance-hiding support. The API does not provide daily net income or separate daily amounts yet.
+- Improved field and dialog contrast, keyboard navigation, RTL arrows, mobile access to More, and the optional tour. Onboarding now requires an explicit balance for selected accounts and no longer shows a client-calculated total.
+- Wired password and email sign-in, second-factor prompts for phone, email, password and Google, and security settings for passwords and authenticators. Security changes require a recent sign-in. Email and Google need their server provider configuration.
+- Updated the onboarding browser test and added focused tests for daily details, credential retries and explicit balances. Six focused test files passed with 16 tests. Web type checking and lint passed.
+- Playwright could not start its temporary API server and reported an unhandled startup exception. Responsive browser verification remains pending. Test onboarding and the dashboard at 390, 768 and 1440 once the test server starts.
+- Web changes remain uncommitted. Server and mobile work in the shared workspace belongs to their respective owners.
+
 ## 2026-12-19 · Codex · First mobile release
 
 - Bumped the mobile version to 0.1.2+2 for the signed Android release. The existing v0.1.1 tag points to version 0.1.0 and is preserved.
@@ -275,3 +315,197 @@ Shared handoff for Codex and Claude. Read this file and `ROADMAP.md` before work
 - Fixed web navigation after a revoked session. A tab that previously signed in returns to sign-in when its refresh is rejected. Anonymous visitors still see the landing page. The session tests and a focused admin browser test passed.
 - The mobile and generated-file CI jobs passed, and the unsigned iOS build passed. The server and web fixes are queued for a fresh CI run.
 - Follow-up CI [50502685691](https://github.com/essamaboelmgd/Naseh/actions/runs/50502685691) passed for server, web, mobile and generated files at `4054be4`. The iOS unsigned build passed at `6b8a8f2`, the latest change to mobile code.
+
+## 2026-12-19 · Codex · Financial mobile feedback backend
+
+- Added migration `20261221000100_finance_feedback` for payment methods, custom plan allocation, fund holdings, actual yield records and admin-managed investment labels. Preserved the concurrently added authentication schema and its separate migration.
+- `GET/POST /v1/payment-methods` and `PATCH/DELETE /v1/payment-methods/:id` manage labels linked to owned active bank accounts. Create and update accept `accountId`, `name` and optional `institution`. Clients use the returned bank `accountId` in ordinary transaction requests. A payment method has no separate balance or ledger. Existing independent wallets and their balances are preserved. Previously duplicated balances require owner reconciliation because the server cannot determine which historical entries represent real money.
+- `PUT /v1/accounts/order` takes `{accountIds: [...]}` containing each active account exactly once and returns the account list. New and restored accounts append to the active order. Account responses expose `sortOrder`.
+- `PATCH /v1/plan` accepts `allocation: {essentials, wants, savings} | null` and `investmentPercent` from 0 to 100. Allocation must contain integer percentages totaling 100. Null or explicitly selecting a preset restores preset allocation. Target amounts distribute every piastre, including rounding remainders. The `investment` response divides the savings bucket into an investment target and remaining savings. Existing safe-to-spend inputs follow actual obligations, planned goals and reservations.
+- `FUND` holdings use confirmed manual values and optional purchase dates. `GET /v1/investment-types` lists catalog labels. Admins can create them via `POST /v1/admin/investment-types` with `kind`, `nameAr`, `nameEn`, and rename or disable them via `PATCH /v1/admin/investment-types/:id` with `nameAr`, `nameEn`, `active`. Holdings accept optional `investmentTypeId`. Calculation kinds are fixed and disabled labels remain available for existing holdings.
+- `POST /v1/holdings/:id/yields` uses the normal idempotency and currency headers. Cash distributions accept `amount`, optional `accountId`, `occurredAt` and optional confirmed current fund `manualValue`. With an account they credit that balance and its history once. Fund reinvestment accepts `amount`, mandatory confirmed `manualValue` and optional `occurredAt`, with no cash movement. Holding detail exposes `yields`, `cashYield` and `reinvestedYield`. Certificates expose scheduled accrued/paid estimates separately from actual recorded paid interest, and net worth uses principal until closed. Cash payouts are tracked separately from ordinary income and expenses.
+- Clients still need to wire these endpoints and distinguish actual cash receipts from scheduled estimates. Legacy duplicate-wallet reconciliation, linked manual-fund/certificate principal purchases and maturity redemption, correction of yield records, and provider-driven fund prices remain open. No deployment, commit or handwritten client edits in this finance work.
+- Server typecheck and scoped ESLint passed. The six feedback integration tests and 98 existing account, plan, holding and net-worth tests passed against embedded PostgreSQL. Vitest remained open during Windows database teardown after reporting success, so the two completed runs were interrupted. Generated OpenAPI and web types are pending coordinated generation after the concurrent authentication changes are ready.
+
+## 2026-12-19 · Codex · Certificate redemption and distribution correction
+
+- Added `20261221000200_certificate_redemption` for one full redemption record per certificate. `POST /v1/holdings/:id/redeem` accepts the actual principal received in integer piastres, optional `accountId` and `occurredAt`. The amount may be below the original principal to reflect a real early-redemption loss. Any interest is recorded separately. A zero recovery can be tracked without a receiving account. Redemption closes the holding, removes its value from net worth, and credits the optional EGP account atomically. The response exposes `redemption` with `amount`, `accountId`, `occurredAt`, `principalLoss`, and certificate status `REDEEMED`. Actual interest received less principal loss is the realized result. Redemption does not create ordinary income.
+- `POST /v1/holdings/:id/yields/:yieldId/correct` takes the same full distribution body as recording a payout. Omit `accountId` to unlink a cash receipt, or supply another owned active EGP account to replace the credit. If `occurredAt` is omitted, the previous receipt date is retained. The original amount is excluded when calculating the new total. `POST /v1/holdings/:id/yields/:yieldId/void` removes an erroneous yield and reverses its historical balance effect. It accepts `{}` for stock and certificate distributions. Both operations require explicit current `manualValue` for funds, including cash corrections, to avoid inventing a valuation correction. They remain available on closed holdings and may correct actual interest after redemption. All three endpoints require the existing financial idempotency and currency-revision headers.
+- Redeemed certificates cannot be reopened, edited through the generic holding editor, or deleted. Accounts with redemption receipts must be archived if no longer used. Existing tracking-only certificate closure remains available. Completed full redemptions have no correction or partial-redemption endpoint yet. Yield correction replaces or removes the existing record and recomputes balance history. No separate immutable correction log was introduced.
+- Funds retain the user's manual valuation and report `priceStatus: MISSING_PROVIDER`. No automated prices or projected market returns were introduced. No OpenAPI generation, client changes, commits, or deployment work in this follow-up.
+- Verification passed server typecheck and scoped ESLint. All 82 integration tests across financial feedback, holdings, net worth and accounts passed on embedded PostgreSQL, including all ten feedback tests in a separate focused run. Both test processes were interrupted after reporting successful results because Windows database teardown remained open.
+
+
+## 2026-12-19 · Codex · Mobile feedback implementation
+
+- Reviewed Figma Mobile A2, A8 and B1 and the existing component/route structure. Root overlays now cover the floating tab bar; the record button is centered with equal-width tab groups, detail links preserve the previous route, and app-bar back supports a root navigator fallback. The home chart uses matching RTL point order and date axes, with tap/drag details from dashboard dayIncome/daySpending/dayNet. Older deployments display explicitly labeled cumulative totals if daily fields are missing.
+- Updated shared dark fields, menus, dialogs, tiles, chips, segmented controls and selected labels. Income account direction is «إلى». Transaction date filters use existing from/to API boundaries, with the selected end day included and an explicit clear action. Home date selection opens the filtered transaction list.
+- Added arbitrary salary-day selection and editing via /me, a repeatable introduction, clear SMS sender/permission and notification states, local verified PIN replacement, and native launcher icon assets based on the existing Naseh logo. Android and iOS display name is Naseh. The native OCR/voice work is with the owner.
+- Mobile email OTP, password login, phone/password/email authenticator challenge, password setting, authenticator setup/enable/disable and recovery-code display use the owner's auth endpoints. Google mobile SDK sign-in and identity-linking UI remain pending; email requires configured SMTP. Security settings need recent sign-in, and the server currently does not expose a credential-status field in /me, so the enable/disable actions remain explicit rather than showing a guessed setting state.
+- Integrated active account ordering, linked payment methods that select their actual bank account (no independent balance), custom plan allocation and investment share, fund holdings, actual cash/reinvested distribution creation/correction/void and full certificate redemption. New financial writes use the existing idempotency and currency-revision transport. Admin investment type catalog editing belongs to web; mobile custom catalog binding, historical payout date entry and redemption correction remain pending. Device verification, server deployment and legal/privacy text approval are outstanding. Client date range boundaries use the device's local calendar.
+- Test and verification details are recorded below. No commit, push, server/web/generated file changes by this mobile UI work. Native source changes in progress by the owner are excluded from the following mobile UI file inventory.
+
+### Mobile UI files and test fixtures touched
+
+- `mobile/android/app/src/main/AndroidManifest.xml`
+- `mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png`
+- `mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png`
+- `mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png`
+- `mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png`
+- `mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png`
+- `mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png`
+- `mobile/ios/Runner/Info.plist`
+- `mobile/lib/core/localization/naseh_localizations.dart`
+- `mobile/lib/core/network/api_client.dart`
+- `mobile/lib/core/network/api_exception.dart`
+- `mobile/lib/core/network/financial_keys.dart`
+- `mobile/lib/core/routing/app_router.dart`
+- `mobile/lib/core/theme/app_theme.dart`
+- `mobile/lib/core/widgets/form_page.dart`
+- `mobile/lib/core/widgets/line_chart.dart`
+- `mobile/lib/core/widgets/naseh_app_bar.dart`
+- `mobile/lib/core/widgets/sheet_parts.dart`
+- `mobile/lib/features/accounts/presentation/account_sheet.dart`
+- `mobile/lib/features/accounts/presentation/accounts_screen.dart`
+- `mobile/lib/features/assistant/presentation/assistant_screen.dart`
+- `mobile/lib/features/auth/application/session_controller.dart`
+- `mobile/lib/features/auth/data/auth_repository.dart`
+- `mobile/lib/features/auth/presentation/code_screen.dart`
+- `mobile/lib/features/auth/presentation/onboarding/onboarding_screen.dart`
+- `mobile/lib/features/auth/presentation/setup/salary_step.dart`
+- `mobile/lib/features/auth/presentation/setup/sms_step.dart`
+- `mobile/lib/features/auth/presentation/setup_screen.dart`
+- `mobile/lib/features/auth/presentation/welcome_screen.dart`
+- `mobile/lib/features/budgets/presentation/budget_sheet.dart`
+- `mobile/lib/features/capture/presentation/bank_sms_scan.dart`
+- `mobile/lib/features/debts/presentation/debt_payment_sheet.dart`
+- `mobile/lib/features/debts/presentation/debt_sheet.dart`
+- `mobile/lib/features/debts/presentation/person_picker.dart`
+- `mobile/lib/features/debts/presentation/person_screen.dart`
+- `mobile/lib/features/debts/presentation/person_sheet.dart`
+- `mobile/lib/features/debts/presentation/settle_sheet.dart`
+- `mobile/lib/features/family/presentation/family_sheets.dart`
+- `mobile/lib/features/finance/application/finance_actions.dart`
+- `mobile/lib/features/finance/application/finance_providers.dart`
+- `mobile/lib/features/finance/application/wealth_actions.dart`
+- `mobile/lib/features/finance/application/wealth_providers.dart`
+- `mobile/lib/features/finance/data/finance_models.dart`
+- `mobile/lib/features/finance/data/finance_repository.dart`
+- `mobile/lib/features/finance/data/plan_models.dart`
+- `mobile/lib/features/finance/data/transaction_filter.dart`
+- `mobile/lib/features/finance/data/wealth_models.dart`
+- `mobile/lib/features/finance/data/wealth_repository.dart`
+- `mobile/lib/features/goals/presentation/contribution_sheet.dart`
+- `mobile/lib/features/goals/presentation/contributions_sheet.dart`
+- `mobile/lib/features/goals/presentation/goal_sheet.dart`
+- `mobile/lib/features/home/presentation/budgets_card.dart`
+- `mobile/lib/features/home/presentation/debts_card.dart`
+- `mobile/lib/features/home/presentation/goals_card.dart`
+- `mobile/lib/features/home/presentation/home_accounts.dart`
+- `mobile/lib/features/home/presentation/home_hero.dart`
+- `mobile/lib/features/home/presentation/home_screen.dart`
+- `mobile/lib/features/home/presentation/home_shell.dart`
+- `mobile/lib/features/home/presentation/safe_to_spend_card.dart`
+- `mobile/lib/features/home/presentation/upcoming_card.dart`
+- `mobile/lib/features/investments/presentation/investments_screen.dart`
+- `mobile/lib/features/lock/presentation/pin_setup_screen.dart`
+- `mobile/lib/features/networth/presentation/net_worth_parts.dart`
+- `mobile/lib/features/networth/presentation/net_worth_sheets.dart`
+- `mobile/lib/features/notifications/presentation/notifications_screen.dart`
+- `mobile/lib/features/plan/application/plan_form.dart`
+- `mobile/lib/features/plan/presentation/health_explainer.dart`
+- `mobile/lib/features/plan/presentation/plan_screen.dart`
+- `mobile/lib/features/plan/presentation/plan_sections.dart`
+- `mobile/lib/features/plan/presentation/plan_settings_sheet.dart`
+- `mobile/lib/features/push/native_push_settings.dart`
+- `mobile/lib/features/record/presentation/account_picker.dart`
+- `mobile/lib/features/record/presentation/record_fields.dart`
+- `mobile/lib/features/record/presentation/record_sheet.dart`
+- `mobile/lib/features/recurring/presentation/pay_sheet.dart`
+- `mobile/lib/features/recurring/presentation/recurring_pickers.dart`
+- `mobile/lib/features/settings/presentation/settings_screen.dart`
+- `mobile/lib/features/transactions/presentation/refund_sheet.dart`
+- `mobile/lib/features/transactions/presentation/transaction_filters.dart`
+- `mobile/lib/features/transactions/presentation/transactions_screen.dart`
+- `mobile/lib/features/wealth/application/holding_form.dart`
+- `mobile/lib/features/wealth/presentation/add_asset_sheet.dart`
+- `mobile/lib/features/wealth/presentation/form_sheet.dart`
+- `mobile/lib/features/wealth/presentation/holding_form_sheet.dart`
+- `mobile/lib/features/wealth/presentation/holding_sheet.dart`
+- `mobile/lib/features/wealth/presentation/limit_sheet.dart`
+- `mobile/lib/features/wealth/presentation/trade_sheet.dart`
+- `mobile/lib/features/wealth/presentation/wealth_style.dart`
+- `mobile/test/features/push/native_push_test.dart`
+- `mobile/test/features/settings/settings_test.dart`
+- `mobile/test/features/sign_in_flow_test.dart`
+- `mobile/test/goldens/accounts.png`
+- `mobile/test/goldens/design_a10_sms.png`
+- `mobile/test/goldens/design_a2_onboarding_1.png`
+- `mobile/test/goldens/design_a4_onboarding_3.png`
+- `mobile/test/goldens/design_a5_login.png`
+- `mobile/test/goldens/design_a8_salary.png`
+- `mobile/test/goldens/design_b1_home.png`
+- `mobile/test/goldens/design_b2_transactions.png`
+- `mobile/test/goldens/design_b4_record.png`
+- `mobile/test/goldens/design_b5_transfer.png`
+- `mobile/test/goldens/design_b6_accounts.png`
+- `mobile/test/goldens/design_b7_account_detail.png`
+- `mobile/test/goldens/design_c1_budgets.png`
+- `mobile/test/goldens/design_c3_plan.png`
+- `mobile/test/goldens/design_c4_goals.png`
+- `mobile/test/goldens/design_c6_obligations.png`
+- `mobile/test/goldens/design_d1_debts.png`
+- `mobile/test/goldens/design_d4_net_worth.png`
+- `mobile/test/goldens/design_d6_investments.png`
+- `mobile/test/goldens/design_extra_golden_test.dart`
+- `mobile/test/goldens/design_f6_settings.png`
+- `mobile/test/goldens/design_x_add_asset_kinds.png`
+- `mobile/test/goldens/design_x_currency_picker.png`
+- `mobile/test/goldens/design_x_goals_empty.png`
+- `mobile/test/goldens/design_x_home_empty.png`
+- `mobile/test/goldens/design_x_home_safe.png`
+- `mobile/test/goldens/design_x_home_safe_over.png`
+- `mobile/test/goldens/design_x_investments_certificates.png`
+- `mobile/test/goldens/design_x_investments_empty.png`
+- `mobile/test/goldens/design_x_net_worth_empty.png`
+- `mobile/test/goldens/design_x_net_worth_error.png`
+- `mobile/test/goldens/design_x_net_worth_notes.png`
+- `mobile/test/goldens/design_x_plan_full.png`
+- `mobile/test/goldens/design_x_plan_settings.png`
+- `mobile/test/goldens/home_data.png`
+- `mobile/test/goldens/record_sheet.png`
+- `mobile/lib/features/accounts/presentation/payment_methods_screen.dart`
+- `mobile/lib/features/auth/presentation/credential_screen.dart`
+- `mobile/lib/features/settings/presentation/security_settings_screen.dart`
+- `mobile/lib/features/wealth/presentation/distribution_dialog.dart`
+- `mobile/test/features/mobile_feedback_test.dart`
+
+### Verification and owner handoff
+
+- An initial 39 focused tests passed. Expanded feature/core run reported 297 passing and four failing (changed notification text, settings scroll, a leaked test semantics handle and the challenge test waiting on a busy animation). The four issues were corrected; the next 76-test focused run passed 75 and exposed an investments-group caption regression. The caption was fixed and the final wealth/feedback rerun passed all 20 tests. Password challenge, PIN replacement, shared UI and settings were among the passing focused tests. Full feature/core was not subsequently rerun as one command.
+- Flutter golden regeneration passed all 129 tests, including the settings currency picker after making it scroll into view. After final investment changes, all 24 focused wealth golden tests passed again. The regenerated goldens are in the file inventory above. Native application build and real-device interaction were not exercised in this task.
+- Manual acceptance: on a phone in Arabic and English, tap the centered record action, open a dropdown and nested modal, dismiss with system back, and return from a card detail to its originating page. Tap different chart points; check daily income, spending and net with the new dashboard contract. Filter transactions by date, clear the filter, set and change a salary day, then change the PIN using the current PIN. Reopen the app with the new PIN. Check both themes and the launcher icon. Create a bank-linked payment method and select it while recording without creating another account, reorder accounts, save a custom allocation totaling 100%, and verify an actual fund/certificate payout using server-returned balances. Verify email/password/TOTP on a configured deployment.
+- Final Flutter analysis reported **No issues found** after formatting the final salary-day and certificate fixes.
+
+## 2026-12-19 · Codex · Mobile Google and identity linking
+
+- Added official `google_sign_in` 7.2.0 plus its pinned transitive lockfile. Google sign-in checks local OAuth IDs and `GET /auth/providers` before the native account picker, sends only the returned ID token to `POST /auth/google`, supports the existing TOTP retry, and keeps the resulting Naseh session in the existing token store. Cancellation performs no login request. The Google account is signed out of the plugin after proof acquisition so a later link/login can choose an account again.
+- Added Settings → Account security → Linked sign-in methods, using `/auth/link/google`, `/auth/link/email`, and `/auth/link/phone`. Email and phone linking use their existing OTP request endpoints, verify against the linking endpoint, then refresh the existing profile. They never use the public sign-in verification endpoints. Server recent-sign-in, conflicting identity and unconfigured-provider errors are shown in the UI. The server does not currently return a Google-identity-linked flag in `/me`, so Google linking is offered as an action without claiming a particular linked status.
+- The router now refreshes auth redirects when the signed-in user, onboarding gate or lock state changes, preserving the page stack when linking refreshes the same user's profile.
+- Configuration: register an Android OAuth client for the application package and actual signing-certificate SHA-1, and a web OAuth client for the server audience. Put the web client ID in the mobile build's `NASEH_GOOGLE_SERVER_CLIENT_ID` and in server `GOOGLE_CLIENT_IDS`. On iOS also use a registered iOS bundle-client ID in `NASEH_GOOGLE_IOS_CLIENT_ID`, and add `NASEH_GOOGLE_IOS_REVERSED_CLIENT_ID = com.googleusercontent.apps.<client-id-prefix>` to the ignored `mobile/ios/Flutter/GoogleSignIn.local.xcconfig`. The app checks the actual registered iOS callback scheme before initializing the SDK. No OAuth secrets or IDs are hardcoded. Build with the configured Dart defines; update the release build environment when ready. Official setup references: https://pub.dev/packages/google_sign_in_android and https://pub.dev/packages/google_sign_in_ios.
+- Files: `mobile/pubspec.yaml`, `mobile/pubspec.lock`, `mobile/.env.example`, `mobile/ios/.gitignore`, `mobile/ios/Flutter/{Debug,Release}.xcconfig`, `mobile/ios/Runner/{Info.plist,AppDelegate.swift}`, `mobile/lib/core/config/app_config.dart`, `mobile/lib/core/localization/naseh_localizations.dart`, `mobile/lib/core/network/api_exception.dart`, `mobile/lib/core/routing/app_router.dart`, `mobile/lib/features/auth/data/{auth_repository,google_identity}.dart`, `mobile/lib/features/auth/application/{google_proof,session_controller}.dart`, `mobile/lib/features/auth/presentation/welcome_screen.dart`, `mobile/lib/features/settings/presentation/{security_settings_screen,identity_settings_screen}.dart`, and `mobile/test/features/{sign_in_flow_test,google_identity_test}.dart`.
+- Device acceptance requires configured OAuth and SMTP/SMS on the server. Test a Google sign-in, cancel, account switching, Google TOTP challenge and linking both contact types to an already signed-in account. Confirm that existing identities cannot be linked to other accounts. iOS plist parsed successfully, and native Android/iOS device sign-in has not been run. No Android OCR/voice source edits, server/web edits, commit or push in this follow-up.
