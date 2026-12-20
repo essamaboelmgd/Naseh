@@ -169,6 +169,19 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
       });
       if (!valid || valid.expiresAt <= new Date())
         throw conflict('Invitation expired or already used');
+      const [joining, owner] = await Promise.all([
+        tx.user.findUniqueOrThrow({ where: { id: userId }, select: { demoExpiresAt: true } }),
+        tx.user.findUniqueOrThrow({
+          where: { id: valid.family.ownerId },
+          select: { demoExpiresAt: true },
+        }),
+      ]);
+      if (
+        Boolean(joining.demoExpiresAt) !== Boolean(owner.demoExpiresAt) ||
+        (owner.demoExpiresAt && owner.demoExpiresAt <= new Date())
+      ) {
+        throw new AppError('FORBIDDEN', 'Demo and regular families cannot be combined');
+      }
       const { limits } = await subscriptions.current(valid.family.ownerId, tx);
       if (
         (await tx.familyMember.count({ where: { familyId: valid.familyId } })) >=

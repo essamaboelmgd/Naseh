@@ -101,6 +101,10 @@ describe('password, email and authenticator', () => {
     await http
       .get('/v1/family')
       .set('Authorization', `Bearer ${login.body.accessToken}`)
+      .expect(200);
+    await http
+      .get('/v1/telegram')
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
       .expect(403);
     await http
       .post('/v1/auth/password/set')

@@ -112,7 +112,7 @@ export function mountEndpoints(
         return spec.response ? (spec.response as ZodType).parse(result) : undefined;
       };
       const auth = res.locals.auth as AuthContext | undefined;
-      if (auth?.isDemo && ['Family', 'Telegram'].includes(spec.tag)) {
+      if (auth?.isDemo && spec.tag === 'Telegram') {
         throw new AppError('FORBIDDEN', 'This integration is unavailable for demo accounts');
       }
       const write = () =>

@@ -2,9 +2,45 @@ import { describe, expect, it } from 'vitest';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
-const { http, container, signIn } = useTestApp();
+const { http, db, container, signIn } = useTestApp({ DEMO_OTP_CODE: '111111' });
 
 describe('family budgets', () => {
+  it('keeps demo and regular families separate', async () => {
+    const regular = await signIn();
+    const demo = await db.user.create({
+      data: { phone: '+201099999999', demoExpiresAt: new Date(Date.now() + 60_000) },
+    });
+    await http.post('/v1/auth/otp/request').send({ phone: demo.phone }).expect(200);
+    const login = await http
+      .post('/v1/auth/otp/verify')
+      .send({ phone: demo.phone, code: '111111' })
+      .expect(200);
+    const demoBearer = `Bearer ${login.body.accessToken}`;
+    const grant = (userId: string) =>
+      container.subscriptions.grant(userId, {
+        planCode: 'FAMILY',
+        interval: 'MONTH',
+        periodEnd: new Date(Date.now() + 30 * 86400000),
+      });
+    const create = (bearer: string) =>
+      http
+        .post('/v1/family')
+        .set('Authorization', bearer)
+        .send({ name: 'تجربة', budget: 100000, currency: 'EGP' });
+    const invite = (bearer: string) => http.post('/v1/family/invite').set('Authorization', bearer);
+    const join = (bearer: string, code: string) =>
+      http.post('/v1/family/join').set('Authorization', bearer).send({ code });
+    await grant(regular.user.id);
+    await grant(demo.id);
+    await create(regular.bearer).expect(201);
+    const regularInvite = await invite(regular.bearer).expect(200);
+    await join(demoBearer, regularInvite.body.code).expect(403);
+    await create(demoBearer).expect(201);
+    const demoInvite = await invite(demoBearer).expect(200);
+    const other = await signIn('01100000089');
+    await join(other.bearer, demoInvite.body.code).expect(403);
+  });
+
   it('requires a family plan for invitations and keeps sharing opt-in', async () => {
     const owner = await signIn();
     const member = await signIn('01100000089');
