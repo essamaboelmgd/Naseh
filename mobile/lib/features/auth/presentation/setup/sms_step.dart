@@ -8,8 +8,7 @@ import '../../../../core/widgets/brand_gradient.dart';
 import '../../../../core/widgets/naseh_button.dart';
 import 'setup_widgets.dart';
 
-/// A10: asks for permission to read bank messages. Capturing them arrives in a
-/// later phase, so the button only opens «قريبًا» and the step can be skipped.
+/// A10: explains optional bank-message capture before device permissions.
 class SmsStep extends StatelessWidget {
   const SmsStep({
     super.key,
@@ -26,9 +25,9 @@ class SmsStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return SetupStepPage(
       step: 3,
-      title: 'خلي ناصح يسجل لوحده',
+      title: 'راجع رسائل البنك بسهولة',
       subtitle:
-          'على أندرويد ناصح بيقرا رسايل البنوك والمحافظ بس، ويطلّع منها المبلغ والتاجر. على آيفون بنعملها بـ Shortcut.',
+          'بعد الإعداد، افتح قراءة رسايل البنوك من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.',
       onBack: onBack,
       content: const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -37,12 +36,12 @@ class SmsStep extends StatelessWidget {
           SizedBox(height: 16),
           _Promise(
             icon: Lucide.shield,
-            text: 'بنقرا رسايل البنوك والمحافظ بس، مش رسايلك الشخصية',
+            text: 'الفحص لاسم المرسل اللي انت بتختاره',
           ),
           SizedBox(height: 10),
           _Promise(
             icon: Lucide.lock,
-            text: 'الرسايل بتتحلل على موبايلك، ومش بتتبعت لحد',
+            text: 'بنطلب موافقتك قبل إرسال أي رسالة للمراجعة',
           ),
           SizedBox(height: 10),
           _Promise(icon: Lucide.repeat, text: 'تقدر توقف الميزة دي في أي وقت'),
@@ -50,7 +49,7 @@ class SmsStep extends StatelessWidget {
       ),
       actions: [
         NasehButton(
-          label: 'اسمح بقراءة رسايل البنوك',
+          label: 'كمّل الإعداد',
           icon: Lucide.check,
           variant: NasehButtonVariant.brand,
           onPressed: onAllow,
@@ -183,9 +182,9 @@ class _Promise extends StatelessWidget {
         LucideIcon(icon, size: 20, color: NasehColors.brand500),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
+          child: NasehText(
             text,
-            style: NasehType.body.copyWith(color: NasehColors.ink900),
+            style: NasehType.body.copyWith(color: NasehPalette.of(context).ink),
           ),
         ),
       ],

@@ -34,6 +34,29 @@ class FinanceRepository {
         ),
       );
 
+  Future<AccountList> reorderAccounts(List<String> accountIds) async =>
+      AccountList.fromJson(
+        await _api.put('/accounts/order', {'accountIds': accountIds}),
+      );
+
+  Future<List<LinkedPaymentMethod>> paymentMethods() async => _items(
+    await _api.get('/payment-methods'),
+    'paymentMethods',
+    LinkedPaymentMethod.fromJson,
+  );
+
+  Future<LinkedPaymentMethod> savePaymentMethod(
+    Json body, {
+    String? id,
+  }) async => LinkedPaymentMethod.fromJson(
+    id == null
+        ? await _api.post('/payment-methods', body)
+        : await _api.patch('/payment-methods/$id', body),
+  );
+
+  Future<void> deletePaymentMethod(String id) =>
+      _api.delete('/payment-methods/$id');
+
   Future<AccountDetail> accountDetail(String id) async =>
       AccountDetail.fromJson(await _api.get('/accounts/$id'));
 

@@ -4,16 +4,12 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.speech.RecognizerIntent
 import androidx.core.content.FileProvider
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -33,6 +29,8 @@ class MainActivity : FlutterFragmentActivity() {
     private var cameraFile: File? = null
     private var cameraUri: Uri? = null
     private val bankSmsReader = BankSmsReader(this)
+    private val localVoice = LocalVoiceCapture(this, { finishCapture(it) }, { fail(it) })
+    private var voiceDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,17 +118,10 @@ class MainActivity : FlutterFragmentActivity() {
                     if (!begin(result)) return@setMethodCallHandler
                     val locale = call.argument<String>("locale") ?: "ar-EG"
                     AlertDialog.Builder(this)
-                        .setMessage("سيتم استخدام خدمة التعرّف على الصوت في جهازك وقد تتصل بالإنترنت. المتابعة؟\nYour device's speech service may use the internet. Continue?")
+                        .setMessage("هنستخدم التعرّف المحلي على الصوت لو متاح على جهازك. المتابعة؟\nUse on-device speech recognition if available?")
                         .setNegativeButton(android.R.string.cancel) { _, _ -> finishCapture(null) }
                         .setOnCancelListener { finishCapture(null) }
-                        .setPositiveButton(android.R.string.ok) { _, _ ->
-                            launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
-                                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                            }, VOICE)
-                        }.show()
+                        .setPositiveButton(android.R.string.ok) { _, _ -> listenLocally(locale) }.show()
                 }
                 "recognizeReceipt" -> {
                     if (!begin(result)) return@setMethodCallHandler
@@ -156,6 +147,21 @@ class MainActivity : FlutterFragmentActivity() {
         if (pending != null || bankSmsReader.isBusy) { result.error("busy", null, null); return false }
         pending = result
         return true
+    }
+
+    private fun listenLocally(locale: String) {
+        voiceDialog = AlertDialog.Builder(this)
+            .setMessage("جاري الاستماع… / Listening…")
+            .setNegativeButton(android.R.string.cancel) { _, _ -> finishCapture(null) }
+            .setOnCancelListener { finishCapture(null) }
+            .show()
+        localVoice.start(locale)
+    }
+
+    private fun closeVoice() {
+        localVoice.close()
+        voiceDialog?.dismiss()
+        voiceDialog = null
     }
 
     private val receiptDirectory: File
@@ -247,15 +253,11 @@ class MainActivity : FlutterFragmentActivity() {
             }.start()
             return
         }
-        if (requestCode !in setOf(VOICE, RECEIPT, CAMERA, STATEMENT) || pending == null) return
+        if (requestCode !in setOf(RECEIPT, CAMERA, STATEMENT) || pending == null) return
         if (resultCode != Activity.RESULT_OK) { finishCapture(null); return }
         if (requestCode == STATEMENT) {
             val uri = data?.data ?: run { finishCapture(null); return }
             readStatement(uri)
-            return
-        }
-        if (requestCode == VOICE) {
-            finishCapture(data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull())
             return
         }
         val uri = if (requestCode == CAMERA) {
@@ -300,32 +302,17 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun recognizeReceipt(uri: Uri) {
-        // Decode only the image explicitly selected or captured by the user.
         Thread {
             try {
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
-                    bounds.outWidth.toLong() * bounds.outHeight > 24000000) {
-                    runOnUiThread { fail("capture_failed") }
-                    return@Thread
-                }
-                val image = InputImage.fromFilePath(this, uri)
-                val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-                try {
-                    recognizer.process(image)
-                        .addOnSuccessListener { finishCapture(it.text) }
-                        .addOnFailureListener { fail("capture_failed") }
-                        .addOnCompleteListener { recognizer.close() }
-                } catch (failure: Exception) {
-                    recognizer.close()
-                    throw failure
-                }
+                val text = LocalReceiptReader(this).read(uri)
+                runOnUiThread { finishCapture(text) }
             } catch (_: Exception) { runOnUiThread { fail("capture_failed") } }
+            catch (_: LinkageError) { runOnUiThread { fail("unavailable") } }
         }.start()
     }
 
     private fun finishCapture(text: String?) {
+        closeVoice()
         discardCameraFile()
         val result = pending
         pending = null
@@ -333,6 +320,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun fail(code: String) {
+        closeVoice()
         discardCameraFile()
         val result = pending
         pending = null
@@ -344,6 +332,7 @@ class MainActivity : FlutterFragmentActivity() {
         exportResult = null
         exportBytes = null
         bankSmsReader.cancel()
+        localVoice.close()
         fail("capture_failed")
         shared.clear()
         events = null
@@ -353,6 +342,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         bankSmsReader.onPermissionResult(requestCode)
+        localVoice.onPermissionResult(requestCode, grantResults)
     }
 
     override fun onStop() {
@@ -361,7 +351,6 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     companion object {
-        private const val VOICE = 7201
         private const val RECEIPT = 7202
         private const val CAMERA = 7203
         private const val STATEMENT = 7205

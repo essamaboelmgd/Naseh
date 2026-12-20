@@ -36,7 +36,10 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final back = onBack != null || (showBack ?? Navigator.canPop(context));
+    final local = Navigator.of(context);
+    final root = Navigator.of(context, rootNavigator: true);
+    final back =
+        onBack != null || (showBack ?? (local.canPop() || root.canPop()));
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return SafeArea(
       bottom: false,
@@ -50,7 +53,15 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ? NasehIconButton(
                       icon: rtl ? Lucide.chevronRight : Lucide.chevronLeft,
                       tooltip: 'رجوع',
-                      onPressed: onBack ?? () => Navigator.maybePop(context),
+                      onPressed:
+                          onBack ??
+                          () {
+                            if (local.canPop()) {
+                              local.maybePop();
+                            } else {
+                              root.maybePop();
+                            }
+                          },
                     )
                   : null,
             ),

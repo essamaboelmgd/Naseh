@@ -122,6 +122,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _menu() async {
     final action = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -136,6 +136,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
 
   Future<void> _openMenu(Person person) => showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     showDragHandle: true,
     builder: (sheet) => SafeArea(
       child: Column(

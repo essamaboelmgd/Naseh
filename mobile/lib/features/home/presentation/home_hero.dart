@@ -3,16 +3,16 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/format/money.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/line_chart.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/data/finance_models.dart';
-import '../../soon/coming_soon_screen.dart';
-import 'hero_parts.dart';
 
-final _axisDate = DateFormat('d MMMM', 'ar_EG');
+import 'hero_parts.dart';
 
 /// The month the salary period mostly falls in.
 DateTime periodMonth(Period period) =>
@@ -80,8 +80,8 @@ class _HomeHeroState extends State<HomeHero> {
                 () => setState(() => _figure = _Figure.income),
                 active: _figure == _Figure.income,
               ),
-              HeroTab('صافي الثروة', () => context.go('/planning/net-worth')),
-              HeroTab('المدفوعات', () => context.go('/planning/obligations')),
+              HeroTab('صافي الثروة', () => context.push('/planning/net-worth')),
+              HeroTab('المدفوعات', () => context.push('/planning/obligations')),
             ],
           ),
           if (dashboard != null) _Month(dashboard: dashboard, figure: _figure),
@@ -146,30 +146,67 @@ class _TopRow extends StatelessWidget {
   }
 }
 
-class _Month extends StatelessWidget {
+class _Month extends StatefulWidget {
   const _Month({required this.dashboard, required this.figure});
 
   final Dashboard dashboard;
   final _Figure figure;
 
   @override
+  State<_Month> createState() => _MonthState();
+}
+
+class _MonthState extends State<_Month> {
+  int? _selected;
+
+  @override
   Widget build(BuildContext context) {
-    final spending = figure == _Figure.spending;
+    final dashboard = widget.dashboard;
+    final spending = widget.figure == _Figure.spending;
     final comparison = spending ? dashboard.spending : dashboard.income;
     final title = spending ? 'صرفك الشهر ده' : 'دخلك الشهر ده';
-    final start = _axisDate.format(dashboard.period.start.toLocal());
+    final locale = Localizations.localeOf(context).languageCode;
+    final axisDate = DateFormat('d MMMM', locale);
     final daily = dashboard.daily;
+    final start = daily.isEmpty
+        ? axisDate.format(dashboard.period.start.toLocal())
+        : axisDate.format(DateTime.parse(daily.first.date));
+    final selected = _selected != null && _selected! < daily.length
+        ? daily[_selected!]
+        : null;
 
     return Column(
       spacing: 14,
       children: [
         InkWell(
-          onTap: () => context.push(SoonFeature.dateFilter.location),
+          onTap: () async {
+            final today = DateUtils.dateOnly(DateTime.now());
+            final range = await showDateRangePicker(
+              context: context,
+              firstDate: DateTime(2000),
+              lastDate: today,
+            );
+            if (range == null || !context.mounted) return;
+            final end = DateTime(
+              range.end.year,
+              range.end.month,
+              range.end.day + 1,
+            );
+            await context.push(
+              Uri(
+                path: '/transactions',
+                queryParameters: {
+                  'from': range.start.toIso8601String(),
+                  'to': end.toIso8601String(),
+                },
+              ).toString(),
+            );
+          },
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
             children: [
-              Text(
+              NasehText(
                 title,
                 style: NasehType.bodyStrong.copyWith(color: Colors.white),
               ),
@@ -193,16 +230,39 @@ class _Month extends StatelessWidget {
           color: Colors.white,
           hole: NasehColors.brand500,
           height: 84,
-          semanticLabel: '$title من $start',
+          semanticLabel: '${nasehTranslate(context, title)} · $start',
+          reverse: Directionality.of(context) == TextDirection.rtl,
+          selectedIndex: _selected,
+          onSelected: (index) => setState(() => _selected = index),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _axisLabel(start),
             if (daily.isNotEmpty)
-              _axisLabel(_axisDate.format(DateTime.parse(daily.last.date))),
+              _axisLabel(axisDate.format(DateTime.parse(daily.last.date))),
           ],
         ),
+        if (selected != null)
+          Semantics(
+            liveRegion: true,
+            child: Column(
+              spacing: 4,
+              children: [
+                _axisLabel(axisDate.format(DateTime.parse(selected.date))),
+                _axisLabel(
+                  '${nasehTranslate(context, selected.dayIncome == null ? 'الدخل حتى اليوم' : 'دخل اليوم')}: ${formatMoney(selected.dayIncome ?? selected.income, currency: dashboard.currency)}',
+                ),
+                _axisLabel(
+                  '${nasehTranslate(context, selected.daySpending == null ? 'الصرف حتى اليوم' : 'صرف اليوم')}: ${formatMoney(selected.daySpending ?? selected.spending, currency: dashboard.currency)}',
+                ),
+                if (selected.dayNet != null)
+                  _axisLabel(
+                    '${nasehTranslate(context, 'صافي اليوم')}: ${formatMoney(selected.dayNet!, currency: dashboard.currency)}',
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -224,14 +284,22 @@ class _Change extends StatelessWidget {
     final value = percent;
     final previous = DateFormat(
       'MMMM',
-      'ar_EG',
+      Localizations.localeOf(context).languageCode,
     ).format(DateTime(month.year, month.month - 1));
-    final label = switch (value) {
-      null => 'أول شهر بنقارنه',
-      0 => 'زي $previous بالظبط',
-      _ =>
-        '${formatCount(value.abs())}% ${value > 0 ? 'أكتر' : 'أقل'} من $previous',
-    };
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final label = english
+        ? switch (value) {
+            null => 'First comparison month',
+            0 => 'Same as $previous',
+            _ =>
+              '${value.abs()}% ${value > 0 ? 'more' : 'less'} than $previous',
+          }
+        : switch (value) {
+            null => 'أول شهر بنقارنه',
+            0 => 'زي $previous بالظبط',
+            _ =>
+              '${formatCount(value.abs())}% ${value > 0 ? 'أكتر' : 'أقل'} من $previous',
+          };
     return GlassPill(
       children: [
         if (value != null && value != 0)

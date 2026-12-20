@@ -171,7 +171,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('المظهر'), 200);
     await tester.ensureVisible(find.text('المظهر'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('المظهر'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('داكن'));

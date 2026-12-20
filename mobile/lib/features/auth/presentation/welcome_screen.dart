@@ -8,8 +8,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/brand_gradient.dart';
 import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/naseh_button.dart';
-import '../../soon/coming_soon_screen.dart';
 import '../data/onboarding_store.dart';
+import '../application/google_proof.dart';
+import '../application/session_controller.dart';
+import '../../../core/network/api_exception.dart';
+import 'credential_screen.dart';
 import 'onboarding/onboarding_screen.dart';
 
 /// The first screen of a signed-out user: the intro slides once, then sign-in.
@@ -25,9 +28,44 @@ class WelcomeScreen extends ConsumerWidget {
   }
 }
 
-/// A5: the sign-in choices. Only the phone number works for now.
-class LoginScreen extends StatelessWidget {
+/// A5: account sign-in choices.
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  bool _busy = false;
+
+  Future<void> _signInGoogle() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final token = await acquireGoogleProof(ref, isActive: () => mounted);
+      if (token == null || !mounted) return;
+      final session = ref.read(sessionProvider.notifier);
+      try {
+        await session.googleLogin(token);
+      } on ApiException catch (error) {
+        if (error.code != 'TOTP_REQUIRED') rethrow;
+        if (!mounted) return;
+        final code = await showAuthenticatorCode(context);
+        if (code != null && mounted) {
+          await session.googleLogin(token, totp: code);
+        }
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: NasehText(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,39 +73,58 @@ class LoginScreen extends StatelessWidget {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 34),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const _Hero(),
-              const Spacer(),
-              NasehButton(
-                label: 'كمّل برقم الموبايل',
-                icon: Lucide.phone,
-                onPressed: () => context.push('/phone'),
-              ),
-              const SizedBox(height: 14),
-              NasehButton(
-                label: 'كمّل بـ Google',
-                icon: Lucide.globe,
-                variant: NasehButtonVariant.secondary,
-                onPressed: () => SoonFeature.socialSignIn.open(context),
-              ),
-              const SizedBox(height: 14),
-              NasehButton(
-                label: 'كمّل بالإيميل',
-                icon: Lucide.mail,
-                variant: NasehButtonVariant.soft,
-                onPressed: () => SoonFeature.socialSignIn.open(context),
-              ),
-              const SizedBox(height: 14),
-              NasehText(
-                'لما تكمّل انت موافق على شروط الاستخدام وسياسة الخصوصية. بياناتك متشفرة ومش بنبيعها لحد.',
-                textAlign: TextAlign.center,
-                style: NasehType.caption.copyWith(
-                  color: NasehPalette.of(context).muted,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _Hero(),
+                      const SizedBox(height: 16),
+                      const Spacer(),
+                      NasehButton(
+                        label: 'كمّل برقم الموبايل',
+                        icon: Lucide.phone,
+                        onPressed: _busy ? null : () => context.push('/phone'),
+                      ),
+                      const SizedBox(height: 14),
+                      NasehButton(
+                        label: 'كمّل بـ Google',
+                        icon: Lucide.globe,
+                        variant: NasehButtonVariant.secondary,
+                        loading: _busy,
+                        onPressed: _signInGoogle,
+                      ),
+                      const SizedBox(height: 14),
+                      NasehButton(
+                        label: 'كمّل بالإيميل',
+                        icon: Lucide.mail,
+                        variant: NasehButtonVariant.soft,
+                        onPressed: _busy ? null : () => context.push('/email'),
+                      ),
+                      const SizedBox(height: 14),
+                      NasehButton(
+                        label: 'ادخل بكلمة مرور',
+                        variant: NasehButtonVariant.secondary,
+                        onPressed: _busy
+                            ? null
+                            : () => context.push('/password'),
+                      ),
+                      const SizedBox(height: 14),
+                      NasehText(
+                        'لما تكمّل انت موافق على شروط الاستخدام وسياسة الخصوصية. بياناتك متشفرة ومش بنبيعها لحد.',
+                        textAlign: TextAlign.center,
+                        style: NasehType.caption.copyWith(
+                          color: NasehPalette.of(context).muted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

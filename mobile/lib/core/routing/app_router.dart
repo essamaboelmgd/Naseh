@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/application/session_controller.dart';
 import '../../features/auth/data/auth_models.dart';
 import '../../features/auth/presentation/code_screen.dart';
+import '../../features/auth/presentation/credential_screen.dart';
 import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/auth/presentation/setup_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
@@ -30,6 +31,8 @@ import '../../features/plan/presentation/plan_screen.dart';
 import '../../features/recurring/presentation/obligations_screen.dart';
 import '../../features/recurring/presentation/recurring_detail_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/security_settings_screen.dart';
+import '../../features/settings/presentation/identity_settings_screen.dart';
 import '../../features/telegram/presentation/telegram_screen.dart';
 import '../../features/soon/coming_soon_screen.dart';
 import '../../features/assistant/presentation/assistant_screen.dart';
@@ -45,7 +48,7 @@ import '../../features/transactions/presentation/transaction_detail_screen.dart'
 import '../../features/transactions/presentation/transactions_screen.dart';
 import 'splash_screen.dart';
 
-const _signedOutRoutes = {'/welcome', '/phone', '/code'};
+const _signedOutRoutes = {'/welcome', '/phone', '/code', '/email', '/password'};
 const _gateRoutes = {
   '/splash',
   '/setup',
@@ -81,7 +84,15 @@ String? resolveRedirect({
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref
-    ..listen(sessionProvider, (_, _) => refresh.value++)
+    ..listen(
+      sessionProvider.select((session) {
+        final user = session.value is SignedIn
+            ? (session.value as SignedIn).me.user
+            : null;
+        return (session.hasValue, user?.id, user?.onboarded);
+      }),
+      (_, _) => refresh.value++,
+    )
     ..listen(lockProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
@@ -97,6 +108,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/phone', builder: (_, _) => const PhoneScreen()),
+      GoRoute(
+        path: '/email',
+        builder: (_, _) => const CredentialScreen(email: true),
+      ),
+      GoRoute(
+        path: '/password',
+        builder: (_, _) => const CredentialScreen(email: false),
+      ),
       GoRoute(
         path: '/code',
         redirect: (_, state) => state.extra is CodeSent ? null : '/phone',
@@ -132,7 +151,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/notifications',
                 builder: (context, _) => NotificationsScreen(
-                  onSettings: () => context.go('/settings'),
+                  onSettings: () => context.push('/settings'),
                 ),
               ),
             ],
@@ -141,7 +160,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/transactions',
-                builder: (_, _) => const TransactionsScreen(),
+                builder: (_, state) => TransactionsScreen(
+                  initialFrom: DateTime.tryParse(
+                    state.uri.queryParameters['from'] ?? '',
+                  ),
+                  initialTo: DateTime.tryParse(
+                    state.uri.queryParameters['to'] ?? '',
+                  ),
+                ),
               ),
             ],
           ),
@@ -205,6 +231,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/gold', builder: (_, _) => const GoldScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: '/settings/identities',
+        builder: (_, _) => const IdentitySettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/identities/email',
+        builder: (_, _) => const LinkContactScreen(email: true),
+      ),
+      GoRoute(
+        path: '/settings/identities/phone',
+        builder: (_, _) => const LinkContactScreen(email: false),
+      ),
+      GoRoute(
+        path: '/settings/security',
+        builder: (_, _) => const SecuritySettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/pin',
+        builder: (_, _) => const PinSetupScreen(changing: true),
+      ),
       GoRoute(path: '/telegram', builder: (_, _) => const TelegramScreen()),
       GoRoute(
         path: '/budgets/:id',

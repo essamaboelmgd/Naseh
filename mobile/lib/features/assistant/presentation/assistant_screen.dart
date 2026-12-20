@@ -270,6 +270,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     if (_busy) return;
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -369,6 +370,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   void _history() {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       builder: (context) => SafeArea(
         child: _conversations.every((c) => c.messages.isEmpty)
             ? const Padding(

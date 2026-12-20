@@ -27,6 +27,7 @@ Future<Goal?> showGoalSheet(
   bool canBeEmergency = false,
 }) => showModalBottomSheet<Goal>(
   context: context,
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,

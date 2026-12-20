@@ -15,6 +15,7 @@ const _kindHelp = {
   HoldingKind.crypto: 'بيتكوين وغيرها',
   HoldingKind.realEstate: 'شقة أو أرض أو محل',
   HoldingKind.other: 'عربية أو أي حاجة تملكها',
+  HoldingKind.fund: 'صندوق استثمار بقيمة محدثة يدويًا',
 };
 
 /// Picks what kind of asset to add (unless [kind] is given), then opens its form.
@@ -26,7 +27,9 @@ Future<Holding?> showAddAssetSheet(
       kind ??
       await showModalBottomSheet<HoldingKind>(
         context: context,
+        useRootNavigator: true,
         useSafeArea: true,
+        isScrollControlled: true,
         showDragHandle: true,
         builder: (_) => const _KindPicker(),
       );

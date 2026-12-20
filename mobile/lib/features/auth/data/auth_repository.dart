@@ -41,14 +41,80 @@ class AuthRepository {
     }
   }
 
-  Future<void> verifyCode(String phone, String code) async {
+  Future<void> verifyCode(String phone, String code, {String? totp}) async {
     final session = await _api.post('/auth/otp/verify', {
       'phone': phone,
       'code': code,
+      'totp': ?totp,
     });
+    await _acceptSession(session);
+  }
+
+  Future<void> _acceptSession(Json session) async {
     await _api.clearFinancialKeys();
     await clearCachedMe();
     await _saveSession(session);
+  }
+
+  Future<void> passwordLogin(
+    String identifier,
+    String password, {
+    String? totp,
+  }) async => _acceptSession(
+    await _api.post('/auth/password/login', {
+      'identifier': identifier,
+      'password': password,
+      'totp': ?totp,
+    }),
+  );
+
+  Future<void> requestEmail(String email) async {
+    await _api.post('/auth/email/request', {'email': email});
+  }
+
+  Future<void> verifyEmail(String email, String code, {String? totp}) async =>
+      _acceptSession(
+        await _api.post('/auth/email/verify', {
+          'email': email,
+          'code': code,
+          'totp': ?totp,
+        }),
+      );
+
+  Future<bool> googleEnabled() async =>
+      (await _api.get('/auth/providers'))['google'] == true;
+
+  Future<void> googleLogin(String idToken, {String? totp}) async =>
+      _acceptSession(
+        await _api.post('/auth/google', {'idToken': idToken, 'totp': ?totp}),
+      );
+
+  Future<void> linkGoogle(String idToken) async {
+    await _api.post('/auth/link/google', {'idToken': idToken});
+  }
+
+  Future<void> linkEmail(String email, String code) async {
+    await _api.post('/auth/link/email', {'email': email, 'code': code});
+  }
+
+  Future<void> linkPhone(String phone, String code) async {
+    await _api.post('/auth/link/phone', {'phone': phone, 'code': code});
+  }
+
+  Future<void> setPassword(String password) async {
+    await _api.post('/auth/password/set', {'password': password});
+  }
+
+  Future<String> setupTotp() async =>
+      (await _api.post('/auth/totp/setup'))['secret']! as String;
+
+  Future<List<String>> enableTotp(String code) async => List<String>.from(
+    (await _api.post('/auth/totp/enable', {'code': code}))['recoveryCodes']!
+        as List,
+  );
+
+  Future<void> disableTotp(String code) async {
+    await _api.post('/auth/totp/disable', {'code': code});
   }
 
   /// Uses the stored refresh token. Returns false when there is no usable session.

@@ -11,6 +11,9 @@ import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_toggle.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/presentation/setup_screen.dart';
+import '../../auth/presentation/setup/salary_step.dart';
+import '../../auth/presentation/onboarding/onboarding_screen.dart';
+import '../../finance/application/finance_providers.dart';
 import '../../capture/presentation/capture_flow.dart';
 import '../../lock/data/biometrics.dart';
 import '../../lock/data/pin_store.dart';
@@ -84,6 +87,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String current,
   ) => showModalBottomSheet<String>(
     context: context,
+    useRootNavigator: true,
     showDragHandle: true,
     useSafeArea: true,
     builder: (sheet) => ListView(
@@ -128,6 +132,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         'currency': selected,
       }),
     );
+  }
+
+  Future<void> _salaryDay(int? current) async {
+    final day = await showSalaryDayDialog(context, current);
+    if (!mounted || day == null || day == current) return;
+    await _run(() async {
+      await ref.read(sessionProvider.notifier).updateProfile({
+        'salaryDay': day,
+      });
+      ref.invalidate(dashboardProvider);
+      ref.invalidate(planProvider);
+    });
   }
 
   Future<void> _export() async {
@@ -274,7 +290,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SettingsRow(
                   icon: Lucide.lock,
                   label: _text('الرمز السري', 'Passcode'),
-                  trailing: SettingsValue(_text('6 أرقام', '6 digits')),
+                  trailing: const SettingsChevron(),
+                  onTap: () => context.push('/settings/pin'),
+                ),
+                SettingsRow(
+                  icon: Lucide.shield,
+                  label: _text('أمان الحساب', 'Account security'),
+                  trailing: const SettingsChevron(),
+                  onTap: () => context.push('/settings/security'),
                 ),
                 if (biometric != null && biometric.$1)
                   SettingsRow(
@@ -345,6 +368,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
                 SettingsRow(
+                  icon: Lucide.info,
+                  label: _text('جولة في التطبيق', 'App tour'),
+                  trailing: const SettingsChevron(),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (routeContext) => OnboardingScreen(
+                        onDone: () => Navigator.pop(routeContext),
+                      ),
+                    ),
+                  ),
+                ),
+                SettingsRow(
                   icon: Lucide.download,
                   label: _text('تصدير بياناتي (Excel)', 'Export transactions'),
                   trailing: const SettingsChevron(),
@@ -399,6 +434,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   label: _text('الاشتراك', 'Subscription'),
                   trailing: const SettingsChevron(),
                   onTap: () => context.push('/subscription'),
+                ),
+                SettingsRow(
+                  icon: Lucide.calendar,
+                  label: _text('يوم القبض', 'Salary day'),
+                  trailing: SettingsValue(user.salaryDay?.toString() ?? '—'),
+                  onTap: () => _salaryDay(user.salaryDay),
                 ),
                 SettingsRow(
                   icon: Lucide.cash,

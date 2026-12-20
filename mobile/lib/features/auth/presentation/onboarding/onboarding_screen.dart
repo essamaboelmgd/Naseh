@@ -18,8 +18,8 @@ class _Slide {
 const _slides = [
   _Slide(
     AutoRecordIllustration(),
-    'كل مصروف بيتسجل لوحده',
-    'ناصح بيقرا رسايل البنك والمحافظ وإشعاراتها، ويسجل العملية في الفئة الصح. انت بس تراجع.',
+    'راجع مصاريفك بسهولة',
+    'اختار رسائل البنك اللي عايز تراجعها، وناصح يساعدك تسجّلها بعد ما تتأكد من تفاصيل العملية.',
   ),
   _Slide(
     SafeToSpendIllustration(),
@@ -29,7 +29,7 @@ const _slides = [
   _Slide(
     TalkIllustration(),
     'كلم ناصح زي ما بتكلم صاحبك',
-    'اكتب أو سجل صوتك بالمصري، وناصح يسجل ويحلل وينصحك. وكمان من تليجرام.',
+    'اكتب أو سجل صوتك بالمصري وراجع تفاصيل العملية قبل التسجيل.',
   ),
 ];
 
@@ -73,7 +73,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               SizedBox(
                 height: 100,
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
                     onPressed: widget.onDone,
                     style: TextButton.styleFrom(
@@ -96,13 +96,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               const SizedBox(height: 20),
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerEnd,
                 child: _Dots(count: _slides.length, current: _index),
               ),
               const SizedBox(height: 20),
               NasehButton(
                 label: last ? 'يلا نبدأ' : 'التالي',
-                icon: last ? null : Lucide.chevronLeft,
+                icon: last
+                    ? null
+                    : Directionality.of(context) == TextDirection.rtl
+                    ? Lucide.chevronLeft
+                    : Lucide.chevronRight,
                 onPressed: _next,
               ),
             ],
@@ -125,9 +129,9 @@ class _Page extends StatelessWidget {
       children: [
         Expanded(child: slide.picture),
         const SizedBox(height: 20),
-        Text(slide.title, style: NasehType.h1),
+        NasehText(slide.title, style: NasehType.h1),
         const SizedBox(height: 10),
-        Text(
+        NasehText(
           slide.body,
           style: NasehType.body.copyWith(color: NasehPalette.of(context).muted),
         ),

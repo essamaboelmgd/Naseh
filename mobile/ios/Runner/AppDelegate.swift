@@ -23,6 +23,14 @@ import Vision
           url.host == "t.me", url.user == nil else { result(false); return }
         UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
       }
+    FlutterMethodChannel(name: "app.naseh/google-configuration", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler { call, result in
+        guard call.method == "hasCallbackScheme", let scheme = call.arguments as? String else {
+          result(FlutterMethodNotImplemented); return
+        }
+        let types = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+        result(types.contains { ($0["CFBundleURLSchemes"] as? [String])?.contains(scheme) == true })
+      }
     let channel = FlutterMethodChannel(name: "app.naseh/capture", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler(capture.handle)
     FlutterEventChannel(name: "app.naseh/capture/shared", binaryMessenger: registrar.messenger())

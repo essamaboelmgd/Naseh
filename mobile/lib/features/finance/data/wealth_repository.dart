@@ -53,6 +53,21 @@ class WealthRepository {
         ),
       );
 
+  Future<HoldingDetail> distribution(
+    String id,
+    Json body, {
+    String? yieldId,
+    bool voided = false,
+  }) async {
+    final path = yieldId == null
+        ? '/holdings/$id/yields'
+        : '/holdings/$id/yields/$yieldId/${voided ? 'void' : 'correct'}';
+    return HoldingDetail.fromJson(await _api.post(path, body));
+  }
+
+  Future<HoldingDetail> redeem(String id, Json body) async =>
+      HoldingDetail.fromJson(await _api.post('/holdings/$id/redeem', body));
+
   Future<List<PriceQuote>> prices(PriceKind kind) async => _items(
     await _api.get('/prices', query: {'kind': kind.api}),
     'prices',

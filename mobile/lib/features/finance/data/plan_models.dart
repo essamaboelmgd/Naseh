@@ -226,6 +226,8 @@ class PlanSettings {
     required this.savingsPercent,
     required this.expectedIncome,
     required this.emergencyMonths,
+    this.allocation,
+    this.investmentPercent,
   });
 
   factory PlanSettings.fromJson(Json json) => PlanSettings(
@@ -233,6 +235,10 @@ class PlanSettings {
     savingsPercent: json['savingsPercent']! as int,
     expectedIncome: json['expectedIncome'] as int?,
     emergencyMonths: json['emergencyMonths']! as int,
+    allocation: json['allocation'] == null
+        ? null
+        : PlanAllocation.fromJson(jsonMap(json['allocation'])),
+    investmentPercent: json['investmentPercent'] as int?,
   );
 
   final PlanStrategy strategy;
@@ -241,6 +247,50 @@ class PlanSettings {
   /// Set by the user; null means the server derives it.
   final int? expectedIncome;
   final int emergencyMonths;
+  final PlanAllocation? allocation;
+  final int? investmentPercent;
+}
+
+class PlanAllocation {
+  const PlanAllocation({
+    required this.essentials,
+    required this.wants,
+    required this.savings,
+  });
+
+  factory PlanAllocation.fromJson(Json json) => PlanAllocation(
+    essentials: json['essentials']! as int,
+    wants: json['wants']! as int,
+    savings: json['savings']! as int,
+  );
+
+  final int essentials;
+  final int wants;
+  final int savings;
+
+  Json toJson() => {
+    'essentials': essentials,
+    'wants': wants,
+    'savings': savings,
+  };
+}
+
+class PlanInvestment {
+  const PlanInvestment({
+    required this.percentOfSavings,
+    required this.planned,
+    required this.remainingSavings,
+  });
+
+  factory PlanInvestment.fromJson(Json json) => PlanInvestment(
+    percentOfSavings: json['percentOfSavings']! as int,
+    planned: json['planned']! as int,
+    remainingSavings: json['remainingSavings']! as int,
+  );
+
+  final int percentOfSavings;
+  final int planned;
+  final int remainingSavings;
 }
 
 class StrategySplit {
@@ -466,6 +516,7 @@ class FinancialPlan {
     required this.timeline,
     required this.health,
     required this.insights,
+    this.investment,
   });
 
   factory FinancialPlan.fromJson(Json json) {
@@ -484,6 +535,9 @@ class FinancialPlan {
       timeline: jsonList(json['timeline'], TimelineEntry.fromJson),
       health: HealthScore.fromJson(jsonMap(json['health'])),
       insights: jsonList(json['insights'], PlanInsight.fromJson),
+      investment: json['investment'] == null
+          ? null
+          : PlanInvestment.fromJson(jsonMap(json['investment'])),
     );
   }
 
@@ -499,6 +553,7 @@ class FinancialPlan {
   final List<TimelineEntry> timeline;
   final HealthScore health;
   final List<PlanInsight> insights;
+  final PlanInvestment? investment;
 
   StrategySplit? splitOf(PlanStrategy strategy) =>
       strategies.where((split) => split.code == strategy).firstOrNull;

@@ -27,6 +27,7 @@ const _rangeLabels = {
 
 Future<void> showRangeSheet(BuildContext context) => showModalBottomSheet<void>(
   context: context,
+  useRootNavigator: true,
   useSafeArea: true,
   showDragHandle: true,
   builder: (_) => const _RangeSheet(),
@@ -77,6 +78,7 @@ Future<void> showLiabilitiesSheet(
   required String currency,
 }) => showModalBottomSheet<void>(
   context: context,
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
@@ -177,6 +179,7 @@ class _LiabilitiesSheet extends StatelessWidget {
 Future<void> showManualAssetsSheet(BuildContext context) =>
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

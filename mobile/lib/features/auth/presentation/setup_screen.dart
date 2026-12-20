@@ -9,7 +9,6 @@ import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../accounts/application/account_form.dart';
 import '../../finance/application/finance_actions.dart';
-import '../../soon/coming_soon_screen.dart';
 import '../application/session_controller.dart';
 import 'setup/accounts_step.dart';
 import 'setup/ready_step.dart';
@@ -158,10 +157,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         onBack: _back,
       ),
       _Step.sms => SmsStep(
-        onAllow: () async {
-          await SoonFeature.capture.open(context);
-          if (mounted) _go(_Step.ready);
-        },
+        onAllow: () => _go(_Step.ready),
         onSkip: () => _go(_Step.ready),
         onBack: _back,
       ),

@@ -21,7 +21,7 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/data/transaction_filter.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
-import '../../soon/coming_soon_screen.dart';
+
 import '../application/group_by_day.dart';
 import 'transaction_filters.dart';
 import 'transaction_tile.dart';
@@ -34,10 +34,14 @@ class TransactionsScreen extends ConsumerStatefulWidget {
     super.key,
     this.clock = DateTime.now,
     this.accountId,
+    this.initialFrom,
+    this.initialTo,
   });
 
   /// Narrows the list to one account.
   final String? accountId;
+  final DateTime? initialFrom;
+  final DateTime? initialTo;
 
   /// Decides which day is called today.
   final DateTime Function() clock;
@@ -51,6 +55,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   Timer? _debounce;
   late TransactionFilter _filter = TransactionFilter(
     accountId: widget.accountId,
+    from: widget.initialFrom,
+    to: widget.initialTo,
   );
 
   @override
@@ -89,6 +95,30 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     if (picked != null && mounted) _select(picked.type);
   }
 
+  Future<void> _pickDateRange() async {
+    final today = DateUtils.dateOnly(widget.clock());
+    final from = _filter.from;
+    final to = _filter.to;
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: today,
+      initialDateRange: from == null || to == null
+          ? null
+          : DateTimeRange(
+              start: from,
+              end: DateTime(to.year, to.month, to.day - 1),
+            ),
+    );
+    if (!mounted || range == null) return;
+    setState(
+      () => _filter = _filter.copyWith(
+        from: () => range.start,
+        to: () => DateTime(range.end.year, range.end.month, range.end.day + 1),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final transactions = ref.watch(transactionsProvider(_filter));
@@ -117,11 +147,22 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       NasehIconButton(
                         icon: Lucide.calendar,
                         tooltip: nasehTranslate(context, 'فلترة بالتاريخ'),
-                        onPressed: () =>
-                            context.push(SoonFeature.dateFilter.location),
+                        onPressed: _pickDateRange,
                       ),
                     ],
                   ),
+                  if (_filter.from != null && _filter.to != null)
+                    InputChip(
+                      label: Text(
+                        '${DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(_filter.from!)} – ${DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(DateTime(_filter.to!.year, _filter.to!.month, _filter.to!.day - 1))}',
+                      ),
+                      onDeleted: () => setState(
+                        () => _filter = _filter.copyWith(
+                          from: () => null,
+                          to: () => null,
+                        ),
+                      ),
+                    ),
                   TransactionSearchField(onChanged: _search),
                   TypeChips(selected: _filter.type, onSelected: _select),
                 ],

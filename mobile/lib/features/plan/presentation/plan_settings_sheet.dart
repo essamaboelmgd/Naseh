@@ -1,6 +1,7 @@
 import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/naseh_localizations.dart';
 
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
@@ -19,6 +20,7 @@ Future<bool?> showPlanSettingsSheet(
   PlanSettings settings,
 ) => showModalBottomSheet<bool>(
   context: context,
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
@@ -39,6 +41,11 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
   final _income = TextEditingController();
   String? _incomeError;
   String? _serverError;
+  String? _allocationError;
+  late final TextEditingController _essentials;
+  late final TextEditingController _wants;
+  late final TextEditingController _savings;
+  bool _custom = false;
   bool _saving = false;
 
   @override
@@ -46,15 +53,36 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
     super.initState();
     _form = PlanForm.from(widget.settings);
     _income.text = _form.expectedIncome;
+    final allocation = _form.allocation;
+    _custom = allocation != null;
+    _essentials = TextEditingController(
+      text: (allocation?.essentials ?? 50).toString(),
+    );
+    _wants = TextEditingController(text: (allocation?.wants ?? 30).toString());
+    _savings = TextEditingController(
+      text: (allocation?.savings ?? 20).toString(),
+    );
   }
 
   @override
   void dispose() {
     _income.dispose();
+    _essentials.dispose();
+    _wants.dispose();
+    _savings.dispose();
     super.dispose();
   }
 
-  PlanForm _snapshot() => _form.copyWith(expectedIncome: _income.text);
+  PlanForm _snapshot() => _form.copyWith(
+    expectedIncome: _income.text,
+    allocation: () => !_custom
+        ? null
+        : PlanAllocation(
+            essentials: int.tryParse(_essentials.text) ?? -1,
+            wants: int.tryParse(_wants.text) ?? -1,
+            savings: int.tryParse(_savings.text) ?? -1,
+          ),
+  );
 
   void _update(PlanForm Function(PlanForm form) change) =>
       setState(() => _form = change(_snapshot()));
@@ -64,7 +92,10 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
     final error = validatePlan(form);
     setState(() {
       _form = form;
-      _incomeError = error;
+      _incomeError = error == 'لازم مجموع نسب الخطة يكون 100%.' ? null : error;
+      _allocationError = error == 'لازم مجموع نسب الخطة يكون 100%.'
+          ? error
+          : null;
       _serverError = null;
     });
     if (error != null) return;
@@ -111,7 +142,43 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
               onSelected: (strategy) =>
                   _update((form) => form.copyWith(strategy: strategy)),
             ),
-            if (payFirst) ...[
+            SwitchRow(
+              title: 'تخصيص نسب الخطة',
+              value: _custom,
+              onChanged: (value) => setState(() => _custom = value),
+            ),
+            if (_custom) ...[
+              Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: LabeledField(
+                      label: 'ضروريات',
+                      controller: _essentials,
+                      number: true,
+                      suffix: '%',
+                    ),
+                  ),
+                  Expanded(
+                    child: LabeledField(
+                      label: 'رغبات',
+                      controller: _wants,
+                      number: true,
+                      suffix: '%',
+                    ),
+                  ),
+                  Expanded(
+                    child: LabeledField(
+                      label: 'ادخار',
+                      controller: _savings,
+                      number: true,
+                      suffix: '%',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (payFirst && !_custom) ...[
               const SizedBox(height: 16),
               LocalizedFieldLabel(
                 'هتدخر ${formatPercent(_form.savingsPercent)} من دخلك',
@@ -150,6 +217,20 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
                 (form) => form.copyWith(emergencyMonths: value.round()),
               ),
             ),
+            const SizedBox(height: 12),
+            const NasehText('نسبة الاستثمار من الادخار'),
+            Slider(
+              value: (_form.investmentPercent ?? 0).toDouble(),
+              min: 0,
+              max: 100,
+              divisions: 100,
+              label: formatPercent(_form.investmentPercent ?? 0),
+              onChanged: (value) => _update(
+                (form) => form.copyWith(investmentPercent: value.round()),
+              ),
+            ),
+            if (_allocationError != null && _custom)
+              ErrorText(_allocationError),
             ErrorText(_serverError),
             const SizedBox(height: 20),
             SubmitButton(label: 'احفظ', loading: _saving, onPressed: _submit),

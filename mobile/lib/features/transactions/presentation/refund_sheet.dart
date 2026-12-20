@@ -13,6 +13,7 @@ import '../../finance/data/finance_models.dart';
 Future<void> showRefundSheet(BuildContext context, Transaction transaction) =>
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => _RefundSheet(transaction: transaction),

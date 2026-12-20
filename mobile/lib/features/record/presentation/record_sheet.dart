@@ -7,7 +7,6 @@ import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/detail_row.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_chip.dart';
@@ -294,7 +293,9 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
   Future<void> _pickAccount({required bool destination}) async {
     final id = await showAccountPicker(
       context,
-      title: destination ? 'إلى حساب' : 'من حساب',
+      title: destination || _form.type == RecordType.income
+          ? 'إلى حساب'
+          : 'من حساب',
       choices: _choices,
       selectedId: destination ? _form.toAccountId : _form.accountId,
     );
@@ -352,7 +353,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
       initialDate: _form.occurredAt,
       firstDate: DateTime(2000),
       lastDate: now,
-      locale: const Locale('ar', 'EG'),
+      locale: Localizations.localeOf(context),
     );
     if (picked == null) return;
     final sameDay = DateUtils.isSameDay(picked, now);
@@ -552,7 +553,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         NasehCard(
-          color: NasehColors.bgSoft,
+          color: NasehPalette.of(context).soft,
           bordered: false,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           child: Column(
@@ -560,7 +561,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
               if (!_wordsOnly)
                 DetailRow(
                   icon: Lucide.wallet,
-                  label: 'من',
+                  label: _form.type == RecordType.income ? 'إلى' : 'من',
                   value: _accountValue(from),
                   verticalPadding: 12,
                   onTap: () => _pickAccount(destination: false),

@@ -24,7 +24,7 @@ class HomeAccounts extends StatelessWidget {
           child: SectionHeader(
             title: 'حساباتك',
             action: 'عرض الكل',
-            onTap: () => context.go('/accounts'),
+            onTap: () => context.push('/accounts'),
           ),
         ),
         SingleChildScrollView(

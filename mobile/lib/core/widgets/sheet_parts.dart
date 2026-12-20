@@ -98,9 +98,10 @@ class NasehDropdown<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField<T>(
       key: ValueKey(value),
-      initialValue: value,
+      initialValue: items.any((item) => item.value == value) ? value : null,
       isExpanded: true,
-      hint: hint == null ? null : Text(hint!),
+      menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
+      hint: hint == null ? null : NasehText(hint!),
       items: items,
       onChanged: onChanged,
       icon: LucideIcon(

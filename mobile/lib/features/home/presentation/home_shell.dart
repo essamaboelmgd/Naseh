@@ -21,13 +21,20 @@ class HomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      body: shell,
-      bottomNavigationBar: NasehBottomNav(
-        current: shell.currentIndex,
-        onSelect: _open,
-        onRecord: () => showRecordSheet(context),
+    final canPop = shell.currentIndex == 0 || GoRouter.of(context).canPop();
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !canPop) shell.goBranch(0);
+      },
+      child: Scaffold(
+        extendBody: true,
+        body: shell,
+        bottomNavigationBar: NasehBottomNav(
+          current: shell.currentIndex,
+          onSelect: _open,
+          onRecord: () => showRecordSheet(context),
+        ),
       ),
     );
   }
@@ -60,7 +67,7 @@ class NasehBottomNav extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(18, 0, 18, math.max(22, inset + 8)),
       child: Container(
         height: 68,
-        padding: const EdgeInsets.symmetric(horizontal: 19),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
           color: NasehPalette.of(context).surface,
           borderRadius: BorderRadius.circular(30),
@@ -70,13 +77,13 @@ class NasehBottomNav extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _tab(context, 0),
-              _tab(context, 1),
+              Expanded(child: _tab(context, 0)),
+              Expanded(child: _tab(context, 1)),
               _RecordButton(onTap: onRecord),
-              _tab(context, 2),
-              _tab(context, 3),
+              Expanded(child: _tab(context, 2)),
+              Expanded(child: _tab(context, 3)),
             ],
           ),
         ),
@@ -96,19 +103,23 @@ class NasehBottomNav extends StatelessWidget {
       excludeSemantics: true,
       child: InkResponse(
         onTap: () => onSelect(index),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            LucideIcon(icon, size: 22, color: color),
-            const SizedBox(height: 3),
-            NasehText(
-              label,
-              style: NasehType.micro.copyWith(
-                color: color,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LucideIcon(icon, size: 22, color: color),
+              const SizedBox(height: 3),
+              NasehText(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: NasehType.micro.copyWith(
+                  color: color,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

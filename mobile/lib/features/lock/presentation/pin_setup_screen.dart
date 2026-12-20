@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/icons/lucide_icon.dart';
@@ -16,7 +17,9 @@ const pinLength = 6;
 
 /// Two passes: choose a PIN, then type it again. Offers fingerprint unlock at the end.
 class PinSetupScreen extends ConsumerStatefulWidget {
-  const PinSetupScreen({super.key});
+  const PinSetupScreen({super.key, this.changing = false});
+
+  final bool changing;
 
   @override
   ConsumerState<PinSetupScreen> createState() => _PinSetupScreenState();
@@ -27,6 +30,9 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
   String _entry = '';
   bool _mismatch = false;
   bool _saving = false;
+  bool _verified = false;
+  int? _remaining;
+  bool get _checkingCurrent => widget.changing && !_verified;
 
   bool get _confirming => _first.isNotEmpty;
 
@@ -40,11 +46,28 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
   }
 
   void _backspace() {
-    if (_entry.isEmpty) return;
+    if (_saving || _entry.isEmpty) return;
     setState(() => _entry = _entry.substring(0, _entry.length - 1));
   }
 
   Future<void> _complete() async {
+    if (_checkingCurrent) {
+      setState(() => _saving = true);
+      try {
+        final remaining = await ref
+            .read(lockProvider.notifier)
+            .unlockWithPin(_entry);
+        if (!mounted) return;
+        setState(() {
+          _verified = remaining == null;
+          _remaining = remaining;
+          _entry = '';
+        });
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+      return;
+    }
     if (!_confirming) {
       setState(() {
         _first = _entry;
@@ -62,6 +85,15 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
     }
 
     setState(() => _saving = true);
+    if (widget.changing) {
+      try {
+        await ref.read(lockProvider.notifier).createPin(_first);
+        if (mounted) Navigator.pop(context);
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+      return;
+    }
     final biometrics = ref.read(biometricsProvider);
     if (await biometrics.isAvailable() && mounted) {
       final enable = await Navigator.of(
@@ -82,6 +114,8 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
         _entry = '';
         _mismatch = false;
       });
+    } else if (widget.changing) {
+      Navigator.maybePop(context);
     } else {
       ref.read(sessionProvider.notifier).signOut();
     }
@@ -89,8 +123,18 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = _confirming ? 'اكتبه تاني للتأكيد' : 'اعمل رمز سري';
-    final subtitle = _mismatch
+    final title = _checkingCurrent
+        ? 'اكتب رمزك الحالي'
+        : _confirming
+        ? 'اكتبه تاني للتأكيد'
+        : widget.changing
+        ? 'اختار رمز سري جديد'
+        : 'اعمل رمز سري';
+    final subtitle = _checkingCurrent
+        ? (_remaining == null
+              ? 'أكد رمزك الحالي قبل تغييره.'
+              : 'الرمز غلط. حاول مرة تانية.')
+        : _mismatch
         ? 'الرقمين مش زي بعض. ابدأ من الأول.'
         : '6 أرقام هتفتح بيهم ناصح. محدش يقدر يشوفه ولا احنا.';
 
@@ -115,11 +159,11 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            Text(title, style: NasehType.h1, textAlign: TextAlign.center),
+            NasehText(title, style: NasehType.h1, textAlign: TextAlign.center),
             const SizedBox(height: 22),
             Semantics(
               liveRegion: true,
-              child: Text(
+              child: NasehText(
                 subtitle,
                 textAlign: TextAlign.center,
                 style: NasehType.body.copyWith(
@@ -130,7 +174,10 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            PinDots(filled: _entry.length, hasError: _mismatch),
+            PinDots(
+              filled: _entry.length,
+              hasError: _mismatch || (_checkingCurrent && _remaining != null),
+            ),
             const Spacer(),
             PinPad(onDigit: _digit, onBackspace: _backspace, enabled: !_saving),
           ],

@@ -264,7 +264,8 @@ enum HoldingKind {
   certificate('CERTIFICATE'),
   realEstate('REAL_ESTATE'),
   crypto('CRYPTO'),
-  other('OTHER');
+  other('OTHER'),
+  fund('FUND');
 
   const HoldingKind(this.api);
 
@@ -280,13 +281,16 @@ enum HoldingKind {
       this == HoldingKind.crypto;
 
   bool get isManual =>
-      this == HoldingKind.realEstate || this == HoldingKind.other;
+      this == HoldingKind.realEstate ||
+      this == HoldingKind.other ||
+      this == HoldingKind.fund;
 }
 
 enum PriceStatus {
   fresh('FRESH'),
   stale('STALE'),
   missing('MISSING'),
+  missingProvider('MISSING_PROVIDER'),
   notApplicable('NOT_APPLICABLE');
 
   const PriceStatus(this.api);
@@ -315,7 +319,8 @@ enum PayoutFrequency {
 enum CertificateStatus {
   pending('PENDING'),
   active('ACTIVE'),
-  matured('MATURED');
+  matured('MATURED'),
+  redeemed('REDEEMED');
 
   const CertificateStatus(this.api);
 
@@ -394,6 +399,7 @@ class Holding {
     required this.certificate,
     required this.note,
     required this.closed,
+    this.redemption,
   });
 
   factory Holding.fromJson(Json json) => Holding(
@@ -417,6 +423,9 @@ class Holding {
     certificate: Certificate.maybe(json['certificate']),
     note: json['note'] as String?,
     closed: json['closed']! as bool,
+    redemption: json['redemption'] == null
+        ? null
+        : CertificateRedemption.fromJson(jsonMap(json['redemption'])),
   );
 
   final String id;
@@ -441,6 +450,20 @@ class Holding {
   final Certificate? certificate;
   final String? note;
   final bool closed;
+  final CertificateRedemption? redemption;
+}
+
+class CertificateRedemption {
+  const CertificateRedemption({
+    required this.amount,
+    required this.principalLoss,
+  });
+  factory CertificateRedemption.fromJson(Json json) => CertificateRedemption(
+    amount: json['amount']! as int,
+    principalLoss: json['principalLoss']! as int,
+  );
+  final int amount;
+  final int principalLoss;
 }
 
 class KindTotal {
@@ -560,15 +583,45 @@ class Trade {
 }
 
 class HoldingDetail {
-  const HoldingDetail({required this.holding, required this.trades});
+  const HoldingDetail({
+    required this.holding,
+    required this.trades,
+    this.yields,
+  });
 
   factory HoldingDetail.fromJson(Json json) => HoldingDetail(
     holding: Holding.fromJson(jsonMap(json['holding'])),
     trades: jsonList(json['trades'], Trade.fromJson),
+    yields: json['yields'] == null
+        ? null
+        : jsonList(json['yields'], HoldingDistribution.fromJson),
   );
 
   final Holding holding;
   final List<Trade> trades;
+  final List<HoldingDistribution>? yields;
+}
+
+class HoldingDistribution {
+  const HoldingDistribution({
+    required this.id,
+    required this.reinvested,
+    required this.amount,
+    required this.occurredAt,
+    this.accountId,
+  });
+  factory HoldingDistribution.fromJson(Json json) => HoldingDistribution(
+    id: json['id']! as String,
+    reinvested: json['disposition'] == 'REINVESTED',
+    amount: json['amount']! as int,
+    occurredAt: DateTime.parse(json['occurredAt']! as String),
+    accountId: json['accountId'] as String?,
+  );
+  final String id;
+  final bool reinvested;
+  final int amount;
+  final DateTime occurredAt;
+  final String? accountId;
 }
 
 class GoldKarat {

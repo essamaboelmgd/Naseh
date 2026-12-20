@@ -28,6 +28,12 @@ final allAccountsProvider = FutureProvider.autoDispose<AccountList>(
   retry: noRetry,
 );
 
+final paymentMethodsProvider =
+    FutureProvider.autoDispose<List<LinkedPaymentMethod>>(
+      (ref) => ref.watch(financeRepositoryProvider).paymentMethods(),
+      retry: noRetry,
+    );
+
 final accountDetailProvider = FutureProvider.autoDispose
     .family<AccountDetail, String>(
       (ref, id) => ref.watch(financeRepositoryProvider).accountDetail(id),

@@ -29,6 +29,7 @@ class FinanceActions {
   void refreshFinance() {
     _ref
       ..invalidate(dashboardProvider)
+      ..invalidate(paymentMethodsProvider)
       ..invalidate(accountsProvider)
       ..invalidate(allAccountsProvider)
       ..invalidate(accountDetailProvider)
@@ -65,6 +66,15 @@ class FinanceActions {
 
   Future<Transaction> refund(String id, {int? amount}) =>
       _write((repo) => repo.refund(id, amount: amount));
+
+  Future<AccountList> reorderAccounts(List<String> ids) =>
+      _write((repo) => repo.reorderAccounts(ids));
+
+  Future<LinkedPaymentMethod> savePaymentMethod(Json body, {String? id}) =>
+      _write((repo) => repo.savePaymentMethod(body, id: id));
+
+  Future<void> deletePaymentMethod(String id) =>
+      _write((repo) => repo.deletePaymentMethod(id));
 
   Future<Account> createAccount(Json body) =>
       _write((repo) => repo.createAccount(body));

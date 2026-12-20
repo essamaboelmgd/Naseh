@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/naseh_design.dart';
-import '../../core/theme/tokens.g.dart';
 import 'native_push_service.dart';
 
 /// Place in the authenticated settings page. No permission is requested on mount.
@@ -47,8 +45,8 @@ class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
       final description = switch (state.phase) {
         NativePushPhase.loading => 'جاري التحقق من الإشعارات…',
         NativePushPhase.unavailable => 'الإشعارات على الجهاز غير متاحة حاليًا.',
-        NativePushPhase.off ||
-        NativePushPhase.on => 'استقبل تنبيهات ناصح على الجهاز.',
+        NativePushPhase.off => 'إشعارات الجهاز متوقفة. فعّلها لو حابب.',
+        NativePushPhase.on => 'إشعارات الجهاز مفعّلة.',
         NativePushPhase.denied =>
           'اسمح بالإشعارات من إعدادات الجهاز وجرّب تاني.',
         NativePushPhase.error => 'تعذّر تحديث الإشعارات. جرّب تاني.',
@@ -64,9 +62,11 @@ class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
           children: [
             SwitchListTile(
               title: NasehText('إشعارات الجهاز', style: NasehType.bodyStrong),
-              subtitle: Text(
+              subtitle: NasehText(
                 description,
-                style: NasehType.caption.copyWith(color: NasehColors.ink600),
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
+                ),
               ),
               value: state.enabled,
               onChanged: interactive

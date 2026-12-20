@@ -17,6 +17,7 @@ import '../application/account_form.dart';
 Future<void> showAccountSheet(BuildContext context, {Account? editing}) =>
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

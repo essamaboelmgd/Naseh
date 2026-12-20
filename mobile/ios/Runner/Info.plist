@@ -13,7 +13,14 @@
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Transcribe your voice into editable text for your review.</string>
     <key>CFBundleURLTypes</key>
-    <array><dict><key>CFBundleURLSchemes</key><array><string>naseh</string></array></dict></array>
+    <array>
+        <dict><key>CFBundleURLSchemes</key><array><string>naseh</string></array></dict>
+        <dict>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>CFBundleURLSchemes</key>
+            <array><string>$(NASEH_GOOGLE_IOS_REVERSED_CLIENT_ID)</string></array>
+        </dict>
+    </array>
     <key>FlutterDeepLinkingEnabled</key>
     <false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -21,7 +28,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>ناصح</string>
+	<string>Naseh</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

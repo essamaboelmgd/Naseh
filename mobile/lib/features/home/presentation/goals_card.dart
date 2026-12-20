@@ -23,7 +23,7 @@ class GoalsCard extends StatelessWidget {
           SectionHeader(
             title: 'الأهداف',
             action: 'عرض الكل',
-            onTap: () => context.go('/planning/goals'),
+            onTap: () => context.push('/planning/goals'),
           ),
           for (final goal in goals) _GoalRow(goal: goal),
         ],

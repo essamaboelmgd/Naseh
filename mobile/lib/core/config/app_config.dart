@@ -10,6 +10,13 @@ abstract final class AppConfig {
     defaultValue: 'https://naseh.app',
   );
 
+  static const googleServerClientId = String.fromEnvironment(
+    'NASEH_GOOGLE_SERVER_CLIENT_ID',
+  );
+  static const googleIosClientId = String.fromEnvironment(
+    'NASEH_GOOGLE_IOS_CLIENT_ID',
+  );
+
   /// After this long in the background the app asks for the PIN again.
   static const lockAfter = Duration(minutes: 2);
 }

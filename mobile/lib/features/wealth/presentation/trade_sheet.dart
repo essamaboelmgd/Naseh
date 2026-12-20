@@ -39,6 +39,7 @@ Future<Holding?> pickHolding(
   required String title,
 }) => showModalBottomSheet<Holding>(
   context: context,
+  useRootNavigator: true,
   useSafeArea: true,
   showDragHandle: true,
   builder: (sheetContext) => Column(

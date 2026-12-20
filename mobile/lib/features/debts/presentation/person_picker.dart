@@ -31,6 +31,7 @@ Future<PersonChoice?> showPersonPicker(
   Set<String> excludeIds = const {},
 }) => showModalBottomSheet<PersonChoice>(
   context: context,
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,

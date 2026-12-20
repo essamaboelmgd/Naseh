@@ -13,12 +13,14 @@ import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/application/finance_providers.dart';
+import '../../finance/application/finance_actions.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
 import 'account_card.dart';
 import 'account_sheet.dart';
+import 'payment_methods_screen.dart';
 
 class AccountsScreen extends ConsumerStatefulWidget {
   const AccountsScreen({super.key});
@@ -29,6 +31,64 @@ class AccountsScreen extends ConsumerStatefulWidget {
 
 class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   bool _showArchived = false;
+
+  Future<void> _reorder(List<Account> accounts) async {
+    final ordered = [...accounts.where((account) => !account.archived)];
+    final changed = await showModalBottomSheet<List<String>>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) => SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.65,
+            child: Column(
+              children: [
+                const NasehText(
+                  'ترتيب الحسابات',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Expanded(
+                  child: ReorderableListView.builder(
+                    itemCount: ordered.length,
+                    onReorderItem: (oldIndex, newIndex) => update(() {
+                      ordered.insert(newIndex, ordered.removeAt(oldIndex));
+                    }),
+                    itemBuilder: (context, index) => ListTile(
+                      key: ValueKey(ordered[index].id),
+                      title: Text(ordered[index].name),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: NasehButton(
+                    label: 'حفظ',
+                    onPressed: () => Navigator.pop(
+                      context,
+                      ordered.map((account) => account.id).toList(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (changed == null || !mounted) return;
+    try {
+      await ref.read(financeActionsProvider).reorderAccounts(changed);
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +113,12 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               PageHeader(
                 title: 'حساباتك',
                 actions: [
+                  if (!_showArchived && (data?.accounts.length ?? 0) > 1)
+                    NasehIconButton(
+                      icon: Lucide.list,
+                      tooltip: 'ترتيب الحسابات',
+                      onPressed: () => _reorder(data!.accounts),
+                    ),
                   NasehIconButton(
                     icon: Lucide.plus,
                     tooltip: 'حساب جديد',
@@ -71,6 +137,17 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 const _EmptyAccounts()
               else ...[
                 _TotalCard(list: data),
+                const SizedBox(height: 12),
+                NasehButton(
+                  label: 'وسائل الدفع المرتبطة',
+                  variant: NasehButtonVariant.secondary,
+                  onPressed: () =>
+                      Navigator.of(context, rootNavigator: true).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PaymentMethodsScreen(),
+                        ),
+                      ),
+                ),
                 for (final kind in accountGroupOrder) ..._group(kind, data),
               ],
               if (data != null && (data.accounts.isNotEmpty || _showArchived))

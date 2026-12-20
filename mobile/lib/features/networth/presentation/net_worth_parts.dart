@@ -95,16 +95,16 @@ void openAssetClass(BuildContext context, AssetClass assetClass) {
     case AssetClass.gold:
       context.push('/gold');
     case AssetClass.cashBank:
-      context.go('/accounts');
+      context.push('/accounts');
     case AssetClass.certificate:
     case AssetClass.stock:
     case AssetClass.crypto:
-      context.go('/planning/investments');
+      context.push('/planning/investments');
     case AssetClass.realEstate:
     case AssetClass.other:
       showManualAssetsSheet(context);
     case AssetClass.receivable:
-      context.go('/debts');
+      context.push('/debts');
   }
 }
 

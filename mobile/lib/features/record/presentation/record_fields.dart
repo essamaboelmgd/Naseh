@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format/money.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/theme/naseh_palette.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_chip.dart';
@@ -68,10 +69,12 @@ class AmountField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: '0',
             hintStyle: NasehTextStyles.numberXl.copyWith(
-              color: NasehColors.ink400,
+              color: NasehPalette.of(context).subtle,
             ),
             suffixText: currencyLabel(currency),
-            suffixStyle: NasehTextStyles.h3.copyWith(color: NasehColors.ink600),
+            suffixStyle: NasehTextStyles.h3.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
             errorText: error == null ? null : '',
             errorStyle: const TextStyle(height: 0, fontSize: 0),
           ),
@@ -203,8 +206,10 @@ class LabeledField extends StatelessWidget {
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text,
           decoration: InputDecoration(
-            hintText: hint,
-            helperText: helper,
+            hintText: hint == null ? null : nasehTranslate(context, hint!),
+            helperText: helper == null
+                ? null
+                : nasehTranslate(context, helper!),
             helperMaxLines: 2,
             errorText: error,
             suffixText: suffix,

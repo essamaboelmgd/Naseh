@@ -1,7 +1,9 @@
 import '../../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/format/money.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/naseh_button.dart';
@@ -38,7 +40,9 @@ class SalaryStep extends StatelessWidget {
         children: [
           NasehText(
             'بتقبض يوم كام؟',
-            style: NasehType.captionMedium.copyWith(color: NasehColors.ink900),
+            style: NasehType.captionMedium.copyWith(
+              color: NasehPalette.of(context).ink,
+            ),
           ),
           const SizedBox(height: 16),
           Directionality(
@@ -56,6 +60,14 @@ class SalaryStep extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () async {
+              final picked = await showSalaryDayDialog(context, day);
+              if (picked != null && context.mounted) onPick(picked);
+            },
+            child: const NasehText('اكتب يوم تاني'),
           ),
           if (day != null) ...[
             const SizedBox(height: 16),
@@ -108,7 +120,7 @@ class _DayChip extends StatelessWidget {
             width: last ? 104 : 48,
             height: 44,
             child: Center(
-              child: Text(
+              child: NasehText(
                 last ? 'آخر يوم' : '$day',
                 style: NasehType.bodyStrong.copyWith(
                   color: selected ? Colors.white : NasehPalette.of(context).ink,
@@ -152,6 +164,51 @@ class _MonthNote extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<int?> showSalaryDayDialog(BuildContext context, int? current) =>
+    showDialog<int>(
+      context: context,
+      builder: (context) => _SalaryDayDialog(current: current),
+    );
+
+class _SalaryDayDialog extends StatefulWidget {
+  const _SalaryDayDialog({this.current});
+  final int? current;
+
+  @override
+  State<_SalaryDayDialog> createState() => _SalaryDayDialogState();
+}
+
+class _SalaryDayDialogState extends State<_SalaryDayDialog> {
+  late String _text = widget.current?.toString() ?? '';
+
+  @override
+  Widget build(BuildContext context) {
+    final day = int.tryParse(normalizeNumberText(_text));
+    final valid = day != null && day >= 1 && day <= 31;
+    return AlertDialog(
+      title: const NasehText('يوم القبض'),
+      content: TextFormField(
+        initialValue: _text,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [LengthLimitingTextInputFormatter(2)],
+        onChanged: (value) => setState(() => _text = value),
+        decoration: const InputDecoration(hintText: '1–31'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const NasehText('إلغاء'),
+        ),
+        TextButton(
+          onPressed: valid ? () => Navigator.pop(context, day) : null,
+          child: const NasehText('حفظ'),
+        ),
+      ],
     );
   }
 }

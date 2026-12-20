@@ -49,10 +49,12 @@ jobs:
           NASEH_FIREBASE_SENDER_ID: ${{ vars.NASEH_FIREBASE_SENDER_ID }}
           NASEH_FIREBASE_ANDROID_API_KEY: ${{ vars.NASEH_FIREBASE_ANDROID_API_KEY }}
           NASEH_FIREBASE_ANDROID_APP_ID: ${{ vars.NASEH_FIREBASE_ANDROID_APP_ID }}
+          NASEH_GOOGLE_SERVER_CLIENT_ID: ${{ vars.NASEH_GOOGLE_SERVER_CLIENT_ID }}
         run: |
           flutter pub get
           flutter test --exclude-tags golden
           defines=(--dart-define="API_URL=$API_URL" --dart-define="WEB_ORIGIN=$WEB_ORIGIN"
+            --dart-define="NASEH_GOOGLE_SERVER_CLIENT_ID=$NASEH_GOOGLE_SERVER_CLIENT_ID"
             --dart-define="NASEH_FIREBASE_PROJECT_ID=$NASEH_FIREBASE_PROJECT_ID"
             --dart-define="NASEH_FIREBASE_SENDER_ID=$NASEH_FIREBASE_SENDER_ID"
             --dart-define="NASEH_FIREBASE_ANDROID_API_KEY=$NASEH_FIREBASE_ANDROID_API_KEY"

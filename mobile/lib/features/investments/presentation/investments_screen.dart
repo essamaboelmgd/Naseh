@@ -27,6 +27,7 @@ const _tabLabels = {
   InvestmentTab.stocks: 'أسهم',
   InvestmentTab.certificates: 'شهادات',
   InvestmentTab.crypto: 'كريبتو',
+  InvestmentTab.funds: 'صناديق',
 };
 
 /// D6: stocks, certificates and crypto, what they are worth and earned.
@@ -113,11 +114,16 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     final others = [
       ...list.ofKind(HoldingKind.certificate),
       ...list.ofKind(HoldingKind.crypto),
+      ...list.ofKind(HoldingKind.fund),
     ];
     final othersTitle = switch (_tabKind) {
       HoldingKind.certificate => 'شهادات',
       HoldingKind.crypto => 'كريبتو',
-      _ => 'شهادات وكريبتو',
+      HoldingKind.fund => 'صناديق',
+      _ =>
+        list.ofKind(HoldingKind.fund).isNotEmpty
+            ? 'استثمارات أخرى'
+            : 'شهادات وكريبتو',
     };
     void open(Holding holding) => showHoldingSheet(context, holding.id);
 

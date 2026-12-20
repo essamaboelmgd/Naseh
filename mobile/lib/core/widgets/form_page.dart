@@ -87,7 +87,7 @@ class FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: Text(text, style: NasehTextStyles.bodyStrong),
+    child: NasehText(text, style: NasehTextStyles.bodyStrong),
   );
 }
 

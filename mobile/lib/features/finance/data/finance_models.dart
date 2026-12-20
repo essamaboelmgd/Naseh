@@ -105,6 +105,27 @@ class Account {
   int get used => balance < 0 ? -balance : 0;
 }
 
+class LinkedPaymentMethod {
+  const LinkedPaymentMethod({
+    required this.id,
+    required this.accountId,
+    required this.name,
+    this.institution,
+  });
+
+  factory LinkedPaymentMethod.fromJson(Json json) => LinkedPaymentMethod(
+    id: json['id']! as String,
+    accountId: json['accountId']! as String,
+    name: json['name']! as String,
+    institution: json['institution'] as String?,
+  );
+
+  final String id;
+  final String accountId;
+  final String name;
+  final String? institution;
+}
+
 class AccountRef {
   const AccountRef({
     required this.id,
@@ -495,17 +516,26 @@ class DailyTotal {
     required this.date,
     required this.spending,
     required this.income,
+    this.dayIncome,
+    this.daySpending,
+    this.dayNet,
   });
 
   factory DailyTotal.fromJson(Json json) => DailyTotal(
     date: json['date']! as String,
     spending: json['spending']! as int,
     income: json['income']! as int,
+    dayIncome: json['dayIncome'] as int?,
+    daySpending: json['daySpending'] as int?,
+    dayNet: json['dayNet'] as int?,
   );
 
   final String date;
   final int spending;
   final int income;
+  final int? dayIncome;
+  final int? daySpending;
+  final int? dayNet;
 }
 
 class CategoryShare {

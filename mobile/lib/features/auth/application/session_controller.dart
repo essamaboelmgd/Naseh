@@ -54,8 +54,62 @@ class SessionController extends AsyncNotifier<Session> {
 
   Future<CodeSent> requestCode(String phone) => _auth.requestCode(phone);
 
-  Future<void> verifyCode(String phone, String code) async {
-    await _auth.verifyCode(phone, code);
+  Future<void> verifyCode(String phone, String code, {String? totp}) async {
+    if (totp == null) {
+      await _auth.verifyCode(phone, code);
+    } else {
+      await _auth.verifyCode(phone, code, totp: totp);
+    }
+    state = AsyncData(SignedIn(await _auth.me()));
+  }
+
+  Future<void> passwordLogin(
+    String identifier,
+    String password, {
+    String? totp,
+  }) async {
+    await _auth.passwordLogin(identifier, password, totp: totp);
+    state = AsyncData(SignedIn(await _auth.me()));
+  }
+
+  Future<void> googleLogin(String idToken, {String? totp}) async {
+    await _auth.googleLogin(idToken, totp: totp);
+    state = AsyncData(SignedIn(await _auth.me()));
+  }
+
+  Future<void> _linkIdentity(Future<void> Function() link) async {
+    final current = state.value;
+    if (current is! SignedIn) throw const ApiException(401, 'UNAUTHENTICATED');
+    await link();
+    if (state.value is! SignedIn ||
+        (state.value as SignedIn).me.user.id != current.me.user.id) {
+      return;
+    }
+    final Me refreshed;
+    try {
+      refreshed = await _auth.me();
+    } on ApiException {
+      throw const ApiException(0, 'IDENTITY_LINK_REFRESH_FAILED');
+    }
+    final active = state.value;
+    if (active is SignedIn &&
+        active.me.user.id == current.me.user.id &&
+        refreshed.user.id == current.me.user.id) {
+      state = AsyncData(SignedIn(refreshed));
+    }
+  }
+
+  Future<void> linkGoogle(String idToken) =>
+      _linkIdentity(() => _auth.linkGoogle(idToken));
+  Future<void> linkEmail(String email, String code) =>
+      _linkIdentity(() => _auth.linkEmail(email, code));
+  Future<void> linkPhone(String phone, String code) =>
+      _linkIdentity(() => _auth.linkPhone(phone, code));
+
+  Future<void> requestEmail(String email) => _auth.requestEmail(email);
+
+  Future<void> verifyEmail(String email, String code, {String? totp}) async {
+    await _auth.verifyEmail(email, code, totp: totp);
     state = AsyncData(SignedIn(await _auth.me()));
   }
 

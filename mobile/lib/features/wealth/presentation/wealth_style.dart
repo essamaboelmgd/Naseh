@@ -167,6 +167,7 @@ AssetStyle holdingStyle(HoldingKind kind) => switch (kind) {
   HoldingKind.crypto => _crypto,
   HoldingKind.realEstate => _realEstate,
   HoldingKind.other => _other,
+  HoldingKind.fund => _stock,
 };
 
 const holdingKindLabels = {
@@ -176,6 +177,7 @@ const holdingKindLabels = {
   HoldingKind.crypto: 'كريبتو',
   HoldingKind.realEstate: 'عقار',
   HoldingKind.other: 'أصل تاني',
+  HoldingKind.fund: 'صندوق استثمار',
 };
 
 String holdingTitle(Holding holding) {
@@ -211,6 +213,9 @@ String holdingSubtitle(Holding holding) {
     case HoldingKind.certificate:
       final certificate = holding.certificate;
       if (certificate == null) return '';
+      if (certificate.status == CertificateStatus.redeemed) {
+        return 'تم استرداد الشهادة';
+      }
       final income = certificate.monthlyIncome;
       return [
         certificate.status == CertificateStatus.matured
@@ -220,6 +225,7 @@ String holdingSubtitle(Holding holding) {
       ].join(' · ');
     case HoldingKind.realEstate:
     case HoldingKind.other:
+    case HoldingKind.fund:
       return holding.note ?? '';
   }
 }
@@ -228,6 +234,7 @@ String holdingSubtitle(Holding holding) {
 String? priceNote(Holding holding) => switch (holding.priceStatus) {
   PriceStatus.missing => 'مفيش سعر لسه، القيمة بسعر الشراء',
   PriceStatus.stale => 'السعر قديم',
+  PriceStatus.missingProvider => 'القيمة محدثة يدويًا',
   _ => null,
 };
 

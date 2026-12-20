@@ -27,6 +27,7 @@ Future<bool?> showContributionSheet(
   DateTime Function() clock = DateTime.now,
 }) => showModalBottomSheet<bool>(
   context: context,
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,

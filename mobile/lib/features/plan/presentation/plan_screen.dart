@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
+import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_card.dart';
@@ -120,6 +122,25 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       ),
       const SizedBox(height: 14),
       BucketsPanel(plan: plan),
+      if (plan.investment case final investment?) ...[
+        const SizedBox(height: 14),
+        NasehCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const NasehText('الاستثمار من الادخار'),
+              Text(formatMoney(investment.planned, currency: plan.currency)),
+              const NasehText('المتبقي للادخار'),
+              Text(
+                formatMoney(
+                  investment.remainingSavings,
+                  currency: plan.currency,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
       const SizedBox(height: 14),
       EmergencyCard(fund: plan.emergency),
       if (plan.timeline.isNotEmpty) ...[

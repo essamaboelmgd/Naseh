@@ -18,6 +18,7 @@ enum FamilyEditMode { create, edit, join }
 Future<void> _familySheet(BuildContext context, Widget child) =>
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => Padding(

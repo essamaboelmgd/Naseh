@@ -217,7 +217,9 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
     HoldingKind.gold => _goldFields(),
     HoldingKind.stock || HoldingKind.crypto => _symbolFields(kind),
     HoldingKind.certificate => _certificateFields(),
-    HoldingKind.realEstate || HoldingKind.other => _manualFields(),
+    HoldingKind.realEstate ||
+    HoldingKind.other ||
+    HoldingKind.fund => _manualFields(),
   };
 
   Widget _gap() => const SizedBox(height: 16);
@@ -434,8 +436,11 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
   ];
 }
 
-String kindHint(HoldingKind kind) =>
-    kind == HoldingKind.realEstate ? 'شقة التجمع' : 'عربية';
+String kindHint(HoldingKind kind) => kind == HoldingKind.realEstate
+    ? 'شقة التجمع'
+    : kind == HoldingKind.fund
+    ? 'اسم صندوق الاستثمار'
+    : 'عربية';
 
 /// "15 مارس 2027", or the month alone when there is no room.
 String formatFullDate(DateTime date) => '${date.day} ${monthYear(date)}';

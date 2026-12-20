@@ -152,7 +152,7 @@ class _RecentCard extends StatelessWidget {
           SectionHeader(
             title: 'آخر العمليات',
             action: 'كل العمليات',
-            onTap: () => context.go('/transactions'),
+            onTap: () => context.push('/transactions'),
           ),
           const SizedBox(height: 6),
           if (data.recent.isEmpty)

@@ -16,6 +16,7 @@ import '../application/recurring_form.dart';
 Future<bool?> showPaySheet(BuildContext context, Recurring item) =>
     showModalBottomSheet<bool>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

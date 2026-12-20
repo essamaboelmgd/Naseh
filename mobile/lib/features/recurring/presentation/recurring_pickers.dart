@@ -13,6 +13,7 @@ const _remindChoices = [0, 1, 2, 3, 5, 7, 14];
 Future<T?> _sheet<T>(BuildContext context, Widget child) =>
     showModalBottomSheet<T>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       useSafeArea: true,
       isScrollControlled: true,

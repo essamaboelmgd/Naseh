@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'naseh_design.dart';
+import 'naseh_palette.dart';
 import 'tokens.g.dart';
 
 export 'naseh_design.dart';
@@ -31,11 +32,78 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: canvas,
       textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
       iconTheme: const IconThemeData(color: ink, size: 20),
-      cardTheme: const CardThemeData(color: surface, elevation: 0),
-      bottomSheetTheme: const BottomSheetThemeData(
+      cardTheme: const CardThemeData(
+        color: surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+      ),
+      inputDecorationTheme: _fields(dark: true),
+      listTileTheme: base.listTileTheme.copyWith(
+        textColor: ink,
+        iconColor: muted,
+        titleTextStyle: NasehType.bodyStrong.copyWith(color: ink),
+        subtitleTextStyle: NasehType.caption.copyWith(color: muted),
+        leadingAndTrailingTextStyle: NasehType.captionMedium.copyWith(
+          color: muted,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: _button(background: ink, foreground: canvas),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _button(
+          background: surface,
+          foreground: ink,
+        ).copyWith(side: const WidgetStatePropertyAll(BorderSide(color: line))),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: NasehColors.brand400),
+      ),
+      popupMenuTheme: base.popupMenuTheme.copyWith(
+        color: surface,
+        textStyle: NasehType.captionMedium.copyWith(color: ink),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(NasehShape.tile),
+          side: const BorderSide(color: line),
+        ),
+      ),
+      datePickerTheme: base.datePickerTheme.copyWith(
+        backgroundColor: surface,
+        headerForegroundColor: ink,
+        dividerColor: line,
+      ),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
         backgroundColor: surface,
         modalBackgroundColor: surface,
+        dragHandleColor: line,
       ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: surface,
+        selectedColor: ink,
+        side: const BorderSide(color: line),
+        labelStyle: NasehType.captionMedium.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? canvas : ink,
+          ),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: base.segmentedButtonTheme.style?.copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? surface
+                : NasehPalette.dark.soft,
+          ),
+          foregroundColor: const WidgetStatePropertyAll(ink),
+          side: const WidgetStatePropertyAll(BorderSide(color: line)),
+        ),
+      ),
+      tabBarTheme: base.tabBarTheme.copyWith(
+        labelColor: canvas,
+        unselectedLabelColor: muted,
+        indicator: const ShapeDecoration(color: ink, shape: StadiumBorder()),
+      ),
+
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         titleTextStyle: NasehType.h2.copyWith(color: ink),
@@ -276,7 +344,8 @@ abstract final class AppTheme {
     ),
   );
 
-  static InputDecorationThemeData _fields() {
+  static InputDecorationThemeData _fields({bool dark = false}) {
+    final palette = dark ? NasehPalette.dark : NasehPalette.light;
     OutlineInputBorder border([Color? color]) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(NasehShape.field),
       borderSide: color == null
@@ -287,17 +356,20 @@ abstract final class AppTheme {
     return InputDecorationThemeData(
       filled: true,
       fillColor: WidgetStateColor.resolveWith((states) {
-        if (states.contains(WidgetState.error)) return NasehColors.danger50;
-        if (states.contains(WidgetState.focused)) return NasehColors.bgSurface;
-        return NasehColors.bgSoft;
+        if (states.contains(WidgetState.error)) {
+          return dark ? palette.soft : NasehColors.danger50;
+        }
+        if (states.contains(WidgetState.focused)) return palette.surface;
+        return palette.soft;
       }),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-      hintStyle: NasehType.body.copyWith(color: NasehColors.ink400),
-      helperStyle: NasehType.caption.copyWith(color: NasehColors.ink600),
+      hintStyle: NasehType.body.copyWith(color: palette.subtle),
+      helperStyle: NasehType.caption.copyWith(color: palette.muted),
       errorStyle: NasehType.caption.copyWith(color: NasehColors.danger500),
-      suffixStyle: NasehType.captionMedium.copyWith(color: NasehColors.ink600),
-      prefixIconColor: NasehColors.ink400,
-      suffixIconColor: NasehColors.ink400,
+      suffixStyle: NasehType.captionMedium.copyWith(color: palette.muted),
+      labelStyle: NasehType.body.copyWith(color: palette.muted),
+      prefixIconColor: palette.subtle,
+      suffixIconColor: palette.subtle,
       border: border(),
       enabledBorder: border(),
       disabledBorder: border(),

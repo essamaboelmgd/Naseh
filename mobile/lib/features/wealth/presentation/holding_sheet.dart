@@ -19,6 +19,7 @@ import '../../finance/application/wealth_providers.dart';
 import '../../finance/data/wealth_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'alert_sheet.dart';
+import 'distribution_dialog.dart';
 import 'form_sheet.dart';
 import 'holding_form_sheet.dart';
 import 'trade_sheet.dart';
@@ -69,6 +70,18 @@ class HoldingSheet extends ConsumerWidget {
               if (holding.certificate != null) ...[
                 const SizedBox(height: 14),
                 _CertificateFacts(certificate: holding.certificate!),
+                if (holding.redemption case final redemption?) ...[
+                  DetailRow(
+                    icon: Lucide.cash,
+                    label: 'أصل المبلغ المسترد',
+                    value: formatMoney(redemption.amount),
+                  ),
+                  DetailRow(
+                    icon: Lucide.arrowDown,
+                    label: 'خسارة أصل الشهادة',
+                    value: formatMoney(redemption.principalLoss),
+                  ),
+                ],
               ],
               if (holding.note != null && holding.note!.isNotEmpty) ...[
                 const SizedBox(height: 14),
@@ -81,6 +94,62 @@ class HoldingSheet extends ConsumerWidget {
               ],
               const SizedBox(height: 16),
               _Actions(holding: holding),
+              if (detail.yields != null &&
+                  (holding.kind == HoldingKind.stock ||
+                      holding.kind == HoldingKind.fund ||
+                      holding.kind == HoldingKind.certificate)) ...[
+                const SizedBox(height: 12),
+                if (!holding.closed || holding.redemption != null)
+                  NasehButton(
+                    label: 'تسجيل عائد فعلي',
+                    variant: NasehButtonVariant.secondary,
+                    onPressed: () => showDistributionDialog(context, holding),
+                  ),
+                if (holding.kind == HoldingKind.certificate && !holding.closed)
+                  NasehButton(
+                    label: 'استرداد أصل الشهادة',
+                    variant: NasehButtonVariant.secondary,
+                    onPressed: () =>
+                        showDistributionDialog(context, holding, redeem: true),
+                  ),
+                if (detail.yields!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const NasehText('العوائد المسجلة'),
+                  for (final distribution in detail.yields!)
+                    ListTile(
+                      title: Text(formatMoney(distribution.amount)),
+                      subtitle: NasehText(
+                        distribution.reinvested
+                            ? 'إعادة الاستثمار'
+                            : 'عائد نقدي',
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const LucideIcon(Lucide.edit),
+                            tooltip: nasehTranslate(context, 'تعديل'),
+                            onPressed: () => showDistributionDialog(
+                              context,
+                              holding,
+                              editing: distribution,
+                            ),
+                          ),
+                          IconButton(
+                            icon: const LucideIcon(Lucide.trash),
+                            tooltip: nasehTranslate(context, 'مسح'),
+                            onPressed: () => showDistributionDialog(
+                              context,
+                              holding,
+                              editing: distribution,
+                              voided: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ],
               if (detail.trades.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 NasehText('العمليات', style: NasehType.h3),
@@ -300,7 +369,9 @@ class _Actions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final kind = holding.kind;
-    final canClose = kind == HoldingKind.certificate || kind.isManual;
+    final canClose =
+        (kind == HoldingKind.certificate || kind.isManual) &&
+        holding.redemption == null;
     return Wrap(
       spacing: 10,
       runSpacing: 10,
@@ -344,12 +415,13 @@ class _Actions extends ConsumerWidget {
             holding.closed ? Lucide.archiveRestore : Lucide.archive,
             () => _toggleClosed(context, ref),
           ),
-        _action(
-          'مسح',
-          Lucide.trash,
-          () => _delete(context, ref),
-          variant: NasehButtonVariant.danger,
-        ),
+        if (holding.redemption == null)
+          _action(
+            'مسح',
+            Lucide.trash,
+            () => _delete(context, ref),
+            variant: NasehButtonVariant.danger,
+          ),
       ],
     );
   }

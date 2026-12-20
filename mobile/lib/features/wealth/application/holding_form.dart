@@ -274,7 +274,7 @@ Json toHoldingBody(HoldingForm form) {
       'payoutFrequency': form.payout.api,
       'note': _noteOrNull(form),
     },
-    HoldingKind.realEstate || HoldingKind.other => {
+    HoldingKind.realEstate || HoldingKind.other || HoldingKind.fund => {
       'kind': kind.api,
       'name': name,
       'manualValue': parsePiastres(form.manualValue)!,

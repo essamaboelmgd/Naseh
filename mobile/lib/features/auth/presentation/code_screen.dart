@@ -14,6 +14,7 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../application/session_controller.dart';
 import '../data/auth_models.dart';
+import 'credential_screen.dart';
 
 class CodeScreen extends ConsumerStatefulWidget {
   const CodeScreen({super.key, required this.sent});
@@ -65,8 +66,21 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
           .read(sessionProvider.notifier)
           .verifyCode(widget.sent.phone, code);
     } on ApiException catch (error) {
-      _code.clear();
-      setState(() => _error = error.message);
+      if (!mounted) return;
+      if (error.code == 'TOTP_REQUIRED') {
+        final factor = await showAuthenticatorCode(context);
+        if (!mounted || factor == null) return;
+        try {
+          await ref
+              .read(sessionProvider.notifier)
+              .verifyCode(widget.sent.phone, code, totp: factor);
+        } on ApiException catch (secondError) {
+          if (mounted) setState(() => _error = secondError.message);
+        }
+      } else {
+        _code.clear();
+        setState(() => _error = error.message);
+      }
     } finally {
       if (mounted) setState(() => _verifying = false);
     }

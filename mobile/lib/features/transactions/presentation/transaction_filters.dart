@@ -179,7 +179,7 @@ class TotalsTiles extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              NasehText(
                 label,
                 style: NasehType.caption.copyWith(
                   color: NasehPalette.of(context).muted,

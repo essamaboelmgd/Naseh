@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/localization/naseh_localizations.dart';
+import '../../finance/application/finance_providers.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -16,6 +18,7 @@ Future<String?> showAccountPicker(
   required String selectedId,
 }) => showModalBottomSheet<String>(
   context: context,
+  useRootNavigator: true,
   showDragHandle: true,
   isScrollControlled: true,
   useSafeArea: true,
@@ -23,7 +26,7 @@ Future<String?> showAccountPicker(
     shrinkWrap: true,
     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
     children: [
-      Text(title, style: NasehType.h3),
+      NasehText(title, style: NasehType.h3),
       const SizedBox(height: 8),
       for (final choice in choices)
         ListTile(
@@ -46,6 +49,34 @@ Future<String?> showAccountPicker(
               : null,
           onTap: () => Navigator.pop(context, choice.id),
         ),
+      Consumer(
+        builder: (context, ref, _) {
+          final methods = ref.watch(paymentMethodsProvider).value ?? const [];
+          final eligible = methods
+              .where(
+                (method) =>
+                    choices.any((choice) => choice.id == method.accountId),
+              )
+              .toList();
+          if (eligible.isEmpty) return const SizedBox.shrink();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const NasehText('وسائل الدفع المرتبطة'),
+              for (final method in eligible)
+                ListTile(
+                  title: Text(method.name),
+                  subtitle: Text(
+                    choices
+                        .firstWhere((choice) => choice.id == method.accountId)
+                        .name,
+                  ),
+                  onTap: () => Navigator.pop(context, method.accountId),
+                ),
+            ],
+          );
+        },
+      ),
     ],
   ),
 );

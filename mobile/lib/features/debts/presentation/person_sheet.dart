@@ -13,6 +13,7 @@ import '../application/debt_form.dart';
 Future<void> showPersonSheet(BuildContext context, Person person) =>
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

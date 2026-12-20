@@ -363,7 +363,7 @@ class PlanShortcuts extends StatelessWidget {
         children: [
           for (final (icon, label, location) in _items)
             InkWell(
-              onTap: () => context.go(location),
+              onTap: () => context.push(location),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Row(

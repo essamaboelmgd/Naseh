@@ -121,6 +121,11 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
         readOnly: _busy,
         decoration: InputDecoration(
           labelText: nasehTranslate(context, 'اسم مرسل البنك'),
+          helperText: nasehTranslate(
+            context,
+            'اكتب الاسم الظاهر أعلى رسالة البنك بالضبط، مش اسم حسابك.',
+          ),
+          helperMaxLines: 2,
         ),
         onChanged: (_) => setState(() {
           _messages = null;
@@ -128,6 +133,10 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
         }),
       ),
       if (_error != null) CaptureNotice(_error!),
+      TextButton(
+        onPressed: _busy ? null : () => Navigator.pop(context),
+        child: const NasehText('رجوع للإدخال اليدوي'),
+      ),
       if (_messages != null && _messages!.isEmpty)
         const CaptureNotice('مفيش رسائل مطابقة للمرسل ده.'),
       if (_messages != null && _messages!.isNotEmpty) ...[

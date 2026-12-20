@@ -11,6 +11,7 @@ import '../../../core/widgets/sheet_parts.dart';
 Future<T?> showFormSheet<T>(BuildContext context, WidgetBuilder builder) =>
     showModalBottomSheet<T>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

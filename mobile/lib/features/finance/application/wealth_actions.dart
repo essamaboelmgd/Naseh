@@ -43,6 +43,18 @@ class WealthActions {
   Future<HoldingDetail> trade(String id, TradeType type, Json body) =>
       _write((repo) => repo.trade(id, type, body));
 
+  Future<HoldingDetail> distribution(
+    String id,
+    Json body, {
+    String? yieldId,
+    bool voided = false,
+  }) => _write(
+    (repo) => repo.distribution(id, body, yieldId: yieldId, voided: voided),
+  );
+
+  Future<HoldingDetail> redeem(String id, Json body) =>
+      _write((repo) => repo.redeem(id, body));
+
   Future<PriceAlert> createAlert(Json body) =>
       _write((repo) => repo.createAlert(body));
 

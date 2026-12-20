@@ -25,6 +25,7 @@ import 'budget_style.dart';
 Future<bool?> showBudgetSheet(BuildContext context, {Budget? editing}) =>
     showModalBottomSheet<bool>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

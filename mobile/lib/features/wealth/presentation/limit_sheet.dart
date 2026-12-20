@@ -13,6 +13,7 @@ Future<void> showHoldingsLimitSheet(BuildContext context) {
   final router = GoRouter.maybeOf(context);
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     useSafeArea: true,
     showDragHandle: true,
     builder: (sheetContext) => Column(

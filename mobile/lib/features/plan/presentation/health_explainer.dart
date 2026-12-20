@@ -12,6 +12,7 @@ import 'plan_style.dart';
 Future<void> showHealthExplainer(BuildContext context, HealthScore health) =>
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

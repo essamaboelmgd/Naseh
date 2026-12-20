@@ -12,6 +12,9 @@ class LineChart extends StatelessWidget {
     this.height = 100,
     this.semanticLabel,
     this.hole = Colors.white,
+    this.reverse = false,
+    this.selectedIndex,
+    this.onSelected,
   });
 
   final List<int> values;
@@ -19,6 +22,9 @@ class LineChart extends StatelessWidget {
   final int? slots;
   final bool fromZero;
   final double height;
+  final bool reverse;
+  final int? selectedIndex;
+  final ValueChanged<int>? onSelected;
   final String? semanticLabel;
 
   /// Fills the ring that marks the latest value.
@@ -32,14 +38,45 @@ class LineChart extends StatelessWidget {
       child: SizedBox(
         height: height,
         width: double.infinity,
-        child: CustomPaint(
-          painter: LineChartPainter(
-            values: values,
-            color: color,
-            slots: slots,
-            fromZero: fromZero,
-            hole: hole,
-          ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            void select(Offset position) {
+              if (values.isEmpty || constraints.maxWidth <= 8) return;
+              final fraction = ((position.dx - 4) / (constraints.maxWidth - 8))
+                  .clamp(0.0, 1.0);
+              final index =
+                  ((reverse ? 1 - fraction : fraction) *
+                          ((slots ?? values.length).clamp(
+                                values.length,
+                                1 << 20,
+                              ) -
+                              1))
+                      .round()
+                      .clamp(0, values.length - 1);
+              onSelected?.call(index);
+            }
+
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: onSelected == null
+                  ? null
+                  : (details) => select(details.localPosition),
+              onHorizontalDragUpdate: onSelected == null
+                  ? null
+                  : (details) => select(details.localPosition),
+              child: CustomPaint(
+                painter: LineChartPainter(
+                  values: values,
+                  color: color,
+                  slots: slots,
+                  fromZero: fromZero,
+                  hole: hole,
+                  reverse: reverse,
+                  selectedIndex: selectedIndex,
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -53,6 +90,8 @@ class LineChartPainter extends CustomPainter {
     required this.slots,
     required this.fromZero,
     required this.hole,
+    this.reverse = false,
+    this.selectedIndex,
   });
 
   final Color hole;
@@ -61,12 +100,18 @@ class LineChartPainter extends CustomPainter {
   final int? slots;
   final bool fromZero;
 
+  final bool reverse;
+  final int? selectedIndex;
+
   static const _inset = 4.0;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty) return;
     final points = _points(size);
+    final marker = selectedIndex == null
+        ? points.last
+        : points[selectedIndex!.clamp(0, points.length - 1)];
 
     final line = Path()..moveTo(points.first.dx, points.first.dy);
     for (var i = 1; i < points.length; i++) {
@@ -99,9 +144,9 @@ class LineChartPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       )
-      ..drawCircle(points.last, 5, Paint()..color = hole)
+      ..drawCircle(marker, 5, Paint()..color = hole)
       ..drawCircle(
-        points.last,
+        marker,
         5,
         Paint()
           ..color = color
@@ -124,7 +169,9 @@ class LineChartPainter extends CustomPainter {
           _inset +
               (columns <= 1
                   ? usableWidth / 2
-                  : usableWidth * i / (columns - 1)),
+                  : usableWidth *
+                        (reverse ? columns - 1 - i : i) /
+                        (columns - 1)),
           size.height - _inset - usableHeight * (values[i] - low) / range,
         ),
     ];
@@ -132,6 +179,8 @@ class LineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(LineChartPainter old) =>
+      old.reverse != reverse ||
+      old.selectedIndex != selectedIndex ||
       old.color != color ||
       old.hole != hole ||
       old.slots != slots ||

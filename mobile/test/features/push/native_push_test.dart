@@ -268,7 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(messaging.prompts, 0);
     expect(service.state.phase, NativePushPhase.off);
-    expect(find.text('استقبل تنبيهات ناصح على الجهاز.'), findsOneWidget);
+    expect(find.text('إشعارات الجهاز متوقفة. فعّلها لو حابب.'), findsOneWidget);
     await tester.tap(find.text('إشعارات الجهاز'));
     await tester.pumpAndSettle();
     expect(messaging.prompts, 1);

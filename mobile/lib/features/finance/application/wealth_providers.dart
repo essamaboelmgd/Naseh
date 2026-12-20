@@ -31,10 +31,16 @@ final goldProvider = FutureProvider.autoDispose<GoldOverview>(
 
 /// The tabs of the investments screen and the kinds each one lists.
 enum InvestmentTab {
-  all([HoldingKind.stock, HoldingKind.certificate, HoldingKind.crypto]),
+  all([
+    HoldingKind.stock,
+    HoldingKind.certificate,
+    HoldingKind.crypto,
+    HoldingKind.fund,
+  ]),
   stocks([HoldingKind.stock]),
   certificates([HoldingKind.certificate]),
-  crypto([HoldingKind.crypto]);
+  crypto([HoldingKind.crypto]),
+  funds([HoldingKind.fund]);
 
   const InvestmentTab(this.kinds);
 

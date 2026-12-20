@@ -303,6 +303,9 @@ void main() {
 
   testWidgets('currency picker', (tester) async {
     await show(tester, const SettingsScreen());
+    await tester.scrollUntilVisible(find.text('جنيه مصري'), 200);
+    await tester.ensureVisible(find.text('جنيه مصري'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('جنيه مصري'));
     await tester.pumpAndSettle();
     await expectGolden('currency_picker');

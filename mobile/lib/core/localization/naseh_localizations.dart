@@ -39,6 +39,129 @@ class NasehText extends StatelessWidget {
 }
 
 const _english = <String, String>{
+  'طرق الدخول المرتبطة': 'Linked sign-in methods',
+  'اربط طريقة دخول بديلة بحسابك الحالي بعد إثبات ملكيتها. لازم تكون سجلت الدخول مؤخرًا.':
+      'Link another sign-in method to your existing account after verifying ownership. A recent sign-in is required.',
+  'غير مربوط': 'Not linked',
+  'اربط بريد إلكتروني': 'Link email address',
+  'غيّر البريد الإلكتروني': 'Change email address',
+  'اربط رقم موبايل': 'Link phone number',
+  'غيّر رقم الموبايل': 'Change phone number',
+  'اربط حساب Google': 'Link Google account',
+  'تم ربط حساب Google.': 'Google account linked.',
+  'تم ربط طريقة الدخول.': 'Sign-in method linked.',
+  'هنبعتلك كود لإثبات ملكيتك قبل ربط طريقة الدخول بالحساب الحالي.':
+      'We will send a verification code before linking this sign-in method to your current account.',
+  'تأكيد الربط': 'Confirm link',
+  'غيّر البيانات أو اطلب كود تاني': 'Change details or request another code',
+  'طريقة الدخول دي مرتبطة بحساب تاني.':
+      'This sign-in method belongs to another account.',
+  'Google مش متظبط على النسخة دي من التطبيق.':
+      'Google sign-in is not configured in this app build.',
+  'تعذّر الدخول بحساب Google. جرّب تاني.': 'Google sign-in failed. Try again.',
+  'تم الربط لكن تعذّر تحديث بيانات الحساب. افتح التطبيق تاني.':
+      'Link completed, but the account details could not refresh. Reopen the app.',
+
+  'صندوق استثمار': 'Investment fund',
+  'صناديق': 'Funds',
+  'تسجيل عائد فعلي': 'Record actual distribution',
+  'استرداد أصل الشهادة': 'Redeem certificate principal',
+  'قيمة الصندوق الحالية المؤكدة': 'Confirmed current fund value',
+  'عائد نقدي': 'Cash distribution',
+  'إعادة الاستثمار': 'Reinvest',
+  'العوائد المسجلة': 'Recorded distributions',
+  'العائد الفعلي': 'Actual distribution',
+  'تعديل العائد': 'Correct distribution',
+  'إلغاء العائد': 'Void distribution',
+  'أصل المبلغ المسترد': 'Returned principal',
+
+  'وسائل الدفع المرتبطة': 'Linked payment methods',
+  'وسيلة دفع مرتبطة': 'Linked payment method',
+  'ضيف وسيلة دفع': 'Add payment method',
+  'احذف وسيلة الدفع': 'Remove payment method',
+  'رصيد الحساب والعمليات السابقة هيفضلوا محفوظين.':
+      'The account balance and previous transactions will be kept.',
+  'اربط وسيلة الدفع بحساب البنك الفعلي. كده رصيدها بيتحسب مرة واحدة. لو محفظة برصيد مستقل ضيفها كحساب.':
+      'Link a payment method to its bank account so the balance is counted once. Add wallets with independent balances as accounts.',
+  'ضيف حساب بنكي الأول.': 'Add a bank account first.',
+  'اسم وسيلة الدفع': 'Payment method name',
+  'اختار حساب البنك': 'Choose bank account',
+
+  'ترتيب الحسابات': 'Reorder accounts',
+  'تخصيص نسب الخطة': 'Custom allocation',
+  'لازم مجموع نسب الخطة يكون 100%.':
+      'Allocation percentages must add up to 100%.',
+  'نسبة الاستثمار من الادخار': 'Investment share of savings',
+  'الاستثمار من الادخار': 'Investment from savings',
+  'المتبقي للادخار': 'Remaining savings',
+
+  'أمان الحساب': 'Account security',
+  'تغيير إعدادات الأمان يحتاج تسجيل دخول حديث.':
+      'Security changes require a recent sign-in.',
+  'سجّل الدخول تاني قبل تغيير إعدادات الأمان.':
+      'Sign in again before changing security settings.',
+  'كلمة مرور جديدة': 'New password',
+  'أكد كلمة المرور': 'Confirm password',
+  'حفظ كلمة المرور': 'Save password',
+  'تم حفظ كلمة المرور.': 'Password saved.',
+  'تفعيل المصادقة الثنائية': 'Enable two-factor authentication',
+  'إيقاف المصادقة الثنائية': 'Disable two-factor authentication',
+  'تم تفعيل المصادقة الثنائية.': 'Two-factor authentication enabled.',
+  'تم إيقاف المصادقة الثنائية.': 'Two-factor authentication disabled.',
+  'رموز الاسترداد': 'Recovery codes',
+  'احفظ الرموز دي في مكان آمن. كل رمز للاستخدام مرة واحدة.':
+      'Keep these codes in a safe place. Each code can be used once.',
+  'ضيف المفتاح ده في تطبيق المصادقة واكتب رمز الـ6 أرقام.':
+      'Add this key to your authenticator app and enter the six-digit code.',
+
+  'يوم القبض': 'Salary day',
+  'الرمز السري': 'PIN',
+  'رمز المصادقة': 'Authenticator code',
+  'رمز التطبيق أو الاسترداد': 'Authenticator or recovery code',
+  'ادخل بالإيميل': 'Sign in with email',
+  'ادخل بكلمة مرور': 'Sign in with password',
+  'هنبعتلك رمز دخول على بريدك الإلكتروني.':
+      'We will send a sign-in code to your email.',
+  'اكتب رقم الموبايل أو البريد وكلمة المرور.':
+      'Enter your phone or email and password.',
+  'البريد أو رقم الموبايل': 'Email or phone number',
+  'البريد الإلكتروني': 'Email',
+  'كلمة المرور': 'Password',
+  'غيّر البريد': 'Change email',
+  'ابدأ من الأول': 'Start again',
+  'الدخول بـ Google غير متاح حاليًا على الموبايل.':
+      'Google sign-in is currently unavailable on mobile.',
+  'اكتب الاسم الظاهر أعلى رسالة البنك بالضبط، مش اسم حسابك.':
+      'Enter the sender exactly as shown at the top of the bank message.',
+  'رجوع للإدخال اليدوي': 'Back to manual entry',
+  'راجع رسائل البنك بسهولة': 'Review bank messages easily',
+  'بعد الإعداد، افتح قراءة رسايل البنوك من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.':
+      'After setup, open Bank messages in Settings. On Android choose a sender and allow scanning. On iPhone use Shortcuts or sharing.',
+  'الفحص لاسم المرسل اللي انت بتختاره':
+      'Scanning is limited to the sender you choose.',
+  'بنطلب موافقتك قبل إرسال أي رسالة للمراجعة':
+      'We ask for consent before sending a message for review.',
+  'كمّل الإعداد': 'Continue setup',
+  'إشعارات الجهاز متوقفة. فعّلها لو حابب.':
+      'Device notifications are off. Enable them if you want.',
+  'إشعارات الجهاز مفعّلة.': 'Device notifications are enabled.',
+
+  'الدخل حتى اليوم': 'Income to date',
+  'الصرف حتى اليوم': 'Spending to date',
+  'دخل اليوم': 'Daily income',
+  'صرف اليوم': 'Daily spending',
+  'صافي اليوم': 'Daily net',
+  'اكتب رمزك الحالي': 'Enter your current PIN',
+  'أكد رمزك الحالي قبل تغييره.': 'Confirm your current PIN before changing it.',
+  'الرمز غلط. حاول مرة تانية.': 'Incorrect PIN. Try again.',
+  'اختار رمز سري جديد': 'Choose a new PIN',
+  'اكتب يوم تاني': 'Enter another day',
+  'راجع مصاريفك بسهولة': 'Review your spending easily',
+  'اختار رسائل البنك اللي عايز تراجعها، وناصح يساعدك تسجّلها بعد ما تتأكد من تفاصيل العملية.':
+      'Choose bank messages to review, then confirm the transaction details before recording.',
+  'اكتب أو سجل صوتك بالمصري وراجع تفاصيل العملية قبل التسجيل.':
+      'Type or record your voice and review the transaction before saving.',
+
   'التزامات بعملة تانية': 'Liabilities in another currency',
   'مش محسوبة في الإجمالي': 'Excluded from the total',
   'حساب بنكي': 'Bank account',

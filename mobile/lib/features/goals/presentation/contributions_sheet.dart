@@ -12,6 +12,7 @@ Future<GoalContribution?> showContributionsSheet(
   List<GoalContribution> entries,
 ) => showModalBottomSheet<GoalContribution>(
   context: context,
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
