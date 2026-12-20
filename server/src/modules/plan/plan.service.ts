@@ -63,7 +63,15 @@ function presentBuckets(current: Position) {
 }
 
 function presentTimeline(current: Position, pool: number) {
-  const income =
+  const income: Array<{
+    type: 'INCOME';
+    date: string | null;
+    title: string | null;
+    amount: number;
+    status: 'DONE' | 'EXPECTED';
+    kind: null;
+    recurringId: null;
+  }> =
     current.income.events.length > 0
       ? current.income.events.map((event) => ({
           type: 'INCOME' as const,
@@ -79,7 +87,7 @@ function presentTimeline(current: Position, pool: number) {
             {
               type: 'INCOME' as const,
               date: dateKey(current.period.start),
-              title: null,
+              title: 'دخل متوقع لسه ما اتقبضش',
               amount: current.income.expected,
               status: 'EXPECTED' as const,
               kind: null,
@@ -87,6 +95,17 @@ function presentTimeline(current: Position, pool: number) {
             },
           ]
         : [];
+  if (current.income.events.length > 0 && current.income.expected > current.income.received) {
+    income.push({
+      type: 'INCOME',
+      date: null,
+      title: 'دخل متوقع لسه ما اتقبضش',
+      amount: current.income.expected - current.income.received,
+      status: 'EXPECTED',
+      kind: null,
+      recurringId: null,
+    });
+  }
   const goals =
     current.goalsPlanned > 0
       ? [

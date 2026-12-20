@@ -96,6 +96,17 @@ describe('finance feedback', () => {
       planned: 30,
       remainingSavings: 31,
     });
+    const saved = await patch({
+      strategy: 'RULE_50_30_20',
+      allocation: { essentials: 0, wants: 40, savings: 60 },
+      investmentPercent: 50,
+      emergencyMonths: 8,
+    }).expect(200);
+    expect(saved.body.settings).toMatchObject({
+      allocation: { essentials: 0, wants: 40, savings: 60 },
+      investmentPercent: 50,
+      emergencyMonths: 8,
+    });
     const reset = await patch({ allocation: null }).expect(200);
     expect(reset.body.settings.allocation).toBeNull();
     expect(reset.body.buckets[0].percent).toBe(50);

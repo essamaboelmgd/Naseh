@@ -325,6 +325,28 @@ describe('plan', () => {
     );
   });
 
+  it('distinguishes received income from the unreceived forecast in the timeline', async () => {
+    const { f, cash, at } = await setup();
+    await f.income(cash, 100_000, 'salary', { occurredAt: at(1), title: 'المرتب' });
+    const body = await f
+      .auth(http.patch('/v1/plan'))
+      .send({ expectedIncome: 120_000 })
+      .expect(200)
+      .then((response) => response.body);
+    expect(body.income).toMatchObject({ received: 100_000, expected: 120_000 });
+    expect(body.timeline.filter((entry: { type: string }) => entry.type === 'INCOME')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ status: 'DONE', amount: 100_000 }),
+        expect.objectContaining({
+          status: 'EXPECTED',
+          amount: 20_000,
+          title: 'دخل متوقع لسه ما اتقبضش',
+        }),
+      ]),
+    );
+    expect(body.timeline.at(-1).amount).toBe(120_000);
+  });
+
   it('validates plan changes', async () => {
     const { f } = await setup();
     await f.auth(http.patch('/v1/plan')).send({ strategy: 'NOPE' }).expect(400);
