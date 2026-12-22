@@ -1,11 +1,15 @@
 @Tags(['golden'])
 library;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/core/routing/splash_screen.dart';
+import 'package:naseh/core/theme/app_theme.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
+import 'package:naseh/features/auth/application/sign_in_methods.dart';
+import 'package:naseh/features/auth/data/auth_models.dart';
 import 'package:naseh/features/auth/data/onboarding_store.dart';
 import 'package:naseh/features/auth/presentation/onboarding/onboarding_screen.dart';
 import 'package:naseh/features/auth/presentation/setup/accounts_step.dart';
@@ -71,13 +75,43 @@ void main() {
     });
   }
 
+  List<Override> loginOverrides([SignInMethods methods = SignInMethods.all]) =>
+      [
+        onboardingSeenProvider.overrideWith((_) async => true),
+        signInMethodsProvider.overrideWith((_) async => methods),
+      ];
+
   testWidgets('A5 login', (tester) async {
+    await show(tester, const WelcomeScreen(), overrides: loginOverrides());
+    await expectGolden('a5_login');
+  });
+
+  testWidgets('A5 login without Google', (tester) async {
     await show(
       tester,
       const WelcomeScreen(),
-      overrides: [onboardingSeenProvider.overrideWith((_) async => true)],
+      overrides: loginOverrides(const SignInMethods(google: false)),
     );
-    await expectGolden('a5_login');
+    await expectGolden('a5_login_google_off');
+  });
+
+  testWidgets('A5 login in dark mode', (tester) async {
+    usePhoneScreen(tester);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: loginOverrides(),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark(),
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const WelcomeScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectGolden('a5_login_dark');
   });
 
   testWidgets('A6 PIN', (tester) async {

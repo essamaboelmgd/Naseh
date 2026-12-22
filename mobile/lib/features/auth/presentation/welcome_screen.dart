@@ -5,14 +5,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/brand_gradient.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/google_mark.dart';
 import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../data/onboarding_store.dart';
 import '../application/google_proof.dart';
 import '../application/session_controller.dart';
+import '../application/sign_in_methods.dart';
+import '../data/auth_models.dart';
 import '../../../core/network/api_exception.dart';
 import 'credential_screen.dart';
+import 'phone_sign_in.dart';
 import 'onboarding/onboarding_screen.dart';
 
 /// The first screen of a signed-out user: the intro slides once, then sign-in.
@@ -28,7 +32,7 @@ class WelcomeScreen extends ConsumerWidget {
   }
 }
 
-/// A5: account sign-in choices.
+/// A5: phone-first sign-in with Google, email and password as alternatives.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -37,11 +41,37 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  bool _busy = false;
+  bool _googleBusy = false;
+  late final _phone = PhoneSignInController(
+    request: (phone) => ref.read(sessionProvider.notifier).requestCode(phone),
+    onSent: (sent) async {
+      if (mounted) await context.push('/code', extra: sent);
+    },
+  );
+
+  bool get _busy => _googleBusy || _phone.sending;
+
+  @override
+  void initState() {
+    super.initState();
+    _phone.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    _phone
+      ..removeListener(_refresh)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   Future<void> _signInGoogle() async {
     if (_busy) return;
-    setState(() => _busy = true);
+    setState(() => _googleBusy = true);
     try {
       final token = await acquireGoogleProof(ref, isActive: () => mounted);
       if (token == null || !mounted) return;
@@ -63,66 +93,55 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ).showSnackBar(SnackBar(content: NasehText(error.message)));
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _googleBusy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final methods = ref.watch(signInMethodsProvider).value ?? SignInMethods.all;
+    final hasAlternatives = methods.google || methods.email || methods.password;
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 34),
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 20),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight - 68,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const _Hero(),
-                      const SizedBox(height: 16),
-                      const Spacer(),
-                      NasehButton(
-                        label: 'كمّل برقم الموبايل',
-                        icon: Lucide.phone,
-                        onPressed: _busy ? null : () => context.push('/phone'),
-                      ),
-                      const SizedBox(height: 14),
-                      NasehButton(
-                        label: 'كمّل بـ Google',
-                        icon: Lucide.globe,
-                        variant: NasehButtonVariant.secondary,
-                        loading: _busy,
-                        onPressed: _signInGoogle,
-                      ),
-                      const SizedBox(height: 14),
-                      NasehButton(
-                        label: 'كمّل بالإيميل',
-                        icon: Lucide.mail,
-                        variant: NasehButtonVariant.soft,
-                        onPressed: _busy ? null : () => context.push('/email'),
-                      ),
-                      const SizedBox(height: 14),
-                      NasehButton(
-                        label: 'ادخل بكلمة مرور',
-                        variant: NasehButtonVariant.secondary,
-                        onPressed: _busy
-                            ? null
-                            : () => context.push('/password'),
-                      ),
-                      const SizedBox(height: 14),
-                      NasehText(
-                        'لما تكمّل انت موافق على شروط الاستخدام وسياسة الخصوصية. بياناتك متشفرة ومش بنبيعها لحد.',
-                        textAlign: TextAlign.center,
-                        style: NasehType.caption.copyWith(
-                          color: NasehPalette.of(context).muted,
-                        ),
+                      const _Header(),
+                      const SizedBox(height: 40),
+                      if (methods.phone) ...[
+                        _PhoneSection(controller: _phone, busy: _busy),
+                        if (hasAlternatives) ...[
+                          const SizedBox(height: 24),
+                          const _OrDivider(),
+                          const SizedBox(height: 24),
+                        ],
+                      ] else
+                        const _PhoneUnavailable(),
+                      _Alternatives(
+                        methods: methods,
+                        busy: _busy,
+                        googleLoading: _googleBusy,
+                        leadPrimary: !methods.phone,
+                        onGoogle: _signInGoogle,
                       ),
                     ],
                   ),
-                ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 24),
+                    child: _Terms(),
+                  ),
+                ],
               ),
             ),
           ),
@@ -132,34 +151,182 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero();
+class _Header extends StatelessWidget {
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
-    return BrandGradientBox(
-      angle: 136.43,
-      radius: BorderRadius.circular(32),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          children: [
-            const LogoMark(size: 80, onBrand: true),
-            const SizedBox(height: 14),
-            NasehText(
-              'أهلاً بيك في ناصح',
-              style: NasehType.h1.copyWith(color: Colors.white),
-            ),
-            const SizedBox(height: 14),
-            NasehText(
-              'مستشارك المالي اللي بيتكلم مصري. سجل دخولك وابدأ في دقيقة.',
-              textAlign: TextAlign.center,
-              style: NasehType.body.copyWith(color: Colors.white),
-            ),
-          ],
+    final palette = NasehPalette.of(context);
+    return Column(
+      children: [
+        const LogoMark(size: 64),
+        const SizedBox(height: 20),
+        NasehText(
+          'أهلاً بيك في ناصح',
+          textAlign: TextAlign.center,
+          style: NasehType.h1,
         ),
-      ),
+        const SizedBox(height: 8),
+        NasehText(
+          'سجّل دخولك أو ابدأ حساب جديد في دقيقة',
+          textAlign: TextAlign.center,
+          style: NasehType.body.copyWith(color: palette.muted),
+        ),
+      ],
     );
   }
+}
+
+class _PhoneSection extends StatelessWidget {
+  const _PhoneSection({required this.controller, required this.busy});
+
+  final PhoneSignInController controller;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const FieldLabel('رقم الموبايل'),
+        PhoneNumberField(
+          controller: controller,
+          enabled: !busy,
+          onSubmitted: busy ? () {} : controller.submit,
+        ),
+        ErrorText(controller.error),
+        const SizedBox(height: 16),
+        NasehButton(
+          label: 'ابعتلي كود',
+          variant: NasehButtonVariant.brand,
+          loading: controller.sending,
+          onPressed: controller.ready && !busy ? controller.submit : null,
+        ),
+        const SizedBox(height: 10),
+        NasehText(
+          'لو أول مرة، هنعملّك حساب تلقائي.',
+          textAlign: TextAlign.center,
+          style: NasehType.caption.copyWith(color: palette.muted),
+        ),
+      ],
+    );
+  }
+}
+
+class _PhoneUnavailable extends StatelessWidget {
+  const _PhoneUnavailable();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 24),
+    child: NasehText(
+      'الدخول برقم الموبايل مش متاح دلوقتي. اختار طريقة تانية.',
+      textAlign: TextAlign.center,
+      style: NasehType.body.copyWith(color: NasehPalette.of(context).muted),
+    ),
+  );
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
+    final line = Expanded(child: Divider(height: 1, color: palette.line));
+    return Row(
+      children: [
+        line,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: NasehText(
+            'أو',
+            style: NasehType.caption.copyWith(color: palette.muted),
+          ),
+        ),
+        line,
+      ],
+    );
+  }
+}
+
+class _Alternatives extends StatelessWidget {
+  const _Alternatives({
+    required this.methods,
+    required this.busy,
+    required this.googleLoading,
+    required this.leadPrimary,
+    required this.onGoogle,
+  });
+
+  final SignInMethods methods;
+  final bool busy;
+  final bool googleLoading;
+
+  /// Phone sign-in is off, so the first alternative is the main action.
+  final bool leadPrimary;
+  final VoidCallback onGoogle;
+
+  @override
+  Widget build(BuildContext context) {
+    final variant = leadPrimary
+        ? NasehButtonVariant.primary
+        : NasehButtonVariant.secondary;
+    final size = leadPrimary ? NasehButtonSize.large : NasehButtonSize.medium;
+    var first = true;
+    NasehButtonVariant next() {
+      final current = first ? variant : NasehButtonVariant.secondary;
+      first = false;
+      return current;
+    }
+
+    final buttons = [
+      if (methods.google)
+        NasehButton(
+          label: 'كمّل بـ Google',
+          leading: const GoogleMark(),
+          variant: next(),
+          size: size,
+          loading: googleLoading,
+          onPressed: busy ? null : onGoogle,
+        ),
+      if (methods.email)
+        NasehButton(
+          label: 'كمّل بالإيميل',
+          icon: Lucide.mail,
+          variant: next(),
+          size: size,
+          onPressed: busy ? null : () => context.push('/email'),
+        ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, button) in buttons.indexed) ...[
+          if (index > 0) const SizedBox(height: 12),
+          button,
+        ],
+        if (methods.password)
+          Padding(
+            padding: EdgeInsets.only(top: buttons.isEmpty ? 0 : 8),
+            child: TextButton(
+              onPressed: busy ? null : () => context.push('/password'),
+              child: const NasehText('عندك كلمة مرور؟ ادخل بيها'),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Terms extends StatelessWidget {
+  const _Terms();
+
+  @override
+  Widget build(BuildContext context) => NasehText(
+    'بالمتابعة انت موافق على شروط الاستخدام وسياسة الخصوصية.',
+    textAlign: TextAlign.center,
+    style: NasehType.micro.copyWith(color: NasehPalette.of(context).subtle),
+  );
 }

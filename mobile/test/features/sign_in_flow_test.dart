@@ -77,6 +77,7 @@ void main() {
     storage = MemorySecureStore();
     when(() => auth.sessionExpired).thenAnswer((_) => const Stream.empty());
     when(() => auth.restore()).thenAnswer((_) async => false);
+    when(() => auth.signInMethods()).thenAnswer((_) async => SignInMethods.all);
   });
 
   testWidgets('a new user signs in, creates a PIN and lands on home', (
@@ -99,11 +100,9 @@ void main() {
     }
     expect(storage.values['naseh.onboardingSeen'], '1');
 
-    await tester.tap(find.text('كمّل برقم الموبايل'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('phone-field')), '01012345678');
     await tester.pump();
-    await tester.tap(find.text('ابعتلي الكود'));
+    await tester.tap(find.text('ابعتلي كود'));
     await tester.pumpAndSettle();
 
     expect(find.text('اكتب الكود'), findsOneWidget);
@@ -138,11 +137,9 @@ void main() {
     storage.values['naseh.onboardingSeen'] = '1';
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('كمّل برقم الموبايل'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('phone-field')), '01012345678');
     await tester.pump();
-    await tester.tap(find.text('ابعتلي الكود'));
+    await tester.tap(find.text('ابعتلي كود'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('code-input')), '000000');
@@ -313,7 +310,7 @@ void main() {
     when(() => auth.me()).thenAnswer((_) async => testMe());
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ادخل بكلمة مرور'));
+    await tester.tap(find.text('عندك كلمة مرور؟ ادخل بيها'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'user@example.com');
     await tester.enterText(find.byType(TextField).at(1), 'password1234');

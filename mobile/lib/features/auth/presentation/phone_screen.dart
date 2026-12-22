@@ -2,16 +2,15 @@ import '../../finance/presentation/localized_field_label.dart';
 import '../../../core/theme/naseh_palette.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/icons/lucide_icon.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../application/session_controller.dart';
+import 'phone_sign_in.dart';
 
 class PhoneScreen extends ConsumerStatefulWidget {
   const PhoneScreen({super.key});
@@ -21,15 +20,12 @@ class PhoneScreen extends ConsumerStatefulWidget {
 }
 
 class _PhoneScreenState extends ConsumerState<PhoneScreen> {
-  final _phone = TextEditingController();
-  bool _sending = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _phone.addListener(() => setState(() {}));
-  }
+  late final _phone = PhoneSignInController(
+    request: (phone) => ref.read(sessionProvider.notifier).requestCode(phone),
+    onSent: (sent) async {
+      if (mounted) await context.push('/code', extra: sent);
+    },
+  );
 
   @override
   void dispose() {
@@ -37,82 +33,37 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    try {
-      final sent = await ref
-          .read(sessionProvider.notifier)
-          .requestCode(_phone.text.trim());
-      if (mounted) await context.push('/code', extra: sent);
-    } on ApiException catch (error) {
-      setState(
-        () => _error = error.code == 'VALIDATION_FAILED'
-            ? 'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678'
-            : error.message,
-      );
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final ready = _phone.text.trim().length >= 10;
-    return FormPage(
-      title: 'أهلاً بيك',
-      subtitle: 'اكتب رقم موبايلك وهنبعتلك كود من 6 أرقام.',
-      action: NasehButton(
-        label: 'ابعتلي الكود',
-        loading: _sending,
-        onPressed: ready ? _submit : null,
-      ),
-      footer: NasehText(
-        'بالدخول انت موافق على الشروط وسياسة الخصوصية.',
-        textAlign: TextAlign.center,
-        style: NasehTextStyles.micro.copyWith(
-          color: NasehPalette.of(context).subtle,
+    return ListenableBuilder(
+      listenable: _phone,
+      builder: (context, _) => FormPage(
+        title: 'أهلاً بيك',
+        subtitle: 'اكتب رقم موبايلك وهنبعتلك كود من 6 أرقام.',
+        action: NasehButton(
+          label: 'ابعتلي الكود',
+          loading: _phone.sending,
+          onPressed: _phone.ready ? _phone.submit : null,
         ),
-      ),
-      children: [
-        const LocalizedFieldLabel('رقم الموبايل'),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: TextField(
-            key: const Key('phone-field'),
-            controller: _phone,
-            autofocus: true,
-            keyboardType: TextInputType.phone,
-            autofillHints: const [AutofillHints.telephoneNumberNational],
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => ready ? _submit() : null,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(11),
-            ],
-            style: NasehTextStyles.h3.copyWith(letterSpacing: 1),
-            decoration: InputDecoration(
-              hintText: '010 1234 5678',
-              prefixIcon: Container(
-                margin: const EdgeInsets.all(8),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                alignment: Alignment.center,
-                width: 52,
-                decoration: BoxDecoration(
-                  color: NasehPalette.of(context).soft,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Text('+20', style: NasehTextStyles.bodyStrong),
-              ),
-            ),
+        footer: NasehText(
+          'بالدخول انت موافق على الشروط وسياسة الخصوصية.',
+          textAlign: TextAlign.center,
+          style: NasehTextStyles.micro.copyWith(
+            color: NasehPalette.of(context).subtle,
           ),
         ),
-        ErrorText(_error),
-        const SizedBox(height: 20),
-        const _PrivacyNote(),
-      ],
+        children: [
+          const LocalizedFieldLabel('رقم الموبايل'),
+          PhoneNumberField(
+            controller: _phone,
+            autofocus: true,
+            onSubmitted: _phone.submit,
+          ),
+          ErrorText(_phone.error),
+          const SizedBox(height: 20),
+          const _PrivacyNote(),
+        ],
+      ),
     );
   }
 }

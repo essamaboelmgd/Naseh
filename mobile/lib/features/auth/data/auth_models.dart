@@ -68,3 +68,29 @@ class CodeSent {
   final String phone;
   final int resendInSeconds;
 }
+
+/// Which sign-in methods the server offers. A field an older server does not
+/// send counts as available, except Google, which must be switched on.
+class SignInMethods {
+  const SignInMethods({
+    this.phone = true,
+    this.email = true,
+    this.password = true,
+    this.google = true,
+  });
+
+  factory SignInMethods.fromJson(Map<String, Object?> json) => SignInMethods(
+    phone: json['phone'] != false,
+    email: json['email'] != false,
+    password: json['password'] != false,
+    google: json['google'] == true,
+  );
+
+  /// Shown while the answer is unknown or could not be fetched.
+  static const all = SignInMethods();
+
+  final bool phone;
+  final bool email;
+  final bool password;
+  final bool google;
+}

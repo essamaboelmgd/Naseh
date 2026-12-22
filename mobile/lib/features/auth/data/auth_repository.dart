@@ -81,6 +81,9 @@ class AuthRepository {
         }),
       );
 
+  Future<SignInMethods> signInMethods() async =>
+      SignInMethods.fromJson(await _api.get('/auth/providers'));
+
   Future<bool> googleEnabled() async =>
       (await _api.get('/auth/providers'))['google'] == true;
 

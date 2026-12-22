@@ -35,6 +35,7 @@ class NasehButton extends StatelessWidget {
     this.size = NasehButtonSize.large,
     this.loading = false,
     this.icon,
+    this.leading,
     this.expand = true,
   });
 
@@ -44,6 +45,9 @@ class NasehButton extends StatelessWidget {
   final NasehButtonSize size;
   final bool loading;
   final LucideIconData? icon;
+
+  /// A custom mark in place of [icon], such as a brand logo.
+  final Widget? leading;
   final bool expand;
 
   @override
@@ -103,7 +107,10 @@ class NasehButton extends StatelessWidget {
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[
+                if (leading != null) ...[
+                  leading!,
+                  const SizedBox(width: 8),
+                ] else if (icon != null) ...[
                   LucideIcon(icon!, size: size.icon),
                   const SizedBox(width: 8),
                 ],

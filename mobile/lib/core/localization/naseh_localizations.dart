@@ -264,6 +264,17 @@ const _english = <String, String>{
   'كمّل برقم الموبايل': 'Continue with phone',
   'كمّل بـ Google': 'Continue with Google',
   'كمّل بالإيميل': 'Continue with email',
+  'سجّل دخولك أو ابدأ حساب جديد في دقيقة':
+      'Sign in or start a new account in a minute',
+  'ابعتلي كود': 'Send me a code',
+  'لو أول مرة، هنعملّك حساب تلقائي.':
+      'First time here? We will create your account automatically.',
+  'أو': 'or',
+  'عندك كلمة مرور؟ ادخل بيها': 'Have a password? Sign in with it',
+  'الدخول برقم الموبايل مش متاح دلوقتي. اختار طريقة تانية.':
+      'Phone sign-in is not available right now. Choose another method.',
+  'بالمتابعة انت موافق على شروط الاستخدام وسياسة الخصوصية.':
+      'By continuing you agree to the terms of use and privacy policy.',
   'فلوسك فين؟': 'Where is your money?',
   'اختار البنوك والمحافظ اللي معاك، وحط رصيد كل واحد تقريبًا.':
       'Choose your banks and wallets and enter their approximate balances.',

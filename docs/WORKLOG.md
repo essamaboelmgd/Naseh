@@ -1,5 +1,24 @@
 # Naseh work log
 
+## 2026-12-22 · Codex · Sign-in providers
+
+- `/v1/auth/providers` now reports phone, email, password, Google and Apple from deployment capabilities. Regenerated the OpenAPI contract and web API types.
+- Google account creation, identity linking and session creation now share a transaction, so factor failures roll them back. Phone, email and password sign-in keep OTP/TOTP consumption and session changes in one transaction; failed OTP attempts still persist their retry count.
+- Seven auth/config/SMS suites passed 45 tests; three integration suites passed 24 tests after the final helper adjustment. Server typecheck and lint passed. Vitest stayed open after the passing summary and was interrupted.
+- Per-identifier OTP request limits can race under simultaneous requests. The auth limiter is process-local and IP-based, with no password identifier lockout; these limits were not changed.
+
+## 2026-12-22 · Codex · Owner screenshot audit
+- Audited all 32 WhatsApp images against current mobile code, existing goldens and `docs/FEEDBACK-REVIEW.md`; findings are in `docs/ERRORS-AUDIT-2026-12-22.md`. Source files were untouched; no tests were run.
+
+## 2026-12-22 · Claude · Mobile login redesign
+
+- Replaced the green card and four stacked buttons on the login screen (A5) with a phone-first layout: logo header, inline +20 phone field with «ابعتلي كود», an «أو» divider, outlined «كمّل بـ Google» (drawn multi-colour G) and «كمّل بالإيميل», a password link and a terms caption. The layout intentionally departs from Figma at the owner's request, recorded in `docs/design/PARITY-mobile.md`.
+- Phone validation and code request moved into `phone_sign_in.dart` and are shared by the login screen and `/phone`. The prefix chip on `/phone` is now visible against the field.
+- `GET /auth/providers` is read once (`sign_in_methods.dart`). Each method shows only when its flag is true; a missing field counts as on, Google must be true, loading never blocks the phone section and an error shows every method. With phone off, a notice replaces it and Google leads. One busy flag disables every action while a code or Google sign-in is in flight.
+- Files: `mobile/lib/features/auth/presentation/{welcome_screen,phone_screen,phone_sign_in}.dart`, `application/sign_in_methods.dart`, `data/{auth_models,auth_repository}.dart`, `mobile/lib/core/widgets/{google_mark,naseh_button}.dart`, localisation strings, `test/features/{login_screen,sign_in_flow}_test.dart`, goldens `design_a5_login{,_dark,_google_off}.png`, `design_x_phone.png`, `phone.png`.
+- Tests: new login widget tests (validation, providers, fallback, busy, fit at 360x640 and 390x844, text scale 1.3, light and dark), sign-in flow tests, auth goldens and analysis. Results are in the hand-off.
+- Manual: open the app signed out, check the layout in light and dark with a large font, enter a number and request a code, try Google and cancel, open email and password, and turn a provider off on the server to see it disappear. The server `/auth/providers` change is landing separately; older servers still work.
+
 ## 2026-12-20 · Codex · Live plan verification follow-up
 
 - Live desktop verification confirmed invalid percentages are rejected, 60/20/20 and 35% investment share persist after an unrelated edit and reload, and the timeline shows the unreceived 200 of 1,200 expected.
