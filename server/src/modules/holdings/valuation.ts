@@ -1,11 +1,13 @@
 import type { Holding } from '../../generated/prisma/client.js';
 import { divRound, ratioBp } from '../../lib/money.js';
 import type { Market, PricePoint } from '../prices/market.js';
-import { summarizeCertificate, type CertificateSummary } from './certificates.js';
+import { interestForDays, summarizeCertificate, type CertificateSummary } from './certificates.js';
 import { POUND_KARAT } from './gold.js';
 import { QUANTITY_SCALE, type QuantityUnit } from './quantity.js';
+import { addLocalDays, daysBetween, startOfToday } from '../../lib/period.js';
+import { compoundedValue, yieldPeriods, type YieldTerms } from './yield-schedule.js';
 
-export type ValueSource = 'PRICE' | 'COST' | 'MANUAL' | 'CERTIFICATE';
+export type ValueSource = 'PRICE' | 'COST' | 'MANUAL' | 'CERTIFICATE' | 'RATE';
 export type PriceStatus = 'FRESH' | 'STALE' | 'MISSING' | 'MISSING_PROVIDER' | 'NOT_APPLICABLE';
 
 export interface Valuation {
@@ -20,6 +22,13 @@ export interface Valuation {
   dayChangeBp: number | null;
   weekChangeBp: number | null;
   certificate: CertificateSummary | null;
+  yieldProduct: YieldProductSummary | null;
+}
+
+export interface YieldProductSummary {
+  accrued: bigint;
+  nextPeriodDate: Date | null;
+  nextPeriodInterest: bigint | null;
 }
 
 export const unitOf = (row: Pick<Holding, 'kind' | 'goldForm'>): Valuation['unit'] => {
@@ -57,12 +66,27 @@ const empty = (unit: Valuation['unit']): Valuation => ({
   dayChangeBp: null,
   weekChangeBp: null,
   certificate: null,
+  yieldProduct: null,
 });
 
+/** The interest terms of a certificate or yield product; null for anything else. */
+export function yieldTermsOf(row: Holding): YieldTerms | null {
+  if ((row.kind !== 'CERTIFICATE' && row.kind !== 'YIELD_PRODUCT') || !row.startDate) return null;
+  return {
+    principal: row.principal ?? 0n,
+    annualRateBp: row.annualRateBp ?? 0,
+    startDate: row.startDate,
+    endDate: row.endDate,
+    frequency: row.payoutFrequency ?? 'AT_MATURITY',
+  };
+}
+
 function valueCertificate(row: Holding, now: Date): Valuation {
+  const terms = yieldTermsOf(row);
+  const principal = row.principal ?? 0n;
   const summary = summarizeCertificate(
     {
-      principal: row.principal ?? 0n,
+      principal,
       annualRateBp: row.annualRateBp ?? 0,
       startDate: row.startDate ?? now,
       endDate: row.endDate ?? now,
@@ -70,12 +94,56 @@ function valueCertificate(row: Holding, now: Date): Valuation {
     },
     now,
   );
+  if (row.yieldHandling !== 'COMPOUND' || !terms) {
+    return { ...empty('NONE'), value: principal, source: 'CERTIFICATE', certificate: summary };
+  }
+  const value = compoundedValue(terms, now);
+  const matured = yieldPeriods(terms, 'COMPOUND', terms.endDate ?? now).at(-1);
   return {
     ...empty('NONE'),
-    value: row.principal ?? 0n,
+    value,
     source: 'CERTIFICATE',
-    profit: null,
-    certificate: summary,
+    profit: value - principal,
+    certificate: {
+      ...summary,
+      accrued: value - principal,
+      paid: 0n,
+      unpaid: value - principal,
+      totalInterest: (matured?.balanceAfter ?? principal) - principal,
+      payoutAmount: null,
+      monthlyIncome: null,
+    },
+  };
+}
+
+function valueYieldProduct(row: Holding, now: Date): Valuation {
+  const terms = yieldTermsOf(row);
+  const principal = row.principal ?? 0n;
+  if (!terms) return empty('NONE');
+  const compounding = row.yieldHandling !== 'PAYOUT';
+  const value = compounding ? compoundedValue(terms, now) : principal;
+  const today = startOfToday(now);
+  const horizon = addLocalDays(today, terms.frequency === 'DAILY' ? 1 : 32);
+  const mode = compounding ? 'COMPOUND' : 'PAYOUT';
+  const next = yieldPeriods(terms, mode, horizon).find((period) => period.date > today);
+  const last = yieldPeriods(terms, mode, today).at(-1);
+  const sinceLast = compounding
+    ? value - principal
+    : interestForDays(
+        principal,
+        terms.annualRateBp,
+        daysBetween(last?.date ?? terms.startDate, today),
+      );
+  return {
+    ...empty('NONE'),
+    value,
+    source: 'RATE',
+    profit: compounding ? value - principal : null,
+    yieldProduct: {
+      accrued: sinceLast < 0n ? 0n : sinceLast,
+      nextPeriodDate: next?.date ?? null,
+      nextPeriodInterest: next?.interest ?? null,
+    },
   };
 }
 
@@ -112,6 +180,7 @@ export function valueHolding(row: Holding, market: Market): Valuation {
     return row.closedAt ? { ...empty(unit), certificate: valuation.certificate } : valuation;
   }
   if (row.closedAt) return empty(unit);
+  if (row.kind === 'YIELD_PRODUCT') return valueYieldProduct(row, market.now);
   if (row.kind === 'REAL_ESTATE' || row.kind === 'OTHER' || row.kind === 'FUND') {
     const value = row.manualValue ?? 0n;
     return {

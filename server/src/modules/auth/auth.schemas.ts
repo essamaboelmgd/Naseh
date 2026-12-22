@@ -20,6 +20,7 @@ export const passwordLoginBody = z.object({
   password: z.string().min(1).max(128),
   totp: factorCode.optional(),
 });
+export const passwordRegisterBody = phoneBody.extend({ password: z.string().min(10).max(128) });
 export const passwordSetBody = z.object({ password: z.string().min(10).max(128) });
 export const factorBody = z.object({ code: factorCode });
 export const emailRequested = z.object({
@@ -55,6 +56,11 @@ export const authSession = z
 export const providersSchema = z
   .object({
     phone: z.boolean(),
+    phoneSignUp: z
+      .enum(['otp', 'password'])
+      .describe(
+        'How a new phone account is created: otp verifies the number by SMS code first; password allows phone and password only while SMS delivery is off',
+      ),
     email: z.boolean(),
     password: z.boolean(),
     google: z.boolean(),

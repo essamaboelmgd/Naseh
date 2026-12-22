@@ -141,11 +141,55 @@ export function createAuthService({
         existing?.totpEnabledAt ? () => credentials.consume(existing.id, totp) : undefined,
       );
 
-      const user =
-        existing ??
-        (await db.user.create({ data: { phone, categories: defaultCategoriesCreate() } }));
+      const user = existing
+        ? await confirmPhone(existing)
+        : await db.user.create({
+            data: { phone, phoneVerifiedAt: new Date(), categories: defaultCategoriesCreate() },
+          });
       return issue(user, userAgent, !existing, totp, Boolean(existing?.totpEnabledAt));
     });
+  }
+
+  /**
+   * A code proves the number belongs to whoever holds it now. An account that was created with
+   * only a password never proved that, so its password and sessions are discarded.
+   */
+  async function confirmPhone(user: User) {
+    if (user.phoneVerifiedAt || user.demoExpiresAt) return user;
+    await sessions.revokeAllForUser(user.id);
+    return db.user.update({
+      where: { id: user.id },
+      data: { phoneVerifiedAt: new Date(), passwordHash: null },
+    });
+  }
+
+  async function registerWithPassword(phoneInput: string, password: string, userAgent?: string) {
+    const phone = requirePhone(phoneInput);
+    if (otp.smsEnabled)
+      throw new AppError('FORBIDDEN', 'Verify your number with a code to create an account', {
+        reason: 'PHONE_OTP_REQUIRED',
+      });
+    const key = `signup:${lockoutKey(phone)}`;
+    await lockout.assertOpen(key);
+    const passwordHash = await hashPassword(password);
+    const taken = async () => {
+      await lockout.recordFailure(key);
+      return new AppError('CONFLICT', 'This number cannot be used to create an account');
+    };
+    try {
+      return await runInTransaction(async () => {
+        if (await db.user.findUnique({ where: { phone }, select: { id: true } }))
+          throw new AppError('CONFLICT', 'taken');
+        const user = await db.user.create({
+          data: { phone, passwordHash, categories: defaultCategoriesCreate() },
+        });
+        return issue(user, userAgent, true);
+      });
+    } catch (error) {
+      if (isUniqueViolation(error) || (error instanceof AppError && error.message === 'taken'))
+        throw await taken();
+      throw error;
+    }
   }
 
   async function signInWithGoogle(idToken: string, userAgent?: string, totp?: string) {
@@ -327,9 +371,12 @@ export function createAuthService({
     const phone = requirePhone(input);
     await otp.verify(phone, code);
     const owner = await db.user.findUnique({ where: { phone } });
-    if (owner && owner.id !== userId)
-      throw new AppError('CONFLICT', 'Phone belongs to another account');
-    await db.user.update({ where: { id: userId }, data: { phone } });
+    if (owner && owner.id !== userId) {
+      if (owner.phoneVerifiedAt) throw new AppError('CONFLICT', 'Phone belongs to another account');
+      await db.user.update({ where: { id: owner.id }, data: { phone: null } });
+      await sessions.revokeAllForUser(owner.id);
+    }
+    await db.user.update({ where: { id: userId }, data: { phone, phoneVerifiedAt: new Date() } });
   }
 
   async function refresh(refreshToken: string, userAgent?: string) {
@@ -358,6 +405,7 @@ export function createAuthService({
   return {
     providers: () => ({
       phone: otp.phoneEnabled,
+      phoneSignUp: otp.smsEnabled ? ('otp' as const) : ('password' as const),
       email: mail.enabled,
       password: true,
       google: google.enabled,
@@ -369,6 +417,7 @@ export function createAuthService({
     requestEmail,
     signInWithEmail,
     signInWithPassword,
+    registerWithPassword,
     setPassword,
     setupTotp,
     enableTotp,

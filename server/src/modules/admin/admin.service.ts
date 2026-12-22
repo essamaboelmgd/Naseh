@@ -7,6 +7,11 @@ import type { SessionStore } from '../auth/sessions.js';
 import type { PriceUpdates } from '../prices/price-updates.js';
 import type { PriceBook } from '../prices/prices.service.js';
 import type { setPricesBody } from '../prices/prices.schemas.js';
+import type {
+  createInvestmentTypeBody,
+  updateInvestmentTypeBody,
+} from '../holdings/holdings.schemas.js';
+import type { HoldingService } from '../holdings/holdings.service.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
 import { presentUser } from '../users/users.presenter.js';
 
@@ -27,11 +32,19 @@ interface Deps {
   sessions: SessionStore;
   prices: PriceBook;
   priceUpdates: PriceUpdates;
+  holdings: HoldingService;
 }
 
 const toDateKey = (date: Date) => date.toISOString().slice(0, 10);
 
-export function createAdminService({ db, subscriptions, sessions, prices, priceUpdates }: Deps) {
+export function createAdminService({
+  db,
+  subscriptions,
+  sessions,
+  prices,
+  priceUpdates,
+  holdings,
+}: Deps) {
   const liveWhere = (now: Date): Prisma.SubscriptionWhereInput => ({
     ...LIVE,
     currentPeriodEnd: { gt: now },
@@ -331,6 +344,27 @@ export function createAdminService({ db, subscriptions, sessions, prices, priceU
     return result;
   }
 
+  const listInvestmentTypes = () => holdings.investmentTypes();
+
+  async function createInvestmentType(
+    actorId: string,
+    input: z.output<typeof createInvestmentTypeBody>,
+  ) {
+    const created = await holdings.createInvestmentType(input);
+    await audit(actorId, 'investmentType.create', null, { id: created.id, ...input });
+    return created;
+  }
+
+  async function updateInvestmentType(
+    actorId: string,
+    id: string,
+    input: z.output<typeof updateInvestmentTypeBody>,
+  ) {
+    const updated = await holdings.updateInvestmentType(id, input);
+    await audit(actorId, 'investmentType.update', null, { id, ...input });
+    return updated;
+  }
+
   return {
     overview,
     listUsers,
@@ -341,6 +375,9 @@ export function createAdminService({ db, subscriptions, sessions, prices, priceU
     updatePlan,
     listPrices,
     setPrices,
+    listInvestmentTypes,
+    createInvestmentType,
+    updateInvestmentType,
   };
 }
 

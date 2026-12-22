@@ -7,6 +7,7 @@ export const PAYOUT_FREQUENCIES = [
   'SEMI_ANNUAL',
   'ANNUAL',
   'AT_MATURITY',
+  'DAILY',
 ] as const;
 export type PayoutFrequency = (typeof PAYOUT_FREQUENCIES)[number];
 
@@ -16,6 +17,7 @@ const PERIOD_MONTHS: Record<PayoutFrequency, number | null> = {
   SEMI_ANNUAL: 6,
   ANNUAL: 12,
   AT_MATURITY: null,
+  DAILY: null,
 };
 
 /** Egyptian banks count a 365-day year. */

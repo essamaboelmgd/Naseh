@@ -2,6 +2,12 @@ import { z } from 'zod';
 import { endpoint } from '../../lib/http/endpoint.js';
 import { idParams, pagination } from '../../lib/http/schemas.js';
 import { priceListResponse, setPricesBody, setPricesResponse } from '../prices/prices.schemas.js';
+import {
+  createInvestmentTypeBody,
+  investmentTypeSchema,
+  investmentTypesResponse,
+  updateInvestmentTypeBody,
+} from '../holdings/holdings.schemas.js';
 import { plansResponse, planCode } from '../subscriptions/subscriptions.schemas.js';
 import {
   adminUserDetail,
@@ -98,6 +104,37 @@ export function adminEndpoints(admin: AdminService) {
       body: setPricesBody,
       response: setPricesResponse,
       handler: ({ auth, body }) => admin.setPrices(auth.userId, body),
+    }),
+    endpoint({
+      method: 'get',
+      path: '/investment-types',
+      tag,
+      summary: 'Every investment type, including disabled ones',
+      access: 'admin',
+      response: investmentTypesResponse,
+      handler: () => admin.listInvestmentTypes(),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/investment-types',
+      tag,
+      summary: 'Add an investment type with a default rate and payout options',
+      access: 'admin',
+      body: createInvestmentTypeBody,
+      response: investmentTypeSchema,
+      status: 201,
+      handler: ({ auth, body }) => admin.createInvestmentType(auth.userId, body),
+    }),
+    endpoint({
+      method: 'patch',
+      path: '/investment-types/:id',
+      tag,
+      summary: 'Rename, change defaults or disable an investment type',
+      access: 'admin',
+      params: idParams,
+      body: updateInvestmentTypeBody,
+      response: investmentTypeSchema,
+      handler: ({ auth, params, body }) => admin.updateInvestmentType(auth.userId, params.id, body),
     }),
     endpoint({
       method: 'patch',

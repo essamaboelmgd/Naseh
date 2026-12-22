@@ -1,5 +1,6 @@
 import { addLocalDays, dateKey } from '../../lib/period.js';
 import { divRound, sumMoney, toNumber } from '../../lib/money.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import type { Database } from '../../lib/prisma.js';
 import type { z } from 'zod';
 import type { BudgetService } from '../budgets/budgets.service.js';
@@ -9,58 +10,82 @@ import { insightsFor } from './insights.js';
 import type { Position, PositionService } from './position.js';
 import { safeToSpend } from './safe-to-spend.js';
 import { splitFor } from './strategies.js';
-import type { updatePlanBody } from './plan.schemas.js';
+import { bucketAmounts, investmentPlan, type Allocation } from './allocation.js';
+import type { previewPlanBody, updatePlanBody } from './plan.schemas.js';
 
 type UpdateInput = z.output<typeof updatePlanBody>;
+type PreviewInput = z.output<typeof previewPlanBody>;
 
 const WEEKS_PER_YEAR = 52;
 const MONTHS_PER_YEAR = 12;
 
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 
-function presentBuckets(current: Position) {
-  const split =
-    current.settings.allocation ??
-    splitFor(current.settings.strategy, current.settings.savingsPercent);
-  const income = current.income.expected;
-  const amounts = (['essentials', 'wants', 'savings'] as const).map((key) => ({
-    key,
-    numerator: BigInt(income) * BigInt(split[key]),
-  }));
-  const planned = new Map(amounts.map(({ key, numerator }) => [key, numerator / 100n]));
-  const leftover = BigInt(income) - [...planned.values()].reduce((sum, amount) => sum + amount, 0n);
-  amounts.sort((a, b) => Number((b.numerator % 100n) - (a.numerator % 100n)));
-  for (const { key } of amounts.slice(0, Number(leftover)))
-    planned.set(key, (planned.get(key) ?? 0n) + 1n);
-  const essentials = toNumber(planned.get('essentials'));
-  const wants = toNumber(planned.get('wants'));
-  const savings = toNumber(planned.get('savings'));
-  const over = (spent: number, planned: number) =>
-    spent > planned ? ('OVER' as const) : ('ON_TRACK' as const);
-  return [
+interface BucketActivity {
+  investments: number;
+  debts: number;
+}
+
+function allocationOf(current: Position): Allocation {
+  return (
+    current.settings.allocation ?? {
+      ...splitFor(current.settings.strategy, current.settings.savingsPercent),
+      investments: 0,
+      debts: 0,
+    }
+  );
+}
+
+function presentBuckets(current: Position, activity: BucketActivity) {
+  const allocation = allocationOf(current);
+  const planned = bucketAmounts(current.income.expected, allocation);
+  const over = (spent: number, limit: number) =>
+    spent > limit ? ('OVER' as const) : ('ON_TRACK' as const);
+  const reached = (spent: number, target: number) =>
+    spent >= target ? ('ON_TRACK' as const) : ('BEHIND' as const);
+  const rows = [
     {
       key: 'ESSENTIALS' as const,
-      percent: split.essentials,
-      planned: essentials,
+      share: 'essentials' as const,
       spent: current.spending.essentials,
-      status: over(current.spending.essentials, essentials),
+      status: over,
     },
-    {
-      key: 'WANTS' as const,
-      percent: split.wants,
-      planned: wants,
-      spent: current.spending.wants,
-      status: over(current.spending.wants, wants),
-    },
+    { key: 'WANTS' as const, share: 'wants' as const, spent: current.spending.wants, status: over },
     {
       key: 'SAVINGS' as const,
-      percent: split.savings,
-      planned: savings,
+      share: 'savings' as const,
       spent: current.contributed,
-      status: current.contributed >= savings ? ('ON_TRACK' as const) : ('BEHIND' as const),
+      status: reached,
     },
+    {
+      key: 'INVESTMENTS' as const,
+      share: 'investments' as const,
+      spent: activity.investments,
+      status: reached,
+    },
+    { key: 'DEBTS' as const, share: 'debts' as const, spent: activity.debts, status: reached },
   ];
+  return {
+    amounts: planned,
+    buckets: rows
+      .filter(
+        (row) =>
+          row.key === 'ESSENTIALS' ||
+          row.key === 'WANTS' ||
+          row.key === 'SAVINGS' ||
+          allocation[row.share] > 0,
+      )
+      .map((row) => ({
+        key: row.key,
+        percent: allocation[row.share],
+        planned: planned[row.share],
+        spent: row.spent,
+        status: row.status(row.spent, planned[row.share]),
+      })),
+  };
 }
+
+const untitled = (title: string | null) => (title?.trim() ? title.trim() : null);
 
 function presentTimeline(current: Position, pool: number) {
   const income: Array<{
@@ -76,7 +101,7 @@ function presentTimeline(current: Position, pool: number) {
       ? current.income.events.map((event) => ({
           type: 'INCOME' as const,
           date: dateKey(event.date),
-          title: event.title,
+          title: untitled(event.title),
           amount: event.amount,
           status: 'DONE' as const,
           kind: null,
@@ -123,7 +148,7 @@ function presentTimeline(current: Position, pool: number) {
   const obligations = current.obligations.items.map((item) => ({
     type: 'OBLIGATION' as const,
     date: dateKey(item.dueDate),
-    title: item.name,
+    title: untitled(item.name),
     amount: -item.amount,
     status: item.status.startsWith('PAID')
       ? ('DONE' as const)
@@ -163,10 +188,20 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
             customEssentialsPercent: input.allocation?.essentials ?? null,
             customWantsPercent: input.allocation?.wants ?? null,
             customSavingsPercent: input.allocation?.savings ?? null,
+            customInvestmentsPercent: input.allocation?.investments ?? null,
+            customDebtsPercent: input.allocation?.debts ?? null,
           }),
       ...(input.investmentPercent === undefined
         ? {}
         : { investmentPercent: input.investmentPercent }),
+      ...(input.investmentSplit === undefined
+        ? {}
+        : {
+            investmentSplit:
+              input.investmentSplit === null
+                ? Prisma.DbNull
+                : input.investmentSplit.filter((share) => share.percent > 0),
+          }),
       ...(input.emergencyMonths === undefined ? {} : { emergencyMonths: input.emergencyMonths }),
       ...(input.expectedIncome === undefined
         ? {}
@@ -180,11 +215,53 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
     return overview(userId);
   }
 
+  async function bucketActivity(userId: string, current: Position): Promise<BucketActivity> {
+    const within = { gte: current.period.start, lt: current.period.end };
+    const [buys, repayments] = await Promise.all([
+      db.holdingTrade.aggregate({
+        where: { type: 'BUY', occurredAt: within, holding: { userId } },
+        _sum: { amount: true },
+      }),
+      db.debtPayment.aggregate({
+        where: {
+          occurredAt: within,
+          debt: { userId, direction: 'BORROWED', currency: current.currency },
+        },
+        _sum: { amount: true },
+      }),
+    ]);
+    return { investments: toNumber(buys._sum.amount), debts: toNumber(repayments._sum.amount) };
+  }
+
+  async function preview(userId: string, input: PreviewInput) {
+    const current = await position.position(userId);
+    const amounts = bucketAmounts(current.income.expected, input.allocation);
+    const split =
+      input.investmentSplit === undefined
+        ? (current.settings.investmentSplit ?? null)
+        : input.investmentSplit;
+    return {
+      currency: current.currency,
+      income: current.income.expected,
+      buckets: (Object.keys(amounts) as Array<keyof Allocation>).map((key) => ({
+        key: key.toUpperCase() as Uppercase<keyof Allocation>,
+        percent: input.allocation[key],
+        planned: amounts[key],
+      })),
+      investment: investmentPlan(
+        amounts,
+        input.investmentPercent ?? current.settings.investmentPercent ?? 0,
+        split,
+      ),
+    };
+  }
+
   async function overview(userId: string) {
     const current = await position.position(userId);
-    const [healthScore, budgetList] = await Promise.all([
+    const [healthScore, budgetList, activity] = await Promise.all([
       health.forPosition(userId, current),
       budgets.list(userId),
+      bucketActivity(userId, current),
     ]);
 
     const { pool, remaining } = presentSafeToSpend(current).inputs;
@@ -209,10 +286,7 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
       ),
     );
 
-    const buckets = presentBuckets(current);
-    const savings = buckets.find(({ key }) => key === 'SAVINGS')?.planned ?? 0;
-    const percentOfSavings = current.settings.investmentPercent ?? 0;
-    const investment = toNumber((BigInt(savings) * BigInt(percentOfSavings)) / 100n);
+    const { buckets, amounts } = presentBuckets(current, activity);
     return {
       currency: current.currency,
       period: {
@@ -221,11 +295,24 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
         salaryDay: current.salaryDay,
         daysLeft: current.daysLeft,
       },
-      settings: current.settings,
-      strategies: (['RULE_50_30_20', 'PAY_YOURSELF_FIRST'] as const).map((code) => ({
-        code,
-        split: splitFor(code, current.settings.savingsPercent),
-      })),
+      settings: { ...current.settings, investmentSplit: current.settings.investmentSplit ?? null },
+      strategies: (['RULE_50_30_20', 'PAY_YOURSELF_FIRST'] as const).map((code) => {
+        const split = splitFor(code, current.settings.savingsPercent);
+        const shared = bucketAmounts(current.income.expected, {
+          ...split,
+          investments: 0,
+          debts: 0,
+        });
+        return {
+          code,
+          split,
+          amounts: {
+            essentials: shared.essentials,
+            wants: shared.wants,
+            savings: shared.savings,
+          },
+        };
+      }),
       income: {
         expected: current.income.expected,
         source: current.income.source,
@@ -253,7 +340,11 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
       budgets: { count: budgetList.budgets.length, monthlyTotal: monthlyBudgeted },
       discretionary: { pool, spent: current.spending.discretionary, remaining },
       buckets,
-      investment: { percentOfSavings, planned: investment, remainingSavings: savings - investment },
+      investment: investmentPlan(
+        amounts,
+        current.settings.investmentPercent ?? 0,
+        current.settings.investmentSplit ?? null,
+      ),
       emergency: {
         goalId: emergencyGoal?.id ?? null,
         saved,
@@ -261,6 +352,7 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
         months,
         targetMonths: current.settings.emergencyMonths,
         monthlySpending,
+        spendingMonths: current.history.spendingPeriods,
         recommendedTarget: toNumber(
           BigInt(monthlySpending) * BigInt(current.settings.emergencyMonths),
         ),
@@ -289,7 +381,7 @@ export function createPlanService({ db, position, health, budgets }: Dependencie
     return presentSafeToSpend(await position.position(userId));
   }
 
-  return { overview, updateSettings, todaySafeToSpend };
+  return { overview, updateSettings, preview, todaySafeToSpend };
 }
 
 export function presentSafeToSpend(current: Position) {

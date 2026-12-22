@@ -147,6 +147,10 @@ export function createDashboardService({
         previous: toNumber(previousIncome),
         changePercent: percentChange(income, previousIncome),
       },
+      net: {
+        total: toNumber(income - spending),
+        previous: toNumber(previousIncome - previousSpending),
+      },
       daily,
       topCategories: topCategories(current, categories, spending),
       accounts: accountList,

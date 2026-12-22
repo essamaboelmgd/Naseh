@@ -8,6 +8,7 @@ describe('production sign-in providers', () => {
     const response = await http.get('/v1/auth/providers').expect(200);
     expect(response.body).toEqual({
       phone: false,
+      phoneSignUp: 'password',
       email: false,
       password: true,
       google: true,

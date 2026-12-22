@@ -56,6 +56,7 @@ describe('dashboard', () => {
     expect(body.spending.previous).toBe(40_000);
     expect(body.spending.changePercent).toBe(Math.round(((45_100 - 40_000) / 40_000) * 100));
     expect(body.income.total).toBe(1_200_000);
+    expect(body.net.total).toBe(1_200_000 - body.spending.total);
 
     expect(
       body.topCategories.map((entry: { category: { key: string } }) => entry.category.key),

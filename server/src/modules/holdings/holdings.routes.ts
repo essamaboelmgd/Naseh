@@ -13,10 +13,7 @@ import {
   redeemCertificateBody,
   yieldParams,
   voidYieldBody,
-  investmentTypeSchema,
   investmentTypesResponse,
-  createInvestmentTypeBody,
-  updateInvestmentTypeBody,
 } from './holdings.schemas.js';
 import type { HoldingService } from './holdings.service.js';
 
@@ -28,32 +25,11 @@ export function holdingEndpoints(holdings: HoldingService) {
       method: 'get',
       path: '/investment-types',
       tag,
-      summary: 'Investment type catalog including inactive historical labels',
+      summary:
+        'Investment types with default rate and payout options, including inactive historical ones',
       access: 'user',
       response: investmentTypesResponse,
       handler: () => holdings.investmentTypes(),
-    }),
-    endpoint({
-      method: 'post',
-      path: '/admin/investment-types',
-      tag,
-      summary: 'Create a labeled investment type for a supported holding kind',
-      access: 'admin',
-      body: createInvestmentTypeBody,
-      response: investmentTypeSchema,
-      status: 201,
-      handler: ({ body }) => holdings.createInvestmentType(body),
-    }),
-    endpoint({
-      method: 'patch',
-      path: '/admin/investment-types/:id',
-      tag,
-      summary: 'Rename or deactivate an investment type',
-      access: 'admin',
-      params: idParams,
-      body: updateInvestmentTypeBody,
-      response: investmentTypeSchema,
-      handler: ({ params, body }) => holdings.updateInvestmentType(params.id, body),
     }),
     endpoint({
       method: 'get',

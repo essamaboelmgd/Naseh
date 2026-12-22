@@ -74,7 +74,9 @@ export function createContainer(
   });
   const google = overrides.google ?? createGoogleVerifier(env.GOOGLE_CLIENT_IDS);
   const subscriptions = createSubscriptionService(db);
-  const accounts = createAccountService(db, subscriptions);
+  const priceBook = createPriceBook({ db, source: createManualPriceSource(db) });
+  const holdings = createHoldingService({ db, subscriptions, prices: priceBook });
+  const accounts = createAccountService(db, subscriptions, holdings.settleDuePayouts);
   const categories = createCategoryService(db);
   const transactions = createTransactionService({ db, subscriptions, accounts, categories });
   const budgets = createBudgetService({ db, subscriptions, categories, transactions });
@@ -86,7 +88,6 @@ export function createContainer(
   const position = createPositionService({ db, recurring, goals });
   const health = createHealthService({ db, position, budgets, debts });
   const plan = createPlanService({ db, position, health, budgets });
-  const priceBook = createPriceBook({ db, source: createManualPriceSource(db) });
   const alerts = createAlertService(db, priceBook);
   const priceUpdates = createPriceUpdates({
     book: priceBook,
@@ -94,7 +95,6 @@ export function createContainer(
     fetchers: overrides.priceFetchers ?? [],
     logger,
   });
-  const holdings = createHoldingService({ db, subscriptions, prices: priceBook });
   const netWorth = createNetWorthService({
     db,
     accounts,
@@ -179,6 +179,7 @@ export function createContainer(
       sessions,
       prices: priceBook,
       priceUpdates,
+      holdings,
     }),
   };
 }

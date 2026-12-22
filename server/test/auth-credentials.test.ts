@@ -26,6 +26,7 @@ describe('password, email and authenticator', () => {
     const response = await http.get('/v1/auth/providers').expect(200);
     expect(response.body).toEqual({
       phone: true,
+      phoneSignUp: 'otp',
       email: true,
       password: true,
       google: true,

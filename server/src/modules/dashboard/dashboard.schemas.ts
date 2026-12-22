@@ -20,6 +20,9 @@ export const dashboardSchema = z
     period: z.object({ start: isoDate, end: isoDate, salaryDay: z.number().int() }),
     spending: comparison,
     income: comparison,
+    net: z
+      .object({ total: z.number().int(), previous: z.number().int() })
+      .describe('Income minus spending, this month and last month up to the same point'),
     daily: z
       .array(
         z.object({

@@ -8,7 +8,7 @@ import type {
 } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { MAX_AMOUNT, divRound, ratioBp } from '../../lib/money.js';
-import { dateKey, parseDateKey } from '../../lib/period.js';
+import { dateKey, daysBetween, parseDateKey, startOfToday } from '../../lib/period.js';
 import { lockRow } from '../../lib/row-lock.js';
 import type { Database } from '../../lib/prisma.js';
 import type { Market } from '../prices/market.js';
@@ -25,7 +25,8 @@ import type {
   voidYieldBody,
 } from './holdings.schemas.js';
 import { QUANTITY_DECIMALS, QUANTITY_SCALE, formatQuantity, parseQuantity } from './quantity.js';
-import { karatOf, profitBpOf, unitOf, valueHolding } from './valuation.js';
+import { karatOf, profitBpOf, unitOf, valueHolding, yieldTermsOf } from './valuation.js';
+import { compoundedValue, yieldPeriods } from './yield-schedule.js';
 import { addValuations, valuationNumber as toNumber } from './valuation-amount.js';
 
 type CreateInput = z.output<typeof createHoldingBody>;
@@ -37,10 +38,62 @@ const MAX_TERM_DAYS = 365 * 20;
 const MAX_FUTURE_MS = 5 * 60_000;
 const QUANTITY_KINDS = ['GOLD', 'STOCK', 'CRYPTO'] as const;
 const MANUAL_KINDS = ['REAL_ESTATE', 'OTHER', 'FUND'] as const;
+const RATE_KINDS = ['CERTIFICATE', 'YIELD_PRODUCT'] as const;
+const MAX_YIELD_PRODUCT_AGE_DAYS = 365 * 20;
 
 const isQuantityKind = (kind: Holding['kind']) =>
   (QUANTITY_KINDS as readonly string[]).includes(kind);
 const isManualKind = (kind: Holding['kind']) => (MANUAL_KINDS as readonly string[]).includes(kind);
+const isRateKind = (kind: Holding['kind']) => (RATE_KINDS as readonly string[]).includes(kind);
+
+interface YieldSetup {
+  kind: Holding['kind'];
+  payoutFrequency: Holding['payoutFrequency'];
+  yieldHandling: Holding['yieldHandling'];
+  payoutAccountId: string | null;
+}
+
+/** Which interest handling a kind of holding can have, and what each handling needs. */
+function assertYieldSetup(setup: YieldSetup) {
+  const { kind, payoutFrequency, yieldHandling, payoutAccountId } = setup;
+  if (!isRateKind(kind)) {
+    if (yieldHandling !== 'MANUAL' || payoutAccountId) {
+      invalid('yieldHandling', 'NOT_ALLOWED', 'Only certificates and yield products earn interest');
+    }
+    return;
+  }
+  if (kind === 'CERTIFICATE' && payoutFrequency === 'DAILY') {
+    invalid('payoutFrequency', 'NOT_ALLOWED', 'A certificate pays monthly or less often');
+  }
+  if (kind === 'YIELD_PRODUCT') {
+    if (payoutFrequency !== 'DAILY' && payoutFrequency !== 'MONTHLY') {
+      invalid('payoutFrequency', 'NOT_ALLOWED', 'A yield product accrues daily or monthly');
+    }
+    if (yieldHandling === 'MANUAL') {
+      invalid(
+        'yieldHandling',
+        'NOT_ALLOWED',
+        'Choose to pay out the interest or add it to the value',
+      );
+    }
+  }
+  if (yieldHandling === 'COMPOUND' && payoutFrequency === 'AT_MATURITY') {
+    invalid(
+      'yieldHandling',
+      'NOT_ALLOWED',
+      'Interest paid at maturity cannot be added along the way',
+    );
+  }
+  if (yieldHandling === 'PAYOUT' && kind === 'YIELD_PRODUCT' && payoutFrequency === 'DAILY') {
+    invalid('yieldHandling', 'NOT_ALLOWED', 'A daily product adds its interest to the value');
+  }
+  if (yieldHandling === 'PAYOUT' && !payoutAccountId) {
+    invalid('payoutAccountId', 'REQUIRED', 'Choose the account that receives the interest');
+  }
+  if (yieldHandling !== 'PAYOUT' && payoutAccountId) {
+    invalid('payoutAccountId', 'NOT_ALLOWED', 'Only paid-out interest goes to an account');
+  }
+}
 
 function invalid(field: string, reason: string, message: string): never {
   throw new AppError('VALIDATION_FAILED', message, { field, reason });
@@ -103,9 +156,13 @@ export function presentHolding(
   const valuation = valueHolding(row, market);
   const certificate = !row.closedAt || redemption ? valuation.certificate : null;
   const principalLoss = redemption ? (row.principal ?? 0n) - redemption.amount : 0n;
+  const paysOutInterest =
+    (row.kind === 'CERTIFICATE' || row.kind === 'YIELD_PRODUCT') &&
+    !row.closedAt &&
+    row.yieldHandling !== 'COMPOUND';
   const profit = redemption
     ? cashYield - principalLoss
-    : row.kind === 'CERTIFICATE' && !row.closedAt
+    : paysOutInterest
       ? cashYield
       : valuation.profit;
   const average = averageOf(row);
@@ -118,6 +175,26 @@ export function presentHolding(
     currency: 'EGP' as const,
     kind: row.kind,
     investmentTypeId: row.investmentTypeId,
+    platform: row.platform,
+    yieldHandling: row.yieldHandling,
+    payoutAccountId: row.payoutAccountId,
+    yieldProduct:
+      valuation.yieldProduct && row.principal !== null && row.startDate
+        ? {
+            principal: toNumber(row.principal),
+            annualRateBp: row.annualRateBp ?? 0,
+            startDate: dateKey(row.startDate),
+            payoutFrequency: row.payoutFrequency ?? 'MONTHLY',
+            accruedInterest: toNumber(valuation.yieldProduct.accrued),
+            nextPeriodDate: valuation.yieldProduct.nextPeriodDate
+              ? dateKey(valuation.yieldProduct.nextPeriodDate)
+              : null,
+            nextPeriodInterest:
+              valuation.yieldProduct.nextPeriodInterest === null
+                ? null
+                : toNumber(valuation.yieldProduct.nextPeriodInterest),
+          }
+        : null,
     name: row.name ?? marketName ?? row.symbol,
     symbol: row.symbol,
     karat: row.kind === 'GOLD' ? (karatOf(row) as 24 | 21 | 18) : null,
@@ -271,17 +348,55 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     return { types };
   }
 
+  /** Rates and payout schedules only mean something for kinds that earn interest. */
+  function assertTypeTerms(
+    kind: Holding['kind'],
+    rate: number | null | undefined,
+    options: Holding['payoutFrequency'][],
+  ) {
+    if (!isRateKind(kind) && (rate != null || options.length > 0)) {
+      invalid('payoutOptions', 'NOT_ALLOWED', 'Only certificates and yield products have rates');
+    }
+    if (new Set(options).size !== options.length) {
+      invalid('payoutOptions', 'DUPLICATE', 'List each payout option once');
+    }
+    const allowed =
+      kind === 'YIELD_PRODUCT'
+        ? ['DAILY', 'MONTHLY']
+        : ['MONTHLY', 'QUARTERLY', 'SEMI_ANNUAL', 'ANNUAL', 'AT_MATURITY'];
+    if (options.some((option) => !allowed.includes(option ?? ''))) {
+      invalid('payoutOptions', 'NOT_ALLOWED', 'This payout option does not exist for this kind');
+    }
+  }
+
   async function createInvestmentType(input: z.output<typeof createInvestmentTypeBody>) {
-    return db.investmentType.create({ data: input });
+    const payoutOptions = input.payoutOptions ?? [];
+    assertTypeTerms(input.kind, input.defaultAnnualRateBp, payoutOptions);
+    return db.investmentType.create({
+      data: {
+        kind: input.kind,
+        nameAr: input.nameAr,
+        nameEn: input.nameEn,
+        defaultAnnualRateBp: input.defaultAnnualRateBp ?? null,
+        payoutOptions,
+      },
+    });
   }
 
   async function updateInvestmentType(
     id: string,
     input: z.output<typeof updateInvestmentTypeBody>,
   ) {
-    const result = await db.investmentType.updateMany({ where: { id }, data: input });
-    if (!result.count) throw new AppError('NOT_FOUND', 'Investment type not found');
-    return db.investmentType.findUniqueOrThrow({ where: { id } });
+    const current = await db.investmentType.findUnique({ where: { id } });
+    if (!current) throw new AppError('NOT_FOUND', 'Investment type not found');
+    assertTypeTerms(
+      current.kind,
+      input.defaultAnnualRateBp === undefined
+        ? current.defaultAnnualRateBp
+        : input.defaultAnnualRateBp,
+      input.payoutOptions ?? current.payoutOptions,
+    );
+    return db.investmentType.update({ where: { id }, data: input });
   }
 
   async function assertInvestmentType(
@@ -406,7 +521,46 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     return presentAll(rows, market, client);
   }
 
+  /**
+   * Records the interest that has fallen due since payout was switched on, into the chosen
+   * account. Safe to call at any time and from many requests at once: each due date is stored
+   * once (`HoldingYield.scheduledFor`), so a repeat or a race records nothing twice.
+   */
+  async function settleDuePayouts(userId?: string, now = new Date()) {
+    const rows = await db.holding.findMany({
+      where: {
+        ...(userId ? { userId } : {}),
+        closedAt: null,
+        yieldHandling: 'PAYOUT',
+        payoutAccountId: { not: null },
+        yieldAutoSince: { not: null },
+        kind: { in: [...RATE_KINDS] },
+      },
+      include: { payoutAccount: { select: { currency: true, archivedAt: true } } },
+    });
+    const data: Prisma.HoldingYieldCreateManyInput[] = [];
+    for (const row of rows) {
+      const terms = yieldTermsOf(row);
+      const since = row.yieldAutoSince;
+      if (!terms || !since || !row.payoutAccount) continue;
+      if (row.payoutAccount.archivedAt || row.payoutAccount.currency !== 'EGP') continue;
+      for (const period of yieldPeriods(terms, 'PAYOUT', now)) {
+        if (period.date <= since || period.interest <= 0n) continue;
+        data.push({
+          holdingId: row.id,
+          accountId: row.payoutAccountId,
+          disposition: 'CASH',
+          amount: period.interest,
+          occurredAt: period.date,
+          scheduledFor: period.date,
+        });
+      }
+    }
+    if (data.length > 0) await db.holdingYield.createMany({ data, skipDuplicates: true });
+  }
+
   async function list(userId: string, kinds: Holding['kind'][], includeClosed: boolean) {
+    await settleDuePayouts(userId);
     const [rows, market] = await Promise.all([
       db.holding.findMany({
         where: {
@@ -423,6 +577,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
   }
 
   async function detail(userId: string, id: string) {
+    await settleDuePayouts(userId);
     const row = await owned(userId, id);
     const [trades, market, yields] = await Promise.all([
       db.holdingTrade.findMany({
@@ -432,7 +587,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       }),
       prices.market(),
       db.holdingYield.findMany({
-        where: { holdingId: id },
+        where: { holdingId: id, amount: { gt: 0n } },
         orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
         take: TRADES_SHOWN,
       }),
@@ -446,6 +601,13 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
   }
 
   function buildData(userId: string, input: CreateInput): Prisma.HoldingUncheckedCreateInput {
+    return {
+      ...kindData(userId, input),
+      platform: input.platform ?? null,
+    };
+  }
+
+  function kindData(userId: string, input: CreateInput): Prisma.HoldingUncheckedCreateInput {
     const now = new Date();
     switch (input.kind) {
       case 'GOLD': {
@@ -504,6 +666,23 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
           note: input.note ?? null,
         };
       }
+      case 'YIELD_PRODUCT': {
+        const start = parseDateKey(input.startDate);
+        if (daysBetween(start, startOfToday()) > MAX_YIELD_PRODUCT_AGE_DAYS) {
+          invalid('startDate', 'TOO_OLD', 'A yield product can start at most 20 years ago');
+        }
+        return {
+          userId,
+          kind: 'YIELD_PRODUCT',
+          name: input.name,
+          principal: BigInt(input.principal),
+          costBasis: BigInt(input.principal),
+          annualRateBp: input.annualRateBp,
+          startDate: start,
+          payoutFrequency: input.payoutFrequency,
+          note: input.note ?? null,
+        };
+      }
       default:
         return {
           userId,
@@ -532,8 +711,26 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
         tx,
       );
       await assertInvestmentType(tx, input.kind, input.investmentTypeId);
+      const handling = 'yieldHandling' in input ? input.yieldHandling : undefined;
+      const yieldSetup = {
+        yieldHandling: handling ?? (input.kind === 'YIELD_PRODUCT' ? 'COMPOUND' : 'MANUAL'),
+        payoutAccountId: ('payoutAccountId' in input ? input.payoutAccountId : undefined) ?? null,
+      } as const;
+      assertYieldSetup({
+        kind: input.kind,
+        payoutFrequency: data.payoutFrequency ?? null,
+        ...yieldSetup,
+      });
+      if (yieldSetup.payoutAccountId) {
+        await linkedAccount(tx, userId, yieldSetup.payoutAccountId, 1n);
+      }
       const created = await tx.holding.create({
-        data: { ...data, investmentTypeId: input.investmentTypeId },
+        data: {
+          ...data,
+          ...yieldSetup,
+          yieldAutoSince: yieldSetup.yieldHandling === 'PAYOUT' ? new Date() : null,
+          investmentTypeId: input.investmentTypeId,
+        },
       });
       presentHolding(created, market, 0n);
       if (isQuantityKind(created.kind) && created.quantity !== null) {
@@ -584,8 +781,15 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       'payoutFrequency',
     ] as const;
     const touchedCertificate = certificateOnly.find((field) => input[field] !== undefined);
-    if (touchedCertificate && row.kind !== 'CERTIFICATE') {
-      invalid(touchedCertificate, 'NOT_ALLOWED', 'Only certificates have these terms');
+    if (touchedCertificate && !isRateKind(row.kind)) {
+      invalid(
+        touchedCertificate,
+        'NOT_ALLOWED',
+        'Only certificates and yield products have these terms',
+      );
+    }
+    if (input.endDate !== undefined && row.kind === 'YIELD_PRODUCT') {
+      invalid('endDate', 'NOT_ALLOWED', 'A yield product has no end date');
     }
     if (input.manualValue !== undefined && !isManualKind(row.kind)) {
       invalid('manualValue', 'NOT_ALLOWED', 'Only real estate and other assets are valued by hand');
@@ -600,6 +804,42 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     if (input.closed !== undefined && isQuantityKind(row.kind)) {
       invalid('closed', 'NOT_ALLOWED', 'Sell the holding to close it');
     }
+  }
+
+  /** Switching interest handling, or its account, restarts the payout clock: nothing is backfilled. */
+  async function yieldChanges(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    row: Holding,
+    input: UpdateInput,
+  ): Promise<Prisma.HoldingUncheckedUpdateInput> {
+    const touched =
+      input.yieldHandling !== undefined ||
+      input.payoutAccountId !== undefined ||
+      input.payoutFrequency !== undefined;
+    if (!touched) return {};
+    const yieldHandling = input.yieldHandling ?? row.yieldHandling;
+    const payoutAccountId =
+      yieldHandling === 'PAYOUT'
+        ? input.payoutAccountId === undefined
+          ? row.payoutAccountId
+          : input.payoutAccountId
+        : (input.payoutAccountId ?? null);
+    assertYieldSetup({
+      kind: row.kind,
+      payoutFrequency: input.payoutFrequency ?? row.payoutFrequency,
+      yieldHandling,
+      payoutAccountId,
+    });
+    if (payoutAccountId && payoutAccountId !== row.payoutAccountId) {
+      await linkedAccount(tx, userId, payoutAccountId, 1n);
+    }
+    const changed = yieldHandling !== row.yieldHandling || payoutAccountId !== row.payoutAccountId;
+    return {
+      yieldHandling,
+      payoutAccountId,
+      ...(changed ? { yieldAutoSince: yieldHandling === 'PAYOUT' ? new Date() : null } : {}),
+    };
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
@@ -646,7 +886,9 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
             }),
         ...(input.name === undefined ? {} : { name: input.name }),
         ...(input.note === undefined ? {} : { note: input.note }),
-        ...(row.kind === 'CERTIFICATE' ? certificateChanges(row, input) : {}),
+        ...(isRateKind(row.kind) ? certificateChanges(row, input) : {}),
+        ...(input.platform === undefined ? {} : { platform: input.platform }),
+        ...(await yieldChanges(tx, userId, row, input)),
         ...(input.closed === undefined ? {} : { closedAt: input.closed ? new Date() : null }),
       };
       if (input.manualValue !== undefined) {
@@ -810,17 +1052,17 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
         !previous &&
         row.closedAt &&
         !(
-          row.kind === 'CERTIFICATE' &&
+          isRateKind(row.kind) &&
           (await tx.certificateRedemption.findUnique({ where: { holdingId: id } }))
         )
       ) {
         throw new AppError('CONFLICT', 'This holding is closed');
       }
-      if (row.kind !== 'FUND' && row.kind !== 'CERTIFICATE' && row.kind !== 'STOCK') {
+      if (!['FUND', 'CERTIFICATE', 'STOCK', 'YIELD_PRODUCT'].includes(row.kind)) {
         invalid(
           'holding',
           'NOT_ALLOWED',
-          'Only funds, stocks and certificates support distributions',
+          'Only funds, stocks, certificates and yield products support distributions',
         );
       }
       const occurredAt = input.occurredAt
@@ -882,7 +1124,14 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       if (!previous) throw new AppError('NOT_FOUND', 'Distribution not found');
       if (previous.accountId) await lockRow(tx, 'Account', previous.accountId);
       await confirmYieldValue(tx, row, input.manualValue, true);
-      await tx.holdingYield.delete({ where: { id: yieldId } });
+      if (previous.scheduledFor) {
+        await tx.holdingYield.update({
+          where: { id: yieldId },
+          data: { amount: 0n, accountId: null },
+        });
+      } else {
+        await tx.holdingYield.delete({ where: { id: yieldId } });
+      }
     });
     return detail(userId, id);
   }
@@ -894,17 +1143,21 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
       await lockRow(tx, 'User', userId);
       await lockRow(tx, 'Holding', id);
       const row = await owned(userId, id, tx);
-      if (row.kind !== 'CERTIFICATE' || row.principal === null || !row.startDate)
-        invalid('holding', 'NOT_ALLOWED', 'Only certificates can be redeemed');
+      const terms = yieldTermsOf(row);
+      if (!terms || row.principal === null || !row.startDate)
+        invalid('holding', 'NOT_ALLOWED', 'Only certificates and yield products can be redeemed');
       if (row.closedAt) throw new AppError('CONFLICT', 'This certificate is already closed');
       if (occurredAt < row.startDate)
         invalid('occurredAt', 'BEFORE_START', 'Redemption predates the certificate');
       const amount = BigInt(input.amount);
-      if (amount > row.principal)
+      const compounded = row.yieldHandling === 'COMPOUND';
+      if (amount > (compounded ? compoundedValue(terms, occurredAt) : row.principal))
         invalid(
           'amount',
-          'EXCEEDS_PRINCIPAL',
-          'Record interest separately from returned principal',
+          compounded ? 'EXCEEDS_VALUE' : 'EXCEEDS_PRINCIPAL',
+          compounded
+            ? 'This is more than the certificate is worth including its interest'
+            : 'Record interest separately from returned principal',
         );
       await linkedAccount(tx, userId, input.accountId, amount);
       await tx.certificateRedemption.create({
@@ -928,6 +1181,7 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
     redeem,
     openHoldings,
     presentAll,
+    settleDuePayouts,
     investmentTypes,
     createInvestmentType,
     updateInvestmentType,

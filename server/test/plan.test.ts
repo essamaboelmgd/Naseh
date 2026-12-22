@@ -404,6 +404,177 @@ describe('plan', () => {
     expect(body.insights.map((i: { code: string }) => i.code)).toContain('EMERGENCY_LOW');
   });
 
+  it('saves a five-bucket split with zero buckets and tracks debt repayments', async () => {
+    const { f, cash, at } = await setup();
+    await f.income(cash, 1_000_000, 'salary', { occurredAt: at(1) });
+    const lender = await f.person();
+    const loan = await f.debt(lender, { direction: 'BORROWED', amount: 300_000 });
+    await f
+      .auth(http.post(`/v1/debts/${loan.id}/payments`))
+      .send({ amount: 50_000, accountId: cash })
+      .expect(201);
+
+    const body = await f
+      .auth(http.patch('/v1/plan'))
+      .send({
+        allocation: { essentials: 0, wants: 33, savings: 17, investments: 30, debts: 20 },
+      })
+      .expect(200)
+      .then((r) => r.body);
+
+    expect(body.settings.allocation).toEqual({
+      essentials: 0,
+      wants: 33,
+      savings: 17,
+      investments: 30,
+      debts: 20,
+    });
+    expect(body.buckets.map((b: { key: string }) => b.key)).toEqual([
+      'ESSENTIALS',
+      'WANTS',
+      'SAVINGS',
+      'INVESTMENTS',
+      'DEBTS',
+    ]);
+    expect(body.buckets.reduce((s: number, b: { planned: number }) => s + b.planned, 0)).toBe(
+      1_000_000,
+    );
+    const debts = body.buckets.find((b: { key: string }) => b.key === 'DEBTS');
+    expect(debts).toMatchObject({ planned: 200_000, spent: 50_000, status: 'BEHIND' });
+    expect(body.investment).toMatchObject({
+      source: 'INVESTMENTS_BUCKET',
+      planned: 300_000,
+      remainingSavings: 170_000,
+      split: [],
+    });
+
+    const back = await f
+      .auth(http.patch('/v1/plan'))
+      .send({ strategy: 'RULE_50_30_20' })
+      .expect(200)
+      .then((r) => r.body);
+    expect(back.settings.allocation).toBeNull();
+    expect(back.buckets).toHaveLength(3);
+  });
+
+  it('shares the investment money across kinds and keeps it after unrelated edits', async () => {
+    const { f, cash, at } = await setup();
+    await f.income(cash, 1_000_000, 'salary', { occurredAt: at(1) });
+    await f
+      .auth(http.patch('/v1/plan'))
+      .send({
+        investmentPercent: 50,
+        investmentSplit: [
+          { kind: 'GOLD', percent: 50 },
+          { kind: 'FUND', percent: 30 },
+          { kind: 'CERTIFICATE', percent: 20 },
+          { kind: 'CRYPTO', percent: 0 },
+        ],
+      })
+      .expect(200);
+    const body = await f
+      .auth(http.patch('/v1/plan'))
+      .send({ emergencyMonths: 6 })
+      .expect(200)
+      .then((r) => r.body);
+
+    expect(body.settings.investmentSplit).toEqual([
+      { kind: 'GOLD', percent: 50 },
+      { kind: 'FUND', percent: 30 },
+      { kind: 'CERTIFICATE', percent: 20 },
+    ]);
+    expect(body.investment).toEqual({
+      source: 'SAVINGS_SHARE',
+      percentOfSavings: 50,
+      planned: 100_000,
+      remainingSavings: 100_000,
+      split: [
+        { kind: 'GOLD', percent: 50, amount: 50_000 },
+        { kind: 'FUND', percent: 30, amount: 30_000 },
+        { kind: 'CERTIFICATE', percent: 20, amount: 20_000 },
+      ],
+    });
+
+    const cleared = await f
+      .auth(http.patch('/v1/plan'))
+      .send({ investmentSplit: null })
+      .expect(200)
+      .then((r) => r.body);
+    expect(cleared.settings.investmentSplit).toBeNull();
+    expect(cleared.investment.split).toEqual([]);
+  });
+
+  it('rejects splits that do not add up or repeat a kind', async () => {
+    const { f } = await setup();
+    const patch = (body: Record<string, unknown>) =>
+      f.auth(http.patch('/v1/plan')).send(body).expect(400);
+    await patch({ allocation: { essentials: 50, wants: 30, savings: 10, investments: 5 } });
+    await patch({
+      allocation: { essentials: 50, wants: 30, savings: 20, debts: -5, investments: 5 },
+    });
+    await patch({ allocation: { essentials: 50, wants: 30, savings: 20, extra: 0 } });
+    await patch({ investmentSplit: [{ kind: 'GOLD', percent: 90 }] });
+    await patch({
+      investmentSplit: [
+        { kind: 'GOLD', percent: 50 },
+        { kind: 'GOLD', percent: 50 },
+      ],
+    });
+    await patch({ investmentSplit: [{ kind: 'HOUSE', percent: 100 }] });
+    await patch({ investmentSplit: [] });
+  });
+
+  it('previews the amounts of a split without saving it', async () => {
+    const { f, cash, at } = await setup();
+    await f.income(cash, 999_999, 'salary', { occurredAt: at(1) });
+    const preview = await f
+      .auth(http.post('/v1/plan/preview'))
+      .send({
+        allocation: { essentials: 40, wants: 20, savings: 15, investments: 25 },
+        investmentSplit: [
+          { kind: 'GOLD', percent: 60 },
+          { kind: 'YIELD_PRODUCT', percent: 40 },
+        ],
+      })
+      .expect(200)
+      .then((r) => r.body);
+
+    expect(preview.income).toBe(999_999);
+    expect(
+      preview.buckets.map((b: { key: string; planned: number }) => [b.key, b.planned]),
+    ).toEqual([
+      ['ESSENTIALS', 399_999],
+      ['WANTS', 200_000],
+      ['SAVINGS', 150_000],
+      ['INVESTMENTS', 250_000],
+      ['DEBTS', 0],
+    ]);
+    expect(preview.investment.planned).toBe(250_000);
+    expect(
+      preview.investment.split.reduce((s: number, line: { amount: number }) => s + line.amount, 0),
+    ).toBe(250_000);
+    expect((await plan(f)).settings.allocation).toBeNull();
+
+    await f
+      .auth(http.post('/v1/plan/preview'))
+      .send({ allocation: { essentials: 40, wants: 20, savings: 15 } })
+      .expect(400);
+    await http.post('/v1/plan/preview').send({}).expect(401);
+  });
+
+  it('gives each strategy its amounts and says how many months the spending average uses', async () => {
+    const { f, cash, at } = await setup();
+    await f.income(cash, 1_000_000, 'salary', { occurredAt: at(1), title: '  ' });
+    const body = await plan(f);
+    const rule = body.strategies.find((s: { code: string }) => s.code === 'RULE_50_30_20');
+    expect(rule.amounts).toEqual({ essentials: 500_000, wants: 300_000, savings: 200_000 });
+    expect(body.emergency.spendingMonths).toBe(0);
+    const income = body.timeline.find(
+      (e: { type: string; status: string }) => e.type === 'INCOME' && e.status === 'DONE',
+    );
+    expect(income.title).toBeNull();
+  });
+
   it('keeps users apart', async () => {
     const { f, cash, at } = await setup();
     await f.income(cash, 1_200_000, 'salary', { occurredAt: at(1) });

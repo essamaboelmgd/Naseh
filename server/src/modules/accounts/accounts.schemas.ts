@@ -21,7 +21,13 @@ export const accountSchema = z
     statementDay: z.number().int().nullable(),
     dueDay: z.number().int().nullable(),
     minPaymentPercent: z.number().int().nullable(),
-    excludeFromTotal: z.boolean(),
+    excludeFromTotal: z
+      .boolean()
+      .describe('True when left out of totals: set by the owner, or because the account is linked'),
+    linkedAccountId: z
+      .uuid()
+      .nullable()
+      .describe('The account this one sits inside, such as InstaPay on a bank account'),
     archived: z.boolean(),
     sortOrder: z.number().int().optional(),
     createdAt: isoDate,
@@ -99,6 +105,10 @@ const accountFields = {
   openingBalance: signedAmountSchema,
   creditLimit: amountSchema.nullable(),
   excludeFromTotal: z.boolean(),
+  linkedAccountId: z
+    .uuid()
+    .nullable()
+    .describe('Same money as another account of yours; this one is then left out of totals'),
   statementDay: z.number().int().min(1).max(28).nullable(),
   dueDay: z.number().int().min(1).max(28).nullable(),
   minPaymentPercent: z.number().int().min(1).max(100).nullable(),
@@ -114,6 +124,7 @@ export const createAccountBody = z
     openingBalance: accountFields.openingBalance.default(0),
     creditLimit: accountFields.creditLimit.optional(),
     excludeFromTotal: accountFields.excludeFromTotal.default(false),
+    linkedAccountId: accountFields.linkedAccountId.optional(),
     statementDay: accountFields.statementDay.optional().describe('Credit cards only'),
     dueDay: accountFields.dueDay.optional().describe('Credit cards only'),
     minPaymentPercent: accountFields.minPaymentPercent
@@ -131,6 +142,7 @@ export const updateAccountBody = z
     openingBalance: accountFields.openingBalance.optional(),
     creditLimit: accountFields.creditLimit.optional(),
     excludeFromTotal: accountFields.excludeFromTotal.optional(),
+    linkedAccountId: accountFields.linkedAccountId.optional(),
     statementDay: accountFields.statementDay.optional(),
     dueDay: accountFields.dueDay.optional(),
     minPaymentPercent: accountFields.minPaymentPercent.optional(),

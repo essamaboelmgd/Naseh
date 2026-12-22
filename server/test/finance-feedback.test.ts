@@ -92,9 +92,11 @@ describe('finance feedback', () => {
       expect.objectContaining({ key: 'SAVINGS', planned: 61 }),
     ]);
     expect(response.body.investment).toEqual({
+      source: 'SAVINGS_SHARE',
       percentOfSavings: 50,
       planned: 30,
       remainingSavings: 31,
+      split: [],
     });
     const saved = await patch({
       strategy: 'RULE_50_30_20',

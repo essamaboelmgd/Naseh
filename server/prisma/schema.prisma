@@ -58,6 +58,7 @@ model User {
   phone       String?    @unique
   email       String?    @unique
   passwordHash       String?
+  phoneVerifiedAt   DateTime?
   totpSecret         String?
   totpEnabledAt      DateTime?
   totpLastStep       BigInt?
@@ -433,6 +434,8 @@ model Account {
   openingBalance    BigInt      @default(0)
   creditLimit       BigInt?
   excludeFromTotal  Boolean     @default(false)
+  /// A wallet or InstaPay account whose money already sits inside this account; it is left out of totals.
+  linkedAccountId   String?     @db.Uuid
   statementDay      Int?        @db.SmallInt
   dueDay            Int?        @db.SmallInt
   minPaymentPercent Int?        @db.SmallInt
@@ -453,6 +456,9 @@ model Account {
   paymentMethods PaymentMethod[]
   holdingYields HoldingYield[]
   certificateRedemptions CertificateRedemption[]
+  payoutHoldings Holding[] @relation("PayoutAccount")
+  linkedAccount Account? @relation("LinkedAccount", fields: [linkedAccountId], references: [id], onDelete: SetNull)
+  linkedFrom Account[] @relation("LinkedAccount")
 
   @@index([userId])
 }
@@ -865,7 +871,11 @@ model PlanSettings {
   customEssentialsPercent Int? @db.SmallInt
   customWantsPercent Int? @db.SmallInt
   customSavingsPercent Int? @db.SmallInt
+  customInvestmentsPercent Int? @db.SmallInt
+  customDebtsPercent Int? @db.SmallInt
   investmentPercent Int @default(0) @db.SmallInt
+  /// [{ kind, percent }] across HoldingKind values, adding up to 100; null when not split.
+  investmentSplit Json?
   expectedIncome  BigInt?
   emergencyMonths Int          @default(3) @db.SmallInt
   updatedAt       DateTime     @updatedAt
@@ -894,6 +904,7 @@ enum HoldingKind {
   CRYPTO
   OTHER
   FUND
+  YIELD_PRODUCT
 }
 
 enum GoldForm {
@@ -907,6 +918,15 @@ enum PayoutFrequency {
   SEMI_ANNUAL
   ANNUAL
   AT_MATURITY
+  DAILY
+}
+
+/// What happens to interest when it falls due: left for the owner to record, paid to an account
+/// by the server, or added to the holding so the next period earns on it.
+enum YieldHandling {
+  MANUAL
+  PAYOUT
+  COMPOUND
 }
 
 enum TradeType {
@@ -947,6 +967,10 @@ model Holding {
   endDate         DateTime?
   payoutFrequency PayoutFrequency?
   investmentTypeId String? @db.Uuid
+  platform        String?          @db.VarChar(60)
+  yieldHandling   YieldHandling    @default(MANUAL)
+  payoutAccountId String?          @db.Uuid
+  yieldAutoSince  DateTime?
   note            String?
   closedAt        DateTime?
   createdAt       DateTime         @default(now())
@@ -957,6 +981,7 @@ model Holding {
   yields HoldingYield[]
   redemption CertificateRedemption?
   investmentType InvestmentType? @relation(fields: [investmentTypeId], references: [id], onDelete: Restrict)
+  payoutAccount Account? @relation("PayoutAccount", fields: [payoutAccountId], references: [id], onDelete: SetNull)
 
   @@index([userId, closedAt])
 }
@@ -967,6 +992,8 @@ model InvestmentType {
   nameAr    String      @db.VarChar(60)
   nameEn    String      @db.VarChar(60)
   active    Boolean     @default(true)
+  defaultAnnualRateBp Int?
+  payoutOptions PayoutFrequency[]
   holdings  Holding[]
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
@@ -996,10 +1023,13 @@ model HoldingYield {
   disposition YieldDisposition
   amount      BigInt
   occurredAt  DateTime
+  /// Set on distributions the server recorded itself; the pair with holdingId makes it once-only.
+  scheduledFor DateTime?
   createdAt   DateTime         @default(now())
   holding     Holding          @relation(fields: [holdingId], references: [id], onDelete: Cascade)
   account     Account?         @relation(fields: [accountId], references: [id], onDelete: NoAction)
 
+  @@unique([holdingId, scheduledFor])
   @@index([holdingId, occurredAt])
   @@index([accountId, occurredAt])
 }

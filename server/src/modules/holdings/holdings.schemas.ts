@@ -12,7 +12,9 @@ export const holdingKind = z.enum([
   'CRYPTO',
   'OTHER',
   'FUND',
+  'YIELD_PRODUCT',
 ]);
+export const yieldHandling = z.enum(['MANUAL', 'PAYOUT', 'COMPOUND']);
 export const goldForm = z.enum(['GRAMS', 'POUND']);
 export const payoutFrequency = z.enum(PAYOUT_FREQUENCIES);
 export const holdingUnit = z.enum(['GRAM', 'POUND', 'SHARE', 'COIN', 'NONE']);
@@ -23,7 +25,7 @@ export const priceStatus = z.enum([
   'MISSING_PROVIDER',
   'NOT_APPLICABLE',
 ]);
-export const valueSource = z.enum(['PRICE', 'COST', 'MANUAL', 'CERTIFICATE']);
+export const valueSource = z.enum(['PRICE', 'COST', 'MANUAL', 'CERTIFICATE', 'RATE']);
 export const certificateStatus = z.enum(['PENDING', 'ACTIVE', 'MATURED', 'REDEEMED']);
 const tradeType = z.enum(['BUY', 'SELL']);
 
@@ -60,12 +62,32 @@ export const certificateSchema = z
   })
   .meta({ id: 'CertificateTerms' });
 
+export const yieldProductSchema = z
+  .object({
+    principal: money,
+    annualRateBp: z.number().int().describe('2000 is 20.00% a year'),
+    startDate: z.iso.date(),
+    payoutFrequency,
+    accruedInterest: money.describe(
+      'Interest earned and still inside the holding, or not yet paid',
+    ),
+    nextPeriodDate: z.iso.date().nullable(),
+    nextPeriodInterest: nullableMoney,
+  })
+  .meta({ id: 'YieldProductTerms' });
+
 export const holdingSchema = z
   .object({
     id: z.uuid(),
     currency: z.literal('EGP').describe('Currency of holding values, costs and market prices'),
     kind: holdingKind,
     investmentTypeId: z.uuid().nullable().optional(),
+    platform: z.string().nullable().describe('Where it is held: Thndr, a bank, a broker'),
+    yieldHandling: yieldHandling.describe(
+      'MANUAL: the owner records interest; PAYOUT: paid to payoutAccountId on schedule; COMPOUND: added to the value',
+    ),
+    payoutAccountId: z.uuid().nullable(),
+    yieldProduct: yieldProductSchema.nullable(),
     name: z.string().nullable().describe('What the user typed, else the market name'),
     symbol: z.string().nullable(),
     karat: karat.nullable(),
@@ -216,6 +238,13 @@ const linkedAccount = z
   .describe('Explicit EGP account purchase or sale; omitted for tracking only');
 const bought = isoDate.optional().describe('When it was bought; defaults to now');
 const investmentTypeId = z.uuid().optional();
+const platform = z.string().trim().min(1).max(60).nullish();
+const yieldFields = {
+  yieldHandling: yieldHandling
+    .optional()
+    .describe('Defaults to MANUAL; PAYOUT needs payoutAccountId'),
+  payoutAccountId: z.uuid().optional().describe('EGP account that receives PAYOUT interest'),
+};
 
 export const createHoldingBody = z
   .discriminatedUnion('kind', [
@@ -223,6 +252,7 @@ export const createHoldingBody = z
       .object({
         kind: z.literal('GOLD'),
         investmentTypeId,
+        platform,
         name: name.optional(),
         goldForm: goldForm.default('GRAMS').describe('POUND counts gold pounds of 8 g at 21 karat'),
         karat: karat.optional().describe('Required for GRAMS; a pound is always 21'),
@@ -237,6 +267,7 @@ export const createHoldingBody = z
       .object({
         kind: z.literal('STOCK'),
         investmentTypeId,
+        platform,
         symbol: stockSymbol,
         name: name.optional(),
         quantity: quantitySchema.describe('Whole shares'),
@@ -250,6 +281,7 @@ export const createHoldingBody = z
       .object({
         kind: z.literal('CRYPTO'),
         investmentTypeId,
+        platform,
         symbol: cryptoSymbol,
         name: name.optional(),
         quantity: quantitySchema.describe('Coins, up to 8 decimals'),
@@ -262,6 +294,8 @@ export const createHoldingBody = z
     z.strictObject({
       kind: z.literal('CERTIFICATE'),
       investmentTypeId,
+      platform,
+      ...yieldFields,
       name,
       principal: amountSchema,
       annualRateBp: z.number().int().min(1).max(10_000),
@@ -271,8 +305,21 @@ export const createHoldingBody = z
       note: note.nullish(),
     }),
     z.strictObject({
+      kind: z.literal('YIELD_PRODUCT'),
+      investmentTypeId,
+      platform,
+      ...yieldFields,
+      name,
+      principal: amountSchema,
+      annualRateBp: z.number().int().min(1).max(10_000),
+      startDate: z.iso.date(),
+      payoutFrequency: z.enum(['DAILY', 'MONTHLY']),
+      note: note.nullish(),
+    }),
+    z.strictObject({
       kind: z.enum(['REAL_ESTATE', 'OTHER', 'FUND']),
       investmentTypeId,
+      platform,
       name,
       manualValue: amountSchema.describe('What it is worth today, by the owner’s estimate'),
       boughtAt: bought,
@@ -286,6 +333,9 @@ export const updateHoldingBody = z
   .object({
     name: name.nullable().optional(),
     investmentTypeId: z.uuid().nullable().optional(),
+    platform: platform.optional(),
+    yieldHandling: yieldHandling.optional(),
+    payoutAccountId: z.uuid().nullable().optional(),
     note: note.nullable().optional(),
     quantity: quantitySchema.optional().describe('Correct the quantity without recording a trade'),
     ...costFields,
@@ -362,21 +412,44 @@ export const redeemCertificateBody = z.strictObject({
   occurredAt: isoDate.optional(),
 });
 
-export const investmentTypeSchema = z.object({
-  id: z.uuid(),
-  kind: holdingKind,
-  nameAr: name,
-  nameEn: name,
-  active: z.boolean(),
-});
+const defaultRate = z
+  .number()
+  .int()
+  .min(1)
+  .max(10_000)
+  .describe('Suggested annual rate in basis points, 2700 is 27.00%');
+const payoutOptions = z
+  .array(payoutFrequency)
+  .max(PAYOUT_FREQUENCIES.length)
+  .describe('Payout schedules offered for this type; certificates and yield products only');
+
+export const investmentTypeSchema = z
+  .object({
+    id: z.uuid(),
+    kind: holdingKind,
+    nameAr: name,
+    nameEn: name,
+    active: z.boolean(),
+    defaultAnnualRateBp: defaultRate.nullable(),
+    payoutOptions,
+  })
+  .meta({ id: 'InvestmentType' });
 export const investmentTypesResponse = z.object({ types: z.array(investmentTypeSchema) });
-export const createInvestmentTypeBody = z.strictObject({
-  kind: holdingKind,
-  nameAr: name,
-  nameEn: name,
-});
-export const updateInvestmentTypeBody = z.strictObject({
-  nameAr: name.optional(),
-  nameEn: name.optional(),
-  active: z.boolean().optional(),
-});
+export const createInvestmentTypeBody = z
+  .strictObject({
+    kind: holdingKind,
+    nameAr: name,
+    nameEn: name,
+    defaultAnnualRateBp: defaultRate.optional(),
+    payoutOptions: payoutOptions.optional(),
+  })
+  .meta({ id: 'CreateInvestmentType' });
+export const updateInvestmentTypeBody = z
+  .strictObject({
+    nameAr: name.optional(),
+    nameEn: name.optional(),
+    active: z.boolean().optional(),
+    defaultAnnualRateBp: defaultRate.nullable().optional(),
+    payoutOptions: payoutOptions.optional(),
+  })
+  .meta({ id: 'UpdateInvestmentType' });

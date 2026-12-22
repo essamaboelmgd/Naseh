@@ -7,6 +7,8 @@ import {
   captureQuery,
   candidateSchema,
   confirmBody,
+  receiptPreviewBody,
+  receiptPreviewResult,
   smsPreviewBody,
   smsPreviewResult,
   statementBody,
@@ -14,6 +16,7 @@ import {
   statementExtractResult,
 } from './capture.schemas.js';
 import type { CaptureService } from './capture.service.js';
+import { suggestFromReceipt } from './receipt.js';
 import { previewSms } from './sms.js';
 
 const tag = 'Capture';
@@ -39,6 +42,16 @@ export function captureEndpoints(capture: CaptureService) {
       body: smsPreviewBody,
       response: smsPreviewResult,
       handler: ({ body }) => Promise.resolve(previewSms(body)),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/capture/receipt/preview',
+      tag,
+      summary: 'Suggest amount, date and merchant from receipt text without storing it',
+      access: 'user',
+      body: receiptPreviewBody,
+      response: receiptPreviewResult,
+      handler: ({ body }) => Promise.resolve(suggestFromReceipt(body.text)),
     }),
     endpoint({
       method: 'post',

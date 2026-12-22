@@ -263,3 +263,19 @@ describe('statement file extraction', () => {
     await expect(extractStatement(valid)).resolves.toMatchObject({ rows: expect.any(Array) });
   });
 });
+
+describe('receipt preview', () => {
+  it('requires a session and returns suggestions without storing anything', async () => {
+    const body = { text: 'CARREFOUR\nDate: 15/01/2026\nTOTAL ٢٢٧٫٢٥' };
+    await http.post('/v1/capture/receipt/preview').send(body).expect(401);
+    const session = await signIn();
+    const f = finance(http, session.bearer);
+    const result = await f.auth(http.post('/v1/capture/receipt/preview')).send(body).expect(200);
+    expect(result.body.total.amount).toBe(22725);
+    expect(result.body.date.date).toBe('2026-01-15');
+    expect(result.body.merchant.name).toBe('CARREFOUR');
+    expect(result.body.currency.code).toBe('EGP');
+    await f.auth(http.post('/v1/capture/receipt/preview')).send({ text: '  ' }).expect(400);
+    expect(await db.captureCandidate.count()).toBe(0);
+  });
+});

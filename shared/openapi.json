@@ -24,6 +24,14 @@
           "phone": {
             "type": "boolean"
           },
+          "phoneSignUp": {
+            "type": "string",
+            "enum": [
+              "otp",
+              "password"
+            ],
+            "description": "How a new phone account is created: otp verifies the number by SMS code first; password allows phone and password only while SMS delivery is off"
+          },
           "email": {
             "type": "boolean"
           },
@@ -39,6 +47,7 @@
         },
         "required": [
           "phone",
+          "phoneSignUp",
           "email",
           "password",
           "google",
@@ -960,7 +969,16 @@
             ]
           },
           "excludeFromTotal": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when left out of totals: set by the owner, or because the account is linked"
+          },
+          "linkedAccountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The account this one sits inside, such as InstaPay on a bank account"
           },
           "archived": {
             "type": "boolean"
@@ -987,6 +1005,7 @@
           "dueDay",
           "minPaymentPercent",
           "excludeFromTotal",
+          "linkedAccountId",
           "archived",
           "createdAt"
         ]
@@ -1207,6 +1226,14 @@
             "type": "boolean",
             "default": false
           },
+          "linkedAccountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Same money as another account of yours; this one is then left out of totals"
+          },
           "statementDay": {
             "type": [
               "integer",
@@ -1343,6 +1370,14 @@
           },
           "excludeFromTotal": {
             "type": "boolean"
+          },
+          "linkedAccountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Same money as another account of yours; this one is then left out of totals"
           },
           "statementDay": {
             "type": [
@@ -2942,6 +2977,111 @@
           "sender",
           "text",
           "receivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ReceiptPreviewResult": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "amount",
+              "confidence"
+            ]
+          },
+          "date": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "date",
+              "confidence"
+            ]
+          },
+          "merchant": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "name",
+              "confidence"
+            ]
+          },
+          "currency": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "code",
+              "confidence"
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "date",
+          "merchant",
+          "currency"
+        ]
+      },
+      "ReceiptPreviewInput": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "text"
         ],
         "additionalProperties": false
       },
@@ -6356,33 +6496,66 @@
                 ],
                 "properties": {
                   "essentials": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
+                    "type": "integer"
                   },
                   "wants": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
+                    "type": "integer"
                   },
                   "savings": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
+                    "type": "integer"
+                  },
+                  "investments": {
+                    "type": "integer"
+                  },
+                  "debts": {
+                    "type": "integer"
                   }
                 },
                 "required": [
                   "essentials",
                   "wants",
-                  "savings"
-                ],
-                "additionalProperties": false
+                  "savings",
+                  "investments",
+                  "debts"
+                ]
               },
               "investmentPercent": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 100,
                 "description": "Percentage of the savings allocation earmarked for investment"
+              },
+              "investmentSplit": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "GOLD",
+                        "FUND",
+                        "CERTIFICATE",
+                        "STOCK",
+                        "YIELD_PRODUCT",
+                        "REAL_ESTATE",
+                        "CRYPTO",
+                        "OTHER"
+                      ]
+                    },
+                    "percent": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "percent"
+                  ]
+                },
+                "description": "How investment money is shared across kinds; null when not split"
               },
               "expectedIncome": {
                 "type": [
@@ -6399,6 +6572,7 @@
             "required": [
               "strategy",
               "savingsPercent",
+              "investmentSplit",
               "expectedIncome",
               "emergencyMonths"
             ]
@@ -6433,11 +6607,32 @@
                     "wants",
                     "savings"
                   ]
+                },
+                "amounts": {
+                  "type": "object",
+                  "properties": {
+                    "essentials": {
+                      "type": "integer"
+                    },
+                    "wants": {
+                      "type": "integer"
+                    },
+                    "savings": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "essentials",
+                    "wants",
+                    "savings"
+                  ],
+                  "description": "split applied to income"
                 }
               },
               "required": [
                 "code",
-                "split"
+                "split",
+                "amounts"
               ]
             }
           },
@@ -6628,8 +6823,11 @@
                   "enum": [
                     "ESSENTIALS",
                     "WANTS",
-                    "SAVINGS"
-                  ]
+                    "SAVINGS",
+                    "INVESTMENTS",
+                    "DEBTS"
+                  ],
+                  "description": "INVESTMENTS and DEBTS appear only when their share is above 0"
                 },
                 "percent": {
                   "type": "integer"
@@ -6640,7 +6838,7 @@
                 },
                 "spent": {
                   "type": "integer",
-                  "description": "For SAVINGS: net deposits into goals this period"
+                  "description": "SAVINGS: net deposits into goals; INVESTMENTS: buys; DEBTS: repayments of borrowed money"
                 },
                 "status": {
                   "type": "string",
@@ -6663,10 +6861,19 @@
           "investment": {
             "type": "object",
             "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "INVESTMENTS_BUCKET",
+                  "SAVINGS_SHARE"
+                ],
+                "description": "The investments bucket of a custom split, or a share of the savings bucket"
+              },
               "percentOfSavings": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 100
+                "maximum": 100,
+                "description": "Used when source is SAVINGS_SHARE"
               },
               "planned": {
                 "type": "integer",
@@ -6675,12 +6882,48 @@
               "remainingSavings": {
                 "type": "integer",
                 "description": "Piastres"
+              },
+              "split": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "GOLD",
+                        "FUND",
+                        "CERTIFICATE",
+                        "STOCK",
+                        "YIELD_PRODUCT",
+                        "REAL_ESTATE",
+                        "CRYPTO",
+                        "OTHER"
+                      ]
+                    },
+                    "percent": {
+                      "type": "integer"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "description": "Piastres"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "percent",
+                    "amount"
+                  ]
+                },
+                "description": "planned shared out by investmentSplit; empty if unset"
               }
             },
             "required": [
+              "source",
               "percentOfSavings",
               "planned",
-              "remainingSavings"
+              "remainingSavings",
+              "split"
             ]
           },
           "emergency": {
@@ -6716,7 +6959,11 @@
               },
               "monthlySpending": {
                 "type": "integer",
-                "description": "Piastres"
+                "description": "Average spending of earlier periods"
+              },
+              "spendingMonths": {
+                "type": "integer",
+                "description": "Earlier periods averaged into monthlySpending; 0 means this period so far"
               },
               "recommendedTarget": {
                 "type": "integer",
@@ -6737,6 +6984,7 @@
               "months",
               "targetMonths",
               "monthlySpending",
+              "spendingMonths",
               "recommendedTarget",
               "etaDate"
             ]
@@ -6767,7 +7015,7 @@
                     "string",
                     "null"
                   ],
-                  "description": "Name of the bill or income; null for GOALS and LEFTOVER"
+                  "description": "Name of the bill or income; null for GOALS, LEFTOVER, expected or untitled income"
                 },
                 "amount": {
                   "type": "integer",
@@ -6846,6 +7094,7 @@
           "budgets",
           "discretionary",
           "buckets",
+          "investment",
           "emergency",
           "timeline",
           "health",
@@ -7060,17 +7309,32 @@
               "essentials": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 100
+                "maximum": 100,
+                "description": "Needs: food, rent, bills, transport"
               },
               "wants": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 100
+                "maximum": 100,
+                "description": "Personal spending"
               },
               "savings": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 100
+              },
+              "investments": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 0
+              },
+              "debts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 0,
+                "description": "Paying back what the user borrowed"
               }
             },
             "required": [
@@ -7084,6 +7348,42 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
+          },
+          "investmentSplit": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "GOLD",
+                    "FUND",
+                    "CERTIFICATE",
+                    "STOCK",
+                    "YIELD_PRODUCT",
+                    "REAL_ESTATE",
+                    "CRYPTO",
+                    "OTHER"
+                  ]
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "kind",
+                "percent"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 8
           },
           "expectedIncome": {
             "type": [
@@ -7099,6 +7399,212 @@
             "maximum": 24
           }
         }
+      },
+      "PlanPreview": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "income": {
+            "type": "integer",
+            "description": "The expected income the plan uses"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "ESSENTIALS",
+                    "WANTS",
+                    "SAVINGS",
+                    "INVESTMENTS",
+                    "DEBTS"
+                  ]
+                },
+                "percent": {
+                  "type": "integer"
+                },
+                "planned": {
+                  "type": "integer",
+                  "description": "Piastres"
+                }
+              },
+              "required": [
+                "key",
+                "percent",
+                "planned"
+              ]
+            }
+          },
+          "investment": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "INVESTMENTS_BUCKET",
+                  "SAVINGS_SHARE"
+                ],
+                "description": "The investments bucket of a custom split, or a share of the savings bucket"
+              },
+              "percentOfSavings": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Used when source is SAVINGS_SHARE"
+              },
+              "planned": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "remainingSavings": {
+                "type": "integer",
+                "description": "Piastres"
+              },
+              "split": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "GOLD",
+                        "FUND",
+                        "CERTIFICATE",
+                        "STOCK",
+                        "YIELD_PRODUCT",
+                        "REAL_ESTATE",
+                        "CRYPTO",
+                        "OTHER"
+                      ]
+                    },
+                    "percent": {
+                      "type": "integer"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "description": "Piastres"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "percent",
+                    "amount"
+                  ]
+                },
+                "description": "planned shared out by investmentSplit; empty if unset"
+              }
+            },
+            "required": [
+              "source",
+              "percentOfSavings",
+              "planned",
+              "remainingSavings",
+              "split"
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "income",
+          "buckets",
+          "investment"
+        ]
+      },
+      "PlanPreviewRequest": {
+        "type": "object",
+        "properties": {
+          "allocation": {
+            "type": "object",
+            "properties": {
+              "essentials": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Needs: food, rent, bills, transport"
+              },
+              "wants": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Personal spending"
+              },
+              "savings": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "investments": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 0
+              },
+              "debts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 0,
+                "description": "Paying back what the user borrowed"
+              }
+            },
+            "required": [
+              "essentials",
+              "wants",
+              "savings"
+            ],
+            "additionalProperties": false
+          },
+          "investmentPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "investmentSplit": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "GOLD",
+                    "FUND",
+                    "CERTIFICATE",
+                    "STOCK",
+                    "YIELD_PRODUCT",
+                    "REAL_ESTATE",
+                    "CRYPTO",
+                    "OTHER"
+                  ]
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "kind",
+                "percent"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "allocation"
+        ]
       },
       "SafeToSpend": {
         "type": "object",
@@ -7227,6 +7733,75 @@
           "inputs"
         ]
       },
+      "InvestmentType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GOLD",
+              "STOCK",
+              "CERTIFICATE",
+              "REAL_ESTATE",
+              "CRYPTO",
+              "OTHER",
+              "FUND",
+              "YIELD_PRODUCT"
+            ]
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "defaultAnnualRateBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Suggested annual rate in basis points, 2700 is 27.00%"
+          },
+          "payoutOptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MONTHLY",
+                "QUARTERLY",
+                "SEMI_ANNUAL",
+                "ANNUAL",
+                "AT_MATURITY",
+                "DAILY"
+              ]
+            },
+            "maxItems": 6,
+            "description": "Payout schedules offered for this type; certificates and yield products only"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "nameAr",
+          "nameEn",
+          "active",
+          "defaultAnnualRateBp",
+          "payoutOptions"
+        ]
+      },
       "HoldingList": {
         "type": "object",
         "properties": {
@@ -7287,7 +7862,8 @@
                         "REAL_ESTATE",
                         "CRYPTO",
                         "OTHER",
-                        "FUND"
+                        "FUND",
+                        "YIELD_PRODUCT"
                       ]
                     },
                     "count": {
@@ -7347,7 +7923,8 @@
               "REAL_ESTATE",
               "CRYPTO",
               "OTHER",
-              "FUND"
+              "FUND",
+              "YIELD_PRODUCT"
             ]
           },
           "investmentTypeId": {
@@ -7356,6 +7933,32 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "platform": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where it is held: Thndr, a bank, a broker"
+          },
+          "yieldHandling": {
+            "type": "string",
+            "enum": [
+              "MANUAL",
+              "PAYOUT",
+              "COMPOUND"
+            ],
+            "description": "MANUAL: the owner records interest; PAYOUT: paid to payoutAccountId on schedule; COMPOUND: added to the value"
+          },
+          "payoutAccountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "yieldProduct": {
+            "$ref": "#/components/schemas/YieldProductTerms"
           },
           "name": {
             "type": [
@@ -7454,7 +8057,8 @@
               "PRICE",
               "COST",
               "MANUAL",
-              "CERTIFICATE"
+              "CERTIFICATE",
+              "RATE"
             ],
             "description": "COST means no price is recorded yet"
           },
@@ -7582,6 +8186,10 @@
           "id",
           "currency",
           "kind",
+          "platform",
+          "yieldHandling",
+          "payoutAccountId",
+          "yieldProduct",
           "name",
           "symbol",
           "karat",
@@ -7607,6 +8215,62 @@
           "closedAt",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "YieldProductTerms": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "principal": {
+            "type": "integer"
+          },
+          "annualRateBp": {
+            "type": "integer",
+            "description": "2000 is 20.00% a year"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "payoutFrequency": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "SEMI_ANNUAL",
+              "ANNUAL",
+              "AT_MATURITY",
+              "DAILY"
+            ]
+          },
+          "accruedInterest": {
+            "type": "integer",
+            "description": "Interest earned and still inside the holding, or not yet paid"
+          },
+          "nextPeriodDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "nextPeriodInterest": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "principal",
+          "annualRateBp",
+          "startDate",
+          "payoutFrequency",
+          "accruedInterest",
+          "nextPeriodDate",
+          "nextPeriodInterest"
         ]
       },
       "CertificateTerms": {
@@ -7637,7 +8301,8 @@
               "QUARTERLY",
               "SEMI_ANNUAL",
               "ANNUAL",
-              "AT_MATURITY"
+              "AT_MATURITY",
+              "DAILY"
             ]
           },
           "status": {
@@ -7742,6 +8407,14 @@
                 "type": "string",
                 "format": "uuid"
               },
+              "platform": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 60
+              },
               "name": {
                 "type": "string",
                 "minLength": 1,
@@ -7832,6 +8505,14 @@
                 "type": "string",
                 "format": "uuid"
               },
+              "platform": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 60
+              },
               "symbol": {
                 "type": "string",
                 "pattern": "^[A-Z0-9.]{1,12}$"
@@ -7894,6 +8575,14 @@
               "investmentTypeId": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "platform": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 60
               },
               "symbol": {
                 "type": "string",
@@ -7958,6 +8647,28 @@
                 "type": "string",
                 "format": "uuid"
               },
+              "platform": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "yieldHandling": {
+                "type": "string",
+                "enum": [
+                  "MANUAL",
+                  "PAYOUT",
+                  "COMPOUND"
+                ],
+                "description": "Defaults to MANUAL; PAYOUT needs payoutAccountId"
+              },
+              "payoutAccountId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "EGP account that receives PAYOUT interest"
+              },
               "name": {
                 "type": "string",
                 "minLength": 1,
@@ -7988,7 +8699,8 @@
                   "QUARTERLY",
                   "SEMI_ANNUAL",
                   "ANNUAL",
-                  "AT_MATURITY"
+                  "AT_MATURITY",
+                  "DAILY"
                 ]
               },
               "note": {
@@ -8016,6 +8728,85 @@
               "kind": {
                 "type": "string",
                 "enum": [
+                  "YIELD_PRODUCT"
+                ]
+              },
+              "investmentTypeId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "platform": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "yieldHandling": {
+                "type": "string",
+                "enum": [
+                  "MANUAL",
+                  "PAYOUT",
+                  "COMPOUND"
+                ],
+                "description": "Defaults to MANUAL; PAYOUT needs payoutAccountId"
+              },
+              "payoutAccountId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "EGP account that receives PAYOUT interest"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "principal": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000
+              },
+              "annualRateBp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "startDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "payoutFrequency": {
+                "type": "string",
+                "enum": [
+                  "DAILY",
+                  "MONTHLY"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "principal",
+              "annualRateBp",
+              "startDate",
+              "payoutFrequency"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
                   "REAL_ESTATE",
                   "OTHER",
                   "FUND"
@@ -8024,6 +8815,14 @@
               "investmentTypeId": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "platform": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 60
               },
               "name": {
                 "type": "string",
@@ -8193,6 +8992,29 @@
             ],
             "format": "uuid"
           },
+          "platform": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "yieldHandling": {
+            "type": "string",
+            "enum": [
+              "MANUAL",
+              "PAYOUT",
+              "COMPOUND"
+            ]
+          },
+          "payoutAccountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "note": {
             "type": [
               "string",
@@ -8248,7 +9070,8 @@
               "QUARTERLY",
               "SEMI_ANNUAL",
               "ANNUAL",
-              "AT_MATURITY"
+              "AT_MATURITY",
+              "DAILY"
             ]
           },
           "closed": {
@@ -9390,6 +10213,22 @@
               "changePercent"
             ]
           },
+          "net": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "previous": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "previous"
+            ],
+            "description": "Income minus spending, this month and last month up to the same point"
+          },
           "daily": {
             "type": "array",
             "items": {
@@ -9510,6 +10349,7 @@
           "period",
           "spending",
           "income",
+          "net",
           "daily",
           "topCategories",
           "accounts",
@@ -10261,6 +11101,106 @@
             ]
           }
         ]
+      },
+      "CreateInvestmentType": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GOLD",
+              "STOCK",
+              "CERTIFICATE",
+              "REAL_ESTATE",
+              "CRYPTO",
+              "OTHER",
+              "FUND",
+              "YIELD_PRODUCT"
+            ]
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "defaultAnnualRateBp": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Suggested annual rate in basis points, 2700 is 27.00%"
+          },
+          "payoutOptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MONTHLY",
+                "QUARTERLY",
+                "SEMI_ANNUAL",
+                "ANNUAL",
+                "AT_MATURITY",
+                "DAILY"
+              ]
+            },
+            "maxItems": 6,
+            "description": "Payout schedules offered for this type; certificates and yield products only"
+          }
+        },
+        "required": [
+          "kind",
+          "nameAr",
+          "nameEn"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateInvestmentType": {
+        "type": "object",
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "defaultAnnualRateBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Suggested annual rate in basis points, 2700 is 27.00%"
+          },
+          "payoutOptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MONTHLY",
+                "QUARTERLY",
+                "SEMI_ANNUAL",
+                "ANNUAL",
+                "AT_MATURITY",
+                "DAILY"
+              ]
+            },
+            "maxItems": 6,
+            "description": "Payout schedules offered for this type; certificates and yield products only"
+          }
+        },
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -10617,6 +11557,63 @@
                 },
                 "required": [
                   "identifier",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/password/register": {
+      "post": {
+        "operationId": "postAuthPasswordRegister",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Create an account with a phone number and password while SMS codes are off",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 20
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "phone",
                   "password"
                 ]
               }
@@ -15364,6 +16361,51 @@
         }
       }
     },
+    "/v1/capture/receipt/preview": {
+      "post": {
+        "operationId": "postCaptureReceiptPreview",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Suggest amount, date and merchant from receipt text without storing it",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptPreviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptPreviewResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/capture/import": {
       "post": {
         "operationId": "postCaptureImport",
@@ -18500,7 +19542,7 @@
         "tags": [
           "Plan"
         ],
-        "summary": "Change the plan strategy, expected income or emergency-fund target",
+        "summary": "Change the plan strategy or custom split, investment split, expected income or emergency-fund target",
         "security": [
           {
             "bearer": []
@@ -18535,6 +19577,64 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FinancialPlan"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan/preview": {
+      "post": {
+        "operationId": "postPlanPreview",
+        "tags": [
+          "Plan"
+        ],
+        "summary": "Amounts a split would give from the expected income, without saving it",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPreview"
                 }
               }
             }
@@ -18630,7 +19730,7 @@
         "tags": [
           "Holdings"
         ],
-        "summary": "Investment type catalog including inactive historical labels",
+        "summary": "Investment types with default rate and payout options, including inactive historical ones",
         "security": [
           {
             "bearer": []
@@ -18647,273 +19747,12 @@
                     "types": {
                       "type": "array",
                       "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "kind": {
-                            "type": "string",
-                            "enum": [
-                              "GOLD",
-                              "STOCK",
-                              "CERTIFICATE",
-                              "REAL_ESTATE",
-                              "CRYPTO",
-                              "OTHER",
-                              "FUND"
-                            ]
-                          },
-                          "nameAr": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 60
-                          },
-                          "nameEn": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 60
-                          },
-                          "active": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "kind",
-                          "nameAr",
-                          "nameEn",
-                          "active"
-                        ]
+                        "$ref": "#/components/schemas/InvestmentType"
                       }
                     }
                   },
                   "required": [
                     "types"
-                  ]
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/admin/investment-types": {
-      "post": {
-        "operationId": "postAdminInvestmentTypes",
-        "tags": [
-          "Holdings"
-        ],
-        "summary": "Create a labeled investment type for a supported holding kind",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "GOLD",
-                      "STOCK",
-                      "CERTIFICATE",
-                      "REAL_ESTATE",
-                      "CRYPTO",
-                      "OTHER",
-                      "FUND"
-                    ]
-                  },
-                  "nameAr": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60
-                  },
-                  "nameEn": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60
-                  }
-                },
-                "required": [
-                  "kind",
-                  "nameAr",
-                  "nameEn"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "GOLD",
-                        "STOCK",
-                        "CERTIFICATE",
-                        "REAL_ESTATE",
-                        "CRYPTO",
-                        "OTHER",
-                        "FUND"
-                      ]
-                    },
-                    "nameAr": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 60
-                    },
-                    "nameEn": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 60
-                    },
-                    "active": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "kind",
-                    "nameAr",
-                    "nameEn",
-                    "active"
-                  ]
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/admin/investment-types/{id}": {
-      "patch": {
-        "operationId": "patchAdminInvestmentTypesById",
-        "tags": [
-          "Holdings"
-        ],
-        "summary": "Rename or deactivate an investment type",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "nameAr": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60
-                  },
-                  "nameEn": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60
-                  },
-                  "active": {
-                    "type": "boolean"
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "GOLD",
-                        "STOCK",
-                        "CERTIFICATE",
-                        "REAL_ESTATE",
-                        "CRYPTO",
-                        "OTHER",
-                        "FUND"
-                      ]
-                    },
-                    "nameAr": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 60
-                    },
-                    "nameEn": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 60
-                    },
-                    "active": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "kind",
-                    "nameAr",
-                    "nameEn",
-                    "active"
                   ]
                 }
               }
@@ -20875,6 +21714,152 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SetPricesResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/investment-types": {
+      "get": {
+        "operationId": "getAdminInvestmentTypes",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Every investment type, including disabled ones",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "types": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InvestmentType"
+                      }
+                    }
+                  },
+                  "required": [
+                    "types"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAdminInvestmentTypes",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Add an investment type with a default rate and payout options",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvestmentType"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentType"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/investment-types/{id}": {
+      "patch": {
+        "operationId": "patchAdminInvestmentTypesById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Rename, change defaults or disable an investment type",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInvestmentType"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentType"
                 }
               }
             }

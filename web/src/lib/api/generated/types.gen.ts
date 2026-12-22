@@ -6,6 +6,10 @@ export type ClientOptions = {
 
 export type AuthProviders = {
     phone: boolean;
+    /**
+     * How a new phone account is created: otp verifies the number by SMS code first; password allows phone and password only while SMS delivery is off
+     */
+    phoneSignUp: 'otp' | 'password';
     email: boolean;
     password: boolean;
     google: boolean;
@@ -229,7 +233,14 @@ export type Account = {
     statementDay: number | null;
     dueDay: number | null;
     minPaymentPercent: number | null;
+    /**
+     * True when left out of totals: set by the owner, or because the account is linked
+     */
     excludeFromTotal: boolean;
+    /**
+     * The account this one sits inside, such as InstaPay on a bank account
+     */
+    linkedAccountId: string | null;
     archived: boolean;
     sortOrder?: number;
     createdAt: string;
@@ -278,6 +289,10 @@ export type CreateAccount = {
     creditLimit?: number | null;
     excludeFromTotal?: boolean;
     /**
+     * Same money as another account of yours; this one is then left out of totals
+     */
+    linkedAccountId?: string | null;
+    /**
      * Credit cards only
      */
     statementDay?: number | null;
@@ -310,6 +325,10 @@ export type UpdateAccount = {
     openingBalance?: number;
     creditLimit?: number | null;
     excludeFromTotal?: boolean;
+    /**
+     * Same money as another account of yours; this one is then left out of totals
+     */
+    linkedAccountId?: string | null;
     statementDay?: number | null;
     dueDay?: number | null;
     minPaymentPercent?: number | null;
@@ -711,6 +730,29 @@ export type SmsPreviewInput = {
     sender: string;
     text: string;
     receivedAt: string;
+};
+
+export type ReceiptPreviewResult = {
+    total: {
+        amount: number;
+        confidence: number;
+    } | null;
+    date: {
+        date: string;
+        confidence: number;
+    } | null;
+    merchant: {
+        name: string;
+        confidence: number;
+    } | null;
+    currency: {
+        code: string;
+        confidence: number;
+    };
+};
+
+export type ReceiptPreviewInput = {
+    text: string;
 };
 
 export type CaptureImportResult = {
@@ -1722,11 +1764,20 @@ export type FinancialPlan = {
             essentials: number;
             wants: number;
             savings: number;
+            investments: number;
+            debts: number;
         } | null;
         /**
          * Percentage of the savings allocation earmarked for investment
          */
         investmentPercent?: number;
+        /**
+         * How investment money is shared across kinds; null when not split
+         */
+        investmentSplit: Array<{
+            kind: 'GOLD' | 'FUND' | 'CERTIFICATE' | 'STOCK' | 'YIELD_PRODUCT' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+            percent: number;
+        }> | null;
         /**
          * Set by the user; null means derive it
          */
@@ -1739,6 +1790,14 @@ export type FinancialPlan = {
     strategies: Array<{
         code: 'RULE_50_30_20' | 'PAY_YOURSELF_FIRST';
         split: {
+            essentials: number;
+            wants: number;
+            savings: number;
+        };
+        /**
+         * split applied to income
+         */
+        amounts: {
             essentials: number;
             wants: number;
             savings: number;
@@ -1812,19 +1871,29 @@ export type FinancialPlan = {
         remaining: number;
     };
     buckets: Array<{
-        key: 'ESSENTIALS' | 'WANTS' | 'SAVINGS';
+        /**
+         * INVESTMENTS and DEBTS appear only when their share is above 0
+         */
+        key: 'ESSENTIALS' | 'WANTS' | 'SAVINGS' | 'INVESTMENTS' | 'DEBTS';
         percent: number;
         /**
          * Piastres
          */
         planned: number;
         /**
-         * For SAVINGS: net deposits into goals this period
+         * SAVINGS: net deposits into goals; INVESTMENTS: buys; DEBTS: repayments of borrowed money
          */
         spent: number;
         status: 'ON_TRACK' | 'OVER' | 'BEHIND';
     }>;
-    investment?: {
+    investment: {
+        /**
+         * The investments bucket of a custom split, or a share of the savings bucket
+         */
+        source: 'INVESTMENTS_BUCKET' | 'SAVINGS_SHARE';
+        /**
+         * Used when source is SAVINGS_SHARE
+         */
         percentOfSavings: number;
         /**
          * Piastres
@@ -1834,6 +1903,17 @@ export type FinancialPlan = {
          * Piastres
          */
         remainingSavings: number;
+        /**
+         * planned shared out by investmentSplit; empty if unset
+         */
+        split: Array<{
+            kind: 'GOLD' | 'FUND' | 'CERTIFICATE' | 'STOCK' | 'YIELD_PRODUCT' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+            percent: number;
+            /**
+             * Piastres
+             */
+            amount: number;
+        }>;
     };
     emergency: {
         goalId: string | null;
@@ -1851,9 +1931,13 @@ export type FinancialPlan = {
         months: number | null;
         targetMonths: number;
         /**
-         * Piastres
+         * Average spending of earlier periods
          */
         monthlySpending: number;
+        /**
+         * Earlier periods averaged into monthlySpending; 0 means this period so far
+         */
+        spendingMonths: number;
         /**
          * targetMonths of average monthly spending
          */
@@ -1864,7 +1948,7 @@ export type FinancialPlan = {
         type: 'INCOME' | 'GOALS' | 'OBLIGATION' | 'LEFTOVER';
         date: string | null;
         /**
-         * Name of the bill or income; null for GOALS and LEFTOVER
+         * Name of the bill or income; null for GOALS, LEFTOVER, expected or untitled income
          */
         title: string | null;
         /**
@@ -1947,13 +2031,97 @@ export type UpdatePlan = {
     strategy?: 'RULE_50_30_20' | 'PAY_YOURSELF_FIRST';
     savingsPercent?: number;
     allocation?: {
+        /**
+         * Needs: food, rent, bills, transport
+         */
         essentials: number;
+        /**
+         * Personal spending
+         */
         wants: number;
         savings: number;
+        investments?: number;
+        /**
+         * Paying back what the user borrowed
+         */
+        debts?: number;
     } | null;
     investmentPercent?: number;
+    investmentSplit?: Array<{
+        kind: 'GOLD' | 'FUND' | 'CERTIFICATE' | 'STOCK' | 'YIELD_PRODUCT' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+        percent: number;
+    }> | null;
     expectedIncome?: number | null;
     emergencyMonths?: number;
+};
+
+export type PlanPreview = {
+    currency: string;
+    /**
+     * The expected income the plan uses
+     */
+    income: number;
+    buckets: Array<{
+        key: 'ESSENTIALS' | 'WANTS' | 'SAVINGS' | 'INVESTMENTS' | 'DEBTS';
+        percent: number;
+        /**
+         * Piastres
+         */
+        planned: number;
+    }>;
+    investment: {
+        /**
+         * The investments bucket of a custom split, or a share of the savings bucket
+         */
+        source: 'INVESTMENTS_BUCKET' | 'SAVINGS_SHARE';
+        /**
+         * Used when source is SAVINGS_SHARE
+         */
+        percentOfSavings: number;
+        /**
+         * Piastres
+         */
+        planned: number;
+        /**
+         * Piastres
+         */
+        remainingSavings: number;
+        /**
+         * planned shared out by investmentSplit; empty if unset
+         */
+        split: Array<{
+            kind: 'GOLD' | 'FUND' | 'CERTIFICATE' | 'STOCK' | 'YIELD_PRODUCT' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+            percent: number;
+            /**
+             * Piastres
+             */
+            amount: number;
+        }>;
+    };
+};
+
+export type PlanPreviewRequest = {
+    allocation: {
+        /**
+         * Needs: food, rent, bills, transport
+         */
+        essentials: number;
+        /**
+         * Personal spending
+         */
+        wants: number;
+        savings: number;
+        investments?: number;
+        /**
+         * Paying back what the user borrowed
+         */
+        debts?: number;
+    };
+    investmentPercent?: number;
+    investmentSplit?: Array<{
+        kind: 'GOLD' | 'FUND' | 'CERTIFICATE' | 'STOCK' | 'YIELD_PRODUCT' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER';
+        percent: number;
+    }> | null;
 };
 
 export type SafeToSpend = {
@@ -2024,6 +2192,22 @@ export type SafeToSpend = {
     };
 };
 
+export type InvestmentType = {
+    id: string;
+    kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND' | 'YIELD_PRODUCT';
+    nameAr: string;
+    nameEn: string;
+    active: boolean;
+    /**
+     * Suggested annual rate in basis points, 2700 is 27.00%
+     */
+    defaultAnnualRateBp: number | null;
+    /**
+     * Payout schedules offered for this type; certificates and yield products only
+     */
+    payoutOptions: Array<'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY' | 'DAILY'>;
+};
+
 export type HoldingList = {
     holdings: Array<Holding>;
     summary: {
@@ -2049,7 +2233,7 @@ export type HoldingList = {
          */
         pricesStale: boolean;
         byKind: Array<{
-            kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
+            kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND' | 'YIELD_PRODUCT';
             count: number;
             value: number;
         }>;
@@ -2062,8 +2246,18 @@ export type Holding = {
      * Currency of holding values, costs and market prices
      */
     currency: 'EGP';
-    kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
+    kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND' | 'YIELD_PRODUCT';
     investmentTypeId?: string | null;
+    /**
+     * Where it is held: Thndr, a bank, a broker
+     */
+    platform: string | null;
+    /**
+     * MANUAL: the owner records interest; PAYOUT: paid to payoutAccountId on schedule; COMPOUND: added to the value
+     */
+    yieldHandling: 'MANUAL' | 'PAYOUT' | 'COMPOUND';
+    payoutAccountId: string | null;
+    yieldProduct: YieldProductTerms;
     /**
      * What the user typed, else the market name
      */
@@ -2095,7 +2289,7 @@ export type Holding = {
     /**
      * COST means no price is recorded yet
      */
-    valueSource: 'PRICE' | 'COST' | 'MANUAL' | 'CERTIFICATE';
+    valueSource: 'PRICE' | 'COST' | 'MANUAL' | 'CERTIFICATE' | 'RATE';
     valueAsOf: string | null;
     priceStatus: 'FRESH' | 'STALE' | 'MISSING' | 'MISSING_PROVIDER' | 'NOT_APPLICABLE';
     /**
@@ -2135,6 +2329,22 @@ export type Holding = {
     updatedAt: string;
 };
 
+export type YieldProductTerms = {
+    principal: number;
+    /**
+     * 2000 is 20.00% a year
+     */
+    annualRateBp: number;
+    startDate: string;
+    payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY' | 'DAILY';
+    /**
+     * Interest earned and still inside the holding, or not yet paid
+     */
+    accruedInterest: number;
+    nextPeriodDate: string | null;
+    nextPeriodInterest: number | null;
+} | null;
+
 export type CertificateTerms = {
     principal: number;
     /**
@@ -2143,7 +2353,7 @@ export type CertificateTerms = {
     annualRateBp: number;
     startDate: string;
     endDate: string;
-    payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY';
+    payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY' | 'DAILY';
     status: 'PENDING' | 'ACTIVE' | 'MATURED' | 'REDEEMED';
     termDays: number;
     elapsedDays: number;
@@ -2183,6 +2393,7 @@ export type CertificateTerms = {
 export type CreateHolding = {
     kind: 'GOLD';
     investmentTypeId?: string;
+    platform?: string | null;
     name?: string;
     /**
      * POUND counts gold pounds of 8 g at 21 karat
@@ -2216,6 +2427,7 @@ export type CreateHolding = {
 } | {
     kind: 'STOCK';
     investmentTypeId?: string;
+    platform?: string | null;
     symbol: string;
     name?: string;
     /**
@@ -2242,6 +2454,7 @@ export type CreateHolding = {
 } | {
     kind: 'CRYPTO';
     investmentTypeId?: string;
+    platform?: string | null;
     symbol: string;
     name?: string;
     /**
@@ -2268,16 +2481,44 @@ export type CreateHolding = {
 } | {
     kind: 'CERTIFICATE';
     investmentTypeId?: string;
+    platform?: string | null;
+    /**
+     * Defaults to MANUAL; PAYOUT needs payoutAccountId
+     */
+    yieldHandling?: 'MANUAL' | 'PAYOUT' | 'COMPOUND';
+    /**
+     * EGP account that receives PAYOUT interest
+     */
+    payoutAccountId?: string;
     name: string;
     principal: number;
     annualRateBp: number;
     startDate: string;
     endDate: string;
-    payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY';
+    payoutFrequency: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY' | 'DAILY';
+    note?: string | null;
+} | {
+    kind: 'YIELD_PRODUCT';
+    investmentTypeId?: string;
+    platform?: string | null;
+    /**
+     * Defaults to MANUAL; PAYOUT needs payoutAccountId
+     */
+    yieldHandling?: 'MANUAL' | 'PAYOUT' | 'COMPOUND';
+    /**
+     * EGP account that receives PAYOUT interest
+     */
+    payoutAccountId?: string;
+    name: string;
+    principal: number;
+    annualRateBp: number;
+    startDate: string;
+    payoutFrequency: 'DAILY' | 'MONTHLY';
     note?: string | null;
 } | {
     kind: 'REAL_ESTATE' | 'OTHER' | 'FUND';
     investmentTypeId?: string;
+    platform?: string | null;
     name: string;
     /**
      * What it is worth today, by the owner’s estimate
@@ -2326,6 +2567,9 @@ export type HoldingTrade = {
 export type UpdateHolding = {
     name?: string | null;
     investmentTypeId?: string | null;
+    platform?: string | null;
+    yieldHandling?: 'MANUAL' | 'PAYOUT' | 'COMPOUND';
+    payoutAccountId?: string | null;
     note?: string | null;
     /**
      * Correct the quantity without recording a trade
@@ -2347,7 +2591,7 @@ export type UpdateHolding = {
     annualRateBp?: number;
     startDate?: string;
     endDate?: string;
-    payoutFrequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY';
+    payoutFrequency?: 'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY' | 'DAILY';
     /**
      * Close or reopen a certificate or manual asset; sell quantity-based holdings
      */
@@ -2743,6 +2987,13 @@ export type Dashboard = {
         changePercent: number | null;
     };
     /**
+     * Income minus spending, this month and last month up to the same point
+     */
+    net: {
+        total: number;
+        previous: number;
+    };
+    /**
      * Running totals for each day of this month so far
      */
     daily: Array<{
@@ -2951,6 +3202,34 @@ export type PriceQuoteInput = {
     asOf?: string;
 };
 
+export type CreateInvestmentType = {
+    kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND' | 'YIELD_PRODUCT';
+    nameAr: string;
+    nameEn: string;
+    /**
+     * Suggested annual rate in basis points, 2700 is 27.00%
+     */
+    defaultAnnualRateBp?: number;
+    /**
+     * Payout schedules offered for this type; certificates and yield products only
+     */
+    payoutOptions?: Array<'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY' | 'DAILY'>;
+};
+
+export type UpdateInvestmentType = {
+    nameAr?: string;
+    nameEn?: string;
+    active?: boolean;
+    /**
+     * Suggested annual rate in basis points, 2700 is 27.00%
+     */
+    defaultAnnualRateBp?: number | null;
+    /**
+     * Payout schedules offered for this type; certificates and yield products only
+     */
+    payoutOptions?: Array<'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY' | 'DAILY'>;
+};
+
 export type GetAuthProvidersData = {
     body?: never;
     path?: never;
@@ -3147,6 +3426,34 @@ export type PostAuthPasswordLoginResponses = {
 };
 
 export type PostAuthPasswordLoginResponse = PostAuthPasswordLoginResponses[keyof PostAuthPasswordLoginResponses];
+
+export type PostAuthPasswordRegisterData = {
+    body?: {
+        phone: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/register';
+};
+
+export type PostAuthPasswordRegisterErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAuthPasswordRegisterError = PostAuthPasswordRegisterErrors[keyof PostAuthPasswordRegisterErrors];
+
+export type PostAuthPasswordRegisterResponses = {
+    /**
+     * Success
+     */
+    200: AuthSession;
+};
+
+export type PostAuthPasswordRegisterResponse = PostAuthPasswordRegisterResponses[keyof PostAuthPasswordRegisterResponses];
 
 export type PostAuthPasswordSetData = {
     body?: {
@@ -5579,6 +5886,31 @@ export type PostCaptureSmsPreviewResponses = {
 
 export type PostCaptureSmsPreviewResponse = PostCaptureSmsPreviewResponses[keyof PostCaptureSmsPreviewResponses];
 
+export type PostCaptureReceiptPreviewData = {
+    body?: ReceiptPreviewInput;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/receipt/preview';
+};
+
+export type PostCaptureReceiptPreviewErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureReceiptPreviewError = PostCaptureReceiptPreviewErrors[keyof PostCaptureReceiptPreviewErrors];
+
+export type PostCaptureReceiptPreviewResponses = {
+    /**
+     * Success
+     */
+    200: ReceiptPreviewResult;
+};
+
+export type PostCaptureReceiptPreviewResponse = PostCaptureReceiptPreviewResponses[keyof PostCaptureReceiptPreviewResponses];
+
 export type PostCaptureImportData = {
     body?: CaptureImport;
     headers?: {
@@ -7292,6 +7624,37 @@ export type PatchPlanResponses = {
 
 export type PatchPlanResponse = PatchPlanResponses[keyof PatchPlanResponses];
 
+export type PostPlanPreviewData = {
+    body?: PlanPreviewRequest;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/plan/preview';
+};
+
+export type PostPlanPreviewErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPlanPreviewError = PostPlanPreviewErrors[keyof PostPlanPreviewErrors];
+
+export type PostPlanPreviewResponses = {
+    /**
+     * Success
+     */
+    200: PlanPreview;
+};
+
+export type PostPlanPreviewResponse = PostPlanPreviewResponses[keyof PostPlanPreviewResponses];
+
 export type GetSafeToSpendData = {
     body?: never;
     path?: never;
@@ -7363,89 +7726,11 @@ export type GetInvestmentTypesResponses = {
      * Success
      */
     200: {
-        types: Array<{
-            id: string;
-            kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
-            nameAr: string;
-            nameEn: string;
-            active: boolean;
-        }>;
+        types: Array<InvestmentType>;
     };
 };
 
 export type GetInvestmentTypesResponse = GetInvestmentTypesResponses[keyof GetInvestmentTypesResponses];
-
-export type PostAdminInvestmentTypesData = {
-    body?: {
-        kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
-        nameAr: string;
-        nameEn: string;
-    };
-    path?: never;
-    query?: never;
-    url: '/v1/admin/investment-types';
-};
-
-export type PostAdminInvestmentTypesErrors = {
-    /**
-     * Error
-     */
-    default: ErrorResponse;
-};
-
-export type PostAdminInvestmentTypesError = PostAdminInvestmentTypesErrors[keyof PostAdminInvestmentTypesErrors];
-
-export type PostAdminInvestmentTypesResponses = {
-    /**
-     * Success
-     */
-    201: {
-        id: string;
-        kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
-        nameAr: string;
-        nameEn: string;
-        active: boolean;
-    };
-};
-
-export type PostAdminInvestmentTypesResponse = PostAdminInvestmentTypesResponses[keyof PostAdminInvestmentTypesResponses];
-
-export type PatchAdminInvestmentTypesByIdData = {
-    body?: {
-        nameAr?: string;
-        nameEn?: string;
-        active?: boolean;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/admin/investment-types/{id}';
-};
-
-export type PatchAdminInvestmentTypesByIdErrors = {
-    /**
-     * Error
-     */
-    default: ErrorResponse;
-};
-
-export type PatchAdminInvestmentTypesByIdError = PatchAdminInvestmentTypesByIdErrors[keyof PatchAdminInvestmentTypesByIdErrors];
-
-export type PatchAdminInvestmentTypesByIdResponses = {
-    /**
-     * Success
-     */
-    200: {
-        id: string;
-        kind: 'GOLD' | 'STOCK' | 'CERTIFICATE' | 'REAL_ESTATE' | 'CRYPTO' | 'OTHER' | 'FUND';
-        nameAr: string;
-        nameEn: string;
-        active: boolean;
-    };
-};
-
-export type PatchAdminInvestmentTypesByIdResponse = PatchAdminInvestmentTypesByIdResponses[keyof PatchAdminInvestmentTypesByIdResponses];
 
 export type GetHoldingsData = {
     body?: never;
@@ -8430,6 +8715,85 @@ export type PutAdminPricesResponses = {
 };
 
 export type PutAdminPricesResponse = PutAdminPricesResponses[keyof PutAdminPricesResponses];
+
+export type GetAdminInvestmentTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/investment-types';
+};
+
+export type GetAdminInvestmentTypesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminInvestmentTypesError = GetAdminInvestmentTypesErrors[keyof GetAdminInvestmentTypesErrors];
+
+export type GetAdminInvestmentTypesResponses = {
+    /**
+     * Success
+     */
+    200: {
+        types: Array<InvestmentType>;
+    };
+};
+
+export type GetAdminInvestmentTypesResponse = GetAdminInvestmentTypesResponses[keyof GetAdminInvestmentTypesResponses];
+
+export type PostAdminInvestmentTypesData = {
+    body?: CreateInvestmentType;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/investment-types';
+};
+
+export type PostAdminInvestmentTypesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminInvestmentTypesError = PostAdminInvestmentTypesErrors[keyof PostAdminInvestmentTypesErrors];
+
+export type PostAdminInvestmentTypesResponses = {
+    /**
+     * Success
+     */
+    201: InvestmentType;
+};
+
+export type PostAdminInvestmentTypesResponse = PostAdminInvestmentTypesResponses[keyof PostAdminInvestmentTypesResponses];
+
+export type PatchAdminInvestmentTypesByIdData = {
+    body?: UpdateInvestmentType;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/investment-types/{id}';
+};
+
+export type PatchAdminInvestmentTypesByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchAdminInvestmentTypesByIdError = PatchAdminInvestmentTypesByIdErrors[keyof PatchAdminInvestmentTypesByIdErrors];
+
+export type PatchAdminInvestmentTypesByIdResponses = {
+    /**
+     * Success
+     */
+    200: InvestmentType;
+};
+
+export type PatchAdminInvestmentTypesByIdResponse = PatchAdminInvestmentTypesByIdResponses[keyof PatchAdminInvestmentTypesByIdResponses];
 
 export type PatchAdminPlansByCodeData = {
     body?: {

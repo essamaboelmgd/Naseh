@@ -39,6 +39,10 @@ function assertCardFieldsAllowed(
   }
 }
 
+/** A linked account holds money that already sits in another account, so it never adds to totals. */
+export const isLeftOutOfTotals = (account: Pick<Account, 'excludeFromTotal' | 'linkedAccountId'>) =>
+  account.excludeFromTotal || account.linkedAccountId !== null;
+
 export function presentAccount(account: Account, balance: bigint) {
   return {
     id: account.id,
@@ -53,18 +57,48 @@ export function presentAccount(account: Account, balance: bigint) {
     statementDay: account.statementDay,
     dueDay: account.dueDay,
     minPaymentPercent: account.minPaymentPercent,
-    excludeFromTotal: account.excludeFromTotal,
+    excludeFromTotal: isLeftOutOfTotals(account),
+    linkedAccountId: account.linkedAccountId,
     archived: account.archivedAt !== null,
     sortOrder: account.sortOrder,
     createdAt: account.createdAt.toISOString(),
   };
 }
 
-export function createAccountService(db: Database, subscriptions: SubscriptionService) {
+export function createAccountService(
+  db: Database,
+  subscriptions: SubscriptionService,
+  /** Brings anything scheduled up to date, such as certificate interest, before balances are read. */
+  settleDue: (userId: string) => Promise<void> = () => Promise.resolve(),
+) {
   async function owned(userId: string, id: string, client: Prisma.TransactionClient = db) {
     const account = await client.account.findFirst({ where: { id, userId } });
     if (!account) throw new AppError('NOT_FOUND', 'Account not found');
     return account;
+  }
+
+  /** A link must point at another account of the same user and currency that is not itself part of a link. */
+  async function assertLinkable(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    accountId: string | null,
+    currency: string,
+    targetId: string,
+  ) {
+    const invalid = (reason: string, message: string): never => {
+      throw new AppError('VALIDATION_FAILED', message, { field: 'linkedAccountId', reason });
+    };
+    if (targetId === accountId) invalid('SELF', 'An account cannot be linked to itself');
+    const target = await owned(userId, targetId, tx);
+    if (target.currency !== currency) {
+      invalid('CURRENCY_MISMATCH', 'Linked accounts must use the same currency');
+    }
+    if (target.linkedAccountId) {
+      invalid('CHAINED', 'Link to the main account, not to an account that is itself linked');
+    }
+    if (accountId && (await tx.account.count({ where: { linkedAccountId: accountId } }))) {
+      invalid('HAS_LINKED', 'Other accounts are linked to this one, so it cannot be linked');
+    }
   }
 
   async function balanceOf(account: Account, client: Pick<Database, '$queryRaw'> = db) {
@@ -77,6 +111,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     includeArchived = false,
     client: Prisma.TransactionClient = db,
   ) {
+    if (client === db) await settleDue(userId);
     const user = await client.user.findUniqueOrThrow({
       where: { id: userId },
       select: { currency: true, salaryDay: true },
@@ -92,7 +127,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
     const presented = accounts.map((account) =>
       presentAccount(account, account.openingBalance + (moved.get(account.id) ?? 0n)),
     );
-    const counted = accounts.filter((a) => !a.excludeFromTotal && a.archivedAt === null);
+    const counted = accounts.filter((a) => !isLeftOutOfTotals(a) && a.archivedAt === null);
     const main = counted.filter((a) => a.currency === user.currency);
     const balance = (a: Account) => a.openingBalance + (moved.get(a.id) ?? 0n);
 
@@ -124,6 +159,7 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
   }
 
   async function detail(userId: string, id: string) {
+    await settleDue(userId);
     const account = await owned(userId, id);
     const balance = await balanceOf(account);
     const today = addLocalDays(new Date(), 0);
@@ -186,6 +222,10 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
       await subscriptions.assertWithinQuota(userId, 'accounts', active, tx);
       const last = await tx.account.aggregate({ where: { userId }, _max: { sortOrder: true } });
       assertCardFieldsAllowed(input.kind, input);
+      const currency = input.currency ?? user.currency;
+      if (input.linkedAccountId) {
+        await assertLinkable(tx, userId, null, currency, input.linkedAccountId);
+      }
       const isCard = input.kind === 'CREDIT_CARD';
       return tx.account.create({
         data: {
@@ -194,7 +234,8 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
           kind: input.kind,
           institution: input.institution ?? null,
           last4: input.last4 ?? null,
-          currency: input.currency ?? user.currency,
+          currency,
+          linkedAccountId: input.linkedAccountId ?? null,
           openingBalance: BigInt(input.openingBalance),
           creditLimit: input.creditLimit == null ? null : BigInt(input.creditLimit),
           excludeFromTotal: input.excludeFromTotal,
@@ -226,6 +267,9 @@ export function createAccountService(db: Database, subscriptions: SubscriptionSe
         );
       }
       assertCardFieldsAllowed(kind, rest);
+      if (input.linkedAccountId) {
+        await assertLinkable(tx, userId, id, current.currency, input.linkedAccountId);
+      }
       if (archived === false && current.archivedAt) {
         const active = await tx.account.count({ where: { userId, archivedAt: null } });
         await subscriptions.assertWithinQuota(userId, 'accounts', active, tx);

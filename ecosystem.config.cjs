@@ -36,6 +36,17 @@ module.exports = {
       time: true,
     },
     {
+      name: 'naseh-holdings-settle',
+      cwd: '.',
+      script: 'npm',
+      args: 'run holdings:settle -w @naseh/server',
+      interpreter: 'none',
+      cron_restart: '5 0 * * *',
+      autorestart: false,
+      env: { NODE_ENV: 'production' },
+      time: true,
+    },
+    {
       name: 'naseh-telegram-daily',
       cwd: '.',
       script: 'npm',

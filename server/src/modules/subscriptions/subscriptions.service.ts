@@ -64,24 +64,33 @@ export function createSubscriptionService(db: Database) {
     });
   }
 
+  /**
+   * The plan a user is on. Admins have no subscription of their own and always get Premium, so a
+   * paid plan granted to an admin still wins and no admin ever hits a limit.
+   */
   async function current(userId: string, client: Prisma.TransactionClient = db) {
     const [live, user] = await Promise.all([
       liveSubscription(userId, client),
-      client.user.findUniqueOrThrow({ where: { id: userId }, select: { trialUsedAt: true } }),
+      client.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { trialUsedAt: true, role: true },
+      }),
     ]);
-    const planCode = live?.planCode ?? 'FREE';
+    const adminAccess = user.role === 'ADMIN' && !live;
+    const planCode = live?.planCode ?? (adminAccess ? 'PREMIUM' : 'FREE');
     return {
       planCode,
-      status: live
-        ? live.status === 'TRIALING'
+      status:
+        live?.status === 'TRIALING'
           ? ('TRIALING' as const)
-          : ('ACTIVE' as const)
-        : ('FREE' as const),
-      source: live?.source ?? null,
+          : live || adminAccess
+            ? ('ACTIVE' as const)
+            : ('FREE' as const),
+      source: live?.source ?? (adminAccess ? ('ADMIN' as const) : null),
       interval: live?.interval ?? null,
       currentPeriodEnd: live?.currentPeriodEnd.toISOString() ?? null,
       cancelAtPeriodEnd: live?.cancelAtPeriodEnd ?? false,
-      trialAvailable: !user.trialUsedAt && !live,
+      trialAvailable: !user.trialUsedAt && !live && !adminAccess,
       limits: await limitsOf(planCode, client),
     };
   }

@@ -42,6 +42,19 @@ export const smsPreviewResult = z
     reason: z.enum(['UNRECOGNIZED', 'AMBIGUOUS']).nullable(),
   })
   .meta({ id: 'SmsPreviewResult' });
+export const receiptPreviewBody = z
+  .object({ text: z.string().trim().min(1).max(20000) })
+  .strict()
+  .meta({ id: 'ReceiptPreviewInput' });
+const confidence = z.number().min(0).max(1);
+export const receiptPreviewResult = z
+  .object({
+    total: z.object({ amount: amountSchema, confidence }).nullable(),
+    date: z.object({ date: z.string(), confidence }).nullable(),
+    merchant: z.object({ name: z.string(), confidence }).nullable(),
+    currency: z.object({ code: currencySchema, confidence }),
+  })
+  .meta({ id: 'ReceiptPreviewResult' });
 export const candidateSchema = z
   .object({
     ...fields,

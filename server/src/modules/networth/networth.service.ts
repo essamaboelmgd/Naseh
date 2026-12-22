@@ -210,6 +210,7 @@ export function createNetWorthService({ db, accounts, holdings, prices }: Depend
 
   /** Everything the user owns and owes right now. */
   async function position(userId: string, now: Date) {
+    await holdings.settleDuePayouts(userId);
     const market = await prices.market(now);
     const { user, cash, open, debt, installments } = await db.$transaction(
       async (tx) => {
@@ -263,7 +264,7 @@ export function createNetWorthService({ db, accounts, holdings, prices }: Depend
         addOtherAsset(holding.currency, holding.value);
         continue;
       }
-      add(holding.kind, holding.value, 1);
+      add(holding.kind === 'YIELD_PRODUCT' ? 'CERTIFICATE' : holding.kind, holding.value, 1);
       const scaled = holding.kind === 'GOLD' ? parseQuantity(holding.quantity ?? '', 8) : null;
       if (scaled !== null)
         goldGrams += holding.goldForm === 'POUND' ? scaled * POUND_GRAMS : scaled;

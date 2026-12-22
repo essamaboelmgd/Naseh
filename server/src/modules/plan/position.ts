@@ -11,7 +11,8 @@ import type { GoalService } from '../goals/goals.service.js';
 import type { Obligation, RecurringService } from '../recurring/recurring.service.js';
 import { STAT_TYPES, statContribution } from '../transactions/stats.js';
 import { spendingClassOf } from './classification.js';
-import { DEFAULT_SAVINGS_PERCENT, type Split, type StrategyCode } from './strategies.js';
+import { readInvestmentSplit, type Allocation, type InvestmentShare } from './allocation.js';
+import { DEFAULT_SAVINGS_PERCENT, type StrategyCode } from './strategies.js';
 
 const HISTORY_PERIODS = 3;
 
@@ -22,8 +23,9 @@ export interface Settings {
   savingsPercent: number;
   expectedIncome: number | null;
   emergencyMonths: number;
-  allocation?: Split | null;
+  allocation?: Allocation | null;
   investmentPercent?: number;
+  investmentSplit?: InvestmentShare[] | null;
 }
 
 export interface IncomeEvent {
@@ -60,6 +62,8 @@ export interface Position {
     windowIncome: number;
     windowSpending: number;
     monthlySpending: number;
+    /** Earlier periods averaged into monthlySpending; 0 means this period so far. */
+    spendingPeriods: number;
   };
 }
 
@@ -88,9 +92,12 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
               essentials: row.customEssentialsPercent,
               wants: row.customWantsPercent,
               savings: row.customSavingsPercent,
+              investments: row.customInvestmentsPercent ?? 0,
+              debts: row.customDebtsPercent ?? 0,
             }
           : null,
       investmentPercent: row?.investmentPercent ?? 0,
+      investmentSplit: readInvestmentSplit(row?.investmentSplit ?? null),
     };
   }
 
@@ -302,6 +309,7 @@ export function createPositionService({ db, recurring, goals }: Dependencies) {
           priorSpending.length > 0
             ? Math.round(sum(priorSpending) / priorSpending.length)
             : currentTotals.spending,
+        spendingPeriods: priorSpending.length,
       },
     };
   }
