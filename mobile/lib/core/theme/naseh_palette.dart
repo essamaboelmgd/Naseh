@@ -13,6 +13,8 @@ class NasehPalette {
     required this.muted,
     required this.subtle,
     required this.onInk,
+    required this.brandSoft,
+    required this.brandInk,
   });
 
   final Color canvas;
@@ -24,6 +26,10 @@ class NasehPalette {
   final Color subtle;
   final Color onInk;
 
+  /// Tinted brand surface and the brand-coloured text and icons drawn on it.
+  final Color brandSoft;
+  final Color brandInk;
+
   static const light = NasehPalette(
     canvas: NasehColors.bgCanvas,
     surface: NasehColors.bgSurface,
@@ -33,6 +39,8 @@ class NasehPalette {
     muted: NasehColors.ink600,
     subtle: NasehColors.ink400,
     onInk: Colors.white,
+    brandSoft: NasehColors.brand50,
+    brandInk: NasehColors.brand600,
   );
 
   static const dark = NasehPalette(
@@ -44,6 +52,8 @@ class NasehPalette {
     muted: Color(0xFFB1BDB6),
     subtle: Color(0xFF91A097),
     onInk: Color(0xFF101513),
+    brandSoft: Color(0xFF1A3A2D),
+    brandInk: NasehColors.brand400,
   );
 
   static NasehPalette of(BuildContext context) =>

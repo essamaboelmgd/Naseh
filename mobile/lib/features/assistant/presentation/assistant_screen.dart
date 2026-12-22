@@ -435,13 +435,13 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const NasehText(
+                            NasehText(
                               'ناصح',
                               style: TextStyle(
                                 fontFamily: NasehFonts.wordmark,
                                 fontSize: 20,
                                 fontWeight: FontWeight.w700,
-                                color: NasehColors.ink900,
+                                color: NasehPalette.of(context).ink,
                               ),
                             ),
                             Row(
@@ -572,6 +572,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                                     context,
                                     'اكتب بالمصري...',
                                   ),
+                                  filled: false,
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none,
@@ -653,7 +654,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget _bubble(String text, {required bool user}) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     decoration: BoxDecoration(
-      color: user ? NasehColors.ink900 : NasehPalette.of(context).surface,
+      color: user
+          ? NasehPalette.of(context).ink
+          : NasehPalette.of(context).surface,
       border: user ? null : Border.all(color: NasehPalette.of(context).line),
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(user ? 6 : 20),
@@ -666,7 +669,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       text,
       textAlign: TextAlign.right,
       style: NasehType.body.copyWith(
-        color: user ? Colors.white : NasehPalette.of(context).ink,
+        color: user
+            ? NasehPalette.of(context).onInk
+            : NasehPalette.of(context).ink,
       ),
     ),
   );

@@ -49,9 +49,9 @@ class AssistantActionCard extends ConsumerWidget {
           };
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: const BoxDecoration(
-        color: NasehColors.brand50,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: NasehPalette.of(context).brandSoft,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(6),
           topRight: Radius.circular(20),
           bottomLeft: Radius.circular(20),
@@ -74,7 +74,7 @@ class AssistantActionCard extends ConsumerWidget {
                 child: Text(
                   title,
                   style: NasehType.bodyStrong.copyWith(
-                    color: NasehColors.brand600,
+                    color: NasehPalette.of(context).brandInk,
                   ),
                 ),
               ),

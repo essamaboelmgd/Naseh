@@ -336,6 +336,9 @@ const _english = <String, String>{
   'احفظ': 'Save',
   'إلغاء': 'Cancel',
   'رجوع': 'Back',
+  'اضغط تاني للخروج': 'Press again to exit',
+  'من أنهي حساب': 'From which account',
+  'في أنهي حساب': 'In which account',
   'التالي': 'Next',
   'تعديل': 'Edit',
   'امسح': 'Delete',
@@ -717,7 +720,8 @@ const _english = <String, String>{
   'سجّل مرتبك أو حدّد دخلك المتوقع علشان نحسبلك رقم يومي.':
       'Record your salary or expected income to calculate a daily amount.',
   'سجّل مع ناصح على تليجرام': 'Record with Naseh on Telegram',
-  'سجّلها لوحدها لما توصل رسالة': 'Record automatically when a message arrives',
+  'رسايل البنك': 'Bank messages',
+  'راجعها وسجّل منها': 'Review and record from them',
   'سداد': 'Payment',
   'سدد كل اللي عليك': 'Settle everything you owe',
   'سعر الجرام النهارده': 'Today’s price per gram',
@@ -805,8 +809,8 @@ const _english = <String, String>{
       'Naseh will remind you about overdue debts soon.',
   'قريبًا هيقولك هنا إزاي تظبط ميزانياتك.':
       'Budget suggestions will appear here soon.',
-  'قريبًا: رسالة البنك هتظهر هنا.':
-      'Coming soon: the bank message will appear here.',
+  'نص الرسالة مش بيتحفظ مع العملية. تقدر تراجع رسايل البنك وتسجّل منها.':
+      'The message text is not saved with the transaction. You can review bank messages and record from them.',
   'قسط': 'Installment',
   'قسّم الفاتورة': 'Split the bill',
   'قسّمها': 'Split it',

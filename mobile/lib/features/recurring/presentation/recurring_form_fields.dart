@@ -1,7 +1,6 @@
 import '../../../core/localization/naseh_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +18,8 @@ import '../../finance/presentation/finance_style.dart';
 import '../../record/presentation/account_picker.dart';
 import '../../record/presentation/record_fields.dart';
 import '../../record/presentation/transfer_parts.dart';
-import '../../soon/coming_soon_screen.dart';
+import '../../capture/data/capture_models.dart';
+import '../../capture/presentation/capture_flow.dart';
 import '../application/due_label.dart';
 import '../application/recurring_form.dart';
 import 'recurring_pickers.dart';
@@ -304,11 +304,11 @@ class RecurringFormFields extends ConsumerWidget {
                   form.copyWith(remindDaysBefore: on ? defaultRemindDays : 0),
             ),
           ),
-          _SwitchRow(
-            icon: Lucide.check,
-            label: 'سجّلها لوحدها لما توصل رسالة',
-            value: false,
-            onChanged: (_) => context.push(SoonFeature.capture.location),
+          DetailRow(
+            icon: Lucide.sms,
+            label: 'رسايل البنك',
+            value: 'راجعها وسجّل منها',
+            onTap: () => openCapture(context, CaptureSource.sms),
           ),
         ],
       ),

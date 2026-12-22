@@ -26,23 +26,11 @@ enum SoonFeature {
     Lucide.bell,
     'تنبيهات بمواعيد الدفع والميزانيات.',
   ),
-  capture(
-    'capture',
-    'التسجيل التلقائي',
-    Lucide.sms,
-    'سجّل من رسالة البنك أو صورة الإيصال أو بصوتك.',
-  ),
   statementShare(
     'statement-share',
     'مشاركة كشف الحساب',
     Lucide.send,
     'ابعت كشف الحساب على واتساب أو احفظه PDF.',
-  ),
-  dateFilter(
-    'date-filter',
-    'فلترة بالتاريخ',
-    Lucide.calendar,
-    'اعرض عمليات يوم أو شهر معين.',
   ),
   splitShare(
     'split-share',

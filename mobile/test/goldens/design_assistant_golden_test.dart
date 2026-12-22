@@ -13,10 +13,13 @@ import '../finance_fixtures.dart';
 import '../helpers.dart';
 
 class _DesignAssistant extends AssistantRepository {
-  _DesignAssistant() : super(ApiClient(Dio()));
+  _DesignAssistant.withHistory(this.turns) : super(ApiClient(Dio()));
+  _DesignAssistant() : this.withHistory(const []);
+
+  final List<AssistantHistoryTurn> turns;
 
   @override
-  Future<List<AssistantHistoryTurn>> history() async => [];
+  Future<List<AssistantHistoryTurn>> history() async => turns;
 
   @override
   Future<AssistantContext> context() async => AssistantContext(
@@ -32,21 +35,55 @@ class _DesignAssistant extends AssistantRepository {
 }
 
 void main() {
-  testWidgets('E1 assistant empty state', (tester) async {
+  Future<void> open(
+    WidgetTester tester,
+    _DesignAssistant assistant, {
+    required bool dark,
+  }) async {
     usePhoneScreen(tester);
     await tester.pumpWidget(
       testApp(
         const AssistantScreen(),
+        dark: dark,
         overrides: [
-          assistantRepositoryProvider.overrideWithValue(_DesignAssistant()),
+          assistantRepositoryProvider.overrideWithValue(assistant),
           financeRepositoryProvider.overrideWithValue(FakeFinance()),
         ],
       ),
     );
     await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('design_e1_assistant.png'),
-    );
+  }
+
+  Future<void> expectShot(String name) => expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('design_$name.png'),
+  );
+
+  const turns = [
+    AssistantHistoryTurn(
+      message: 'صرفت كام على الأكل الشهر ده؟',
+      reply: 'صرفت 2,050 ج.م على كل حاجة الشهر ده، وفاضل لك 420 ج.م النهارده.',
+      action: null,
+    ),
+  ];
+
+  testWidgets('E1 assistant empty state', (tester) async {
+    await open(tester, _DesignAssistant(), dark: false);
+    await expectShot('e1_assistant');
+  });
+
+  testWidgets('E1 assistant empty state in dark mode', (tester) async {
+    await open(tester, _DesignAssistant(), dark: true);
+    await expectShot('e1_assistant_dark');
+  });
+
+  testWidgets('E1 assistant chat in dark mode', (tester) async {
+    await open(tester, _DesignAssistant.withHistory(turns), dark: true);
+    await expectShot('e1_assistant_chat_dark');
+  });
+
+  testWidgets('E1 assistant chat', (tester) async {
+    await open(tester, _DesignAssistant.withHistory(turns), dark: false);
+    await expectShot('e1_assistant_chat');
   });
 }

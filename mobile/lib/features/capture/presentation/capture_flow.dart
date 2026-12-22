@@ -8,7 +8,6 @@ import '../../../core/capture/native_capture_bridge.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../finance/application/finance_providers.dart';
@@ -75,7 +74,10 @@ class CaptureHub extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              LucideIcon(captureIcons[source]!, color: NasehColors.brand600),
+              LucideIcon(
+                captureIcons[source]!,
+                color: NasehPalette.of(context).brandInk,
+              ),
               Expanded(
                 child: Text(
                   captureLabels[source]!,

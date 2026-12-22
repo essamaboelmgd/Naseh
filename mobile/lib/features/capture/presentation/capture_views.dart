@@ -75,10 +75,12 @@ class _BadgeIcon extends StatelessWidget {
     width: 40,
     height: 40,
     decoration: BoxDecoration(
-      color: NasehColors.brand50,
+      color: NasehPalette.of(context).brandSoft,
       borderRadius: BorderRadius.circular(12),
     ),
-    child: Center(child: LucideIcon(icon, color: NasehColors.brand600)),
+    child: Center(
+      child: LucideIcon(icon, color: NasehPalette.of(context).brandInk),
+    ),
   );
 }
 
@@ -129,14 +131,19 @@ class CaptureNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NasehCard(
-    color: NasehColors.brand50,
+    color: NasehPalette.of(context).brandSoft,
     bordered: false,
     padding: const EdgeInsets.all(14),
     child: Row(
       spacing: 10,
       children: [
-        const LucideIcon(Lucide.chat, color: NasehColors.brand600),
-        Expanded(child: Text(message, style: NasehType.body)),
+        LucideIcon(Lucide.chat, color: NasehPalette.of(context).brandInk),
+        Expanded(
+          child: Text(
+            message,
+            style: NasehType.body.copyWith(color: NasehPalette.of(context).ink),
+          ),
+        ),
       ],
     ),
   );
@@ -333,12 +340,14 @@ class _StatusPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      color: NasehColors.brand50,
+      color: NasehPalette.of(context).brandSoft,
       borderRadius: BorderRadius.circular(20),
     ),
     child: Text(
       label,
-      style: NasehType.captionMedium.copyWith(color: NasehColors.brand600),
+      style: NasehType.captionMedium.copyWith(
+        color: NasehPalette.of(context).brandInk,
+      ),
     ),
   );
 }

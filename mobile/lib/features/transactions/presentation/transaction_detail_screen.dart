@@ -13,13 +13,14 @@ import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
+import '../../capture/data/capture_models.dart';
+import '../../capture/presentation/capture_flow.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_sheet.dart';
-import '../../soon/coming_soon_screen.dart';
 import 'refund_sheet.dart';
 import 'transaction_facts.dart';
 
@@ -191,7 +192,7 @@ class _OriginalMessage extends StatelessWidget {
       color: NasehPalette.of(context).soft,
       bordered: false,
       padding: const EdgeInsets.all(14),
-      onTap: () => context.push(SoonFeature.capture.location),
+      onTap: () => openCapture(context, CaptureSource.sms),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,
@@ -212,7 +213,10 @@ class _OriginalMessage extends StatelessWidget {
               ),
             ],
           ),
-          NasehText('قريبًا: رسالة البنك هتظهر هنا.', style: muted),
+          NasehText(
+            'نص الرسالة مش بيتحفظ مع العملية. تقدر تراجع رسايل البنك وتسجّل منها.',
+            style: muted,
+          ),
         ],
       ),
     );

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import '../localization/naseh_localizations.dart';
 
 import '../theme/app_theme.dart';
-import '../theme/tokens.g.dart';
 
 /// The design's panel: white with a hairline, or a soft grey fill.
 class NasehCard extends StatelessWidget {
@@ -67,7 +66,7 @@ class SectionHeader extends StatelessWidget {
             child: NasehText(
               action!,
               style: NasehType.captionMedium.copyWith(
-                color: NasehColors.brand600,
+                color: NasehPalette.of(context).brandInk,
               ),
             ),
           ),

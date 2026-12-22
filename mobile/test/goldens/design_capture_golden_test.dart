@@ -4,6 +4,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/features/capture/data/capture_models.dart';
+import 'package:naseh/features/capture/presentation/capture_flow.dart';
 import 'package:naseh/features/capture/presentation/capture_views.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
 
@@ -104,4 +105,40 @@ void main() {
       );
     });
   }
+
+  for (final key in ['e2_voice', 'e4_review']) {
+    testWidgets('$key in dark mode', (tester) async {
+      usePhoneScreen(tester);
+      const status = FakeViewPadding(top: 86);
+      tester.view
+        ..padding = status
+        ..viewPadding = status;
+      await tester.pumpWidget(
+        testApp(
+          Navigator(
+            onGenerateInitialRoutes: (_, _) => [
+              MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+              MaterialPageRoute<void>(builder: (_) => screens[key]!),
+            ],
+          ),
+          dark: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('design_${key}_dark.png'),
+      );
+    });
+  }
+
+  testWidgets('capture hub with its notice in dark mode', (tester) async {
+    usePhoneScreen(tester);
+    await tester.pumpWidget(testApp(const CaptureHub(), dark: true));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('design_e0_hub_dark.png'),
+    );
+  });
 }

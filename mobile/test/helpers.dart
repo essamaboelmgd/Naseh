@@ -75,29 +75,32 @@ Me testMe({
 );
 
 /// Wraps [child] the way the real app does: Arabic, RTL, Naseh theme.
-Widget testApp(Widget child, {List<Override> overrides = const []}) =>
-    ProviderScope(
-      overrides: [
-        dailyReviewProvider.overrideWith(
-          (ref) async => DailyReview(
-            date: DateTime(2026, 12, 19),
-            streak: 3,
-            days: const [],
-            transactions: const [],
-            reviewed: false,
-          ),
-        ),
-        ...overrides,
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: child,
+Widget testApp(
+  Widget child, {
+  List<Override> overrides = const [],
+  bool dark = false,
+}) => ProviderScope(
+  overrides: [
+    dailyReviewProvider.overrideWith(
+      (ref) async => DailyReview(
+        date: DateTime(2026, 12, 19),
+        streak: 3,
+        days: const [],
+        transactions: const [],
+        reviewed: false,
       ),
-    );
+    ),
+    ...overrides,
+  ],
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: dark ? AppTheme.dark() : AppTheme.light(),
+    locale: const Locale('ar', 'EG'),
+    supportedLocales: const [Locale('ar', 'EG')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    home: child,
+  ),
+);
 
 /// A phone-sized screen, the size the golden images use.
 void usePhoneScreen(WidgetTester tester) {
