@@ -1,5 +1,13 @@
 # Naseh work log
 
+## 2026-12-22 · Claude · Production update, full walkthrough and dark-mode fixes
+
+- **Production.** Backup at `/home/deploy/backups/naseh-2026-12-22-1524.dump`, then pull to `393b65f`, `npm ci`, server build, 4 migrations (`20261222000100`–`400`), restart `naseh-api`, start `naseh-holdings-settle`, `pm2 save`, web swapped from a staging build. Health and web return 200.
+- **Walkthrough.** Mobile app (Flutter web build against a local API) through intro, sign-in, setup and PIN; web app through every user route and every admin page. All pages load with data; record, income, totals and net worth agree.
+- **Fixes.** Setup «فلوسك فين؟» drew bank names and balances in fixed `ink900` on the dark surface. Swept all fixed dark colours: text on themed surfaces now uses the palette, dark hero cards use the new `NasehPalette.deep`, selected chips use `ink`/`onInk`. Removed a ✓ glyph the font lacks from onboarding slide 1. `DeviceBiometrics` also treats `MissingPluginException` as unavailable so PIN setup never hangs.
+- **Docs.** `docs/FULL-JOURNEY.md` is the owner's ordered route through every screen and menu (mobile, web, admin), linked from `MASTER-TESTING.md`.
+- **Verification.** `flutter analyze` clean, format check clean, `flutter test` 565 passed; new golden `design_a9_accounts_dark.png` checked by eye.
+
 ## 2026-12-22 · Claude · Mobile investments, quick account add and app tour
 
 Owner voice notes #8, #9, #23, #28, #32, #35, #39, #40, #41 (mobile part). Release `v0.1.5` (draft, signed APK + AAB) was built from `27eff6a`, before this batch.
