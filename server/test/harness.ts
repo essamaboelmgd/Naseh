@@ -15,6 +15,8 @@ export const SECRET = 's'.repeat(40);
 export class FakeSms implements SmsSender {
   readonly sent: { phone: string; message: string }[] = [];
 
+  constructor(readonly enabled = true) {}
+
   send(phone: string, message: string) {
     this.sent.push({ phone, message });
     return Promise.resolve();
@@ -48,7 +50,7 @@ export function useTestApp(overrides: Record<string, string> = {}, services: Ove
     ...overrides,
   });
   const db = createDatabase(env.DATABASE_URL);
-  const sms = new FakeSms();
+  const sms = new FakeSms(env.NODE_ENV !== 'production' || env.SMS_PROVIDER !== 'none');
   const google = new FakeGoogle();
   const container = createContainer(env, db, createLogger(env), { sms, google, ...services });
   const { app } = createApp(container);

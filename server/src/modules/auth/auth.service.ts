@@ -14,6 +14,7 @@ import type { createAuthMail } from './mail.js';
 
 interface AuthServiceDeps {
   db: Database;
+  runInTransaction: <T>(work: () => Promise<T>) => Promise<T>;
   otp: OtpService;
   sessions: SessionStore;
   tokens: TokenService;
@@ -25,6 +26,7 @@ interface AuthServiceDeps {
 
 export function createAuthService({
   db,
+  runInTransaction,
   otp,
   sessions,
   tokens,
@@ -40,6 +42,39 @@ export function createAuthService({
     return phone;
   }
 
+  async function lockSignInUser(userId: string) {
+    const rows = await db.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM "User" WHERE id = ${userId}::uuid FOR UPDATE
+    `;
+    if (!rows.length) return null;
+    return db.user.findUnique({ where: { id: userId } });
+  }
+
+  function assertSignInAllowed(user: User) {
+    assertDemoAccess(user, demoEnabled);
+    if (user.status === 'SUSPENDED')
+      throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended');
+  }
+
+  async function runOtpSignIn<T>(work: () => Promise<T>): Promise<T> {
+    const result = await runInTransaction(async () => {
+      try {
+        return { kind: 'value' as const, value: await work() };
+      } catch (error) {
+        if (
+          error instanceof AppError &&
+          error.code === 'OTP_INVALID' &&
+          error.details?.remainingAttempts !== undefined
+        ) {
+          return { kind: 'invalid-otp' as const, error };
+        }
+        throw error;
+      }
+    });
+    if (result.kind === 'invalid-otp') throw result.error;
+    return result.value;
+  }
+
   async function issue(
     user: User,
     userAgent: string | undefined,
@@ -47,9 +82,7 @@ export function createAuthService({
     totp?: string,
     factorVerified = false,
   ) {
-    assertDemoAccess(user, demoEnabled);
-    if (user.status === 'SUSPENDED')
-      throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended');
+    assertSignInAllowed(user);
     if (user.totpEnabledAt && !factorVerified) await credentials.consume(user.id, totp);
     const authenticatedAt = new Date();
     const [accessToken, refreshToken] = await Promise.all([
@@ -83,42 +116,54 @@ export function createAuthService({
     totp?: string,
   ) {
     const phone = requirePhone(phoneInput);
-    const existing = await db.user.findUnique({ where: { phone } });
-    if (existing?.totpEnabledAt && !totp)
-      throw new AppError('TOTP_REQUIRED', 'Enter your authenticator code');
-    await otp.verify(
-      phone,
-      code,
-      existing?.totpEnabledAt ? () => credentials.consume(existing.id, totp) : undefined,
-    );
+    return runOtpSignIn(async () => {
+      let existing = await db.user.findUnique({ where: { phone } });
+      if (existing) {
+        existing = await lockSignInUser(existing.id);
+      }
+      if (existing?.totpEnabledAt && !totp)
+        throw new AppError('TOTP_REQUIRED', 'Enter your authenticator code');
+      await otp.verify(
+        phone,
+        code,
+        existing?.totpEnabledAt ? () => credentials.consume(existing.id, totp) : undefined,
+      );
 
-    const user =
-      existing ??
-      (await db.user.create({ data: { phone, categories: defaultCategoriesCreate() } }));
-    return issue(user, userAgent, !existing, totp, Boolean(existing?.totpEnabledAt));
+      const user =
+        existing ??
+        (await db.user.create({ data: { phone, categories: defaultCategoriesCreate() } }));
+      return issue(user, userAgent, !existing, totp, Boolean(existing?.totpEnabledAt));
+    });
   }
 
   async function signInWithGoogle(idToken: string, userAgent?: string, totp?: string) {
     const identity = await google.verify(idToken);
+    return runInTransaction(async () => {
+      const linked = await db.identity.findUnique({
+        where: { provider_subject: { provider: 'GOOGLE', subject: identity.subject } },
+        include: { user: true },
+      });
+      if (linked) {
+        const user = await lockSignInUser(linked.user.id);
+        if (!user) throw new AppError('UNAUTHENTICATED', 'Google account is unavailable');
+        return issue(user, userAgent, false, totp);
+      }
 
-    const linked = await db.identity.findUnique({
-      where: { provider_subject: { provider: 'GOOGLE', subject: identity.subject } },
-      include: { user: true },
+      const email = identity.emailVerified ? identity.email : null;
+      let byEmail = email ? await db.user.findUnique({ where: { email } }) : null;
+      if (byEmail) byEmail = await lockSignInUser(byEmail.id);
+      const user =
+        byEmail ??
+        (await db.user.create({
+          data: { email, name: identity.name, categories: defaultCategoriesCreate() },
+        }));
+
+      const session = await issue(user, userAgent, !byEmail, totp);
+      await db.identity.create({
+        data: { userId: user.id, provider: 'GOOGLE', subject: identity.subject },
+      });
+      return session;
     });
-    if (linked) return issue(linked.user, userAgent, false, totp);
-
-    const email = identity.emailVerified ? identity.email : null;
-    const byEmail = email ? await db.user.findUnique({ where: { email } }) : null;
-    const user =
-      byEmail ??
-      (await db.user.create({
-        data: { email, name: identity.name, categories: defaultCategoriesCreate() },
-      }));
-
-    await db.identity.create({
-      data: { userId: user.id, provider: 'GOOGLE', subject: identity.subject },
-    });
-    return issue(user, userAgent, !byEmail, totp);
   }
 
   const normalizeEmail = (email: string) => email.trim().toLowerCase();
@@ -134,20 +179,23 @@ export function createAuthService({
     totp?: string,
   ) {
     const email = normalizeEmail(emailInput);
-    const existing = await db.user.findUnique({ where: { email } });
-    if (existing?.totpEnabledAt && !totp)
-      throw new AppError('TOTP_REQUIRED', 'Enter your authenticator code');
-    await otp.verify(
-      `email:${email}`,
-      code,
-      existing?.totpEnabledAt ? () => credentials.consume(existing.id, totp) : undefined,
-    );
-    const user =
-      existing ??
-      (await db.user.create({
-        data: { email, categories: defaultCategoriesCreate() },
-      }));
-    return issue(user, userAgent, !existing, totp, Boolean(existing?.totpEnabledAt));
+    return runOtpSignIn(async () => {
+      let existing = await db.user.findUnique({ where: { email } });
+      if (existing) existing = await lockSignInUser(existing.id);
+      if (existing?.totpEnabledAt && !totp)
+        throw new AppError('TOTP_REQUIRED', 'Enter your authenticator code');
+      await otp.verify(
+        `email:${email}`,
+        code,
+        existing?.totpEnabledAt ? () => credentials.consume(existing.id, totp) : undefined,
+      );
+      const user =
+        existing ??
+        (await db.user.create({
+          data: { email, categories: defaultCategoriesCreate() },
+        }));
+      return issue(user, userAgent, !existing, totp, Boolean(existing?.totpEnabledAt));
+    });
   }
   async function signInWithPassword(
     identifier: string,
@@ -157,14 +205,23 @@ export function createAuthService({
   ) {
     const email = identifier.includes('@') ? normalizeEmail(identifier) : null;
     const phone = email ? null : normalizeMobile(identifier);
-    const user = email
-      ? await db.user.findUnique({ where: { email } })
-      : phone
-        ? await db.user.findUnique({ where: { phone } })
-        : null;
-    if (!(await checkPassword(password, user?.passwordHash ?? null)) || !user)
-      throw new AppError('UNAUTHENTICATED', 'Invalid sign-in credentials');
-    return issue(user, userAgent, false, totp);
+    return runInTransaction(async () => {
+      const user = email
+        ? await db.user.findUnique({ where: { email } })
+        : phone
+          ? await db.user.findUnique({ where: { phone } })
+          : null;
+      if (!(await checkPassword(password, user?.passwordHash ?? null)) || !user)
+        throw new AppError('UNAUTHENTICATED', 'Invalid sign-in credentials');
+      const current = await lockSignInUser(user.id);
+      if (
+        !current ||
+        (current.passwordHash !== user.passwordHash &&
+          !(await checkPassword(password, current.passwordHash)))
+      )
+        throw new AppError('UNAUTHENTICATED', 'Invalid sign-in credentials');
+      return issue(current, userAgent, false, totp);
+    });
   }
   function requireRecent(authTime: number) {
     const age = Date.now() - authTime;
@@ -258,7 +315,13 @@ export function createAuthService({
   }
 
   return {
-    providers: () => ({ phone: true, google: google.enabled, apple: false }),
+    providers: () => ({
+      phone: otp.phoneEnabled,
+      email: mail.enabled,
+      password: true,
+      google: google.enabled,
+      apple: false,
+    }),
     requestCode,
     signInWithPhone,
     signInWithGoogle,

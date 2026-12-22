@@ -10,20 +10,24 @@ function fakeLogger() {
 describe('createSmsSender', () => {
   it('refuses to send in production until a provider is wired', async () => {
     const { logger } = fakeLogger();
-    await expect(createSmsSender('production', logger).send('+201012345678', 'x')).rejects.toThrow(
-      'No SMS provider',
-    );
+    const sender = createSmsSender('production', logger);
+    expect(sender.enabled).toBe(false);
+    await expect(sender.send('+201012345678', 'x')).rejects.toThrow('No SMS provider');
   });
 
   it('writes the message to the log when production is set to log for testing', async () => {
     const { logger, info } = fakeLogger();
-    await createSmsSender('production', logger, 'log').send('+201012345678', 'code 123456');
+    const sender = createSmsSender('production', logger, 'log');
+    expect(sender.enabled).toBe(true);
+    await sender.send('+201012345678', 'code 123456');
     expect(info).toHaveBeenCalledOnce();
   });
 
   it('logs in development without any setting', async () => {
     const { logger, info } = fakeLogger();
-    await createSmsSender('development', logger).send('+201012345678', 'code 123456');
+    const sender = createSmsSender('development', logger);
+    expect(sender.enabled).toBe(true);
+    await sender.send('+201012345678', 'code 123456');
     expect(info).toHaveBeenCalledOnce();
   });
 });

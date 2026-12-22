@@ -208,6 +208,12 @@ describe('google sign-in', () => {
 
   it('reports which providers are enabled', async () => {
     const response = await http.get('/v1/auth/providers').expect(200);
-    expect(response.body).toEqual({ phone: true, google: true, apple: false });
+    expect(response.body).toEqual({
+      phone: true,
+      email: false,
+      password: true,
+      google: true,
+      apple: false,
+    });
   });
 });

@@ -6,6 +6,8 @@ export type ClientOptions = {
 
 export type AuthProviders = {
     phone: boolean;
+    email: boolean;
+    password: boolean;
     google: boolean;
     apple: boolean;
 };

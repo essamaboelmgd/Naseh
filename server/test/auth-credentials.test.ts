@@ -3,10 +3,16 @@ import { totpAt } from '../src/modules/auth/credentials.js';
 import { useTestApp } from './harness.js';
 
 const mailCodes = new Map<string, string>();
-const { http, db, sms, signIn } = useTestApp(
-  { DEMO_OTP_CODE: '111111', TOTP_ENCRYPTION_KEY: 'a'.repeat(64) },
+const { http, db, sms, google, signIn } = useTestApp(
+  {
+    DEMO_OTP_CODE: '111111',
+    TOTP_ENCRYPTION_KEY: 'a'.repeat(64),
+    SMTP_HOST: 'smtp.example.test',
+    SMTP_FROM: 'auth@example.test',
+  },
   {
     mail: {
+      enabled: true,
       sendCode(email, code) {
         mailCodes.set(email, code);
         return Promise.resolve();
@@ -16,6 +22,17 @@ const { http, db, sms, signIn } = useTestApp(
 );
 
 describe('password, email and authenticator', () => {
+  it('reports email sign-in when the mail sender is configured', async () => {
+    const response = await http.get('/v1/auth/providers').expect(200);
+    expect(response.body).toEqual({
+      phone: true,
+      email: true,
+      password: true,
+      google: true,
+      apple: false,
+    });
+  });
+
   it('sets a password after recent verification and signs in with it', async () => {
     const session = await signIn();
     await http
@@ -144,5 +161,80 @@ describe('password, email and authenticator', () => {
       .post('/v1/auth/otp/verify')
       .send({ phone: '01012345678', code, totp: totpAt(setup.body.secret as string, step) })
       .expect(200);
+  });
+
+  it('does not link Google before an existing account passes TOTP', async () => {
+    const session = await signIn();
+    const email = 'google-totp@example.test';
+    await db.user.update({ where: { id: session.user.id }, data: { email } });
+    const setup = await http
+      .post('/v1/auth/totp/setup')
+      .set('Authorization', session.bearer)
+      .expect(200);
+    const step = BigInt(Math.floor(Date.now() / 30_000));
+    await http
+      .post('/v1/auth/totp/enable')
+      .set('Authorization', session.bearer)
+      .send({ code: totpAt(setup.body.secret as string, step - 1n) })
+      .expect(200);
+
+    const idToken = 'token-google-existing-user-0001';
+    google.identities.set(idToken, {
+      subject: 'google-totp-user',
+      email,
+      emailVerified: true,
+      name: 'Existing user',
+    });
+
+    const missing = await http.post('/v1/auth/google').send({ idToken }).expect(401);
+    expect(missing.body.error.code).toBe('TOTP_REQUIRED');
+    const wrong = await http
+      .post('/v1/auth/google')
+      .send({ idToken, totp: '000000' })
+      .expect(400);
+    expect(wrong.body.error.code).toBe('OTP_INVALID');
+    expect(await db.identity.count()).toBe(0);
+    expect(await db.user.count()).toBe(1);
+
+    const accepted = await http
+      .post('/v1/auth/google')
+      .send({ idToken, totp: totpAt(setup.body.secret as string, step) })
+      .expect(200);
+    expect(accepted.body.user.id).toBe(session.user.id);
+    expect(await db.identity.count()).toBe(1);
+  });
+
+  it('consumes phone code and TOTP together during concurrent sign-in attempts', async () => {
+    const session = await signIn();
+    const setup = await http
+      .post('/v1/auth/totp/setup')
+      .set('Authorization', session.bearer)
+      .expect(200);
+    const step = BigInt(Math.floor(Date.now() / 30_000));
+    await http
+      .post('/v1/auth/totp/enable')
+      .set('Authorization', session.bearer)
+      .send({ code: totpAt(setup.body.secret as string, step - 1n) })
+      .expect(200);
+    await db.otpChallenge.updateMany({
+      where: { phone: '+201012345678' },
+      data: { createdAt: new Date(Date.now() - 61_000) },
+    });
+    await http.post('/v1/auth/otp/request').send({ phone: '01012345678' }).expect(200);
+    const code = sms.lastCode('+201012345678');
+    const attempts = [
+      { step, totp: totpAt(setup.body.secret as string, step) },
+      { step: step + 1n, totp: totpAt(setup.body.secret as string, step + 1n) },
+    ];
+    const responses = await Promise.all(
+      attempts.map(({ totp }) =>
+        http.post('/v1/auth/otp/verify').send({ phone: '01012345678', code, totp }),
+      ),
+    );
+    const successfulIndex = responses.findIndex((response) => response.status === 200);
+    expect(successfulIndex).not.toBe(-1);
+    expect(responses.filter((response) => response.status === 200)).toHaveLength(1);
+    const user = await db.user.findUniqueOrThrow({ where: { id: session.user.id } });
+    expect(user.totpLastStep).toBe(attempts[successfulIndex]?.step);
   });
 });

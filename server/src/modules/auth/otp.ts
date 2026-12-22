@@ -121,7 +121,7 @@ export function createOtpService({ db, sms, pepper, fixedCode, demoCode }: OtpOp
     if (consumed.count === 0) throw new AppError('OTP_EXPIRED', 'The code was already used');
   }
 
-  return { request, requestFor, verify };
+  return { request, requestFor, verify, phoneEnabled: sms.enabled || Boolean(demoCode) };
 }
 
 export type OtpService = ReturnType<typeof createOtpService>;

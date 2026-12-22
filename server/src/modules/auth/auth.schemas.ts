@@ -53,5 +53,11 @@ export const authSession = z
   .meta({ id: 'AuthSession' });
 
 export const providersSchema = z
-  .object({ phone: z.boolean(), google: z.boolean(), apple: z.boolean() })
+  .object({
+    phone: z.boolean(),
+    email: z.boolean(),
+    password: z.boolean(),
+    google: z.boolean(),
+    apple: z.boolean(),
+  })
   .meta({ id: 'AuthProviders' });

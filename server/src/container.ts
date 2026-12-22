@@ -130,6 +130,7 @@ export function createContainer(
     tokens,
     auth: createAuthService({
       db,
+      runInTransaction: (work) => scope.run(() => work()),
       otp,
       sessions,
       tokens,

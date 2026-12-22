@@ -14,6 +14,7 @@ export function createAuthMail(env: Env) {
       })
     : null;
   return {
+    enabled: configured,
     async sendCode(email: string, code: string) {
       if (!transport) throw new AppError('PROVIDER_DISABLED', 'Email sign-in is not configured');
       try {

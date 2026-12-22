@@ -24,6 +24,12 @@
           "phone": {
             "type": "boolean"
           },
+          "email": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "boolean"
+          },
           "google": {
             "type": "boolean"
           },
@@ -33,6 +39,8 @@
         },
         "required": [
           "phone",
+          "email",
+          "password",
           "google",
           "apple"
         ]
