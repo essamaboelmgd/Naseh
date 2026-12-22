@@ -1,17 +1,22 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getAdminAudit,
+  getAdminInvestmentTypes,
   getAdminOverview,
   getAdminUsers,
   getAdminUsersById,
+  patchAdminInvestmentTypesById,
   patchAdminPlansByCode,
   patchAdminUsersById,
+  postAdminInvestmentTypes,
   postAdminUsersByIdSubscription,
   unwrap,
   type AdminUserDetail,
+  type CreateInvestmentType,
   type GetAdminUsersData,
   type GrantSubscription,
   type PatchAdminPlansByCodeData,
+  type UpdateInvestmentType,
 } from '@/lib/api/client';
 
 export type UserFilters = NonNullable<GetAdminUsersData['query']>;
@@ -80,6 +85,37 @@ export function useUpdatePlan() {
     }) => unwrap(patchAdminPlansByCode({ path: { code }, body })),
     onSuccess: (data) => {
       queryClient.setQueryData(['plans'], data);
+    },
+  });
+}
+
+export const investmentTypeKeys = { all: ['admin', 'investment-types'] as const };
+
+export const useInvestmentTypes = () =>
+  useQuery({
+    queryKey: investmentTypeKeys.all,
+    queryFn: () => unwrap(getAdminInvestmentTypes()),
+  });
+
+export function useCreateInvestmentType() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateInvestmentType) => unwrap(postAdminInvestmentTypes({ body })),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: investmentTypeKeys.all });
+      await queryClient.invalidateQueries({ queryKey: ['investment-types'] });
+    },
+  });
+}
+
+export function useUpdateInvestmentType() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateInvestmentType }) =>
+      unwrap(patchAdminInvestmentTypesById({ path: { id }, body })),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: investmentTypeKeys.all });
+      await queryClient.invalidateQueries({ queryKey: ['investment-types'] });
     },
   });
 }

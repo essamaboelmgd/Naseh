@@ -1,6 +1,6 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AreaChart } from '@/features/finance/AreaChart';
 import type { Dashboard } from '@/lib/api/client';
@@ -9,10 +9,11 @@ import { formatAmount, formatCount } from '@/lib/format';
 import { useBalancesHidden } from '@/features/settings/preferences';
 import { DailyOverview } from './DailyOverview';
 
-type View = 'spending' | 'income';
+type View = 'overview' | 'spending' | 'income';
 
 const TABS = [
-  { view: 'spending', label: 'نظرة عامة' },
+  { view: 'overview', label: 'نظرة عامة' },
+  { view: 'spending', label: 'الصرف' },
   { view: 'income', label: 'الدخل' },
 ] as const;
 
@@ -31,11 +32,15 @@ const tabClass = (active: boolean) =>
 
 export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
   const { t: tr, dates, currency: currencyName, locale } = useTranslation();
-  const [view, setView] = useState<View>('spending');
+  const [view, setView] = useState<View>('overview');
   const hidden = useBalancesHidden();
   const { period, daily, currency } = dashboard;
-  const figures = dashboard[view];
-  const title = tr(view === 'spending' ? 'صرفك الشهر ده' : 'دخلك الشهر ده');
+  const overview = view === 'overview';
+  const total = overview ? dashboard.net.total : dashboard[view].total;
+  const title = tr(
+    overview ? 'صافي الشهر ده' : view === 'spending' ? 'صرفك الشهر ده' : 'دخلك الشهر ده',
+  );
+  const trend = daily.map((day) => (overview ? day.income - day.spending : day[view]));
   const last = daily.at(-1);
 
   return (
@@ -68,13 +73,23 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
         <p className="text-body-strong text-white/85">{title}</p>
         <p className="tabular flex items-baseline gap-2.5 font-bold">
           <span dir="ltr" className="text-[48px] leading-[1.1] tracking-[-0.02em] lg:text-[64px]">
-            {hidden ? '••••' : formatAmount(figures.total)}
+            {hidden ? '••••' : formatAmount(total)}
           </span>
           <span className="text-h2 text-white/85">{currencyName(currency)}</span>
         </p>
-        {!hidden && (
+        {!hidden && overview && (
+          <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+            <Flow icon={<ArrowDownLeft className="size-3.5" aria-hidden />} label={tr('الدخل')}>
+              {formatAmount(dashboard.income.total)}
+            </Flow>
+            <Flow icon={<ArrowUpRight className="size-3.5" aria-hidden />} label={tr('الصرف')}>
+              {formatAmount(dashboard.spending.total)}
+            </Flow>
+          </div>
+        )}
+        {!hidden && view !== 'overview' && (
           <Change
-            percent={figures.changePercent}
+            percent={dashboard[view].changePercent}
             previous={dates.monthName(
               new Date(new Date(period.start).getTime() - 86_400_000).toISOString(),
             )}
@@ -86,7 +101,7 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
         <AreaChart
           variant="onBrand"
           className="h-[96px] w-full lg:mt-auto lg:h-[150px]"
-          values={daily.map((day) => day[view])}
+          values={trend}
           label={
             locale === 'en'
               ? `${title}, running total by day`
@@ -102,6 +117,18 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
       )}
       <DailyOverview daily={daily} currency={currency} />
     </section>
+  );
+}
+
+function Flow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <span className="flex items-center gap-1 rounded-pill bg-white/20 px-2.5 py-[5px] text-caption-medium">
+      {icon}
+      {label}
+      <span dir="ltr" className="tabular">
+        {children}
+      </span>
+    </span>
   );
 }
 

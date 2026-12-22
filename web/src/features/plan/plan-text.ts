@@ -9,12 +9,16 @@ export const BUCKET_LABEL: Record<BucketKey, { title: string; note: string }> = 
   ESSENTIALS: { title: 'ضروريات', note: 'إيجار، فواتير، مواصلات، أكل البيت' },
   WANTS: { title: 'رغبات', note: 'خروج، طلبات، تسوق، اشتراكات' },
   SAVINGS: { title: 'ادخار واستثمار', note: 'طوارئ، أهداف، شهادات' },
+  INVESTMENTS: { title: 'استثمار', note: 'دهب، صناديق، شهادات، أسهم' },
+  DEBTS: { title: 'سداد ديون', note: 'أقساط وسلف عليك' },
 };
 
 export const BUCKET_BAR: Record<BucketKey, string> = {
   ESSENTIALS: 'bg-info-500',
   WANTS: 'bg-pink-500',
   SAVINGS: 'bg-brand-500',
+  INVESTMENTS: 'bg-violet-500',
+  DEBTS: 'bg-warning-500',
 };
 
 export const COMPONENT_LABEL: Record<HealthComponent['key'], string> = {

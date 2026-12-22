@@ -316,6 +316,12 @@ export const router = createBrowserRouter([
             }),
           },
           {
+            path: 'investment-types',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/InvestmentTypesPage')).InvestmentTypesPage,
+            }),
+          },
+          {
             path: 'audit',
             lazy: async () => ({
               Component: (await import('@/features/admin/AuditPage')).AuditPage,

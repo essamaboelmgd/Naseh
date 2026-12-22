@@ -1,11 +1,14 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Globe, Shield } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Logo, LogoMark } from '@/components/ui/Logo';
 import { BrandPanel } from './BrandPanel';
 import { CodeStep } from './CodeStep';
 import { CredentialsStep, type CredentialMethod } from './CredentialsStep';
+import { loadSignInMethods } from './auth-methods-api';
+import { PhonePasswordStep } from './PhonePasswordStep';
 import { PhoneStep } from './PhoneStep';
 import { SignInOptions } from './SignInOptions';
 
@@ -37,6 +40,9 @@ function Welcome() {
 export function SignInPage() {
   const { t: tr } = useTranslation();
   const [step, setStep] = useState<Step>({ name: 'phone' });
+  const [useCode, setUseCode] = useState(false);
+  const methods = useQuery({ queryKey: ['auth-providers'], queryFn: loadSignInMethods });
+  const passwordOnly = methods.data?.phoneSignUp === 'password' && !useCode;
 
   return (
     <div className="min-h-dvh bg-bg-canvas lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:bg-bg-surface">
@@ -56,11 +62,26 @@ export function SignInPage() {
           <div className="flex flex-col gap-6">
             <Welcome />
             <div className="lg:mt-4">
-              <PhoneStep
-                onSent={(phone, resendInSeconds) => {
-                  setStep({ name: 'code', phone, resendAt: Date.now() + resendInSeconds * 1000 });
-                }}
-              />
+              {passwordOnly ? (
+                <div className="flex flex-col gap-3">
+                  <PhonePasswordStep />
+                  {methods.data?.phone && (
+                    <button
+                      type="button"
+                      onClick={() => setUseCode(true)}
+                      className="self-start text-caption-medium text-brand-600 hover:underline"
+                    >
+                      {tr('عندي كود دخول')}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <PhoneStep
+                  onSent={(phone, resendInSeconds) => {
+                    setStep({ name: 'code', phone, resendAt: Date.now() + resendInSeconds * 1000 });
+                  }}
+                />
+              )}
             </div>
             <div className="lg:-mt-2">
               <SignInOptions onMethod={(method) => setStep({ name: 'credentials', method })} />

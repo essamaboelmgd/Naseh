@@ -34,7 +34,7 @@ export function Money({
 }: MoneyProps) {
   const hidden = useBalancesHidden();
   const { currency: currencyName } = useTranslation();
-  const tone = signed && value > 0 ? 'text-brand-600' : '';
+  const tone = !signed ? '' : value > 0 ? 'text-brand-600' : value < 0 ? 'text-danger-600' : '';
   return (
     <span
       className={cn('tabular inline-flex items-baseline gap-1 whitespace-nowrap', tone, className)}

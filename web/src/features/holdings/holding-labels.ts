@@ -24,6 +24,7 @@ export const KIND_LABEL: Record<HoldingKind, string> = {
   CRYPTO: 'عملة رقمية',
   CERTIFICATE: 'شهادة',
   FUND: 'صندوق استثمار',
+  YIELD_PRODUCT: 'منتج عائد',
   REAL_ESTATE: 'عقار',
   OTHER: 'أصل تاني',
 };
@@ -34,6 +35,7 @@ export const KIND_ICON: Record<HoldingKind, LucideIcon> = {
   CRYPTO: Bitcoin,
   CERTIFICATE: ShieldCheck,
   FUND: Layers,
+  YIELD_PRODUCT: Landmark,
   REAL_ESTATE: House,
   OTHER: Gem,
 };
@@ -44,6 +46,7 @@ export const KIND_TONE: Record<HoldingKind, Tone> = {
   CRYPTO: 'amber',
   CERTIFICATE: 'green',
   FUND: 'violet',
+  YIELD_PRODUCT: 'green',
   REAL_ESTATE: 'teal',
   OTHER: 'gray',
 };

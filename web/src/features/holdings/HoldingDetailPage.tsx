@@ -24,6 +24,7 @@ const PAYOUT_LABEL = {
   SEMI_ANNUAL: 'كل 6 شهور',
   ANNUAL: 'كل سنة',
   AT_MATURITY: 'في الآخر',
+  DAILY: 'كل يوم',
 } as const;
 
 function Fact({ label, value }: { label: string; value: string }) {

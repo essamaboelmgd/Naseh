@@ -127,6 +127,10 @@ export function initialHoldingState(
   };
 }
 
+/** The web form only creates hand-valued assets here; yield products are added from the app. */
+const manualKind = (kind: Holding['kind']): 'FUND' | 'REAL_ESTATE' | 'OTHER' =>
+  kind === 'FUND' || kind === 'REAL_ESTATE' ? kind : 'OTHER';
+
 const hasQuantity = (kind: Holding['kind']) =>
   kind === 'GOLD' || kind === 'STOCK' || kind === 'CRYPTO';
 
@@ -225,7 +229,7 @@ export function toCreateBody(
       };
     default:
       return {
-        kind: state.kind,
+        kind: manualKind(state.kind),
         name: state.name.trim(),
         manualValue: parseCost(state.manualValue) ?? 0,
         ...(state.cost.trim() ? { totalCost: parseCost(state.cost, true) ?? 0 } : {}),

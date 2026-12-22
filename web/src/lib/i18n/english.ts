@@ -1,5 +1,33 @@
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
+منتج عائد|Yield product
+كل يوم|Every day
+أنواع الاستثمار|Investment types
+الأنواع دي بتظهر للمستخدمين لما يضيفوا استثمار. أي تغيير بيتسجل في السجل.|Users see these types when they add an investment. Every change is recorded in the log.
+عدّل|Edit
+عائد|Yield
+أخرى|Other
+شهادة أو وديعة بنكية|Bank certificate or deposit
+منتج عائد على المنصة|Platform yield product
+كل 3 شهور|Every 3 months
+كل 6 شهور|Every 6 months
+في الاستحقاق|At maturity
+يومي|Daily
+طرق صرف العائد|Yield payout options
+نسبة العائد الافتراضية (%)|Default yield rate (%)
+الاسم بالعربي|Name in Arabic
+الاسم بالإنجليزي|Name in English
+اكتب الاسم بالعربي والإنجليزي.|Enter the name in Arabic and English.
+اكتب نسبة بين 0 و100، أو سيبها فاضية.|Enter a rate between 0 and 100, or leave it empty.
+نوع جديد|New type
+ضيف النوع|Add type
+تعديل نوع الاستثمار|Edit investment type
+تعديل مستخدم|User updated
+تفعيل خطة|Plan granted
+تعديل خطة|Plan updated
+تحديث أسعار|Prices updated
+إضافة نوع استثمار|Investment type added
+تعديل نوع استثمار|Investment type updated
 تخصيص نسب الخطة|Customize plan percentages
 خصص نسبة من المرتب للادخار|Set aside a share of your salary for savings
 نسبة الاستثمار من الادخار|Investment share of savings
@@ -10,6 +38,8 @@ const copy = `
 صندوق استثمار|Investment fund
 صناديق استثمار|Investment funds
 قيم اليوم المختار|Amounts for the selected day
+صافي الشهر ده|Net this month
+الدخل والصرف يوم بيوم|Income and spending by day
 ربط طرق الدخول|Link sign-in methods
 ربط الإيميل|Link email
 ربط رقم الموبايل|Link phone number

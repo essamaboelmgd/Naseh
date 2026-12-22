@@ -68,6 +68,7 @@ const REASONS: Record<string, string> = {
   BEFORE_START: 'تاريخ الاستحقاق لازم يكون بعد تاريخ البداية.',
   TOO_LONG: 'الشهادة مدتها أقصاها 20 سنة.',
   EXCEEDS_HELD: 'مش معاك كمية بالحجم ده تبيعها.',
+  PHONE_OTP_REQUIRED: 'اطلب كود على رقمك الأول عشان تعمل الحساب.',
   INVALID: 'الكمية مش مظبوطة للنوع ده.',
 };
 
@@ -77,6 +78,7 @@ const MESSAGES: Record<string, string> = {
   PLAN_LIMIT_REACHED: 'خطتك الحالية مش بتسمح بده. جرّب بريميوم.',
   NETWORK: 'مفيش اتصال. اتأكد من النت وجرّب تاني.',
   RATE_LIMITED: 'استنى شوية وجرّب تاني.',
+  SIGN_IN_LOCKED: 'جرّبت كتير. استنى شوية وجرّب تاني.',
   OTP_INVALID: 'الكود غلط.',
   OTP_EXPIRED: 'الكود خلص وقته. اطلب كود جديد.',
   OTP_LOCKED: 'جرّبت كتير. اطلب كود جديد.',
@@ -88,11 +90,18 @@ const MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: 'بيانات الدخول غير صحيحة أو الجلسة انتهت.',
 };
 
+function lockedMessage(seconds: unknown) {
+  if (typeof seconds !== 'number') return 'جرّبت كتير. استنى شوية وجرّب تاني.';
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  return `جرّبت كتير. استنى ${minutes === 1 ? 'دقيقة' : `${minutes} دقيقة`} وجرّب تاني.`;
+}
+
 export function messageFor(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === 'RATE_LIMITED' && typeof error.details?.retryAfterSeconds === 'number') {
       return `استنى ${error.details.retryAfterSeconds} ثانية وجرّب تاني.`;
     }
+    if (error.code === 'SIGN_IN_LOCKED') return lockedMessage(error.details?.retryAfterSeconds);
     const reason =
       typeof error.details?.reason === 'string' ? REASONS[error.details.reason] : undefined;
     if (reason) return reason;

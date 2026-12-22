@@ -22,6 +22,23 @@ describe('api errors', () => {
     expect(messageFor(new Error('boom'))).toBe('حصلت مشكلة. جرّب تاني.');
   });
 
+  it('tells a locked-out user how many minutes to wait', () => {
+    const locked = (seconds: number) =>
+      messageFor(new ApiError(429, 'SIGN_IN_LOCKED', '', { retryAfterSeconds: seconds }));
+    expect(locked(900)).toBe('جرّبت كتير. استنى 15 دقيقة وجرّب تاني.');
+    expect(locked(61)).toBe('جرّبت كتير. استنى 2 دقيقة وجرّب تاني.');
+    expect(locked(5)).toBe('جرّبت كتير. استنى دقيقة وجرّب تاني.');
+    expect(messageFor(new ApiError(429, 'SIGN_IN_LOCKED', ''))).toBe(
+      'جرّبت كتير. استنى شوية وجرّب تاني.',
+    );
+  });
+
+  it('explains that a phone needs a code once SMS works', () => {
+    expect(
+      messageFor(new ApiError(403, 'FORBIDDEN', '', { reason: 'PHONE_OTP_REQUIRED' })),
+    ).toContain('كود');
+  });
+
   it('unwraps data and throws on errors', async () => {
     const ok = new Response(null, { status: 200 });
     await expect(unwrap(Promise.resolve({ data: { a: 1 }, response: ok }))).resolves.toEqual({

@@ -2,6 +2,7 @@ import { client } from '@/lib/api/generated/client.gen';
 import {
   postAuthLinkEmail,
   postAuthLinkGoogle,
+  getAuthProviders,
   postAuthLinkPhone,
   unwrap,
   type AuthSession,
@@ -53,3 +54,13 @@ export const linkEmail = (email: string, code: string) =>
 
 export const linkPhone = (phone: string, code: string) =>
   unwrap(postAuthLinkPhone({ body: { phone, code } }));
+
+export const registerWithPhone = (phone: string, password: string) =>
+  unwrap(
+    client.post<{ 200: AuthSession }>({
+      url: '/v1/auth/password/register',
+      body: { phone, password },
+    }),
+  );
+
+export const loadSignInMethods = () => unwrap(getAuthProviders());

@@ -44,7 +44,9 @@ test('a user adds accounts, records money and finds it again', async ({ page }, 
   await dialog.getByRole('button', { name: 'سجّل', exact: true }).click();
   await expect(dialog).toBeHidden();
 
-  await expect(page.getByText('صرفك الشهر ده')).toBeVisible();
+  await expect(page.getByTestId('net-panel')).toContainText('185');
+  await expect(page.getByTestId('daily-flow-chart').first()).toBeVisible();
+  await expect(page.getByTestId('daily-flow-readout').first()).toContainText('185');
   await expect(page.getByText('طلبات').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'dashboard', info.project.name);
