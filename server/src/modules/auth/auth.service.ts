@@ -1,5 +1,6 @@
 import type { Database } from '../../lib/prisma.js';
 import type { User } from '../../generated/prisma/client.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { normalizeMobile } from '../../lib/phone.js';
 import { presentUser } from '../users/users.presenter.js';
@@ -11,6 +12,16 @@ import type { TokenService } from './tokens.js';
 import { assertDemoAccess } from './demo-access.js';
 import { checkPassword, hashPassword, type createCredentialsService } from './credentials.js';
 import type { createAuthMail } from './mail.js';
+import { createSignInLockout, lockoutKey } from './lockout.js';
+
+class InvalidCredentialsError extends AppError {
+  constructor() {
+    super('UNAUTHENTICATED', 'Invalid sign-in credentials');
+  }
+}
+
+const isUniqueViolation = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
 interface AuthServiceDeps {
   db: Database;
@@ -35,6 +46,7 @@ export function createAuthService({
   mail,
   demoEnabled,
 }: AuthServiceDeps) {
+  const lockout = createSignInLockout(db);
   function requirePhone(input: string) {
     const phone = normalizeMobile(input);
     if (!phone)
@@ -138,6 +150,20 @@ export function createAuthService({
 
   async function signInWithGoogle(idToken: string, userAgent?: string, totp?: string) {
     const identity = await google.verify(idToken);
+    const attempt = () => signInWithVerifiedGoogle(identity, userAgent, totp);
+    try {
+      return await attempt();
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      return attempt();
+    }
+  }
+
+  async function signInWithVerifiedGoogle(
+    identity: Awaited<ReturnType<IdTokenVerifier['verify']>>,
+    userAgent?: string,
+    totp?: string,
+  ) {
     return runInTransaction(async () => {
       const linked = await db.identity.findUnique({
         where: { provider_subject: { provider: 'GOOGLE', subject: identity.subject } },
@@ -169,7 +195,12 @@ export function createAuthService({
   const normalizeEmail = (email: string) => email.trim().toLowerCase();
   async function requestEmail(emailInput: string) {
     const email = normalizeEmail(emailInput);
-    const result = await otp.requestFor(`email:${email}`, (code) => mail.sendCode(email, code));
+    const account = await db.user.findUnique({ where: { email }, select: { status: true } });
+    const send =
+      account?.status === 'SUSPENDED'
+        ? () => Promise.resolve()
+        : (code: string) => mail.sendCode(email, code);
+    const result = await otp.requestFor(`email:${email}`, send);
     return { expiresInSeconds: result.expiresInSeconds, resendInSeconds: result.resendInSeconds };
   }
   async function signInWithEmail(
@@ -205,23 +236,33 @@ export function createAuthService({
   ) {
     const email = identifier.includes('@') ? normalizeEmail(identifier) : null;
     const phone = email ? null : normalizeMobile(identifier);
-    return runInTransaction(async () => {
-      const user = email
-        ? await db.user.findUnique({ where: { email } })
-        : phone
-          ? await db.user.findUnique({ where: { phone } })
-          : null;
-      if (!(await checkPassword(password, user?.passwordHash ?? null)) || !user)
-        throw new AppError('UNAUTHENTICATED', 'Invalid sign-in credentials');
-      const current = await lockSignInUser(user.id);
-      if (
-        !current ||
-        (current.passwordHash !== user.passwordHash &&
-          !(await checkPassword(password, current.passwordHash)))
-      )
-        throw new AppError('UNAUTHENTICATED', 'Invalid sign-in credentials');
-      return issue(current, userAgent, false, totp);
-    });
+    const key = lockoutKey(identifier);
+    await lockout.assertOpen(key);
+    let session: Awaited<ReturnType<typeof issue>>;
+    try {
+      session = await runInTransaction(async () => {
+        const user = email
+          ? await db.user.findUnique({ where: { email } })
+          : phone
+            ? await db.user.findUnique({ where: { phone } })
+            : null;
+        if (!(await checkPassword(password, user?.passwordHash ?? null)) || !user)
+          throw new InvalidCredentialsError();
+        const current = await lockSignInUser(user.id);
+        if (
+          !current ||
+          (current.passwordHash !== user.passwordHash &&
+            !(await checkPassword(password, current.passwordHash)))
+        )
+          throw new InvalidCredentialsError();
+        return issue(current, userAgent, false, totp);
+      });
+    } catch (error) {
+      if (error instanceof InvalidCredentialsError) await lockout.recordFailure(key);
+      throw error;
+    }
+    await lockout.clear(key);
+    return session;
   }
   function requireRecent(authTime: number) {
     const age = Date.now() - authTime;

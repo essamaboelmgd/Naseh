@@ -22,39 +22,46 @@ interface OtpOptions {
 export function createOtpService({ db, sms, pepper, fixedCode, demoCode }: OtpOptions) {
   const hashCode = (phone: string, code: string) => hmac(pepper, `${phone}:${code}`);
 
+  /** Checks the limits and records the challenge under one per-phone lock, so concurrent requests cannot both pass. */
+  async function reserveChallenge(phone: string, code: string) {
+    return db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${phone}, 0))`;
+      const now = new Date();
+      const recent = await tx.otpChallenge.findMany({
+        where: { phone, createdAt: { gt: addMs(now, -HOUR) } },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      });
+
+      const last = recent[0];
+      if (last && now.getTime() - last.createdAt.getTime() < OTP_RESEND_COOLDOWN_MS) {
+        const retryAfter = Math.ceil(
+          (OTP_RESEND_COOLDOWN_MS - (now.getTime() - last.createdAt.getTime())) / 1000,
+        );
+        throw new AppError('RATE_LIMITED', 'A code was just sent. Wait before requesting another', {
+          retryAfterSeconds: retryAfter,
+          codeSent: true,
+          phone,
+        });
+      }
+      if (recent.length >= OTP_HOURLY_LIMIT) {
+        throw new AppError('RATE_LIMITED', 'Too many codes requested for this number', {
+          retryAfterSeconds: 3600,
+        });
+      }
+      return tx.otpChallenge.create({
+        data: { phone, codeHash: hashCode(phone, code), expiresAt: addMs(now, OTP_TTL_MS) },
+      });
+    });
+  }
+
   async function requestFor(
     phone: string,
     send: (code: string) => Promise<void>,
     codeOverride?: string,
   ) {
-    const now = new Date();
-    const recent = await db.otpChallenge.findMany({
-      where: { phone, createdAt: { gt: addMs(now, -HOUR) } },
-      orderBy: { createdAt: 'desc' },
-      select: { createdAt: true },
-    });
-
-    const last = recent[0];
-    if (last && now.getTime() - last.createdAt.getTime() < OTP_RESEND_COOLDOWN_MS) {
-      const retryAfter = Math.ceil(
-        (OTP_RESEND_COOLDOWN_MS - (now.getTime() - last.createdAt.getTime())) / 1000,
-      );
-      throw new AppError('RATE_LIMITED', 'A code was just sent. Wait before requesting another', {
-        retryAfterSeconds: retryAfter,
-        codeSent: true,
-        phone,
-      });
-    }
-    if (recent.length >= OTP_HOURLY_LIMIT) {
-      throw new AppError('RATE_LIMITED', 'Too many codes requested for this number', {
-        retryAfterSeconds: 3600,
-      });
-    }
-
     const code = codeOverride ?? fixedCode ?? numericCode(OTP_LENGTH);
-    const challenge = await db.otpChallenge.create({
-      data: { phone, codeHash: hashCode(phone, code), expiresAt: addMs(now, OTP_TTL_MS) },
-    });
+    const challenge = await reserveChallenge(phone, code);
     try {
       await send(code);
     } catch (error) {
@@ -78,6 +85,7 @@ export function createOtpService({ db, sms, pepper, fixedCode, demoCode }: OtpOp
       if (user.status !== 'ACTIVE') throw new AppError('ACCOUNT_SUSPENDED', 'Account suspended');
       return requestFor(phone, () => Promise.resolve(), demoCode);
     }
+    if (user?.status === 'SUSPENDED') return requestFor(phone, () => Promise.resolve());
     return requestFor(phone, (code) =>
       sms.send(phone, `كود الدخول لناصح: ${code}\nمتديش الكود ده لأي حد.`),
     );
