@@ -74,7 +74,14 @@ class _AdjustBalanceDialogState extends ConsumerState<_AdjustBalanceDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            NasehText('عدّل الرصيد', style: NasehType.h2),
+            SizedBox(
+              width: double.infinity,
+              child: NasehText(
+                'عدّل الرصيد',
+                textAlign: TextAlign.center,
+                style: NasehType.h2,
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
               'اكتب الرصيد الحقيقي اللي في ${widget.account.name} دلوقتي. '

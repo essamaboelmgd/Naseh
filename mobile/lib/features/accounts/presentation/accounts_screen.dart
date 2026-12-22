@@ -12,6 +12,7 @@ import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/data/finance_models.dart';
@@ -46,9 +47,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             height: MediaQuery.sizeOf(context).height * 0.65,
             child: Column(
               children: [
-                const NasehText(
-                  'ترتيب الحسابات',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                SheetHeader(
+                  title: 'ترتيب الحسابات',
+                  onClose: () => Navigator.pop(context),
                 ),
                 Expanded(
                   child: ReorderableListView.builder(

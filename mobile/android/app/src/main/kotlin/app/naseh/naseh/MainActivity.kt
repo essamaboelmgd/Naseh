@@ -110,6 +110,12 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(messenger, "app.naseh/capture").setMethodCallHandler { call, result ->
             when (call.method) {
                 "takeSharedText" -> result.success(shared.removeFirstOrNull())
+                "openAppSettings" -> try {
+                    startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                    result.success(true)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    result.success(false)
+                }
                 "readBankMessages" -> {
                     if (pending != null) result.error("busy", null, null)
                     else bankSmsReader.read(call.argument<String>("sender"), result)

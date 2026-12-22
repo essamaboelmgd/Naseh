@@ -2,7 +2,10 @@ import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/widgets/sheet_parts.dart';
@@ -46,6 +49,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
   AccountErrors _errors = const {};
   String? _serverError;
   bool _saving = false;
+  late bool _detailsOpen;
 
   Account? get _editing => widget.editing;
 
@@ -63,6 +67,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     _statementDay.text = _form.statementDay;
     _dueDay.text = _form.dueDay;
     _minPayment.text = _form.minPaymentPercent;
+    _detailsOpen = editing != null && _form.hasDetails;
   }
 
   @override
@@ -116,7 +121,15 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
       _errors = errors;
       _serverError = null;
     });
-    if (errors.isNotEmpty) return;
+    if (errors.isNotEmpty) {
+      if (errors.keys.any(
+        (field) =>
+            field != AccountField.name && field != AccountField.openingBalance,
+      )) {
+        setState(() => _detailsOpen = true);
+      }
+      return;
+    }
 
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
@@ -144,6 +157,12 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     final editing = _editing != null;
     final institutions = ref.watch(institutionsProvider).value ?? const [];
     final choices = institutionsFor(_form.kind, institutions);
+    final accounts = ref.watch(accountsProvider).value?.accounts ?? const [];
+    final linkable = [
+      for (final account in accounts)
+        if (account.id != _editing?.id && account.kind != AccountKind.wallet)
+          account,
+    ];
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -161,17 +180,6 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                 children: [
                   const LocalizedFieldLabel('نوع الحساب'),
                   _KindChips(selected: _form.kind, onSelected: _pickKind),
-                  if (choices.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    _InstitutionDropdown(
-                      label: _form.kind == AccountKind.wallet
-                          ? 'المحفظة'
-                          : 'البنك',
-                      choices: choices,
-                      selected: _form.institution,
-                      onChanged: (code) => _pickInstitution(code, choices),
-                    ),
-                  ],
                   const SizedBox(height: 16),
                   LabeledField(
                     label: 'اسم الحساب',
@@ -191,66 +199,12 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                         : null,
                     error: _errors[AccountField.openingBalance],
                   ),
-                  const SizedBox(height: 16),
-                  _CurrencyPicker(
-                    selected: _form.currency,
-                    enabled: !editing,
-                    onSelected: (code) => setState(
-                      () => _form = _snapshot().copyWith(currency: code),
-                    ),
+                  const SizedBox(height: 8),
+                  _DetailsToggle(
+                    open: _detailsOpen,
+                    onTap: () => setState(() => _detailsOpen = !_detailsOpen),
                   ),
-                  if (_form.kind != AccountKind.cash) ...[
-                    const SizedBox(height: 16),
-                    LabeledField(
-                      label: 'آخر 4 أرقام',
-                      controller: _last4,
-                      hint: 'اختياري',
-                      maxLength: 4,
-                      error: _errors[AccountField.last4],
-                    ),
-                  ],
-                  if (_form.isCard) ...[
-                    const SizedBox(height: 16),
-                    LabeledField(
-                      label: 'الحد الائتماني',
-                      controller: _limit,
-                      number: true,
-                      error: _errors[AccountField.creditLimit],
-                    ),
-                    const SizedBox(height: 16),
-                    LabeledField(
-                      label: 'يوم كشف الحساب',
-                      controller: _statementDay,
-                      number: true,
-                      hint: 'اختياري، من 1 لـ 28',
-                      error: _errors[AccountField.statementDay],
-                    ),
-                    const SizedBox(height: 16),
-                    LabeledField(
-                      label: 'يوم السداد',
-                      controller: _dueDay,
-                      number: true,
-                      hint: 'اختياري، من 1 لـ 28',
-                      error: _errors[AccountField.dueDay],
-                    ),
-                    const SizedBox(height: 16),
-                    LabeledField(
-                      label: 'الحد الأدنى للسداد',
-                      controller: _minPayment,
-                      number: true,
-                      hint: 'الافتراضي 5',
-                      suffix: '%',
-                      error: _errors[AccountField.minPaymentPercent],
-                    ),
-                  ],
-                  SwitchRow(
-                    title: 'متحسبوش في إجمالي فلوسي',
-                    value: _form.excludeFromTotal,
-                    onChanged: (value) => setState(
-                      () =>
-                          _form = _snapshot().copyWith(excludeFromTotal: value),
-                    ),
-                  ),
+                  if (_detailsOpen) _details(editing, choices, linkable),
                   ErrorText(_serverError),
                 ],
               ),
@@ -266,6 +220,176 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _details(
+    bool editing,
+    List<Institution> choices,
+    List<Account> linkable,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (choices.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          _InstitutionDropdown(
+            label: _form.kind == AccountKind.wallet ? 'المحفظة' : 'البنك',
+            choices: choices,
+            selected: _form.institution,
+            onChanged: (code) => _pickInstitution(code, choices),
+          ),
+        ],
+        const SizedBox(height: 16),
+        _CurrencyPicker(
+          selected: _form.currency,
+          enabled: !editing,
+          onSelected: (code) =>
+              setState(() => _form = _snapshot().copyWith(currency: code)),
+        ),
+        if (_form.kind != AccountKind.cash) ...[
+          const SizedBox(height: 16),
+          LabeledField(
+            label: 'آخر 4 أرقام',
+            controller: _last4,
+            hint: 'اختياري',
+            maxLength: 4,
+            error: _errors[AccountField.last4],
+          ),
+        ],
+        if (_form.canLink && linkable.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          _LinkedAccountPicker(
+            accounts: linkable,
+            selected: _form.linkedAccountId,
+            onChanged: (id) => setState(() {
+              _form = id == null
+                  ? _snapshot().copyWith(clearLink: true)
+                  : _snapshot().copyWith(linkedAccountId: id);
+            }),
+          ),
+        ],
+        if (_form.isCard) ..._cardFields(),
+        SwitchRow(
+          title: 'متحسبوش في إجمالي فلوسي',
+          value: _form.excludeFromTotal,
+          onChanged: (value) => setState(
+            () => _form = _snapshot().copyWith(excludeFromTotal: value),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _cardFields() => [
+    const SizedBox(height: 16),
+    LabeledField(
+      label: 'الحد الائتماني',
+      controller: _limit,
+      number: true,
+      error: _errors[AccountField.creditLimit],
+    ),
+    const SizedBox(height: 16),
+    LabeledField(
+      label: 'يوم كشف الحساب',
+      controller: _statementDay,
+      number: true,
+      hint: 'اختياري، من 1 لـ 28',
+      error: _errors[AccountField.statementDay],
+    ),
+    const SizedBox(height: 16),
+    LabeledField(
+      label: 'يوم السداد',
+      controller: _dueDay,
+      number: true,
+      hint: 'اختياري، من 1 لـ 28',
+      error: _errors[AccountField.dueDay],
+    ),
+    const SizedBox(height: 16),
+    LabeledField(
+      label: 'الحد الأدنى للسداد',
+      controller: _minPayment,
+      number: true,
+      hint: 'الافتراضي 5',
+      suffix: '%',
+      error: _errors[AccountField.minPaymentPercent],
+    ),
+  ];
+}
+
+/// The row that shows or hides the optional fields.
+class _DetailsToggle extends StatelessWidget {
+  const _DetailsToggle({required this.open, required this.onTap});
+
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(NasehShape.field),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: NasehText(
+                'تفاصيل أكتر',
+                style: NasehType.bodyStrong.copyWith(color: palette.brandInk),
+              ),
+            ),
+            AnimatedRotation(
+              turns: open ? 0.5 : 0,
+              duration: const Duration(milliseconds: 150),
+              child: LucideIcon(
+                Lucide.chevronDown,
+                size: 20,
+                color: palette.brandInk,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LinkedAccountPicker extends StatelessWidget {
+  const _LinkedAccountPicker({
+    required this.accounts,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<Account> accounts;
+  final String? selected;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const LocalizedFieldLabel('مربوط بحساب'),
+        NasehDropdown<String?>(
+          value: accounts.any((a) => a.id == selected) ? selected : null,
+          hint: 'مش مربوط (اختياري)',
+          items: [
+            const DropdownMenuItem<String?>(
+              value: null,
+              child: NasehText('مش مربوط'),
+            ),
+            for (final account in accounts)
+              DropdownMenuItem<String?>(
+                value: account.id,
+                child: Text(account.name),
+              ),
+          ],
+          onChanged: onChanged,
+        ),
+      ],
     );
   }
 }

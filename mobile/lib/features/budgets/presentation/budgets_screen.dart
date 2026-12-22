@@ -19,7 +19,6 @@ import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
 import '../../recurring/application/due_label.dart';
-import '../../soon/coming_soon_screen.dart';
 import 'budget_sheet.dart';
 import 'budget_style.dart';
 
@@ -80,8 +79,8 @@ class BudgetsScreen extends ConsumerWidget {
                 _BudgetsPanel(budgets: data.budgets),
                 const SizedBox(height: 14),
                 AdvisorTip(
-                  body: 'قريبًا هيقولك هنا إزاي تظبط ميزانياتك.',
-                  onTap: () => context.push(SoonFeature.naseh.location),
+                  body: 'اسأل ناصح عن ميزانياتك وإزاي تظبطها.',
+                  onTap: () => context.go('/naseh'),
                 ),
               ],
             ],

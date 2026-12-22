@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../auth/application/session_controller.dart';
 import '../../finance/application/finance_actions.dart';
@@ -112,7 +116,13 @@ class _DraftsScreenState extends ConsumerState<DraftsScreen> {
     final choice = await showDialog<String>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(_text('راجع المسودة', 'Review draft')),
+        title: SizedBox(
+          width: double.infinity,
+          child: Text(
+            _text('راجع المسودة', 'Review draft'),
+            textAlign: TextAlign.center,
+          ),
+        ),
         content: SingleChildScrollView(child: Text(draft.summary)),
         actions: [
           TextButton(
@@ -135,7 +145,13 @@ class _DraftsScreenState extends ConsumerState<DraftsScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
-          title: Text(_text('تحذف المسودة؟', 'Delete draft?')),
+          title: SizedBox(
+            width: double.infinity,
+            child: Text(
+              _text('تحذف المسودة؟', 'Delete draft?'),
+              textAlign: TextAlign.center,
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialog, false),
@@ -219,12 +235,7 @@ class _DraftsScreenState extends ConsumerState<DraftsScreen> {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text(
-                _text(
-                  'المسودات بتفضل على الجهاز لحد ما تراجعها وتأكد إرسالها.',
-                  'Drafts stay on this device until you review and confirm sending.',
-                ),
-              ),
+              _DraftsHelp(text: _text),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -253,11 +264,61 @@ class _DraftsScreenState extends ConsumerState<DraftsScreen> {
               if (drafts.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
-                  child: Text(_text('مفيش مسودات محفوظة.', 'No saved drafts.')),
+                  child: EmptyState(
+                    icon: Lucide.clock,
+                    title: _text('مفيش مسودات محفوظة', 'No saved drafts'),
+                    body: _text(
+                      'أي عملية تسجلها وانت أوفلاين أو لسه ما أكدتهاش بتتحفظ هنا، وبتتبعت لما تتصل بالنت وتأكدها.',
+                      'Entries you save while offline, or before confirming them, wait here. They are sent once you are online and confirm them.',
+                    ),
+                  ),
                 ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// The short answer to "what is a draft?", at the top of the screen.
+class _DraftsHelp extends StatelessWidget {
+  const _DraftsHelp({required this.text});
+
+  final String Function(String ar, String en) text;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
+    return NasehCard(
+      color: palette.brandSoft,
+      bordered: false,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          LucideIcon(Lucide.info, color: palette.brandInk),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(
+                  text('يعني إيه مسودة؟', 'What is a draft?'),
+                  style: NasehType.bodyStrong.copyWith(color: palette.ink),
+                ),
+                Text(
+                  text(
+                    'المسودة عملية اتحفظت على جهازك وهي أوفلاين أو لسه ما أكدتهاش. بتتسجّل فعليًا لما تتصل بالنت وتراجعها وتأكد إرسالها.',
+                    'A draft is an entry saved on your device while offline or before you confirm it. It is posted once you are online, review it and confirm sending.',
+                  ),
+                  style: NasehType.body.copyWith(color: palette.ink),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

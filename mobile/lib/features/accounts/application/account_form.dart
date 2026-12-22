@@ -33,6 +33,7 @@ class AccountForm {
     this.dueDay = '',
     this.minPaymentPercent = '',
     this.excludeFromTotal = false,
+    this.linkedAccountId,
   });
 
   factory AccountForm.editing(Account account) => AccountForm(
@@ -51,6 +52,7 @@ class AccountForm {
     dueDay: account.dueDay?.toString() ?? '',
     minPaymentPercent: account.minPaymentPercent?.toString() ?? '',
     excludeFromTotal: account.excludeFromTotal,
+    linkedAccountId: account.linkedAccountId,
   );
 
   final AccountKind kind;
@@ -64,8 +66,24 @@ class AccountForm {
   final String dueDay;
   final String minPaymentPercent;
   final bool excludeFromTotal;
+  final String? linkedAccountId;
 
   bool get isCard => kind == AccountKind.creditCard;
+
+  /// Wallets and payment methods can sit inside another account.
+  bool get canLink => kind == AccountKind.wallet;
+
+  /// True when anything beyond type, name and balance has been filled in.
+  bool get hasDetails =>
+      institution.isNotEmpty ||
+      last4.isNotEmpty ||
+      currency != 'EGP' ||
+      creditLimit.isNotEmpty ||
+      statementDay.isNotEmpty ||
+      dueDay.isNotEmpty ||
+      minPaymentPercent.isNotEmpty ||
+      excludeFromTotal ||
+      linkedAccountId != null;
 
   /// An empty balance means zero.
   int? get openingPiastres =>
@@ -83,6 +101,8 @@ class AccountForm {
     String? dueDay,
     String? minPaymentPercent,
     bool? excludeFromTotal,
+    String? linkedAccountId,
+    bool clearLink = false,
   }) => AccountForm(
     kind: kind ?? this.kind,
     institution: institution ?? this.institution,
@@ -95,6 +115,7 @@ class AccountForm {
     dueDay: dueDay ?? this.dueDay,
     minPaymentPercent: minPaymentPercent ?? this.minPaymentPercent,
     excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
+    linkedAccountId: clearLink ? null : linkedAccountId ?? this.linkedAccountId,
   );
 }
 
@@ -157,11 +178,16 @@ Json _fields(AccountForm form) => {
 
 Json toCreateAccountBody(AccountForm form) => {
   ..._fields(form),
+  if (form.canLink && form.linkedAccountId != null)
+    'linkedAccountId': form.linkedAccountId,
   'currency': form.currency,
 };
 
 /// The currency of an existing account cannot change.
-Json toUpdateAccountBody(AccountForm form) => _fields(form);
+Json toUpdateAccountBody(AccountForm form) => {
+  ..._fields(form),
+  if (form.canLink) 'linkedAccountId': form.linkedAccountId,
+};
 
 /// Banks, cards and savings list banks, wallets list wallets, cash lists none.
 List<Institution> institutionsFor(AccountKind kind, List<Institution> all) =>

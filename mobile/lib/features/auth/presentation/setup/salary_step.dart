@@ -190,7 +190,10 @@ class _SalaryDayDialogState extends State<_SalaryDayDialog> {
     final day = int.tryParse(normalizeNumberText(_text));
     final valid = day != null && day >= 1 && day <= 31;
     return AlertDialog(
-      title: const NasehText('يوم القبض'),
+      title: const SizedBox(
+        width: double.infinity,
+        child: NasehText('يوم القبض', textAlign: TextAlign.center),
+      ),
       content: TextFormField(
         initialValue: _text,
         autofocus: true,

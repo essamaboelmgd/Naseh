@@ -23,7 +23,6 @@ import '../../finance/data/debt_filter.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
-import '../../soon/coming_soon_screen.dart';
 import 'debt_sheet.dart';
 import 'debt_style.dart';
 
@@ -183,8 +182,8 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
       ],
       const SizedBox(height: 14),
       AdvisorTip(
-        body: 'قريبًا هيفكّرك ناصح بالديون المتأخرة.',
-        onTap: () => context.push(SoonFeature.naseh.location),
+        body: 'اسأل ناصح عن ديونك وإيه أول حاجة تسدّدها.',
+        onTap: () => context.go('/naseh'),
       ),
       const SizedBox(height: 14),
       Align(

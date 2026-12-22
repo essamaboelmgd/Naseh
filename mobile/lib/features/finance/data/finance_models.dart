@@ -65,6 +65,7 @@ class Account {
     required this.minPaymentPercent,
     required this.excludeFromTotal,
     required this.archived,
+    this.linkedAccountId,
   });
 
   factory Account.fromJson(Json json) => Account(
@@ -82,6 +83,7 @@ class Account {
     minPaymentPercent: json['minPaymentPercent'] as int?,
     excludeFromTotal: json['excludeFromTotal']! as bool,
     archived: json['archived']! as bool,
+    linkedAccountId: json['linkedAccountId'] as String?,
   );
 
   final String id;
@@ -98,6 +100,9 @@ class Account {
   final int? minPaymentPercent;
   final bool excludeFromTotal;
   final bool archived;
+
+  /// The account this one sits inside, such as InstaPay on a bank account.
+  final String? linkedAccountId;
 
   bool get isCreditCard => kind == AccountKind.creditCard;
 

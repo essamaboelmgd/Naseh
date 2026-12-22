@@ -146,7 +146,10 @@ class _MethodEditorState extends State<_MethodEditor> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const NasehText('وسيلة دفع مرتبطة'),
+    title: const SizedBox(
+      width: double.infinity,
+      child: NasehText('وسيلة دفع مرتبطة', textAlign: TextAlign.center),
+    ),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,

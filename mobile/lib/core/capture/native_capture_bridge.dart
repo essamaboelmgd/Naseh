@@ -92,6 +92,15 @@ class NativeCaptureBridge {
     }
   }
 
+  /// Opens this app's system settings page. False when it could not open.
+  Future<bool> openAppSettings() async {
+    try {
+      return await _methods.invokeMethod<bool>('openAppSettings') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   /// Consumes the oldest explicitly shared text, if available.
   Future<String?> takeSharedText() => _text('takeSharedText');
 

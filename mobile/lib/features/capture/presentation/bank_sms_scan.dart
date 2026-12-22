@@ -15,15 +15,19 @@ import '../data/capture_models.dart';
 import '../data/capture_repository.dart';
 import 'capture_editor.dart';
 import 'capture_views.dart';
+import 'sms_permission_help.dart';
 
 bool get bankSmsScanAvailable =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
 /// Messages stay in memory while this screen is open.
 class BankSmsScanScreen extends StatefulWidget {
-  const BankSmsScanScreen({super.key, this.scan});
+  const BankSmsScanScreen({super.key, this.scan, this.openSettings});
 
   final Future<List<BankSmsMessage>?> Function(String sender)? scan;
+
+  /// Replaces the native call that opens the app's system settings.
+  final Future<bool> Function()? openSettings;
 
   @override
   State<BankSmsScanScreen> createState() => _BankSmsScanScreenState();
@@ -34,6 +38,7 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
   List<BankSmsMessage>? _messages;
   bool _busy = false;
   String? _error;
+  bool _permissionDenied = false;
 
   @override
   void dispose() {
@@ -50,7 +55,10 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
     final consent = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const NasehText('فحص رسايل مرسل محدد'),
+        title: const SizedBox(
+          width: double.infinity,
+          child: NasehText('فحص رسايل مرسل محدد', textAlign: TextAlign.center),
+        ),
         content: Text(
           'هنطلب إذن قراءة الرسائل لعرض أحدث 50 رسالة مطابقة لـ $sender على الجهاز. اختار الرسائل بنفسك للمراجعة.',
         ),
@@ -70,6 +78,7 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _permissionDenied = false;
       _messages = null;
     });
     try {
@@ -81,8 +90,9 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
       setState(() => _messages = messages);
     } on PlatformException catch (error) {
       if (!mounted) return;
-      setState(
-        () => _error = switch (error.code) {
+      setState(() {
+        _permissionDenied = error.code == 'permission_denied';
+        _error = switch (error.code) {
           'permission_denied' =>
             'إذن قراءة الرسائل مرفوض. تقدر تدخل البيانات يدويًا.',
           'unavailable' =>
@@ -90,8 +100,8 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
           'busy' => 'الفحص مشغول. جرّب تاني.',
           'invalid_sender' => 'اسم المرسل غير صالح. راجعه وجرّب تاني.',
           _ => 'تعذر فحص الرسائل. جرّب تاني.',
-        },
-      );
+        };
+      });
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -132,7 +142,10 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
           _error = null;
         }),
       ),
-      if (_error != null) CaptureNotice(_error!),
+      if (_permissionDenied)
+        SmsPermissionHelp(openSettings: widget.openSettings)
+      else if (_error != null)
+        CaptureNotice(_error!),
       TextButton(
         onPressed: _busy ? null : () => Navigator.pop(context),
         child: const NasehText('رجوع للإدخال اليدوي'),
@@ -208,7 +221,13 @@ class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
     final consent = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const NasehText('إرسال الرسالة للمعاينة؟'),
+        title: const SizedBox(
+          width: double.infinity,
+          child: NasehText(
+            'إرسال الرسالة للمعاينة؟',
+            textAlign: TextAlign.center,
+          ),
+        ),
         content: const NasehText(
           'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام للخادم لتحليلها. مفيش عملية هتتسجل دلوقتي.',
         ),
