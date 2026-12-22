@@ -1,12 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show SystemNavigator;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/tour/app_tour.dart';
+import '../../../core/tour/tour_overlay.dart';
 import '../../record/presentation/record_sheet.dart';
 
 /// Space a tab's scroll view leaves at its end so the floating bar covers nothing.
@@ -17,7 +20,7 @@ const exitConfirmWindow = Duration(seconds: 2);
 
 /// The tab shell. Back pops what the user opened, then returns to Home, and on
 /// Home asks for a second press before leaving the app.
-class HomeShell extends StatefulWidget {
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, required this.shell, this.onExit});
 
   final StatefulNavigationShell shell;
@@ -26,11 +29,23 @@ class HomeShell extends StatefulWidget {
   final VoidCallback? onExit;
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends ConsumerState<HomeShell> {
   DateTime? _firstPress;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startTourOnce());
+  }
+
+  Future<void> _startTourOnce() async {
+    final seen = await ref.read(appTourSeenProvider.future);
+    if (seen || !mounted) return;
+    ref.read(appTourProvider.notifier).start();
+  }
 
   void _open(int index) => widget.shell.goBranch(
     index,
@@ -67,19 +82,35 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final shell = widget.shell;
     final nested = GoRouter.of(context).canPop();
+    final tour = ref.watch(appTourProvider);
+    final controller = ref.read(appTourProvider.notifier);
     return PopScope(
-      canPop: nested,
+      canPop: nested && tour == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back();
+        if (didPop) return;
+        tour == null ? _back() : controller.finish();
       },
-      child: Scaffold(
-        extendBody: true,
-        body: shell,
-        bottomNavigationBar: NasehBottomNav(
-          current: shell.currentIndex,
-          onSelect: _open,
-          onRecord: () => showRecordSheet(context),
-        ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Scaffold(
+            extendBody: true,
+            body: shell,
+            bottomNavigationBar: NasehBottomNav(
+              current: shell.currentIndex,
+              onSelect: _open,
+              onRecord: () => showRecordSheet(context),
+            ),
+          ),
+          if (tour != null)
+            TourOverlay(
+              step: tour.current,
+              index: tour.index,
+              count: tour.steps.length,
+              onNext: controller.next,
+              onSkip: controller.finish,
+            ),
+        ],
       ),
     );
   }
@@ -145,6 +176,11 @@ class NasehBottomNav extends StatelessWidget {
     final palette = NasehPalette.of(context);
     final color = selected ? palette.ink : palette.subtle;
     return Semantics(
+      key: switch (index) {
+        2 => AppTourAnchors.plan,
+        3 => AppTourAnchors.assistant,
+        _ => null,
+      },
       button: true,
       selected: selected,
       label: nasehTranslate(context, label),
@@ -186,6 +222,7 @@ class _RecordButton extends StatelessWidget {
       label: nasehTranslate(context, 'سجّل عملية'),
       excludeSemantics: true,
       child: Material(
+        key: AppTourAnchors.record,
         color: NasehPalette.of(context).ink,
         shape: const CircleBorder(),
         child: InkWell(

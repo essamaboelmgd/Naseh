@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/tour/app_tour.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
@@ -61,6 +62,7 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 HomeHero(
+                  key: AppTourAnchors.hero,
                   name: user.name,
                   streak: streak,
                   dashboard: data != null && data.hasAccounts ? data : null,
@@ -97,7 +99,10 @@ class HomeScreen extends ConsumerWidget {
   List<Widget> _content(BuildContext context, Dashboard data) {
     if (!data.hasAccounts) return [_inset(const _EmptyAccounts())];
     return [
-      HomeAccounts(accounts: data.accounts.accounts),
+      HomeAccounts(
+        key: AppTourAnchors.accounts,
+        accounts: data.accounts.accounts,
+      ),
       if (data.safeToSpend != null)
         _inset(SafeToSpendCard(safe: data.safeToSpend!)),
       _inset(FlowSummary(dashboard: data)),

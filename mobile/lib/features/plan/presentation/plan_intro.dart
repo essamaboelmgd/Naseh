@@ -6,6 +6,7 @@ import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/storage/secure_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/tour/tour_step.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/sheet_parts.dart';
 
@@ -22,8 +23,8 @@ Future<void> markPlanIntroSeen(WidgetRef ref) async {
   ref.invalidate(planIntroSeenProvider);
 }
 
-/// Hook for the app-wide guided tour (a later task): the plan sections it can
-/// point at, in reading order, each with the line the tour would show.
+/// The plan sections a coach-mark tour can point at, in reading order, each
+/// with the line the tour shows. Same step type as the app tour.
 abstract final class PlanTourAnchors {
   static final health = GlobalKey(debugLabel: 'plan-health');
   static final allocation = GlobalKey(debugLabel: 'plan-allocation');
@@ -31,7 +32,7 @@ abstract final class PlanTourAnchors {
   static final emergency = GlobalKey(debugLabel: 'plan-emergency');
   static final timeline = GlobalKey(debugLabel: 'plan-timeline');
 
-  static List<(GlobalKey, String, String)> get steps => [
+  static List<TourStep> get steps => [
     for (final (index, key) in [
       health,
       allocation,
@@ -39,7 +40,7 @@ abstract final class PlanTourAnchors {
       emergency,
       timeline,
     ].indexed)
-      (key, _guide[index].$2, _guide[index].$3),
+      TourStep(anchor: key, title: _guide[index].$2, body: _guide[index].$3),
   ];
 }
 

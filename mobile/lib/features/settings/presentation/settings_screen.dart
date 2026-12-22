@@ -6,6 +6,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/tour/app_tour.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_toggle.dart';
@@ -40,6 +41,12 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _busy = false;
+
+  void _replayTour() {
+    final tour = ref.read(appTourProvider.notifier);
+    context.go('/');
+    WidgetsBinding.instance.addPostFrameCallback((_) => tour.start());
+  }
 
   String _text(String ar, String en) {
     final translated = nasehTranslate(context, ar);
@@ -368,8 +375,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
                 SettingsRow(
-                  icon: Lucide.info,
+                  icon: Lucide.spark,
                   label: _text('جولة في التطبيق', 'App tour'),
+                  trailing: const SettingsChevron(),
+                  onTap: _replayTour,
+                ),
+                SettingsRow(
+                  icon: Lucide.info,
+                  label: _text('مقدمة عن ناصح', 'Intro to Naseh'),
                   trailing: const SettingsChevron(),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
