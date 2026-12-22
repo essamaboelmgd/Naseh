@@ -36,7 +36,7 @@ class HealthCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: NasehColors.ink900,
+        color: NasehPalette.of(context).deep,
         borderRadius: BorderRadius.circular(NasehShape.dialog),
       ),
       child: Column(

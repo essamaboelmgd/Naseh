@@ -31,7 +31,7 @@ class GoalHeroCard extends StatelessWidget {
     );
     final colors = toneColors(goal.tone);
     return Material(
-      color: NasehColors.ink900,
+      color: NasehPalette.of(context).deep,
       borderRadius: BorderRadius.circular(NasehShape.dialog),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

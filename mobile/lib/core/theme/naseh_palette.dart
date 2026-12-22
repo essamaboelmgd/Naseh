@@ -13,6 +13,7 @@ class NasehPalette {
     required this.muted,
     required this.subtle,
     required this.onInk,
+    required this.deep,
     required this.brandSoft,
     required this.brandInk,
   });
@@ -25,6 +26,10 @@ class NasehPalette {
   final Color muted;
   final Color subtle;
   final Color onInk;
+
+  /// Fill of the dark hero cards that carry white text. It stays dark in both
+  /// themes but never sinks into the page behind it.
+  final Color deep;
 
   /// Tinted brand surface and the brand-coloured text and icons drawn on it.
   final Color brandSoft;
@@ -39,6 +44,7 @@ class NasehPalette {
     muted: NasehColors.ink600,
     subtle: NasehColors.ink400,
     onInk: Colors.white,
+    deep: NasehColors.ink900,
     brandSoft: NasehColors.brand50,
     brandInk: NasehColors.brand600,
   );
@@ -52,6 +58,7 @@ class NasehPalette {
     muted: Color(0xFFB1BDB6),
     subtle: Color(0xFF91A097),
     onInk: Color(0xFF101513),
+    deep: Color(0xFF1B2320),
     brandSoft: Color(0xFF1A3A2D),
     brandInk: NasehColors.brand400,
   );

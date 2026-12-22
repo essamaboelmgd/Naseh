@@ -79,7 +79,7 @@ class _BiometricScreenState extends State<BiometricScreen> {
                       child: NasehText(
                         'البصمة أو Face ID',
                         style: NasehType.bodyStrong.copyWith(
-                          color: NasehColors.ink900,
+                          color: NasehPalette.of(context).ink,
                         ),
                       ),
                     ),

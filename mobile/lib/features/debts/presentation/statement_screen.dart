@@ -193,14 +193,15 @@ class _Line extends StatelessWidget {
     final change = statementRaisesBalance(entry)
         ? formatAmount(entry.amount)
         : '− ${formatAmount(entry.amount)}';
-    final cell = NasehType.captionMedium.copyWith(color: NasehColors.ink900);
+    final ink = NasehPalette.of(context).ink;
+    final cell = NasehType.captionMedium.copyWith(color: ink);
     return Row(
       children: [
         Expanded(
           child: Text(
             '${_short.format(entry.date.toLocal())} · '
             '${statementEntryLabel(entry)}',
-            style: NasehType.caption.copyWith(color: NasehColors.ink900),
+            style: NasehType.caption.copyWith(color: ink),
           ),
         ),
         Expanded(

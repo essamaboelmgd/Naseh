@@ -211,7 +211,7 @@ class _BudgetCard extends StatelessWidget {
 }
 
 const _avatarColors = [
-  NasehColors.ink900,
+  null,
   Color(0xFFDB2777),
   Color(0xFF7C3AED),
   NasehColors.teal500,
@@ -236,23 +236,27 @@ class _Avatar extends StatelessWidget {
   final bool border;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: _avatarColors[index % _avatarColors.length],
-      shape: BoxShape.circle,
-      border: border ? Border.all(color: Colors.white, width: 2) : null,
-    ),
-    child: Text(
-      member.name.trim().isEmpty ? '؟' : member.name.trim().characters.first,
-      style: (size == 32 ? NasehType.captionMedium : NasehType.h3).copyWith(
-        color: Colors.white,
-        fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
+    final fill = _avatarColors[index % _avatarColors.length];
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fill ?? palette.ink,
+        shape: BoxShape.circle,
+        border: border ? Border.all(color: Colors.white, width: 2) : null,
       ),
-    ),
-  );
+      child: Text(
+        member.name.trim().isEmpty ? '؟' : member.name.trim().characters.first,
+        style: (size == 32 ? NasehType.captionMedium : NasehType.h3).copyWith(
+          color: fill == null ? palette.onInk : Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
 }
 
 class _AvatarGroup extends StatelessWidget {

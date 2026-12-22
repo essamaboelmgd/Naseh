@@ -315,7 +315,7 @@ class _ReviewRow extends StatelessWidget {
               income ? item.amount.abs() : -item.amount.abs(),
               currency: item.currency,
               signed: true,
-              color: NasehColors.ink900,
+              color: NasehPalette.of(context).ink,
             ),
             const SizedBox(width: 10),
             Container(

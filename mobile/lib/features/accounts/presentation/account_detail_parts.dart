@@ -36,7 +36,7 @@ class BalanceCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: NasehColors.ink900,
+        color: NasehPalette.of(context).deep,
         borderRadius: BorderRadius.circular(NasehShape.dialog),
       ),
       child: Column(
@@ -97,7 +97,7 @@ class BalanceCard extends ConsumerWidget {
             LineChart(
               values: [for (final point in history) point.balance],
               color: NasehColors.brand400,
-              hole: NasehColors.ink900,
+              hole: NasehPalette.of(context).deep,
               fromZero: false,
               height: 60,
               semanticLabel: 'الرصيد آخر 30 يوم',
@@ -181,13 +181,18 @@ Future<AccountAction?> showAccountMenu(
       AccountAction action,
       LucideIconData icon,
       String label, {
-      Color color = NasehColors.ink900,
+      Color? color,
     }) => ListTile(
       enabled: action != AccountAction.archive && action != AccountAction.delete
           ? true
           : !busy,
-      leading: LucideIcon(icon, color: color),
-      title: Text(label, style: NasehType.bodyStrong.copyWith(color: color)),
+      leading: LucideIcon(icon, color: color ?? NasehPalette.of(context).ink),
+      title: Text(
+        label,
+        style: NasehType.bodyStrong.copyWith(
+          color: color ?? NasehPalette.of(context).ink,
+        ),
+      ),
       onTap: () => Navigator.pop(context, action),
     );
 

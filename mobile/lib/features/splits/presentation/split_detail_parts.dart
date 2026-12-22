@@ -150,7 +150,7 @@ class _ParticipantRow extends StatelessWidget {
                     Text(
                       me ? 'انت' : participant.name,
                       style: NasehType.bodyStrong.copyWith(
-                        color: NasehColors.ink900,
+                        color: NasehPalette.of(context).ink,
                       ),
                     ),
                     const SizedBox(height: 1),
@@ -210,13 +210,13 @@ class _MyAvatar extends StatelessWidget {
       width: 40,
       height: 40,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: NasehColors.ink900,
+      decoration: BoxDecoration(
+        color: NasehPalette.of(context).ink,
         shape: BoxShape.circle,
       ),
       child: Text(
         trimmed.isEmpty ? 'أ' : String.fromCharCode(trimmed.runes.first),
-        style: NasehType.h3.copyWith(color: Colors.white),
+        style: NasehType.h3.copyWith(color: NasehPalette.of(context).onInk),
       ),
     );
   }

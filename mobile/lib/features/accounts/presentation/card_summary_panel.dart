@@ -7,6 +7,7 @@ import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/naseh_design.dart';
+import '../../../core/theme/naseh_palette.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../finance/application/finance_providers.dart';
@@ -63,11 +64,11 @@ class _CardFace extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          begin: Alignment(-0.57, -1.6),
-          end: Alignment(0.57, 1.6),
-          colors: [_cardHighlight, NasehColors.ink900],
-          stops: [0, 0.714],
+        gradient: LinearGradient(
+          begin: const Alignment(-0.57, -1.6),
+          end: const Alignment(0.57, 1.6),
+          colors: [_cardHighlight, NasehPalette.of(context).deep],
+          stops: const [0, 0.714],
         ),
       ),
       child: Column(

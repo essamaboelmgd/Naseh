@@ -390,7 +390,7 @@ class _AppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NasehCard(
-    color: NasehColors.ink900,
+    color: NasehPalette.of(context).deep,
     radius: NasehShape.dialog,
     bordered: false,
     padding: const EdgeInsets.all(18),

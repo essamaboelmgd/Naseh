@@ -28,7 +28,9 @@ class HeroAmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = NasehType.display.copyWith(color: NasehColors.ink900);
+    final style = NasehType.display.copyWith(
+      color: NasehPalette.of(context).ink,
+    );
     return Column(
       children: [
         Row(

@@ -104,7 +104,9 @@ class _DayChip extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? NasehColors.ink900 : NasehPalette.of(context).surface,
+        color: selected
+            ? NasehPalette.of(context).ink
+            : NasehPalette.of(context).surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(NasehShape.field),
           side: selected
@@ -123,7 +125,9 @@ class _DayChip extends StatelessWidget {
               child: NasehText(
                 last ? 'آخر يوم' : '$day',
                 style: NasehType.bodyStrong.copyWith(
-                  color: selected ? Colors.white : NasehPalette.of(context).ink,
+                  color: selected
+                      ? NasehPalette.of(context).onInk
+                      : NasehPalette.of(context).ink,
                 ),
               ),
             ),

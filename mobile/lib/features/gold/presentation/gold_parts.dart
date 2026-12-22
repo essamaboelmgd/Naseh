@@ -52,7 +52,7 @@ class GoldHero extends StatelessWidget {
               NasehText(
                 'ج.م',
                 style: NasehType.captionMedium.copyWith(
-                  color: NasehPalette.of(context).muted,
+                  color: NasehColors.ink600,
                 ),
               ),
             ],

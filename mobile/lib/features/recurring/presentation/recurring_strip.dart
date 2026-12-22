@@ -37,7 +37,9 @@ class RecurringStrip extends StatelessWidget {
       // The border takes the eighth point of padding.
       padding: EdgeInsets.symmetric(vertical: current ? 8 : 7),
       decoration: BoxDecoration(
-        color: current ? NasehColors.ink900 : NasehPalette.of(context).surface,
+        color: current
+            ? NasehPalette.of(context).ink
+            : NasehPalette.of(context).surface,
         borderRadius: BorderRadius.circular(NasehShape.field),
         border: current
             ? null
@@ -49,13 +51,17 @@ class RecurringStrip extends StatelessWidget {
           Text(
             weekdayNames[day.weekday - 1],
             style: NasehType.micro.copyWith(
-              color: current ? Colors.white : NasehPalette.of(context).muted,
+              color: current
+                  ? NasehPalette.of(context).onInk
+                  : NasehPalette.of(context).muted,
             ),
           ),
           Text(
             '${day.day}',
             style: NasehType.h3.copyWith(
-              color: current ? Colors.white : NasehPalette.of(context).ink,
+              color: current
+                  ? NasehPalette.of(context).onInk
+                  : NasehPalette.of(context).ink,
             ),
           ),
           Semantics(

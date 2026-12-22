@@ -107,7 +107,7 @@ class FeatureRow extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: NasehType.body.copyWith(color: NasehColors.ink900),
+            style: NasehType.body.copyWith(color: NasehPalette.of(context).ink),
           ),
         ),
       ],
@@ -135,6 +135,9 @@ class PriceOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final whole = formatPiastres(price).replaceAll(' ج.م', '');
+    final titleInk = selected
+        ? NasehColors.ink900
+        : NasehPalette.of(context).ink;
     return Semantics(
       button: true,
       selected: selected,
@@ -160,7 +163,7 @@ class PriceOption extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
+                style: NasehType.bodyStrong.copyWith(color: titleInk),
               ),
               const SizedBox(height: 4),
               Row(
@@ -169,9 +172,7 @@ class PriceOption extends StatelessWidget {
                 children: [
                   Text(
                     whole,
-                    style: NasehType.numberL.copyWith(
-                      color: NasehColors.ink900,
-                    ),
+                    style: NasehType.numberL.copyWith(color: titleInk),
                   ),
                   const SizedBox(width: 4),
                   Padding(

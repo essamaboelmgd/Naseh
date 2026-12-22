@@ -212,7 +212,9 @@ class StatementRow extends StatelessWidget {
                 raises ? entry.amount : -entry.amount,
                 currency: currency,
                 signed: true,
-                color: isDebt ? NasehColors.ink900 : NasehColors.brand600,
+                color: isDebt
+                    ? NasehPalette.of(context).ink
+                    : NasehColors.brand600,
               ),
               Text(
                 'الرصيد ${formatAmount(entry.runningBalance)}',

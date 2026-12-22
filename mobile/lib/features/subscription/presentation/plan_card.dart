@@ -75,7 +75,9 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: paid ? NasehColors.ink900 : NasehPalette.of(context).surface,
+        color: paid
+            ? NasehPalette.of(context).deep
+            : NasehPalette.of(context).surface,
         borderRadius: BorderRadius.circular(NasehShape.card),
         border: paid ? null : Border.all(color: NasehPalette.of(context).line),
       ),

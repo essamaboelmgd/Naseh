@@ -8,7 +8,10 @@ abstract interface class Biometrics {
 }
 
 class DeviceBiometrics implements Biometrics {
-  final _auth = LocalAuthentication();
+  DeviceBiometrics({LocalAuthentication? auth})
+    : _auth = auth ?? LocalAuthentication();
+
+  final LocalAuthentication _auth;
 
   @override
   Future<bool> isAvailable() async {
@@ -16,6 +19,8 @@ class DeviceBiometrics implements Biometrics {
       return await _auth.canCheckBiometrics &&
           (await _auth.getAvailableBiometrics()).isNotEmpty;
     } on PlatformException {
+      return false;
+    } on MissingPluginException {
       return false;
     }
   }
@@ -29,6 +34,8 @@ class DeviceBiometrics implements Biometrics {
         persistAcrossBackgrounding: true,
       );
     } on PlatformException {
+      return false;
+    } on MissingPluginException {
       return false;
     }
   }

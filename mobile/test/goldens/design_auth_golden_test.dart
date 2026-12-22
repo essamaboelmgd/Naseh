@@ -36,13 +36,14 @@ void main() {
     WidgetTester tester,
     Widget screen, {
     List<Override> overrides = const [],
+    bool dark = false,
   }) async {
     usePhoneScreen(tester);
     const statusBar = FakeViewPadding(top: 43 * 2);
     tester.view
       ..padding = statusBar
       ..viewPadding = statusBar;
-    await tester.pumpWidget(testApp(screen, overrides: overrides));
+    await tester.pumpWidget(testApp(screen, overrides: overrides, dark: dark));
     await tester.pumpAndSettle();
   }
 
@@ -136,34 +137,36 @@ void main() {
     await expectGolden('a8_salary');
   });
 
+  FakeFinance setupInstitutions() => FakeFinance()
+    ..institutionList = const [
+      Institution(
+        code: 'cib',
+        name: 'CIB',
+        kind: AccountKind.bank,
+        currency: 'EGP',
+      ),
+      Institution(
+        code: 'instapay',
+        name: 'إنستاباي',
+        kind: AccountKind.wallet,
+        currency: 'EGP',
+      ),
+      Institution(
+        code: 'vfcash',
+        name: 'فودافون كاش',
+        kind: AccountKind.wallet,
+        currency: 'EGP',
+      ),
+      Institution(
+        code: 'nbe',
+        name: 'البنك الأهلي',
+        kind: AccountKind.bank,
+        currency: 'EGP',
+      ),
+    ];
+
   testWidgets('A9 accounts', (tester) async {
-    final finance = FakeFinance()
-      ..institutionList = const [
-        Institution(
-          code: 'cib',
-          name: 'CIB',
-          kind: AccountKind.bank,
-          currency: 'EGP',
-        ),
-        Institution(
-          code: 'instapay',
-          name: 'إنستاباي',
-          kind: AccountKind.wallet,
-          currency: 'EGP',
-        ),
-        Institution(
-          code: 'vfcash',
-          name: 'فودافون كاش',
-          kind: AccountKind.wallet,
-          currency: 'EGP',
-        ),
-        Institution(
-          code: 'nbe',
-          name: 'البنك الأهلي',
-          kind: AccountKind.bank,
-          currency: 'EGP',
-        ),
-      ];
+    final finance = setupInstitutions();
     final balances = {
       'cib': TextEditingController(text: '8,200'),
       'instapay': TextEditingController(text: '9,800'),
@@ -190,6 +193,36 @@ void main() {
       overrides: [financeRepositoryProvider.overrideWithValue(finance)],
     );
     await expectGolden('a9_accounts');
+  });
+
+  testWidgets('A9 accounts in dark mode', (tester) async {
+    final balances = {
+      'cib': TextEditingController(text: '8,200'),
+      'instapay': TextEditingController(text: '9,800'),
+    };
+    addTearDown(() {
+      for (final controller in balances.values) {
+        controller.dispose();
+      }
+    });
+    await show(
+      tester,
+      AccountsStep(
+        selected: balances.keys.toSet(),
+        balances: balances,
+        locked: false,
+        saving: false,
+        error: null,
+        onToggle: (_) {},
+        onNext: () {},
+        onBack: () {},
+      ),
+      overrides: [
+        financeRepositoryProvider.overrideWithValue(setupInstitutions()),
+      ],
+      dark: true,
+    );
+    await expectGolden('a9_accounts_dark');
   });
 
   testWidgets('A10 message permission', (tester) async {

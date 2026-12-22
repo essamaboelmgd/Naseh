@@ -586,7 +586,7 @@ const _english = <String, String>{
   'اترجع جزء': 'Partially refunded',
   'اترجع منها': 'Partially refunded',
   'اتسجلت لوحدها': 'Recorded automatically',
-  'اتسجلت ✓ من غير ما تكتب حاجة': 'Recorded ✓ without typing anything',
+  'اتسجلت من غير ما تكتب حاجة': 'Recorded without typing anything',
   'اتسجّل السداد.': 'Payment recorded.',
   'اتسدد': 'Settled',
   'اتسدد كله.': 'Fully paid.',

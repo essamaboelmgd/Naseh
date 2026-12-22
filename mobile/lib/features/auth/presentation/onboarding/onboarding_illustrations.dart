@@ -249,7 +249,7 @@ class AutoRecordIllustration extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   NasehText(
-                    'اتسجلت ✓ من غير ما تكتب حاجة',
+                    'اتسجلت من غير ما تكتب حاجة',
                     style: NasehType.bodyStrong.copyWith(color: Colors.white),
                   ),
                   const SizedBox(width: 10),

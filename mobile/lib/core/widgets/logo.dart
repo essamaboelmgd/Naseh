@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/naseh_palette.dart';
 import '../theme/tokens.g.dart';
 
 /// The «ن» drawn as a check mark, on the brand gradient.
@@ -83,10 +84,10 @@ class _MarkPainter extends CustomPainter {
 }
 
 class Logo extends StatelessWidget {
-  const Logo({super.key, this.size = 36, this.color = NasehColors.ink900});
+  const Logo({super.key, this.size = 36, this.color});
 
   final double size;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +103,7 @@ class Logo extends StatelessWidget {
             fontWeight: FontWeight.w700,
             fontSize: size * 0.72,
             height: 1,
-            color: color,
+            color: color ?? NasehPalette.of(context).ink,
           ),
         ),
       ],

@@ -168,7 +168,7 @@ class _ChoiceRow extends StatelessWidget {
                   child: Text(
                     choice.name,
                     style: NasehType.bodyStrong.copyWith(
-                      color: NasehColors.ink900,
+                      color: NasehPalette.of(context).ink,
                     ),
                   ),
                 ),
@@ -208,7 +208,9 @@ class _BalanceField extends StatelessWidget {
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
             ],
-            style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
+            style: NasehType.bodyStrong.copyWith(
+              color: NasehPalette.of(context).ink,
+            ),
             decoration: InputDecoration(
               isDense: true,
               filled: false,
@@ -227,7 +229,9 @@ class _BalanceField extends StatelessWidget {
         const SizedBox(width: 4),
         NasehText(
           'ج.م',
-          style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
+          style: NasehType.bodyStrong.copyWith(
+            color: NasehPalette.of(context).ink,
+          ),
         ),
       ],
     );
