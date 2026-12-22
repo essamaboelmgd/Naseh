@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import 'investment_type_models.dart';
 import 'wealth_models.dart';
 
 List<T> _items<T>(Json body, String key, T Function(Json json) parse) =>
@@ -33,6 +34,10 @@ class WealthRepository {
       },
     ),
   );
+
+  /// The admin catalogue, inactive types included for older holdings.
+  Future<List<InvestmentType>> investmentTypes() async =>
+      parseInvestmentTypes(await _api.get('/investment-types'));
 
   Future<HoldingDetail> holdingDetail(String id) async =>
       HoldingDetail.fromJson(await _api.get('/holdings/$id'));

@@ -36,6 +36,7 @@ enum InvestmentTab {
     HoldingKind.certificate,
     HoldingKind.crypto,
     HoldingKind.fund,
+    HoldingKind.yieldProduct,
   ]),
   stocks([HoldingKind.stock]),
   certificates([HoldingKind.certificate]),

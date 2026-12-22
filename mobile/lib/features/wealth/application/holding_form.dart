@@ -2,7 +2,9 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
+import '../../finance/data/investment_type_models.dart';
 import '../../finance/data/wealth_models.dart';
+import 'yield_rules.dart';
 
 enum HoldingField {
   name,
@@ -13,6 +15,7 @@ enum HoldingField {
   rate,
   dates,
   manualValue,
+  payoutAccount,
 }
 
 typedef HoldingErrors = Map<HoldingField, String>;
@@ -81,10 +84,41 @@ class HoldingForm {
     this.endDate,
     this.payout = PayoutFrequency.monthly,
     this.manualValue = '',
+    this.investmentTypeId,
+    this.yieldHandling = YieldHandling.manual,
+    this.payoutAccountId,
   });
+
+  /// A new holding of [kind], filled from the catalogue entry [type] when
+  /// one was picked: its name, suggested rate and first offered schedule.
+  factory HoldingForm.start(
+    HoldingKind kind, {
+    InvestmentType? type,
+    required bool english,
+    DateTime? today,
+  }) {
+    final rate = type?.defaultAnnualRateBp;
+    final choices = payoutChoices(kind, type);
+    final payout = choices.isEmpty ? PayoutFrequency.monthly : choices.first;
+    return HoldingForm(
+      kind: kind,
+      name: type?.name(english: english) ?? '',
+      rate: rate == null ? '' : _plainBp(rate),
+      startDate: kind == HoldingKind.yieldProduct ? today : null,
+      payout: payout,
+      investmentTypeId: type?.id,
+      yieldHandling: fitYieldHandling(
+        defaultYieldHandling(kind),
+        yieldHandlingChoices(kind, payout),
+      ),
+    );
+  }
 
   factory HoldingForm.editing(Holding holding) {
     final certificate = holding.certificate;
+    final product = holding.yieldProduct;
+    final principal = certificate?.principal ?? product?.principal;
+    final rate = certificate?.annualRateBp ?? product?.annualRateBp;
     return HoldingForm(
       kind: holding.kind,
       pound: holding.isPound,
@@ -93,12 +127,18 @@ class HoldingForm {
       symbol: holding.symbol ?? '',
       quantity: holding.quantity == null ? '' : _plain(holding.quantity!),
       note: holding.note ?? '',
-      principal: certificate == null ? '' : toInputText(certificate.principal),
-      rate: certificate == null ? '' : _plainBp(certificate.annualRateBp),
-      startDate: certificate?.startDate,
+      principal: principal == null ? '' : toInputText(principal),
+      rate: rate == null ? '' : _plainBp(rate),
+      startDate: certificate?.startDate ?? product?.startDate,
       endDate: certificate?.endDate,
-      payout: certificate?.payoutFrequency ?? PayoutFrequency.monthly,
+      payout:
+          certificate?.payoutFrequency ??
+          product?.payoutFrequency ??
+          PayoutFrequency.monthly,
       manualValue: holding.kind.isManual ? toInputText(holding.value) : '',
+      investmentTypeId: holding.investmentTypeId,
+      yieldHandling: holding.yieldHandling,
+      payoutAccountId: holding.payoutAccountId,
     );
   }
 
@@ -117,6 +157,11 @@ class HoldingForm {
   final DateTime? endDate;
   final PayoutFrequency payout;
   final String manualValue;
+  final String? investmentTypeId;
+  final YieldHandling yieldHandling;
+
+  /// The account [YieldHandling.payout] interest goes to.
+  final String? payoutAccountId;
 
   HoldingForm copyWith({
     HoldingKind? kind,
@@ -134,6 +179,8 @@ class HoldingForm {
     DateTime? endDate,
     PayoutFrequency? payout,
     String? manualValue,
+    YieldHandling? yieldHandling,
+    String? Function()? payoutAccountId,
   }) => HoldingForm(
     kind: kind ?? this.kind,
     pound: pound ?? this.pound,
@@ -150,7 +197,24 @@ class HoldingForm {
     endDate: endDate ?? this.endDate,
     payout: payout ?? this.payout,
     manualValue: manualValue ?? this.manualValue,
+    investmentTypeId: investmentTypeId,
+    yieldHandling: yieldHandling ?? this.yieldHandling,
+    payoutAccountId: payoutAccountId == null
+        ? this.payoutAccountId
+        : payoutAccountId(),
   );
+
+  /// Moves to [frequency] and keeps the interest handling one it allows.
+  HoldingForm withPayout(PayoutFrequency frequency) => copyWith(
+    payout: frequency,
+    yieldHandling: fitYieldHandling(
+      yieldHandling,
+      yieldHandlingChoices(kind, frequency),
+    ),
+  );
+
+  bool get paysToAccount =>
+      kind.earnsRate && yieldHandling == YieldHandling.payout;
 }
 
 String _plain(String quantity) => quantity.contains('.')
@@ -183,8 +247,7 @@ HoldingErrors validateHolding(HoldingForm form, {bool editing = false}) {
           : 'اكتب رمز العملة بحروف إنجليزي، زي BTC.';
     }
   }
-  if ((kind == HoldingKind.certificate || kind.isManual) &&
-      form.name.trim().isEmpty) {
+  if ((kind.earnsRate || kind.isManual) && form.name.trim().isEmpty) {
     errors[HoldingField.name] = 'اكتب اسم.';
   }
   if (kind.isTraded) {
@@ -204,13 +267,23 @@ HoldingErrors validateHolding(HoldingForm form, {bool editing = false}) {
           : 'اكتب سعر الوحدة أكبر من صفر.';
     }
   }
-  if (kind == HoldingKind.certificate) {
+  if (kind.earnsRate) {
     if (parsePiastres(form.principal) == null) {
-      errors[HoldingField.principal] = 'اكتب مبلغ الشهادة.';
+      errors[HoldingField.principal] = kind == HoldingKind.certificate
+          ? 'اكتب مبلغ الشهادة.'
+          : 'اكتب المبلغ اللي حطيته.';
     }
     if (parseRateBp(form.rate) == null) {
       errors[HoldingField.rate] = 'اكتب العائد السنوي، زي 27.';
     }
+    if (form.paysToAccount && form.payoutAccountId == null) {
+      errors[HoldingField.payoutAccount] = 'اختار الحساب اللي هيستلم العائد.';
+    }
+  }
+  if (kind == HoldingKind.yieldProduct && form.startDate == null) {
+    errors[HoldingField.dates] = 'اختار تاريخ البداية.';
+  }
+  if (kind == HoldingKind.certificate) {
     final start = form.startDate;
     final end = form.endDate;
     if (start == null || end == null) {
@@ -242,12 +315,23 @@ Json _costFields(HoldingForm form) {
 String? _noteOrNull(HoldingForm form) =>
     form.note.trim().isEmpty ? null : form.note.trim();
 
+/// The rate terms shared by the create and update bodies.
+Json _rateTerms(HoldingForm form) => {
+  'principal': parsePiastres(form.principal)!,
+  'annualRateBp': parseRateBp(form.rate)!,
+  'startDate': _dateKey.format(form.startDate!),
+  if (form.kind == HoldingKind.certificate)
+    'endDate': _dateKey.format(form.endDate!),
+  'payoutFrequency': form.payout.api,
+  'yieldHandling': form.yieldHandling.api,
+};
+
 /// The body for `POST /holdings`.
 Json toHoldingBody(HoldingForm form) {
   final kind = form.kind;
   final name = form.name.trim();
   final decimals = quantityDecimals(kind, pound: form.pound);
-  return switch (kind) {
+  final body = switch (kind) {
     HoldingKind.gold => {
       'kind': kind.api,
       'goldForm': form.pound ? 'POUND' : 'GRAMS',
@@ -264,14 +348,11 @@ Json toHoldingBody(HoldingForm form) {
       ..._costFields(form),
       'note': _noteOrNull(form),
     },
-    HoldingKind.certificate => {
+    HoldingKind.certificate || HoldingKind.yieldProduct => {
       'kind': kind.api,
       'name': name,
-      'principal': parsePiastres(form.principal)!,
-      'annualRateBp': parseRateBp(form.rate)!,
-      'startDate': _dateKey.format(form.startDate!),
-      'endDate': _dateKey.format(form.endDate!),
-      'payoutFrequency': form.payout.api,
+      ..._rateTerms(form),
+      if (form.paysToAccount) 'payoutAccountId': form.payoutAccountId,
       'note': _noteOrNull(form),
     },
     HoldingKind.realEstate || HoldingKind.other || HoldingKind.fund => {
@@ -282,6 +363,7 @@ Json toHoldingBody(HoldingForm form) {
       'note': _noteOrNull(form),
     },
   };
+  return {...body, 'investmentTypeId': ?form.investmentTypeId};
 }
 
 /// The body for `PATCH /holdings/:id`; a trade is not recorded by this.
@@ -298,12 +380,9 @@ Json toHoldingUpdate(HoldingForm form) {
       )!,
       ..._costFields(form),
     },
-    if (kind == HoldingKind.certificate) ...{
-      'principal': parsePiastres(form.principal)!,
-      'annualRateBp': parseRateBp(form.rate)!,
-      'startDate': _dateKey.format(form.startDate!),
-      'endDate': _dateKey.format(form.endDate!),
-      'payoutFrequency': form.payout.api,
+    if (kind.earnsRate) ...{
+      ..._rateTerms(form),
+      'payoutAccountId': form.paysToAccount ? form.payoutAccountId : null,
     },
     if (kind.isManual) ...{
       'manualValue': parsePiastres(form.manualValue)!,

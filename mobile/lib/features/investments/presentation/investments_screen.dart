@@ -115,13 +115,15 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       ...list.ofKind(HoldingKind.certificate),
       ...list.ofKind(HoldingKind.crypto),
       ...list.ofKind(HoldingKind.fund),
+      ...list.ofKind(HoldingKind.yieldProduct),
     ];
     final othersTitle = switch (_tabKind) {
       HoldingKind.certificate => 'شهادات',
       HoldingKind.crypto => 'كريبتو',
       HoldingKind.fund => 'صناديق',
       _ =>
-        list.ofKind(HoldingKind.fund).isNotEmpty
+        list.ofKind(HoldingKind.fund).isNotEmpty ||
+                list.ofKind(HoldingKind.yieldProduct).isNotEmpty
             ? 'استثمارات أخرى'
             : 'شهادات وكريبتو',
     };

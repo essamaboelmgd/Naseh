@@ -4,6 +4,7 @@ library;
 import 'package:flutter_test/flutter_test.dart' show Fake;
 import 'package:naseh/core/network/api_client.dart';
 import 'package:naseh/core/network/api_exception.dart';
+import 'package:naseh/features/finance/data/investment_type_models.dart';
 import 'package:naseh/features/finance/data/wealth_models.dart';
 import 'package:naseh/features/finance/data/wealth_repository.dart';
 
@@ -369,6 +370,89 @@ Json goldHoldingJson({
   profitBp: 500,
 );
 
+Json investmentTypeJson({
+  required String id,
+  required String kind,
+  required String nameAr,
+  String? nameEn,
+  bool active = true,
+  int? rateBp,
+  List<String> payoutOptions = const [],
+}) => {
+  'id': id,
+  'kind': kind,
+  'nameAr': nameAr,
+  'nameEn': nameEn ?? nameAr,
+  'active': active,
+  'defaultAnnualRateBp': rateBp,
+  'payoutOptions': payoutOptions,
+};
+
+/// A catalogue shaped like the admin's: gold, an EGX30 fund, a bank
+/// certificate and a platform product.
+final investmentCatalogue = [
+  investmentTypeJson(
+    id: 'type-egx30',
+    kind: 'FUND',
+    nameAr: 'صندوق مؤشر EGX30',
+    nameEn: 'EGX30 index fund',
+  ),
+  investmentTypeJson(
+    id: 'type-nbe3',
+    kind: 'CERTIFICATE',
+    nameAr: 'شهادة الأهلي الثلاثية',
+    nameEn: 'NBE 3-year certificate',
+    rateBp: 2700,
+    payoutOptions: ['MONTHLY', 'QUARTERLY', 'AT_MATURITY'],
+  ),
+  investmentTypeJson(
+    id: 'type-thndr',
+    kind: 'YIELD_PRODUCT',
+    nameAr: 'عائد يومي على Thndr',
+    nameEn: 'Thndr daily yield',
+    rateBp: 2000,
+    payoutOptions: ['DAILY', 'MONTHLY'],
+  ),
+  investmentTypeJson(
+    id: 'type-old',
+    kind: 'STOCK',
+    nameAr: 'نوع متوقف',
+    active: false,
+  ),
+];
+
+Json yieldProductJson({
+  int principal = 10000000,
+  int annualRateBp = 2000,
+  String payoutFrequency = 'MONTHLY',
+  int accruedInterest = 82192,
+  String? nextPeriodDate = '2027-01-15',
+  int? nextPeriodInterest = 166667,
+}) => {
+  'principal': principal,
+  'annualRateBp': annualRateBp,
+  'startDate': '2026-11-15',
+  'payoutFrequency': payoutFrequency,
+  'accruedInterest': accruedInterest,
+  'nextPeriodDate': nextPeriodDate,
+  'nextPeriodInterest': nextPeriodInterest,
+};
+
+final thndrProduct = {
+  ...holdingJson(
+    id: 'h-thndr',
+    kind: 'YIELD_PRODUCT',
+    name: 'عائد شهري على Thndr',
+    value: 10000000,
+  ),
+  'valueSource': 'RATE',
+  'investmentTypeId': 'type-thndr',
+  'platform': 'Thndr',
+  'yieldHandling': 'PAYOUT',
+  'payoutAccountId': 'acc-1',
+  'yieldProduct': yieldProductJson(),
+};
+
 Json holdingListJson(List<Json> holdings, {Json? summary}) => {
   'holdings': holdings,
   'summary': summary ?? holdingSummaryJson(count: holdings.length),
@@ -384,6 +468,7 @@ class FakeWealth extends Fake implements WealthRepository {
     this.manual = const [],
     this.quotes = const [],
     this.createError,
+    this.types = const [],
   }) : netWorthData = netWorthData ?? netWorthJson(),
        goldData = goldData ?? goldJson(),
        investmentData = investments ?? [comi, tmgh, nbeCertificate, bitcoin],
@@ -398,6 +483,9 @@ class FakeWealth extends Fake implements WealthRepository {
 
   /// Thrown by the next create, to test plan limits and validation.
   final ApiException? createError;
+
+  /// The investment catalogue, as `GET /investment-types` returns its items.
+  final List<Json> types;
 
   final ranges = <NetWorthRange>[];
   final created = <Json>[];
@@ -437,6 +525,10 @@ class FakeWealth extends Fake implements WealthRepository {
       ),
     );
   }
+
+  @override
+  Future<List<InvestmentType>> investmentTypes() async =>
+      parseInvestmentTypes({'types': types});
 
   @override
   Future<HoldingDetail> holdingDetail(String id) async {

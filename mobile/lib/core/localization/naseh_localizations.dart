@@ -51,7 +51,8 @@ class NasehText extends StatelessWidget {
 
 const _english = <String, String>{
   'تقسيمة بإيدك': 'Your own split',
-  'إنت اللي حددت نسبة كل جزء من دخلك.': 'You set the share of each part of your income.',
+  'إنت اللي حددت نسبة كل جزء من دخلك.':
+      'You set the share of each part of your income.',
   'دخلك': 'Your income',
   'غيّر طريقة التوزيع': 'Change how it is split',
   'ضروريات': 'Needs',
@@ -65,30 +66,39 @@ const _english = <String, String>{
   'دهب، صناديق، شهادات، أسهم': 'Gold, funds, certificates, stocks',
   'أقساط وسلف عليك': 'Instalments and loans you owe',
   'قاعدة 50 / 30 / 20': 'The 50 / 30 / 20 rule',
-  'نص دخلك للضروريات، 30% لنفسك، و20% تتحوش. تقسيمة ثابتة وسهلة.': 'Half your income for needs, 30% for yourself and 20% saved. A fixed, simple split.',
-  'أول ما تقبض تشيل نسبة الادخار اللي تختارها، والباقي يتقسم على الضروريات والرغبات.': 'As soon as you are paid, set aside the savings share you choose; the rest is shared between needs and wants.',
+  'نص دخلك للضروريات، 30% لنفسك، و20% تتحوش. تقسيمة ثابتة وسهلة.':
+      'Half your income for needs, 30% for yourself and 20% saved. A fixed, simple split.',
+  'أول ما تقبض تشيل نسبة الادخار اللي تختارها، والباقي يتقسم على الضروريات والرغبات.':
+      'As soon as you are paid, set aside the savings share you choose; the rest is shared between needs and wants.',
   'فلوس الاستثمار': 'Money for investing',
-  'تقدر تقسمها: جزء دهب، جزء صندوق، جزء شهادة… وناصح يقولك كل جزء كام.': 'Split it: some gold, a fund, a certificate… Naseh tells you how much each gets.',
+  'تقدر تقسمها: جزء دهب، جزء صندوق، جزء شهادة… وناصح يقولك كل جزء كام.':
+      'Split it: some gold, a fund, a certificate… Naseh tells you how much each gets.',
   'قسّم الاستثمار': 'Split your investing',
   'عدّل تقسيم الاستثمار': 'Edit the investment split',
   'صناديق استثمار': 'Investment funds',
   'شهادات وودايع': 'Certificates and deposits',
   'منتجات بعائد': 'Yield products',
   'طريقة توزيع دخلك': 'How to split your income',
-  'اختار طريقة، وشوف كل جزء هياخد كام من دخلك.': 'Pick a way and see how much of your income each part gets.',
+  'اختار طريقة، وشوف كل جزء هياخد كام من دخلك.':
+      'Pick a way and see how much of your income each part gets.',
   'قسّم بإيدك': 'Set it yourself',
-  'حدد نسبة كل جزء بنفسك. أي جزء ممكن يبقى صفر، والمجموع لازم يبقى 100%.': 'Set each share yourself. Any part can be zero; the total must be 100%.',
+  'حدد نسبة كل جزء بنفسك. أي جزء ممكن يبقى صفر، والمجموع لازم يبقى 100%.':
+      'Set each share yourself. Any part can be zero; the total must be 100%.',
   'احفظ التوزيع': 'Save the split',
   'حطهم في الادخار': 'Put it in savings',
   'حطهم في حاجة تانية': 'Put it in something else',
   'بنحسب المبالغ من دخلك…': 'Working out the amounts…',
   'لازم مجموع النسب يبقى 100%.': 'The shares must add up to 100%.',
   'قسّم فلوس الاستثمار': 'Split your investment money',
-  'حدد نسبة كل نوع، وناصح يحسب كل نوع ياخد كام كل شهر.': 'Set a share for each kind and Naseh works out its monthly amount.',
-  'سيب الكل صفر لو مش عايز تقسمها دلوقتي.': 'Leave everything at zero if you do not want to split it now.',
+  'حدد نسبة كل نوع، وناصح يحسب كل نوع ياخد كام كل شهر.':
+      'Set a share for each kind and Naseh works out its monthly amount.',
+  'سيب الكل صفر لو مش عايز تقسمها دلوقتي.':
+      'Leave everything at zero if you do not want to split it now.',
   'كمّل': 'Fill',
-  'فلوس على جنب لو حصل ظرف، زي شغل وقف أو مصاريف علاج.': 'Money set aside for a rainy day, like lost work or medical bills.',
-  'سجّل مصاريفك وناصح يقترح لك هدف على قدها.': 'Record your spending and Naseh will suggest a target that fits it.',
+  'فلوس على جنب لو حصل ظرف، زي شغل وقف أو مصاريف علاج.':
+      'Money set aside for a rainy day, like lost work or medical bills.',
+  'سجّل مصاريفك وناصح يقترح لك هدف على قدها.':
+      'Record your spending and Naseh will suggest a target that fits it.',
   'يكفّيك كام شهر؟': 'How many months should it cover?',
   'شهر أقل': 'One month less',
   'شهر زيادة': 'One month more',
@@ -97,24 +107,36 @@ const _english = <String, String>{
   'تحويش لأهدافك': 'Saving for your goals',
   'فاتورة أو قسط': 'Bill or instalment',
   'يفضل لمصاريفك اليومية': 'Left for everyday spending',
-  'فلوسك الشهر ده بالتاريخ: اللي داخل، اللي متشال للأهداف والفواتير، واللي يفضل لك تصرف منه.': 'This month’s money by date: what comes in, what is set aside for goals and bills, and what is left to spend.',
+  'فلوسك الشهر ده بالتاريخ: اللي داخل، اللي متشال للأهداف والفواتير، واللي يفضل لك تصرف منه.':
+      'This month’s money by date: what comes in, what is set aside for goals and bills, and what is left to spend.',
   'دي خطتك المالية': 'This is your financial plan',
-  'ناصح بيقسم دخلك الشهر ده ويقولك كل جزء رايح فين. ابدأ من هنا:': 'Naseh splits this month’s income and shows where each part goes. Start here:',
+  'ناصح بيقسم دخلك الشهر ده ويقولك كل جزء رايح فين. ابدأ من هنا:':
+      'Naseh splits this month’s income and shows where each part goes. Start here:',
   'شوف درجة صحتك المالية فوق.': 'Check your financial health score at the top.',
-  'راجع توزيع دخلك، وغيّره لو مش مناسبك.': 'Review how your income is split and change it if it does not suit you.',
-  'تابع فلوسك الشهر ده بالترتيب لحد آخره.': 'Follow this month’s money in order to the end.',
+  'راجع توزيع دخلك، وغيّره لو مش مناسبك.':
+      'Review how your income is split and change it if it does not suit you.',
+  'تابع فلوسك الشهر ده بالترتيب لحد آخره.':
+      'Follow this month’s money in order to the end.',
   'فهمت': 'Got it',
   'اشرحلي أكتر': 'Tell me more',
   'إزاي تستخدم خطتك': 'How to use your plan',
   'إزاي تستخدم الخطة': 'How to use the plan',
-  'الصفحة دي بتقولك فلوسك الشهر ده رايحة فين.': 'This page shows where your money goes this month.',
-  'درجة من 100 بتقولك وضعك إيه: بتدخر قد إيه، عندك طوارئ، والتزاماتك تقيلة ولا لأ.': 'A score out of 100: how much you save, whether you have an emergency fund, and how heavy your bills are.',
-  'دخلك متقسم أجزاء: ضروريات، رغبات، ادخار، وممكن استثمار وسداد ديون. كل جزء مكتوب قدامه مبلغه، وتقدر تغيّر التقسيمة.': 'Your income is split into needs, wants, savings, and optionally investing and debt payments. Each part shows its amount and you can change the split.',
-  'لو بتستثمر، قسّم الفلوس دي على دهب أو صندوق أو شهادة، وناصح يقولك كل نوع ياخد كام.': 'If you invest, split that money across gold, funds or certificates and Naseh tells you how much each gets.',
-  'فلوس على جنب لأي ظرف. الهدف المقترح = متوسط مصروفك الشهري × عدد الشهور اللي تختارها.': 'Money set aside for anything unexpected. Suggested target = average monthly spending × the months you choose.',
-  'فلوسك الشهر ده بالتاريخ: الدخل، التحويش للأهداف، الفواتير، وفي الآخر اللي يفضل لمصاريفك.': 'This month’s money by date: income, goal savings, bills, and finally what is left to spend.',
-  'لو سبته فاضي، ناصح بياخد دخلك الشهر اللي فات.': 'Left empty, Naseh uses last month’s income.',
-  'الهدف المقترح = متوسط مصروفك الشهري × عدد الشهور.': 'Suggested target = average monthly spending × the number of months.',
+  'الصفحة دي بتقولك فلوسك الشهر ده رايحة فين.':
+      'This page shows where your money goes this month.',
+  'درجة من 100 بتقولك وضعك إيه: بتدخر قد إيه، عندك طوارئ، والتزاماتك تقيلة ولا لأ.':
+      'A score out of 100: how much you save, whether you have an emergency fund, and how heavy your bills are.',
+  'دخلك متقسم أجزاء: ضروريات، رغبات، ادخار، وممكن استثمار وسداد ديون. كل جزء مكتوب قدامه مبلغه، وتقدر تغيّر التقسيمة.':
+      'Your income is split into needs, wants, savings, and optionally investing and debt payments. Each part shows its amount and you can change the split.',
+  'لو بتستثمر، قسّم الفلوس دي على دهب أو صندوق أو شهادة، وناصح يقولك كل نوع ياخد كام.':
+      'If you invest, split that money across gold, funds or certificates and Naseh tells you how much each gets.',
+  'فلوس على جنب لأي ظرف. الهدف المقترح = متوسط مصروفك الشهري × عدد الشهور اللي تختارها.':
+      'Money set aside for anything unexpected. Suggested target = average monthly spending × the months you choose.',
+  'فلوسك الشهر ده بالتاريخ: الدخل، التحويش للأهداف، الفواتير، وفي الآخر اللي يفضل لمصاريفك.':
+      'This month’s money by date: income, goal savings, bills, and finally what is left to spend.',
+  'لو سبته فاضي، ناصح بياخد دخلك الشهر اللي فات.':
+      'Left empty, Naseh uses last month’s income.',
+  'الهدف المقترح = متوسط مصروفك الشهري × عدد الشهور.':
+      'Suggested target = average monthly spending × the number of months.',
   'جرّبت كتير. استنى شوية وجرّب تاني.':
       'Too many attempts. Wait a bit and try again.',
   'اطلب كود على رقمك الأول عشان تعمل الحساب.':
@@ -1040,4 +1062,78 @@ const _english = <String, String>{
   'نبهني لو السعر': 'Notify me when the price',
   'دفعت كام': 'Amount paid',
   'استلمت كام': 'Amount received',
+  'ملخص فلوسك': 'Your money at a glance',
+  'هنا بتشوف دخلك ومصروفك الشهر ده وإيه اللي فاضل معاك.':
+      'See this month\'s income, spending and what is left.',
+  'البنك والمحفظة والكاش في مكان واحد. اضغط على أي حساب تشوف حركته.':
+      'Bank, wallet and cash in one place. Tap an account to see its activity.',
+  'سجّل أي عملية': 'Record anything',
+  'اضغط هنا وسجّل مصروف أو دخل في ثواني، بالكتابة أو بصوتك.':
+      'Tap here to record spending or income in seconds, by typing or by voice.',
+  'ناصح بيقسم دخلك الشهر ده ويقولك كل جزء رايح فين.':
+      'Naseh splits this month\'s income and shows where each part goes.',
+  'اسأل ناصح': 'Ask Naseh',
+  'اسأله عن فلوسك بأي كلام عادي، وهيرد عليك من بياناتك.':
+      'Ask about your money in plain words and get answers from your data.',
+  'يلا نبدأ': 'Let\'s start',
+  'مقدمة عن ناصح': 'Intro to Naseh',
+  'تفاصيل أكتر': 'More details',
+  'مربوط بحساب': 'Linked to an account',
+  'مش مربوط': 'Not linked',
+  'مش مربوط (اختياري)': 'Not linked (optional)',
+  'إذن الرسايل مقفول على جهازك': 'Message permission is blocked on your phone',
+  'أندرويد بيقفل الإذن ده أحيانًا لو التطبيق اتثبّت من ملف. افتحه كده:':
+      'Android sometimes blocks this permission when the app was installed from a file. Allow it like this:',
+  'افتح معلومات التطبيق.': 'Open the app info page.',
+  'اضغط على القائمة (⋮) فوق.': 'Tap the menu (⋮) at the top.',
+  'اختار «السماح بالإعدادات المقيدة».': 'Choose "Allow restricted settings".',
+  'ارجع هنا وفعّل صلاحية الرسايل.':
+      'Come back here and turn on the messages permission.',
+  'افتح إعدادات التطبيق': 'Open app settings',
+  'اسأل ناصح عن ميزانياتك وإزاي تظبطها.':
+      'Ask Naseh about your budgets and how to tune them.',
+  'اسأل ناصح عن ديونك وإيه أول حاجة تسدّدها.':
+      'Ask Naseh about your debts and what to pay first.',
+  'يتصرف في حساب': 'Paid to an account',
+  'يتضاف على الاستثمار': 'Added to the investment',
+  'أسجله بنفسي': 'I’ll record it myself',
+  'العائد بيروح فين': 'Where the return goes',
+  'الحساب اللي هيستلم العائد': 'Account that receives the return',
+  'العائد بيتحوّل لحسابك في ميعاده، وقيمة الاستثمار تفضل زي ما هي.':
+      'The return is paid to your account on schedule; the investment stays the same.',
+  'العائد بيتجمّع على المبلغ، فالفترة الجاية بتكسب أكتر.':
+      'The return is added to the amount, so the next period earns more.',
+  'مش هنسجّل حاجة لوحدنا، وإنت تسجّل العائد لما يوصلك.':
+      'Nothing is recorded automatically; you record the return when it arrives.',
+  'اختار الحساب اللي هيستلم العائد.':
+      'Choose the account that receives the return.',
+  'اكتب المبلغ اللي حطيته.': 'Enter the amount you put in.',
+  'اختار تاريخ البداية.': 'Choose the start date.',
+  'كل يوم': 'Daily',
+  'كل 6 شهور': 'Every 6 months',
+  'في الآخر': 'At maturity',
+  'منتج بعائد': 'Yield product',
+  'منتجات بعائد من المنصات': 'Platform yield products',
+  'نوع تاني': 'Another type',
+  'عائد': 'Return',
+  'مدتها': 'Term',
+  '3 سنين': '3 years',
+  '5 سنين': '5 years',
+  'بدأ إمتى': 'Start date',
+  'بدأ': 'Started',
+  'العائد بيتحسب': 'Return is calculated',
+  'عائد الدفعة الجاية': 'Next payout amount',
+  'فلوس على منصة بعائد يومي أو شهري':
+      'Money on a platform earning daily or monthly',
+  'عائد يومي على Thndr': 'Thndr daily yield',
+  'ضيف الأصل': 'Add asset',
+  'جرامات أو جنيهات دهب بالعيار': 'Grams or gold pounds by karat',
+  'شهادة بنك بعائد ثابت': 'Bank certificate with a fixed return',
+  'بيتكوين وغيرها': 'Bitcoin and others',
+  'شقة أو أرض أو محل': 'An apartment, land or a shop',
+  'عربية أو أي حاجة تملكها': 'A car or anything you own',
+  'صندوق استثمار بقيمة محدثة يدويًا': 'Investment fund valued by hand',
+  'أعد تحميل الحسابات': 'Reload accounts',
+  'بنحمّل الحسابات…': 'Loading accounts…',
+  'اختار حساب': 'Choose an account',
 };

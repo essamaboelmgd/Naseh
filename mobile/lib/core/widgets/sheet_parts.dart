@@ -101,7 +101,14 @@ class NasehDropdown<T> extends StatelessWidget {
       initialValue: items.any((item) => item.value == value) ? value : null,
       isExpanded: true,
       menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
-      hint: hint == null ? null : NasehText(hint!),
+      hint: hint == null
+          ? null
+          : NasehText(
+              hint!,
+              style: NasehType.body.copyWith(
+                color: NasehPalette.of(context).subtle,
+              ),
+            ),
       items: items,
       onChanged: onChanged,
       icon: LucideIcon(

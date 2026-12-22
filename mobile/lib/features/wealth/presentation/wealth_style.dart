@@ -5,7 +5,7 @@ import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/wealth_models.dart';
-import '../../goals/presentation/goal_style.dart' show monthYear;
+import '../../goals/presentation/goal_style.dart' show dayMonth, monthYear;
 
 /// 420 → "4.2", 2700 → "27". Basis points as the percent the design shows.
 String formatBp(int bp) {
@@ -168,6 +168,12 @@ AssetStyle holdingStyle(HoldingKind kind) => switch (kind) {
   HoldingKind.realEstate => _realEstate,
   HoldingKind.other => _other,
   HoldingKind.fund => _stock,
+  HoldingKind.yieldProduct => const AssetStyle(
+    'منتجات بعائد',
+    Lucide.coin,
+    NasehColors.teal50,
+    NasehColors.teal500,
+  ),
 };
 
 const holdingKindLabels = {
@@ -178,6 +184,7 @@ const holdingKindLabels = {
   HoldingKind.realEstate: 'عقار',
   HoldingKind.other: 'أصل تاني',
   HoldingKind.fund: 'صندوق استثمار',
+  HoldingKind.yieldProduct: 'منتج بعائد',
 };
 
 String holdingTitle(Holding holding) {
@@ -223,11 +230,28 @@ String holdingSubtitle(Holding holding) {
             : 'تستحق ${monthYear(certificate.endDate)}',
         if (income != null) 'عائد شهري ${formatAmount(income)}',
       ].join(' · ');
+    case HoldingKind.yieldProduct:
+      return yieldProductSubtitle(holding.yieldProduct);
     case HoldingKind.realEstate:
     case HoldingKind.other:
     case HoldingKind.fund:
       return holding.note ?? '';
   }
+}
+
+/// "عائد 20% · الدفعة الجاية 15 يناير: 1,250", using only what the server
+/// returned for the next period.
+String yieldProductSubtitle(YieldProduct? product) {
+  if (product == null) return '';
+  final next = product.nextPeriodDate;
+  final interest = product.nextPeriodInterest;
+  return [
+    'عائد ${formatBp(product.annualRateBp)}%',
+    if (next != null)
+      interest == null
+          ? 'الدفعة الجاية ${dayMonth(next)}'
+          : 'الدفعة الجاية ${dayMonth(next)}: ${formatAmount(interest)}',
+  ].join(' · ');
 }
 
 /// The note under a row when its price is old or missing, else null.

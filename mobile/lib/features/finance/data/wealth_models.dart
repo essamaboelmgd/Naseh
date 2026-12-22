@@ -1,5 +1,8 @@
 import '../../../core/network/api_client.dart' show Json;
+import 'holding_terms.dart';
 import 'json_helpers.dart';
+
+export 'holding_terms.dart';
 
 T _parseEnum<T extends Enum>(
   List<T> values,
@@ -265,14 +268,22 @@ enum HoldingKind {
   realEstate('REAL_ESTATE'),
   crypto('CRYPTO'),
   other('OTHER'),
-  fund('FUND');
+  fund('FUND'),
+  yieldProduct('YIELD_PRODUCT');
 
   const HoldingKind(this.api);
 
   final String api;
 
-  static HoldingKind parse(Object? value) =>
-      _parseEnum(values, (k) => k.api, value);
+  /// An unknown kind reads as [other] so a newer server cannot break a list.
+  static HoldingKind parse(Object? value) => tryParse(value) ?? other;
+
+  static HoldingKind? tryParse(Object? value) =>
+      values.where((k) => k.api == value).firstOrNull;
+
+  /// Certificates and platform products earn a fixed yearly rate.
+  bool get earnsRate =>
+      this == HoldingKind.certificate || this == HoldingKind.yieldProduct;
 
   /// Gold, stocks and crypto are counted in units and can be bought and sold.
   bool get isTraded =>
@@ -299,21 +310,6 @@ enum PriceStatus {
 
   static PriceStatus parse(Object? value) =>
       _parseEnum(values, (s) => s.api, value);
-}
-
-enum PayoutFrequency {
-  monthly('MONTHLY'),
-  quarterly('QUARTERLY'),
-  semiAnnual('SEMI_ANNUAL'),
-  annual('ANNUAL'),
-  atMaturity('AT_MATURITY');
-
-  const PayoutFrequency(this.api);
-
-  final String api;
-
-  static PayoutFrequency parse(Object? value) =>
-      _parseEnum(values, (f) => f.api, value);
 }
 
 enum CertificateStatus {
@@ -350,7 +346,7 @@ class Certificate {
     annualRateBp: json['annualRateBp']! as int,
     startDate: DateTime.parse(json['startDate']! as String),
     endDate: DateTime.parse(json['endDate']! as String),
-    payoutFrequency: PayoutFrequency.parse(json['payoutFrequency']),
+    payoutFrequency: PayoutFrequency.tryParse(json['payoutFrequency']),
     status: CertificateStatus.parse(json['status']),
     daysToMaturity: json['daysToMaturity']! as int,
     accruedInterest: json['accruedInterest']! as int,
@@ -368,7 +364,9 @@ class Certificate {
   final int annualRateBp;
   final DateTime startDate;
   final DateTime endDate;
-  final PayoutFrequency payoutFrequency;
+
+  /// Null for a schedule this build does not know yet.
+  final PayoutFrequency? payoutFrequency;
   final CertificateStatus status;
   final int daysToMaturity;
   final int accruedInterest;
@@ -400,6 +398,12 @@ class Holding {
     required this.note,
     required this.closed,
     this.redemption,
+    this.investmentTypeId,
+    this.platform,
+    this.yieldHandling = YieldHandling.manual,
+    this.payoutAccountId,
+    this.yieldProduct,
+    this.valueSource,
   });
 
   factory Holding.fromJson(Json json) => Holding(
@@ -426,6 +430,12 @@ class Holding {
     redemption: json['redemption'] == null
         ? null
         : CertificateRedemption.fromJson(jsonMap(json['redemption'])),
+    investmentTypeId: json['investmentTypeId'] as String?,
+    platform: json['platform'] as String?,
+    yieldHandling: YieldHandling.parse(json['yieldHandling']),
+    payoutAccountId: json['payoutAccountId'] as String?,
+    yieldProduct: YieldProduct.maybe(json['yieldProduct']),
+    valueSource: ValueSource.tryParse(json['valueSource']),
   );
 
   final String id;
@@ -451,6 +461,20 @@ class Holding {
   final String? note;
   final bool closed;
   final CertificateRedemption? redemption;
+
+  /// The admin catalogue entry it was added from, when any.
+  final String? investmentTypeId;
+
+  /// Where it is held: Thndr, a bank, a broker.
+  final String? platform;
+  final YieldHandling yieldHandling;
+
+  /// The account that receives [YieldHandling.payout] interest.
+  final String? payoutAccountId;
+  final YieldProduct? yieldProduct;
+
+  /// Null for a source this build does not know yet.
+  final ValueSource? valueSource;
 }
 
 class CertificateRedemption {

@@ -25,6 +25,7 @@ import 'holding_form_sheet.dart';
 import 'trade_sheet.dart';
 import 'wealth_style.dart';
 import 'wealth_widgets.dart';
+import 'yield_facts.dart';
 
 /// The details of one holding, its trades, and what can be done with it.
 Future<void> showHoldingSheet(BuildContext context, String id) =>
@@ -67,9 +68,13 @@ class HoldingSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
             children: [
               _Figures(holding: holding),
+              if (holding.yieldProduct case final product?) ...[
+                const SizedBox(height: 14),
+                YieldProductFacts(product: product, holding: holding),
+              ],
               if (holding.certificate != null) ...[
                 const SizedBox(height: 14),
-                _CertificateFacts(certificate: holding.certificate!),
+                _CertificateFacts(holding: holding),
                 if (holding.redemption case final redemption?) ...[
                   DetailRow(
                     icon: Lucide.cash,
@@ -223,21 +228,15 @@ class _Figures extends StatelessWidget {
   }
 }
 
-String _payoutText(PayoutFrequency frequency) => switch (frequency) {
-  PayoutFrequency.monthly => 'كل شهر',
-  PayoutFrequency.quarterly => 'كل 3 شهور',
-  PayoutFrequency.semiAnnual => 'كل 6 شهور',
-  PayoutFrequency.annual => 'كل سنة',
-  PayoutFrequency.atMaturity => 'في الآخر',
-};
-
 class _CertificateFacts extends StatelessWidget {
-  const _CertificateFacts({required this.certificate});
+  const _CertificateFacts({required this.holding});
 
-  final Certificate certificate;
+  final Holding holding;
 
   @override
   Widget build(BuildContext context) {
+    final certificate = holding.certificate!;
+    final frequency = certificate.payoutFrequency;
     final payout = certificate.payoutAmount;
     final next = certificate.nextPayoutDate;
     return RowsPanel(
@@ -252,11 +251,13 @@ class _CertificateFacts extends StatelessWidget {
           label: 'بتستحق',
           value: formatDate(certificate.endDate),
         ),
-        DetailRow(
-          icon: Lucide.repeat,
-          label: 'العائد بيتصرف',
-          value: _payoutText(certificate.payoutFrequency),
-        ),
+        if (frequency != null)
+          DetailRow(
+            icon: Lucide.repeat,
+            label: 'العائد بيتصرف',
+            value: nasehTranslate(context, payoutLabels[frequency]!),
+          ),
+        YieldHandlingRow(holding: holding),
         if (payout != null)
           DetailRow(
             icon: Lucide.cash,

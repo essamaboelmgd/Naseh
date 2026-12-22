@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,16 +10,20 @@ import '../../../core/widgets/plan_limit_snack.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/wealth_actions.dart';
 import '../../finance/application/wealth_providers.dart';
+import '../../finance/data/investment_type_models.dart';
 import '../../finance/data/wealth_models.dart';
 import '../../goals/presentation/goal_style.dart' show monthYear;
 import '../../record/presentation/record_fields.dart';
 import '../application/holding_form.dart';
+import '../application/yield_rules.dart';
 import 'form_sheet.dart';
 import 'limit_sheet.dart';
 import 'trade_account_field.dart';
 import 'wealth_style.dart';
+import 'yield_handling_field.dart';
 
-const _payoutLabels = {
+const payoutLabels = {
+  PayoutFrequency.daily: 'كل يوم',
   PayoutFrequency.monthly: 'كل شهر',
   PayoutFrequency.quarterly: 'كل 3 شهور',
   PayoutFrequency.semiAnnual: 'كل 6 شهور',
@@ -26,16 +31,26 @@ const _payoutLabels = {
   PayoutFrequency.atMaturity: 'في الآخر',
 };
 
-/// Opens the form to add an asset of [kind], or to edit [editing]. Hitting the
-/// plan's limit closes it and offers the plans instead.
+const _termYears = [1, 3, 5];
+
+/// Opens the form to add an asset of [kind], optionally from the catalogue
+/// entry [type], or to edit [editing]. Hitting the plan's limit closes it and
+/// offers the plans instead.
 Future<Holding?> showHoldingFormSheet(
   BuildContext context, {
   HoldingKind? kind,
+  InvestmentType? type,
   Holding? editing,
+  DateTime? today,
 }) async {
   final result = await showFormSheet<Object>(
     context,
-    (_) => HoldingFormSheet(kind: kind ?? editing!.kind, editing: editing),
+    (_) => HoldingFormSheet(
+      kind: kind ?? type?.kind ?? editing!.kind,
+      type: type,
+      editing: editing,
+      today: today,
+    ),
   );
   if (result is PlanLimitReached && context.mounted) {
     await showHoldingsLimitSheet(context);
@@ -50,10 +65,20 @@ class PlanLimitReached {
 }
 
 class HoldingFormSheet extends ConsumerStatefulWidget {
-  const HoldingFormSheet({super.key, required this.kind, this.editing});
+  const HoldingFormSheet({
+    super.key,
+    required this.kind,
+    this.type,
+    this.editing,
+    this.today,
+  });
 
   final HoldingKind kind;
+  final InvestmentType? type;
   final Holding? editing;
+
+  /// The day a new product starts on unless changed; defaults to today.
+  final DateTime? today;
 
   @override
   ConsumerState<HoldingFormSheet> createState() => _HoldingFormSheetState();
@@ -74,15 +99,23 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
   String? _serverError;
   String? _accountId;
   bool _saving = false;
+  bool _started = false;
 
   bool get _editing => widget.editing != null;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
     final editing = widget.editing;
     _form = editing == null
-        ? HoldingForm(kind: widget.kind)
+        ? HoldingForm.start(
+            widget.kind,
+            type: widget.type,
+            english: Localizations.localeOf(context).languageCode == 'en',
+            today: DateUtils.dateOnly(widget.today ?? DateTime.now()),
+          )
         : HoldingForm.editing(editing);
     _name.text = _form.name;
     _symbol.text = _form.symbol;
@@ -184,8 +217,11 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
   @override
   Widget build(BuildContext context) {
     final kind = _form.kind;
+    final typeName = _form.name.isEmpty || widget.type == null
+        ? holdingKindLabels[kind]
+        : _form.name;
     return FormSheet(
-      title: _editing ? 'تعديل الأصل' : 'أصل جديد · ${holdingKindLabels[kind]}',
+      title: _editing ? 'تعديل الأصل' : 'أصل جديد · $typeName',
       submitLabel: _editing ? 'احفظ' : 'ضيف الأصل',
       saving: _saving,
       error: _serverError,
@@ -216,7 +252,8 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
   List<Widget> _fields(HoldingKind kind) => switch (kind) {
     HoldingKind.gold => _goldFields(),
     HoldingKind.stock || HoldingKind.crypto => _symbolFields(kind),
-    HoldingKind.certificate => _certificateFields(),
+    HoldingKind.certificate => [..._certificateFields(), ..._yieldFields()],
+    HoldingKind.yieldProduct => [..._productFields(), ..._yieldFields()],
     HoldingKind.realEstate ||
     HoldingKind.other ||
     HoldingKind.fund => _manualFields(),
@@ -385,6 +422,26 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
       text: _form.startDate == null ? null : formatFullDate(_form.startDate!),
       onPick: () => _pickDate(start: true),
     ),
+    if (_form.startDate case final start?) ...[
+      const SizedBox(height: 10),
+      ChoiceRow(
+        label: 'مدتها',
+        children: [
+          for (final years in _termYears)
+            NasehChip(
+              label: _termLabel(years),
+              selected:
+                  _form.endDate ==
+                  DateTime(start.year + years, start.month, start.day),
+              onTap: () => _update(
+                (form) => form.copyWith(
+                  endDate: DateTime(start.year + years, start.month, start.day),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ],
     _gap(),
     DateField(
       label: 'بتستحق إمتى',
@@ -397,12 +454,81 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
     NasehDropdown<PayoutFrequency>(
       value: _form.payout,
       items: [
-        for (final entry in _payoutLabels.entries)
-          DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+        for (final frequency in payoutChoices(_form.kind, widget.type))
+          DropdownMenuItem(
+            value: frequency,
+            child: NasehText(payoutLabels[frequency]!),
+          ),
       ],
       onChanged: (value) {
-        if (value != null) _update((form) => form.copyWith(payout: value));
+        if (value != null) _update((form) => form.withPayout(value));
       },
+    ),
+  ];
+
+  static String _termLabel(int years) => switch (years) {
+    1 => 'سنة',
+    _ => '$years سنين',
+  };
+
+  List<Widget> _productFields() => [
+    LabeledField(
+      label: 'الاسم',
+      controller: _name,
+      hint: 'عائد يومي على Thndr',
+      maxLength: 60,
+      error: _errors[HoldingField.name],
+    ),
+    _gap(),
+    LabeledField(
+      label: 'المبلغ',
+      controller: _principal,
+      number: true,
+      hint: '0',
+      suffix: 'ج.م',
+      error: _errors[HoldingField.principal],
+    ),
+    _gap(),
+    LabeledField(
+      label: 'العائد السنوي',
+      controller: _rate,
+      number: true,
+      hint: '20',
+      suffix: '%',
+      error: _errors[HoldingField.rate],
+    ),
+    _gap(),
+    DateField(
+      label: 'بدأ إمتى',
+      text: _form.startDate == null ? null : formatFullDate(_form.startDate!),
+      onPick: () => _pickDate(start: true),
+      error: _errors[HoldingField.dates],
+    ),
+    _gap(),
+    ChoiceRow(
+      label: 'العائد بيتحسب',
+      children: [
+        for (final frequency in payoutChoices(_form.kind, widget.type))
+          NasehChip(
+            label: payoutLabels[frequency]!,
+            selected: _form.payout == frequency,
+            onTap: () => _update((form) => form.withPayout(frequency)),
+          ),
+      ],
+    ),
+  ];
+
+  List<Widget> _yieldFields() => [
+    _gap(),
+    YieldHandlingField(
+      choices: yieldHandlingChoices(_form.kind, _form.payout),
+      selected: _form.yieldHandling,
+      onSelected: (handling) =>
+          _update((form) => form.copyWith(yieldHandling: handling)),
+      accountId: _form.payoutAccountId,
+      onAccountChanged: (id) =>
+          _update((form) => form.copyWith(payoutAccountId: () => id)),
+      accountError: _errors[HoldingField.payoutAccount],
     ),
   ];
 
