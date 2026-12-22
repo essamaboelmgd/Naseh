@@ -54,13 +54,21 @@ class SessionController extends AsyncNotifier<Session> {
 
   Future<CodeSent> requestCode(String phone) => _auth.requestCode(phone);
 
+  /// Makes the signed-in-by-code user an offer to set a password, once, while
+  /// the sign-in is recent enough for the server to accept it.
+  Future<Me> _signedInByCode() async {
+    final me = await _auth.me();
+    if (!me.user.onboarded) ref.read(passwordOfferProvider.notifier).offer();
+    return me;
+  }
+
   Future<void> verifyCode(String phone, String code, {String? totp}) async {
     if (totp == null) {
       await _auth.verifyCode(phone, code);
     } else {
       await _auth.verifyCode(phone, code, totp: totp);
     }
-    state = AsyncData(SignedIn(await _auth.me()));
+    state = AsyncData(SignedIn(await _signedInByCode()));
   }
 
   Future<void> passwordLogin(
@@ -70,6 +78,16 @@ class SessionController extends AsyncNotifier<Session> {
   }) async {
     await _auth.passwordLogin(identifier, password, totp: totp);
     state = AsyncData(SignedIn(await _auth.me()));
+  }
+
+  Future<void> registerWithPassword(String phone, String password) async {
+    await _auth.registerWithPassword(phone, password);
+    state = AsyncData(SignedIn(await _auth.me()));
+  }
+
+  Future<void> setPassword(String password) async {
+    await _auth.setPassword(password);
+    ref.read(passwordOfferProvider.notifier).dismiss();
   }
 
   Future<void> googleLogin(String idToken, {String? totp}) async {
@@ -110,7 +128,7 @@ class SessionController extends AsyncNotifier<Session> {
 
   Future<void> verifyEmail(String email, String code, {String? totp}) async {
     await _auth.verifyEmail(email, code, totp: totp);
-    state = AsyncData(SignedIn(await _auth.me()));
+    state = AsyncData(SignedIn(await _signedInByCode()));
   }
 
   Future<void> completeOnboarding({
@@ -177,6 +195,7 @@ class SessionController extends AsyncNotifier<Session> {
     } else {
       await _auth.signOut();
     }
+    ref.read(passwordOfferProvider.notifier).dismiss();
     state = const AsyncData(SignedOut());
     if (current is SignedIn) await drafts.clear(current.me.user.id);
   }
@@ -184,6 +203,20 @@ class SessionController extends AsyncNotifier<Session> {
   /// Retry after a failed start (no connection).
   void retry() => ref.invalidateSelf();
 }
+
+/// True right after a code sign-up, until the user sets a password or skips.
+class PasswordOffer extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void offer() => state = true;
+
+  void dismiss() => state = false;
+}
+
+final passwordOfferProvider = NotifierProvider<PasswordOffer, bool>(
+  PasswordOffer.new,
+);
 
 final sessionProvider = AsyncNotifierProvider<SessionController, Session>(
   SessionController.new,

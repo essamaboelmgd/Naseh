@@ -189,14 +189,23 @@ void main() {
       await show(tester, const PlanScreen());
 
       await tester.scrollUntilVisible(
-        find.text('ادخر الأول'),
+        find.text('غيّر طريقة التوزيع'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text('غيّر طريقة التوزيع'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('غيّر طريقة التوزيع'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('ادخر الأول'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('احفظ التوزيع'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('احفظ التوزيع'));
       await tester.pumpAndSettle();
 
       expect(fake.planUpdates.single['strategy'], 'PAY_YOURSELF_FIRST');
+      expect(fake.planUpdates.single['allocation'], isNull);
     });
   });
 }

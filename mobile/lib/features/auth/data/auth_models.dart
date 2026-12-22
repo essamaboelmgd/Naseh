@@ -77,6 +77,7 @@ class SignInMethods {
     this.email = true,
     this.password = true,
     this.google = true,
+    this.phonePasswordOnly = false,
   });
 
   factory SignInMethods.fromJson(Map<String, Object?> json) => SignInMethods(
@@ -84,6 +85,7 @@ class SignInMethods {
     email: json['email'] != false,
     password: json['password'] != false,
     google: json['google'] == true,
+    phonePasswordOnly: json['phoneSignUp'] == 'password',
   );
 
   /// Shown while the answer is unknown or could not be fetched.
@@ -93,4 +95,8 @@ class SignInMethods {
   final bool email;
   final bool password;
   final bool google;
+
+  /// SMS codes are off, so a phone account is made with the number and a
+  /// password. An older server that does not say counts as code sign-up.
+  final bool phonePasswordOnly;
 }

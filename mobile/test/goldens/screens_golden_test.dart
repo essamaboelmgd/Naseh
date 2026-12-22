@@ -4,6 +4,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
+import 'package:naseh/features/auth/application/sign_in_methods.dart';
+import 'package:naseh/features/auth/data/auth_models.dart';
 import 'package:naseh/features/auth/presentation/phone_screen.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
 import 'package:naseh/features/home/presentation/home_screen.dart';
@@ -25,7 +27,14 @@ void main() {
 
   testWidgets('phone number', (tester) async {
     await phone(tester);
-    await tester.pumpWidget(testApp(const PhoneScreen()));
+    await tester.pumpWidget(
+      testApp(
+        const PhoneScreen(),
+        overrides: [
+          signInMethodsProvider.overrideWith((_) async => SignInMethods.all),
+        ],
+      ),
+    );
     await tester.pump();
     await expectLater(find.byType(PhoneScreen), matchesGoldenFile('phone.png'));
   });

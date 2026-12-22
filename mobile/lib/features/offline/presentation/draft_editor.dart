@@ -173,6 +173,8 @@ class _DraftEditorState extends ConsumerState<DraftEditor> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<RecordType>(
+            isExpanded: true,
+            menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
             initialValue: _type,
             decoration: InputDecoration(labelText: _text('النوع', 'Type')),
             items: [
@@ -194,6 +196,8 @@ class _DraftEditorState extends ConsumerState<DraftEditor> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
+            isExpanded: true,
+            menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
             initialValue: _account.isEmpty ? null : _account,
             decoration: InputDecoration(labelText: _text('الحساب', 'Account')),
             items: [
@@ -211,6 +215,8 @@ class _DraftEditorState extends ConsumerState<DraftEditor> {
           const SizedBox(height: 12),
           if (_type == RecordType.transfer)
             DropdownButtonFormField<String>(
+              isExpanded: true,
+              menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
               key: ValueKey(_account),
               initialValue: _destination.isEmpty ? null : _destination,
               decoration: InputDecoration(
@@ -228,6 +234,8 @@ class _DraftEditorState extends ConsumerState<DraftEditor> {
             )
           else
             DropdownButtonFormField<String>(
+              isExpanded: true,
+              menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
               key: ValueKey(_type),
               initialValue: _category.isEmpty ? null : _category,
               decoration: InputDecoration(

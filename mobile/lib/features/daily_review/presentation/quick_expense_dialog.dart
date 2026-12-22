@@ -101,6 +101,8 @@ class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
                     initialValue: _account,
                     decoration: InputDecoration(
                       labelText: nasehTranslate(context, 'الحساب'),
@@ -118,6 +120,8 @@ class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
                     initialValue: _category,
                     decoration: InputDecoration(
                       labelText: nasehTranslate(context, 'الفئة'),

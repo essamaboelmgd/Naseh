@@ -278,6 +278,8 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
                   initialValue: _currency,
                   decoration: InputDecoration(
                     labelText: nasehTranslate(context, 'العملة'),

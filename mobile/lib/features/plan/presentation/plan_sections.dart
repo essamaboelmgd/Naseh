@@ -2,7 +2,6 @@ import '../../../core/localization/naseh_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
@@ -14,138 +13,100 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../goals/application/goal_form.dart';
 import '../../goals/presentation/goal_sheet.dart';
 import '../../goals/presentation/goal_style.dart';
-import 'plan_style.dart';
+import '../application/plan_form.dart';
+import 'share_editor.dart';
 
-/// Income split into essentials, wants and savings, with how much of each is used.
-class BucketsPanel extends StatelessWidget {
-  const BucketsPanel({super.key, required this.plan});
+/// The emergency fund: saved so far, months covered, or a way to start one,
+/// then how the suggested target is worked out and the months it aims for.
+class EmergencyCard extends StatelessWidget {
+  const EmergencyCard({
+    super.key,
+    required this.fund,
+    this.onMonthsChanged,
+    this.busy = false,
+  });
 
-  final FinancialPlan plan;
+  final EmergencyFund fund;
+
+  /// Saves a new number of months; null hides the stepper.
+  final ValueChanged<int>? onMonthsChanged;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
     return NasehCard(
       radius: 20,
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: NasehText('توزيع دخلك', style: NasehType.h3)),
-              Text(
-                formatMoney(plan.expectedIncome, currency: plan.currency),
-                style: NasehType.captionMedium.copyWith(
-                  color: NasehPalette.of(context).muted,
-                ),
-              ),
-            ],
+          fund.exists ? _FundProgress(fund: fund) : _StartFund(fund: fund),
+          Divider(height: 1, color: NasehPalette.of(context).line),
+          _EmergencyTarget(
+            fund: fund,
+            onMonthsChanged: busy ? null : onMonthsChanged,
           ),
-          for (final bucket in plan.buckets) _BucketRow(bucket: bucket),
         ],
       ),
     );
   }
 }
 
-class _BucketRow extends StatelessWidget {
-  const _BucketRow({required this.bucket});
-
-  final PlanBucket bucket;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = bucketColor(bucket.status);
-    return Column(
-      spacing: 8,
-      children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Text(
-                '${bucketTitles[bucket.key]!} · ${formatPercent(bucket.percent)}',
-                style: NasehType.bodyStrong,
-              ),
-            ),
-            Text(
-              '${formatAmount(bucket.spent)} / ${formatAmount(bucket.planned)}',
-              textDirection: TextDirection.ltr,
-              style: NasehType.captionMedium.copyWith(
-                color: bucket.status == BucketStatus.over
-                    ? NasehColors.danger500
-                    : NasehPalette.of(context).muted,
-              ),
-            ),
-          ],
-        ),
-        ShareBar(
-          key: ValueKey('bucket-${bucket.key.api}'),
-          share: bucket.planned == 0 ? 0 : bucket.spent * 100 / bucket.planned,
-          color: color,
-          height: 8,
-        ),
-      ],
-    );
-  }
-}
-
-/// The emergency fund: saved so far, months covered, or a way to start one.
-class EmergencyCard extends StatelessWidget {
-  const EmergencyCard({super.key, required this.fund});
+class _FundProgress extends StatelessWidget {
+  const _FundProgress({required this.fund});
 
   final EmergencyFund fund;
 
   @override
   Widget build(BuildContext context) {
-    if (!fund.exists) return _StartFund(fund: fund);
     final months = fund.months;
     final target = fund.target;
     final percent = target == null || target == 0
         ? 0.0
         : fund.saved * 100 / target;
     final eta = fund.etaDate;
-    return NasehCard(
-      radius: 20,
+    return InkWell(
       onTap: () => context.push('/goals/${fund.goalId}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
-        children: [
-          Row(
-            spacing: 12,
-            children: [
-              const IconBadge(icon: Lucide.shield, tone: 'red'),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    NasehText('صندوق الطوارئ', style: NasehType.bodyStrong),
-                    Text(
-                      months == null
-                          ? 'مفيش مصاريف نقيس عليها'
-                          : 'بيغطي ${months.toStringAsFixed(months % 1 == 0 ? 0 : 1)} '
-                                'من ${monthCount(fund.targetMonths)}',
-                      style: NasehType.caption.copyWith(
-                        color: NasehPalette.of(context).muted,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                const IconBadge(icon: Lucide.shield, tone: 'red'),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      NasehText('صندوق الطوارئ', style: NasehType.bodyStrong),
+                      Text(
+                        months == null
+                            ? 'مفيش مصاريف نقيس عليها'
+                            : 'بيغطي ${months.toStringAsFixed(months % 1 == 0 ? 0 : 1)} '
+                                  'من ${monthCount(fund.targetMonths)}',
+                        style: NasehType.caption.copyWith(
+                          color: NasehPalette.of(context).muted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+                MoneyText(fund.saved, style: NasehType.bodyStrong),
+              ],
+            ),
+            ShareBar(share: percent, color: NasehColors.danger500, height: 8),
+            if (eta != null)
+              Text(
+                'هتكمّله ${monthYear(eta)}',
+                style: NasehType.caption.copyWith(
+                  color: NasehPalette.of(context).muted,
                 ),
               ),
-              MoneyText(fund.saved, style: NasehType.bodyStrong),
-            ],
-          ),
-          ShareBar(share: percent, color: NasehColors.danger500, height: 8),
-          Text(
-            eta == null
-                ? 'الهدف المقترح ${formatMoney(fund.recommendedTarget)}'
-                : 'هتكمّله ${monthYear(eta)}',
-            style: NasehType.caption.copyWith(
-              color: NasehPalette.of(context).muted,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -158,8 +119,7 @@ class _StartFund extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NasehCard(
-      radius: 20,
+    return InkWell(
       onTap: () => showGoalSheet(
         context,
         canBeEmergency: true,
@@ -174,39 +134,132 @@ class _StartFund extends StatelessWidget {
           emergency: true,
         ),
       ),
-      child: Row(
-        spacing: 12,
-        children: [
-          const IconBadge(icon: Lucide.shield, tone: 'red'),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                NasehText('ابدأ صندوق طوارئ', style: NasehType.bodyStrong),
-                Text(
-                  fund.recommendedTarget == 0
-                      ? 'يغطي مصاريفك ${monthCount(fund.targetMonths)}'
-                      : 'الهدف المقترح ${formatMoney(fund.recommendedTarget)} '
-                            '(${monthCount(fund.targetMonths)} مصاريف)',
-                  style: NasehType.caption.copyWith(
-                    color: NasehPalette.of(context).muted,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          spacing: 12,
+          children: [
+            const IconBadge(icon: Lucide.shield, tone: 'red'),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NasehText('ابدأ صندوق طوارئ', style: NasehType.bodyStrong),
+                  NasehText(
+                    'فلوس على جنب لو حصل ظرف، زي شغل وقف أو مصاريف علاج.',
+                    style: NasehType.caption.copyWith(
+                      color: NasehPalette.of(context).muted,
+                    ),
                   ),
+                ],
+              ),
+            ),
+            const LucideIcon(Lucide.plus, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «إزاي بنحسب الهدف»: average monthly spending times the months, and the
+/// months as a − / + stepper.
+class _EmergencyTarget extends StatelessWidget {
+  const _EmergencyTarget({required this.fund, required this.onMonthsChanged});
+
+  final EmergencyFund fund;
+  final ValueChanged<int>? onMonthsChanged;
+
+  String get _basis => switch (fund.spendingMonths) {
+    0 => 'مصروفك الشهر ده لحد دلوقتي',
+    1 => 'مصروفك الشهر اللي فات',
+    final months => 'متوسط مصروفك آخر ${monthCount(months)}',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
+    final months = fund.targetMonths;
+    final change = onMonthsChanged;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          if (fund.monthlySpending == 0)
+            NasehText(
+              'سجّل مصاريفك وناصح يقترح لك هدف على قدها.',
+              key: const ValueKey('emergency-formula'),
+              style: NasehType.caption.copyWith(color: palette.muted),
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  'الهدف المقترح: ${formatMoney(fund.recommendedTarget)}',
+                  style: NasehType.bodyStrong.copyWith(color: palette.ink),
+                ),
+                Text(
+                  '$_basis ${formatMoney(fund.monthlySpending)}، '
+                  'مضروب في ${monthCount(months)}.',
+                  key: const ValueKey('emergency-formula'),
+                  style: NasehType.caption.copyWith(color: palette.muted),
                 ),
               ],
             ),
+          Row(
+            children: [
+              Expanded(
+                child: NasehText(
+                  'يكفّيك كام شهر؟',
+                  style: NasehType.captionMedium.copyWith(color: palette.ink),
+                ),
+              ),
+              PlanStepButton(
+                label: 'شهر أقل',
+                onTap: change == null || months <= minEmergencyMonths
+                    ? null
+                    : () => change(months - 1),
+              ),
+              SizedBox(
+                width: 76,
+                child: Text(
+                  monthCount(months),
+                  textAlign: TextAlign.center,
+                  style: NasehType.bodyStrong,
+                ),
+              ),
+              PlanStepButton(
+                label: 'شهر زيادة',
+                icon: Lucide.plus,
+                onTap: change == null || months >= maxEmergencyMonths
+                    ? null
+                    : () => change(months + 1),
+              ),
+            ],
           ),
-          const LucideIcon(Lucide.plus, size: 20),
         ],
       ),
     );
   }
 }
 
-/// This period's income, bills and goal money in date order.
+/// This period's money in date order: what comes in, what is set aside for
+/// goals and bills, and what is left for everyday spending.
 class TimelinePanel extends StatelessWidget {
-  const TimelinePanel({super.key, required this.entries});
+  const TimelinePanel({
+    super.key,
+    required this.entries,
+    this.goalNames = const [],
+  });
 
   final List<TimelineEntry> entries;
+
+  /// Names of the goals that get money this month, for the goals row.
+  final List<String> goalNames;
 
   @override
   Widget build(BuildContext context) {
@@ -214,27 +267,47 @@ class TimelinePanel extends StatelessWidget {
       radius: 20,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Column(
-        children: [for (final entry in entries) _TimelineRow(entry: entry)],
+        children: [
+          for (final entry in entries)
+            _TimelineRow(entry: entry, goalNames: goalNames),
+        ],
       ),
     );
   }
 }
 
 class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({required this.entry});
+  const _TimelineRow({required this.entry, required this.goalNames});
 
   final TimelineEntry entry;
+  final List<String> goalNames;
 
   String get _title => switch (entry.type) {
     TimelineType.income when entry.status == TimelineStatus.expected =>
-      'دخل متوقع لسه ما اتقبضش',
-    TimelineType.goals => 'مخصص للأهداف',
-    TimelineType.leftover => 'اللي هيفضل',
-    _ => entry.title ?? '',
+      'دخل لسه ما وصلش',
+    TimelineType.income => entry.title ?? 'دخل وصلك',
+    TimelineType.goals => 'تحويش لأهدافك',
+    TimelineType.obligation => entry.title ?? 'فاتورة أو قسط',
+    TimelineType.leftover => 'يفضل لمصاريفك اليومية',
+  };
+
+  /// One plain line under the title saying what the row means.
+  String? get _note => switch (entry.type) {
+    TimelineType.income when entry.status == TimelineStatus.expected =>
+      'الجزء اللي مستنيه من دخلك الشهر ده',
+    TimelineType.income => null,
+    TimelineType.goals =>
+      goalNames.isEmpty ? 'بيتحط على جنب كل شهر' : goalNames.join('، '),
+    TimelineType.obligation => switch (entry.kind) {
+      'SUBSCRIPTION' => 'اشتراك',
+      'INSTALLMENT' => 'قسط',
+      _ => 'فاتورة',
+    },
+    TimelineType.leftover => 'بعد الفواتير والأهداف، ده اللي تصرف منه',
   };
 
   LucideIconData get _icon => switch (entry.type) {
-    TimelineType.income => Lucide.arrowUp,
+    TimelineType.income => Lucide.arrowDown,
     TimelineType.goals => Lucide.target,
     TimelineType.obligation => Lucide.homeBill,
     TimelineType.leftover => Lucide.wallet,
@@ -249,7 +322,7 @@ class _TimelineRow extends StatelessWidget {
 
   (String, Color, Color)? get _pill => switch (entry.status) {
     TimelineStatus.done => (
-      entry.type == TimelineType.income ? 'اتقبض' : 'اتدفع',
+      entry.type == TimelineType.income ? 'وصل' : 'اتدفع',
       NasehColors.brand600,
       NasehColors.brand50,
     ),
@@ -263,8 +336,10 @@ class _TimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
     final date = entry.date;
     final pill = _pill;
+    final note = [?_note, if (date != null) dayMonth(date)].join(' · ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -276,18 +351,18 @@ class _TimelineRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
               children: [
-                Text(
+                NasehText(
                   _title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: NasehType.bodyStrong,
                 ),
-                if (date != null)
+                if (note.isNotEmpty)
                   Text(
-                    dayMonth(date),
-                    style: NasehType.caption.copyWith(
-                      color: NasehPalette.of(context).muted,
-                    ),
+                    note,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: NasehType.caption.copyWith(color: palette.muted),
                   ),
               ],
             ),
@@ -297,7 +372,7 @@ class _TimelineRow extends StatelessWidget {
           MoneyText(
             entry.amount,
             signed: true,
-            color: NasehColors.ink900,
+            color: entry.amount > 0 ? null : palette.ink,
             style: NasehType.bodyStrong,
           ),
         ],
@@ -333,7 +408,10 @@ class InsightsPanel extends StatelessWidget {
                 size: 18,
                 color: NasehColors.ink900,
               ),
-              NasehText('نصايح للخطة', style: NasehType.bodyStrong),
+              NasehText(
+                'نصايح للخطة',
+                style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
+              ),
             ],
           ),
           for (final insight in insights)

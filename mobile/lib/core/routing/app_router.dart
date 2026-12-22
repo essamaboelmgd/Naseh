@@ -143,17 +143,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
-              GoRoute(
-                path: '/daily-review',
-                builder: (_, _) => const DailyReviewScreen(),
-              ),
-              GoRoute(path: '/family', builder: (_, _) => const FamilyScreen()),
-              GoRoute(
-                path: '/notifications',
-                builder: (context, _) => NotificationsScreen(
-                  onSettings: () => context.push('/settings'),
-                ),
-              ),
             ],
           ),
           StatefulShellBranch(
@@ -199,10 +188,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
-              GoRoute(
-                path: '/tasks',
-                builder: (_, _) => const OrganizerScreen(),
-              ),
             ],
           ),
           StatefulShellBranch(
@@ -215,6 +200,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(
+        path: '/daily-review',
+        builder: (_, _) => const DailyReviewScreen(),
+      ),
+      GoRoute(path: '/family', builder: (_, _) => const FamilyScreen()),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, _) =>
+            NotificationsScreen(onSettings: () => context.push('/settings')),
+      ),
+      GoRoute(path: '/tasks', builder: (_, _) => const OrganizerScreen()),
       GoRoute(
         path: '/accounts/:id/transactions',
         builder: (_, state) =>

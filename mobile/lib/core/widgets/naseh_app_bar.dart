@@ -22,8 +22,7 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Defaults to whether there is anywhere to go back to.
   final bool? showBack;
 
-  /// Keeps the title centred on the page when there is no action. Some frames
-  /// let it centre in the room beside the back button instead.
+  /// Kept for existing callers. The title is always centred on the page.
   final bool balanced;
 
   /// Replaces going back one page. Shows the back button on its own.
@@ -45,43 +44,43 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        child: Row(
-          children: [
-            SizedBox(
-              width: _side,
-              child: back
-                  ? NasehIconButton(
-                      icon: rtl ? Lucide.chevronRight : Lucide.chevronLeft,
-                      tooltip: 'رجوع',
-                      onPressed:
-                          onBack ??
-                          () {
-                            if (local.canPop()) {
-                              local.maybePop();
-                            } else {
-                              root.maybePop();
-                            }
-                          },
-                    )
-                  : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: NasehText(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: NasehType.h2.copyWith(
-                  color: NasehPalette.of(context).ink,
+        child: SizedBox(
+          height: _side,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _side + 12),
+                child: NasehText(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: NasehType.h2.copyWith(
+                    color: NasehPalette.of(context).ink,
+                  ),
                 ),
               ),
-            ),
-            if (action != null || balanced) ...[
-              const SizedBox(width: 12),
-              action ?? const SizedBox(width: _side),
+              if (back)
+                PositionedDirectional(
+                  start: 0,
+                  child: NasehIconButton(
+                    icon: rtl ? Lucide.chevronRight : Lucide.chevronLeft,
+                    tooltip: 'رجوع',
+                    onPressed:
+                        onBack ??
+                        () {
+                          if (local.canPop()) {
+                            local.maybePop();
+                          } else {
+                            root.maybePop();
+                          }
+                        },
+                  ),
+                ),
+              if (action != null) PositionedDirectional(end: 0, child: action!),
             ],
-          ],
+          ),
         ),
       ),
     );

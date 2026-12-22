@@ -3,8 +3,19 @@ import 'package:material_ui/material_ui.dart';
 /// Translates application labels while leaving account names and notes untouched.
 String nasehTranslate(BuildContext context, String label) =>
     Localizations.localeOf(context).languageCode == 'en'
-    ? _english[label] ?? label
+    ? _english[label] ?? _signInLockedEnglish(label) ?? label
     : label;
+
+final _signInLocked = RegExp(
+  r'^جرّبت كتير\. استنى (?:(\d+) )?(?:دقيقة) وجرّب تاني\.$',
+);
+
+String? _signInLockedEnglish(String label) {
+  final match = _signInLocked.firstMatch(label);
+  if (match == null) return null;
+  final minutes = int.tryParse(match.group(1) ?? '1') ?? 1;
+  return 'Too many attempts. Wait $minutes ${minutes == 1 ? 'minute' : 'minutes'} and try again.';
+}
 
 class NasehText extends StatelessWidget {
   const NasehText(
@@ -39,6 +50,87 @@ class NasehText extends StatelessWidget {
 }
 
 const _english = <String, String>{
+  'تقسيمة بإيدك': 'Your own split',
+  'إنت اللي حددت نسبة كل جزء من دخلك.': 'You set the share of each part of your income.',
+  'دخلك': 'Your income',
+  'غيّر طريقة التوزيع': 'Change how it is split',
+  'ضروريات': 'Needs',
+  'رغبات': 'Wants',
+  'ادخار': 'Savings',
+  'استثمار': 'Investing',
+  'سداد ديون': 'Paying debts',
+  'أكل، إيجار، فواتير، مواصلات': 'Food, rent, bills, transport',
+  'خروج، لبس، طلبات، اشتراكات': 'Outings, clothes, delivery, subscriptions',
+  'فلوس على جنب للطوارئ وأهدافك': 'Money set aside for emergencies and goals',
+  'دهب، صناديق، شهادات، أسهم': 'Gold, funds, certificates, stocks',
+  'أقساط وسلف عليك': 'Instalments and loans you owe',
+  'قاعدة 50 / 30 / 20': 'The 50 / 30 / 20 rule',
+  'نص دخلك للضروريات، 30% لنفسك، و20% تتحوش. تقسيمة ثابتة وسهلة.': 'Half your income for needs, 30% for yourself and 20% saved. A fixed, simple split.',
+  'أول ما تقبض تشيل نسبة الادخار اللي تختارها، والباقي يتقسم على الضروريات والرغبات.': 'As soon as you are paid, set aside the savings share you choose; the rest is shared between needs and wants.',
+  'فلوس الاستثمار': 'Money for investing',
+  'تقدر تقسمها: جزء دهب، جزء صندوق، جزء شهادة… وناصح يقولك كل جزء كام.': 'Split it: some gold, a fund, a certificate… Naseh tells you how much each gets.',
+  'قسّم الاستثمار': 'Split your investing',
+  'عدّل تقسيم الاستثمار': 'Edit the investment split',
+  'صناديق استثمار': 'Investment funds',
+  'شهادات وودايع': 'Certificates and deposits',
+  'منتجات بعائد': 'Yield products',
+  'طريقة توزيع دخلك': 'How to split your income',
+  'اختار طريقة، وشوف كل جزء هياخد كام من دخلك.': 'Pick a way and see how much of your income each part gets.',
+  'قسّم بإيدك': 'Set it yourself',
+  'حدد نسبة كل جزء بنفسك. أي جزء ممكن يبقى صفر، والمجموع لازم يبقى 100%.': 'Set each share yourself. Any part can be zero; the total must be 100%.',
+  'احفظ التوزيع': 'Save the split',
+  'حطهم في الادخار': 'Put it in savings',
+  'حطهم في حاجة تانية': 'Put it in something else',
+  'بنحسب المبالغ من دخلك…': 'Working out the amounts…',
+  'لازم مجموع النسب يبقى 100%.': 'The shares must add up to 100%.',
+  'قسّم فلوس الاستثمار': 'Split your investment money',
+  'حدد نسبة كل نوع، وناصح يحسب كل نوع ياخد كام كل شهر.': 'Set a share for each kind and Naseh works out its monthly amount.',
+  'سيب الكل صفر لو مش عايز تقسمها دلوقتي.': 'Leave everything at zero if you do not want to split it now.',
+  'كمّل': 'Fill',
+  'فلوس على جنب لو حصل ظرف، زي شغل وقف أو مصاريف علاج.': 'Money set aside for a rainy day, like lost work or medical bills.',
+  'سجّل مصاريفك وناصح يقترح لك هدف على قدها.': 'Record your spending and Naseh will suggest a target that fits it.',
+  'يكفّيك كام شهر؟': 'How many months should it cover?',
+  'شهر أقل': 'One month less',
+  'شهر زيادة': 'One month more',
+  'دخل لسه ما وصلش': 'Income not received yet',
+  'دخل وصلك': 'Income received',
+  'تحويش لأهدافك': 'Saving for your goals',
+  'فاتورة أو قسط': 'Bill or instalment',
+  'يفضل لمصاريفك اليومية': 'Left for everyday spending',
+  'فلوسك الشهر ده بالتاريخ: اللي داخل، اللي متشال للأهداف والفواتير، واللي يفضل لك تصرف منه.': 'This month’s money by date: what comes in, what is set aside for goals and bills, and what is left to spend.',
+  'دي خطتك المالية': 'This is your financial plan',
+  'ناصح بيقسم دخلك الشهر ده ويقولك كل جزء رايح فين. ابدأ من هنا:': 'Naseh splits this month’s income and shows where each part goes. Start here:',
+  'شوف درجة صحتك المالية فوق.': 'Check your financial health score at the top.',
+  'راجع توزيع دخلك، وغيّره لو مش مناسبك.': 'Review how your income is split and change it if it does not suit you.',
+  'تابع فلوسك الشهر ده بالترتيب لحد آخره.': 'Follow this month’s money in order to the end.',
+  'فهمت': 'Got it',
+  'اشرحلي أكتر': 'Tell me more',
+  'إزاي تستخدم خطتك': 'How to use your plan',
+  'إزاي تستخدم الخطة': 'How to use the plan',
+  'الصفحة دي بتقولك فلوسك الشهر ده رايحة فين.': 'This page shows where your money goes this month.',
+  'درجة من 100 بتقولك وضعك إيه: بتدخر قد إيه، عندك طوارئ، والتزاماتك تقيلة ولا لأ.': 'A score out of 100: how much you save, whether you have an emergency fund, and how heavy your bills are.',
+  'دخلك متقسم أجزاء: ضروريات، رغبات، ادخار، وممكن استثمار وسداد ديون. كل جزء مكتوب قدامه مبلغه، وتقدر تغيّر التقسيمة.': 'Your income is split into needs, wants, savings, and optionally investing and debt payments. Each part shows its amount and you can change the split.',
+  'لو بتستثمر، قسّم الفلوس دي على دهب أو صندوق أو شهادة، وناصح يقولك كل نوع ياخد كام.': 'If you invest, split that money across gold, funds or certificates and Naseh tells you how much each gets.',
+  'فلوس على جنب لأي ظرف. الهدف المقترح = متوسط مصروفك الشهري × عدد الشهور اللي تختارها.': 'Money set aside for anything unexpected. Suggested target = average monthly spending × the months you choose.',
+  'فلوسك الشهر ده بالتاريخ: الدخل، التحويش للأهداف، الفواتير، وفي الآخر اللي يفضل لمصاريفك.': 'This month’s money by date: income, goal savings, bills, and finally what is left to spend.',
+  'لو سبته فاضي، ناصح بياخد دخلك الشهر اللي فات.': 'Left empty, Naseh uses last month’s income.',
+  'الهدف المقترح = متوسط مصروفك الشهري × عدد الشهور.': 'Suggested target = average monthly spending × the number of months.',
+  'جرّبت كتير. استنى شوية وجرّب تاني.':
+      'Too many attempts. Wait a bit and try again.',
+  'اطلب كود على رقمك الأول عشان تعمل الحساب.':
+      'Request a code for your number first to create the account.',
+  'عندي حساب': 'I have an account',
+  'اعمل الحساب': 'Create account',
+  'عندي كود دخول': 'I have a sign-in code',
+  'كلمة السر': 'Password',
+  '10 حروف أو أرقام على الأقل.': 'At least 10 characters.',
+  'الدخول والحساب الجديد برقم الموبايل وكلمة المرور دلوقتي.':
+      'Sign in or create an account with your number and password for now.',
+  'اعمل كلمة سر': 'Create a password',
+  'تدخل بيها من أي مكان من غير ما تستنى كود.':
+      'Sign in from anywhere without waiting for a code.',
+  'احفظ كلمة السر': 'Save password',
+  'بعدين': 'Later',
   'طرق الدخول المرتبطة': 'Linked sign-in methods',
   'اربط طريقة دخول بديلة بحسابك الحالي بعد إثبات ملكيتها. لازم تكون سجلت الدخول مؤخرًا.':
       'Link another sign-in method to your existing account after verifying ownership. A recent sign-in is required.',
@@ -151,6 +243,10 @@ const _english = <String, String>{
   'دخل اليوم': 'Daily income',
   'صرف اليوم': 'Daily spending',
   'صافي اليوم': 'Daily net',
+  'صافي الشهر ده': 'Net this month',
+  'الدخل والصرف يوم بيوم': 'Income and spending by day',
+  'الصافي': 'Net',
+  'الصرف': 'Spending',
   'اكتب رمزك الحالي': 'Enter your current PIN',
   'أكد رمزك الحالي قبل تغييره.': 'Confirm your current PIN before changing it.',
   'الرمز غلط. حاول مرة تانية.': 'Incorrect PIN. Try again.',
@@ -192,7 +288,7 @@ const _english = <String, String>{
   'الأهداف': 'Goals',
   'الإيداعات': 'Contributions',
   'الالتزامات': 'Bills',
-  'الشهر ده بالترتيب': 'This month by category',
+  'الشهر ده بالترتيب': 'This month in order',
   'اللي اتحسب عليها': 'Included transactions',
   'المدة': 'Duration',
   'النص المستخرج من PDF': 'Extracted PDF text',
@@ -610,6 +706,9 @@ const _english = <String, String>{
   'الميزانية الشهرية': 'Monthly budget',
   'الميعاد': 'Due date',
   'النص للمراجعة': 'Text for review',
+  'اقتراح — راجعه قبل الإرسال': 'Suggestion — review before sending',
+  'اقتراح غير مؤكد — راجعه قبل الإرسال':
+      'Uncertain suggestion — review before sending',
   'النص للمراجعة فقط. مش هيتبعت مع بيانات العملية.':
       'This text is for review only. It will not be sent with the transaction details.',
   'النوع': 'Type',

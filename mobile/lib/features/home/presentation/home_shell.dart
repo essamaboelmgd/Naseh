@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,21 +12,65 @@ import '../../record/presentation/record_sheet.dart';
 /// Space a tab's scroll view leaves at its end so the floating bar covers nothing.
 const bottomNavClearance = 120.0;
 
-class HomeShell extends StatelessWidget {
-  const HomeShell({super.key, required this.shell});
+/// How long the first back press on Home waits for a second one.
+const exitConfirmWindow = Duration(seconds: 2);
+
+/// The tab shell. Back pops what the user opened, then returns to Home, and on
+/// Home asks for a second press before leaving the app.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key, required this.shell, this.onExit});
 
   final StatefulNavigationShell shell;
 
-  void _open(int index) =>
-      shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  /// Replaces closing the app, for tests.
+  final VoidCallback? onExit;
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  DateTime? _firstPress;
+
+  void _open(int index) => widget.shell.goBranch(
+    index,
+    initialLocation: index == widget.shell.currentIndex,
+  );
+
+  void _back() {
+    if (widget.shell.currentIndex != 0) {
+      widget.shell.goBranch(0);
+      return;
+    }
+    final now = DateTime.now();
+    final first = _firstPress;
+    if (first != null && now.difference(first) <= exitConfirmWindow) {
+      (widget.onExit ?? SystemNavigator.pop)();
+      return;
+    }
+    _firstPress = now;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          nasehTranslate(context, 'اضغط تاني للخروج'),
+          textAlign: TextAlign.center,
+        ),
+        duration: exitConfirmWindow,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(24, 0, 24, 110),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final canPop = shell.currentIndex == 0 || GoRouter.of(context).canPop();
+    final shell = widget.shell;
+    final nested = GoRouter.of(context).canPop();
     return PopScope(
-      canPop: canPop,
+      canPop: nested,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !canPop) shell.goBranch(0);
+        if (!didPop) _back();
       },
       child: Scaffold(
         extendBody: true,
@@ -64,7 +109,7 @@ class NasehBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final inset = MediaQuery.viewPaddingOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(18, 0, 18, math.max(22, inset + 8)),
+      padding: EdgeInsets.fromLTRB(14, 0, 14, math.max(22, inset + 8)),
       child: Container(
         height: 68,
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -81,7 +126,10 @@ class NasehBottomNav extends StatelessWidget {
             children: [
               Expanded(child: _tab(context, 0)),
               Expanded(child: _tab(context, 1)),
-              _RecordButton(onTap: onRecord),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: _RecordButton(onTap: onRecord),
+              ),
               Expanded(child: _tab(context, 2)),
               Expanded(child: _tab(context, 3)),
             ],
@@ -144,7 +192,7 @@ class _RecordButton extends StatelessWidget {
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: SizedBox.square(
-            dimension: 50,
+            dimension: 54,
             child: Center(
               child: LucideIcon(
                 Lucide.plus,

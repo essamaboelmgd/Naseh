@@ -15,6 +15,7 @@ class ApiException implements Exception {
     if (code == 'RATE_LIMITED' && retryAfterSeconds != null) {
       return 'استنى $retryAfterSeconds ثانية وجرّب تاني.';
     }
+    if (code == 'SIGN_IN_LOCKED') return _lockedMessage(retryAfterSeconds);
     if (code == 'OTP_INVALID' && details['remainingAttempts'] is int) {
       return 'الكود غلط. فاضلك ${details['remainingAttempts']} محاولات.';
     }
@@ -25,12 +26,20 @@ class ApiException implements Exception {
     return _messages[code] ?? 'حصلت مشكلة. جرّب تاني.';
   }
 
+  static String _lockedMessage(int? seconds) {
+    if (seconds == null) return 'جرّبت كتير. استنى شوية وجرّب تاني.';
+    final minutes = (seconds / 60).ceil().clamp(1, 1 << 20);
+    final wait = minutes == 1 ? 'دقيقة' : '$minutes دقيقة';
+    return 'جرّبت كتير. استنى $wait وجرّب تاني.';
+  }
+
   @override
   String toString() => 'ApiException($status, $code)';
 
   static const _messages = {
     'NETWORK': 'مفيش اتصال. اتأكد من النت وجرّب تاني.',
     'RATE_LIMITED': 'استنى شوية وجرّب تاني.',
+    'SIGN_IN_LOCKED': 'جرّبت كتير. استنى شوية وجرّب تاني.',
     'OTP_INVALID': 'الكود غلط.',
     'TOTP_REQUIRED': 'اكتب رمز تطبيق المصادقة أو رمز الاسترداد.',
     'TOTP_INVALID': 'رمز تطبيق المصادقة أو الاسترداد غير صحيح.',
@@ -73,6 +82,7 @@ class ApiException implements Exception {
     'IN_FUTURE': 'التاريخ ده لسه مجاش.',
     'BEFORE_START': 'النهاية لازم تكون بعد البداية.',
     'TOO_LONG': 'الشهادة مدتها أقصاها 20 سنة.',
+    'PHONE_OTP_REQUIRED': 'اطلب كود على رقمك الأول عشان تعمل الحساب.',
     'INVALID': 'راجع الكمية اللي كتبتها.',
   };
 }

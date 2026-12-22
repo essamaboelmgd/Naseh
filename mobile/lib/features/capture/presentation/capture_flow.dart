@@ -118,7 +118,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
         builder: (context) => AlertDialog(
           title: const NasehText('التسجيل الصوتي'),
           content: const NasehText(
-            'هنطلب إذن الميكروفون. خدمة التعرف على الكلام على أندرويد ممكن تستخدم الإنترنت. توافق تبدأ؟',
+            'هنطلب إذن الميكروفون. التعرف على الكلام بيتم على جهازك بس وصوتك مش بيتبعت لأي خدمة. لو جهازك مش بيدعمه هتكتب البيانات بنفسك. توافق تبدأ؟',
           ),
           actions: [
             TextButton(
@@ -148,7 +148,10 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       }
     } on PlatformException catch (error) {
       if (!mounted) return;
+      final voice = widget.source == CaptureSource.voice;
       final message = switch (error.code) {
+        'unavailable' when voice =>
+          'التعرف على الصوت على الجهاز مش متاح هنا، ومش هنبعت صوتك لأي خدمة. اكتب البيانات بنفسك.',
         'permission_denied' => 'الإذن مرفوض. تقدر تدخل البيانات يدويًا.',
         'busy' => 'التسجيل مشغول. جرّب تاني.',
         'unavailable' =>
@@ -163,10 +166,26 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     }
   }
 
+  /// Asks the server for editable suggestions; any failure means no hints.
+  Future<ReceiptSuggestion?> _suggest(String? rawText) async {
+    if (widget.source != CaptureSource.receipt || rawText == null) return null;
+    try {
+      return await ref.read(captureRepositoryProvider).previewReceipt(rawText);
+    } on ApiException {
+      return null;
+    }
+  }
+
   Future<void> _enter([String? rawText]) async {
+    final suggestion = await _suggest(rawText);
+    if (!mounted) return;
     final draft = await Navigator.of(context).push<CaptureDraft>(
       MaterialPageRoute(
-        builder: (_) => CaptureEditor(source: widget.source, rawText: rawText),
+        builder: (_) => CaptureEditor(
+          source: widget.source,
+          rawText: rawText,
+          receiptSuggestion: suggestion,
+        ),
       ),
     );
     if (!mounted || draft == null) return;

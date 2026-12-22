@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
-import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
@@ -14,11 +14,15 @@ import '../../finance/data/plan_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
 import 'health_card.dart';
+import 'allocation_panel.dart';
 import 'health_explainer.dart';
+import 'investment_panel.dart';
+import 'investment_sheet.dart';
+import 'plan_intro.dart';
 import 'plan_sections.dart';
 import 'plan_settings_sheet.dart';
 import 'plan_style.dart';
-import 'strategy_panel.dart';
+import 'split_sheet.dart';
 
 /// The pillars the grid shows; the explainer lists every part of the score.
 const _pillarCount = 4;
@@ -32,23 +36,19 @@ class PlanScreen extends ConsumerStatefulWidget {
 }
 
 class _PlanScreenState extends ConsumerState<PlanScreen> {
-  bool _switching = false;
+  bool _savingMonths = false;
 
-  Future<void> _selectStrategy(
-    FinancialPlan plan,
-    PlanStrategy strategy,
-  ) async {
-    if (strategy == plan.settings.strategy) return;
-    setState(() => _switching = true);
+  Future<void> _setEmergencyMonths(int months) async {
+    setState(() => _savingMonths = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(financeActionsProvider).updatePlan({
-        'strategy': strategy.api,
+        'emergencyMonths': months,
       });
     } on ApiException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
     }
-    if (mounted) setState(() => _switching = false);
+    if (mounted) setState(() => _savingMonths = false);
   }
 
   @override
@@ -73,6 +73,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               PageHeader(
                 title: 'خطتك المالية',
                 actions: [
+                  NasehIconButton(
+                    icon: Lucide.help,
+                    tooltip: 'إزاي تستخدم الخطة',
+                    onPressed: () => showPlanGuide(context),
+                  ),
                   NasehIconButton(
                     icon: Lucide.settings,
                     tooltip: 'إعدادات الخطة',
@@ -102,8 +107,17 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       for (final key in healthOrder.take(_pillarCount))
         ...plan.health.components.where((component) => component.key == key),
     ];
+    final introSeen = ref.watch(planIntroSeenProvider).value ?? true;
+    final investment = plan.investment;
     return [
-      HealthCard(health: plan.health),
+      if (!introSeen) ...[
+        PlanIntroCard(
+          onDismiss: () => markPlanIntroSeen(ref),
+          onMore: () => showPlanGuide(context),
+        ),
+        const SizedBox(height: 14),
+      ],
+      HealthCard(key: PlanTourAnchors.health, health: plan.health),
       const SizedBox(height: 14),
       SectionHeader(
         title: 'الأعمدة الأربعة',
@@ -113,41 +127,45 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       const SizedBox(height: 14),
       _PillarGrid(pillars: pillars),
       const SizedBox(height: 14),
-      const SectionHeader(title: 'استراتيجية الشهر'),
+      const SectionHeader(title: 'توزيع دخلك'),
       const SizedBox(height: 14),
-      StrategyPanel(
+      AllocationPanel(
+        key: PlanTourAnchors.allocation,
         plan: plan,
-        busy: _switching,
-        onSelect: (strategy) => _selectStrategy(plan, strategy),
+        onChange: () => showSplitSheet(context, plan),
       ),
-      const SizedBox(height: 14),
-      BucketsPanel(plan: plan),
-      if (plan.investment case final investment?) ...[
+      if (investment != null) ...[
         const SizedBox(height: 14),
-        NasehCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const NasehText('الاستثمار من الادخار'),
-              Text(formatMoney(investment.planned, currency: plan.currency)),
-              const NasehText('المتبقي للادخار'),
-              Text(
-                formatMoney(
-                  investment.remainingSavings,
-                  currency: plan.currency,
-                ),
-              ),
-            ],
-          ),
+        InvestmentPanel(
+          key: PlanTourAnchors.investment,
+          plan: plan,
+          investment: investment,
+          onEdit: () => showInvestmentSheet(context, plan),
         ),
       ],
       const SizedBox(height: 14),
-      EmergencyCard(fund: plan.emergency),
+      EmergencyCard(
+        key: PlanTourAnchors.emergency,
+        fund: plan.emergency,
+        busy: _savingMonths,
+        onMonthsChanged: _setEmergencyMonths,
+      ),
       if (plan.timeline.isNotEmpty) ...[
         const SizedBox(height: 14),
         const SectionHeader(title: 'الشهر ده بالترتيب'),
-        const SizedBox(height: 14),
-        TimelinePanel(entries: plan.timeline),
+        const SizedBox(height: 4),
+        NasehText(
+          'فلوسك الشهر ده بالتاريخ: اللي داخل، اللي متشال للأهداف والفواتير، واللي يفضل لك تصرف منه.',
+          style: NasehType.caption.copyWith(
+            color: NasehPalette.of(context).muted,
+          ),
+        ),
+        const SizedBox(height: 10),
+        TimelinePanel(
+          key: PlanTourAnchors.timeline,
+          entries: plan.timeline,
+          goalNames: [for (final goal in plan.goalLines) goal.name],
+        ),
       ],
       if (plan.insights.isNotEmpty) ...[
         const SizedBox(height: 14),

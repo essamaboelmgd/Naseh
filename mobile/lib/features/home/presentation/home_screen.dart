@@ -21,6 +21,7 @@ import '../../subscription/presentation/plan_card.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import 'budgets_card.dart';
 import 'debts_card.dart';
+import 'flow_summary.dart';
 import 'home_accounts.dart';
 import 'goals_card.dart';
 import 'home_hero.dart';
@@ -99,6 +100,7 @@ class HomeScreen extends ConsumerWidget {
       HomeAccounts(accounts: data.accounts.accounts),
       if (data.safeToSpend != null)
         _inset(SafeToSpendCard(safe: data.safeToSpend!)),
+      _inset(FlowSummary(dashboard: data)),
       if (data.budgets.isNotEmpty) _inset(BudgetsCard(budgets: data.budgets)),
       if (data.goals.isNotEmpty) _inset(GoalsCard(goals: data.goals)),
       _inset(_RecentCard(data: data)),

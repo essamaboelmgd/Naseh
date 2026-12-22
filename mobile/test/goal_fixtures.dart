@@ -238,6 +238,10 @@ Json planJson({
   Json? health,
   List<Json>? insights,
   bool emergencyGoal = true,
+  Json? allocation,
+  List<Json>? buckets,
+  Json? investment,
+  List<Json>? investmentSplit,
 }) => {
   'currency': 'EGP',
   'period': {
@@ -251,15 +255,20 @@ Json planJson({
     'savingsPercent': 20,
     'expectedIncome': 1200000,
     'emergencyMonths': 3,
+    'allocation': allocation,
+    'investmentPercent': 50,
+    'investmentSplit': investmentSplit,
   },
   'strategies': [
     {
       'code': 'RULE_50_30_20',
       'split': {'essentials': 50, 'wants': 30, 'savings': 20},
+      'amounts': {'essentials': 600000, 'wants': 360000, 'savings': 240000},
     },
     {
       'code': 'PAY_YOURSELF_FIRST',
       'split': {'essentials': 50, 'wants': 30, 'savings': 20},
+      'amounts': {'essentials': 600000, 'wants': 360000, 'savings': 240000},
     },
   ],
   'income': {'expected': 1200000, 'source': 'PLAN', 'received': 1200000},
@@ -284,29 +293,44 @@ Json planJson({
   },
   'budgets': {'count': 2, 'monthlyTotal': 370000},
   'discretionary': {'pool': 624000, 'spent': 410000, 'remaining': 214000},
-  'buckets': [
-    {
-      'key': 'ESSENTIALS',
-      'percent': 50,
-      'planned': 600000,
-      'spent': 480000,
-      'status': 'ON_TRACK',
-    },
-    {
-      'key': 'WANTS',
-      'percent': 30,
-      'planned': 360000,
-      'spent': 390000,
-      'status': 'OVER',
-    },
-    {
-      'key': 'SAVINGS',
-      'percent': 20,
-      'planned': 240000,
-      'spent': 150000,
-      'status': 'BEHIND',
-    },
-  ],
+  'buckets':
+      buckets ??
+      [
+        {
+          'key': 'ESSENTIALS',
+          'percent': 50,
+          'planned': 600000,
+          'spent': 480000,
+          'status': 'ON_TRACK',
+        },
+        {
+          'key': 'WANTS',
+          'percent': 30,
+          'planned': 360000,
+          'spent': 390000,
+          'status': 'OVER',
+        },
+        {
+          'key': 'SAVINGS',
+          'percent': 20,
+          'planned': 240000,
+          'spent': 150000,
+          'status': 'BEHIND',
+        },
+      ],
+  'investment':
+      investment ??
+      {
+        'source': 'SAVINGS_SHARE',
+        'percentOfSavings': 50,
+        'planned': 120000,
+        'remainingSavings': 120000,
+        'split': [
+          {'kind': 'GOLD', 'percent': 50, 'amount': 60000},
+          {'kind': 'FUND', 'percent': 30, 'amount': 36000},
+          {'kind': 'CERTIFICATE', 'percent': 20, 'amount': 24000},
+        ],
+      },
   'emergency': {
     'goalId': emergencyGoal ? 'goal-emergency' : null,
     'saved': emergencyGoal ? 1800000 : 0,
@@ -314,6 +338,7 @@ Json planJson({
     'months': emergencyGoal ? 1.5 : null,
     'targetMonths': 3,
     'monthlySpending': 1200000,
+    'spendingMonths': 3,
     'recommendedTarget': 3600000,
     'etaDate': emergencyGoal ? '2027-03-31' : null,
   },

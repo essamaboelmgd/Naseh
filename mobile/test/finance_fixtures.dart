@@ -508,6 +508,51 @@ class FakeFinance extends Fake implements FinanceRepository {
     return plan();
   }
 
+  final planPreviews = <Json>[];
+
+  /// Shares the expected income the way the server does, for the sheets.
+  @override
+  Future<PlanPreview> previewPlan(Json body) async {
+    planPreviews.add(body);
+    final income = (planData['income'] as Json)['expected']! as int;
+    final allocation = body['allocation']! as Json;
+    int share(int total, Object? percent) =>
+        total * (percent as int? ?? 0) ~/ 100;
+    final investments = share(income, allocation['investments']);
+    final savings = share(income, allocation['savings']);
+    final planned = investments > 0
+        ? investments
+        : share(savings, body['investmentPercent']);
+    final split = (body['investmentSplit'] as List<Object?>?) ?? const [];
+    return PlanPreview.fromJson({
+      'income': income,
+      'buckets': [
+        for (final key in [
+          'essentials',
+          'wants',
+          'savings',
+          'investments',
+          'debts',
+        ])
+          {
+            'key': key.toUpperCase(),
+            'percent': allocation[key] ?? 0,
+            'planned': share(income, allocation[key]),
+          },
+      ],
+      'investment': {
+        'source': investments > 0 ? 'INVESTMENTS_BUCKET' : 'SAVINGS_SHARE',
+        'percentOfSavings': body['investmentPercent'] ?? 0,
+        'planned': planned,
+        'remainingSavings': savings,
+        'split': [
+          for (final line in split.cast<Json>())
+            {...line, 'amount': share(planned, line['percent'])},
+        ],
+      },
+    });
+  }
+
   @override
   Future<RecurringList> recurringList({RecurringKind? kind}) async =>
       RecurringList.fromJson(

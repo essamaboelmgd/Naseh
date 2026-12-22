@@ -71,34 +71,31 @@ void main() {
     );
   });
 
-  test(
-    'custom plan percentages validate and send the exact server contract',
-    () {
-      const form = PlanForm(
-        strategy: PlanStrategy.rule503020,
-        savingsPercent: 20,
-        emergencyMonths: 3,
-        allocation: PlanAllocation(essentials: 40, wants: 30, savings: 30),
-        investmentPercent: 25,
-      );
-      expect(validatePlan(form), isNull);
-      expect(toPlanBody(form)['allocation'], {
-        'essentials': 40,
-        'wants': 30,
-        'savings': 30,
-      });
-      expect(toPlanBody(form)['investmentPercent'], 25);
-      expect(
-        validatePlan(
-          form.copyWith(
-            allocation: () =>
-                const PlanAllocation(essentials: 50, wants: 40, savings: 30),
-          ),
-        ),
-        isNotNull,
-      );
-    },
-  );
+  test('custom plan percentages report the gap and send all five parts', () {
+    const draft = SplitDraft({
+      BucketKey.essentials: 40,
+      BucketKey.wants: 30,
+      BucketKey.savings: 10,
+      BucketKey.investments: 10,
+      BucketKey.debts: 0,
+    });
+    expect(draft.state, ShareState.short);
+    expect(draft.gap, 10);
+    final filled = draft.fillWith(BucketKey.savings);
+    expect(filled.state, ShareState.complete);
+    expect(customSplitBody(filled)['allocation'], {
+      'essentials': 40,
+      'wants': 30,
+      'savings': 20,
+      'investments': 10,
+      'debts': 0,
+    });
+    expect(draft.set(BucketKey.wants, 50).state, ShareState.over);
+    expect(toPlanBody(const PlanForm(emergencyMonths: 4)), {
+      'emergencyMonths': 4,
+      'expectedIncome': null,
+    });
+  });
 
   test('uses the server daily amounts and accepts funds', () {
     final day = DailyTotal.fromJson({

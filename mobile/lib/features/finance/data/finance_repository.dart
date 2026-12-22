@@ -168,6 +168,9 @@ class FinanceRepository {
   Future<FinancialPlan> updatePlan(Json body) async =>
       FinancialPlan.fromJson(await _api.patch('/plan', body));
 
+  Future<PlanPreview> previewPlan(Json body) async =>
+      PlanPreview.fromJson(await _api.post('/plan/preview', body));
+
   Future<RecurringList> recurringList({RecurringKind? kind}) async =>
       RecurringList.fromJson(
         await _api.get('/recurring', query: {'kind': ?kind?.api}),

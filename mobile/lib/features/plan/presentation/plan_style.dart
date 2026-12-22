@@ -79,6 +79,72 @@ const bucketTitles = {
   BucketKey.essentials: 'ضروريات',
   BucketKey.wants: 'رغبات',
   BucketKey.savings: 'ادخار',
+  BucketKey.investments: 'استثمار',
+  BucketKey.debts: 'سداد ديون',
+};
+
+/// One plain line on what goes in each part of the split.
+const bucketNotes = {
+  BucketKey.essentials: 'أكل، إيجار، فواتير، مواصلات',
+  BucketKey.wants: 'خروج، لبس، طلبات، اشتراكات',
+  BucketKey.savings: 'فلوس على جنب للطوارئ وأهدافك',
+  BucketKey.investments: 'دهب، صناديق، شهادات، أسهم',
+  BucketKey.debts: 'أقساط وسلف عليك',
+};
+
+/// Each part of the split keeps one colour in charts and legends.
+const bucketColors = {
+  BucketKey.essentials: NasehColors.info500,
+  BucketKey.wants: NasehColors.pink500,
+  BucketKey.savings: NasehColors.brand500,
+  BucketKey.investments: NasehColors.violet500,
+  BucketKey.debts: NasehColors.orange500,
+};
+
+const strategyTitles = {
+  PlanStrategy.rule503020: 'قاعدة 50 / 30 / 20',
+  PlanStrategy.payYourselfFirst: 'ادخر الأول',
+};
+
+/// The one sentence that tells the strategies apart.
+const strategyLines = {
+  PlanStrategy.rule503020:
+      'نص دخلك للضروريات، 30% لنفسك، و20% تتحوش. تقسيمة ثابتة وسهلة.',
+  PlanStrategy.payYourselfFirst:
+      'أول ما تقبض تشيل نسبة الادخار اللي تختارها، والباقي يتقسم على الضروريات والرغبات.',
+};
+
+const investmentTitles = {
+  InvestmentKind.gold: 'دهب',
+  InvestmentKind.fund: 'صناديق استثمار',
+  InvestmentKind.certificate: 'شهادات وودايع',
+  InvestmentKind.stock: 'أسهم',
+  InvestmentKind.yieldProduct: 'منتجات بعائد',
+  InvestmentKind.realEstate: 'عقارات',
+  InvestmentKind.crypto: 'كريبتو',
+  InvestmentKind.other: 'حاجة تانية',
+};
+
+const investmentColors = {
+  InvestmentKind.gold: NasehColors.accent500,
+  InvestmentKind.fund: NasehColors.violet500,
+  InvestmentKind.certificate: NasehColors.brand500,
+  InvestmentKind.stock: NasehColors.info500,
+  InvestmentKind.yieldProduct: NasehColors.teal500,
+  InvestmentKind.realEstate: NasehColors.orange500,
+  InvestmentKind.crypto: NasehColors.pink500,
+  InvestmentKind.other: NasehColors.ink400,
+};
+
+const investmentIcons = {
+  InvestmentKind.gold: Lucide.gold,
+  InvestmentKind.fund: Lucide.pie,
+  InvestmentKind.certificate: Lucide.savings,
+  InvestmentKind.stock: Lucide.trend,
+  InvestmentKind.yieldProduct: Lucide.coin,
+  InvestmentKind.realEstate: Lucide.home,
+  InvestmentKind.crypto: Lucide.bitcoin,
+  InvestmentKind.other: Lucide.briefcase,
 };
 
 Color bucketColor(BucketStatus status) => switch (status) {

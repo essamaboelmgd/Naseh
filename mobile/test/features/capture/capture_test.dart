@@ -112,4 +112,51 @@ void main() {
     expect(repo.confirmed.single.toConfirmJson()['categoryId'], 'cat-food');
     expect(repo.confirmed.single.toConfirmJson()['amount'], 12550);
   });
+
+  test('receipt suggestion parses values and flags low confidence', () {
+    final suggestion = ReceiptSuggestion.fromJson({
+      'total': {'amount': 22725, 'confidence': 0.88},
+      'date': {'date': '2026-01-15', 'confidence': 0.9},
+      'merchant': {'name': 'CARREFOUR', 'confidence': 0.9},
+      'currency': {'code': 'EGP', 'confidence': 0.4},
+    });
+    expect(suggestion.total!.value, 22725);
+    expect(suggestion.date!.value.day, 15);
+    expect(suggestion.merchant!.value, 'CARREFOUR');
+    expect(suggestion.total!.uncertain, isFalse);
+    expect(suggestion.currency!.uncertain, isTrue);
+    expect(ReceiptSuggestion.fromJson({'total': null}).total, isNull);
+  });
+
+  testWidgets('receipt suggestions prefill fields, hint, and clear on edit', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    final repo = FakeCapture();
+    await tester.pumpWidget(
+      testApp(
+        CaptureEditor(
+          source: CaptureSource.receipt,
+          rawText: 'ocr text',
+          receiptSuggestion: ReceiptSuggestion(
+            total: const Suggested(22725, 0.88),
+            date: Suggested(DateTime(2026, 1, 15, 12), 0.9),
+            merchant: const Suggested('CARREFOUR', 0.7),
+          ),
+        ),
+        overrides: [
+          captureRepositoryProvider.overrideWithValue(repo),
+          financeRepositoryProvider.overrideWithValue(FakeFinance()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('227.25'), findsOneWidget);
+    expect(find.text('CARREFOUR'), findsOneWidget);
+    expect(find.text('اقتراح — راجعه قبل الإرسال'), findsNWidgets(3));
+    await tester.enterText(find.byType(TextField).at(2), '230');
+    await tester.pumpAndSettle();
+    expect(find.text('اقتراح — راجعه قبل الإرسال'), findsNWidgets(2));
+    expect(repo.staged, isEmpty);
+  });
 }

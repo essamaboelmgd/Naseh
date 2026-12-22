@@ -26,6 +26,7 @@ class CaptureEditor extends ConsumerStatefulWidget {
     this.categoryId,
     this.rawText,
     this.smsPreview,
+    this.receiptSuggestion,
     this.smsSender,
     this.smsReceivedAt,
     this.onSaved,
@@ -36,6 +37,7 @@ class CaptureEditor extends ConsumerStatefulWidget {
   final String? categoryId;
   final String? rawText;
   final SmsPreviewCandidate? smsPreview;
+  final ReceiptSuggestion? receiptSuggestion;
   final String? smsSender;
   final DateTime? smsReceivedAt;
   final ValueChanged<CaptureDraft>? onSaved;
@@ -47,13 +49,23 @@ class CaptureEditor extends ConsumerStatefulWidget {
 class _CaptureEditorState extends ConsumerState<CaptureEditor> {
   late final _raw = TextEditingController(text: widget.rawText ?? '');
   late final _title = TextEditingController(
-    text: widget.draft?.title ?? widget.smsPreview?.title ?? '',
+    text:
+        widget.draft?.title ??
+        widget.smsPreview?.title ??
+        widget.receiptSuggestion?.merchant?.value ??
+        '',
   );
+  late final _suggestedTitle = _title.text;
+  String get _suggestedAmountText {
+    final total = widget.receiptSuggestion?.total;
+    return total == null ? '' : toInputText(total.value);
+  }
+
   late final _amount = TextEditingController(
     text: widget.draft != null
         ? toInputText(widget.draft!.amount)
         : widget.smsPreview == null
-        ? ''
+        ? _suggestedAmountText
         : toInputText(widget.smsPreview!.amount),
   );
   late final _sender = TextEditingController(
@@ -70,8 +82,10 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
   late DateTime _date =
       widget.draft?.occurredAt ??
       widget.smsPreview?.occurredAt ??
+      widget.receiptSuggestion?.date?.value ??
       widget.smsReceivedAt?.toLocal() ??
       DateTime.now();
+  late final _suggestedDate = widget.receiptSuggestion?.date?.value;
   bool _consent = false;
   bool _busy = false;
   String? _error;
@@ -83,6 +97,13 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
     _sender.dispose();
     _raw.dispose();
     super.dispose();
+  }
+
+  String? _hint(Suggested<Object>? suggestion, bool unchanged) {
+    if (suggestion == null || !unchanged) return null;
+    return suggestion.uncertain
+        ? 'اقتراح غير مؤكد — راجعه قبل الإرسال'
+        : 'اقتراح — راجعه قبل الإرسال';
   }
 
   Future<void> _pickDate() async {
@@ -305,15 +326,25 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
         TextField(
           controller: _title,
           maxLength: 60,
+          onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             labelText: nasehTranslate(context, 'وصف العملية'),
+            helperText: _hint(
+              widget.receiptSuggestion?.merchant,
+              _title.text == _suggestedTitle,
+            ),
           ),
         ),
         TextField(
           controller: _amount,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             labelText: nasehTranslate(context, 'المبلغ'),
+            helperText: _hint(
+              widget.receiptSuggestion?.total,
+              _amount.text == _suggestedAmountText,
+            ),
           ),
         ),
         if (widget.source == CaptureSource.sms)
@@ -364,6 +395,14 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
           onPressed: _pickDate,
           child: Text(DateFormat('d MMMM y', 'ar_EG').format(_date)),
         ),
+        if (_hint(widget.receiptSuggestion?.date, _date == _suggestedDate)
+            case final hint?)
+          Text(
+            hint,
+            style: NasehType.body.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
+          ),
         if (draft == null)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,

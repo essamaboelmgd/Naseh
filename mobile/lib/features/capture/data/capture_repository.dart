@@ -76,6 +76,11 @@ class CaptureRepository {
     }),
   );
 
+  Future<ReceiptSuggestion> previewReceipt(String text) async =>
+      ReceiptSuggestion.fromJson(
+        await _api.post('/capture/receipt/preview', {'text': text}),
+      );
+
   Future<CaptureDraft> confirm(String id, CaptureEdit edit) async =>
       CaptureDraft.fromJson(
         await _api.post('/capture/$id/confirm', edit.toConfirmJson()),

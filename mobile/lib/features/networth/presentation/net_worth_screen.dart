@@ -93,7 +93,7 @@ class _Hero extends StatelessWidget {
               HeroTab('نظرة عامة', () => context.go('/')),
               HeroTab('الدخل', () => context.go('/')),
               HeroTab('صافي الثروة', () {}, active: true),
-              HeroTab('المدفوعات', () => context.go('/planning/obligations')),
+              HeroTab('المدفوعات', () => context.push('/planning/obligations')),
             ],
           ),
           NasehText(

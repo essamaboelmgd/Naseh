@@ -511,6 +511,18 @@ class Comparison {
   final int? changePercent;
 }
 
+class NetFigure {
+  const NetFigure({required this.total, required this.previous});
+
+  factory NetFigure.fromJson(Json json) => NetFigure(
+    total: json['total']! as int,
+    previous: json['previous']! as int,
+  );
+
+  final int total;
+  final int previous;
+}
+
 class DailyTotal {
   const DailyTotal({
     required this.date,
@@ -564,6 +576,7 @@ class Dashboard {
     required this.period,
     required this.spending,
     required this.income,
+    this.net,
     required this.daily,
     required this.topCategories,
     required this.accounts,
@@ -580,6 +593,7 @@ class Dashboard {
     period: Period.fromJson(jsonMap(json['period'])),
     spending: Comparison.fromJson(jsonMap(json['spending'])),
     income: Comparison.fromJson(jsonMap(json['income'])),
+    net: json['net'] == null ? null : NetFigure.fromJson(jsonMap(json['net'])),
     daily: jsonList(json['daily'], DailyTotal.fromJson),
     topCategories: jsonList(json['topCategories'], CategoryShare.fromJson),
     accounts: AccountList.fromJson(jsonMap(json['accounts'])),
@@ -599,6 +613,12 @@ class Dashboard {
   final Period period;
   final Comparison spending;
   final Comparison income;
+
+  /// Income minus spending as the server counts it; absent from older servers.
+  final NetFigure? net;
+
+  int get netTotal => net?.total ?? income.total - spending.total;
+
   final List<DailyTotal> daily;
   final List<CategoryShare> topCategories;
   final AccountList accounts;

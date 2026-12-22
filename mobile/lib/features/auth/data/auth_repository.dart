@@ -68,6 +68,14 @@ class AuthRepository {
     }),
   );
 
+  Future<void> registerWithPassword(String phone, String password) async =>
+      _acceptSession(
+        await _api.post('/auth/password/register', {
+          'phone': phone,
+          'password': password,
+        }),
+      );
+
   Future<void> requestEmail(String email) async {
     await _api.post('/auth/email/request', {'email': email});
   }

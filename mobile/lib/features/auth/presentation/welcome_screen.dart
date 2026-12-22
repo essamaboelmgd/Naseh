@@ -16,6 +16,7 @@ import '../application/sign_in_methods.dart';
 import '../data/auth_models.dart';
 import '../../../core/network/api_exception.dart';
 import 'credential_screen.dart';
+import 'phone_password_form.dart';
 import 'phone_sign_in.dart';
 import 'onboarding/onboarding_screen.dart';
 
@@ -42,6 +43,8 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _googleBusy = false;
+  bool _passwordBusy = false;
+  bool _useCode = false;
   late final _phone = PhoneSignInController(
     request: (phone) => ref.read(sessionProvider.notifier).requestCode(phone),
     onSent: (sent) async {
@@ -49,7 +52,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     },
   );
 
-  bool get _busy => _googleBusy || _phone.sending;
+  bool get _busy => _googleBusy || _passwordBusy || _phone.sending;
 
   @override
   void initState() {
@@ -101,6 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final methods = ref.watch(signInMethodsProvider).value ?? SignInMethods.all;
     final hasAlternatives = methods.google || methods.email || methods.password;
+    final passwordOnly = methods.phonePasswordOnly && !_useCode;
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
@@ -119,8 +123,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       const _Header(),
                       const SizedBox(height: 40),
-                      if (methods.phone) ...[
-                        _PhoneSection(controller: _phone, busy: _busy),
+                      if (passwordOnly || methods.phone) ...[
+                        if (passwordOnly) ...[
+                          PhonePasswordForm(
+                            enabled: !_googleBusy,
+                            onBusy: (busy) =>
+                                setState(() => _passwordBusy = busy),
+                          ),
+                          if (methods.phone)
+                            TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => setState(() => _useCode = true),
+                              child: const NasehText('عندي كود دخول'),
+                            ),
+                        ] else
+                          _PhoneSection(controller: _phone, busy: _busy),
                         if (hasAlternatives) ...[
                           const SizedBox(height: 24),
                           const _OrDivider(),
@@ -191,7 +209,7 @@ class _PhoneSection extends StatelessWidget {
       children: [
         const FieldLabel('رقم الموبايل'),
         PhoneNumberField(
-          controller: controller,
+          controller: controller.text,
           enabled: !busy,
           onSubmitted: busy ? () {} : controller.submit,
         ),

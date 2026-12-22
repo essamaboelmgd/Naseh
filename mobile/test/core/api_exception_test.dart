@@ -40,4 +40,27 @@ void main() {
     expect(error.isPlanLimit, isTrue);
     expect(error.message, 'وصلت للحد الأقصى في باقتك.');
   });
+
+  test('tells a locked-out user how many minutes to wait', () {
+    String locked(int seconds) => ApiException(429, 'SIGN_IN_LOCKED', {
+      'retryAfterSeconds': seconds,
+    }).message;
+
+    expect(locked(900), 'جرّبت كتير. استنى 15 دقيقة وجرّب تاني.');
+    expect(locked(61), 'جرّبت كتير. استنى 2 دقيقة وجرّب تاني.');
+    expect(locked(5), 'جرّبت كتير. استنى دقيقة وجرّب تاني.');
+    expect(
+      const ApiException(429, 'SIGN_IN_LOCKED').message,
+      'جرّبت كتير. استنى شوية وجرّب تاني.',
+    );
+  });
+
+  test('asks for a code when the number must be verified first', () {
+    expect(
+      const ApiException(403, 'FORBIDDEN', {
+        'reason': 'PHONE_OTP_REQUIRED',
+      }).message,
+      contains('كود'),
+    );
+  });
 }

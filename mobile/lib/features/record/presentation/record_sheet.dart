@@ -293,9 +293,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
   Future<void> _pickAccount({required bool destination}) async {
     final id = await showAccountPicker(
       context,
-      title: destination || _form.type == RecordType.income
-          ? 'إلى حساب'
-          : 'من حساب',
+      title: destination ? 'إلى حساب' : _accountLabel(),
       choices: _choices,
       selectedId: destination ? _form.toAccountId : _form.accountId,
     );
@@ -307,6 +305,13 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
       clear: destination ? RecordField.toAccount : RecordField.account,
     );
   }
+
+  /// Names the first account row: where the money leaves, lands, or both.
+  String _accountLabel() => switch (_form.type) {
+    RecordType.income => 'في أنهي حساب',
+    RecordType.transfer => 'من',
+    RecordType.expense => 'من أنهي حساب',
+  };
 
   String _accountValue(AccountChoice? choice) {
     if (choice == null) return 'اختار حساب';
@@ -561,7 +566,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
               if (!_wordsOnly)
                 DetailRow(
                   icon: Lucide.wallet,
-                  label: _form.type == RecordType.income ? 'إلى' : 'من',
+                  label: _accountLabel(),
                   value: _accountValue(from),
                   verticalPadding: 12,
                   onTap: () => _pickAccount(destination: false),

@@ -66,6 +66,49 @@ class SmsPreviewCandidate {
   final String? title;
 }
 
+/// One value the server read from receipt text, with how sure it is (0 to 1).
+class Suggested<T> {
+  const Suggested(this.value, this.confidence);
+
+  final T value;
+  final double confidence;
+
+  bool get uncertain => confidence < 0.5;
+}
+
+/// Server suggestions for a receipt. The user edits and confirms them.
+class ReceiptSuggestion {
+  const ReceiptSuggestion({
+    this.total,
+    this.date,
+    this.merchant,
+    this.currency,
+  });
+
+  factory ReceiptSuggestion.fromJson(Json json) {
+    Suggested<T>? read<T>(String key, T Function(Json) pick) {
+      final item = json[key] as Json?;
+      if (item == null) return null;
+      return Suggested(pick(item), (item['confidence']! as num).toDouble());
+    }
+
+    return ReceiptSuggestion(
+      total: read('total', (j) => j['amount']! as int),
+      date: read(
+        'date',
+        (j) => DateTime.parse('${j['date']! as String}T12:00:00'),
+      ),
+      merchant: read('merchant', (j) => j['name']! as String),
+      currency: read('currency', (j) => j['code']! as String),
+    );
+  }
+
+  final Suggested<int>? total;
+  final Suggested<DateTime>? date;
+  final Suggested<String>? merchant;
+  final Suggested<String>? currency;
+}
+
 class SmsPreview {
   const SmsPreview({this.candidate, this.reason});
 

@@ -1,0 +1,154 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../application/session_controller.dart';
+import 'credential_screen.dart';
+import 'phone_sign_in.dart';
+
+const minPasswordLength = 10;
+
+/// Phone sign-in while SMS codes are off: the number and a password, either to
+/// sign in or to create the account.
+class PhonePasswordForm extends ConsumerStatefulWidget {
+  const PhonePasswordForm({super.key, this.enabled = true, this.onBusy});
+
+  final bool enabled;
+  final ValueChanged<bool>? onBusy;
+
+  @override
+  ConsumerState<PhonePasswordForm> createState() => _PhonePasswordFormState();
+}
+
+class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
+  final _phone = TextEditingController();
+  final _password = TextEditingController();
+  bool _creating = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _phone.addListener(_refresh);
+    _password.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _refresh() => setState(() {});
+
+  bool get _ready =>
+      isValidPhoneInput(_phone.text) &&
+      (_creating
+          ? _password.text.length >= minPasswordLength
+          : _password.text.isNotEmpty);
+
+  void _setBusy(bool busy) {
+    if (mounted) setState(() => _busy = busy);
+    widget.onBusy?.call(busy);
+  }
+
+  Future<void> _submit() async {
+    if (_busy || !_ready) return;
+    _setBusy(true);
+    setState(() => _error = null);
+    final session = ref.read(sessionProvider.notifier);
+    final phone = _phone.text.trim();
+    final password = _password.text;
+    try {
+      if (_creating) {
+        await session.registerWithPassword(phone, password);
+        return;
+      }
+      try {
+        await session.passwordLogin(phone, password);
+      } on ApiException catch (error) {
+        if (error.code != 'TOTP_REQUIRED' || !mounted) rethrow;
+        final factor = await showAuthenticatorCode(context);
+        if (factor != null && mounted) {
+          await session.passwordLogin(phone, password, totp: factor);
+        }
+      }
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = _messageFor(error));
+    } finally {
+      _setBusy(false);
+    }
+  }
+
+  String _messageFor(ApiException error) =>
+      error.code == 'VALIDATION_FAILED' && error.details['field'] == 'phone'
+      ? 'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678'
+      : error.message;
+
+  void _mode(bool creating) => setState(() {
+    _creating = creating;
+    _error = null;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.enabled && !_busy;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<bool>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: false, label: NasehText('عندي حساب')),
+            ButtonSegment(value: true, label: NasehText('حساب جديد')),
+          ],
+          selected: {_creating},
+          onSelectionChanged: enabled ? (value) => _mode(value.first) : null,
+        ),
+        const SizedBox(height: 20),
+        const FieldLabel('رقم الموبايل'),
+        PhoneNumberField(
+          controller: _phone,
+          enabled: enabled,
+          onSubmitted: () {},
+        ),
+        const SizedBox(height: 16),
+        const FieldLabel('كلمة السر'),
+        TextField(
+          key: const Key('password-field'),
+          controller: _password,
+          enabled: enabled,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          maxLength: 128,
+          textDirection: TextDirection.ltr,
+          textInputAction: TextInputAction.done,
+          autofillHints: [
+            _creating ? AutofillHints.newPassword : AutofillHints.password,
+          ],
+          onSubmitted: (_) => _submit(),
+          decoration: InputDecoration(
+            counterText: '',
+            helperText: _creating
+                ? nasehTranslate(context, '10 حروف أو أرقام على الأقل.')
+                : null,
+          ),
+        ),
+        ErrorText(_error),
+        const SizedBox(height: 16),
+        NasehButton(
+          label: _creating ? 'اعمل الحساب' : 'ادخل',
+          variant: NasehButtonVariant.brand,
+          loading: _busy,
+          onPressed: _ready && widget.enabled ? _submit : null,
+        ),
+      ],
+    );
+  }
+}

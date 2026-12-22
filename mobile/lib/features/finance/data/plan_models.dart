@@ -228,6 +228,7 @@ class PlanSettings {
     required this.emergencyMonths,
     this.allocation,
     this.investmentPercent,
+    this.investmentSplit,
   });
 
   factory PlanSettings.fromJson(Json json) => PlanSettings(
@@ -239,6 +240,9 @@ class PlanSettings {
         ? null
         : PlanAllocation.fromJson(jsonMap(json['allocation'])),
     investmentPercent: json['investmentPercent'] as int?,
+    investmentSplit: json['investmentSplit'] == null
+        ? null
+        : jsonList(json['investmentSplit'], InvestmentShare.fromJson),
   );
 
   final PlanStrategy strategy;
@@ -249,6 +253,9 @@ class PlanSettings {
   final int emergencyMonths;
   final PlanAllocation? allocation;
   final int? investmentPercent;
+
+  /// How the investment money is shared across kinds; null when not split.
+  final List<InvestmentShare>? investmentSplit;
 }
 
 class PlanAllocation {
@@ -256,23 +263,105 @@ class PlanAllocation {
     required this.essentials,
     required this.wants,
     required this.savings,
+    this.investments = 0,
+    this.debts = 0,
   });
 
   factory PlanAllocation.fromJson(Json json) => PlanAllocation(
     essentials: json['essentials']! as int,
     wants: json['wants']! as int,
     savings: json['savings']! as int,
+    investments: json['investments'] as int? ?? 0,
+    debts: json['debts'] as int? ?? 0,
   );
+
+  factory PlanAllocation.fromMap(Map<BucketKey, int> percents) =>
+      PlanAllocation(
+        essentials: percents[BucketKey.essentials] ?? 0,
+        wants: percents[BucketKey.wants] ?? 0,
+        savings: percents[BucketKey.savings] ?? 0,
+        investments: percents[BucketKey.investments] ?? 0,
+        debts: percents[BucketKey.debts] ?? 0,
+      );
 
   final int essentials;
   final int wants;
   final int savings;
+  final int investments;
+  final int debts;
+
+  Map<BucketKey, int> get asMap => {
+    BucketKey.essentials: essentials,
+    BucketKey.wants: wants,
+    BucketKey.savings: savings,
+    BucketKey.investments: investments,
+    BucketKey.debts: debts,
+  };
+
+  int get total => essentials + wants + savings + investments + debts;
 
   Json toJson() => {
     'essentials': essentials,
     'wants': wants,
     'savings': savings,
+    'investments': investments,
+    'debts': debts,
   };
+}
+
+/// What the investment money can go into; mirrors the server's holding kinds.
+enum InvestmentKind {
+  gold('GOLD'),
+  fund('FUND'),
+  certificate('CERTIFICATE'),
+  stock('STOCK'),
+  yieldProduct('YIELD_PRODUCT'),
+  realEstate('REAL_ESTATE'),
+  crypto('CRYPTO'),
+  other('OTHER');
+
+  const InvestmentKind(this.api);
+
+  final String api;
+
+  static InvestmentKind parse(Object? value) =>
+      values.firstWhere((kind) => kind.api == value, orElse: () => other);
+}
+
+class InvestmentShare {
+  const InvestmentShare({
+    required this.kind,
+    required this.percent,
+    this.amount,
+  });
+
+  factory InvestmentShare.fromJson(Json json) => InvestmentShare(
+    kind: InvestmentKind.parse(json['kind']),
+    percent: json['percent']! as int,
+    amount: json['amount'] as int?,
+  );
+
+  final InvestmentKind kind;
+  final int percent;
+
+  /// Worked out by the server; null on a saved setting.
+  final int? amount;
+
+  Json toJson() => {'kind': kind.api, 'percent': percent};
+}
+
+enum InvestmentSource {
+  investmentsBucket('INVESTMENTS_BUCKET'),
+  savingsShare('SAVINGS_SHARE');
+
+  const InvestmentSource(this.api);
+
+  final String api;
+
+  static InvestmentSource parse(Object? value) => values.firstWhere(
+    (source) => source.api == value,
+    orElse: () => savingsShare,
+  );
 }
 
 class PlanInvestment {
@@ -280,17 +369,49 @@ class PlanInvestment {
     required this.percentOfSavings,
     required this.planned,
     required this.remainingSavings,
+    this.source = InvestmentSource.savingsShare,
+    this.split = const [],
   });
 
   factory PlanInvestment.fromJson(Json json) => PlanInvestment(
+    source: InvestmentSource.parse(json['source']),
     percentOfSavings: json['percentOfSavings']! as int,
     planned: json['planned']! as int,
     remainingSavings: json['remainingSavings']! as int,
+    split: json['split'] == null
+        ? const []
+        : jsonList(json['split'], InvestmentShare.fromJson),
   );
 
+  final InvestmentSource source;
   final int percentOfSavings;
   final int planned;
   final int remainingSavings;
+
+  /// [planned] shared out by kind, amounts from the server.
+  final List<InvestmentShare> split;
+}
+
+/// Amounts a split would give, worked out by the server before saving.
+class PlanPreview {
+  const PlanPreview({
+    required this.income,
+    required this.buckets,
+    required this.investment,
+  });
+
+  factory PlanPreview.fromJson(Json json) => PlanPreview(
+    income: json['income']! as int,
+    buckets: {
+      for (final bucket in jsonList(json['buckets'], (json) => json))
+        BucketKey.parse(bucket['key']): bucket['planned']! as int,
+    },
+    investment: PlanInvestment.fromJson(jsonMap(json['investment'])),
+  );
+
+  final int income;
+  final Map<BucketKey, int> buckets;
+  final PlanInvestment investment;
 }
 
 class StrategySplit {
@@ -299,15 +420,24 @@ class StrategySplit {
     required this.essentials,
     required this.wants,
     required this.savings,
+    this.amounts,
   });
 
   factory StrategySplit.fromJson(Json json) {
     final split = jsonMap(json['split']);
+    final amounts = json['amounts'] == null ? null : jsonMap(json['amounts']);
     return StrategySplit(
       code: PlanStrategy.parse(json['code']),
       essentials: split['essentials']! as int,
       wants: split['wants']! as int,
       savings: split['savings']! as int,
+      amounts: amounts == null
+          ? null
+          : {
+              BucketKey.essentials: amounts['essentials']! as int,
+              BucketKey.wants: amounts['wants']! as int,
+              BucketKey.savings: amounts['savings']! as int,
+            },
     );
   }
 
@@ -315,12 +445,23 @@ class StrategySplit {
   final int essentials;
   final int wants;
   final int savings;
+
+  /// The split applied to the expected income, from the server.
+  final Map<BucketKey, int>? amounts;
+
+  Map<BucketKey, int> get percents => {
+    BucketKey.essentials: essentials,
+    BucketKey.wants: wants,
+    BucketKey.savings: savings,
+  };
 }
 
 enum BucketKey {
   essentials('ESSENTIALS'),
   wants('WANTS'),
-  savings('SAVINGS');
+  savings('SAVINGS'),
+  investments('INVESTMENTS'),
+  debts('DEBTS');
 
   const BucketKey(this.api);
 
@@ -379,6 +520,7 @@ class EmergencyFund {
     required this.monthlySpending,
     required this.recommendedTarget,
     required this.etaDate,
+    this.spendingMonths = 0,
   });
 
   factory EmergencyFund.fromJson(Json json) => EmergencyFund(
@@ -388,6 +530,7 @@ class EmergencyFund {
     months: (json['months'] as num?)?.toDouble(),
     targetMonths: json['targetMonths']! as int,
     monthlySpending: json['monthlySpending']! as int,
+    spendingMonths: json['spendingMonths'] as int? ?? 0,
     recommendedTarget: json['recommendedTarget']! as int,
     etaDate: _date(json['etaDate']),
   );
@@ -400,6 +543,9 @@ class EmergencyFund {
   final double? months;
   final int targetMonths;
   final int monthlySpending;
+
+  /// Earlier months averaged into [monthlySpending]; 0 means this month so far.
+  final int spendingMonths;
   final int recommendedTarget;
   final DateTime? etaDate;
 
@@ -442,6 +588,7 @@ class TimelineEntry {
     required this.amount,
     required this.status,
     required this.recurringId,
+    this.kind,
   });
 
   factory TimelineEntry.fromJson(Json json) => TimelineEntry(
@@ -451,6 +598,7 @@ class TimelineEntry {
     amount: json['amount']! as int,
     status: TimelineStatus.parse(json['status']),
     recurringId: json['recurringId'] as String?,
+    kind: json['kind'] as String?,
   );
 
   final TimelineType type;
@@ -463,6 +611,9 @@ class TimelineEntry {
   final int amount;
   final TimelineStatus status;
   final String? recurringId;
+
+  /// BILL, SUBSCRIPTION or INSTALLMENT for obligations.
+  final String? kind;
 }
 
 class PlanInsight {

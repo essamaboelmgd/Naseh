@@ -62,7 +62,7 @@ class BudgetsScreen extends ConsumerWidget {
                   NasehIconButton(
                     icon: Lucide.calendar,
                     tooltip: 'الالتزامات والاشتراكات',
-                    onPressed: () => context.go(obligationsLocation),
+                    onPressed: () => context.push(obligationsLocation),
                   ),
                 ],
               ),

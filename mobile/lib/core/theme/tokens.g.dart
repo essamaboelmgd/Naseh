@@ -21,6 +21,7 @@ abstract final class NasehColors {
   static const lineDefault = Color(0xFFE8ECEA);
   static const danger50 = Color(0xFFFDECEC);
   static const danger500 = Color(0xFFE5484D);
+  static const danger600 = Color(0xFFC42B31);
   static const warning50 = Color(0xFFFEF3C7);
   static const warning500 = Color(0xFFF59E0B);
   static const warning700 = Color(0xFFB45309);

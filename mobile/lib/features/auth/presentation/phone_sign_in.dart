@@ -56,6 +56,7 @@ class PhoneSignInController extends ChangeNotifier {
 }
 
 /// The mobile number box: a fixed +20 prefix and western digits, left to right.
+/// [PhoneSignInController.text] feeds it on the code page; any controller works.
 class PhoneNumberField extends StatelessWidget {
   const PhoneNumberField({
     super.key,
@@ -65,7 +66,7 @@ class PhoneNumberField extends StatelessWidget {
     this.enabled = true,
   });
 
-  final PhoneSignInController controller;
+  final TextEditingController controller;
   final VoidCallback onSubmitted;
   final bool autofocus;
   final bool enabled;
@@ -77,7 +78,7 @@ class PhoneNumberField extends StatelessWidget {
       textDirection: TextDirection.ltr,
       child: TextField(
         key: const Key('phone-field'),
-        controller: controller.text,
+        controller: controller,
         autofocus: autofocus,
         enabled: enabled,
         keyboardType: TextInputType.phone,

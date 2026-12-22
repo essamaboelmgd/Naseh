@@ -164,6 +164,8 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
             if (widget.mode == FamilyEditMode.create) ...[
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
+                menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
                 initialValue: _currency,
                 decoration: InputDecoration(
                   labelText: nasehTranslate(context, 'العملة'),

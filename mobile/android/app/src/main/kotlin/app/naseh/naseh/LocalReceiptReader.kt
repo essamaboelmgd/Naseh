@@ -45,6 +45,8 @@ class LocalReceiptReader(private val context: Context) {
         try {
             val data = prepareLanguages(context)
             check(tess.init(data.absolutePath, "ara+eng"))
+            tess.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO)
+            tess.setVariable("preserve_interword_spaces", "1")
             tess.setImage(image)
             return tess.getUTF8Text().orEmpty().take(20000)
         } finally {

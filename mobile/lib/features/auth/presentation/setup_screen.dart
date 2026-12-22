@@ -11,6 +11,7 @@ import '../../accounts/application/account_form.dart';
 import '../../finance/application/finance_actions.dart';
 import '../application/session_controller.dart';
 import 'setup/accounts_step.dart';
+import 'setup/password_step.dart';
 import 'setup/ready_step.dart';
 import 'setup/salary_step.dart';
 import 'setup/sms_step.dart';
@@ -24,9 +25,9 @@ const currencies = {
   'EUR': 'يورو',
 };
 
-enum _Step { profile, salary, accounts, sms, ready }
+enum _Step { password, profile, salary, accounts, sms, ready }
 
-/// First-run setup: who you are, the pay day, the accounts you start with,
+/// First-run setup: an optional password after a code sign-up, who you are, the pay day, the accounts you start with,
 /// the message-reading offer, and the confirmation that saves it all.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
@@ -42,7 +43,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _choices = <String, AccountChoice>{};
   String _currency = 'EGP';
   int? _salaryDay;
-  _Step _step = _Step.profile;
+  late _Step _step;
   bool _accountsCreated = false;
   bool _saving = false;
   String? _error;
@@ -50,6 +51,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   void initState() {
     super.initState();
+    _step = ref.read(passwordOfferProvider) ? _Step.password : _Step.profile;
     _name.addListener(() => setState(() {}));
   }
 
@@ -134,6 +136,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     return switch (_step) {
+      _Step.password => PasswordStep(onDone: () => _go(_Step.profile)),
       _Step.profile => _ProfileStep(
         name: _name,
         currency: _currency,

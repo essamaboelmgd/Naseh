@@ -10,6 +10,9 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../application/session_controller.dart';
+import '../application/sign_in_methods.dart';
+import '../data/auth_models.dart';
+import 'phone_password_form.dart';
 import 'phone_sign_in.dart';
 
 class PhoneScreen extends ConsumerStatefulWidget {
@@ -35,6 +38,15 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final methods = ref.watch(signInMethodsProvider).value ?? SignInMethods.all;
+    if (methods.phonePasswordOnly) {
+      return const FormPage(
+        title: 'أهلاً بيك',
+        subtitle: 'الدخول والحساب الجديد برقم الموبايل وكلمة المرور دلوقتي.',
+        action: SizedBox.shrink(),
+        children: [PhonePasswordForm()],
+      );
+    }
     return ListenableBuilder(
       listenable: _phone,
       builder: (context, _) => FormPage(
@@ -55,7 +67,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
         children: [
           const LocalizedFieldLabel('رقم الموبايل'),
           PhoneNumberField(
-            controller: _phone,
+            controller: _phone.text,
             autofocus: true,
             onSubmitted: _phone.submit,
           ),
