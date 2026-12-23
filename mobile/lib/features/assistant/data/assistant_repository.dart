@@ -5,6 +5,8 @@ import '../../auth/application/session_controller.dart';
 
 enum AssistantActionStatus { pending, confirmed, undone }
 
+typedef AssistantTurn = ({String message, String reply});
+
 class AssistantTransaction {
   const AssistantTransaction({
     required this.type,
@@ -149,14 +151,22 @@ class AssistantRepository {
 
   Future<void> clearHistory() => _api.delete('/assistant/history');
 
-  Future<AssistantAnswer> ask(String message, {bool remember = false}) async =>
-      AssistantAnswer.fromJson(
-        await _api.post('/assistant/ask', {
-          'message': message,
-          'consent': true,
-          'remember': remember,
-        }),
-      );
+  /// [history] is the open chat, oldest first, so follow-up questions make sense.
+  Future<AssistantAnswer> ask(
+    String message, {
+    bool remember = false,
+    List<AssistantTurn> history = const [],
+  }) async => AssistantAnswer.fromJson(
+    await _api.post('/assistant/ask', {
+      'message': message,
+      'consent': true,
+      'remember': remember,
+      'history': [
+        for (final turn in history)
+          {'message': turn.message, 'reply': turn.reply},
+      ],
+    }),
+  );
 
   Future<AssistantAction> confirm(String id) async =>
       AssistantAction.fromJson(await _api.post('/assistant/$id/confirm'));

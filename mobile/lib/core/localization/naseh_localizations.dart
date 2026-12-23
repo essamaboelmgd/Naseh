@@ -656,8 +656,8 @@ const _english = <String, String>{
   'اتنسخ الكود': 'Code copied',
   'احذف': 'Delete',
   'احسبه في صافي ثروتي': 'Include in my net worth',
-  'احفظ آخر 20 سؤال ورد، واستخدم آخر 6 محادثات في الردود القادمة.':
-      'Save the last 20 questions and answers and use the last 6 conversations in future replies.',
+  'احفظ آخر 20 سؤال ورد عشان تلاقيهم بعدين.':
+      'Save the last 20 questions and answers so you can find them later.',
   'احفظ التذكير': 'Save reminder',
   'احفظ الفاتورة': 'Save bill',
   'اختار أعمدة البيانات عند الاستيراد لكل البنوك.':
@@ -1092,8 +1092,8 @@ const _english = <String, String>{
   'هدف أولوية': 'Priority goal',
   'هدف جديد': 'New goal',
   'هسجل بإيدي': 'I’ll record manually',
-  'هنرسل سؤالك وأسماء الحسابات والفئات وملخصك المالي لمزوّد الذكاء الاصطناعي (Groq أو Gemini). البيانات بتتحدث مع كل سؤال.':
-      'Your question, account and category names, and financial summary are sent to the AI provider (Groq or Gemini). The data updates with each question.',
+  'هنرسل سؤالك والمحادثة المفتوحة وأسماء الحسابات والفئات وملخصك المالي لمزوّد الذكاء الاصطناعي. البيانات بتتحدث مع كل سؤال.':
+      'Your question, the open chat, account and category names, and financial summary are sent to the AI provider. The data updates with each question.',
   'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام للخادم لتحليلها. مفيش عملية هتتسجل دلوقتي.':
       'The message, sender and receipt time will be sent to the server for analysis. No transaction will be recorded yet.',
   'هنسجّل نصيب كل واحد دين ليك. لو مش مفعّل هنحسب الأنصبة بس.':

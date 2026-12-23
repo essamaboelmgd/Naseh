@@ -61,12 +61,12 @@ export const assistantApi = {
   clearHistory: async () => {
     await unwrap(client.delete({ url: '/v1/assistant/history', security }));
   },
-  ask: (message: string, remember: boolean) =>
+  ask: (message: string, remember: boolean, history: { message: string; reply: string }[] = []) =>
     unwrap(
       client.post<{ 200: AssistantAnswer }>({
         url: '/v1/assistant/ask',
         security,
-        body: { message, consent: true, remember },
+        body: { message, consent: true, remember, history },
         headers: { 'Content-Type': 'application/json' },
       }),
     ),

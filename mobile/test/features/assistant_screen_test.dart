@@ -22,6 +22,7 @@ class _Assistant extends AssistantRepository {
   bool planLimited = false;
   Completer<AssistantAnswer>? pending;
   final remembered = <bool>[];
+  final histories = <List<AssistantTurn>>[];
   List<AssistantHistoryTurn> saved = [];
   int clears = 0;
 
@@ -62,8 +63,13 @@ class _Assistant extends AssistantRepository {
   );
 
   @override
-  Future<AssistantAnswer> ask(String message, {bool remember = false}) async {
+  Future<AssistantAnswer> ask(
+    String message, {
+    bool remember = false,
+    List<AssistantTurn> history = const [],
+  }) async {
     questions.add(message);
+    histories.add(history);
     remembered.add(remember);
     if (planLimited) throw const ApiException(402, 'PLAN_LIMIT_REACHED');
     if (disabled) throw const ApiException(503, 'PROVIDER_DISABLED');
@@ -143,6 +149,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(assistant.undos, ['action-1']);
     expect(find.text('اتلغى تسجيل العملية'), findsOneWidget);
+  });
+
+  testWidgets('sends the earlier turns of the open chat with a follow-up', (
+    tester,
+  ) async {
+    await openScreen(tester);
+    await typeQuestion(tester);
+    await tester.tap(find.text('وافق وابعت'));
+    await tester.pumpAndSettle();
+    expect(assistant.histories.single, isEmpty);
+    await tester.enterText(find.byType(TextField), 'وبعدين؟');
+    await tester.tap(find.byTooltip('ابعت السؤال'));
+    await tester.pumpAndSettle();
+    expect(assistant.questions, ['سجل غدا', 'وبعدين؟']);
+    expect(assistant.histories.last, [
+      (message: 'سجل غدا', reply: 'راجع المقترح'),
+    ]);
   });
 
   testWidgets('keeps the sent bubble when the provider is disabled', (

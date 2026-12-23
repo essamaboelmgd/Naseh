@@ -9,12 +9,22 @@ export const askBody = z
     consent: z
       .literal(true)
       .describe(
-        'Permission to send this message, financial aggregates and limited account/category context to Groq or Gemini',
+        'Permission to send this message, the open chat, financial aggregates and limited account/category context to the AI provider',
       ),
     remember: z
       .boolean()
       .optional()
-      .describe('Retain and send recent conversation turns to Groq or Gemini'),
+      .describe('Keep this conversation on the server so it shows again later'),
+    history: z
+      .array(
+        z.strictObject({
+          message: z.string().trim().min(1).max(2000),
+          reply: z.string().trim().min(1).max(4000),
+        }),
+      )
+      .max(50)
+      .optional()
+      .describe('Earlier turns of the open chat, oldest first, so follow-up questions make sense'),
   })
   .meta({ id: 'AssistantAsk' });
 

@@ -1723,11 +1723,36 @@
             "enum": [
               true
             ],
-            "description": "Permission to send this message, financial aggregates and limited account/category context to Groq or Gemini"
+            "description": "Permission to send this message, the open chat, financial aggregates and limited account/category context to the AI provider"
           },
           "remember": {
             "type": "boolean",
-            "description": "Retain and send recent conversation turns to Groq or Gemini"
+            "description": "Keep this conversation on the server so it shows again later"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "reply": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                }
+              },
+              "required": [
+                "message",
+                "reply"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50,
+            "description": "Earlier turns of the open chat, oldest first, so follow-up questions make sense"
           }
         },
         "required": [

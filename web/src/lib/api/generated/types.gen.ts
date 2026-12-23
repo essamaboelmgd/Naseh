@@ -433,13 +433,20 @@ export type AssistantAnswer = {
 export type AssistantAsk = {
     message: string;
     /**
-     * Permission to send this message, financial aggregates and limited account/category context to Groq or Gemini
+     * Permission to send this message, the open chat, financial aggregates and limited account/category context to the AI provider
      */
     consent: true;
     /**
-     * Retain and send recent conversation turns to Groq or Gemini
+     * Keep this conversation on the server so it shows again later
      */
     remember?: boolean;
+    /**
+     * Earlier turns of the open chat, oldest first, so follow-up questions make sense
+     */
+    history?: Array<{
+        message: string;
+        reply: string;
+    }>;
 };
 
 export type TelegramStatus = {

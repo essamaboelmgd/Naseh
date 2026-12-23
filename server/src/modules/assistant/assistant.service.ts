@@ -13,6 +13,21 @@ import { askBody, proposalSchema, proposalTime, providerReplySchema } from './as
 import type { AssistantProvider } from './gemini.js';
 
 const PROPOSAL_TTL = 15 * 60 * 1000;
+/** Keeps the newest turns that fit, so a long chat never outgrows the model's input. */
+const HISTORY_CHARACTERS = 24_000;
+
+type Turn = { message: string; reply: string };
+
+function recentTurns(turns: Turn[]): Turn[] {
+  const kept: Turn[] = [];
+  let used = 0;
+  for (const turn of [...turns].reverse()) {
+    used += turn.message.length + turn.reply.length;
+    if (used > HISTORY_CHARACTERS) break;
+    kept.unshift(turn);
+  }
+  return kept;
+}
 
 function expiry(row: AssistantQuestion) {
   return new Date(row.createdAt.getTime() + PROPOSAL_TTL);
@@ -134,7 +149,7 @@ export function createAssistantService(
         take: 200,
       }),
       dashboard.overview(userId),
-      input.remember ? retained(userId, 6) : Promise.resolve([]),
+      input.history || !input.remember ? Promise.resolve([]) : retained(userId, 6),
     ]);
 
     let result: z.output<typeof providerReplySchema>;
@@ -147,7 +162,10 @@ export function createAssistantService(
           accounts,
           categories,
           summary: providerSummary(overview),
-          history: previous.reverse().map((row) => ({ message: row.message, reply: row.reply })),
+          history: recentTurns(
+            input.history ??
+              previous.reverse().map((row) => ({ message: row.message, reply: row.reply })),
+          ),
         }),
       );
     } catch (error) {

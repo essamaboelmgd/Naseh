@@ -29,6 +29,16 @@ class _Message {
 
 class _Conversation {
   final messages = <_Message>[];
+
+  /// Each question with the reply that followed it, oldest first.
+  List<AssistantTurn> get turns => [
+    for (var i = 0; i + 1 < messages.length; i++)
+      if (messages[i].user &&
+          !messages[i + 1].user &&
+          messages[i].text.trim().isNotEmpty &&
+          messages[i + 1].text.trim().isNotEmpty)
+        (message: messages[i].text, reply: messages[i + 1].text),
+  ];
 }
 
 /// The API accepts one message at a time. History stays in this screen's memory.
@@ -122,7 +132,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               spacing: 8,
               children: [
                 const NasehText(
-                  'هنرسل سؤالك وأسماء الحسابات والفئات وملخصك المالي لمزوّد الذكاء الاصطناعي (Groq أو Gemini). البيانات بتتحدث مع كل سؤال.',
+                  'هنرسل سؤالك والمحادثة المفتوحة وأسماء الحسابات والفئات وملخصك المالي لمزوّد الذكاء الاصطناعي. البيانات بتتحدث مع كل سؤال.',
                 ),
                 Text(
                   'الفترة: ${DateFormat('yyyy/MM/dd').format(preview.start.toLocal())} – ${DateFormat('yyyy/MM/dd').format(preview.end.toLocal().subtract(const Duration(days: 1)))}',
@@ -144,7 +154,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: const NasehText('افتكر المحادثات'),
                   subtitle: const NasehText(
-                    'احفظ آخر 20 سؤال ورد، واستخدم آخر 6 محادثات في الردود القادمة.',
+                    'احفظ آخر 20 سؤال ورد عشان تلاقيهم بعدين.',
                   ),
                   value: remember,
                   onChanged: (value) => update(() => remember = value ?? false),
@@ -199,6 +209,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     }
     if (!mounted) return;
     final conversation = _conversation;
+    final history = conversation.turns;
     final message = _Message(text, user: true);
     setState(() {
       _error = null;
@@ -210,7 +221,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     try {
       final answer = await ref
           .read(assistantRepositoryProvider)
-          .ask(text, remember: _remember);
+          .ask(text, remember: _remember, history: history);
       if (!mounted) return;
       setState(
         () => conversation.messages.add(

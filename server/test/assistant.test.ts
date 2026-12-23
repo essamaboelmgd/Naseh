@@ -65,16 +65,31 @@ describe('Ask Naseh', () => {
     });
     await service.ask(userId, { message: 'Private transient question', consent: true });
     expect(ask.mock.lastCall?.[0]).toMatchObject({ history: [] });
+    const chat = [
+      { message: 'كم صرفت؟', reply: 'صرفت 200 ج.م.' },
+      { message: 'وفين؟', reply: 'أغلبها على الأكل.' },
+    ];
+    await service.ask(userId, { message: 'والشهر اللي فات؟', consent: true, history: chat });
+    expect(ask.mock.lastCall?.[0]).toMatchObject({ history: chat });
+    await service.ask(userId, {
+      message: 'Long chat',
+      consent: true,
+      history: Array.from({ length: 20 }, (_, i) => ({ message: `q${i}`, reply: 'r'.repeat(1990) })),
+    });
+    const lastInput = ask.mock.lastCall?.[0] as { history: { message: string }[] } | undefined;
+    const sent = lastInput?.history ?? [];
+    expect(sent.length).toBeLessThan(20);
+    expect(sent.at(-1)?.message).toBe('q19');
     const items = (await auth(assistantHttp.get('/v1/assistant/history')).expect(200)).body.items;
     expect(items.map((item: { message: string }) => item.message)).toEqual([
       input.message,
       'Follow up',
     ]);
-    expect(await db.assistantQuestion.count({ where: { userId, message: null } })).toBe(1);
+    expect(await db.assistantQuestion.count({ where: { userId, message: null } })).toBe(3);
     await auth(assistantHttp.delete('/v1/assistant/history')).expect(204);
     expect(await service.history(userId)).toEqual({ items: [] });
     expect((await service.history(other.user.id)).items).toHaveLength(1);
-    expect(await db.assistantQuestion.count({ where: { userId } })).toBe(3);
+    expect(await db.assistantQuestion.count({ where: { userId } })).toBe(5);
   });
   it('requires authenticated explicit consent and ignores arbitrary confirm payloads', async () => {
     const { userId, transaction, bearer } = await setup();
