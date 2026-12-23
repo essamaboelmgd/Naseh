@@ -31,9 +31,8 @@ export interface PriceSource {
 }
 
 /**
- * A live feed that can be plugged in later (an exchange page, a gold dealer, a crypto
- * API). Fetchers only produce quotes; recording and alert checks stay in one place.
- * None ships today, so the server needs no API key and calls no paid service.
+ * A live feed (see feeds.ts). Fetchers only produce quotes; recording and alert checks
+ * stay in one place. The feeds are free and keyless, so no secret is needed.
  */
 export interface PriceFetcher {
   readonly name: string;

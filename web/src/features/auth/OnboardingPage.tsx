@@ -70,7 +70,7 @@ function OnboardingForm({ initialName }: { initialName: string }) {
 
   return (
     <div className="flex min-h-dvh flex-col gap-7 px-4 pt-4 pb-10 sm:px-8 sm:pt-8">
-      <header className="flex items-center justify-end gap-6 sm:py-[22px]">
+      <header className="flex items-center justify-between gap-6 sm:py-[22px]">
         <Logo lockup />
         <p className="text-caption-medium text-ink-600">
           {tr('خطوة')} {step + 1}

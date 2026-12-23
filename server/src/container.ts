@@ -57,7 +57,7 @@ export interface Overrides {
   google?: IdTokenVerifier;
   assistant?: AssistantProvider;
   media?: MediaReader;
-  /** Live price feeds; none ship by default, so prices are entered by hand from the admin console. */
+  /** Live price feeds; the API itself runs none, scripts/refresh-prices.ts passes them in. */
   priceFetchers?: readonly PriceFetcher[];
 }
 

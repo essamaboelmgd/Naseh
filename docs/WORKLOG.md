@@ -1,5 +1,15 @@
 # Naseh work log
 
+## 2026-12-23 · Claude · Automatic gold and crypto prices, setup header
+
+Owner request: fetch gold, certificate and stock prices automatically instead of typing them, and keep the Naseh logo and name on the right on the sign-in, sign-up and code pages.
+
+- **Price feeds** (`server/src/modules/prices/feeds.ts`). Gold 24 karat per gram = world ounce price in dollars (gold-api.com) ÷ 31.1035 × the dollar rate (open.er-api.com); 21, 18 and the pound are derived as before. Crypto from CoinGecko in pounds for 16 common coins. All three are free and keyless, so no secret is added. Responses are validated with Zod and a failing feed never blocks the other.
+- **Schedule.** `npm run prices:refresh -w @naseh/server` runs both feeds through `priceUpdates.refresh()` (recording plus price alerts). pm2 app `naseh-price-refresh` runs it every 30 minutes. A price typed in the admin console still works and is replaced by the next fetch.
+- **Not automated.** Egyptian stocks: no free, current feed was found (the Yahoo EGX chart was months old and egx.com.eg refuses scripts), so they stay manual. Certificates have no market price; their value already comes from the principal and the rate schedule.
+- **Logo.** The sign-in page, the Figma frames and the app already put the lockup on the right. The setup page after sign-up used `justify-end`, which put the logo on the left in RTL; it is now `justify-between`.
+- **Verification.** `feeds.test.ts` 5 tests; price module tests 33/33; server tsc and ESLint clean; web tsc clean and auth Vitest 6/6.
+
 ## 2026-12-23 · Claude + Codex · Web sidebar redesign, mobile pickers and camera, Ask Naseh memory
 
 Owner request: restore the landing page, redesign every web page in Figma with a sidebar, fix the mobile dropdowns, open the receipt camera in the app, start new pages at the top, show chart values only while touching, keep Ask Naseh on money and the app, make it remember the open chat, and use the Gemini key.

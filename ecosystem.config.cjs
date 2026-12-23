@@ -36,6 +36,17 @@ module.exports = {
       time: true,
     },
     {
+      name: 'naseh-price-refresh',
+      cwd: '.',
+      script: 'npm',
+      args: 'run prices:refresh -w @naseh/server',
+      interpreter: 'none',
+      cron_restart: '*/30 * * * *',
+      autorestart: false,
+      env: { NODE_ENV: 'production' },
+      time: true,
+    },
+    {
       name: 'naseh-holdings-settle',
       cwd: '.',
       script: 'npm',
