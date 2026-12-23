@@ -13,12 +13,12 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../data/capture_models.dart';
 import '../data/capture_repository.dart';
-import '../data/media_devices.dart';
 import '../data/media_repository.dart';
 import 'bank_sms_scan.dart';
 import 'capture_editor.dart';
 import 'capture_views.dart';
 import 'statement_entry.dart';
+import 'receipt_camera_screen.dart';
 import 'voice_recorder_sheet.dart';
 
 const captureLabels = {
@@ -111,6 +111,16 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   String? _transcript;
   ReceiptSuggestion? _voiceSuggestion;
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.source == CaptureSource.receipt) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _captureReceipt();
+      });
+    }
+  }
+
   void _notice(String message) {
     ScaffoldMessenger.of(
       context,
@@ -167,36 +177,17 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
 
   Future<void> _captureReceipt() async {
     if (_nativeBusy) return;
+    final bytes = await Navigator.of(context).push<Uint8List>(
+      MaterialPageRoute(builder: (_) => const ReceiptCameraScreen()),
+    );
+    if (bytes == null || !mounted) return;
     final agreed = await _agree(
       'تصوير الإيصال',
       'صورة الإيصال هتتبعت لخدمة ناصح وبيقراها مزوّد ذكاء اصطناعي عشان تتجهّز العملية، ومش بنحتفظ بالصورة بعد القراءة. توافق تبدأ؟',
     );
     if (!agreed || !mounted) return;
-    final source = await showModalBottomSheet<PhotoSource>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const LucideIcon(Lucide.camera),
-              title: const NasehText('صوّر الإيصال'),
-              onTap: () => Navigator.pop(context, PhotoSource.camera),
-            ),
-            ListTile(
-              leading: const LucideIcon(Lucide.upload),
-              title: const NasehText('اختار صورة من المعرض'),
-              onTap: () => Navigator.pop(context, PhotoSource.gallery),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (source == null || !mounted) return;
     setState(() => _nativeBusy = true);
     try {
-      final bytes = await ref.read(receiptPhotosProvider).pick(source);
-      if (bytes == null || !mounted) return;
       final reading = await ref
           .read(mediaRepositoryProvider)
           .readReceipt(bytes);

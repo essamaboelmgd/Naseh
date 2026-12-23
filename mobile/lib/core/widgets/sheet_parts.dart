@@ -5,6 +5,7 @@ import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
 import 'naseh_button.dart';
 import 'naseh_icon_button.dart';
+import 'naseh_select_field.dart';
 import 'naseh_toggle.dart';
 
 /// The title row of a sheet: heading, an optional line under it and a round
@@ -76,8 +77,7 @@ class FieldIcon extends StatelessWidget {
   );
 }
 
-/// A drop-down styled as the design's fields: soft fill, rounded menu and a
-/// Lucide chevron.
+/// A compact select field shared by the app's forms.
 class NasehDropdown<T> extends StatelessWidget {
   const NasehDropdown({
     super.key,
@@ -95,33 +95,15 @@ class NasehDropdown<T> extends StatelessWidget {
   final String? errorText;
 
   @override
-  Widget build(BuildContext context) {
-    return DropdownButtonFormField<T>(
-      key: ValueKey(value),
-      initialValue: items.any((item) => item.value == value) ? value : null,
-      isExpanded: true,
-      menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
-      hint: hint == null
-          ? null
-          : NasehText(
-              hint!,
-              style: NasehType.body.copyWith(
-                color: NasehPalette.of(context).subtle,
-              ),
-            ),
-      items: items,
-      onChanged: onChanged,
-      icon: LucideIcon(
-        Lucide.chevronDown,
-        size: 20,
-        color: NasehPalette.of(context).subtle,
-      ),
-      borderRadius: BorderRadius.circular(NasehShape.field),
-      dropdownColor: NasehPalette.of(context).surface,
-      style: NasehType.bodyStrong.copyWith(color: NasehPalette.of(context).ink),
-      decoration: InputDecoration(errorText: errorText),
-    );
-  }
+  Widget build(BuildContext context) => NasehSelectField<T>(
+    key: ValueKey(value),
+    initialValue: items.any((item) => item.value == value) ? value : null,
+    items: items,
+    onChanged: onChanged,
+    hint: hint == null ? null : NasehText(hint!),
+    title: hint,
+    decoration: InputDecoration(errorText: errorText),
+  );
 }
 
 /// A label with a switch at the far side, for the options of a form.

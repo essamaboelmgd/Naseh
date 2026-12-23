@@ -1,3 +1,4 @@
+import '../../../core/widgets/naseh_select_field.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'dart:convert';
 
@@ -328,7 +329,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
           else if (accounts.value == null)
             const Center(child: CircularProgressIndicator())
           else
-            DropdownButtonFormField<String>(
+            NasehSelectField<String>(
               initialValue: _account,
               decoration: InputDecoration(
                 labelText: nasehTranslate(context, 'حساب كشف الحساب'),
@@ -345,7 +346,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
               onChanged: (value) => setState(() => _account = value),
             ),
           if (header.isNotEmpty) ...[
-            DropdownButtonFormField<int>(
+            NasehSelectField<int>(
               key: ValueKey('date${header.join('|')}'),
               initialValue: _dateColumn,
               decoration: InputDecoration(
@@ -354,7 +355,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
               items: options(),
               onChanged: (value) => setState(() => _dateColumn = value),
             ),
-            DropdownButtonFormField<int>(
+            NasehSelectField<int>(
               key: ValueKey('amount${header.join('|')}'),
               initialValue: _amountColumn,
               decoration: InputDecoration(
@@ -363,7 +364,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
               items: options(),
               onChanged: (value) => setState(() => _amountColumn = value),
             ),
-            DropdownButtonFormField<int>(
+            NasehSelectField<int>(
               key: ValueKey('title${header.join('|')}'),
               initialValue: _titleColumn,
               decoration: InputDecoration(

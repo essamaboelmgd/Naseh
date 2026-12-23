@@ -15,6 +15,7 @@ class LineChart extends StatelessWidget {
     this.reverse = false,
     this.selectedIndex,
     this.onSelected,
+    this.onSelectionEnd,
     this.tooltipBuilder,
   });
 
@@ -29,6 +30,7 @@ class LineChart extends StatelessWidget {
   final bool reverse;
   final int? selectedIndex;
   final ValueChanged<int>? onSelected;
+  final VoidCallback? onSelectionEnd;
   final String? semanticLabel;
 
   /// Fills the ring that marks the latest value.
@@ -73,14 +75,20 @@ class LineChart extends StatelessWidget {
             final tooltip = index == null || values.isEmpty
                 ? null
                 : tooltipBuilder?.call(context, index);
-            return GestureDetector(
+            return Listener(
               behavior: HitTestBehavior.opaque,
-              onTapDown: onSelected == null
+              onPointerDown: onSelected == null
                   ? null
-                  : (details) => select(details.localPosition),
-              onHorizontalDragUpdate: onSelected == null
+                  : (event) => select(event.localPosition),
+              onPointerMove: onSelected == null
                   ? null
-                  : (details) => select(details.localPosition),
+                  : (event) => select(event.localPosition),
+              onPointerUp: onSelectionEnd == null
+                  ? null
+                  : (_) => onSelectionEnd!(),
+              onPointerCancel: onSelectionEnd == null
+                  ? null
+                  : (_) => onSelectionEnd!(),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [

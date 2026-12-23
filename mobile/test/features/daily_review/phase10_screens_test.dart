@@ -1,3 +1,4 @@
+import 'package:naseh/core/widgets/naseh_select_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/core/network/api_client.dart';
@@ -160,11 +161,11 @@ void main() {
     await tester.tap(find.text('قهوة'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '65');
-    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.tap(find.byType(NasehSelectField<String>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('نقدي').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+    await tester.tap(find.byType(NasehSelectField<String>).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('أكل').last);
     await tester.pumpAndSettle();

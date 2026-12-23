@@ -1,3 +1,4 @@
+import '../../../core/widgets/naseh_select_field.dart';
 import '../../../core/localization/naseh_localizations.dart';
 
 import 'package:flutter/services.dart';
@@ -163,7 +164,7 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
             ),
             if (widget.mode == FamilyEditMode.create) ...[
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
+              NasehSelectField<String>(
                 isExpanded: true,
                 menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
                 initialValue: _currency,

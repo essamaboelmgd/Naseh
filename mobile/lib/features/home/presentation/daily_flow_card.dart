@@ -55,6 +55,7 @@ class DailyFlowCard extends StatefulWidget {
 
 class _DailyFlowCardState extends State<DailyFlowCard> {
   int? _selected;
+  Offset _touch = Offset.zero;
 
   @override
   Widget build(BuildContext context) {
@@ -114,27 +115,56 @@ class _DailyFlowCardState extends State<DailyFlowCard> {
                                       (constraints.maxWidth -
                                           _FlowPainter.inset * 2))
                                   .clamp(0.0, 1.0);
-                          setState(
-                            () => _selected = (fraction * (daily.length - 1))
-                                .round(),
-                          );
+                          setState(() {
+                            _touch = position;
+                            _selected = (fraction * (daily.length - 1)).round();
+                          });
                         }
 
-                        return GestureDetector(
+                        return Listener(
                           behavior: HitTestBehavior.opaque,
-                          onTapDown: (d) => select(d.localPosition),
-                          onHorizontalDragUpdate: (d) =>
-                              select(d.localPosition),
-                          child: CustomPaint(
-                            painter: _FlowPainter(
-                              income: incomeSeries,
-                              spending: spendingSeries,
-                              incomeColor: colors.income,
-                              spendingColor: colors.spending,
-                              gridColor: palette.line,
-                              hole: palette.surface,
-                              selected: index,
-                            ),
+                          onPointerDown: (event) => select(event.localPosition),
+                          onPointerMove: (event) => select(event.localPosition),
+                          onPointerUp: (_) => setState(() => _selected = null),
+                          onPointerCancel: (_) =>
+                              setState(() => _selected = null),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            clipBehavior: Clip.none,
+                            children: [
+                              CustomPaint(
+                                painter: _FlowPainter(
+                                  income: incomeSeries,
+                                  spending: spendingSeries,
+                                  incomeColor: colors.income,
+                                  spendingColor: colors.spending,
+                                  gridColor: palette.line,
+                                  hole: palette.surface,
+                                  selected: _selected,
+                                ),
+                              ),
+                              if (_selected != null)
+                                Positioned(
+                                  left: (_touch.dx - 90).clamp(
+                                    0.0,
+                                    (constraints.maxWidth - 180).clamp(
+                                      0.0,
+                                      double.infinity,
+                                    ),
+                                  ),
+                                  top: (_touch.dy - 112).clamp(0.0, 28.0),
+                                  child: IgnorePointer(
+                                    child: _FlowTooltip(
+                                      flow: flow,
+                                      date: full.format(
+                                        DateTime.parse(flow.date),
+                                      ),
+                                      currency: currency,
+                                      colors: colors,
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         );
                       },
@@ -151,52 +181,6 @@ class _DailyFlowCardState extends State<DailyFlowCard> {
                     Text(
                       axis.format(DateTime.parse(daily.last.date)),
                       style: NasehType.micro.copyWith(color: palette.muted),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Semantics(
-            liveRegion: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text(
-                  full.format(DateTime.parse(flow.date)),
-                  style: NasehType.captionMedium,
-                ),
-                Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: _Figure(
-                        label: 'الدخل',
-                        icon: Lucide.arrowDown,
-                        color: colors.income,
-                        amount: flow.income,
-                        currency: currency,
-                      ),
-                    ),
-                    Expanded(
-                      child: _Figure(
-                        label: 'الصرف',
-                        icon: Lucide.arrowUp,
-                        color: colors.spending,
-                        amount: flow.spending,
-                        currency: currency,
-                      ),
-                    ),
-                    Expanded(
-                      child: _Figure(
-                        label: 'الصافي',
-                        icon: flow.net < 0 ? Lucide.arrowDown : Lucide.arrowUp,
-                        color: colors.net(flow.net),
-                        amount: flow.net,
-                        signed: true,
-                        currency: currency,
-                      ),
                     ),
                   ],
                 ),
@@ -227,47 +211,59 @@ class _Legend extends StatelessWidget {
   );
 }
 
-class _Figure extends StatelessWidget {
-  const _Figure({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.amount,
+class _FlowTooltip extends StatelessWidget {
+  const _FlowTooltip({
+    required this.flow,
+    required this.date,
     required this.currency,
-    this.signed = false,
+    required this.colors,
   });
 
-  final String label;
-  final LucideIconData icon;
-  final Color color;
-  final int amount;
+  final DayFlow flow;
+  final String date;
   final String currency;
-  final bool signed;
+  final FlowColors colors;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 2,
-    children: [
+  Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: 180,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          border: Border.all(color: palette.line),
+          borderRadius: BorderRadius.circular(NasehShape.tile),
+          boxShadow: NasehShadows.nav,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(date, style: NasehType.captionMedium),
+            _row('الدخل', flow.income, colors.income),
+            _row('الصرف', flow.spending, colors.spending),
+            _row('الصافي', flow.net, colors.net(flow.net), signed: true),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(String label, int amount, Color color, {bool signed = false}) =>
       Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
         children: [
-          LucideIcon(icon, size: 12, color: color),
-          NasehText(
-            label,
-            style: NasehType.captionMedium.copyWith(color: color),
+          Expanded(child: NasehText(label, style: NasehType.micro)),
+          FlowMoney(
+            piastres: amount,
+            currency: currency,
+            signed: signed,
+            style: NasehType.micro.copyWith(color: color),
           ),
         ],
-      ),
-      FlowMoney(
-        piastres: amount,
-        currency: currency,
-        signed: signed,
-        style: NasehType.bodyStrong.copyWith(color: color),
-      ),
-    ],
-  );
+      );
 }
 
 class _FlowPainter extends CustomPainter {
@@ -287,7 +283,7 @@ class _FlowPainter extends CustomPainter {
   final Color spendingColor;
   final Color gridColor;
   final Color hole;
-  final int selected;
+  final int? selected;
 
   static const inset = 8.0;
 
@@ -311,13 +307,15 @@ class _FlowPainter extends CustomPainter {
         grid,
       );
     }
-    canvas.drawLine(
-      Offset(x(selected), 0),
-      Offset(x(selected), size.height),
-      Paint()
-        ..color = gridColor
-        ..strokeWidth = 1.5,
-    );
+    if (selected != null) {
+      canvas.drawLine(
+        Offset(x(selected!), 0),
+        Offset(x(selected!), size.height),
+        Paint()
+          ..color = gridColor
+          ..strokeWidth = 1.5,
+      );
+    }
     for (final (values, color) in [
       (spending, spendingColor),
       (income, incomeColor),
@@ -326,29 +324,31 @@ class _FlowPainter extends CustomPainter {
       for (var i = 1; i < columns; i++) {
         line.lineTo(x(i), y(values[i]));
       }
-      canvas
-        ..drawPath(
-          line,
-          Paint()
-            ..color = color
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5
-            ..strokeCap = StrokeCap.round
-            ..strokeJoin = StrokeJoin.round,
-        )
-        ..drawCircle(
-          Offset(x(selected), y(values[selected])),
-          5,
-          Paint()..color = hole,
-        )
-        ..drawCircle(
-          Offset(x(selected), y(values[selected])),
-          5,
-          Paint()
-            ..color = color
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5,
-        );
+      canvas.drawPath(
+        line,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      if (selected case final point?) {
+        canvas
+          ..drawCircle(
+            Offset(x(point), y(values[point])),
+            5,
+            Paint()..color = hole,
+          )
+          ..drawCircle(
+            Offset(x(point), y(values[point])),
+            5,
+            Paint()
+              ..color = color
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.5,
+          );
+      }
     }
   }
 

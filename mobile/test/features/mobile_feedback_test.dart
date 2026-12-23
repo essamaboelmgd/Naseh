@@ -58,6 +58,36 @@ void main() {
     expect(selected, 2);
   });
 
+  testWidgets('a vertical swipe on the chart scrolls the page', (tester) async {
+    usePhoneScreen(tester);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      testApp(
+        Scaffold(
+          body: ListView(
+            controller: controller,
+            children: [
+              const SizedBox(height: 100),
+              LineChart(
+                values: const [10, 20, 30],
+                color: Colors.green,
+                onSelected: (_) {},
+              ),
+              const SizedBox(height: 1400),
+            ],
+          ),
+        ),
+      ),
+    );
+    final center = tester.getCenter(find.byType(LineChart));
+    final touch = await tester.startGesture(center);
+    await touch.moveBy(const Offset(0, -180));
+    await tester.pumpAndSettle();
+    expect(controller.offset, greaterThan(0));
+    await touch.up();
+  });
+
   test('date filter uses exclusive end and can be reset', () {
     final from = DateTime(2026, 12, 1);
     final to = DateTime(2026, 12, 20);

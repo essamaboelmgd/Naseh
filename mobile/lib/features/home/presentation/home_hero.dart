@@ -263,6 +263,7 @@ class _MonthState extends State<_Month> {
           semanticLabel: '${nasehTranslate(context, title)} · $start',
           selectedIndex: selected,
           onSelected: (index) => setState(() => _selected = index),
+          onSelectionEnd: () => setState(() => _selected = null),
           tooltipBuilder: (context, index) => _DayTooltip(
             day: daily[index],
             date: axisDate.format(DateTime.parse(daily[index].date)),

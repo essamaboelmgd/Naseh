@@ -81,12 +81,21 @@ void main() {
           widget.painter.runtimeType.toString() == '_FlowPainter',
     );
     final box = tester.getRect(chart);
-    await tester.tapAt(Offset(box.left + 9, box.center.dy));
-    await tester.pumpAndSettle();
+    final firstTouch = await tester.startGesture(
+      Offset(box.left + 9, box.center.dy),
+    );
+    await tester.pump();
     expect(find.textContaining('+ 500'), findsOneWidget);
-    await tester.tapAt(Offset(box.left + box.width * 0.5, box.center.dy));
-    await tester.pumpAndSettle();
+    await firstTouch.up();
+    await tester.pump();
     expect(find.textContaining('+ 500'), findsNothing);
+    final secondTouch = await tester.startGesture(
+      Offset(box.left + box.width * 0.5, box.center.dy),
+    );
+    await tester.pump();
+    expect(find.textContaining('+ 500'), findsNothing);
+    await secondTouch.up();
+    await tester.pump();
     final axis = tester.widgetList<Text>(
       find.descendant(
         of: find.byType(DailyFlowCard),
@@ -105,8 +114,10 @@ void main() {
     await pump(tester, HomeHero(name: 'عمر', dashboard: flowDashboard()));
     expect(find.text('صافي اليوم'), findsNothing);
     final box = tester.getRect(find.byType(LineChart));
-    await tester.tapAt(Offset(box.left + 9, box.center.dy));
-    await tester.pumpAndSettle();
+    final touch = await tester.startGesture(
+      Offset(box.left + 9, box.center.dy),
+    );
+    await tester.pump();
     final net = find.text('صافي اليوم');
     expect(net, findsOneWidget);
     final popup = tester.getRect(
@@ -115,6 +126,9 @@ void main() {
     expect(popup.overlaps(box.inflate(40)), isTrue);
     expect(popup.left, greaterThanOrEqualTo(box.left - 0.5));
     expect(popup.right, lessThanOrEqualTo(box.right + 0.5));
+    await touch.up();
+    await tester.pump();
+    expect(net, findsNothing);
   });
 
   test('day figures fall back to running totals for an older server', () {

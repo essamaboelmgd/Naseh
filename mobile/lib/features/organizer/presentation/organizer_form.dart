@@ -1,3 +1,4 @@
+import '../../../core/widgets/naseh_select_field.dart';
 import '../../../core/localization/naseh_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -277,7 +278,7 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                       : null,
                 ),
                 const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
+                NasehSelectField<String>(
                   isExpanded: true,
                   menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
                   initialValue: _currency,

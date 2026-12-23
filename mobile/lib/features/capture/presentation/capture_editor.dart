@@ -1,3 +1,4 @@
+import '../../../core/widgets/naseh_select_field.dart';
 import '../../../core/localization/naseh_localizations.dart';
 
 import 'package:intl/intl.dart';
@@ -312,7 +313,7 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
               ),
             ),
           ),
-        DropdownButtonFormField<bool>(
+        NasehSelectField<bool>(
           initialValue: _income,
           decoration: InputDecoration(
             labelText: nasehTranslate(context, 'نوع العملية'),
@@ -359,7 +360,7 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
               labelText: nasehTranslate(context, 'اسم مرسل رسالة البنك'),
             ),
           ),
-        DropdownButtonFormField<String>(
+        NasehSelectField<String>(
           initialValue: selected,
           decoration: InputDecoration(
             labelText: nasehTranslate(context, 'الحساب'),
@@ -382,7 +383,7 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
             'مفيش حساب نشط بالعملة المطلوبة. ضيف حساب الأول.',
           ),
         if (draft != null)
-          DropdownButtonFormField<String>(
+          NasehSelectField<String>(
             key: ValueKey(_income),
             initialValue: selectedCategory,
             decoration: InputDecoration(

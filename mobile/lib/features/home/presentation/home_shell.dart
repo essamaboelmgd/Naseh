@@ -73,10 +73,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _settingsOpen = false;
   }
 
-  void _open(int index) => widget.shell.goBranch(
-    index,
-    initialLocation: index == widget.shell.currentIndex,
-  );
+  void _open(int index) {
+    widget.shell.goBranch(index, initialLocation: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) resetVisiblePageScroll(context);
+    });
+  }
 
   void _back() {
     if (widget.shell.currentIndex != 0) {
@@ -122,7 +124,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         children: [
           Scaffold(
             extendBody: true,
-            body: shell,
+            body: PageScrollBoundary(child: shell),
             bottomNavigationBar: NasehBottomNav(
               current: shell.currentIndex,
               onSelect: _open,
@@ -134,6 +136,38 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
     );
   }
+}
+
+/// Keeps each route's scroll position inside its own navigator page.
+class PageScrollBoundary extends StatelessWidget {
+  const PageScrollBoundary({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      PrimaryScrollController.none(child: child);
+}
+
+/// A retained tab can have a previous visit's offset; a new tab opening starts at top.
+@visibleForTesting
+void resetVisiblePageScroll(BuildContext context) {
+  void visit(Element element) {
+    if (element.widget case Offstage(:final offstage) when offstage) return;
+    if (element case StatefulElement(
+      :final state,
+    ) when state is ScrollableState) {
+      final scroll = state;
+      if (scroll.position.hasPixels &&
+          (scroll.axisDirection == AxisDirection.down ||
+              scroll.axisDirection == AxisDirection.up)) {
+        scroll.position.jumpTo(0);
+      }
+    }
+    element.visitChildren(visit);
+  }
+
+  (context as Element).visitChildren(visit);
 }
 
 /// The floating bar of the design: four tabs around the record button.

@@ -1,3 +1,4 @@
+import '../../../core/widgets/naseh_select_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -172,7 +173,7 @@ class _DraftEditorState extends ConsumerState<DraftEditor> {
             ),
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<RecordType>(
+          NasehSelectField<RecordType>(
             isExpanded: true,
             menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
             initialValue: _type,
@@ -195,7 +196,7 @@ class _DraftEditorState extends ConsumerState<DraftEditor> {
             }),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
+          NasehSelectField<String>(
             isExpanded: true,
             menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
             initialValue: _account.isEmpty ? null : _account,
@@ -214,7 +215,7 @@ class _DraftEditorState extends ConsumerState<DraftEditor> {
           ),
           const SizedBox(height: 12),
           if (_type == RecordType.transfer)
-            DropdownButtonFormField<String>(
+            NasehSelectField<String>(
               isExpanded: true,
               menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
               key: ValueKey(_account),
@@ -233,7 +234,7 @@ class _DraftEditorState extends ConsumerState<DraftEditor> {
               onChanged: (id) => setState(() => _destination = id!),
             )
           else
-            DropdownButtonFormField<String>(
+            NasehSelectField<String>(
               isExpanded: true,
               menuMaxHeight: MediaQuery.sizeOf(context).height * 0.6,
               key: ValueKey(_type),
