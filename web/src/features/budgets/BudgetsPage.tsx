@@ -20,7 +20,7 @@ import { SpendDonut } from './SpendDonut';
 import { periodLine } from './period-line';
 
 export function BudgetsPage() {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const budgets = useBudgets();
   const dashboard = useDashboard();
   const desktop = useMediaQuery('(min-width: 1024px)');
@@ -30,7 +30,7 @@ export function BudgetsPage() {
   if (budgets.isError) return <PageError message={messageFor(budgets.error)} />;
   if (dashboard.isError) return <PageError message={messageFor(dashboard.error)} />;
   const { budgets: list, summary } = budgets.data;
-  const period = periodLine(dashboard.data.period);
+  const period = periodLine(dashboard.data.period, locale);
   const totals = totalsOf(list, summary);
   const add = () => {
     setAdding(true);

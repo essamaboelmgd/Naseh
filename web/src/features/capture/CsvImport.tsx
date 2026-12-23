@@ -167,13 +167,13 @@ export function CsvImport({
           <Upload className="size-5" aria-hidden />
         </span>
         <h2 className="text-h3">{tr('اسحب كشف حساب هنا')}</h2>
-        <p className="text-caption text-ink-600">CSV · PDF · XLSX · راجع البيانات قبل الاستيراد</p>
+        <p className="text-caption text-ink-600">CSV · PDF · XLSX · {tr('راجع البيانات قبل الاستيراد')}</p>
         <input
           ref={input}
           type="file"
           accept=".csv,text/csv"
           className="sr-only"
-          aria-label="ملف CSV"
+          aria-label={tr('ملف CSV')}
           onChange={(event) => {
             void read(event.target.files?.[0]);
           }}
@@ -194,7 +194,7 @@ export function CsvImport({
           type="file"
           accept=".pdf,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           className="sr-only"
-          aria-label="ملف PDF أو XLSX"
+          aria-label={tr('ملف PDF أو XLSX')}
           onChange={(event) => {
             void read(event.target.files?.[0]);
             event.target.value = '';
@@ -227,7 +227,7 @@ export function CsvImport({
               void extract();
             }}
           >
-            ابعت للاستخراج والمراجعة
+            {tr('ابعت للاستخراج والمراجعة')}
           </Button>
         }
       >

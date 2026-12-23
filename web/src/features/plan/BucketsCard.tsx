@@ -31,7 +31,7 @@ export function BucketsCard({ plan }: { plan: FinancialPlan }) {
           return (
             <li key={bucket.key} className="flex flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-body-strong">{label.title}</span>
+                <span className="text-body-strong">{tr(label.title)}</span>
                 <span
                   dir="ltr"
                   className={cn(
@@ -39,12 +39,12 @@ export function BucketsCard({ plan }: { plan: FinancialPlan }) {
                     bucket.status === 'OVER' ? 'text-danger-500' : 'text-ink-600',
                   )}
                 >
-                  {formatAmount(bucket.spent)} / {formatAmount(bucket.planned)} ج.م
+                  {formatAmount(bucket.spent)} / {formatAmount(bucket.planned)} {tr('ج.م')}
                 </span>
               </div>
               <div
                 role="meter"
-                aria-label={label.title}
+                aria-label={tr(label.title)}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={width}
@@ -55,7 +55,7 @@ export function BucketsCard({ plan }: { plan: FinancialPlan }) {
                   style={{ width: `${width}%` }}
                 />
               </div>
-              <p className="mt-0.5 text-caption text-ink-600">{label.note}</p>
+              <p className="mt-0.5 text-caption text-ink-600">{tr(label.note)}</p>
             </li>
           );
         })}

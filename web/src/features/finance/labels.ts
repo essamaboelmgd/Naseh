@@ -1,6 +1,7 @@
 import type { Account, Transaction } from '@/lib/api/client';
 import { debtMovementTitle } from '@/features/debts/debt-labels';
 import { formatAmount } from '@/lib/format';
+import { translate, type Locale } from '@/lib/i18n/translations';
 
 export const ACCOUNT_KIND_LABEL: Record<Account['kind'], string> = {
   BANK: 'حساب بنكي',
@@ -32,6 +33,17 @@ export const TYPE_LABEL: Record<Transaction['type'], string> = {
 
 const CURRENCY_LABEL: Record<string, string> = { EGP: 'ج.م', USD: '$', EUR: '€', SAR: 'ر.س' };
 export const currencyLabel = (code: string) => CURRENCY_LABEL[code] ?? code;
+
+const DEFAULT_CATEGORY_NAMES = new Set([
+  'أكل وطلبات', 'سوبرماركت', 'مواصلات', 'فواتير', 'البيت', 'تسوق',
+  'صحة', 'ترفيه', 'تعليم', 'موبايل ونت', 'هدايا ومناسبات', 'اشتراكات',
+  'رسوم', 'أخرى', 'مرتب', 'شغل حر', 'هدية', 'استثمار',
+]);
+
+export const categoryLabel = (category: { key: string | null; name: string }, locale: Locale) =>
+  category.key && DEFAULT_CATEGORY_NAMES.has(category.name)
+    ? translate(locale, category.name)
+    : category.name;
 
 export const maskedNumber = (last4: string | null) => (last4 ? `*** ${last4}` : null);
 

@@ -4,6 +4,7 @@ import type { Account } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { useBalanceFormatter, useBalancesHidden } from '@/features/settings/preferences';
 import { AccountTile } from './AccountTile';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 
 export function AccountCard({ account }: { account: Account }) {
   return account.kind === 'CREDIT_CARD' ? (
@@ -15,6 +16,7 @@ export function AccountCard({ account }: { account: Account }) {
 
 /** The dark card: what is owed against the limit. */
 function CreditTile({ account }: { account: Account }) {
+  const { t: tr } = useTranslation();
   const balance = useBalanceFormatter();
   const hidden = useBalancesHidden();
   const owed = Math.max(0, -account.balance);
@@ -33,9 +35,9 @@ function CreditTile({ account }: { account: Account }) {
       </span>
       <span className="text-caption text-ink-400">
         {account.creditLimit === null
-          ? `مستخدم ${balance(owed)}`
-          : `مستخدم ${balance(owed)} من ${balance(account.creditLimit)}`}
-        {account.archived && ' · مؤرشف'}
+          ? `${tr('مستخدم')} ${balance(owed)}`
+          : `${tr('مستخدم')} ${balance(owed)} ${tr('من')} ${balance(account.creditLimit)}`}
+        {account.archived && ` · ${tr('مؤرشف')}`}
       </span>
       {account.creditLimit !== null && !hidden && (
         <span className="flex h-1.5 overflow-hidden rounded-pill bg-ink-800">

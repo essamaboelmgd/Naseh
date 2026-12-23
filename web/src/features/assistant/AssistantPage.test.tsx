@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router';
 import { ApiError } from '@/lib/api/client';
 import { AssistantPage } from './AssistantPage';
 import { assistantApi, type AssistantAction } from './assistant-api';
@@ -42,7 +43,7 @@ const action: AssistantAction = {
 function renderPage() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <AssistantPage />
+      <MemoryRouter><AssistantPage /></MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -120,6 +121,21 @@ describe('Ask Naseh', () => {
     expect(screen.getByRole('textbox', { name: 'سؤالك لناصح' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'جرّب تاني' }));
     expect(screen.getByRole('textbox', { name: 'سؤالك لناصح' })).toHaveValue('سؤال');
+  });
+
+  it('shows the sent bubble before the reply and offers Premium for a plan limit', async () => {
+    let rejectAsk: (error: Error) => void = () => {};
+    vi.mocked(assistantApi.ask).mockImplementation(() => new Promise((_resolve, reject) => {
+      rejectAsk = reject;
+    }));
+    renderPage();
+    await sendQuestion('سؤال بريميوم');
+    expect(await within(screen.getByRole('log')).findByText('سؤال بريميوم')).toBeVisible();
+    expect(screen.queryByText('اسأل ناصح متاح مع بريميوم.')).not.toBeInTheDocument();
+    rejectAsk(new ApiError(402, 'PLAN_LIMIT_REACHED', 'limit'));
+    expect(await screen.findByText('اسأل ناصح متاح مع بريميوم.')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'شوف بريميوم' })).toHaveAttribute('href', '/subscription');
+    expect(within(screen.getByRole('log')).getByText('سؤال بريميوم')).toBeVisible();
   });
 
   it('previews the shared context and only retains a question when opted in', async () => {

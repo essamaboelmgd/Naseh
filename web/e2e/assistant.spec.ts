@@ -7,13 +7,22 @@ import {
   uniquePhone,
 } from './helpers';
 
-test('Ask Naseh shows availability and fits each viewport', async ({ page }, info) => {
+test('Ask Naseh offers Premium to a free user and fits each viewport', async ({ page }, info) => {
   await signIn(page, uniquePhone(info.project.name));
   await completeSetup(page, 'سلمى');
   await page.goto('/naseh');
   await expect(page.getByRole('heading', { name: 'اسأل ناصح' })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('خدمة ناصح مش متاحة');
-  await expect(page.getByRole('textbox', { name: 'سؤالك لناصح' })).toBeDisabled();
+  const box = page.getByRole('textbox', { name: 'سؤالك لناصح' });
+  await expect(box).toBeEnabled();
+  await box.fill('صرفت كام الشهر ده؟');
+  await page.getByRole('button', { name: 'راجع الإرسال' }).click();
+  await page.getByRole('checkbox', { name: 'أوافق على إرسال البيانات دي' }).check();
+  await page.getByRole('button', { name: 'وافق وابعت' }).click();
+  await expect(page.getByText('اسأل ناصح متاح مع بريميوم.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'شوف بريميوم' })).toHaveAttribute(
+    'href',
+    '/subscription',
+  );
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'assistant', info.project.name);
 });

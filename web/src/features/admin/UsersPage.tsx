@@ -41,7 +41,7 @@ export function UsersPage() {
     <>
       <PageHeader
         title={translateCopy('المستخدمين')}
-        description={users.data ? `${formatCount(users.data.meta.total)} مستخدم` : undefined}
+        description={users.data ? `${formatCount(users.data.meta.total)} ${translateCopy('مستخدم')}` : undefined}
       />
       <div className="mb-5 flex flex-col gap-3 md:flex-row">
         <SearchField
@@ -67,7 +67,7 @@ export function UsersPage() {
             <option value="">{translateCopy('كل الخطط')}</option>
             {(['FREE', 'PREMIUM', 'FAMILY'] as const).map((code) => (
               <option key={code} value={code}>
-                {PLAN_NAMES[code]}
+                {translateCopy(PLAN_NAMES[code])}
               </option>
             ))}
           </select>
@@ -81,8 +81,8 @@ export function UsersPage() {
             }}
           >
             <option value="">{translateCopy('كل الحالات')}</option>
-            <option value="ACTIVE">{STATUS_LABELS.ACTIVE}</option>
-            <option value="SUSPENDED">{STATUS_LABELS.SUSPENDED}</option>
+            <option value="ACTIVE">{translateCopy(STATUS_LABELS.ACTIVE)}</option>
+            <option value="SUSPENDED">{translateCopy(STATUS_LABELS.SUSPENDED)}</option>
           </select>
         </div>
       </div>

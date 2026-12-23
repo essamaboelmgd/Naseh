@@ -39,23 +39,23 @@ export function RecurringSummary({
   const subscriptions = subscriptionsOf(items);
   return (
     <StatGrid>
-      <StatPanel label={`التزامات ${month}`} note="تقريبًا">
+      <StatPanel label={`${tr('التزامات')} ${month}`} note={tr('تقريبًا')}>
         <Money value={summary.monthlyTotal} size="l" className="gap-1.5" />
       </StatPanel>
       <StatPanel
         label={tr('اتدفع')}
-        note={paidNote(summary.paidCount, unpaidCount)}
+        note={paidNote(summary.paidCount, unpaidCount, uiLocale)}
         noteClassName="text-brand-600"
       >
         <Money value={summary.paidThisMonth} size="l" className="gap-1.5 text-brand-600" />
       </StatPanel>
       <StatPanel
         label={tr('لسه')}
-        note={next && `أقربها ${next.name} ${dueLabel(next.daysUntilDue, uiLocale)}`}
+        note={next && `${tr('أقربها')} ${next.name} ${dueLabel(next.daysUntilDue, uiLocale)}`}
       >
         <Money value={unpaid} size="l" className={cn('gap-1.5')} />
       </StatPanel>
-      <StatPanel label={tr('اشتراكات')} note={`${formatCount(subscriptions.count)} اشتراكات`}>
+      <StatPanel label={tr('اشتراكات')} note={`${formatCount(subscriptions.count)} ${tr('اشتراكات')}`}>
         <Money value={subscriptions.monthly} size="l" className="gap-1.5" />
       </StatPanel>
     </StatGrid>

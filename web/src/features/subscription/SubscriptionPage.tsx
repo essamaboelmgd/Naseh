@@ -13,7 +13,7 @@ import { messageFor, type Plan } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatCount, formatPiastres } from '@/lib/format';
 import { useSubscriptionAction, usePlans } from './hooks';
-import { PLAN_NAMES, planHighlights } from './plan-copy';
+import { PLAN_NAMES } from './plan-copy';
 import { SubscriptionCard } from './SubscriptionCard';
 
 type Interval = 'YEAR' | 'MONTH';
@@ -44,14 +44,14 @@ export function SubscriptionPage() {
       <header className="mx-auto mb-8 flex max-w-xl flex-col items-center gap-3 text-center">
         <LogoMark className="size-16" />
         <h1 className="text-h1">{tr('خطط ناصح')}</h1>
-        <p className="text-body text-ink-600">ابدأ ببلاش. ادفع لما ناصح يوفرلك أكتر من تمنه.</p>
+        <p className="text-body text-ink-600">{tr('كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.')}</p>
         <Segmented
           label={tr('مدة الدفع')}
           value={interval}
           onChange={setInterval}
           options={[
-            { value: 'YEAR', label: saving > 0 ? `سنوي · وفّر ${formatCount(saving)}%` : 'سنوي' },
-            { value: 'MONTH', label: 'شهري' },
+            { value: 'YEAR', label: saving > 0 ? `${tr('سنوي')} · ${tr('وفّر')} ${formatCount(saving)}%` : tr('سنوي') },
+            { value: 'MONTH', label: tr('شهري') },
           ]}
         />
       </header>
@@ -88,8 +88,8 @@ export function SubscriptionPage() {
         )}
 
         <section className="flex flex-col gap-5">
-          <div className="grid items-start gap-5 md:grid-cols-3">
-            {plans.data.plans.map((plan) => (
+          <div className="mx-auto grid w-full max-w-3xl items-start gap-5 md:grid-cols-2">
+            {plans.data.plans.filter((plan) => plan.code !== 'FAMILY').map((plan) => (
               <PlanCard
                 key={plan.code}
                 plan={plan}
@@ -138,7 +138,7 @@ function PlanCard({
       )}
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-h2">{PLAN_NAMES[plan.code]}</h3>
+        <h3 className="text-h2">{tr(PLAN_NAMES[plan.code])}</h3>
         {current ? (
           <Badge tone="brand">{tr('خطتك')}</Badge>
         ) : (
@@ -153,13 +153,15 @@ function PlanCard({
           <span className="text-caption text-ink-600">{tr('للأبد')}</span>
         ) : (
           <span className={cn('text-caption', highlighted ? 'text-white/60' : 'text-ink-600')}>
-            ج.م / {interval === 'YEAR' ? tr('سنة') : tr('شهر')}
+            {tr('ج.م')} / {interval === 'YEAR' ? tr('سنة') : tr('شهر')}
           </span>
         )}
       </p>
       {action}
       <ul className="flex flex-col gap-2.5">
-        {planHighlights(plan.limits).map((line) => (
+        {(highlighted
+          ? [tr('اسأل ناصح بلا حدود'), tr('قراءة الإيصالات بالذكاء الاصطناعي'), tr('تسجيل صوتي بالذكاء الاصطناعي'), tr('باقي مميزات ناصح مجانية للكل')]
+          : [tr('كل مميزات ناصح مجانًا')]).map((line) => (
           <li key={line} className="flex items-center gap-2 text-body">
             <Check
               className={cn('size-4 shrink-0', highlighted ? 'text-brand-400' : 'text-brand-600')}
@@ -196,12 +198,12 @@ function PlanAction({
   if (plan.code === 'PREMIUM' && trial)
     return (
       <Button variant="brand" loading={pending} onClick={onTrial}>
-        جرّب 7 أيام ببلاش
+        {tr('جرّب 7 أيام ببلاش')}
       </Button>
     );
   return (
     <Button variant="secondary" disabled>
-      {plan.code === 'FREE' ? 'ابدأ ببلاش' : tr('قريبًا')}
+      {plan.code === 'FREE' ? tr('ابدأ ببلاش') : tr('قريبًا')}
     </Button>
   );
 }

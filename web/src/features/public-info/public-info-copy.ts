@@ -39,8 +39,22 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
           {
             title: 'الميزات الاختيارية والمشاركة',
             paragraphs: [
-              'عند استخدام اسأل ناصح بموافقتك، يمكن إرسال رسالتك وملخصات مالية ومعلومات محدودة عن الحسابات والفئات إلى مزوّد Gemini. يمكنك اختيار الاحتفاظ بسجل المحادثة أو مسحه.',
+              'عند استخدام اسأل ناصح بموافقتك، يمكن إرسال رسالتك وملخصات مالية ومعلومات محدودة عن الحسابات والفئات إلى مزوّدي Groq أو Gemini. يمكنك اختيار الاحتفاظ بسجل المحادثة أو مسحه.',
               'عند ربط تليجرام أو تفعيل الإشعارات، تُستخدم بيانات الربط أو الاشتراك لإرسال الرسائل عبر الخدمة المعنية. في ميزات العيلة، تختار ما تشاركه من إعدادات المشاركة.',
+            ],
+          },
+          {
+            title: 'صور الإيصالات والتسجيلات الصوتية',
+            paragraphs: [
+              'عند تصوير إيصال أو تسجيل ملاحظة صوتية، تُرسل الصورة أو المقطع إلى خادم ناصح ويعالجه مزوّد ذكاء اصطناعي (Google Gemini، وGroq لتحويل الصوت إلى نص عند تفعيله) لقراءته واقتراح بيانات العملية. لا نحتفظ بالصورة ولا بالمقطع بعد القراءة، وتراجع الاقتراح بنفسك قبل أي تسجيل.',
+            ],
+          },
+          {
+            title: 'تسجيل العمليات من رسائل البنك',
+            paragraphs: [
+              'على أندرويد يمكنك تشغيل «سجّل العمليات من رسايل البنك تلقائيًا» من الإعدادات أو أثناء الإعداد. عند تشغيله يقرأ التطبيق على جهازك رسائل البنوك التي تضيف اسم مرسلها فقط، ويرسل إلى خادم ناصح اسم المرسل ونص الرسالة ووقت استلامها. لا تُقرأ ولا تُرسل أي رسائل أخرى.',
+              'يستخرج الخادم من الرسالة المبلغ ونوع العملية، ويسجلها في الحساب الذي اخترته للبنك، أو يتركها لمراجعتك إن لم تكن واضحة. لا نحتفظ بنص الرسالة: نحتفظ بالعملية (المبلغ والعملة والوقت واسم المرسل، والرصيد والطرف الآخر إن ذُكرا) وببصمة مشفّرة للرسالة تمنع تسجيلها مرتين، ونحفظ وقت موافقتك.',
+              'يمكنك إيقافه في أي وقت من نفس المفتاح في الإعدادات، فيُمسح وقت الموافقة ويتوقف الإرسال. الرسائل التي تصل والتطبيق مغلق تُحفظ مؤقتًا على جهازك فقط حتى تفتحه.',
             ],
           },
           {
@@ -147,8 +161,22 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
           {
             title: 'Optional features and sharing',
             paragraphs: [
-              'With your consent, Ask Naseh can send your message, financial summaries and limited account and category context to Gemini. You can choose whether to retain conversation history and can clear it.',
+              'With your consent, Ask Naseh can send your message, financial summaries and limited account and category context to Groq or Gemini. You can choose whether to retain conversation history and can clear it.',
               'When you link Telegram or enable notifications, linking or subscription data is used to deliver messages through the relevant service. You choose what to share through family sharing settings.',
+            ],
+          },
+          {
+            title: 'Receipt photos and voice clips',
+            paragraphs: [
+              'When you photograph a receipt or record a voice note, the photo or clip is sent to the Naseh server and processed by an AI provider (Google Gemini, and Groq for speech-to-text when enabled) to read it and suggest the transaction. We do not store the photo or clip after it is read, and you review the suggestion before anything is recorded.',
+            ],
+          },
+          {
+            title: 'Recording transactions from bank messages',
+            paragraphs: [
+              'On Android you can turn on "Record bank messages automatically" in Settings or during setup. When it is on, the app reads on your device only the messages from the bank senders you add, and sends the Naseh server the sender name, the message text and the time it arrived. No other messages are read or sent.',
+              'The server reads the amount and type from the message and records it in the account you chose for that bank, or leaves it for your review when it is unclear. We do not keep the message text: we keep the transaction (amount, currency, time, sender, and the balance and other party when stated), a hashed fingerprint of the message so it is never recorded twice, and the time you agreed.',
+              'You can turn it off any time with the same switch in Settings; your consent time is cleared and nothing more is sent. Messages that arrive while the app is closed are kept only on your device until you open it.',
             ],
           },
           {

@@ -14,8 +14,12 @@ export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
     months === null ? 0 : Math.min(100, Math.round((months / emergency.targetMonths) * 100));
   const advice =
     monthly && monthly.monthlyContribution > 0 && emergency.etaDate
-      ? `بـ ${formatAmount(monthly.monthlyContribution)} في الشهر هتوصل ${formatCount(emergency.targetMonths)} شهور في ${monthYearOf(emergency.etaDate, uiLocale)}.`
-      : `الهدف إن الصندوق يغطي ${formatCount(emergency.targetMonths)} شهور من مصاريفك.`;
+      ? uiLocale === 'en'
+        ? `At ${formatAmount(monthly.monthlyContribution)} per month, your fund will cover ${formatCount(emergency.targetMonths)} months by ${monthYearOf(emergency.etaDate, uiLocale)}.`
+        : `بـ ${formatAmount(monthly.monthlyContribution)} في الشهر هتوصل ${formatCount(emergency.targetMonths)} شهور في ${monthYearOf(emergency.etaDate, uiLocale)}.`
+      : uiLocale === 'en'
+        ? `The goal is to cover ${formatCount(emergency.targetMonths)} months of expenses.`
+        : `الهدف إن الصندوق يغطي ${formatCount(emergency.targetMonths)} شهور من مصاريفك.`;
 
   return (
     <section

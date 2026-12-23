@@ -26,19 +26,20 @@ const PILLAR_ICON: Record<HealthComponent['key'], LucideIcon> = {
 };
 
 function Pillar({ component, wide }: { component: HealthComponent; wide: boolean }) {
+  const { t: tr, locale } = useTranslation();
   return (
     <Card className={cn('flex flex-col gap-1.5 p-4', wide && 'col-span-2')}>
       <span className="flex items-center justify-between gap-2">
-        <span className="text-caption-medium text-ink-600">{COMPONENT_LABEL[component.key]}</span>
+        <span className="text-caption-medium text-ink-600">{tr(COMPONENT_LABEL[component.key])}</span>
         {createElement(PILLAR_ICON[component.key], {
           className: cn('size-4', STATUS_TEXT[component.status]),
           'aria-hidden': true,
         })}
       </span>
-      <span className="tabular text-number-l">{componentValue(component)}</span>
+      <span className="tabular text-number-l">{componentValue(component, locale)}</span>
       <span className={cn('text-caption', STATUS_TEXT[component.status])}>
         {component.status === 'GOOD'
-          ? `الهدف ${componentTarget(component)} ✓`
+          ? `${tr('الهدف')} ${componentTarget(component, locale)} ✓`
           : component.reason.text}
       </span>
     </Card>
@@ -100,12 +101,12 @@ export function StrategyPhone({
                     {strategy.code === 'RULE_50_30_20' ? (
                       <bdi dir="ltr">{splitLabel(strategy.split)}</bdi>
                     ) : (
-                      STRATEGY_TITLE[strategy.code]
+                      tr(STRATEGY_TITLE[strategy.code])
                     )}
                   </span>
                   <span className="text-caption text-ink-600">
                     {strategy.code === 'PAY_YOURSELF_FIRST' && active
-                      ? `ادخر ${formatCount(plan.settings.savingsPercent)}% أول ما تقبض`
+                      ? `${tr('ادخر')} ${formatCount(plan.settings.savingsPercent)}% ${tr('أول ما تقبض')}`
                       : tr(STRATEGY_NOTE[strategy.code])}
                   </span>
                 </span>

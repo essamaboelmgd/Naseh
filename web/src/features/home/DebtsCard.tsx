@@ -14,7 +14,7 @@ export function DebtsCard({ debts, currency }: { debts: Dashboard['debts']; curr
         title={tr('الديون')}
         action={
           <Link to="/debts" className="text-caption-medium text-brand-600 hover:underline">
-            {empty ? 'سجّل دين' : 'شوف الكل'}
+            {tr(empty ? 'سجّل دين' : 'شوف الكل')}
           </Link>
         }
       />

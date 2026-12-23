@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { TransactionIcon } from '@/features/finance/icons';
 import {
   TYPE_LABEL,
-  currencyLabel,
+  categoryLabel,
   formatSigned,
   maskedNumber,
   signedAmount,
@@ -57,6 +57,7 @@ export function TransactionDetail({
 }
 
 function Summary({ transaction }: { transaction: Transaction }) {
+  const { currency } = useTranslation();
   return (
     <div className="flex flex-col items-center gap-1 text-center">
       <TransactionIcon transaction={transaction} size="lg" />
@@ -66,7 +67,7 @@ function Summary({ transaction }: { transaction: Transaction }) {
           {formatSigned(signedAmount(transaction))}
         </span>
         <span className="text-caption-medium text-ink-600">
-          {currencyLabel(transaction.currency)}
+          {currency(transaction.currency)}
         </span>
       </p>
     </div>
@@ -88,9 +89,8 @@ function AccountName({ account }: { account: AccountRef }) {
 }
 
 function Facts({ transaction }: { transaction: Transaction }) {
-  const { dates } = useTranslation();
-  const { t: translateCopy } = useTranslation();
-  const money = (value: number) => `${formatAmount(value)} ${currencyLabel(transaction.currency)}`;
+  const { dates, locale, t: translateCopy, currency } = useTranslation();
+  const money = (value: number) => `${formatAmount(value)} ${currency(transaction.currency)}`;
   return (
     <dl className="flex flex-col">
       <Fact label={transaction.type === 'TRANSFER' ? translateCopy('من') : translateCopy('الحساب')}>
@@ -102,7 +102,7 @@ function Facts({ transaction }: { transaction: Transaction }) {
         </Fact>
       )}
       {transaction.category && (
-        <Fact label={translateCopy('الفئة')}>{transaction.category.name}</Fact>
+        <Fact label={translateCopy('الفئة')}>{categoryLabel(transaction.category, locale)}</Fact>
       )}
       <Fact label={translateCopy('التاريخ')}>
         {dates.weekday(transaction.occurredAt)} · {dates.time(transaction.occurredAt)}

@@ -35,9 +35,9 @@ export function PlansPage() {
           ))}
         {free && (
           <Card className="flex flex-col gap-3 p-6">
-            <CardHeader title={PLAN_NAMES.FREE} description={translateCopy('من غير سعر')} />
+            <CardHeader title={translateCopy(PLAN_NAMES.FREE)} description={translateCopy('من غير سعر')} />
             <ul className="flex flex-col gap-1.5 text-body text-ink-600">
-              {planHighlights(free.limits).map((line) => (
+              {planHighlights(free.limits, translateCopy).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
@@ -65,7 +65,7 @@ function PlanEditor({ plan }: { plan: Plan }) {
   return (
     <Card className="p-6">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <CardHeader title={PLAN_NAMES[plan.code]} />
+        <CardHeader title={translateCopy(PLAN_NAMES[plan.code])} />
         <Input
           label={translateCopy('شهري (ج.م)')}
           type="number"

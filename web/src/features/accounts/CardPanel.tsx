@@ -6,7 +6,6 @@ import { Money } from '@/features/finance/Money';
 import { dueLabel } from '@/features/recurring/recurring-labels';
 import type { Account } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
-import { formatKeyLong } from '@/lib/date-key';
 import { useBalancesHidden } from '@/features/settings/preferences';
 
 interface CardPanelProps {
@@ -15,7 +14,7 @@ interface CardPanelProps {
 }
 
 export function CardPanel({ account, onPay }: CardPanelProps) {
-  const { t: tr, locale: uiLocale } = useTranslation();
+  const { t: tr, locale: uiLocale, dates } = useTranslation();
   const hidden = useBalancesHidden();
   const summary = useCardSummary(account.id, true);
   if (!summary.data) return null;
@@ -23,8 +22,8 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
   const utilization = card.utilizationPercent;
 
   return (
-    <Card className="flex flex-col gap-5 p-6" aria-label="ملخص الكارت">
-      <CardHeader title="ملخص الكارت" />
+    <Card className="flex flex-col gap-5 p-6" aria-label={tr('ملخص الكارت')}>
+      <CardHeader title={tr('ملخص الكارت')} />
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-1">
           <span className="text-caption text-ink-600">{tr('عليك')}</span>
@@ -33,7 +32,7 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
         <div className="flex flex-col gap-1">
           <span className="text-caption text-ink-600">{tr('المتاح')}</span>
           {card.available === null ? (
-            <span className="text-body text-ink-400">من غير حد</span>
+            <span className="text-body text-ink-400">{tr('من غير حد')}</span>
           ) : (
             <Money value={card.available} currency={account.currency} size="m" privateBalance />
           )}
@@ -55,24 +54,24 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
             />
           </div>
           <span className="text-caption text-ink-600">
-            مستخدم {formatCount(utilization)}% من الحد
+            {tr('مستخدم')} {formatCount(utilization)}% {tr('من الحد')}
           </span>
         </div>
       )}
       <dl className="flex flex-col gap-3 text-body">
-        <Row label="كشف الحساب الجاي">
-          {card.statementDate ? formatKeyLong(card.statementDate) : 'لسه متحددش'}
+        <Row label={tr('كشف الحساب الجاي')}>
+          {card.statementDate ? dates.keyLong(card.statementDate) : tr('لسه متحددش')}
         </Row>
         <Row label={tr('ميعاد السداد')}>
           {card.dueDate ? (
             <>
-              {formatKeyLong(card.dueDate)}
+              {dates.keyLong(card.dueDate)}
               {card.daysUntilDue !== null && (
                 <span className="text-ink-600"> · {dueLabel(card.daysUntilDue, uiLocale)}</span>
               )}
             </>
           ) : (
-            'لسه متحددش'
+            tr('لسه متحددش')
           )}
         </Row>
         <Row label={tr('الحد الأدنى للسداد')}>

@@ -5,8 +5,10 @@ import {
   quantityLabel,
   type AssetClass,
 } from '@/features/holdings/holding-labels';
-import { formatAmount, formatMonthYear, formatQuantity } from '@/lib/format';
+import { formatAmount, formatQuantity } from '@/lib/format';
 import { ACCOUNT_NOUN, ASSET_NOUN, CERTIFICATE_NOUN, DEBT_NOUN, countNoun } from '@/lib/plural';
+import { translate, type Locale } from '@/lib/i18n/translations';
+import { localizedDates } from '@/lib/i18n/dates';
 
 export type RowBadge = { kind: 'change'; bp: number } | { kind: 'text'; label: string } | null;
 
@@ -47,18 +49,19 @@ const dayChange = (holdings: readonly Holding[]): RowBadge => {
 function goldRow(
   grams: string,
   gold: GoldOverview | undefined,
+  locale: Locale,
 ): Pick<AssetRow, 'title' | 'subtitle' | 'badge'> {
   const held = (gold?.karats ?? []).filter((karat) => Number(karat.grams) > 0);
   const [only] = held;
   const subtitle =
     held.length === 1 && only?.pricePerGram != null
-      ? `عيار ${only.karat} · ${formatAmount(only.pricePerGram)} للجرام`
+      ? `${translate(locale, 'عيار')} ${only.karat} · ${formatAmount(only.pricePerGram)} ${translate(locale, 'للجرام')}`
       : held.length > 1
-        ? `عيارات ${held.map((karat) => karat.karat).join(' و')}`
-        : 'جنيهات دهب';
+        ? `${translate(locale, 'عيارات')} ${held.map((karat) => karat.karat).join(locale === 'en' ? ' and ' : ' و')}`
+        : translate(locale, 'جنيهات دهب');
   const week = gold?.weekChangeBp;
   return {
-    title: `دهب · ${formatQuantity(grams)} جرام`,
+    title: `${translate(locale, 'دهب')} · ${formatQuantity(grams)} ${translate(locale, 'جرام')}`,
     subtitle,
     badge: week == null ? null : { kind: 'change', bp: week },
   };
@@ -68,31 +71,32 @@ function certificateRow(
   count: number,
   holdings: readonly Holding[],
   summary: HoldingList['summary'] | undefined,
+  locale: Locale,
 ): Pick<AssetRow, 'title' | 'subtitle' | 'badge'> {
   const [only] = holdings;
   const terms = only?.certificate;
   const monthly = summary?.monthlyFixedIncome ?? 0;
-  const income = monthly > 0 ? ` · ${formatAmount(monthly)} شهرياً` : '';
+  const income = monthly > 0 ? ` · ${formatAmount(monthly)} ${translate(locale, 'شهرياً')}` : '';
   if (holdings.length === 1 && only && terms) {
     return {
       title: holdingTitle(only),
-      subtitle: `تستحق ${formatMonthYear(terms.endDate)}${income}`,
-      badge: { kind: 'text', label: 'عائد ثابت' },
+      subtitle: `${translate(locale, 'تستحق')} ${localizedDates(locale).monthYear(terms.endDate)}${income}`,
+      badge: { kind: 'text', label: translate(locale, 'عائد ثابت') },
     };
   }
   return {
-    title: CLASS_LABEL.CERTIFICATE,
-    subtitle: `${countNoun(count, CERTIFICATE_NOUN)}${income}`,
-    badge: { kind: 'text', label: 'عائد ثابت' },
+    title: translate(locale, CLASS_LABEL.CERTIFICATE),
+    subtitle: `${locale === 'en' ? `${count} certificates` : countNoun(count, CERTIFICATE_NOUN)}${income}`,
+    badge: { kind: 'text', label: translate(locale, 'عائد ثابت') },
   };
 }
 
-function marketRow(assetClass: 'STOCK' | 'CRYPTO', holdings: readonly Holding[]) {
+function marketRow(assetClass: 'STOCK' | 'CRYPTO', holdings: readonly Holding[], locale: Locale) {
   const [only] = holdings;
   if (assetClass === 'CRYPTO' && holdings.length === 1 && only) {
-    return { title: holdingTitle(only), subtitle: quantityLabel(only), badge: dayChange(holdings) };
+    return { title: holdingTitle(only), subtitle: quantityLabel(only, locale), badge: dayChange(holdings) };
   }
-  return { title: CLASS_LABEL[assetClass], subtitle: names(holdings), badge: dayChange(holdings) };
+  return { title: translate(locale, CLASS_LABEL[assetClass]), subtitle: names(holdings), badge: dayChange(holdings) };
 }
 
 /** One row per asset class of the net worth, worded from the holdings and the gold screen. */
@@ -100,34 +104,35 @@ export function buildAssetRows(
   allocation: NetWorth['allocation'],
   holdings: HoldingList | undefined,
   gold: GoldOverview | undefined,
+  locale: Locale = 'ar',
 ): AssetRow[] {
   return allocation.map((item) => {
     const own = (holdings?.holdings ?? []).filter((holding) => holding.kind === item.class);
     const text = (() => {
       switch (item.class) {
         case 'GOLD':
-          return goldRow(item.grams ?? '0', gold);
+          return goldRow(item.grams ?? '0', gold, locale);
         case 'CERTIFICATE':
-          return certificateRow(item.count, own, holdings?.summary);
+          return certificateRow(item.count, own, holdings?.summary, locale);
         case 'STOCK':
         case 'CRYPTO':
-          return marketRow(item.class, own);
+          return marketRow(item.class, own, locale);
         case 'CASH_BANK':
           return {
-            title: CLASS_LABEL.CASH_BANK,
-            subtitle: countNoun(item.count, ACCOUNT_NOUN),
+            title: translate(locale, CLASS_LABEL.CASH_BANK),
+            subtitle: locale === 'en' ? `${item.count} accounts` : countNoun(item.count, ACCOUNT_NOUN),
             badge: null,
           };
         case 'RECEIVABLE':
           return {
-            title: CLASS_LABEL.RECEIVABLE,
-            subtitle: countNoun(item.count, DEBT_NOUN),
+            title: translate(locale, CLASS_LABEL.RECEIVABLE),
+            subtitle: locale === 'en' ? `${item.count} ${item.count === 1 ? 'debt' : 'debts'}` : countNoun(item.count, DEBT_NOUN),
             badge: null,
           };
         default:
           return {
-            title: CLASS_LABEL[item.class],
-            subtitle: countNoun(item.count, ASSET_NOUN),
+            title: translate(locale, CLASS_LABEL[item.class]),
+            subtitle: locale === 'en' ? `${item.count} assets` : countNoun(item.count, ASSET_NOUN),
             badge: null,
           };
       }

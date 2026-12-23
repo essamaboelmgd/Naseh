@@ -27,7 +27,7 @@ function shares(byKind: Summary['byKind']) {
 }
 
 export function AccountsHero({ summary, count }: { summary: Summary; count: number }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, currency } = useTranslation();
   const balance = useBalanceFormatter();
   const hidden = useBalancesHidden();
   const kinds = shares(summary.byKind);
@@ -43,17 +43,16 @@ export function AccountsHero({ summary, count }: { summary: Summary; count: numb
             <span dir="ltr" className="text-display">
               {balance(summary.total)}
             </span>
-            <span className="text-h2 text-white/85">{currencyLabel(summary.currency)}</span>
+            <span className="text-h2 text-white/85">{summary.currency === 'EGP' ? currency('EGP') : currencyLabel(summary.currency)}</span>
           </p>
           {summary.otherCurrencies.map((entry) => (
             <p key={entry.currency} className="tabular text-body-strong">
-              {balance(entry.total)} {currencyLabel(entry.currency)}
+              {balance(entry.total)} {entry.currency === 'EGP' ? currency('EGP') : currencyLabel(entry.currency)}
             </p>
           ))}
         </div>
         <span className="flex h-7 items-center rounded-pill bg-white/20 px-3 text-caption-medium lg:hidden">
-          {formatCount(count)}
-          {tr('حسابات')}
+          {formatCount(count)} {tr('حسابات')}
         </span>
         <Change value={summary.changeThisPeriod} />
       </div>
@@ -96,7 +95,7 @@ function Split({ kinds }: { kinds: ReturnType<typeof shares> }) {
         {kinds.map((entry) => (
           <li key={entry.kind} className="flex items-center gap-2 text-caption-medium">
             <span className={cn('size-2.5 rounded-full', entry.shade)} aria-hidden />
-            <span>{entry.kind === 'WALLET' ? 'محافظ' : tr(ACCOUNT_GROUP_LABEL[entry.kind])}</span>
+            <span>{entry.kind === 'WALLET' ? tr('محافظ') : tr(ACCOUNT_GROUP_LABEL[entry.kind])}</span>
             <span>
               {formatCount(Math.round(entry.percent))}% · {balance(entry.total)}
             </span>

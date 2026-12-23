@@ -7,7 +7,6 @@ import { Money } from '@/features/finance/Money';
 import { AdvisorSoon } from '@/features/home/SoonCards';
 import { SectionHeader } from '@/features/home/SectionHeader';
 import type { Recurring } from '@/lib/api/client';
-import { formatKey } from '@/lib/date-key';
 import { KIND_ICON, KIND_TONE } from './kind-icons';
 import { dueLabel } from './recurring-labels';
 
@@ -40,7 +39,7 @@ export function UpcomingPanel({ items }: { items: readonly Recurring[] }) {
 }
 
 function UpcomingRow({ item }: { item: Recurring }) {
-  const { locale: uiLocale } = useTranslation();
+  const { locale: uiLocale, dates, t: tr } = useTranslation();
   const overdue = item.status === 'OVERDUE';
   return (
     <Link to={`/recurring/${item.id}`} className="flex items-center gap-3 py-3">
@@ -48,8 +47,8 @@ function UpcomingRow({ item }: { item: Recurring }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-body-strong">{item.name}</span>
         <span className="truncate text-caption text-ink-600">
-          {formatKey(item.nextDueDate)}
-          {item.account && ` · من ${item.account.name}`}
+          {dates.key(item.nextDueDate)}
+          {item.account && ` · ${tr('من حساب')} ${item.account.name}`}
         </span>
       </div>
       <div className="flex flex-col items-end gap-1">

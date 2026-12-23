@@ -5,7 +5,6 @@ import { IconBadge } from '@/features/finance/icons';
 import { Money } from '@/features/finance/Money';
 import type { Recurring } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatKey } from '@/lib/date-key';
 import { KIND_ICON, KIND_TONE } from './kind-icons';
 import { RecurringActions } from './RecurringActions';
 import {
@@ -18,7 +17,7 @@ import {
 } from './recurring-labels';
 
 export function RecurringRow({ item }: { item: Recurring }) {
-  const { t: tr, locale: uiLocale } = useTranslation();
+  const { t: tr, locale: uiLocale, dates } = useTranslation();
   const finished = item.status === 'FINISHED';
   const { installment } = item;
   return (
@@ -44,7 +43,7 @@ export function RecurringRow({ item }: { item: Recurring }) {
           >
             {finished
               ? tr('خلص')
-              : `${dueLabel(item.daysUntilDue, uiLocale)} · ${formatKey(item.nextDueDate)}`}
+              : `${dueLabel(item.daysUntilDue, uiLocale)} · ${dates.key(item.nextDueDate)}`}
           </span>
         </div>
       </div>

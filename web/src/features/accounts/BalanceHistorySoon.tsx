@@ -8,12 +8,12 @@ export function BalanceHistorySoon() {
   const { t: tr } = useTranslation();
   return (
     <Card className="flex min-w-0 flex-col p-5">
-      <h2 className="text-h3">رصيدك في آخر 6 شهور</h2>
+      <h2 className="text-h3">{tr('رصيدك في آخر 6 شهور')}</h2>
       <div className="grid flex-1 place-items-center">
         <EmptyState
           icon={<ChartSpline className="size-6" />}
           title={tr('قريبًا')}
-          body="هتشوف هنا رصيدك كان بيطلع وينزل إزاي شهر بشهر."
+          body={tr('هتشوف هنا رصيدك كان بيطلع وينزل إزاي شهر بشهر.')}
         />
       </div>
     </Card>

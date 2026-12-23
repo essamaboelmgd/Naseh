@@ -6,22 +6,22 @@ import { cn } from '@/lib/cn';
 import { formatCount, formatPiastres, formatWholeAmount } from '@/lib/format';
 import type { Totals } from './budget-totals';
 
-function overNote(over: Budget[]) {
+function overNote(over: Budget[], tr: (text: string) => string, currency: string) {
   const [first] = over;
-  if (!first) return 'كله ماشي تمام';
-  if (over.length === 1) return `${first.name} بـ ${formatPiastres(-first.remaining)}`;
+  if (!first) return tr('كله ماشي تمام');
+  if (over.length === 1) return `${first.name} ${tr('بـ')} ${formatPiastres(-first.remaining, currency)}`;
   return over.map((budget) => budget.name).join('، ');
 }
 
 export function BudgetsSummary({ totals }: { totals: Totals }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, currency } = useTranslation();
   const exceeded = totals.remaining < 0;
   return (
     <StatGrid>
       <StatPanel label={tr('الميزانية الكلية')}>
         <Money value={totals.budgeted} size="l" className="gap-1.5" />
       </StatPanel>
-      <StatPanel label={tr('صرفت')} note={`${formatCount(totals.percent)}% من الميزانية`}>
+      <StatPanel label={tr('صرفت')} note={`${formatCount(totals.percent)}% ${tr('من الميزانية')} `}>
         <Money value={totals.spent} size="l" className="gap-1.5" />
       </StatPanel>
       <StatPanel
@@ -30,7 +30,7 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
         note={
           exceeded
             ? undefined
-            : totals.perDay > 0 && `يعني ${formatWholeAmount(totals.perDay)} ج.م في اليوم`
+            : totals.perDay > 0 && `${tr('يعني')} ${formatWholeAmount(totals.perDay)} ${tr('ج.م')} ${tr('في اليوم')}`
         }
       >
         <Money
@@ -42,7 +42,7 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
       <StatPanel
         label={tr('عدّى الحد')}
         noteClassName={totals.over.length > 0 ? 'text-danger-500' : 'text-brand-600'}
-        note={overNote(totals.over)}
+        note={overNote(totals.over, tr, currency('EGP'))}
       >
         <p
           className={cn(
@@ -50,7 +50,7 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
             totals.over.length > 0 && 'text-danger-500',
           )}
         >
-          {formatCount(totals.over.length)} فئة
+          {formatCount(totals.over.length)} {tr('فئة')}
         </p>
       </StatPanel>
     </StatGrid>

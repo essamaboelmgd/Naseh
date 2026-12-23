@@ -24,12 +24,12 @@ export function BudgetsHero({
   const { t: tr, locale: uiLocale } = useTranslation();
   return (
     <section
-      aria-label={`ميزانية ${month}`}
+      aria-label={`${tr('ميزانية')} ${month}`}
       className="bg-hero flex flex-col items-start gap-2.5 rounded-[24px] p-[18px] text-white"
     >
       <div className="flex w-[259px] max-w-full items-center">
         <p className={cn('flex-1 whitespace-nowrap text-body', WHITE_FAINT)}>
-          صرفت من ميزانية {month}
+          {tr('صرفت من ميزانية')} {month}
         </p>
         {daysLeft !== null && (
           <span className="flex items-center rounded-pill bg-white/20 px-2.5 py-[5px] text-caption-medium">
@@ -42,7 +42,7 @@ export function BudgetsHero({
           <span dir="ltr" className="text-number-xl tracking-[-0.02em]">
             {formatAmount(totals.spent)}
           </span>
-          <span className={cn('text-caption-medium', WHITE_FAINT)}>ج.م</span>
+          <span className={cn('text-caption-medium', WHITE_FAINT)}>{tr('ج.م')}</span>
         </p>
         <span className={cn('tabular text-body-strong', WHITE_FAINT)}>
           {tr('من')} {formatAmount(totals.budgeted)}
@@ -56,7 +56,7 @@ export function BudgetsHero({
       </div>
       {totals.perDay > 0 && (
         <p className={cn('text-caption-medium', WHITE_FAINT)}>
-          يومي: تقدر تصرف {formatWholeAmount(totals.perDay)} ج.م لحد آخر الشهر
+          {tr('يومي: تقدر تصرف')} {formatWholeAmount(totals.perDay)} {tr('ج.م')} {tr('لحد آخر الشهر')}
         </p>
       )}
     </section>

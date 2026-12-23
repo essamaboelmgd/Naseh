@@ -6,19 +6,19 @@ export const PLAN_NAMES: Record<Plan['code'], string> = {
   FAMILY: 'العيلة',
 };
 
-const quota = (value: number | null, unit: string, unlimited: string) =>
-  value === null ? unlimited : `${value} ${unit}`;
+const quota = (value: number | null, unit: string, unlimited: string, tr: (text: string) => string) =>
+  value === null ? tr(unlimited) : `${value} ${tr(unit)}`;
 
-export function planHighlights(limits: PlanLimits): string[] {
+export function planHighlights(limits: PlanLimits, tr: (text: string) => string = (text) => text): string[] {
   return [
-    quota(limits.budgets, 'ميزانيات', 'ميزانيات بلا حد'),
-    quota(limits.goals, 'أهداف', 'أهداف بلا حد'),
-    quota(limits.holdings, 'أصول استثمار', 'أصول استثمار بلا حد'),
-    quota(limits.bankSenders, 'بنك للرسايل', 'كل البنوك والمحافظ'),
-    quota(limits.aiQuestionsPerMonth, 'سؤال لناصح في الشهر', 'أسئلة لناصح بلا حد'),
-    ...(limits.statementImport ? ['استيراد كشوف الحساب'] : []),
-    ...(limits.receiptScan ? ['قراية الإيصالات'] : []),
-    ...(limits.exports ? ['تصدير Excel وPDF'] : []),
-    ...(limits.familyMembers > 1 ? [`لحد ${limits.familyMembers} أفراد`] : []),
+    quota(limits.budgets, 'ميزانيات', 'ميزانيات بلا حد', tr),
+    quota(limits.goals, 'أهداف', 'أهداف بلا حد', tr),
+    quota(limits.holdings, 'أصول استثمار', 'أصول استثمار بلا حد', tr),
+    quota(limits.bankSenders, 'بنك للرسايل', 'كل البنوك والمحافظ', tr),
+    ...(limits.aiQuestionsPerMonth === 0 ? [] : [quota(limits.aiQuestionsPerMonth, 'سؤال لناصح في الشهر', 'أسئلة لناصح بلا حد', tr)]),
+    ...(limits.statementImport ? [tr('استيراد كشوف الحساب')] : []),
+    ...(limits.receiptScan ? [tr('قراية الإيصالات')] : []),
+    ...(limits.exports ? [tr('تصدير Excel وPDF')] : []),
+    ...(limits.familyMembers === null ? [tr('العيلة بلا حد')] : limits.familyMembers > 1 ? [`${tr('لحد')} ${limits.familyMembers} ${tr('أفراد')}`] : []),
   ];
 }

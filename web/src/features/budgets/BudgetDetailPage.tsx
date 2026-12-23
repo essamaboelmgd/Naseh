@@ -13,7 +13,7 @@ import { Money } from '@/features/finance/Money';
 import { MutationError } from '@/features/finance/MutationError';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { messageFor } from '@/lib/api/client';
-import { formatCount, formatShortDate } from '@/lib/format';
+import { formatCount } from '@/lib/format';
 
 import { BudgetBar } from './BudgetBar';
 import { BudgetDialog } from './BudgetDialog';
@@ -21,7 +21,7 @@ import { HistoryBars } from './HistoryBars';
 import { PERIOD_LABEL, STATUS_BADGE, STATUS_LABEL, daysLeftLabel } from './budget-status';
 
 export function BudgetDetailPage() {
-  const { t: tr, locale: uiLocale } = useTranslation();
+  const { t: tr, locale: uiLocale, dates } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const detail = useBudget(id);
@@ -85,7 +85,7 @@ export function BudgetDetailPage() {
                 });
               }}
             >
-              {confirmDelete ? 'أكيد؟ هتتمسح نهائي' : 'امسح الميزانية'}
+              {confirmDelete ? tr('أكيد؟ هتتمسح نهائي') : tr('امسح الميزانية')}
             </Button>
           </>
         }
@@ -96,7 +96,7 @@ export function BudgetDetailPage() {
                 <div className="flex flex-col gap-1">
                   <h1 className="text-h2">{budget.name}</h1>
                   <span className="text-caption text-ink-600">
-                    {tr(PERIOD_LABEL[budget.period])} · من {formatShortDate(budget.range.start)} ·{' '}
+                    {tr(PERIOD_LABEL[budget.period])} · {tr('من')} {dates.shortDate(budget.range.start)} ·{' '}
                     {daysLeftLabel(budget.daysLeft, uiLocale)}
                   </span>
                 </div>
@@ -112,7 +112,7 @@ export function BudgetDetailPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-600">
                 {over ? (
                   <span className="inline-flex items-baseline gap-1 text-danger-500">
-                    عديت الحد بـ <Money value={-budget.remaining} size="s" />
+                    {tr('عديت الحد بـ')} <Money value={-budget.remaining} size="s" />
                   </span>
                 ) : (
                   <span className="inline-flex flex-wrap items-baseline gap-1">
@@ -143,7 +143,7 @@ export function BudgetDetailPage() {
               <div className="mt-3 -mx-3">
                 {transactions.length === 0 ? (
                   <p className="px-3 py-6 text-body text-ink-600">
-                    مفيش مصروفات على الفئات دي في الفترة دي.
+                    {tr('مفيش مصروفات على الفئات دي في الفترة دي.')}
                   </p>
                 ) : (
                   transactions.map((transaction) => (

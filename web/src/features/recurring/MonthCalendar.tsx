@@ -10,8 +10,6 @@ import { messageFor, type RecurringCalendar } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import {
   addDays,
-  formatKeyLong,
-  formatMonth,
   fromDateKey,
   monthEnd,
   monthStart,
@@ -39,7 +37,7 @@ function gridDays(year: number, month: number) {
 }
 
 export function MonthCalendar() {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const now = new Date();
   const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() });
   const calendar = useRecurringCalendar(
@@ -60,7 +58,7 @@ export function MonthCalendar() {
   return (
     <Card className="flex min-w-0 flex-1 flex-col gap-5 p-[18px]">
       <div className="flex items-center justify-between">
-        <h2 className="text-h3">{formatMonth(cursor.year, cursor.month)}</h2>
+        <h2 className="text-h3">{dates.keyMonth(cursor.year, cursor.month)}</h2>
         <div className="flex">
           <NavButton
             label={tr('الشهر اللي فات')}
@@ -74,7 +72,7 @@ export function MonthCalendar() {
       <div className="grid grid-cols-7 gap-1.5">
         {WEEKDAYS.map((day) => (
           <span key={day} className="px-2 pb-1.5 text-caption-medium text-ink-600">
-            {day}
+            {tr(day)}
           </span>
         ))}
         {gridDays(cursor.year, cursor.month).map((key) => (
@@ -123,14 +121,15 @@ function DayCell({
   isToday: boolean;
   entries: Entry[];
 }) {
+  const { dates, t: tr } = useTranslation();
   const day = fromDateKey(dayKey).getDate();
   const hidden = entries.length - CHIPS_PER_DAY;
   const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
   return (
     <div
       role="group"
-      aria-label={`${formatKeyLong(dayKey)}${
-        entries.length ? ` · ${formatCount(entries.length)} دفعة بمجموع ${formatAmount(total)}` : ''
+      aria-label={`${dates.keyLong(dayKey)}${
+        entries.length ? ` · ${formatCount(entries.length)} ${tr('دفعة بمجموع')} ${formatAmount(total)}` : ''
       }`}
       className={cn(
         'flex min-h-24 min-w-0 flex-col gap-1 rounded-sm border p-2',

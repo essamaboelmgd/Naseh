@@ -25,6 +25,7 @@ describe('DailyFlowChart', () => {
   it('reads out the last day first and follows the keyboard', () => {
     render(<DailyFlowChart daily={daily} currency="EGP" />);
     const readout = screen.getByTestId('daily-flow-readout');
+    expect(screen.getByRole('slider')).toContainElement(readout);
     expect(readout).toHaveTextContent('44');
     expect(readout).toHaveTextContent('− 44');
     const slider = screen.getByRole('slider');

@@ -1,7 +1,7 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Badge } from '@/components/ui/Badge';
 import { TransactionIcon } from '@/features/finance/icons';
-import { TYPE_LABEL, signedAmount, transactionTitle } from '@/features/finance/labels';
+import { TYPE_LABEL, categoryLabel, signedAmount, transactionTitle } from '@/features/finance/labels';
 import { Money } from '@/features/finance/Money';
 import type { Transaction } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
@@ -77,8 +77,7 @@ function Row({
   picking: boolean;
   onSelect: (transaction: Transaction) => void;
 }) {
-  const { dates } = useTranslation();
-  const { t: translateCopy } = useTranslation();
+  const { dates, locale, t: translateCopy } = useTranslation();
   const title = transactionTitle(transaction);
   const cell = 'truncate px-2 first:ps-5 last:pe-5';
   return (
@@ -98,7 +97,7 @@ function Row({
               type="checkbox"
               checked={selected}
               readOnly
-              aria-label={`اختار ${title}`}
+              aria-label={`${translateCopy('اختار')} ${title}`}
               className="size-5 shrink-0 accent-brand-500"
             />
           )}
@@ -112,7 +111,7 @@ function Row({
           </button>
         </span>
       </td>
-      <td className={cell}>{transaction.category?.name ?? TYPE_LABEL[transaction.type]}</td>
+      <td className={cell}>{transaction.category ? categoryLabel(transaction.category, locale) : translateCopy(TYPE_LABEL[transaction.type])}</td>
       <td className={cell}>{transaction.account.name}</td>
       <td className={cn(cell, 'text-ink-600')}>
         {dates.dayShortMonth(transaction.occurredAt)} · {dates.time(transaction.occurredAt)}

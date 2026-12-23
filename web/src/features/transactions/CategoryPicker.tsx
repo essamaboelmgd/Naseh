@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { chipClass } from '@/components/ui/chip-style';
 import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
+import { categoryLabel } from '@/features/finance/labels';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Category } from '@/lib/api/client';
 import { NewCategory } from './NewCategory';
@@ -27,7 +28,7 @@ function ordered(categories: readonly Category[]) {
 }
 
 export function CategoryPicker({ categories, kind, value, error, onChange }: CategoryPickerProps) {
-  const { t: translateCopy } = useTranslation();
+  const { t: translateCopy, locale } = useTranslation();
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const phone = useMediaQuery('(max-width: 639px)');
@@ -68,7 +69,7 @@ export function CategoryPicker({ categories, kind, value, error, onChange }: Cat
               className={chipClass(category.id === value)}
             >
               <Icon aria-hidden />
-              {category.name}
+              {categoryLabel(category, locale)}
             </button>
           );
         })}

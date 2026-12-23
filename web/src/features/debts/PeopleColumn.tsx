@@ -23,12 +23,12 @@ export function DebtTotals({
   summary: DebtSummary;
   people: readonly Person[];
 }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const owing = people.filter((person) => person.balance.net > 0).length;
   const owed = people.filter((person) => person.balance.net < 0).length;
   return (
     <div className="grid grid-cols-2 gap-3">
-      <StatPanel label={tr('ليك عند الناس')} note={owedByLabel(owing)}>
+      <StatPanel label={tr('ليك عند الناس')} note={owedByLabel(owing, locale)}>
         <Money
           value={summary.lent}
           currency={summary.currency}
@@ -36,7 +36,7 @@ export function DebtTotals({
           className="gap-1.5 text-brand-600"
         />
       </StatPanel>
-      <StatPanel label={tr('عليك')} note={owedToLabel(owed)}>
+      <StatPanel label={tr('عليك')} note={owedToLabel(owed, locale)}>
         <Money
           value={summary.borrowed}
           currency={summary.currency}
@@ -57,13 +57,14 @@ function PersonRowBody({
   slot: number;
   latest: Debt | undefined;
 }) {
+  const { locale } = useTranslation();
   const { net } = person.balance;
   return (
     <>
       <PersonAvatar person={person} slot={slot} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-body-strong">{person.name}</span>
-        <span className="truncate text-caption text-ink-600">{lastMovement(person, latest)}</span>
+        <span className="truncate text-caption text-ink-600">{lastMovement(person, latest, locale)}</span>
       </span>
       <span
         className={cn(
@@ -71,7 +72,7 @@ function PersonRowBody({
           net > 0 ? 'text-brand-600' : net < 0 ? 'text-danger-500' : 'text-ink-600',
         )}
       >
-        {signedBalance(net)}
+        {signedBalance(net, locale)}
       </span>
     </>
   );
@@ -130,6 +131,7 @@ export function PeopleLinks({
   people: readonly Person[];
   debts: readonly Debt[];
 }) {
+  const { t: tr, locale } = useTranslation();
   const latest = latestDebtByPerson(debts);
   const slots = avatarSlots(people);
   return (
@@ -137,7 +139,7 @@ export function PeopleLinks({
       <ul className="flex flex-col gap-4">
         {people.map((person) => {
           const { net } = person.balance;
-          const movement = lastMovement(person, latest.get(person.id));
+          const movement = lastMovement(person, latest.get(person.id), locale);
           return (
             <li key={person.id}>
               <Link to={`/people/${person.id}`} className="flex items-center gap-3">
@@ -145,7 +147,7 @@ export function PeopleLinks({
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body-strong">{person.name}</span>
                   <span className="truncate text-caption text-ink-600">
-                    {net === 0 ? movement : `آخر حركة: ${movement}`}
+                    {net === 0 ? movement : `${tr('آخر حركة:')} ${movement}`}
                   </span>
                 </span>
                 <span className="flex flex-col items-end">
@@ -156,7 +158,7 @@ export function PeopleLinks({
                       net > 0 ? 'text-brand-600' : net < 0 ? 'text-danger-500' : 'text-ink-600',
                     )}
                   />
-                  <span className="text-micro text-ink-600">{DIRECTION_NOTE(net)}</span>
+                  <span className="text-micro text-ink-600">{tr(DIRECTION_NOTE(net))}</span>
                 </span>
               </Link>
             </li>

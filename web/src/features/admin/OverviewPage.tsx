@@ -77,7 +77,7 @@ export function OverviewPage() {
                 <li key={code} className="flex items-center justify-between text-body">
                   <span className="flex items-center gap-2">
                     <span className={`size-2.5 rounded-full ${PLAN_COLORS[code]}`} aria-hidden />
-                    {PLAN_NAMES[code]}
+                    {translateCopy(PLAN_NAMES[code])}
                   </span>
                   <span className="tabular text-body-strong">{formatCount(count)}</span>
                 </li>

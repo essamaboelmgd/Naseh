@@ -37,7 +37,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
     <div className="flex min-h-dvh flex-col pb-28 lg:pb-0">
       <header className="hidden items-center justify-between gap-4 px-8 py-4 lg:flex print:hidden">
         <div className="flex w-52 items-center gap-3">
-          <Link to="/" aria-label="ناصح">
+          <Link to="/" aria-label={t('ناصح')}>
             <Logo />
           </Link>
           {badge}

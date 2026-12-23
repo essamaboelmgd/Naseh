@@ -85,6 +85,7 @@ const MESSAGES: Record<string, string> = {
   ACCOUNT_SUSPENDED: 'الحساب ده موقوف. كلّمنا لو فيه حاجة غلط.',
   VALIDATION_FAILED: 'راجع البيانات اللي كتبتها.',
   TRIAL_UNAVAILABLE: 'الفترة التجريبية متاحة مرة واحدة بس.',
+  WAITLIST_ONLY: 'ناصح لسه في مرحلة قايمة الانتظار. سجّل في القايمة وهنبعتلك أول ما نفتح.',
   PROVIDER_DISABLED: 'الطريقة دي مش متاحة دلوقتي.',
   FORBIDDEN: 'مش مسموح لك تعمل كده.',
   UNAUTHENTICATED: 'بيانات الدخول غير صحيحة أو الجلسة انتهت.',

@@ -22,10 +22,10 @@ const arc = (from: number, to: number) => {
 
 /** The score on its dark card: a half ring on desktop, five coloured bands on phones. */
 export function HealthCard({ health }: { health: HealthScore }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const score = health.score;
   const fraction = Math.min(1, Math.max(0, (score ?? 0) / 100));
-  const delta = deltaText(health.delta);
+  const delta = deltaText(health.delta, locale);
   const note = [delta, health.nextStep?.message].filter(Boolean).join(' · ');
   const tone = health.label ? LABEL_TEXT[health.label] : 'text-ink-400';
 

@@ -21,11 +21,11 @@ import { TradeDialog } from '@/features/holdings/TradeDialog';
 import { holdingSubtitle, quantityLabel } from '@/features/holdings/holding-labels';
 import { useGold, useUpdateAlert } from '@/features/holdings/hooks';
 import { messageFor, type GoldOverview, type Holding } from '@/lib/api/client';
-import { formatAmount, formatQuantity, formatSignedBp, formatTime } from '@/lib/format';
+import { formatAmount, formatQuantity, formatSignedBp } from '@/lib/format';
 
 const GOLD_GRADIENT = 'linear-gradient(160deg, #FFD97A 0%, #F5B83D 100%)';
 
-const gramsText = (grams: string) => `${formatQuantity(grams)} جرام`;
+const gramsText = (grams: string, unit: string) => `${formatQuantity(grams)} ${unit}`;
 
 function GoldHero({ gold }: { gold: GoldOverview }) {
   const { t: tr } = useTranslation();
@@ -40,11 +40,11 @@ function GoldHero({ gold }: { gold: GoldOverview }) {
         <span dir="ltr" className="text-[48px] leading-[1.1] tracking-[-0.02em] lg:text-[56px]">
           {formatAmount(gold.value)}
         </span>
-        <span className="text-h2 text-ink-800">ج.م</span>
+        <span className="text-h2 text-ink-800">{tr('ج.م')}</span>
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
-          {gramsText(gold.totalGrams)}
+          {gramsText(gold.totalGrams, tr('جرام'))}
         </span>
         {gold.weekChangeBp !== null && (
           <span className="flex items-center gap-1 rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
@@ -54,7 +54,7 @@ function GoldHero({ gold }: { gold: GoldOverview }) {
         )}
         {gold.cost > 0 && (
           <span className="rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
-            {tr('الربح')} {formatSigned(gold.profit)} ج.م
+            {tr('الربح')} {formatSigned(gold.profit)} {tr('ج.م')}
           </span>
         )}
       </div>
@@ -105,21 +105,21 @@ function PriceRow({
 }
 
 function PricesCard({ gold }: { gold: GoldOverview }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   return (
     <Card className="px-5 py-5">
       <CardHeader
         title={tr('سعر الجرام النهارده')}
         description={
-          gold.asOf ? `آخر تحديث ${formatTime(gold.asOf)}${gold.stale ? ' · قديم' : ''}` : undefined
+          gold.asOf ? `${tr('آخر تحديث')} ${dates.time(gold.asOf)}${gold.stale ? ` · ${tr('قديم')}` : ''}` : undefined
         }
       />
       <ul className="mt-2 divide-y divide-line-default">
         {gold.karats.map((karat) => (
           <PriceRow
             key={karat.karat}
-            title={`عيار ${karat.karat}`}
-            caption={Number(karat.grams) > 0 ? `معاك ${gramsText(karat.grams)}` : 'مفيش معاك منه'}
+            title={`${tr('عيار')} ${karat.karat}`}
+            caption={Number(karat.grams) > 0 ? `${tr('معاك')} ${gramsText(karat.grams, tr('جرام'))}` : tr('مفيش معاك منه')}
             price={karat.pricePerGram}
             dayChange={karat.dayChange}
           />
@@ -128,8 +128,8 @@ function PricesCard({ gold }: { gold: GoldOverview }) {
           title={tr('جنيه دهب')}
           caption={
             Number(gold.pound.pieces) > 0
-              ? `معاك ${formatQuantity(gold.pound.pieces)}`
-              : 'مفيش معاك منه'
+              ? `${tr('معاك')} ${formatQuantity(gold.pound.pieces)}`
+              : tr('مفيش معاك منه')
           }
           price={gold.pound.pricePerPound}
           dayChange={gold.pound.dayChange}
@@ -194,7 +194,7 @@ function HoldingsCard({
   onBuy: (holding: Holding) => void;
   onSell: (holding: Holding) => void;
 }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   return (
     <Card className="px-5 py-5">
       <CardHeader title={tr('دهبك')} />
@@ -202,8 +202,8 @@ function HoldingsCard({
         {holdings.map((holding) => (
           <li key={holding.id} className="flex flex-wrap items-center gap-3 py-3.5">
             <Link to={`/holdings/${holding.id}`} className="flex min-w-0 flex-1 flex-col">
-              <span className="text-body-strong">{quantityLabel(holding)}</span>
-              <span className="text-caption text-ink-600">{tr(holdingSubtitle(holding))}</span>
+              <span className="text-body-strong">{quantityLabel(holding, locale)}</span>
+              <span className="text-caption text-ink-600">{holdingSubtitle(holding, locale)}</span>
             </Link>
             <span className="flex flex-col items-start gap-1">
               <Money value={holding.value} size="s" />
@@ -225,7 +225,7 @@ function HoldingsCard({
                 onSell(holding);
               }}
             >
-              بعت
+              {tr('بعت')}
             </Button>
           </li>
         ))}

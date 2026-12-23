@@ -12,7 +12,8 @@ import { daysWord } from '@/features/recurring/recurring-labels';
 import { balanceEffect } from '@/features/people/statement';
 import { messageFor, type Debt, type Person, type PersonStatement } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatAmount, formatDayMonth, formatPhone } from '@/lib/format';
+import { formatAmount, formatPhone } from '@/lib/format';
+import type { Locale } from '@/lib/i18n/translations';
 import { PayOldestDialog } from './PayOldestDialog';
 import { PersonAvatar } from './PersonAvatar';
 import { useDebts, usePersonStatement } from './hooks';
@@ -55,7 +56,7 @@ function Tiles({ person, block }: { person: Person; block: Block }) {
   return (
     <div className="grid grid-cols-3 gap-4">
       <Tile
-        label={net === 0 ? tr('الصافي') : net > 0 ? `الصافي: ${first} عليه` : 'الصافي: إنت عليك'}
+        label={net === 0 ? tr('الصافي') : net > 0 ? `${tr('الصافي:')} ${first} ${tr('عليه')}` : tr('الصافي: إنت عليك')}
       >
         <Money
           value={Math.abs(net)}
@@ -64,10 +65,10 @@ function Tiles({ person, block }: { person: Person; block: Block }) {
           className={cn('gap-1.5', net > 0 && 'text-brand-600', net < 0 && 'text-danger-500')}
         />
       </Tile>
-      <Tile label={asked ? 'إجمالي اللي رجّعه' : 'إجمالي اللي سدّدته'}>
+      <Tile label={tr(asked ? 'إجمالي اللي رجّعه' : 'إجمالي اللي سدّدته')}>
         <Money value={back} currency={currency} size="l" className="gap-1.5" />
       </Tile>
-      <Tile label={asked ? 'إجمالي اللي سلّفته' : 'إجمالي اللي استلفته'}>
+      <Tile label={tr(asked ? 'إجمالي اللي سلّفته' : 'إجمالي اللي استلفته')}>
         <Money value={total} currency={currency} size="l" className="gap-1.5" />
       </Tile>
     </div>
@@ -75,7 +76,7 @@ function Tiles({ person, block }: { person: Person; block: Block }) {
 }
 
 function Ledger({ block }: { block: Block }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const entries = [...block.entries].reverse();
   return (
     <div className="flex flex-col" role="table" aria-label={tr('كشف الحساب')}>
@@ -105,10 +106,10 @@ function Ledger({ block }: { block: Block }) {
             className="flex min-h-[82px] items-center border-b border-line-default px-3.5 py-3 text-body last:border-b-0"
           >
             <span role="cell" className="w-24 shrink-0 text-ink-600 sm:w-40">
-              {formatDayMonth(entry.date)}
+              {dates.dayMonth(entry.date)}
             </span>
             <span role="cell" className="min-w-0 flex-1 truncate text-body-strong">
-              {entry.kind === 'DEBT' ? entry.title : `سداد · ${entry.title}`}
+              {entry.kind === 'DEBT' ? entry.title : `${tr('سداد')} · ${entry.title}`}
             </span>
             <span
               role="cell"
@@ -117,7 +118,7 @@ function Ledger({ block }: { block: Block }) {
                 effect < 0 && 'text-brand-600',
               )}
             >
-              {effect > 0 ? '+' : '−'} {formatAmount(Math.abs(effect))} ج.م
+              {effect > 0 ? '+' : '−'} {formatAmount(Math.abs(effect))} {tr('ج.م')}
             </span>
             <span role="cell" className="tabular w-20 shrink-0 text-left text-ink-600 sm:w-28">
               {formatAmount(Math.abs(entry.runningBalance))}
@@ -129,10 +130,11 @@ function Ledger({ block }: { block: Block }) {
   );
 }
 
-function lastPaymentLine(block: Block, lent: boolean) {
+function lastPaymentLine(block: Block, lent: boolean, locale: Locale = 'ar') {
   const payment = [...block.entries].reverse().find((entry) => entry.kind === 'PAYMENT');
-  if (!payment) return lent ? 'لسه مرجّعش حاجة.' : 'لسه مسدّدتش حاجة.';
+  if (!payment) return locale === 'en' ? (lent ? 'Nothing repaid yet.' : "You haven't repaid anything yet.") : lent ? 'لسه مرجّعش حاجة.' : 'لسه مسدّدتش حاجة.';
   const days = Math.max(0, Math.floor((Date.now() - new Date(payment.date).getTime()) / DAY_MS));
+  if (locale === 'en') return days === 0 ? 'Last payment today.' : `Last payment ${days} days ago.`;
   return days === 0 ? 'آخر سداد النهارده.' : `آخر سداد من ${daysWord(days)}.`;
 }
 
@@ -143,7 +145,7 @@ const oldestOpen = (debts: readonly Debt[]) =>
     .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))[0];
 
 export function PersonPanel({ person, slot }: { person: Person; slot: number }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const statement = usePersonStatement(person.id);
   const debts = useDebts({ personId: person.id });
   const [paying, setPaying] = useState(false);
@@ -157,7 +159,7 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
   return (
     <Card
       className="flex min-w-0 flex-1 flex-col gap-[18px] p-6"
-      aria-label={`حساب ${person.name}`}
+      aria-label={`${tr('حساب')} ${person.name}`}
     >
       <div className="flex flex-wrap items-center gap-4">
         <PersonAvatar person={person} slot={slot} size={56} />
@@ -169,7 +171,7 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
           to={`/people/${person.id}/statement`}
           className={buttonClass({ variant: 'secondary' })}
         >
-          كشف PDF
+          {tr('كشف PDF')}
           <FileDown className="size-[18px]" aria-hidden />
         </Link>
         {whatsapp && (
@@ -182,7 +184,7 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
               className: 'bg-brand-500! hover:bg-brand-600!',
             })}
           >
-            فكّره على واتساب
+            {tr('فكّره على واتساب')}
             <Send className="size-[18px]" aria-hidden />
           </a>
         )}
@@ -201,7 +203,7 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
           {person.balance.net !== 0 && (
             <div className="flex items-center gap-2.5 rounded-[16px] bg-accent-50 px-4 py-3.5">
               <Clock className="size-[18px] shrink-0" aria-hidden />
-              <p className="flex-1 text-body">{lastPaymentLine(block, person.balance.net > 0)}</p>
+              <p className="flex-1 text-body">{lastPaymentLine(block, person.balance.net > 0, locale)}</p>
               {target && (
                 <Button
                   size="sm"
@@ -217,14 +219,14 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
           )}
         </>
       ) : (
-        <p className="py-6 text-body text-ink-600">مفيش معاملات مع {person.name} لسه.</p>
+        <p className="py-6 text-body text-ink-600">{tr('مفيش معاملات مع')} {person.name} {tr('لسه.')}</p>
       )}
 
       <Link
         to={`/people/${person.id}`}
         className="self-start text-caption-medium text-brand-600 hover:underline"
       >
-        {tr('ديون')} {person.name} وإدارتها
+        {tr('ديون')} {person.name} {tr('وإدارتها')}
       </Link>
 
       {paying && target && (

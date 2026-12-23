@@ -1,5 +1,6 @@
 import {
   ChartNoAxesCombined,
+  Hourglass,
   Landmark,
   LayoutDashboard,
   ScrollText,
@@ -13,6 +14,7 @@ import { useMe } from '@/features/auth/session-hooks';
 import { RecordProvider } from '@/features/transactions/RecordProvider';
 import { useRecord } from '@/features/transactions/record-context';
 import { APP_BOTTOM_NAV, APP_NAV } from './nav';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 
 const ADMIN_NAV: BottomItem[] = [
   { to: '/admin', label: 'نظرة عامة', icon: LayoutDashboard },
@@ -20,6 +22,7 @@ const ADMIN_NAV: BottomItem[] = [
   { to: '/admin/plans', label: 'الخطط', icon: Tags },
   { to: '/admin/prices', label: 'أسعار الأصول', icon: ChartNoAxesCombined },
   { to: '/admin/investment-types', label: 'أنواع الاستثمار', icon: Landmark },
+  { to: '/admin/waitlist', label: 'قايمة الانتظار', icon: Hourglass },
   { to: '/admin/audit', label: 'السجل', icon: ScrollText },
 ];
 
@@ -47,12 +50,13 @@ export function UserShell() {
 }
 
 export function AdminShell() {
+  const { t } = useTranslation();
   return (
     <AppShell
       nav={ADMIN_NAV}
       bottomNav={ADMIN_NAV}
       adminLink={false}
-      badge={<Badge tone="info">أدمن</Badge>}
+      badge={<Badge tone="info">{t('أدمن')}</Badge>}
     />
   );
 }

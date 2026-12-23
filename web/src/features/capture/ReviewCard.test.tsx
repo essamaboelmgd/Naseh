@@ -16,6 +16,8 @@ const item: CaptureCandidate = {
   sender: null,
   accountId: 'account',
   transactionId: null,
+  balanceAfter: null,
+  counterparty: null,
   createdAt: '2026-12-01T10:00:00.000Z',
 };
 const account = { id: 'account', name: 'CIB', currency: 'EGP', archived: false } as Account;

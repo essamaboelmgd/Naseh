@@ -194,7 +194,7 @@ export function FamilyInvite({ family }: { family: Family }) {
       input.current?.select();
     }
   };
-  const full = family.members.length >= family.memberLimit;
+  const full = family.memberLimit !== null && family.members.length >= family.memberLimit;
   return (
     <section id="family-invite" className="flex flex-col gap-3 rounded-lg bg-warning-50 p-5">
       <h2 className="flex items-center gap-2 text-h3">
@@ -245,7 +245,7 @@ export function FamilyInvite({ family }: { family: Family }) {
         )}
       </div>
       {full &&
-        (family.memberLimit <= 1 ? (
+        (family.memberLimit !== null && family.memberLimit <= 1 ? (
           <p className="text-caption text-ink-600">
             الدعوات محتاجة خطة العيلة.{' '}
             <RouterLink className="text-brand-600 underline" to="/subscription">

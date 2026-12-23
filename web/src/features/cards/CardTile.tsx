@@ -3,6 +3,7 @@ import { Money } from '@/features/finance/Money';
 import type { Account, CardSummary } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { useBalancesHidden } from '@/features/settings/preferences';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 
 const SURFACES = ['bg-ink-900 text-white', 'bg-brand-500 text-white'] as const;
 
@@ -21,6 +22,7 @@ export function CardTile({
   onSelect: () => void;
 }) {
   const hidden = useBalancesHidden();
+  const { t: tr } = useTranslation();
   const used = summary?.owed ?? 0;
   const limit = summary?.creditLimit ?? account.creditLimit;
   const percent = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
@@ -44,12 +46,12 @@ export function CardTile({
       </span>
       <span className="flex items-end justify-between gap-3 text-caption">
         <span className="flex flex-col gap-0.5">
-          <span className="opacity-80">مستخدم</span>
+          <span className="opacity-80">{tr('المبلغ المستخدم')}</span>
           <Money value={used} currency={account.currency} size="s" privateBalance />
         </span>
         {limit !== null && (
           <span className="flex flex-col items-end gap-0.5">
-            <span className="opacity-80">من حد</span>
+            <span className="opacity-80">{tr('من حد')}</span>
             <Money value={limit} currency={account.currency} size="s" privateBalance />
           </span>
         )}

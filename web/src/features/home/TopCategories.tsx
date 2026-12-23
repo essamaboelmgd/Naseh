@@ -3,6 +3,7 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
 import { IconBadge } from '@/features/finance/icons';
 import { Money } from '@/features/finance/Money';
+import { categoryLabel } from '@/features/finance/labels';
 import type { Dashboard } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 
@@ -19,7 +20,7 @@ const BAR_TONES: Record<string, string> = {
 };
 
 export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const entries = dashboard.topCategories;
   return (
     <Card className="p-5">
@@ -35,7 +36,7 @@ export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
               <IconBadge icon={CATEGORY_ICONS[category.icon]} tone={category.tone} size="sm" />
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="truncate text-body-strong">{category.name}</span>
+                  <span className="truncate text-body-strong">{categoryLabel(category, locale)}</span>
                   <Money value={total} currency={dashboard.currency} />
                 </div>
                 <div
@@ -44,7 +45,7 @@ export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={share}
-                  aria-label={`${category.name} ${formatCount(share)}%`}
+                  aria-label={`${categoryLabel(category, locale)} ${formatCount(share)}%`}
                 >
                   <div
                     className={`h-full rounded-pill ${BAR_TONES[category.tone] ?? 'bg-ink-400'}`}

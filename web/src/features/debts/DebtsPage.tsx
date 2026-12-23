@@ -136,14 +136,14 @@ export function DebtsPage() {
                         setFilter(option.value);
                       }}
                     >
-                      {option.label}
+                      {tr(option.label)}
                     </Chip>
                   ))}
                 </div>
               </>
             )}
             {sorted.length === 0 ? (
-              <Card className="p-6 text-body text-ink-600">مفيش حد بالفلتر ده.</Card>
+              <Card className="p-6 text-body text-ink-600">{tr('مفيش حد بالفلتر ده.')}</Card>
             ) : desktop ? (
               <PeopleList
                 people={sorted}

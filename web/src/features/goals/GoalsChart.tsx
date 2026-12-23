@@ -1,6 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
-import { currencyLabel } from '@/features/finance/labels';
 import type { GoalList } from '@/lib/api/client';
 import { formatAmount, formatCount } from '@/lib/format';
 
@@ -82,7 +81,7 @@ function GoalsLine({ series }: { series: Summary['series'] }) {
 }
 
 export function GoalsChart({ summary }: { summary: Summary }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, currency } = useTranslation();
   return (
     <Card className="flex min-w-0 flex-col gap-2.5 p-6">
       <p className="text-caption text-ink-600">{tr('اتحوّش لحد دلوقتي')}</p>
@@ -90,10 +89,10 @@ export function GoalsChart({ summary }: { summary: Summary }) {
         <span dir="ltr" className="text-number-xl">
           {formatAmount(summary.totalSaved)}
         </span>
-        <span className="text-body-strong text-ink-600">{currencyLabel('EGP')}</span>
+        <span className="text-body-strong text-ink-600">{currency('EGP')}</span>
       </p>
       <p className="text-body text-ink-600">
-        %{formatCount(summary.percent)} · من {formatAmount(summary.totalTarget)} ج.م
+        %{formatCount(summary.percent)} · {tr('من')} {formatAmount(summary.totalTarget)} {tr('ج.م')}
       </p>
       <div className="mt-2 flex flex-1 flex-col justify-end">
         <GoalsLine series={summary.series} />

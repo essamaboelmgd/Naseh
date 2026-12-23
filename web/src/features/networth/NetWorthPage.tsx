@@ -20,7 +20,7 @@ import { donutSlices } from './allocation';
 import { buildAssetRows } from './asset-rows';
 
 export function NetWorthPage() {
-  const { t: tr, currency } = useTranslation();
+  const { t: tr, currency, locale } = useTranslation();
   const balance = useBalanceFormatter();
   const [range, setRange] = useState<NetWorthRange>('3m');
   const [adding, setAdding] = useState(false);
@@ -32,7 +32,7 @@ export function NetWorthPage() {
   if (netWorth.isPending) return <PageSpinner />;
   if (netWorth.isError) return <PageError message={messageFor(netWorth.error)} />;
   const data = netWorth.data;
-  const rows = buildAssetRows(data.allocation, holdings.data, gold.data);
+  const rows = buildAssetRows(data.allocation, holdings.data, gold.data, locale);
   const add = () => {
     setAdding(true);
   };

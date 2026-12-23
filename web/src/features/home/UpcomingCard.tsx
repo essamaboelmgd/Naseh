@@ -16,7 +16,7 @@ export function UpcomingCard({ items }: { items: Dashboard['upcoming'] }) {
         title={tr('مدفوعات جاية')}
         action={
           <Link to="/recurring" className="text-caption-medium text-brand-600 hover:underline">
-            {items.length > 0 ? 'ادفع أو شوف الكل' : 'ضيف دفعة'}
+            {items.length > 0 ? tr('ادفع أو شوف الكل') : tr('ضيف دفعة')}
           </Link>
         }
       />

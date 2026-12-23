@@ -12,12 +12,12 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { useSplits } from '@/features/debts/hooks';
 import { Money } from '@/features/finance/Money';
 import { messageFor } from '@/lib/api/client';
-import { formatCount, formatDate } from '@/lib/format';
+import { formatCount } from '@/lib/format';
 
 const PAGE_SIZE = 20;
 
 export function SplitsPage() {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const [page, setPage] = useState(1);
   const splits = useSplits(page);
 
@@ -37,7 +37,7 @@ export function SplitsPage() {
     <>
       <PageHeader
         title={tr('تقسيم الفواتير')}
-        description="وزّع الحساب على اللي كان معاك، وتابع مين دفع."
+        description={tr('وزّع الحساب على اللي كان معاك، وتابع مين دفع.')}
         action={items.length > 0 ? newButton : undefined}
       />
       {items.length === 0 ? (
@@ -64,13 +64,13 @@ export function SplitsPage() {
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-body-strong">{split.title}</span>
                     <span className="truncate text-caption text-ink-600">
-                      {formatDate(split.occurredAt)} · {formatCount(split.participantCount)}
+                      {dates.date(split.occurredAt)} · {formatCount(split.participantCount)}
                       {tr('أشخاص')}
                     </span>
                     <span className="text-caption text-ink-600">
-                      {formatCount(split.settledCount)} سدّدوا
+                      {formatCount(split.settledCount)} {tr('سدّدوا')}
                       {split.claimedCount > split.settledCount &&
-                        ` · ${formatCount(split.claimedCount - split.settledCount)} قالوا إنهم دفعوا`}
+                        ` · ${formatCount(split.claimedCount - split.settledCount)} ${tr('قالوا إنهم دفعوا')}`}
                     </span>
                   </span>
                   <Money value={split.total} currency={split.currency} />

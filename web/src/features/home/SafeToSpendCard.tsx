@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import type { SafeToSpend } from '@/lib/api/client';
-import { formatAmount } from '@/lib/format';
+import { formatAmount, formatWholeAmount } from '@/lib/format';
 
 const NOTES: Partial<Record<SafeToSpend['status'], string>> = {
   TODAY_USED: 'صرفت حصة النهارده بالكامل.',
@@ -34,7 +34,7 @@ export function SafeToSpendCard({ safe }: { safe: SafeToSpend }) {
         </span>
         {safe.dailyAllowance > 0 && (
           <span className="text-caption text-ink-600">
-            {tr('من')} {formatAmount(safe.dailyAllowance)} {currency('EGP')}
+            {tr('من')} {formatWholeAmount(safe.dailyAllowance)} {currency('EGP')}
           </span>
         )}
       </p>

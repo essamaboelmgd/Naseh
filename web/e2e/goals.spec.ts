@@ -108,22 +108,19 @@ test('goals, the plan and safe to spend work end to end', async ({ page }, info)
   await expect(settings.getByLabel('نسبة الاستثمار من الادخار')).toHaveValue('35');
 });
 
-test('the free plan stops at its goal limit with a pointer to the plans', async ({
+test('the free plan adds goals without a limit', async ({
   page,
 }, info) => {
   await signIn(page, uniquePhone(info.project.name));
   await completeSetup(page, 'هدى');
   await page.goto('/goals');
-  for (const name of ['الأول', 'التاني', 'التالت']) {
+  for (const name of ['الأول', 'التاني', 'التالت', 'الرابع']) {
     await page.getByRole('button', { name: 'هدف جديد' }).first().click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('اسم الهدف').fill(name);
     await dialog.getByLabel('المبلغ المطلوب').fill('500');
     await dialog.getByRole('button', { name: 'ضيف الهدف' }).click();
-    if (name === 'التالت') {
-      await expect(dialog.getByRole('link', { name: 'شوف الخطط' })).toBeVisible();
-    } else {
-      await expect(dialog).toBeHidden();
-    }
+    await expect(dialog).toBeHidden();
   }
+  await expect(page.getByText('الرابع').first()).toBeVisible();
 });

@@ -2,14 +2,14 @@ import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, LockKeyhole, Plus, Send, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { FINANCE, useAccounts, useCategories } from '@/features/finance/hooks';
 import { Money } from '@/features/finance/Money';
 import { ApiError, messageFor } from '@/lib/api/client';
-import { formatDate, formatDay } from '@/lib/format';
 import { assistantApi, type AssistantAction, type AssistantContext } from './assistant-api';
 
-type Exchange = { id: string; question: string; reply: string; action: AssistantAction | null };
+type Exchange = { id: string; question: string; reply: string; action: AssistantAction | null; planLimited?: boolean };
 type Conversation = { id: string; createdAt: string; exchanges: Exchange[] };
 
 const suggestions = ['مصروفي الفترة دي كام؟', 'دخلي الفترة دي كام؟', 'متاحلي أصرف كام النهارده؟'];
@@ -20,7 +20,7 @@ const primary =
   'inline-flex items-center justify-center gap-2 rounded-sm bg-ink-900 px-4 py-2.5 text-caption-medium text-white hover:opacity-90 disabled:opacity-50';
 
 function Insights({ data }: { data: AssistantContext | undefined }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const safe = data?.safeToSpend;
   return (
     <div className="flex flex-col gap-3">
@@ -35,7 +35,7 @@ function Insights({ data }: { data: AssistantContext | undefined }) {
               </span>
             </div>
             {safe.status === 'NO_INCOME' ? (
-              <p className="text-caption text-ink-600">ضيف دخلك عشان نحسب المتاح.</p>
+              <p className="text-caption text-ink-600">{tr('ضيف دخلك عشان نحسب المتاح.')}</p>
             ) : (
               <>
                 <Money value={safe.availableToday} currency={data.currency} size="l" />
@@ -57,7 +57,7 @@ function Insights({ data }: { data: AssistantContext | undefined }) {
               [
                 ['الدخل في الفترة', data.income],
                 ['الصرف في الفترة', data.spending],
-                ['حصة اليوم', safe.dailyAllowance],
+                ['حصة اليوم', Math.round(safe.dailyAllowance / 100) * 100],
               ] as const
             ).map(([label, amount]) => (
               <div
@@ -72,7 +72,7 @@ function Insights({ data }: { data: AssistantContext | undefined }) {
             ))}
           </dl>
           <p className="text-micro text-ink-400">
-            {formatDate(data.period.start)} – {formatDate(data.period.end)}
+            {dates.date(data.period.start)} – {dates.date(data.period.end)}
           </p>
         </>
       ) : (
@@ -99,7 +99,7 @@ function ActionCard({
   categoryName: string | undefined;
   onChange: (action: AssistantAction) => void;
 }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
   const inFlight = useRef(false);
@@ -133,13 +133,13 @@ function ActionCard({
   return (
     <div className="flex flex-col gap-2 rounded-field border border-line-default bg-bg-soft p-3">
       <p className="text-body-strong">
-        {transaction.type === 'EXPENSE' ? 'مصروف مقترح' : 'دخل مقترح'}
+        {tr(transaction.type === 'EXPENSE' ? 'مصروف مقترح' : 'دخل مقترح')}
       </p>
       <p className="break-words text-body">{transaction.title}</p>
       <Money value={transaction.amount} currency={transaction.currency} />
-      <p className="text-caption text-ink-600">{formatDate(transaction.occurredAt)}</p>
+      <p className="text-caption text-ink-600">{dates.date(transaction.occurredAt)}</p>
       <p className="break-words text-caption text-ink-600">
-        {tr('الحساب:')} {accountName ?? transaction.accountId} · الفئة:{' '}
+        {tr('الحساب:')} {accountName ?? transaction.accountId} · {tr('الفئة:')}{' '}
         {categoryName ?? transaction.categoryId}
       </p>
       {action.status === 'PENDING' && !expired && (
@@ -157,7 +157,7 @@ function ActionCard({
       )}
       {action.status === 'CONFIRMED' && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-caption text-brand-600">اتسجلت العملية</span>
+          <span className="text-caption text-brand-600">{tr('اتسجلت العملية')}</span>
           <button
             type="button"
             className={chip}
@@ -181,7 +181,7 @@ function ActionCard({
 }
 
 export function AssistantPage() {
-  const { t: tr, dir } = useTranslation();
+  const { t: tr, dir, dates } = useTranslation();
   const context = useQuery({
     queryKey: [FINANCE, 'assistant-context'],
     queryFn: assistantApi.context,
@@ -203,7 +203,7 @@ export function AssistantPage() {
   const [clearReview, setClearReview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [providerFailed, setDisabled] = useState(false);
-  const disabled = providerFailed || context.data?.enabled !== true;
+  const disabled = providerFailed || !context.data;
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const historyPanel = useRef<HTMLDetailsElement>(null);
@@ -249,26 +249,36 @@ export function AssistantPage() {
     setBusy(true);
     setError('');
     const id = active ?? crypto.randomUUID();
+    const exchangeId = crypto.randomUUID();
+    const exchange: Exchange = { id: exchangeId, question, reply: '', action: null };
+    setConversations((old) =>
+      old.some((item) => item.id === id)
+        ? old.map((item) =>
+            item.id === id ? { ...item, exchanges: [...item.exchanges, exchange] } : item,
+          )
+        : [{ id, createdAt: new Date().toISOString(), exchanges: [exchange] }, ...old],
+    );
+    setActive(id);
+    setDraft('');
+    setReview(false);
+    setConsent(false);
+    const updateExchange = (changes: Partial<Exchange>) => {
+      setConversations((old) => old.map((item) => ({
+        ...item,
+        exchanges: item.exchanges.map((entry) => entry.id === exchangeId ? { ...entry, ...changes } : entry),
+      })));
+    };
     try {
       const answer = await assistantApi.ask(question, remember);
-      const exchange = { id: crypto.randomUUID(), question, ...answer };
-      setConversations((old) =>
-        old.some((item) => item.id === id)
-          ? old.map((item) =>
-              item.id === id ? { ...item, exchanges: [...item.exchanges, exchange] } : item,
-            )
-          : [{ id, createdAt: new Date().toISOString(), exchanges: [exchange] }, ...old],
-      );
-      setActive(id);
-      setDraft('');
-      setReview(false);
-      setConsent(false);
+      updateExchange(answer);
       if (remember) void queryClient.invalidateQueries({ queryKey: ['assistant-history'] });
       setRemember(false);
     } catch (failure) {
-      if (failure instanceof ApiError && failure.code === 'PROVIDER_DISABLED') {
+      if (failure instanceof ApiError && failure.code === 'PLAN_LIMIT_REACHED') {
+        updateExchange({ reply: tr('اسأل ناصح متاح مع بريميوم.'), planLimited: true });
+      } else if (failure instanceof ApiError && failure.code === 'PROVIDER_DISABLED') {
         setDisabled(true);
-        setReview(false);
+        setDraft(question);
       } else setError(messageFor(failure));
     } finally {
       sending.current = false;
@@ -320,10 +330,10 @@ export function AssistantPage() {
         <Plus className="size-[18px]" aria-hidden />
         {tr('محادثة جديدة')}
       </button>
-      <p className="text-caption text-ink-400">المحادثات الأخيرة</p>
+      <p className="text-caption text-ink-400">{tr('المحادثات الأخيرة')}</p>
       {historyQuery.isError && (
         <p className="text-caption text-ink-600">
-          تعذّر تحميل السجل.{' '}
+          {tr('تعذّر تحميل السجل.')}{' '}
           <button type="button" className="underline" onClick={() => void historyQuery.refetch()}>
             {tr('جرّب تاني')}
           </button>
@@ -334,7 +344,7 @@ export function AssistantPage() {
       )}
       {conversations.map((item) => (
         <div key={item.id}>
-          <p className="py-1 text-micro text-ink-400">{formatDay(item.createdAt)}</p>
+          <p className="py-1 text-micro text-ink-400">{dates.day(item.createdAt)}</p>
           <button
             type="button"
             disabled={busy}
@@ -351,14 +361,14 @@ export function AssistantPage() {
       {(conversations.length > 0 || Boolean(historyQuery.data?.items.length)) &&
         (clearReview ? (
           <div className="flex flex-col gap-2 rounded-field bg-bg-soft p-3 text-caption">
-            <p>تمسح سجل المحادثات المحفوظ والظاهر هنا؟</p>
+            <p>{tr('تمسح سجل المحادثات المحفوظ والظاهر هنا؟')}</p>
             <button
               type="button"
               className={primary}
               disabled={busy}
               onClick={() => void clearHistory()}
             >
-              أكّد مسح السجل
+              {tr('أكّد مسح السجل')}
             </button>
             <button
               type="button"
@@ -404,7 +414,7 @@ export function AssistantPage() {
         <div className="flex min-h-[min(620px,70dvh)] min-w-0 flex-col gap-4 rounded-[20px] bg-bg-canvas p-3 sm:p-5 lg:min-h-[calc(100dvh-80px)] lg:rounded-none lg:px-8">
           <div
             role="log"
-            aria-label="المحادثة"
+            aria-label={tr('المحادثة')}
             aria-live="polite"
             className="flex flex-1 flex-col items-start gap-4"
           >
@@ -424,10 +434,11 @@ export function AssistantPage() {
                 <p className="max-w-[90%] self-end rounded-[20px] rounded-bl-[6px] bg-ink-900 px-4 py-3 text-body break-words text-white">
                   {exchange.question}
                 </p>
-                <article
+                {(exchange.reply || exchange.action) && <article
                   className={`${surface} flex w-full min-w-0 flex-col gap-3 rounded-tr-[6px] p-4`}
                 >
                   <p className="text-body whitespace-pre-wrap break-words">{exchange.reply}</p>
+                  {exchange.planLimited && <Link to="/subscription" className="self-start text-caption-medium text-brand-600 underline">{tr('شوف بريميوم')}</Link>}
                   {exchange.action && (
                     <ActionCard
                       action={exchange.action}
@@ -445,7 +456,7 @@ export function AssistantPage() {
                       onChange={updateAction}
                     />
                   )}
-                </article>
+                </article>}
               </div>
             ))}
           </div>
@@ -464,13 +475,13 @@ export function AssistantPage() {
                 }}
               >
                 <Sparkles className="size-4" aria-hidden />
-                {suggestion}
+                {tr(suggestion)}
               </button>
             ))}
           </div>
           {disabled && (
             <div role="status" className="rounded-field bg-bg-soft p-3 text-caption">
-              خدمة ناصح مش متاحة دلوقتي.{' '}
+              {tr('خدمة ناصح مش متاحة دلوقتي.')}{' '}
               <button
                 type="button"
                 className="underline"
@@ -485,23 +496,22 @@ export function AssistantPage() {
           )}
           {review ? (
             <div className={`${surface} flex flex-col gap-3 p-4`}>
-              <h2 className="text-body-strong">الموافقة على إرسال السؤال</h2>
+              <h2 className="text-body-strong">{tr('الموافقة على إرسال السؤال')}</h2>
               <p className="text-body whitespace-pre-wrap break-words">{draft}</p>
               <p className="text-caption text-ink-600">
-                هيتبعت سؤالك وتاريخ اليوم وملخص الدخل والصرف والمتاح اليوم ومعرّفات وأسماء الحسابات
-                والفئات والعملات وأنواع الفئات إلى Gemini. راجع سؤالك قبل الإرسال.
+                {tr('هيتبعت سؤالك وتاريخ اليوم وملخص الدخل والصرف والمتاح اليوم ومعرّفات وأسماء الحسابات والفئات والعملات وأنواع الفئات إلى مزوّد الذكاء الاصطناعي. راجع سؤالك قبل الإرسال.')}
               </p>
               {context.data ? (
                 <details className="rounded-field bg-bg-soft p-3">
                   <summary className="cursor-pointer text-caption-medium">
-                    معاينة الملخص المالي المرسل
+                    {tr('معاينة الملخص المالي المرسل')}
                   </summary>
                   <div className="mt-3">
                     <Insights data={context.data} />
                   </div>
                 </details>
               ) : (
-                <p className="text-caption text-ink-600">الملخص المالي غير متاح للمعاينة دلوقتي.</p>
+                <p className="text-caption text-ink-600">{tr('الملخص المالي غير متاح للمعاينة دلوقتي.')}</p>
               )}
               <label className="flex items-start gap-2 text-caption">
                 <input
@@ -512,7 +522,7 @@ export function AssistantPage() {
                     setRemember(event.target.checked);
                   }}
                 />
-                احفظ السؤال والإجابة واستخدم آخر محادثات محفوظة كسياق للأسئلة القادمة
+                {tr('احفظ السؤال والإجابة واستخدم آخر محادثات محفوظة كسياق للأسئلة القادمة')}
               </label>
               <label className="flex items-start gap-2 text-caption">
                 <input
@@ -523,7 +533,7 @@ export function AssistantPage() {
                     setConsent(event.target.checked);
                   }}
                 />
-                أوافق على إرسال البيانات دي
+                {tr('أوافق على إرسال البيانات دي')}
               </label>
               <div className="flex flex-wrap gap-2">
                 <Button loading={busy} disabled={!consent || busy} onClick={() => void send()}>

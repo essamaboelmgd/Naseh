@@ -5,19 +5,18 @@ import { Card } from '@/components/ui/Card';
 import { PageError } from '@/components/ui/Alert';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { messageFor } from '@/lib/api/client';
-import { formatDay } from '@/lib/format';
 import { NotificationRows } from './NotificationRows';
 import { useNotificationActions, useNotifications } from './notifications-api';
 
 export function NotificationsPage() {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const query = useNotifications();
   const actions = useNotificationActions();
   if (query.isPending) return <PageSpinner />;
   if (query.isError) return <PageError message={messageFor(query.error)} />;
   const groups = new Map<string, typeof query.data.items>();
   for (const item of query.data.items) {
-    const day = formatDay(item.createdAt);
+    const day = dates.day(item.createdAt);
     groups.set(day, [...(groups.get(day) ?? []), item]);
   }
   return (
@@ -37,7 +36,7 @@ export function NotificationsPage() {
       {groups.size ? (
         [...groups].map(([day, items]) => (
           <section key={day} className="flex flex-col gap-2">
-            <h2 className="text-caption-medium text-ink-600">{day}</h2>
+            <h2 className="text-caption-medium text-ink-600">{tr(day)}</h2>
             <Card className="p-3">
               <NotificationRows items={items} onRead={(id) => actions.read.mutate(id)} />
             </Card>
@@ -47,7 +46,7 @@ export function NotificationsPage() {
         <Card className="p-6 text-caption text-ink-600">{tr('مفيش إشعارات دلوقت')}</Card>
       )}
       {(actions.read.isError || actions.all.isError) && (
-        <PageError message="تعذّر تحديث الإشعارات، جرّب تاني" />
+        <PageError message={tr('تعذّر تحديث الإشعارات، جرّب تاني')} />
       )}
     </div>
   );

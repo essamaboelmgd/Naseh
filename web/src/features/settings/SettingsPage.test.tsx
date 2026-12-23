@@ -97,7 +97,7 @@ describe('settings', () => {
     await user.click(screen.getByRole('radio', { name: 'Dark' }));
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'));
     expect(savePreferences).toHaveBeenNthCalledWith(1, { theme: 'dark' });
-    await user.click(screen.getByRole('radio', { name: 'العربية' }));
+    await user.click(screen.getByRole('radio', { name: 'Arabic' }));
     expect(await screen.findByRole('heading', { name: 'الإعدادات' })).toBeVisible();
     expect(savePreferences).toHaveBeenNthCalledWith(2, { locale: 'ar' });
     await user.click(screen.getByRole('switch', { name: 'اخفي الأرصدة' }));

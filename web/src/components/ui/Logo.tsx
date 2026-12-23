@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { cn } from '@/lib/cn';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 
 export function LogoMark({
   className,
@@ -40,6 +41,7 @@ export function LogoMark({
 
 /** `lockup` is the large form with the latin name under the wordmark, used before sign-in. */
 export function Logo({ className, lockup = false }: { className?: string; lockup?: boolean }) {
+  const { locale } = useTranslation();
   return (
     <span className={cn('inline-flex items-center', lockup ? 'gap-3.5' : 'gap-2.5', className)}>
       <LogoMark className={lockup ? 'size-14' : undefined} />
@@ -50,7 +52,7 @@ export function Logo({ className, lockup = false }: { className?: string; lockup
             lockup ? 'text-[40px]' : 'text-[24px]',
           )}
         >
-          ناصح
+          {locale === 'en' ? 'Naseh' : 'ناصح'}
         </span>
         {lockup && (
           <span dir="ltr" className="text-body tracking-[0.18em] text-ink-600">

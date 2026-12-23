@@ -14,12 +14,12 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-h3">{tr('أهدافك')}</h2>
         <Link to="/goals" className="text-caption-medium text-accent-500">
-          {goals.length > 0 ? '+ هدف' : 'ضيف هدف'}
+          {goals.length > 0 ? tr('+ هدف') : tr('ضيف هدف')}
         </Link>
       </div>
       {goals.length === 0 ? (
         <p className="text-body text-ink-400">
-          صندوق الطوارئ ومقدم العربية ومصيف الساحل: حدّد هدف وتابع وصلت لفين.
+          {tr('صندوق الطوارئ ومقدم العربية ومصيف الساحل: حدّد هدف وتابع وصلت لفين.')}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">

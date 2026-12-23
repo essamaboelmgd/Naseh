@@ -10,7 +10,7 @@ export function BrandPanel() {
   const { t: tr } = useTranslation();
   return (
     <div className="hidden p-4 lg:block">
-      <aside className="relative h-full min-h-[760px] overflow-hidden rounded-[32px] bg-[linear-gradient(140deg,var(--color-brand-400)_0%,var(--color-brand-700)_71%)] text-white">
+      <aside className="theme-light relative h-full min-h-[760px] overflow-hidden rounded-[32px] bg-[linear-gradient(140deg,var(--color-brand-400)_0%,var(--color-brand-700)_71%)] text-white">
         <div
           aria-hidden
           className="absolute -top-[140px] -right-28 size-[520px] rounded-full bg-white/8"

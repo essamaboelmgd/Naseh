@@ -1,5 +1,222 @@
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
+حذف|Delete
+ميزانية|Budget
+راجع الرمز والسعر، واكتب سعر أكبر من صفر.|Check the symbol and enter a price above zero.
+؟|?
+أيوه|Yes
+لأ|No
+من الأدمن|By admin
+دفع|Payment
+رجّع الحساب|Restore account
+أوقف الحساب|Suspend account
+شيل صلاحية الأدمن|Remove admin access
+خليه أدمن|Make admin
+أنهِ الخطة|End plan
+فعّل|Activate
+من حساب|from
+سجّل دين|Record debt
+أكل وطلبات|Food and dining
+سوبرماركت|Groceries
+البيت|Home
+تسوق|Shopping
+صحة|Health
+تعليم|Education
+موبايل ونت|Phone and internet
+هدايا ومناسبات|Gifts and occasions
+مرتب|Salary
+شغل حر|Freelance work
+هدية|Gift
+فاضل للصرف|Left to spend
+دخل اتسجل|Income recorded
+مخصص للأهداف|Allocated to goals
+التزام|Commitment
+سداد|Payment
+حساب|Account
+مفيش معاملات مع|No transactions with
+لسه.|yet.
+من غير تحويل شهري|No monthly contribution
+رصيد بالسالب|Negative balance
+كل الحسابات|All accounts
+كل الفئات|All categories
+العملية|Transaction
+عدّت بـ|Over by
+امسح|Delete
+شوف الكل|View all
+في الشهر|per month
+من غير ميعاد|No deadline
+أول ما تضيف فلوس لهدف هتلاقيها هنا.|Your goal contributions will appear here.
+كشف PDF|PDF statement
+فكّره على واتساب|Remind on WhatsApp
+الصافي:|Net:
+عليه|owes
+الصافي: إنت عليك|Net: you owe
+إجمالي اللي رجّعه|Total repaid
+إجمالي اللي سدّدته|Total you repaid
+إجمالي اللي سلّفته|Total you lent
+إجمالي اللي استلفته|Total you borrowed
+لسه مرجّعش حاجة.|Nothing repaid yet.
+لسه مسدّدتش حاجة.|You haven't repaid anything yet.
+وإدارتها|and manage them
+يستحق|Due
+ضيف هدف|Add goal
+ضيف دفعة|Add payment
++ هدف|+ Goal
+ادفع أو شوف الكل|Pay or view all
+صندوق الطوارئ ومقدم العربية ومصيف الساحل: حدّد هدف وتابع وصلت لفين.|Set a goal, such as an emergency fund or holiday, and track your progress.
+العربية|Arabic
+بدون اسم|Unnamed
+عمليات اتكررت في حساباتك. تابعها عشان تتفكّر قبل ميعادها.|These transactions repeated in your accounts. Follow them for payment reminders.
+تابعها|Follow
+فواتير|Bills
+أقساط|Installments
+مفيش حاجة من النوع ده.|No payments of this type.
+ميزانيات|budgets
+أهداف|goals
+أصول استثمار|investment assets
+بنك للرسايل|bank message senders
+سؤال لناصح في الشهر|questions for Naseh per month
+أسئلة لناصح بلا حد|Unlimited questions for Naseh
+قراية الإيصالات|Receipt scanning
+لحد|Up to
+أفراد|members
+خلصانين|Settled
+خلصان|Settled
+آخر حركة:|Latest activity:
+للجرام|per gram
+عيارات|Karats
+جنيهات دهب|Gold pounds
+شهرياً|monthly
+تستحق|Matures
+عائد ثابت|Fixed yield
+جرام|grams
+آخر تحديث|Last updated
+قديم|Outdated
+عيار|Karat
+معاك|You have
+مفيش معاك منه|You have none
+بعت|Sell
+جديدة|new
+مكررة|duplicates
+بوت تليجرام|Telegram bot
+الربط مش متاح دلوقتي.|Connection is unavailable right now.
+سدّدوا|settled
+قالوا إنهم دفعوا|said they paid
+ملف CSV|CSV file
+ملف PDF أو XLSX|PDF or XLSX file
+ابعت للاستخراج والمراجعة|Extract and review
+التزامات|Commitments
+أقربها|Next:
+مفيش حد بالفلتر ده.|No one matches this filter.
+حوّل|Transfer
+وزّع الحساب على اللي كان معاك، وتابع مين دفع.|Split the bill with everyone and track who paid.
+هتدفع|You'll pay
+تقريبًا|approximately
+اتدفع من التزامات الشهر|Paid toward this month's commitments
+دفعت|Paid
+سبت|Sat
+حد|Sun
+اتنين|Mon
+تلات|Tue
+أربع|Wed
+خميس|Thu
+جمعة|Fri
+دفعة بمجموع|payments totaling
+ميزانيات بلا حد|Unlimited budgets
+أهداف بلا حد|Unlimited goals
+أصول استثمار بلا حد|Unlimited investments
+كل البنوك والمحافظ|All banks and wallets
+استيراد كشوف الحساب|Import statements
+تصدير Excel وPDF|Export Excel and PDF
+العيلة بلا حد|Unlimited family members
+ضروريات / رغبات / ادخار|Essentials / wants / savings
+جرام عيار 24|24 karat gram
+نشط|Active
+موقوف|Suspended
+عدّيت حد الميزانية|You exceeded your budget
+قربت من حد الميزانية|You're nearing your budget limit
+السعر وصل للحد اللي حددته|The price reached your alert level
+تذكير بموعد الدفعة|Payment due reminder
+عندك موعد النهارده|You have an appointment today
+ده التذكير اللي طلبته|Here's the reminder you requested
+بـ|by
+من الميزانية|of the budget
+يعني|That's
+أكيد؟ هتتمسح نهائي|Confirm permanent deletion?
+امسح الميزانية|Delete budget
+عديت الحد بـ|Over budget by
+ضيف الميزانية|Add budget
+مثلاً: الأكل|For example: food
+نبّهني لما أوصل لـ|Alert me when I reach
+الباقي|Other
+من الحد|of the limit
+محافظ|Wallets
+الهدف|Target
+ادخر|Save
+أول ما تقبض|as soon as you get paid
+ضروريات|Essentials
+رغبات|Wants
+ادخار واستثمار|Savings and investments
+سداد ديون|Debt repayment
+إيجار، فواتير، مواصلات، أكل البيت|Rent, bills, transport, groceries
+خروج، طلبات، تسوق، اشتراكات|Dining out, delivery, shopping, subscriptions
+طوارئ، أهداف، شهادات|Emergency fund, goals, certificates
+دهب، صناديق، شهادات، أسهم|Gold, funds, certificates, stocks
+أقساط وسلف عليك|Installments and loans you owe
+الادخار|Savings
+الطوارئ|Emergency fund
+الالتزامات|Commitments
+ادخر الأول|Pay yourself first
+من غير حد|No limit
+كشف الحساب الجاي|Next statement
+المبلغ المستخدم|Used
+من حد|Limit
+لسه متحددش|Not set yet
+الكشف|Statement
+رصيدك في آخر 6 شهور|Your balance over 6 months
+هتشوف هنا رصيدك كان بيطلع وينزل إزاي شهر بشهر.|Monthly balance history will appear here.
+صرفت من ميزانية|Spent from the budget for
+يومي: تقدر تصرف|Daily: you can spend
+لحد آخر الشهر|until the end of the month
+هتنتهي في|Ends on
+التجربة بتخلص في|Trial ends on
+بتتجدد في|Renews on
+أيام|days left
+ابدأ ببلاش|Start free
+مصروف مقترح|Suggested expense
+دخل مقترح|Suggested income
+الفئة:|Category:
+اتسجلت العملية|Transaction recorded
+المحادثات الأخيرة|Recent conversations
+تعذّر تحميل السجل.|Could not load conversation history.
+أكّد مسح السجل|Confirm clearing history
+المحادثة|Conversation
+مصروفي الفترة دي كام؟|How much have I spent recently?
+دخلي الفترة دي كام؟|How much have I earned recently?
+متاحلي أصرف كام النهارده؟|How much can I spend today?
+خدمة ناصح مش متاحة دلوقتي.|Ask Naseh is unavailable right now.
+الموافقة على إرسال السؤال|Approve sending your question
+هيتبعت سؤالك وتاريخ اليوم وملخص الدخل والصرف والمتاح اليوم ومعرّفات وأسماء الحسابات والفئات والعملات وأنواع الفئات إلى مزوّد الذكاء الاصطناعي. راجع سؤالك قبل الإرسال.|Your question, today's date, income, spending, available amount, and account and category details will be sent to the AI provider. Review your question before sending.
+معاينة الملخص المالي المرسل|Preview the financial summary sent
+الملخص المالي غير متاح للمعاينة دلوقتي.|The financial summary cannot be previewed right now.
+احفظ السؤال والإجابة واستخدم آخر محادثات محفوظة كسياق للأسئلة القادمة|Save this question and answer and use recent saved conversations for future questions
+أوافق على إرسال البيانات دي|I agree to send this data
+بريميوم|Premium
+وفّر|Save
+ج.م|EGP
+جرّب 7 أيام ببلاش|Try 7 days free
+كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.|All Naseh features are free. Premium is for AI only.
+كل مميزات ناصح مجانًا|All Naseh features for free
+اسأل ناصح بلا حدود|Unlimited Ask Naseh
+قراءة الإيصالات بالذكاء الاصطناعي|AI receipt reading
+تسجيل صوتي بالذكاء الاصطناعي|AI voice recording
+باقي مميزات ناصح مجانية للكل|All other Naseh features are free for everyone
+اسأل ناصح متاح مع بريميوم.|Ask Naseh is available with Premium.
+شوف بريميوم|See Premium
+سجّل العمليات من رسايل البنك تلقائيًا|Record bank messages automatically
+شغّله من تطبيق أندرويد|Turn it on in the Android app
+بنك|bank
+تعذر التحميل|Could not load
 منتج عائد|Yield product
 كل يوم|Every day
 أنواع الاستثمار|Investment types
@@ -1014,6 +1231,21 @@ const copy = `
 اختار|Select
 ج.م|EGP
 ر.س|SAR
+قايمة الانتظار|Waitlist
+انضم لقايمة الانتظار|Join the waitlist
+الإيميل (اختياري)|Email (optional)
+اتسجلت في القايمة|You are on the list
+ترتيبك|Your position
+هنبعتلك أول ما نفتح.|We will message you as soon as we open.
+ناصح هيفتح قريب|Naseh opens soon
+سجّل بياناتك في قايمة الانتظار وهنبعتلك أول ما نفتح.|Leave your details on the waitlist and we will message you as soon as we open.
+عندك حساب؟|Already have an account?
+في القايمة|on the list
+تصدير CSV|Export CSV
+القايمة فاضية لسه.|The waitlist is empty so far.
+المصدر|Source
+ويب|Web
+ناصح لسه في مرحلة قايمة الانتظار. سجّل في القايمة وهنبعتلك أول ما نفتح.|Naseh is still on a waitlist. Join the list and we will message you as soon as we open.
 `;
 
 export const english: Readonly<Record<string, string>> = Object.fromEntries(

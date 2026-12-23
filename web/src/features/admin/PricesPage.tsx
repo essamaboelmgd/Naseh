@@ -60,7 +60,7 @@ export function PricesPage() {
             <Select
               label={translateCopy('نوع الأصل')}
               value={kind}
-              options={kinds}
+              options={kinds.map((entry) => ({ ...entry, label: translateCopy(entry.label) }))}
               onChange={(event) => {
                 const next = event.target.value as EntryKind;
                 setKind(next);
@@ -75,8 +75,8 @@ export function PricesPage() {
                 label={translateCopy('وحدة الدهب')}
                 value={symbol}
                 options={[
-                  { value: '24', label: 'جرام عيار 24' },
-                  { value: 'POUND', label: 'جنيه دهب' },
+                  { value: '24', label: translateCopy('جرام عيار 24') },
+                  { value: 'POUND', label: translateCopy('جنيه دهب') },
                 ]}
                 onChange={(event) => setSymbol(event.target.value)}
               />

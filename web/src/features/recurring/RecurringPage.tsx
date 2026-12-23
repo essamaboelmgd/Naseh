@@ -16,7 +16,7 @@ import {
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { messageFor, type Recurring } from '@/lib/api/client';
 import { monthEnd, monthStart } from '@/lib/date-key';
-import { formatCount, formatMonthName } from '@/lib/format';
+import { formatCount } from '@/lib/format';
 import { MonthCalendar } from './MonthCalendar';
 import { RecurringDialog } from './RecurringDialog';
 import { RecurringHero, DayStrip, RecurringRows } from './RecurringPhone';
@@ -41,7 +41,7 @@ const UPCOMING_SHOWN = 4;
 const PHONE_UPCOMING_SHOWN = 5;
 
 export function RecurringPage() {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const now = new Date();
   const recurring = useRecurringList();
   const suggestions = useRecurringSuggestions();
@@ -61,7 +61,7 @@ export function RecurringPage() {
     .filter((item) => item.status !== 'FINISHED')
     .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
   const visible = tab === 'ALL' ? items : items.filter((item) => item.kind === tab);
-  const month = formatMonthName(now.toISOString());
+  const month = dates.monthName(now.toISOString());
   const add = () => {
     setDialog({});
   };
@@ -161,10 +161,10 @@ export function RecurringPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-h2">{tr('كل المدفوعات')}</h2>
-                <Segmented label={tr('النوع')} value={tab} onChange={setTab} options={TABS} />
+                <Segmented label={tr('النوع')} value={tab} onChange={setTab} options={TABS.map((option) => ({ ...option, label: tr(option.label) }))} />
               </div>
               {visible.length === 0 ? (
-                <Card className="p-6 text-body text-ink-600">مفيش حاجة من النوع ده.</Card>
+                <Card className="p-6 text-body text-ink-600">{tr('مفيش حاجة من النوع ده.')}</Card>
               ) : (
                 groupRecurring(visible).map((group) => (
                   <section key={group.key} className="flex flex-col gap-3">

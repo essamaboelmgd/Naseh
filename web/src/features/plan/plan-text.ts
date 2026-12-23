@@ -1,5 +1,6 @@
 import type { FinancialPlan, HealthComponent } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
+import type { Locale } from '@/lib/i18n/translations';
 
 export type Strategy = FinancialPlan['settings']['strategy'];
 export type BucketKey = FinancialPlan['buckets'][number]['key'];
@@ -43,16 +44,16 @@ export const splitLabel = (split: { essentials: number; wants: number; savings: 
   `${formatCount(split.essentials)} / ${formatCount(split.wants)} / ${formatCount(split.savings)}`;
 
 /** The value of a pillar as the design writes it: "20%" or "1.5 شهر". */
-export function componentValue(component: HealthComponent) {
+export function componentValue(component: HealthComponent, locale: Locale = 'ar') {
   if (component.value === null) return '—';
   const rounded = Math.round(component.value * 10) / 10;
-  return component.unit === 'PERCENT' ? `${formatCount(rounded)}%` : `${formatCount(rounded)} شهر`;
+  return component.unit === 'PERCENT' ? `${formatCount(rounded)}%` : `${formatCount(rounded)} ${locale === 'en' ? 'months' : 'شهر'}`;
 }
 
-export const componentTarget = (component: HealthComponent) =>
+export const componentTarget = (component: HealthComponent, locale: Locale = 'ar') =>
   component.unit === 'PERCENT'
     ? `${formatCount(component.target)}%`
-    : `${formatCount(component.target)} شهور`;
+    : `${formatCount(component.target)} ${locale === 'en' ? 'months' : 'شهور'}`;
 
 export const STATUS_TEXT: Record<HealthComponent['status'], string> = {
   GOOD: 'text-brand-600',
@@ -76,7 +77,7 @@ export const BAND_COLORS = [
   'bg-brand-600',
 ] as const;
 
-export const deltaText = (delta: number | null) =>
+export const deltaText = (delta: number | null, locale: Locale = 'ar') =>
   delta === null || delta === 0
     ? null
-    : `${delta > 0 ? '+' : '−'}${formatCount(Math.abs(delta))} من الشهر اللي فات`;
+    : `${delta > 0 ? '+' : '−'}${formatCount(Math.abs(delta))} ${locale === 'en' ? 'from last month' : 'من الشهر اللي فات'}`;

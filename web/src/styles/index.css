@@ -48,6 +48,17 @@ html[data-theme='dark'] {
   --color-sky-100: #203847;
 }
 
+/* Brand illustrations keep the light palette in dark mode, as in the design. */
+html[data-theme='dark'] .theme-light {
+  color-scheme: light;
+  --color-bg-soft: #f1f4f3;
+  --color-ink-900: #0e1116;
+  --color-ink-800: #2a2f37;
+  --color-ink-600: #6b7380;
+  --color-brand-600: #08854f;
+  --color-brand-700: #067a47;
+}
+
 html[data-theme='dark'] .bg-ink-900 {
   background-color: #253036;
 }
@@ -58,6 +69,33 @@ html[data-theme='dark'] .bg-brand-500.text-white {
 
 html[data-theme='dark'] .bg-brand-500.text-white:hover {
   color: #10251c;
+}
+
+html[data-theme='dark'] [data-field] > div {
+  background-color: #253036 !important;
+  color: #f0f4f2;
+}
+
+html[data-theme='dark'] [data-field] > div:focus-within {
+  background-color: #192125 !important;
+}
+
+html[data-theme='dark'] [data-field] input,
+html[data-theme='dark'] [data-field] select {
+  color: #f0f4f2 !important;
+}
+
+html[data-theme='dark'] [role='radiogroup'] button[aria-checked='true'] {
+  background-color: #344840 !important;
+  color: #f0f4f2 !important;
+}
+
+html[data-theme='dark'] [role='radiogroup'] button[aria-checked='false'] {
+  color: #bdcbc4 !important;
+}
+
+html[data-theme='dark'] button:disabled {
+  opacity: .75;
 }
 
 @layer base {

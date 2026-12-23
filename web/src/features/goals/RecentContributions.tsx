@@ -19,7 +19,7 @@ export function RecentContributions({ items }: { items: RecentGoalContribution[]
     <Card className="flex min-w-0 flex-col gap-4 p-5">
       <SectionHeader title={tr('آخر إيداعات في الأهداف')} action={null} />
       {items.length === 0 ? (
-        <p className="text-body text-ink-600">أول ما تضيف فلوس لهدف هتلاقيها هنا.</p>
+        <p className="text-body text-ink-600">{tr('أول ما تضيف فلوس لهدف هتلاقيها هنا.')}</p>
       ) : (
         <ul className="flex flex-col gap-3.5">
           {items.map((entry) => (

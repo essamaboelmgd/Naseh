@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate, Outlet } from 'react-router';
 import { AdminShell, NotFound, UserShell } from './shells';
 import { PublicOnly, RequireAdmin, RequireAuth, RequireOnboarded } from '@/features/auth/guards';
 import { OnboardingPage } from '@/features/auth/OnboardingPage';
-import { SignInPage } from '@/features/auth/SignInPage';
+import { SignInEntry } from '@/features/waitlist/SignInEntry';
 import { ComingSoonPage } from '@/features/soon/ComingSoonPage';
 import { SOON_TOPICS } from '@/features/soon/topics';
 import type { PublicInfoKind } from '@/features/public-info';
@@ -25,7 +25,7 @@ export const router = createBrowserRouter([
     path: '/signin',
     element: (
       <PublicOnly>
-        <SignInPage />
+        <SignInEntry />
       </PublicOnly>
     ),
   },
@@ -319,6 +319,12 @@ export const router = createBrowserRouter([
             path: 'investment-types',
             lazy: async () => ({
               Component: (await import('@/features/admin/InvestmentTypesPage')).InvestmentTypesPage,
+            }),
+          },
+          {
+            path: 'waitlist',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/WaitlistAdminPage')).WaitlistAdminPage,
             }),
           },
           {

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { messageFor, type Subscription } from '@/lib/api/client';
-import { daysUntil, formatDate } from '@/lib/format';
+import { daysUntil } from '@/lib/format';
 import { useSubscriptionAction } from './hooks';
 import { PLAN_NAMES } from './plan-copy';
 
@@ -17,7 +17,7 @@ export function SubscriptionCard({
   subscription: Subscription;
   compact?: boolean;
 }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates, locale } = useTranslation();
   const trial = useSubscriptionAction('trial');
   const paid = subscription.planCode !== 'FREE';
 
@@ -35,7 +35,7 @@ export function SubscriptionCard({
               <p className={`text-caption ${paid ? 'text-white/60' : 'text-ink-600'}`}>
                 {tr('خطتك الحالية')}
               </p>
-              <p className="text-h2">{PLAN_NAMES[subscription.planCode]}</p>
+              <p className="text-h2">{tr(PLAN_NAMES[subscription.planCode])}</p>
             </div>
           </div>
           <StatusBadge subscription={subscription} />
@@ -44,13 +44,15 @@ export function SubscriptionCard({
         {subscription.currentPeriodEnd && (
           <p className={`text-body ${paid ? 'text-white/75' : 'text-ink-600'}`}>
             {subscription.cancelAtPeriodEnd
-              ? 'هتنتهي في '
+              ? tr('هتنتهي في')
               : subscription.status === 'TRIALING'
-                ? 'التجربة بتخلص في '
-                : 'بتتجدد في '}
-            {formatDate(subscription.currentPeriodEnd)}
+                ? tr('التجربة بتخلص في')
+                : tr('بتتجدد في')}{' '}
+            {dates.date(subscription.currentPeriodEnd)}
             {subscription.status === 'TRIALING' &&
-              ` · فاضل ${daysUntil(subscription.currentPeriodEnd)} أيام`}
+              (locale === 'en'
+                ? ` · ${daysUntil(subscription.currentPeriodEnd)} ${tr('أيام')}`
+                : ` · ${tr('فاضل')} ${daysUntil(subscription.currentPeriodEnd)} ${tr('أيام')}`)}
           </p>
         )}
 

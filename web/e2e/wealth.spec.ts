@@ -41,7 +41,7 @@ async function addAsset(page: Page, kind: string, fields: Record<string, string>
   await expect(dialog).toBeHidden();
 }
 
-test('net worth, gold, a stock, a sale, an alert and the free limit', async ({
+test('net worth, gold, a stock, a sale, an alert and no free limit', async ({
   page,
   request,
 }, info) => {
@@ -104,10 +104,10 @@ test('net worth, gold, a stock, a sale, an alert and the free limit', async ({
     await addAsset(page, 'أصل تاني', { الاسم: name, 'قيمته دلوقتي': '100000' });
   }
   await page.getByRole('button', { name: 'ضيف أصل' }).first().click();
-  const over = page.getByRole('dialog');
-  await addAssetAttempt(over);
-  await expect(over.getByRole('link', { name: 'شوف الخطط' })).toBeVisible();
-  await snapshot(page, 'holdings-limit', project);
+  const fourth = page.getByRole('dialog');
+  await addAssetAttempt(fourth);
+  await expect(fourth).toBeHidden();
+  await snapshot(page, 'holdings-unlimited', project);
 });
 
 async function addAssetAttempt(dialog: ReturnType<Page['getByRole']>) {

@@ -1,5 +1,7 @@
 import {
   getCapture,
+  getCaptureSmsSettings,
+  putCaptureSmsAutoRecord,
   postCaptureByIdConfirm,
   postCaptureByIdDismiss,
   postCaptureImport,
@@ -25,4 +27,6 @@ export const captureApi = {
   previewSms: (body: SmsPreviewInput) => unwrap(postCaptureSmsPreview({ body })),
   statement: (body: CaptureStatement) => unwrap(postCaptureStatement({ body })),
   extract: (body: StatementExtractInput) => unwrap(postCaptureStatementExtract({ body })),
+  smsSettings: () => unwrap(getCaptureSmsSettings()),
+  setSmsAutoRecord: (enabled: boolean) => unwrap(putCaptureSmsAutoRecord({ body: { enabled } })),
 };

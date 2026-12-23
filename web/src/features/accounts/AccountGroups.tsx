@@ -20,7 +20,7 @@ interface AccountGroupsProps {
 
 /** The phone's list: one card per kind of account, with the kind's total above it. */
 export function AccountGroups({ accounts, byKind, currency }: AccountGroupsProps) {
-  const { t: tr } = useTranslation();
+  const { t: tr, currency: currencyName } = useTranslation();
   const balance = useBalanceFormatter();
   const groups = (Object.keys(ACCOUNT_GROUP_LABEL) as Account['kind'][])
     .map((kind) => ({ kind, items: accounts.filter((account) => account.kind === kind) }))
@@ -40,7 +40,7 @@ export function AccountGroups({ accounts, byKind, currency }: AccountGroupsProps
               <h2 id={`group-${group.kind}`}>{tr(ACCOUNT_GROUP_LABEL[group.kind])}</h2>
               {total !== undefined && (
                 <span className="tabular">
-                  {balance(total)} {currencyLabel(currency)}
+                  {balance(total)} {currencyName(currency)}
                 </span>
               )}
             </div>

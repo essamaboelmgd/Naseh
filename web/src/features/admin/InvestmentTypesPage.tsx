@@ -68,15 +68,17 @@ export function InvestmentTypesPage() {
 }
 
 function TypeRow({ type, onEdit }: { type: InvestmentType; onEdit: () => void }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const update = useUpdateInvestmentType();
   return (
     <div className="flex flex-wrap items-center gap-3 p-4">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-body-strong text-ink-900">{type.nameAr}</span>
-        <span dir="ltr" className="text-caption text-ink-600">
-          {type.nameEn}
-        </span>
+        <span className="text-body-strong text-ink-900">{locale === 'en' ? type.nameEn : type.nameAr}</span>
+        {locale !== 'en' && (
+          <span dir="ltr" className="text-caption text-ink-600">
+            {type.nameEn}
+          </span>
+        )}
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge>{t(KIND_LABELS[type.kind])}</Badge>
           {type.defaultAnnualRateBp !== null && (
@@ -96,7 +98,7 @@ function TypeRow({ type, onEdit }: { type: InvestmentType; onEdit: () => void })
         {t('عدّل')}
       </Button>
       <Toggle
-        label={type.nameAr}
+        label={locale === 'en' ? type.nameEn : type.nameAr}
         checked={type.active}
         disabled={update.isPending}
         onChange={(active) => {

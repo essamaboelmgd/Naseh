@@ -1,6 +1,7 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { SectionHeader } from '@/features/home/SectionHeader';
+import { categoryLabel } from '@/features/finance/labels';
 import type { Dashboard } from '@/lib/api/client';
 import { formatAmount, formatCount } from '@/lib/format';
 
@@ -25,6 +26,7 @@ interface Slice {
   name: string;
   total: number;
   percent: number;
+  categoryKey?: string | null;
 }
 
 /** The biggest categories by name, everything else together as «الباقي». */
@@ -34,6 +36,7 @@ function slicesOf(dashboard: Dashboard): Slice[] {
     .map(({ category, total, share }) => ({
       key: category.id,
       name: category.name,
+      categoryKey: category.key,
       total,
       percent: share,
     }));
@@ -44,7 +47,7 @@ function slicesOf(dashboard: Dashboard): Slice[] {
 }
 
 export function SpendDonut({ dashboard, month }: { dashboard: Dashboard; month: string }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const slices = slicesOf(dashboard);
   const arcs = slices.reduce<{ slice: Slice; length: number; offset: number }[]>((acc, slice) => {
     const last = acc[acc.length - 1];
@@ -88,7 +91,7 @@ export function SpendDonut({ dashboard, month }: { dashboard: Dashboard; month: 
                   className="size-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: SLICE_COLORS[index] }}
                 />
-                <span className="min-w-0 flex-1 truncate text-body">{slice.name}</span>
+                <span className="min-w-0 flex-1 truncate text-body">{slice.key === 'rest' ? tr(slice.name) : categoryLabel({ key: slice.categoryKey ?? null, name: slice.name }, locale)}</span>
                 <span dir="ltr" className="tabular text-body-strong">
                   {formatAmount(slice.total)} · {formatCount(Math.round(slice.percent))}%
                 </span>

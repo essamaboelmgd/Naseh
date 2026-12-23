@@ -12,9 +12,8 @@ import {
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/cn';
-import { formatAmount, formatDayMonth } from '@/lib/format';
+import { formatAmount } from '@/lib/format';
 import type { FinancialPlan } from '@/lib/api/client';
-import { formatKey } from '@/lib/date-key';
 import type { Timeline } from './plan-text';
 
 const DEFAULT_TITLE: Record<Timeline['type'], string> = {
@@ -58,14 +57,14 @@ function Dot({ item }: { item: Timeline }) {
 }
 
 export function TimelineCard({ plan }: { plan: FinancialPlan }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const items = plan.timeline;
   return (
     <Card className="flex min-w-0 flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-h3">{tr('شهرك من يوم القبض')}</h2>
         <span className="text-caption-medium text-brand-600">
-          {formatKey(plan.period.start.slice(0, 10))} ← {formatKey(plan.period.end.slice(0, 10))}
+          {dates.key(plan.period.start.slice(0, 10))} ← {dates.key(plan.period.end.slice(0, 10))}
         </span>
       </div>
       <ol className="flex gap-0 overflow-x-auto pb-1">
@@ -87,7 +86,7 @@ export function TimelineCard({ plan }: { plan: FinancialPlan }) {
                 )}
               </div>
               <span className="text-caption text-ink-600">
-                {item.date ? formatDayMonth(item.date) : ''}
+                {item.date ? dates.dayMonth(item.date) : ''}
               </span>
               <span className="text-body-strong">
                 {item.type === 'INCOME' && item.status === 'EXPECTED'
@@ -102,7 +101,7 @@ export function TimelineCard({ plan }: { plan: FinancialPlan }) {
                 )}
               >
                 {item.amount > 0 ? '+ ' : item.amount < 0 ? '− ' : ''}
-                {formatAmount(Math.abs(item.amount))} ج.م
+                {formatAmount(Math.abs(item.amount))} {tr('ج.م')}
               </span>
             </li>
           );

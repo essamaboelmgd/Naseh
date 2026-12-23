@@ -71,7 +71,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
             {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {budget ? tr('احفظ') : 'ضيف الميزانية'}
+            {budget ? tr('احفظ') : tr('ضيف الميزانية')}
           </Button>
         </>
       }
@@ -86,7 +86,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
       >
         <Input
           label={tr('اسم الميزانية')}
-          placeholder="مثلاً: الأكل"
+          placeholder={tr('مثلاً: الأكل')}
           value={state.name}
           error={errors.name}
           maxLength={40}
@@ -98,7 +98,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
           label={tr('الحد الأقصى')}
           inputMode="decimal"
           placeholder="0"
-          addon="ج.م"
+          addon={tr('ج.م')}
           value={state.amount}
           error={errors.amount}
           onChange={(event) => {
@@ -111,7 +111,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
           onChange={(period) => {
             set('period', period);
           }}
-          options={PERIODS}
+          options={PERIODS.map((period) => ({ ...period, label: tr(period.label) }))}
         />
         <CategoryMultiPicker
           categories={choices}
@@ -122,7 +122,7 @@ export function BudgetDialog({ budget, categoryId, onClose }: BudgetDialogProps)
           }}
         />
         <Input
-          label="نبّهني لما أوصل لـ"
+          label={tr('نبّهني لما أوصل لـ')}
           inputMode="numeric"
           addon="%"
           value={state.alertPercent}

@@ -4,9 +4,8 @@ import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { useTransactions } from '@/features/finance/hooks';
 import { IconBadge } from '@/features/finance/icons';
-import { currencyLabel } from '@/features/finance/labels';
 import type { Transaction } from '@/lib/api/client';
-import { formatAmount, formatDayMonth } from '@/lib/format';
+import { formatAmount } from '@/lib/format';
 
 export function TransfersPanel() {
   const { t: tr } = useTranslation();
@@ -30,16 +29,17 @@ export function TransfersPanel() {
 }
 
 function Row({ transfer }: { transfer: Transaction }) {
-  const money = (value: number) => `${formatAmount(value)} ${currencyLabel(transfer.currency)}`;
+  const { t: tr, dates, currency } = useTranslation();
+  const money = (value: number) => `${formatAmount(value)} ${currency(transfer.currency)}`;
   return (
     <div className="flex items-center gap-3 py-2">
       <IconBadge icon={ArrowLeftRight} tone="gray" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-body-strong">
-          {transfer.title ?? `من ${transfer.account.name} لـ ${transfer.toAccount?.name ?? ''}`}
+          {transfer.title ?? `${tr('من')} ${transfer.account.name} ${tr('إلى')} ${transfer.toAccount?.name ?? ''}`}
         </span>
         <span className="truncate text-caption text-ink-600">
-          {formatDayMonth(transfer.occurredAt)} · رسوم {formatAmount(transfer.fee)}
+          {dates.dayMonth(transfer.occurredAt)} · {tr('رسوم')} {formatAmount(transfer.fee)}
         </span>
       </span>
       <span className="tabular text-body-strong text-ink-600">{money(transfer.amount)}</span>

@@ -4,7 +4,9 @@ import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { AssetTile } from '@/features/holdings/AssetTile';
 import type { NetWorth, NetWorthLiability } from '@/lib/api/client';
-import { formatCount, formatDayMonth } from '@/lib/format';
+import { formatCount } from '@/lib/format';
+import { localizedDates } from '@/lib/i18n/dates';
+import { translate, type Locale } from '@/lib/i18n/translations';
 import { useBalanceFormatter } from '@/features/settings/preferences';
 import { INSTALLMENT_NOUN, countNoun } from '@/lib/plural';
 
@@ -15,24 +17,24 @@ const ICON: Record<NetWorthLiability['kind'], LucideIcon> = {
   INSTALLMENT: Car,
 };
 
-function liabilitySubtitle(item: NetWorthLiability) {
+function liabilitySubtitle(item: NetWorthLiability, locale: Locale) {
   const progress =
     item.paidCount !== null && item.totalCount !== null
-      ? `${formatCount(item.paidCount)} من ${countNoun(item.totalCount, INSTALLMENT_NOUN)}`
+      ? locale === 'en' ? `${formatCount(item.paidCount)} of ${formatCount(item.totalCount)} installments` : `${formatCount(item.paidCount)} من ${countNoun(item.totalCount, INSTALLMENT_NOUN)}`
       : null;
   const parts: (string | null)[] = (() => {
     switch (item.kind) {
       case 'INSTALLMENT':
-        return [progress ?? 'قسط'];
+        return [progress ?? translate(locale, 'قسط')];
       case 'DEBT':
-        return [item.personName ?? 'دين', progress];
+        return [item.personName ?? translate(locale, 'دين'), progress];
       case 'CREDIT_CARD':
         return [
-          item.last4 ? `*** ${item.last4}` : 'كارت ائتمان',
-          item.dueDate ? `يستحق ${formatDayMonth(item.dueDate)}` : null,
+          item.last4 ? `*** ${item.last4}` : translate(locale, 'كارت ائتمان'),
+          item.dueDate ? `${translate(locale, 'يستحق')} ${localizedDates(locale).dayMonth(item.dueDate)}` : null,
         ];
       default:
-        return ['رصيد بالسالب', item.last4 ? `*** ${item.last4}` : null];
+        return [translate(locale, 'رصيد بالسالب'), item.last4 ? `*** ${item.last4}` : null];
     }
   })();
   return parts.filter(Boolean).join(' · ');
@@ -52,7 +54,7 @@ export function LiabilityRows({
   currency: string;
 }) {
   const balance = useBalanceFormatter();
-  const { currency: currencyLabel } = useTranslation();
+  const { currency: currencyLabel, locale } = useTranslation();
   return (
     <>
       {items.map((item) => (
@@ -64,7 +66,7 @@ export function LiabilityRows({
           <AssetTile icon={ICON[item.kind]} tone="gray" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-body-strong">{item.name}</span>
-            <span className="truncate text-caption text-ink-600">{liabilitySubtitle(item)}</span>
+            <span className="truncate text-caption text-ink-600">{liabilitySubtitle(item, locale)}</span>
           </span>
           <span className="tabular text-body-strong whitespace-nowrap text-danger-500">
             − {balance(item.amount)} {currencyLabel(currency)}

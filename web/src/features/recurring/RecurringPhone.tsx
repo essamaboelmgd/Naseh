@@ -31,7 +31,7 @@ export function RecurringHero({
   return (
     <Card className="flex flex-col items-start gap-2.5 p-[18px]">
       <div className="flex w-full items-center justify-between gap-3">
-        <p className="text-body text-ink-600">هتدفع {month} تقريبًا</p>
+        <p className="text-body text-ink-600">{tr('هتدفع')} {month} {tr('تقريبًا')}</p>
         {soon > 0 && (
           <Badge tone="warning" className="gap-1">
             <Clock aria-hidden />
@@ -43,7 +43,7 @@ export function RecurringHero({
       <Money value={monthly} size="l" className="gap-1.5" />
       <div
         role="progressbar"
-        aria-label="اتدفع من التزامات الشهر"
+        aria-label={tr('اتدفع من التزامات الشهر')}
         aria-valuemin={0}
         aria-valuemax={monthly}
         aria-valuenow={Math.min(paid, monthly)}
@@ -55,7 +55,7 @@ export function RecurringHero({
         />
       </div>
       <p className="tabular text-caption text-ink-600">
-        دفعت {formatAmount(paid)}
+        {tr('دفعت')} {formatAmount(paid)}
         {tr('من')} {formatAmount(monthly)}
       </p>
     </Card>
@@ -64,6 +64,7 @@ export function RecurringHero({
 
 /** The next seven days, a dot under each one with something to pay. */
 export function DayStrip({ calendar }: { calendar: RecurringCalendar | undefined }) {
+  const { dates, locale } = useTranslation();
   const today = todayKey();
   const busy = new Set((calendar?.items ?? []).map((entry) => entry.date));
   return (
@@ -82,7 +83,7 @@ export function DayStrip({ calendar }: { calendar: RecurringCalendar | undefined
             )}
           >
             <span className={cn('text-micro', index === 0 ? 'text-white/85' : 'text-ink-600')}>
-              {WEEKDAY_NAMES[date.getDay()]}
+              {locale === 'en' ? dates.weekday(date.toISOString()).split(',')[0] : WEEKDAY_NAMES[date.getDay()]}
             </span>
             <span className="tabular text-h3">{formatCount(date.getDate())}</span>
             <span
@@ -106,16 +107,16 @@ const FREQUENCY_SHORT: Record<Recurring['frequency'], string> = {
   YEARLY: 'سنوي',
 };
 
-function subtitle(item: Recurring) {
-  const day = `يوم ${formatCount(fromDateKey(item.nextDueDate).getDate())}`;
+function subtitle(item: Recurring, tr: (text: string) => string) {
+  const day = `${tr('يوم')} ${formatCount(fromDateKey(item.nextDueDate).getDate())}`;
   if (item.installment && item.totalInstallments) {
     return `${installmentText(item.installment, item.totalInstallments)} · ${day}`;
   }
-  return `${item.kind === 'SUBSCRIPTION' ? 'اشتراك' : FREQUENCY_SHORT[item.frequency]} · ${day}`;
+  return `${tr(item.kind === 'SUBSCRIPTION' ? 'اشتراك' : FREQUENCY_SHORT[item.frequency])} · ${day}`;
 }
 
 export function RecurringRows({ items }: { items: readonly Recurring[] }) {
-  const { locale: uiLocale } = useTranslation();
+  const { locale: uiLocale, t: tr } = useTranslation();
   return (
     <Card className="p-4">
       <ul className="flex flex-col gap-4">
@@ -125,7 +126,7 @@ export function RecurringRows({ items }: { items: readonly Recurring[] }) {
               <IconBadge icon={KIND_ICON[item.kind]} tone={KIND_TONE[item.kind]} />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-body-strong">{item.name}</span>
-                <span className="truncate text-caption text-ink-600">{subtitle(item)}</span>
+                <span className="truncate text-caption text-ink-600">{subtitle(item, tr)}</span>
               </div>
               <div className="flex flex-col items-end gap-1">
                 <Money value={item.amount} currency={item.currency} />

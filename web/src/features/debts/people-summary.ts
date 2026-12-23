@@ -1,5 +1,7 @@
 import type { Debt, Person } from '@/lib/api/client';
 import { formatAmount, formatCount, formatRelativeDay } from '@/lib/format';
+import { localizedDates } from '@/lib/i18n/dates';
+import type { Locale } from '@/lib/i18n/translations';
 
 export type PeopleFilter = 'ALL' | 'LENT' | 'BORROWED' | 'SETTLED';
 
@@ -28,9 +30,10 @@ export function sortPeople(people: readonly Person[], latest: ReadonlyMap<string
 }
 
 /** "+ 2,500 ج.م", "− 1,200 ج.م" or "0 ج.م", the way the design writes a balance. */
-export function signedBalance(net: number) {
-  if (net === 0) return '0 ج.م';
-  return `${net > 0 ? '+' : '−'} ${formatAmount(Math.abs(net))} ج.م`;
+export function signedBalance(net: number, locale: Locale = 'ar') {
+  const currency = locale === 'en' ? 'EGP' : 'ج.م';
+  if (net === 0) return `0 ${currency}`;
+  return `${net > 0 ? '+' : '−'} ${formatAmount(Math.abs(net))} ${currency}`;
 }
 
 /** The debt that moved most recently for each person. */
@@ -43,17 +46,18 @@ export function latestDebtByPerson(debts: readonly Debt[]) {
   return latest;
 }
 
-export function lastMovement(person: Person, latest: Debt | undefined) {
-  if (person.debtCount === 0 || !latest) return 'مفيش ديون';
-  if (person.balance.net === 0) return 'خلصانين ✓';
-  return `${latest.title} · ${formatRelativeDay(latest.occurredAt)}`;
+export function lastMovement(person: Person, latest: Debt | undefined, locale: Locale = 'ar') {
+  if (person.debtCount === 0 || !latest) return locale === 'en' ? 'No debts' : 'مفيش ديون';
+  if (person.balance.net === 0) return locale === 'en' ? 'Settled ✓' : 'خلصانين ✓';
+  return `${latest.title} · ${locale === 'en' ? localizedDates(locale).relativeDay(latest.occurredAt) : formatRelativeDay(latest.occurredAt)}`;
 }
 
 /** «عند 2» for the people who owe the user. */
-export const owedByLabel = (count: number) => `عند ${formatCount(count)}`;
+export const owedByLabel = (count: number, locale: Locale = 'ar') => locale === 'en' ? `Owed by ${formatCount(count)}` : `عند ${formatCount(count)}`;
 
 /** «لشخص واحد», «لشخصين», «لـ 5 أشخاص». */
-export function owedToLabel(count: number) {
+export function owedToLabel(count: number, locale: Locale = 'ar') {
+  if (locale === 'en') return count === 0 ? 'Nobody' : `Owed to ${formatCount(count)} ${count === 1 ? 'person' : 'people'}`;
   if (count === 0) return 'مفيش حد';
   if (count === 1) return 'لشخص واحد';
   if (count === 2) return 'لشخصين';

@@ -26,6 +26,7 @@ import { PushSettings } from '@/features/push/PushSettings';
 import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor, patchMe, unwrap, type User } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
+import { translate } from '@/lib/i18n/translations';
 import { DataSettings } from './DataSettings';
 import { AuthenticationSettings } from './AuthenticationSettings';
 import { IdentitySettings } from './IdentitySettings';
@@ -101,7 +102,7 @@ export function SettingsPage() {
                 label={copy.language}
                 value={locale}
                 options={[
-                  { value: 'ar', label: 'العربية' },
+                  { value: 'ar', label: translate(locale, 'العربية') },
                   { value: 'en', label: 'English' },
                 ]}
                 onChange={(value) => preferences.mutate({ locale: value })}

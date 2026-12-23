@@ -99,7 +99,10 @@ export type PlanLimits = {
      * null means unlimited
      */
     aiQuestionsPerMonth: number | null;
-    familyMembers: number;
+    /**
+     * null means unlimited
+     */
+    familyMembers: number | null;
     statementImport: boolean;
     receiptScan: boolean;
     exports: boolean;
@@ -430,11 +433,11 @@ export type AssistantAnswer = {
 export type AssistantAsk = {
     message: string;
     /**
-     * Permission to send this message, financial aggregates and limited account/category context to Gemini
+     * Permission to send this message, financial aggregates and limited account/category context to Groq or Gemini
      */
     consent: true;
     /**
-     * Retain and send recent conversation turns to Gemini
+     * Retain and send recent conversation turns to Groq or Gemini
      */
     remember?: boolean;
 };
@@ -509,7 +512,7 @@ export type Family = {
     percent: number;
     owner: boolean;
     shareSpending: boolean;
-    memberLimit: number;
+    memberLimit: number | null;
     members: Array<{
         id: string;
         name: string;
@@ -706,12 +709,28 @@ export type CaptureCandidate = {
     id: string;
     status: 'PENDING' | 'CONFIRMED' | 'DISMISSED';
     transactionId: string | null;
+    /**
+     * Account balance in piastres the bank reported after the transaction
+     */
+    balanceAfter: number | null;
+    /**
+     * Payer, payee or merchant named in the message
+     */
+    counterparty: string | null;
     createdAt: string;
 };
 
 export type SmsPreviewResult = {
     candidate: CaptureInput | null;
     reason: 'UNRECOGNIZED' | 'AMBIGUOUS' | null;
+    /**
+     * Account balance in piastres the bank reported after the transaction
+     */
+    balanceAfter: number | null;
+    /**
+     * Payer, payee or merchant named in the message
+     */
+    counterparty: string | null;
 };
 
 export type CaptureInput = {
@@ -730,6 +749,73 @@ export type SmsPreviewInput = {
     sender: string;
     text: string;
     receivedAt: string;
+};
+
+export type SmsSettings = {
+    autoRecord: boolean;
+    /**
+     * When the user turned auto-record on
+     */
+    consentedAt: string | null;
+    senders: Array<BankSender>;
+    /**
+     * null means unlimited
+     */
+    maxSenders: number | null;
+};
+
+export type BankSender = {
+    id: string;
+    /**
+     * The sender name as the user typed it
+     */
+    sender: string;
+    defaultAccountId: string | null;
+    createdAt: string;
+};
+
+export type SmsAutoRecordInput = {
+    enabled: boolean;
+};
+
+export type BankSenderInput = {
+    sender: string;
+    defaultAccountId?: string | null;
+};
+
+export type BankSenderUpdate = {
+    defaultAccountId: string | null;
+};
+
+export type SmsSyncResult = {
+    /**
+     * Transactions created straight away
+     */
+    recorded: number;
+    /**
+     * New candidates waiting for review
+     */
+    pending: number;
+    /**
+     * Messages already seen, or about a transaction already captured
+     */
+    duplicates: number;
+    /**
+     * Unregistered senders and messages with no clear transaction
+     */
+    ignored: number;
+    /**
+     * All SMS candidates still waiting for review
+     */
+    pendingTotal: number;
+};
+
+export type SmsSyncInput = {
+    messages: Array<{
+        sender: string;
+        text: string;
+        receivedAt: string;
+    }>;
 };
 
 export type ReceiptPreviewResult = {
@@ -801,6 +887,71 @@ export type ConfirmCapture = {
      * Defaults to now
      */
     occurredAt?: string;
+};
+
+export type MediaReceiptResult = {
+    total: {
+        amount: number;
+        confidence: number;
+    } | null;
+    date: {
+        date: string;
+        confidence: number;
+    } | null;
+    merchant: {
+        name: string;
+        confidence: number;
+    } | null;
+    currency: {
+        code: string;
+        confidence: number;
+    };
+    items: Array<{
+        name: string;
+        quantity: number | null;
+        amount: number | null;
+    }>;
+    rawText: string;
+    title: string | null;
+    categoryKey: string | null;
+};
+
+export type MediaReceiptInput = {
+    base64: string;
+    mime: 'image/jpeg' | 'image/png' | 'image/webp';
+};
+
+export type MediaVoiceResult = {
+    transcript: string;
+    language: string;
+    suggestion: {
+        type: 'EXPENSE' | 'INCOME' | null;
+        total: {
+            amount: number;
+            confidence: number;
+        } | null;
+        date: {
+            date: string;
+            confidence: number;
+        } | null;
+        /**
+         * The short description of the transaction
+         */
+        merchant: {
+            name: string;
+            confidence: number;
+        } | null;
+        currency: {
+            code: string;
+            confidence: number;
+        };
+        categoryKey: string | null;
+    };
+};
+
+export type MediaVoiceInput = {
+    base64: string;
+    mime: 'audio/mp4' | 'audio/aac' | 'audio/ogg' | 'audio/webm' | 'audio/wav';
 };
 
 export type BudgetList = {
@@ -3059,6 +3210,21 @@ export type PublicSplit = {
     }>;
 };
 
+export type LaunchStatus = {
+    waitlist: boolean;
+};
+
+export type WaitlistPosition = {
+    position: number;
+};
+
+export type JoinWaitlist = {
+    name: string;
+    phone: string;
+    email?: string | '';
+    source: 'web' | 'mobile';
+};
+
 export type AdminOverview = {
     totals: {
         users: number;
@@ -3228,6 +3394,24 @@ export type UpdateInvestmentType = {
      * Payout schedules offered for this type; certificates and yield products only
      */
     payoutOptions?: Array<'MONTHLY' | 'QUARTERLY' | 'SEMI_ANNUAL' | 'ANNUAL' | 'AT_MATURITY' | 'DAILY'>;
+};
+
+export type WaitlistList = {
+    items: Array<WaitlistEntry>;
+    meta: {
+        page: number;
+        pageSize: number;
+        total: number;
+    };
+};
+
+export type WaitlistEntry = {
+    id: string;
+    name: string;
+    phone: string;
+    email: string | null;
+    source: 'web' | 'mobile';
+    createdAt: string;
 };
 
 export type GetAuthProvidersData = {
@@ -5886,6 +6070,160 @@ export type PostCaptureSmsPreviewResponses = {
 
 export type PostCaptureSmsPreviewResponse = PostCaptureSmsPreviewResponses[keyof PostCaptureSmsPreviewResponses];
 
+export type GetCaptureSmsSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/sms/settings';
+};
+
+export type GetCaptureSmsSettingsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetCaptureSmsSettingsError = GetCaptureSmsSettingsErrors[keyof GetCaptureSmsSettingsErrors];
+
+export type GetCaptureSmsSettingsResponses = {
+    /**
+     * Success
+     */
+    200: SmsSettings;
+};
+
+export type GetCaptureSmsSettingsResponse = GetCaptureSmsSettingsResponses[keyof GetCaptureSmsSettingsResponses];
+
+export type PutCaptureSmsAutoRecordData = {
+    body?: SmsAutoRecordInput;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/sms/auto-record';
+};
+
+export type PutCaptureSmsAutoRecordErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PutCaptureSmsAutoRecordError = PutCaptureSmsAutoRecordErrors[keyof PutCaptureSmsAutoRecordErrors];
+
+export type PutCaptureSmsAutoRecordResponses = {
+    /**
+     * Success
+     */
+    200: SmsSettings;
+};
+
+export type PutCaptureSmsAutoRecordResponse = PutCaptureSmsAutoRecordResponses[keyof PutCaptureSmsAutoRecordResponses];
+
+export type PostCaptureSmsSendersData = {
+    body?: BankSenderInput;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/sms/senders';
+};
+
+export type PostCaptureSmsSendersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureSmsSendersError = PostCaptureSmsSendersErrors[keyof PostCaptureSmsSendersErrors];
+
+export type PostCaptureSmsSendersResponses = {
+    /**
+     * Success
+     */
+    200: BankSender;
+};
+
+export type PostCaptureSmsSendersResponse = PostCaptureSmsSendersResponses[keyof PostCaptureSmsSendersResponses];
+
+export type DeleteCaptureSmsSendersByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/capture/sms/senders/{id}';
+};
+
+export type DeleteCaptureSmsSendersByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteCaptureSmsSendersByIdError = DeleteCaptureSmsSendersByIdErrors[keyof DeleteCaptureSmsSendersByIdErrors];
+
+export type DeleteCaptureSmsSendersByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteCaptureSmsSendersByIdResponse = DeleteCaptureSmsSendersByIdResponses[keyof DeleteCaptureSmsSendersByIdResponses];
+
+export type PatchCaptureSmsSendersByIdData = {
+    body?: BankSenderUpdate;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/capture/sms/senders/{id}';
+};
+
+export type PatchCaptureSmsSendersByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchCaptureSmsSendersByIdError = PatchCaptureSmsSendersByIdErrors[keyof PatchCaptureSmsSendersByIdErrors];
+
+export type PatchCaptureSmsSendersByIdResponses = {
+    /**
+     * Success
+     */
+    200: BankSender;
+};
+
+export type PatchCaptureSmsSendersByIdResponse = PatchCaptureSmsSendersByIdResponses[keyof PatchCaptureSmsSendersByIdResponses];
+
+export type PostCaptureSmsSyncData = {
+    body?: SmsSyncInput;
+    path?: never;
+    query?: never;
+    url: '/v1/capture/sms/sync';
+};
+
+export type PostCaptureSmsSyncErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostCaptureSmsSyncError = PostCaptureSmsSyncErrors[keyof PostCaptureSmsSyncErrors];
+
+export type PostCaptureSmsSyncResponses = {
+    /**
+     * Success
+     */
+    200: SmsSyncResult;
+};
+
+export type PostCaptureSmsSyncResponse = PostCaptureSmsSyncResponses[keyof PostCaptureSmsSyncResponses];
+
 export type PostCaptureReceiptPreviewData = {
     body?: ReceiptPreviewInput;
     path?: never;
@@ -6057,6 +6395,56 @@ export type PostCaptureByIdDismissResponses = {
 };
 
 export type PostCaptureByIdDismissResponse = PostCaptureByIdDismissResponses[keyof PostCaptureByIdDismissResponses];
+
+export type PostMediaReceiptData = {
+    body?: MediaReceiptInput;
+    path?: never;
+    query?: never;
+    url: '/v1/media/receipt';
+};
+
+export type PostMediaReceiptErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostMediaReceiptError = PostMediaReceiptErrors[keyof PostMediaReceiptErrors];
+
+export type PostMediaReceiptResponses = {
+    /**
+     * Success
+     */
+    200: MediaReceiptResult;
+};
+
+export type PostMediaReceiptResponse = PostMediaReceiptResponses[keyof PostMediaReceiptResponses];
+
+export type PostMediaVoiceData = {
+    body?: MediaVoiceInput;
+    path?: never;
+    query?: never;
+    url: '/v1/media/voice';
+};
+
+export type PostMediaVoiceErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostMediaVoiceError = PostMediaVoiceErrors[keyof PostMediaVoiceErrors];
+
+export type PostMediaVoiceResponses = {
+    /**
+     * Success
+     */
+    200: MediaVoiceResult;
+};
+
+export type PostMediaVoiceResponse = PostMediaVoiceResponses[keyof PostMediaVoiceResponses];
 
 export type GetBudgetsData = {
     body?: never;
@@ -8498,6 +8886,56 @@ export type PostPublicSplitsByTokenParticipantsByIdClaimResponses = {
 
 export type PostPublicSplitsByTokenParticipantsByIdClaimResponse = PostPublicSplitsByTokenParticipantsByIdClaimResponses[keyof PostPublicSplitsByTokenParticipantsByIdClaimResponses];
 
+export type GetPublicLaunchData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/public/launch';
+};
+
+export type GetPublicLaunchErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPublicLaunchError = GetPublicLaunchErrors[keyof GetPublicLaunchErrors];
+
+export type GetPublicLaunchResponses = {
+    /**
+     * Success
+     */
+    200: LaunchStatus;
+};
+
+export type GetPublicLaunchResponse = GetPublicLaunchResponses[keyof GetPublicLaunchResponses];
+
+export type PostWaitlistData = {
+    body?: JoinWaitlist;
+    path?: never;
+    query?: never;
+    url: '/v1/waitlist/';
+};
+
+export type PostWaitlistErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostWaitlistError = PostWaitlistErrors[keyof PostWaitlistErrors];
+
+export type PostWaitlistResponses = {
+    /**
+     * Success
+     */
+    201: WaitlistPosition;
+};
+
+export type PostWaitlistResponse = PostWaitlistResponses[keyof PostWaitlistResponses];
+
 export type GetAdminOverviewData = {
     body?: never;
     path?: never;
@@ -8827,3 +9265,31 @@ export type PatchAdminPlansByCodeResponses = {
 };
 
 export type PatchAdminPlansByCodeResponse = PatchAdminPlansByCodeResponses[keyof PatchAdminPlansByCodeResponses];
+
+export type GetAdminWaitlistData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+    };
+    url: '/v1/admin/waitlist';
+};
+
+export type GetAdminWaitlistErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminWaitlistError = GetAdminWaitlistErrors[keyof GetAdminWaitlistErrors];
+
+export type GetAdminWaitlistResponses = {
+    /**
+     * Success
+     */
+    200: WaitlistList;
+};
+
+export type GetAdminWaitlistResponse = GetAdminWaitlistResponses[keyof GetAdminWaitlistResponses];

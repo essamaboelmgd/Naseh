@@ -22,6 +22,7 @@ import { captureApi } from './capture-api';
 import { CsvImport } from './CsvImport';
 import { ManualCapture, type ManualSource } from './ManualCapture';
 import { ReviewCard } from './ReviewCard';
+import { SmsAutoRecordSetting } from './SmsAutoRecordSetting';
 import { sourceLabel } from './source-label';
 import { TelegramConnect } from '@/features/telegram/TelegramConnect';
 
@@ -117,7 +118,8 @@ function IntegrationSettings() {
   const { t: tr } = useTranslation();
   return (
     <div className="flex flex-col gap-2">
-      {['رسائل البنوك', 'الصوت', 'تليجرام'].map((label) => (
+      <SmsAutoRecordSetting />
+      {['الصوت', 'تليجرام'].map((label) => (
         <div key={label} className="flex items-center gap-3 py-2">
           <MessageSquare className="size-4 shrink-0 text-ink-600" aria-hidden />
           <span className="min-w-0 flex-1 text-body">{tr(label)}</span>
@@ -410,7 +412,7 @@ export function CapturePage() {
                     selectTab('recorded');
                   }}
                 >
-                  عرض الكل ({confirmed.data.total})
+                  {tr('عرض الكل')} ({confirmed.data.total})
                 </button>
               </div>
               <ActivityList items={confirmed.data.items.slice(0, 5)} />
@@ -435,7 +437,7 @@ export function CapturePage() {
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-body-strong">{importResult.name}</p>
                   <p className="text-caption text-ink-600">
-                    {importResult.staged} جديدة · {importResult.duplicates} مكررة
+                    {importResult.staged} {tr('جديدة')} · {importResult.duplicates} {tr('مكررة')}
                   </p>
                 </div>
                 <Badge tone="brand">{tr('خلص')}</Badge>
@@ -457,9 +459,9 @@ export function CapturePage() {
               <span className="grid size-10 shrink-0 place-items-center rounded-field bg-white/20">
                 <Send className="size-5" aria-hidden />
               </span>
-              <h2 className="text-body-strong">بوت تليجرام</h2>
+              <h2 className="text-body-strong">{tr('بوت تليجرام')}</h2>
             </div>
-            <p className="text-caption">الربط مش متاح دلوقتي.</p>
+            <p className="text-caption">{tr('الربط مش متاح دلوقتي.')}</p>
           </div>
           <Card className="px-4 py-1">
             <IntegrationSettings />

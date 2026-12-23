@@ -10,11 +10,10 @@ import { dueLabel } from '@/features/recurring/recurring-labels';
 import { useRecord } from '@/features/transactions/record-context';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import type { Account } from '@/lib/api/client';
-import { formatKeyLong } from '@/lib/date-key';
 import { formatCount } from '@/lib/format';
 
 function StatementBanner({ account }: { account: Account }) {
-  const { t: tr, locale: uiLocale } = useTranslation();
+  const { t: tr, locale: uiLocale, dates } = useTranslation();
   const record = useRecord();
   const summary = useCardSummary(account.id, true);
   if (!summary.data) return null;
@@ -32,12 +31,12 @@ function StatementBanner({ account }: { account: Account }) {
           {tr('آخر ميعاد للسداد ·')} {account.name}
         </span>
         <span className="text-h3 lg:text-h2">
-          {card.dueDate ? formatKeyLong(card.dueDate) : 'لسه متحددش'}
+          {card.dueDate ? dates.keyLong(card.dueDate) : tr('لسه متحددش')}
           {card.daysUntilDue !== null && ` · ${dueLabel(card.daysUntilDue, uiLocale)}`}
         </span>
       </div>
       <div className="flex flex-col gap-0.5">
-        <span className="text-caption-medium text-ink-600">الكشف</span>
+        <span className="text-caption-medium text-ink-600">{tr('الكشف')}</span>
         <Money value={card.owed} currency={account.currency} size="l" />
       </div>
       <div className="flex flex-col gap-0.5">

@@ -21,7 +21,7 @@ export function SuggestionsCard({
     <Card className="flex flex-col gap-4 border-brand-400/30 bg-brand-50 p-5">
       <CardHeader
         title={tr('لقينا اشتراكات بتتكرر')}
-        description="عمليات اتكررت في حساباتك. تابعها عشان تتفكّر قبل ميعادها."
+        description={tr('عمليات اتكررت في حساباتك. تابعها عشان تتفكّر قبل ميعادها.')}
       />
       <ul className="flex flex-col gap-2">
         {items.map((suggestion) => (
@@ -43,7 +43,7 @@ export function SuggestionsCard({
                 onFollow(suggestion);
               }}
             >
-              تابعها
+              {tr('تابعها')}
             </Button>
           </li>
         ))}

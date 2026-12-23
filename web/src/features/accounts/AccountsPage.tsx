@@ -39,7 +39,7 @@ export function AccountsPage() {
       <div className="relative">
         <PageHeader
           title={tr('حساباتك')}
-          description={list.length > 0 ? `${formatCount(list.length)} حسابات` : undefined}
+          description={list.length > 0 ? `${formatCount(list.length)} ${tr('حسابات')}` : undefined}
           deskDescription
           action={
             desktop && (
