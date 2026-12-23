@@ -1,6 +1,13 @@
 import { endpoint } from '../../lib/http/endpoint.js';
 import { idParams } from '../../lib/http/schemas.js';
 import {
+  autoRecordBody,
+  bankSenderBody,
+  bankSenderSchema,
+  bankSenderUpdateBody,
+  smsSettingsSchema,
+  smsSyncBody,
+  smsSyncResult,
   captureImportBody,
   captureImportResult,
   capturePage,
@@ -42,6 +49,72 @@ export function captureEndpoints(capture: CaptureService) {
       body: smsPreviewBody,
       response: smsPreviewResult,
       handler: ({ body }) => Promise.resolve(previewSms(body)),
+    }),
+    endpoint({
+      method: 'get',
+      path: '/capture/sms/settings',
+      tag,
+      summary: 'Bank message auto-record consent and registered senders',
+      access: 'user',
+      response: smsSettingsSchema,
+      handler: ({ auth }) => capture.settings(auth.userId),
+    }),
+    endpoint({
+      method: 'put',
+      path: '/capture/sms/auto-record',
+      tag,
+      summary: 'Turn bank message auto-record on (records consent time) or off (clears it)',
+      access: 'user',
+      body: autoRecordBody,
+      response: smsSettingsSchema,
+      handler: ({ auth, body }) => capture.setAutoRecord(auth.userId, body.enabled),
+    }),
+    endpoint({
+      method: 'post',
+      path: '/capture/sms/senders',
+      tag,
+      summary:
+        'Register a bank sender; an existing one is returned, with its account updated when given',
+      access: 'user',
+      body: bankSenderBody,
+      response: bankSenderSchema,
+      handler: ({ auth, body }) => capture.addSender(auth.userId, body),
+    }),
+    endpoint({
+      method: 'patch',
+      path: '/capture/sms/senders/:id',
+      tag,
+      summary: 'Change the account a bank sender records into',
+      access: 'user',
+      params: idParams,
+      body: bankSenderUpdateBody,
+      response: bankSenderSchema,
+      handler: ({ auth, params, body }) =>
+        capture.updateSender(auth.userId, params.id, body.defaultAccountId),
+    }),
+    endpoint({
+      method: 'delete',
+      path: '/capture/sms/senders/:id',
+      tag,
+      summary: 'Stop syncing a bank sender',
+      access: 'user',
+      params: idParams,
+      response: null,
+      handler: async ({ auth, params }) => {
+        await capture.removeSender(auth.userId, params.id);
+        return undefined;
+      },
+    }),
+    endpoint({
+      method: 'post',
+      path: '/capture/sms/sync',
+      tag,
+      summary:
+        'Process bank messages from registered senders: record clear ones when auto-record is on, stage the rest. Only a hash of each message is kept',
+      access: 'user',
+      body: smsSyncBody,
+      response: smsSyncResult,
+      handler: ({ auth, body }) => capture.sync(auth.userId, body.messages),
     }),
     endpoint({
       method: 'post',

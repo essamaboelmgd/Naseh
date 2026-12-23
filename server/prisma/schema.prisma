@@ -73,6 +73,8 @@ model User {
   locale      String     @default("ar")
   theme       ThemePreference @default(system)
   onboardedAt DateTime?
+  /// When the user agreed to auto-record bank messages; null means auto-record is off.
+  smsAutoRecordAt DateTime?
   trialUsedAt DateTime?
   lastSeenAt  DateTime?
   createdAt   DateTime   @default(now())
@@ -111,6 +113,8 @@ model User {
   pushSubscriptions PushSubscription[]
   financialRequests FinancialRequest[]
   syncMutations     SyncMutation[]
+  bankSenders       BankSender[]
+  smsMessages       SmsMessage[]
 
   @@index([createdAt])
 }
@@ -459,6 +463,7 @@ model Account {
   payoutHoldings Holding[] @relation("PayoutAccount")
   linkedAccount Account? @relation("LinkedAccount", fields: [linkedAccountId], references: [id], onDelete: SetNull)
   linkedFrom Account[] @relation("LinkedAccount")
+  bankSenders BankSender[]
 
   @@index([userId])
 }
@@ -1153,11 +1158,44 @@ model CaptureCandidate {
   sender String?
   accountId String? @db.Uuid
   transactionId String? @db.Uuid
+  /// Account balance the bank reported after this transaction, when a message said it.
+  balanceAfter BigInt?
+  counterparty String?
   createdAt DateTime @default(now())
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages SmsMessage[]
   @@unique([userId, fingerprint])
   @@index([userId, status, createdAt])
   @@index([userId, source, sender])
+  @@index([userId, source, type, amount, occurredAt])
+}
+
+/// A bank SMS sender the user registered for auto-recording. `address` is normalised
+/// (NFKC, lower case, no spaces); `label` is what the user typed.
+model BankSender {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @db.Uuid
+  address          String
+  label            String
+  defaultAccountId String?  @db.Uuid
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  defaultAccount   Account? @relation(fields: [defaultAccountId], references: [id], onDelete: SetNull)
+  @@unique([userId, address])
+  @@index([defaultAccountId])
+}
+
+/// One synced bank message, kept only as a hash so the same message is never processed twice.
+model SmsMessage {
+  id          String            @id @default(uuid()) @db.Uuid
+  userId      String            @db.Uuid
+  fingerprint String
+  candidateId String?           @db.Uuid
+  createdAt   DateTime          @default(now())
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  candidate   CaptureCandidate? @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  @@unique([userId, fingerprint])
+  @@index([candidateId])
 }
 
 enum AssistantStatus {
@@ -1190,4 +1228,16 @@ model FinancialRequest {
   createdAt DateTime @default(now())
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@id([userId, key])
+}
+
+/// People who asked to be told when Naseh opens. Used while WAITLIST_MODE is on.
+model WaitlistEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(80)
+  phone     String   @unique
+  email     String?  @db.VarChar(254)
+  source    String   @db.VarChar(10)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

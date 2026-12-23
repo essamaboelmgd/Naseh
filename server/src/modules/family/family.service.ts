@@ -141,9 +141,8 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
     await db.$transaction(async (tx) => {
       await lockRow(tx, 'Family', family.id);
       const { limits } = await subscriptions.current(userId, tx);
-      if (
-        (await tx.familyMember.count({ where: { familyId: family.id } })) >= limits.familyMembers
-      ) {
+      if (limits.familyMembers !== null &&
+        (await tx.familyMember.count({ where: { familyId: family.id } })) >= limits.familyMembers) {
         throw new AppError('PLAN_LIMIT_REACHED', 'The family has reached its member limit');
       }
       await tx.familyInvite.deleteMany({ where: { familyId: family.id } });
@@ -183,10 +182,8 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
         throw new AppError('FORBIDDEN', 'Demo and regular families cannot be combined');
       }
       const { limits } = await subscriptions.current(valid.family.ownerId, tx);
-      if (
-        (await tx.familyMember.count({ where: { familyId: valid.familyId } })) >=
-        limits.familyMembers
-      ) {
+      if (limits.familyMembers !== null &&
+        (await tx.familyMember.count({ where: { familyId: valid.familyId } })) >= limits.familyMembers) {
         throw new AppError('PLAN_LIMIT_REACHED', 'The family has reached its member limit');
       }
       await tx.familyMember.create({ data: { familyId: valid.familyId, userId } });

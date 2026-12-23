@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { dateKey, startOfToday } from '../src/lib/period.js';
 import { DAY } from '../src/lib/time.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
-const { http, signIn } = useTestApp();
+const { http, db, signIn } = useTestApp();
 
 async function setup() {
   const session = await signIn();
@@ -278,7 +278,7 @@ describe('listing', () => {
     expect(page.body.total).toBe(3);
   });
 
-  it('shows the free plan 90 days back and counts what is hidden', async () => {
+  it('shows full free history and counts hidden transactions under an explicit limit', async () => {
     const { f, cash, bearer } = await setup();
     await f.expense(cash, 1_000, 'food', {
       occurredAt: new Date(Date.now() - 100 * DAY).toISOString(),
@@ -286,9 +286,20 @@ describe('listing', () => {
     await f.expense(cash, 2_000);
 
     const free = await f.auth(http.get('/v1/transactions')).expect(200);
-    expect(free.body.total).toBe(1);
-    expect(free.body.history.hiddenCount).toBe(1);
-    expect(free.body.history.limitedFrom).not.toBeNull();
+    expect(free.body.total).toBe(2);
+    expect(free.body.history).toEqual({ limitedFrom: null, hiddenCount: 0 });
+
+    const plan = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
+    const limits = plan.limits as Record<string, number | boolean | null>;
+    expect(limits.fullHistory).toBe(true);
+    await db.plan.update({ where: { code: 'FREE' }, data: { limits: { ...limits, fullHistory: false } } });
+    onTestFinished(async () => {
+      await db.plan.update({ where: { code: 'FREE' }, data: { limits } });
+    });
+    const limited = await f.auth(http.get('/v1/transactions')).expect(200);
+    expect(limited.body.total).toBe(1);
+    expect(limited.body.history.hiddenCount).toBe(1);
+    expect(limited.body.history.limitedFrom).not.toBeNull();
 
     await http.post('/v1/subscription/trial').set('Authorization', bearer).expect(201);
     const premium = await f.auth(http.get('/v1/transactions')).expect(200);

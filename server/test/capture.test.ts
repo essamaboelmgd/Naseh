@@ -1,7 +1,7 @@
 import { zipSync, strToU8 } from 'fflate';
 import { randomBytes } from 'node:crypto';
 import { extractStatement } from '../src/modules/capture/statement-extract.js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
@@ -88,19 +88,27 @@ describe('capture review', () => {
     await f.auth(http.post('/v1/capture/' + id + '/dismiss')).expect(409);
   });
 
-  it('enforces features, sender quotas, validation and terminal dismissal', async () => {
+  it('allows free imports, enforces configured sender quotas, validation and terminal dismissal', async () => {
     const session = await signIn();
     const f = finance(http, session.bearer);
     const stage = (items: unknown[]) => f.auth(http.post('/v1/capture/import')).send({ items });
-    await stage([{ ...candidate, source: 'RECEIPT', sender: undefined }]).expect(402);
-    await stage([{ ...candidate, source: 'STATEMENT', sender: undefined }]).expect(402);
+    const accountId = await f.account();
+    await stage([{ ...candidate, source: 'RECEIPT', sender: undefined }]).expect(200);
+    await stage([{ ...candidate, source: 'STATEMENT', sender: undefined, accountId }]).expect(200);
     await stage([{ ...candidate, amount: 1.5 }]).expect(400);
     const id = (await stage([candidate]).expect(200)).body.items[0].id as string;
-    await stage([{ ...candidate, sender: 'OTHER' }]).expect(402);
+    await stage([{ ...candidate, sender: 'OTHER' }]).expect(200);
+    const plan = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
+    const limits = plan.limits as Record<string, number | boolean | null>;
+    expect(limits.bankSenders).toBeNull();
+    await db.plan.update({ where: { code: 'FREE' }, data: { limits: { ...limits, bankSenders: 2 } } });
+    onTestFinished(async () => {
+      await db.plan.update({ where: { code: 'FREE' }, data: { limits } });
+    });
+    await stage([{ ...candidate, sender: 'THIRD' }]).expect(402);
     expect(
       (await f.auth(http.post('/v1/capture/' + id + '/dismiss')).expect(200)).body.status,
     ).toBe('DISMISSED');
-    const accountId = await f.account();
     await f
       .auth(http.post('/v1/capture/' + id + '/confirm'))
       .send({
@@ -203,13 +211,12 @@ describe('statement file extraction', () => {
   const url = '/v1/capture/statement/extract';
   const data =
     '<row r="1"><c r="A1" t="inlineStr"><is><t>Date</t></is></c><c r="B1" t="inlineStr"><is><t>Amount</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>2026-01-01</t></is></c><c r="B2"><v>-12.05</v></c></row>';
-  it('requires authentication and entitlement, then extracts rows and PDF text without staging', async () => {
+  it('requires authentication and extracts free-plan rows and PDF text without staging', async () => {
     const body = { format: 'XLSX', base64: workbook(data) };
     await http.post(url).send(body).expect(401);
     const session = await signIn();
     const f = finance(http, session.bearer);
-    await f.auth(http.post(url)).send(body).expect(402);
-    await container.subscriptions.startTrial(session.user.id);
+    await f.auth(http.post(url)).send(body).expect(200);
     const largeFile = workbook(data, {
       'padding.xml': '<padding>' + randomBytes(130_000).toString('base64') + '</padding>',
     });

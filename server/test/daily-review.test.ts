@@ -49,6 +49,8 @@ describe('daily review', () => {
       amount: 12500,
       currency: 'EGP',
     });
+    expect(response.body.streak).toBe(2);
+    expect(response.body.reviewed).toBe(false);
     const other = await http
       .get('/v1/daily-review')
       .set('Authorization', second.bearer)

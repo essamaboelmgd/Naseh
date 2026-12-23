@@ -12,7 +12,7 @@ describe('plans', () => {
       'PREMIUM',
       'FAMILY',
     ]);
-    expect(response.body.plans[2].limits.familyMembers).toBe(5);
+    expect(response.body.plans[2].limits.familyMembers).toBeNull();
   });
 });
 
@@ -79,14 +79,12 @@ describe('trial', () => {
 });
 
 describe('limits', () => {
-  it('blocks a quota on the free plan and lifts it on Premium', async () => {
+  it('makes non-AI features unlimited on Free and keeps AI Premium-only', async () => {
     const { bearer, user } = await signIn();
 
     await expect(
-      container.subscriptions.assertWithinQuota(user.id, 'budgets', 3),
-    ).rejects.toMatchObject({
-      code: 'PLAN_LIMIT_REACHED',
-    });
+      container.subscriptions.assertWithinQuota(user.id, 'budgets', 500),
+    ).resolves.toBeUndefined();
     await expect(
       container.subscriptions.assertWithinQuota(user.id, 'budgets', 2),
     ).resolves.toBeUndefined();

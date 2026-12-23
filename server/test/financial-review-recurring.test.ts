@@ -193,16 +193,15 @@ describe('concurrent plan quotas', () => {
       const { f } = await setup();
       const plan = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
       const limits = plan.limits as Record<string, number | null>;
-      if (resource === 'accounts') {
-        await db.plan.update({
-          where: { code: 'FREE' },
-          data: { limits: { ...limits, accounts: 3 } },
-        });
-        onTestFinished(async () => {
-          await db.plan.update({ where: { code: 'FREE' }, data: { limits } });
-        });
-      }
-      const limit = resource === 'accounts' ? 3 : (limits[resource] as number);
+      expect(limits[resource]).toBeNull();
+      const limit = 3;
+      await db.plan.update({
+        where: { code: 'FREE' },
+        data: { limits: { ...limits, [resource]: limit } },
+      });
+      onTestFinished(async () => {
+        await db.plan.update({ where: { code: 'FREE' }, data: { limits } });
+      });
       const categoryIds = [await f.categoryId('food')];
       const create = (index: number) =>
         f.auth(http.post('/v1/' + resource)).send(
@@ -233,7 +232,7 @@ describe('concurrent plan quotas', () => {
       const winner = created.find((r) => r.status === 201);
       if (!winner) throw new Error('No create succeeded');
       ids.push(winner.body.id as string);
-      if (ids.length < 2) throw new Error('Free quota needs two test records');
+      if (ids.length < 2) throw new Error('Quota needs two test records');
       await patch(ids[0]!, true).expect(200);
       await patch(ids[1]!, true).expect(200);
       await create(102).expect(201);

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isoDate } from '../../lib/http/schemas.js';
+import { dateKey, parseDateKey } from '../../lib/period.js';
 import { amountSchema, currencySchema } from '../../lib/money.js';
 
 export const askBody = z
@@ -8,12 +9,12 @@ export const askBody = z
     consent: z
       .literal(true)
       .describe(
-        'Permission to send this message, financial aggregates and limited account/category context to Gemini',
+        'Permission to send this message, financial aggregates and limited account/category context to Groq or Gemini',
       ),
     remember: z
       .boolean()
       .optional()
-      .describe('Retain and send recent conversation turns to Gemini'),
+      .describe('Retain and send recent conversation turns to Groq or Gemini'),
   })
   .meta({ id: 'AssistantAsk' });
 
@@ -29,9 +30,18 @@ export const proposalSchema = z
   })
   .meta({ id: 'AssistantTransactionProposal' });
 
+const NOON_MS = 12 * 60 * 60 * 1000;
+
+/** Models often answer with a bare local day; today means now, any other day means its noon in Cairo. */
+export function proposalTime(value: string, now: Date): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  if (value === dateKey(now)) return now.toISOString();
+  return new Date(parseDateKey(value).getTime() + NOON_MS).toISOString();
+}
+
 export const providerReplySchema = z.strictObject({
   reply: z.string().trim().min(1).max(2000),
-  transaction: proposalSchema.nullable(),
+  transaction: proposalSchema.extend({ occurredAt: z.union([isoDate, z.iso.date()]) }).nullable(),
 });
 
 export const actionSchema = z

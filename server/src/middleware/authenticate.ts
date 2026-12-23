@@ -43,9 +43,17 @@ export function createAuthGuards(db: Database, tokens: TokenService, demoEnabled
     next();
   };
 
+  /** Public routes treat a stale or invalid token as no token, so an old
+   * session on the device never blocks signing in again. */
   const optionalAuthenticate: RequestHandler = async (req, res, next) => {
     const token = bearerToken(req.headers.authorization);
-    if (token) res.locals.auth = await resolve(token);
+    if (token) {
+      try {
+        res.locals.auth = await resolve(token);
+      } catch (error) {
+        if (!(error instanceof AppError) || error.code !== 'UNAUTHENTICATED') throw error;
+      }
+    }
     next();
   };
 

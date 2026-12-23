@@ -364,8 +364,7 @@ describe('admin accounts get every premium feature', () => {
       await createHolding(free, asset(`Asset ${index}`)).expect(201);
       await createHolding(admin, asset(`Asset ${index}`)).expect(201);
     }
-    const blocked = await createHolding(free, asset('One more')).expect(402);
-    expect(blocked.body.error.code).toBe('PLAN_LIMIT_REACHED');
+    await createHolding(free, asset('One more')).expect(201);
     await createHolding(admin, asset('One more')).expect(201);
 
     const plan = await admin.auth(http.get('/v1/subscription')).expect(200);

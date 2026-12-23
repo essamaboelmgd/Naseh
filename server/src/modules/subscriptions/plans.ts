@@ -10,7 +10,7 @@ export const planLimitsSchema = z
     holdings: quota,
     bankSenders: quota,
     aiQuestionsPerMonth: quota,
-    familyMembers: z.number().int().positive(),
+    familyMembers: quota,
     statementImport: z.boolean(),
     receiptScan: z.boolean(),
     exports: z.boolean(),

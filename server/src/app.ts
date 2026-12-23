@@ -43,6 +43,13 @@ import { subscriptionEndpoints } from './modules/subscriptions/subscriptions.rou
 import { userEndpoints } from './modules/users/users.routes.js';
 import { exportEndpoints } from './modules/exports/exports.routes.js';
 import { syncEndpoints } from './modules/sync/sync.routes.js';
+import {
+  adminWaitlistEndpoints,
+  launchEndpoints,
+  waitlistJoinEndpoints,
+} from './modules/waitlist/waitlist.routes.js';
+import { mediaEndpoints } from './modules/media/media.routes.js';
+import { receiptMediaParser, voiceMediaParser } from './modules/media/media-body.js';
 
 export function createApp(container: Container) {
   const { env, logger } = container;
@@ -84,6 +91,18 @@ export function createApp(container: Container) {
     extractionLimiter,
     statementFileBody,
   );
+  const mediaLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: env.NODE_ENV === 'test' ? 1000 : 10,
+    keyGenerator: (_req, res) => (res.locals.auth as { userId: string }).userId,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many reading requests. Try again later');
+    },
+  });
+  app.post('/v1/media/receipt', guards.authenticate, mediaLimiter, receiptMediaParser);
+  app.post('/v1/media/voice', guards.authenticate, mediaLimiter, voiceMediaParser);
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   if (env.NODE_ENV !== 'test') app.use(pinoHttp({ logger }));
@@ -135,6 +154,16 @@ export function createApp(container: Container) {
   const publicLimiter = rateLimit({
     windowMs: 10 * 60_000,
     limit: env.NODE_ENV === 'test' ? 1000 : env.AUTH_RATE_LIMIT,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many requests. Try again later');
+    },
+  });
+
+  const waitlistLimiter = rateLimit({
+    windowMs: 10 * 60_000,
+    limit: env.NODE_ENV === 'test' ? 1000 : 10,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: () => {
@@ -200,6 +229,7 @@ export function createApp(container: Container) {
         ...categoryEndpoints(container.categories),
         ...transactionEndpoints(container.transactions),
         ...captureEndpoints(container.capture),
+        ...mediaEndpoints(container.media),
         ...budgetEndpoints(container.budgets),
         ...recurringEndpoints(container.recurring),
         ...peopleEndpoints(container.people, container.debts),
@@ -220,11 +250,26 @@ export function createApp(container: Container) {
   app.use(
     '/v1/public',
     publicLimiter,
-    mountEndpoints(registry, '/v1/public', publicSplitEndpoints(container.splits), guards),
+    mountEndpoints(
+      registry,
+      '/v1/public',
+      [...publicSplitEndpoints(container.splits), ...launchEndpoints(container.waitlist)],
+      guards,
+    ),
+  );
+  app.use(
+    '/v1/waitlist',
+    waitlistLimiter,
+    mountEndpoints(registry, '/v1/waitlist', waitlistJoinEndpoints(container.waitlist), guards),
   );
   app.use(
     '/v1/admin',
-    mountEndpoints(registry, '/v1/admin', adminEndpoints(container.admin), guards),
+    mountEndpoints(
+      registry,
+      '/v1/admin',
+      [...adminEndpoints(container.admin), ...adminWaitlistEndpoints(container.waitlist)],
+      guards,
+    ),
   );
 
   const document = new OpenApiGeneratorV31(registry.definitions).generateDocument({

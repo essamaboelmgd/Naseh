@@ -12,8 +12,10 @@ const service = container.assistant;
 const assistantHttp = http;
 const input = { message: 'سجل ١٢٥ جنيه أكل', consent: true as const };
 
-async function setup() {
+async function setup(premium = true) {
   const session = await signIn();
+  if (premium)
+    await http.post('/v1/subscription/trial').set('Authorization', session.bearer).expect(201);
   const f = finance(http, session.bearer);
   const accountId = await f.account({ openingBalance: 100000, name: 'Cash' });
   const categoryId = await f.categoryId('food');
@@ -36,6 +38,7 @@ describe('Ask Naseh', () => {
     await f.income(accountId, 500000);
     await f.expense(accountId, 20000);
     const other = await signIn('01112345678');
+    await http.post('/v1/subscription/trial').set('Authorization', other.bearer).expect(201);
     const g = finance(http, other.bearer);
     const otherAccount = await g.account();
     await g.expense(otherAccount, 99999);
@@ -57,7 +60,7 @@ describe('Ask Naseh', () => {
     await service.ask(userId, { ...input, remember: true });
     await service.ask(userId, { message: 'Follow up', consent: true, remember: true });
     expect(ask.mock.lastCall?.[0]).toMatchObject({
-      context,
+      summary: { currency: 'EGP', income: 5000, spending: 200 },
       history: [{ message: input.message, reply: 'Saved answer' }],
     });
     await service.ask(userId, { message: 'Private transient question', consent: true });
@@ -138,6 +141,9 @@ describe('Ask Naseh', () => {
       ask.mockResolvedValueOnce({ reply: 'bad', transaction: bad });
       await expect(service.ask(userId, input)).rejects.toMatchObject({ code: 'INTERNAL' });
     }
+    ask.mockRejectedValueOnce(new Error('provider down'));
+    await expect(service.ask(userId, input)).rejects.toMatchObject({ code: 'INTERNAL' });
+    expect(await db.assistantQuestion.count({ where: { userId } })).toBe(0);
     const a = (await service.ask(userId, input)).action!;
     const confirmed = await service.confirm(userId, a.id);
     await db.transaction.update({
@@ -155,30 +161,47 @@ describe('Ask Naseh', () => {
     expect(await db.transaction.count()).toBe(3);
   });
 
-  it('enforces quota before dispatch and does not store prompts or text replies', async () => {
-    const { userId, bearer } = await setup();
+  it('keeps Ask Naseh Premium-only and does not store prompts or text replies', async () => {
+    const { userId, bearer } = await setup(false);
     ask.mockResolvedValue({ reply: 'General advice', transaction: null });
-    await Promise.all(Array.from({ length: 10 }, () => service.ask(userId, input)));
-    await expect(service.ask(userId, input)).rejects.toMatchObject({ code: 'PLAN_LIMIT_REACHED' });
-    expect(ask).toHaveBeenCalledTimes(10);
-    const rows = await db.assistantQuestion.findMany({ where: { userId } });
-    expect(rows).toHaveLength(10);
-    expect(rows.every((row) => row.proposal === null && row.status === null)).toBe(true);
     const disabled = createAssistantService(
       db,
       container.transactions,
       createGeminiProvider(),
       container.dashboard,
     );
+    await expect(disabled.ask(userId, input)).rejects.toMatchObject({
+      code: 'PLAN_LIMIT_REACHED',
+      details: { limit: 'aiQuestionsPerMonth', max: 0 },
+    });
+    const disabledHttp = supertest(createApp({ ...container, assistant: disabled }).app);
+    const freeResponse = await disabledHttp
+      .post('/v1/assistant/ask')
+      .set('Authorization', bearer)
+      .send(input)
+      .expect(402);
+    expect(freeResponse.body.error.code).toBe('PLAN_LIMIT_REACHED');
+    await expect(service.ask(userId, input)).rejects.toMatchObject({ code: 'PLAN_LIMIT_REACHED' });
+    expect(ask).not.toHaveBeenCalled();
+    await http.post('/v1/subscription/trial').set('Authorization', bearer).expect(201);
+    await Promise.all(Array.from({ length: 10 }, () => service.ask(userId, input)));
+    await service.ask(userId, input);
+    expect(ask).toHaveBeenCalledTimes(11);
+    const rows = await db.assistantQuestion.findMany({ where: { userId } });
+    expect(rows).toHaveLength(11);
+    expect(rows.every((row) => row.proposal === null && row.status === null)).toBe(true);
     await expect(disabled.ask(userId, input)).rejects.toMatchObject({ code: 'PROVIDER_DISABLED' });
     expect(await disabled.context(userId)).toMatchObject({ enabled: false });
-    const disabledHttp = supertest(createApp({ ...container, assistant: disabled }).app);
     const context = await disabledHttp
       .get('/v1/assistant/context')
       .set('Authorization', bearer)
       .expect(200);
     expect(context.body.enabled).toBe(false);
-    await disabledHttp.post('/v1/assistant/ask').set('Authorization', bearer).send(input).expect(501);
+    await disabledHttp
+      .post('/v1/assistant/ask')
+      .set('Authorization', bearer)
+      .send(input)
+      .expect(501);
   });
 
   it('expires a staged action and validates account availability again', async () => {
@@ -203,16 +226,22 @@ describe('Gemini transport', () => {
     const request = {
       message: 'Hello',
       now: new Date().toISOString(),
+      today: '2026-12-23',
       accounts: [],
       categories: [],
       history: [],
-      context: {
-        enabled: true,
+      summary: {
         currency: 'EGP',
-        period: { start: new Date().toISOString(), end: new Date().toISOString() },
+        from: '2026-12-01',
+        to: '2026-12-31',
         income: 0,
         spending: 0,
-        safeToSpend: { availableToday: 0, dailyAllowance: 0, status: 'NO_INCOME' as const },
+        net: 0,
+        previousSpending: 0,
+        availableToday: 0,
+        dailyAllowance: 0,
+        safeToSpend: 'no income recorded for this period yet' as const,
+        topCategories: [],
       },
     };
     const reply = { reply: 'Hello', transaction: null };

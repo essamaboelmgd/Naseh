@@ -84,7 +84,7 @@ describe('admin console', () => {
     expect(detail.body.audit[0]).toMatchObject({ action: 'subscription.grant' });
 
     const me = await http.get('/v1/me').set('Authorization', user.bearer).expect(200);
-    expect(me.body.subscription.limits.familyMembers).toBe(5);
+    expect(me.body.subscription.limits.familyMembers).toBeNull();
 
     const back = await http
       .post(`/v1/admin/users/${user.user.id}/subscription`)

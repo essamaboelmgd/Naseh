@@ -49,6 +49,19 @@ describe('phone sign-in', () => {
       .expect(200);
   });
 
+  it('ignores a stale session on the device when signing in again', async () => {
+    await http
+      .post('/v1/auth/otp/request')
+      .set('Authorization', 'Bearer not.a.token')
+      .send({ phone: PHONE })
+      .expect(200);
+    await http
+      .post('/v1/auth/otp/verify')
+      .set('Authorization', 'Bearer not.a.token')
+      .send({ phone: PHONE, code: sms.lastCode(E164) })
+      .expect(200);
+  });
+
   it('rejects numbers that are not mobile numbers', async () => {
     const response = await http
       .post('/v1/auth/otp/request')

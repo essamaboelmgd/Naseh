@@ -296,26 +296,10 @@ describe('changing and removing goals', () => {
 });
 
 describe('goal plan limit', () => {
-  it('stops creating at the free quota and frees a slot when one is archived', async () => {
+  it('lets Free users create more than the former quota', async () => {
     const { f } = await setup();
-    const plan = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
-    const limit = (plan.limits as { goals: number }).goals;
-    const ids: string[] = [];
-    for (let index = 0; index < limit; index += 1) {
-      ids.push((await made(f, { name: `هدف ${index}` })).id);
+    for (let index = 0; index < 4; index += 1) {
+      await createGoal(f, { name: `Goal ${index}` }).expect(201);
     }
-    const blocked = await createGoal(f, { name: 'زيادة' }).expect(402);
-    expect(blocked.body.error.code).toBe('PLAN_LIMIT_REACHED');
-
-    await f
-      .auth(http.patch(`/v1/goals/${ids[0]}`))
-      .send({ archived: true })
-      .expect(200);
-    await createGoal(f, { name: 'بدل القديم' }).expect(201);
-    const restore = await f
-      .auth(http.patch(`/v1/goals/${ids[0]}`))
-      .send({ archived: false })
-      .expect(402);
-    expect(restore.body.error.code).toBe('PLAN_LIMIT_REACHED');
   });
 });

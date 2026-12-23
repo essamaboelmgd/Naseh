@@ -22,7 +22,7 @@ export const familySchema = z
     percent: z.number().int(),
     owner: z.boolean(),
     shareSpending: z.boolean(),
-    memberLimit: z.number().int(),
+    memberLimit: z.number().int().nullable(),
     members: z.array(
       z.object({
         id: z.uuid(),

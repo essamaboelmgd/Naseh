@@ -1,13 +1,15 @@
 import type { z } from 'zod';
 import type { AssistantQuestion, Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
-import { periodContaining } from '../../lib/period.js';
+import { dateKey, periodContaining } from '../../lib/period.js';
 import type { Database } from '../../lib/prisma.js';
+import type { Logger } from '../../lib/logger.js';
 import { lockRow } from '../../lib/row-lock.js';
 import type { DashboardService } from '../dashboard/dashboard.service.js';
 import { createSubscriptionService } from '../subscriptions/subscriptions.service.js';
 import type { TransactionService } from '../transactions/transactions.service.js';
-import { askBody, proposalSchema, providerReplySchema } from './assistant.schemas.js';
+import { providerSummary } from './assistant-summary.js';
+import { askBody, proposalSchema, proposalTime, providerReplySchema } from './assistant.schemas.js';
 import type { AssistantProvider } from './gemini.js';
 
 const PROPOSAL_TTL = 15 * 60 * 1000;
@@ -33,6 +35,7 @@ export function createAssistantService(
   transactions: TransactionService,
   provider: AssistantProvider,
   dashboard: DashboardService,
+  logger?: Logger,
 ) {
   const subscriptions = createSubscriptionService(db);
 
@@ -89,10 +92,14 @@ export function createAssistantService(
     return undefined;
   }
 
+  /** A question that got no usable answer does not count toward the monthly quota. */
+  async function release(questionId: string) {
+    await db.assistantQuestion.deleteMany({ where: { id: questionId } });
+  }
+
   async function ask(userId: string, input: z.output<typeof askBody>) {
     if (!askBody.safeParse(input).success)
       throw new AppError('VALIDATION_FAILED', 'Explicit consent and a valid message are required');
-    if (!provider.enabled) throw new AppError('PROVIDER_DISABLED', 'Ask Naseh is unavailable');
 
     const now = new Date();
     const question = await db.$transaction(async (tx) => {
@@ -109,10 +116,11 @@ export function createAssistantService(
           max: limit,
         });
       }
+      if (!provider.enabled) throw new AppError('PROVIDER_DISABLED', 'Ask Naseh is unavailable');
       return tx.assistantQuestion.create({ data: { userId } });
     });
 
-    const [accounts, categories, financialContext, previous] = await Promise.all([
+    const [accounts, categories, overview, previous] = await Promise.all([
       db.account.findMany({
         where: { userId, archivedAt: null },
         select: { id: true, name: true, currency: true },
@@ -125,7 +133,7 @@ export function createAssistantService(
         orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
         take: 200,
       }),
-      context(userId),
+      dashboard.overview(userId),
       input.remember ? retained(userId, 6) : Promise.resolve([]),
     ]);
 
@@ -135,23 +143,35 @@ export function createAssistantService(
         await provider.ask({
           message: input.message,
           now: now.toISOString(),
+          today: dateKey(now),
           accounts,
           categories,
-          context: financialContext,
+          summary: providerSummary(overview),
           history: previous.reverse().map((row) => ({ message: row.message, reply: row.reply })),
         }),
       );
-    } catch {
+    } catch (error) {
+      logger?.warn(
+        {
+          err: error instanceof Error ? `${error.name}: ${error.message.slice(0, 300)}` : 'unknown',
+        },
+        'Ask Naseh reply failed',
+      );
+      await release(question.id);
       throw new AppError('INTERNAL', 'Ask Naseh could not generate a valid reply');
     }
 
-    const proposal = result.transaction;
+    const proposal = result.transaction && {
+      ...result.transaction,
+      occurredAt: proposalTime(result.transaction.occurredAt, now),
+    };
     if (
       proposal &&
       (!accounts.some((a) => a.id === proposal.accountId && a.currency === proposal.currency) ||
         !categories.some((c) => c.id === proposal.categoryId && c.kind === proposal.type) ||
         new Date(proposal.occurredAt).getTime() > Date.now() + 86_400_000)
     ) {
+      await release(question.id);
       throw new AppError('INTERNAL', 'Ask Naseh proposed an invalid transaction');
     }
 

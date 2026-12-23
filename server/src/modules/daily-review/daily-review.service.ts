@@ -7,7 +7,7 @@ export function createDailyReviewService(db: Database) {
     const today = startOfToday(now);
     const tomorrow = addLocalDays(today, 1);
     const date = dateKey(today);
-    const [reviews, transactions] = await Promise.all([
+    const [reviews, transactions, recordedDays] = await Promise.all([
       db.dailyReview.findMany({ where: { userId }, select: { day: true } }),
       db.transaction.findMany({
         where: {
@@ -25,12 +25,24 @@ export function createDailyReviewService(db: Database) {
         },
         orderBy: { occurredAt: 'desc' },
       }),
+      db.transaction.findMany({
+        where: {
+          userId,
+          occurredAt: { gte: addLocalDays(today, -365), lte: now },
+          type: { in: ['EXPENSE', 'INCOME', 'TRANSFER', 'REFUND'] },
+        },
+        select: { occurredAt: true },
+      }),
     ]);
     const reviewedDays = new Set(reviews.map((review) => review.day));
+    const activeDays = new Set([
+      ...reviewedDays,
+      ...recordedDays.map((transaction) => dateKey(transaction.occurredAt)),
+    ]);
     const reviewed = reviewedDays.has(date);
-    let cursor = reviewed ? today : addLocalDays(today, -1);
+    let cursor = activeDays.has(date) ? today : addLocalDays(today, -1);
     let streak = 0;
-    while (reviewedDays.has(dateKey(cursor))) {
+    while (activeDays.has(dateKey(cursor))) {
       streak += 1;
       cursor = addLocalDays(cursor, -1);
     }

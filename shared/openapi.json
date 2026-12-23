@@ -343,8 +343,12 @@
             "description": "null means unlimited"
           },
           "familyMembers": {
-            "type": "integer",
-            "exclusiveMinimum": 0
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "null means unlimited"
           },
           "statementImport": {
             "type": "boolean"
@@ -1719,11 +1723,11 @@
             "enum": [
               true
             ],
-            "description": "Permission to send this message, financial aggregates and limited account/category context to Gemini"
+            "description": "Permission to send this message, financial aggregates and limited account/category context to Groq or Gemini"
           },
           "remember": {
             "type": "boolean",
-            "description": "Retain and send recent conversation turns to Gemini"
+            "description": "Retain and send recent conversation turns to Groq or Gemini"
           }
         },
         "required": [
@@ -2036,7 +2040,10 @@
             "type": "boolean"
           },
           "memberLimit": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "members": {
             "type": "array",
@@ -2844,6 +2851,20 @@
             ],
             "format": "uuid"
           },
+          "balanceAfter": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Account balance in piastres the bank reported after the transaction"
+          },
+          "counterparty": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Payer, payee or merchant named in the message"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -2861,6 +2882,8 @@
           "id",
           "status",
           "transactionId",
+          "balanceAfter",
+          "counterparty",
           "createdAt"
         ]
       },
@@ -2887,11 +2910,27 @@
               "AMBIGUOUS",
               null
             ]
+          },
+          "balanceAfter": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Account balance in piastres the bank reported after the transaction"
+          },
+          "counterparty": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Payer, payee or merchant named in the message"
           }
         },
         "required": [
           "candidate",
-          "reason"
+          "reason",
+          "balanceAfter",
+          "counterparty"
         ]
       },
       "CaptureInput": {
@@ -2977,6 +3016,191 @@
           "sender",
           "text",
           "receivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SmsSettings": {
+        "type": "object",
+        "properties": {
+          "autoRecord": {
+            "type": "boolean"
+          },
+          "consentedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the user turned auto-record on"
+          },
+          "senders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankSender"
+            }
+          },
+          "maxSenders": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "null means unlimited"
+          }
+        },
+        "required": [
+          "autoRecord",
+          "consentedAt",
+          "senders",
+          "maxSenders"
+        ]
+      },
+      "BankSender": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sender": {
+            "type": "string",
+            "description": "The sender name as the user typed it"
+          },
+          "defaultAccountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "sender",
+          "defaultAccountId",
+          "createdAt"
+        ]
+      },
+      "SmsAutoRecordInput": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "additionalProperties": false
+      },
+      "BankSenderInput": {
+        "type": "object",
+        "properties": {
+          "sender": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "defaultAccountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "sender"
+        ],
+        "additionalProperties": false
+      },
+      "BankSenderUpdate": {
+        "type": "object",
+        "properties": {
+          "defaultAccountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "defaultAccountId"
+        ],
+        "additionalProperties": false
+      },
+      "SmsSyncResult": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "integer",
+            "description": "Transactions created straight away"
+          },
+          "pending": {
+            "type": "integer",
+            "description": "New candidates waiting for review"
+          },
+          "duplicates": {
+            "type": "integer",
+            "description": "Messages already seen, or about a transaction already captured"
+          },
+          "ignored": {
+            "type": "integer",
+            "description": "Unregistered senders and messages with no clear transaction"
+          },
+          "pendingTotal": {
+            "type": "integer",
+            "description": "All SMS candidates still waiting for review"
+          }
+        },
+        "required": [
+          "recorded",
+          "pending",
+          "duplicates",
+          "ignored",
+          "pendingTotal"
+        ]
+      },
+      "SmsSyncInput": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sender": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "receivedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "sender",
+                "text",
+                "receivedAt"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "messages"
         ],
         "additionalProperties": false
       },
@@ -3284,6 +3508,321 @@
           "type",
           "accountId",
           "amount"
+        ],
+        "additionalProperties": false
+      },
+      "MediaReceiptResult": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 1000000000000
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "amount",
+              "confidence"
+            ]
+          },
+          "date": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "date",
+              "confidence"
+            ]
+          },
+          "merchant": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "name",
+              "confidence"
+            ]
+          },
+          "currency": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "code",
+              "confidence"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000000
+                }
+              },
+              "required": [
+                "name",
+                "quantity",
+                "amount"
+              ]
+            }
+          },
+          "rawText": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categoryKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "date",
+          "merchant",
+          "currency",
+          "items",
+          "rawText",
+          "title",
+          "categoryKey"
+        ]
+      },
+      "MediaReceiptInput": {
+        "type": "object",
+        "properties": {
+          "base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8388608
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          }
+        },
+        "required": [
+          "base64",
+          "mime"
+        ],
+        "additionalProperties": false
+      },
+      "MediaVoiceResult": {
+        "type": "object",
+        "properties": {
+          "transcript": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "EXPENSE",
+                  "INCOME",
+                  null
+                ]
+              },
+              "total": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000000000
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "amount",
+                  "confidence"
+                ]
+              },
+              "date": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "date",
+                  "confidence"
+                ]
+              },
+              "merchant": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "name",
+                  "confidence"
+                ],
+                "description": "The short description of the transaction"
+              },
+              "currency": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "code",
+                  "confidence"
+                ]
+              },
+              "categoryKey": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "total",
+              "date",
+              "merchant",
+              "currency",
+              "categoryKey"
+            ]
+          }
+        },
+        "required": [
+          "transcript",
+          "language",
+          "suggestion"
+        ]
+      },
+      "MediaVoiceInput": {
+        "type": "object",
+        "properties": {
+          "base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4194304
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "audio/mp4",
+              "audio/aac",
+              "audio/ogg",
+              "audio/webm",
+              "audio/wav"
+            ]
+          }
+        },
+        "required": [
+          "base64",
+          "mime"
         ],
         "additionalProperties": false
       },
@@ -10468,6 +11007,71 @@
           "items"
         ]
       },
+      "LaunchStatus": {
+        "type": "object",
+        "properties": {
+          "waitlist": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "waitlist"
+        ]
+      },
+      "WaitlistPosition": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "position"
+        ]
+      },
+      "JoinWaitlist": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 20
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  ""
+                ]
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "source"
+        ]
+      },
       "AdminOverview": {
         "type": "object",
         "properties": {
@@ -11201,6 +11805,80 @@
           }
         },
         "additionalProperties": false
+      },
+      "WaitlistList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitlistEntry"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
+      "WaitlistEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "email",
+          "source",
+          "createdAt"
+        ]
       }
     },
     "parameters": {}
@@ -16361,6 +17039,271 @@
         }
       }
     },
+    "/v1/capture/sms/settings": {
+      "get": {
+        "operationId": "getCaptureSmsSettings",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Bank message auto-record consent and registered senders",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsSettings"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capture/sms/auto-record": {
+      "put": {
+        "operationId": "putCaptureSmsAutoRecord",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Turn bank message auto-record on (records consent time) or off (clears it)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsAutoRecordInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsSettings"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capture/sms/senders": {
+      "post": {
+        "operationId": "postCaptureSmsSenders",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Register a bank sender; an existing one is returned, with its account updated when given",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankSenderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankSender"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capture/sms/senders/{id}": {
+      "patch": {
+        "operationId": "patchCaptureSmsSendersById",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Change the account a bank sender records into",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankSenderUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankSender"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCaptureSmsSendersById",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Stop syncing a bank sender",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capture/sms/sync": {
+      "post": {
+        "operationId": "postCaptureSmsSync",
+        "tags": [
+          "Capture"
+        ],
+        "summary": "Process bank messages from registered senders: record clear ones when auto-record is on, stage the rest. Only a hash of each message is kept",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsSyncInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsSyncResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/capture/receipt/preview": {
       "post": {
         "operationId": "postCaptureReceiptPreview",
@@ -16664,6 +17607,96 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CaptureCandidate"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/media/receipt": {
+      "post": {
+        "operationId": "postMediaReceipt",
+        "tags": [
+          "Media"
+        ],
+        "summary": "Read a receipt photo with AI; the image is processed in memory and never stored",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaReceiptInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaReceiptResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/media/voice": {
+      "post": {
+        "operationId": "postMediaVoice",
+        "tags": [
+          "Media"
+        ],
+        "summary": "Transcribe a voice note and suggest a transaction; audio is never stored",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaVoiceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaVoiceResult"
                 }
               }
             }
@@ -21291,6 +22324,79 @@
         }
       }
     },
+    "/v1/public/launch": {
+      "get": {
+        "operationId": "getPublicLaunch",
+        "tags": [
+          "Waitlist"
+        ],
+        "summary": "Whether the app is in waitlist mode",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/waitlist/": {
+      "post": {
+        "operationId": "postWaitlist",
+        "tags": [
+          "Waitlist"
+        ],
+        "summary": "Join the waitlist; joining again with the same number returns the same position",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinWaitlist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistPosition"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/overview": {
       "get": {
         "operationId": "getAdminOverview",
@@ -21944,6 +23050,65 @@
                   "required": [
                     "plans"
                   ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/waitlist": {
+      "get": {
+        "operationId": "getAdminWaitlist",
+        "tags": [
+          "Waitlist"
+        ],
+        "summary": "Everyone on the waitlist, newest first",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistList"
                 }
               }
             }

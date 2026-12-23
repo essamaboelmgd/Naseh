@@ -41,7 +41,7 @@ describe('family budgets', () => {
     await join(other.bearer, demoInvite.body.code).expect(403);
   });
 
-  it('requires a family plan for invitations and keeps sharing opt-in', async () => {
+  it('lets Free users invite family and keeps sharing opt-in', async () => {
     const owner = await signIn();
     const member = await signIn('01100000089');
     const auth = (token: string) => ({
@@ -53,12 +53,6 @@ describe('family budgets', () => {
     const a = auth(owner.bearer);
     const b = auth(member.bearer);
     await a.post('/v1/family').send({ name: 'البيت', budget: 100000, currency: 'EGP' }).expect(201);
-    await a.post('/v1/family/invite').expect(402);
-    await container.subscriptions.grant(owner.user.id, {
-      planCode: 'FAMILY',
-      interval: 'MONTH',
-      periodEnd: new Date(Date.now() + 30 * 86400000),
-    });
     const invite = await a.post('/v1/family/invite').expect(200);
     const joined = await b.post('/v1/family/join').send({ code: invite.body.code }).expect(200);
     expect(joined.body.family.shareSpending).toBe(false);

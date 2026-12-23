@@ -1,6 +1,5 @@
-import { createHash } from 'node:crypto';
 import type { z } from 'zod';
-import type { CaptureCandidate, Prisma } from '../../generated/prisma/client.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import type { Database } from '../../lib/prisma.js';
 import { lockRow } from '../../lib/row-lock.js';
@@ -14,45 +13,12 @@ import type {
   statementBody,
   statementExtractBody,
 } from './capture.schemas.js';
+import { candidateFingerprint, normalizeSender, presentCandidate } from './candidate.js';
+import { createSmsSync } from './sms-sync.js';
 import { statementCandidates } from './statement.js';
 import { extractStatement } from './statement-extract.js';
 
 type Input = z.output<typeof candidateInput>;
-
-function present(row: CaptureCandidate) {
-  return {
-    id: row.id,
-    source: row.source,
-    status: row.status,
-    type: row.type as Input['type'],
-    amount: Number(row.amount),
-    currency: row.currency,
-    occurredAt: row.occurredAt.toISOString(),
-    title: row.title,
-    sender: row.sender,
-    accountId: row.accountId,
-    transactionId: row.transactionId,
-    createdAt: row.createdAt.toISOString(),
-  };
-}
-
-function fingerprint(input: Input, sender: string | null) {
-  const scope = [input.source, sender, input.source === 'STATEMENT' ? input.accountId : null];
-  const identity = input.externalId
-    ? ['id', input.externalId]
-    : [
-        'content',
-        input.accountId,
-        input.type,
-        input.amount,
-        input.currency,
-        new Date(input.occurredAt).toISOString(),
-        input.title,
-      ];
-  return createHash('sha256')
-    .update(JSON.stringify([scope, identity]))
-    .digest('hex');
-}
 
 function invalid(field: string, message: string): never {
   throw new AppError('VALIDATION_FAILED', message, { field });
@@ -84,12 +50,7 @@ export function createCaptureService(
         await lockRow(tx, 'User', userId);
         const { limits } = await subscriptions.current(userId, tx);
         for (const source of new Set(items.map((item) => item.source))) {
-          const feature =
-            source === 'STATEMENT'
-              ? 'statementImport'
-              : source === 'RECEIPT'
-                ? 'receiptScan'
-                : null;
+          const feature = source === 'STATEMENT' ? 'statementImport' : null;
           if (feature && !limits[feature])
             throw new AppError('PLAN_LIMIT_REACHED', 'Your plan does not include this import', {
               feature,
@@ -104,7 +65,7 @@ export function createCaptureService(
         const result = [];
         let duplicateCount = 0;
         for (const input of items) {
-          const sender = input.sender?.normalize('NFKC').toLowerCase().replace(/\s+/g, '') ?? null;
+          const sender = input.sender ? normalizeSender(input.sender) : null;
           if (input.source === 'SMS' && !sender) invalid('sender', 'SMS requires a bank sender');
           if (input.source !== 'SMS' && sender !== null)
             invalid('sender', 'Sender applies to SMS only');
@@ -113,7 +74,7 @@ export function createCaptureService(
           if (new Date(input.occurredAt).getTime() > Date.now() + DAY)
             invalid('occurredAt', 'Future transactions cannot be imported');
           if (input.accountId) await account(tx, userId, input.accountId, input.currency);
-          const key = fingerprint(input, sender);
+          const key = candidateFingerprint(input, sender);
           const duplicate = await tx.captureCandidate.findUnique({
             where: { userId_fingerprint: { userId, fingerprint: key } },
           });
@@ -143,7 +104,7 @@ export function createCaptureService(
               accountId: input.accountId,
             },
           });
-          result.push(present(row));
+          result.push(presentCandidate(row));
         }
         return { items: result, duplicateCount };
       },
@@ -166,7 +127,7 @@ export function createCaptureService(
       }),
       db.captureCandidate.count({ where }),
     ]);
-    return { items: rows.map(present), total, page: query.page, pageSize: query.pageSize };
+    return { items: rows.map(presentCandidate), total, page: query.page, pageSize: query.pageSize };
   }
 
   async function owned(tx: Prisma.TransactionClient, userId: string, id: string) {
@@ -179,7 +140,7 @@ export function createCaptureService(
     return db.$transaction(async (tx) => {
       await lockRow(tx, 'User', userId);
       const row = await owned(tx, userId, id);
-      if (row.status === 'CONFIRMED') return present(row);
+      if (row.status === 'CONFIRMED') return presentCandidate(row);
       if (row.status !== 'PENDING') throw new AppError('CONFLICT', 'Candidate has been dismissed');
       if (row.accountId && row.source === 'STATEMENT' && row.accountId !== input.accountId)
         invalid('accountId', 'Statement must use its imported account');
@@ -192,7 +153,7 @@ export function createCaptureService(
         },
         tx,
       );
-      return present(
+      return presentCandidate(
         await tx.captureCandidate.update({
           where: { id },
           data: { status: 'CONFIRMED', transactionId: transaction.id },
@@ -207,14 +168,15 @@ export function createCaptureService(
       const row = await owned(tx, userId, id);
       if (row.status === 'CONFIRMED')
         throw new AppError('CONFLICT', 'Candidate has been confirmed');
-      if (row.status === 'DISMISSED') return present(row);
-      return present(
+      if (row.status === 'DISMISSED') return presentCandidate(row);
+      return presentCandidate(
         await tx.captureCandidate.update({ where: { id }, data: { status: 'DISMISSED' } }),
       );
     });
   }
 
   return {
+    ...createSmsSync(db, subscriptions, transactions),
     list,
     stage,
     confirm,

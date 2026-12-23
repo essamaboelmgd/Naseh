@@ -10,7 +10,7 @@ import {
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
-const { http, db, signIn } = useTestApp();
+const { http, signIn } = useTestApp();
 
 type Finance = ReturnType<typeof finance>;
 
@@ -175,32 +175,12 @@ describe('budget spending', () => {
 });
 
 describe('budget plan limit', () => {
-  it('stops creating at the free plan quota and frees a slot when one is archived', async () => {
+  it('lets Free users create more than the former quota', async () => {
     const { f } = await setup();
-    const plan = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
-    const limit = (plan.limits as { budgets: number }).budgets;
     const categoryIds = [await f.categoryId('food')];
-
-    const ids: string[] = [];
-    for (let index = 0; index < limit; index++) {
-      const response = await createBudget(f, { name: `ميزانية ${index}`, categoryIds }).expect(201);
-      ids.push(response.body.id);
+    for (let index = 0; index < 5; index++) {
+      await createBudget(f, { name: `Budget ${index}`, categoryIds }).expect(201);
     }
-    const refused = await createBudget(f, { categoryIds }).expect(402);
-    expect(refused.body.error).toMatchObject({
-      code: 'PLAN_LIMIT_REACHED',
-      details: { limit: 'budgets', max: limit },
-    });
-
-    await f
-      .auth(http.patch(`/v1/budgets/${ids[0]}`))
-      .send({ archived: true })
-      .expect(200);
-    await createBudget(f, { categoryIds }).expect(201);
-    await f
-      .auth(http.patch(`/v1/budgets/${ids[0]}`))
-      .send({ archived: false })
-      .expect(402);
   });
 });
 

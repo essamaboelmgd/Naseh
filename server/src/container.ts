@@ -1,6 +1,7 @@
 import { transactionScope } from './lib/transaction-scope.js';
 import { financialRequests } from './lib/financial-requests.js';
 import { currencyWriteGuard } from './lib/currency-write-guard.js';
+import { createWaitlistService } from './modules/waitlist/waitlist.service.js';
 import { createCaptureService } from './modules/capture/capture.service.js';
 import { createAssistantService } from './modules/assistant/assistant.service.js';
 import { createTelegramService } from './modules/telegram/telegram.service.js';
@@ -9,7 +10,11 @@ import { createDailyReviewService } from './modules/daily-review/daily-review.se
 import { createNotificationService } from './modules/notifications/notifications.service.js';
 import { createFamilyService } from './modules/family/family.service.js';
 import { createPushService } from './modules/push/push.service.js';
-import { createGeminiProvider, type AssistantProvider } from './modules/assistant/gemini.js';
+import type { AssistantProvider } from './modules/assistant/gemini.js';
+import { createAssistantProviderChain } from './modules/assistant/provider-chain.js';
+import { createMediaReader } from './modules/media/media-provider.js';
+import { createMediaService } from './modules/media/media.service.js';
+import type { MediaReader } from './modules/media/media-reader.js';
 import type { Env } from './config/env.js';
 import type { Logger } from './lib/logger.js';
 import type { Database } from './lib/prisma.js';
@@ -51,6 +56,7 @@ export interface Overrides {
   mail?: ReturnType<typeof createAuthMail>;
   google?: IdTokenVerifier;
   assistant?: AssistantProvider;
+  media?: MediaReader;
   /** Live price feeds; none ship by default, so prices are entered by hand from the admin console. */
   priceFetchers?: readonly PriceFetcher[];
 }
@@ -138,13 +144,32 @@ export function createContainer(
       credentials: createCredentialsService(db, env.TOTP_ENCRYPTION_KEY),
       mail: overrides.mail ?? createAuthMail(env),
       demoEnabled: Boolean(env.DEMO_OTP_CODE),
+      waitlistMode: env.WAITLIST_MODE,
     }),
+    waitlist: createWaitlistService(db, env.WAITLIST_MODE),
     users: createUserService(db, subscriptions),
     subscriptions,
     accounts,
     categories,
     transactions,
     capture: createCaptureService(db, subscriptions, transactions),
+    media: createMediaService({
+      reader:
+        overrides.media ??
+        createMediaReader({
+          geminiKey: env.GEMINI_API_KEY,
+          geminiModel: env.GEMINI_MODEL,
+          groqKey: env.GROQ_API_KEY,
+          groqModel: env.GROQ_TRANSCRIBE_MODEL,
+          groqChatModel: env.GROQ_CHAT_MODEL,
+          groqVisionModel: env.GROQ_VISION_MODEL,
+          voiceOrder: env.AI_VOICE_PROVIDERS,
+          receiptOrder: env.AI_RECEIPT_PROVIDERS,
+          logger,
+        }),
+      subscriptions,
+      logger,
+    }),
     budgets,
     recurring,
     people,
@@ -170,8 +195,17 @@ export function createContainer(
     assistant: createAssistantService(
       db,
       transactions,
-      overrides.assistant ?? createGeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL),
+      overrides.assistant ??
+        createAssistantProviderChain({
+          order: env.AI_CHAT_PROVIDERS,
+          groqKey: env.GROQ_API_KEY,
+          groqModel: env.GROQ_CHAT_MODEL,
+          geminiKey: env.GEMINI_API_KEY,
+          geminiModel: env.GEMINI_MODEL,
+          logger,
+        }),
       dashboard,
+      logger,
     ),
     admin: createAdminService({
       db,

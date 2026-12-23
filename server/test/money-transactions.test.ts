@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { addLocalDays, dateKey, startOfToday } from '../src/lib/period.js';
 import { finance } from './finance-helpers.js';
 import { useTestApp } from './harness.js';
 
-const { http, signIn } = useTestApp();
+const { http, db, signIn } = useTestApp();
 
 async function setup(phone?: string) {
   const { bearer } = await signIn(phone);
@@ -166,8 +166,8 @@ describe('transactions that belong to a recurring payment or a split (M-12)', ()
   });
 });
 
-describe('the 90-day history limit on the free plan (M-15)', () => {
-  it('hides an old transaction and old budget periods until the plan allows full history', async () => {
+describe('history entitlement (M-15)', () => {
+  it('keeps free history and applies an explicit limited-history fixture', async () => {
     const { f, cash } = await setup();
     const old = await f.expense(cash, 1_000, 'food', {
       occurredAt: addLocalDays(startOfToday(), -120).toISOString(),
@@ -182,6 +182,16 @@ describe('the 90-day history limit on the free plan (M-15)', () => {
       })
       .expect(201);
 
+    await f.auth(http.get(`/v1/transactions/${old.id}`)).expect(200);
+    const free = await f.auth(http.get(`/v1/budgets/${budget.body.id}`)).expect(200);
+    expect(free.body.history).toHaveLength(6);
+    const plan = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
+    const limits = plan.limits as Record<string, number | boolean | null>;
+    expect(limits.fullHistory).toBe(true);
+    await db.plan.update({ where: { code: 'FREE' }, data: { limits: { ...limits, fullHistory: false } } });
+    onTestFinished(async () => {
+      await db.plan.update({ where: { code: 'FREE' }, data: { limits } });
+    });
     await f.auth(http.get(`/v1/transactions/${old.id}`)).expect(404);
     const limited = await f.auth(http.get(`/v1/budgets/${budget.body.id}`)).expect(200);
     const cutoff = Date.now() - 90 * 86_400_000;

@@ -33,6 +33,7 @@ interface AuthServiceDeps {
   credentials: ReturnType<typeof createCredentialsService>;
   mail: ReturnType<typeof createAuthMail>;
   demoEnabled: boolean;
+  waitlistMode: boolean;
 }
 
 export function createAuthService({
@@ -45,6 +46,7 @@ export function createAuthService({
   credentials,
   mail,
   demoEnabled,
+  waitlistMode,
 }: AuthServiceDeps) {
   const lockout = createSignInLockout(db);
   function requirePhone(input: string) {
@@ -52,6 +54,14 @@ export function createAuthService({
     if (!phone)
       throw new AppError('VALIDATION_FAILED', 'Enter a valid mobile number', { field: 'phone' });
     return phone;
+  }
+
+  function assertOpenToNewAccounts() {
+    if (waitlistMode)
+      throw new AppError(
+        'WAITLIST_ONLY',
+        'ناصح لسه في مرحلة قايمة الانتظار. سجّل في القايمة وهنبعتلك أول ما نفتح.',
+      );
   }
 
   async function lockSignInUser(userId: string) {
@@ -118,6 +128,8 @@ export function createAuthService({
 
   async function requestCode(phoneInput: string) {
     const phone = requirePhone(phoneInput);
+    if (waitlistMode && !(await db.user.findUnique({ where: { phone }, select: { id: true } })))
+      assertOpenToNewAccounts();
     return { phone, ...(await otp.request(phone)) };
   }
 
@@ -133,6 +145,7 @@ export function createAuthService({
       if (existing) {
         existing = await lockSignInUser(existing.id);
       }
+      if (!existing) assertOpenToNewAccounts();
       if (existing?.totpEnabledAt && !totp)
         throw new AppError('TOTP_REQUIRED', 'Enter your authenticator code');
       await otp.verify(
@@ -165,6 +178,7 @@ export function createAuthService({
 
   async function registerWithPassword(phoneInput: string, password: string, userAgent?: string) {
     const phone = requirePhone(phoneInput);
+    assertOpenToNewAccounts();
     if (otp.smsEnabled)
       throw new AppError('FORBIDDEN', 'Verify your number with a code to create an account', {
         reason: 'PHONE_OTP_REQUIRED',
@@ -222,6 +236,7 @@ export function createAuthService({
       const email = identity.emailVerified ? identity.email : null;
       let byEmail = email ? await db.user.findUnique({ where: { email } }) : null;
       if (byEmail) byEmail = await lockSignInUser(byEmail.id);
+      if (!byEmail) assertOpenToNewAccounts();
       const user =
         byEmail ??
         (await db.user.create({
@@ -240,6 +255,7 @@ export function createAuthService({
   async function requestEmail(emailInput: string) {
     const email = normalizeEmail(emailInput);
     const account = await db.user.findUnique({ where: { email }, select: { status: true } });
+    if (!account) assertOpenToNewAccounts();
     const send =
       account?.status === 'SUSPENDED'
         ? () => Promise.resolve()
@@ -257,6 +273,7 @@ export function createAuthService({
     return runOtpSignIn(async () => {
       let existing = await db.user.findUnique({ where: { email } });
       if (existing) existing = await lockSignInUser(existing.id);
+      if (!existing) assertOpenToNewAccounts();
       if (existing?.totpEnabledAt && !totp)
         throw new AppError('TOTP_REQUIRED', 'Enter your authenticator code');
       await otp.verify(

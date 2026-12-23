@@ -32,6 +32,21 @@ const schema = z
       .string()
       .regex(/^[a-zA-Z0-9._-]+$/)
       .default('gemini-3.5-flash-lite'),
+    AI_CHAT_PROVIDERS: z.string().default('groq,gemini'),
+    AI_VOICE_PROVIDERS: z.string().default('groq,gemini'),
+    AI_RECEIPT_PROVIDERS: z.string().default('gemini,groq'),
+    GROQ_API_KEY: z
+      .string()
+      .trim()
+      .min(1)
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    GROQ_TRANSCRIBE_MODEL: z
+      .string()
+      .regex(/^[a-zA-Z0-9._-]+$/)
+      .default('whisper-large-v3-turbo'),
+    GROQ_CHAT_MODEL: z.string().regex(/^[a-zA-Z0-9._/-]+$/).default('openai/gpt-oss-120b'),
+    GROQ_VISION_MODEL: z.string().regex(/^[a-zA-Z0-9._/-]*$/).default('qwen/qwen3.8-27b'),
     TELEGRAM_BOT_TOKEN: z.string().trim().default(''),
     TELEGRAM_WEBHOOK_SECRET: z.string().trim().default(''),
     TELEGRAM_BOT_USERNAME: z.string().trim().default(''),
@@ -69,6 +84,7 @@ const schema = z
     WIQA_MODE: z.enum(['off', 'monitor', 'block']).default('monitor'),
     COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('strict'),
     AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(60),
+    WAITLIST_MODE: z.stringbool().default(false),
     GOOGLE_CLIENT_IDS: z
       .string()
       .default('')
