@@ -55,6 +55,9 @@ class ApiException implements Exception {
     'IDENTITY_LINK_REFRESH_FAILED':
         'تم الربط لكن تعذّر تحديث بيانات الحساب. افتح التطبيق تاني.',
     'PROVIDER_DISABLED': 'الطريقة دي مش متاحة دلوقتي.',
+    'WAITLIST_ONLY':
+        'ناصح لسه في مرحلة قايمة الانتظار. سجّل في القايمة وهنبعتلك أول ما نفتح.',
+    'MEDIA_UNAVAILABLE': 'القراءة الذكية مش متاحة دلوقتي. جرّب بعد شوية.',
     'FORBIDDEN': 'مش مسموح لك تعمل كده.',
     'NOT_FOUND': 'ملقيناش اللي بتدوّر عليه.',
     'PLAN_LIMIT_REACHED': 'وصلت للحد الأقصى في باقتك.',

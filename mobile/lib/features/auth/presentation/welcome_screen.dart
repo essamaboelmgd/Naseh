@@ -18,6 +18,7 @@ import '../../../core/network/api_exception.dart';
 import 'credential_screen.dart';
 import 'phone_password_form.dart';
 import 'phone_sign_in.dart';
+import '../../waitlist/application/launch_provider.dart';
 import 'onboarding/onboarding_screen.dart';
 
 /// The first screen of a signed-out user: the intro slides once, then sign-in.
@@ -50,7 +51,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     onSent: (sent) async {
       if (mounted) await context.push('/code', extra: sent);
     },
+    onWaitlistOnly: (phone) async {
+      if (mounted) await context.push('/waitlist', extra: phone);
+    },
   );
+
+  void _openWaitlist() =>
+      context.push('/waitlist', extra: _phone.text.text.trim());
 
   bool get _busy => _googleBusy || _passwordBusy || _phone.sending;
 
@@ -105,6 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final methods = ref.watch(signInMethodsProvider).value ?? SignInMethods.all;
     final hasAlternatives = methods.google || methods.email || methods.password;
     final passwordOnly = methods.phonePasswordOnly && !_useCode;
+    final waitlist = ref.watch(waitlistModeProvider).value ?? false;
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
@@ -138,7 +146,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               child: const NasehText('عندي كود دخول'),
                             ),
                         ] else
-                          _PhoneSection(controller: _phone, busy: _busy),
+                          _PhoneSection(
+                            controller: _phone,
+                            busy: _busy,
+                            onWaitlist: waitlist ? _openWaitlist : null,
+                          ),
                         if (hasAlternatives) ...[
                           const SizedBox(height: 24),
                           const _OrDivider(),
@@ -196,10 +208,17 @@ class _Header extends StatelessWidget {
 }
 
 class _PhoneSection extends StatelessWidget {
-  const _PhoneSection({required this.controller, required this.busy});
+  const _PhoneSection({
+    required this.controller,
+    required this.busy,
+    this.onWaitlist,
+  });
 
   final PhoneSignInController controller;
   final bool busy;
+
+  /// Set while the server is in waitlist mode.
+  final VoidCallback? onWaitlist;
 
   @override
   Widget build(BuildContext context) {
@@ -223,10 +242,20 @@ class _PhoneSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         NasehText(
-          'لو أول مرة، هنعملّك حساب تلقائي.',
+          onWaitlist == null
+              ? 'لو أول مرة، هنعملّك حساب تلقائي.'
+              : 'لو معندكش حساب، انضم لقايمة الانتظار.',
           textAlign: TextAlign.center,
           style: NasehType.caption.copyWith(color: palette.muted),
         ),
+        if (onWaitlist != null) ...[
+          const SizedBox(height: 12),
+          NasehButton(
+            label: 'انضم لقايمة الانتظار',
+            variant: NasehButtonVariant.soft,
+            onPressed: busy ? null : onWaitlist,
+          ),
+        ],
       ],
     );
   }

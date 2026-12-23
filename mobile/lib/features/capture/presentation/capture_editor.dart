@@ -76,7 +76,10 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
         '',
   );
   late bool _income =
-      widget.draft?.income ?? widget.smsPreview?.income ?? false;
+      widget.draft?.income ??
+      widget.smsPreview?.income ??
+      widget.receiptSuggestion?.income ??
+      false;
   late String? _accountId = widget.draft?.accountId;
   late String? _categoryId = widget.categoryId;
   late DateTime _date =

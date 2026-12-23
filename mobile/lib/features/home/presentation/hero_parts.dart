@@ -7,11 +7,12 @@ import '../../../core/theme/tokens.g.dart';
 
 /// One tab of the row at the top of a green hero.
 class HeroTab {
-  const HeroTab(this.label, this.onTap, {this.active = false});
+  const HeroTab(this.label, this.onTap, {this.active = false, this.key});
 
   final String label;
   final VoidCallback onTap;
   final bool active;
+  final Key? key;
 }
 
 /// The overview, income, net worth and payments tabs of the design's hero.
@@ -34,6 +35,7 @@ class HeroTabRow extends StatelessWidget {
   Widget _tab(BuildContext context, HeroTab tab) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
+      key: tab.key,
       button: true,
       selected: tab.active,
       child: Material(

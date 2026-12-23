@@ -50,6 +50,68 @@ class NasehText extends StatelessWidget {
 }
 
 const _english = <String, String>{
+  'اسأل ناصح متاح مع بريميوم.': 'Ask Naseh is available with Premium.',
+  'شوف بريميوم': 'See Premium',
+  'أسئلة غير محدودة لـ «اسأل ناصح»': 'Unlimited Ask Naseh questions',
+  'قراءة الإيصالات والصوت بالذكاء الاصطناعي':
+      'AI reading of receipts and voice',
+  'باقي مميزات ناصح مجانية للكل':
+      'Everything else in Naseh is free for everyone',
+  'ناصح بيجمع فلوسك كلها في مكان واحد ويقولك رايحة فين. جولة قصيرة نعدّي فيها على كل حاجة، تقدر تتخطاها في أي وقت.':
+      'Naseh gathers all your money in one place and shows where it goes. A short tour of everything; you can skip it any time.',
+  'الدخل ناقص الصرف من أول الشهر. الرسم تحته بيوريك كل يوم، والمس أي يوم تشوف تفاصيله.':
+      'Income minus spending since the start of the month. The chart below shows each day; touch a day for details.',
+  'بدّل بين الأرقام': 'Switch between figures',
+  'نظرة عامة، الصرف، الدخل. وكمان صافي الثروة والمدفوعات القادمة بضغطة واحدة.':
+      'Overview, spending, income. Net worth and upcoming payments are one tap away too.',
+  'البنك والمحفظة والكاش في مكان واحد. اضغط على أي حساب تشوف حركته ورصيده.':
+      'Bank, wallet and cash in one place. Tap an account to see its activity and balance.',
+  'ناصح بيحسب كام تصرف النهارده من غير ما تخرب خطة الشهر، بعد الفواتير والأهداف.':
+      'Naseh works out how much you can spend today without breaking the month\'s plan, after bills and goals.',
+  'هنا بتلاقي تنبيهات الميزانية والفواتير القريبة وأي حاجة محتاجة انتباهك.':
+      'Budget alerts, upcoming bills and anything that needs your attention show up here.',
+  'الزرار ده أهم زرار في التطبيق. اضغط عليه وسجّل مصروف أو دخل أو تحويل في ثواني.':
+      'The most important button in the app. Tap it to record spending, income or a transfer in seconds.',
+  'جوه شاشة التسجيل': 'Inside the record screen',
+  'اختار النوع (مصروف، دخل، تحويل بين حساباتك)، اكتب المبلغ، اختار التصنيف والحساب. وبدل الكتابة تقدر تسجّل بصوتك أو بصورة الفاتورة، وناصح بيقرا رسايل البنك ويجهّز لك العملية كمسودة تراجعها.':
+      'Pick the type (spending, income, transfer between accounts), enter the amount, choose the category and account. Instead of typing you can record by voice or a photo of the receipt, and Naseh reads bank messages and prepares the transaction as a draft for you to review.',
+  'دوّر في عملياتك': 'Search your transactions',
+  'اكتب اسم المحل أو الملاحظة أو التصنيف وهتلاقي العملية فورًا. اضغط على أي عملية تشوف تفاصيلها وتعدّلها.':
+      'Type a shop name, a note or a category and the transaction appears. Tap any transaction to see and edit it.',
+  'فلترة وتاريخ': 'Filter and dates',
+  'اعرض المصروف بس أو الدخل بس، أو اختار فترة معينة عشان تعرف صرفت كام في أي وقت.':
+      'Show only spending or only income, or pick a period to see what you spent and when.',
+  'دخلك متقسم ضروريات ورغبات وادخار، وتقدر تغيّر التقسيمة. كل جزء قدامه مبلغه وإنت ماشي قد إيه.':
+      'Your income is split into needs, wants and savings, and you can change the split. Each part shows its amount and your progress.',
+  'أهدافك وميزانياتك والتزاماتك': 'Goals, budgets and commitments',
+  'حط هدف وادخر له، اعمل ميزانية لكل تصنيف، وسجّل الإيجار والاشتراكات اللي بتتكرر عشان تتحسب لك قبل ما تيجي.':
+      'Set a goal and save for it, make a budget per category, and record rent and subscriptions that repeat so they are counted before they arrive.',
+  'ديونك واستثماراتك وثروتك': 'Debts, investments and net worth',
+  'سجّل اللي ليك واللي عليك وسدّد على دفعات. وضيف دهبك وشهاداتك وصناديقك، وتبويب «صافي الثروة» في الرئيسية يجمعلك كل ده في رقم واحد.':
+      'Record what you are owed and what you owe, and pay in instalments. Add your gold, certificates and funds; the «Net worth» tab on Home gathers it all in one number.',
+  'اكتب سؤالك بالمصري، زي «صرفت كام على الأكل؟»، وناصح يرد عليك من بياناتك ويقدر يسجّل لك عمليات كمان.':
+      'Type your question in plain words, like «how much did I spend on food?», and Naseh answers from your data and can record transactions too.',
+  'أمانك': 'Your security',
+  'اقفل التطبيق برمز سري أو بصمة، وتقدر تخفي الأرصدة لما حد يبص على موبايلك.':
+      'Lock the app with a passcode or fingerprint, and hide balances when someone looks at your phone.',
+  'تسجيل تلقائي من رسايل البنك': 'Automatic recording from bank messages',
+  'ناصح يقرا رسايل البنك على موبايلك ويجهّز العمليات لوحده، وإنت بس تراجعها. الرسايل بتتقرا على جهازك.':
+      'Naseh reads bank messages on your phone and prepares the transactions; you just review them. Messages are read on your device.',
+  'بياناتك ليك': 'Your data is yours',
+  'صدّر كل عملياتك في ملف Excel في أي وقت.':
+      'Export all your transactions to an Excel file any time.',
+  'شكل التطبيق': 'App look',
+  'فاتح أو داكن أو على حسب موبايلك، واللغة عربي أو إنجليزي.':
+      'Light, dark or follow your phone, and Arabic or English.',
+  'عايز تعيد الجولة؟': 'Want to see the tour again?',
+  'الزرار ده هنا في أي وقت يرجّعك لأول الجولة.':
+      'This button takes you back to the start of the tour any time.',
+  'جاهز تبدأ': 'Ready to start',
+  'سجّل أول عملية دلوقتي وناصح هيتولى الباقي. لو نسيت حاجة، الجولة موجودة في الإعدادات.':
+      'Record your first transaction now and Naseh takes care of the rest. If you forget something, the tour is in Settings.',
+  'تخطّي': 'Skip',
+  'السابق': 'Back',
+  'يلّا نبدأ': 'Let\'s go',
   'تقسيمة بإيدك': 'Your own split',
   'إنت اللي حددت نسبة كل جزء من دخلك.':
       'You set the share of each part of your income.',
@@ -805,8 +867,8 @@ const _english = <String, String>{
   'خدمة': 'Service',
   'خصوصيتك مع ناصح': 'Your privacy with Naseh',
   'خطة ديسمبر': 'December plan',
-  'خطة مالية كاملة، وتحليل ذكي بلا حدود.':
-      'A complete financial plan and unlimited smart analysis.',
+  'مساعدك الذكي: اسأل ناصح بلا حدود، وسجّل بصوتك أو بصورة الإيصال.':
+      'Your smart assistant: unlimited Ask Naseh, and record by voice or receipt photo.',
   'خطتك الحالية': 'Your current plan',
   'خلص': 'Finished',
   'خلصت': 'Finished',
@@ -1030,8 +1092,8 @@ const _english = <String, String>{
   'هدف أولوية': 'Priority goal',
   'هدف جديد': 'New goal',
   'هسجل بإيدي': 'I’ll record manually',
-  'هنرسل سؤالك وأسماء الحسابات والفئات وملخصك المالي إلى Gemini. البيانات بتتحدث مع كل سؤال.':
-      'Your question, account and category names, and financial summary are sent to Gemini. The data updates with each question.',
+  'هنرسل سؤالك وأسماء الحسابات والفئات وملخصك المالي لمزوّد الذكاء الاصطناعي (Groq أو Gemini). البيانات بتتحدث مع كل سؤال.':
+      'Your question, account and category names, and financial summary are sent to the AI provider (Groq or Gemini). The data updates with each question.',
   'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام للخادم لتحليلها. مفيش عملية هتتسجل دلوقتي.':
       'The message, sender and receipt time will be sent to the server for analysis. No transaction will be recorded yet.',
   'هنسجّل نصيب كل واحد دين ليك. لو مش مفعّل هنحسب الأنصبة بس.':
@@ -1136,4 +1198,76 @@ const _english = <String, String>{
   'أعد تحميل الحسابات': 'Reload accounts',
   'بنحمّل الحسابات…': 'Loading accounts…',
   'اختار حساب': 'Choose an account',
+  'بنسمع التسجيل…': 'Listening to your recording…',
+  'بنسمعك… قول العملية': 'Listening… say the transaction',
+  'بنجهّز الميكروفون…': 'Getting the microphone ready…',
+  'وقّف وابعت': 'Stop and send',
+  'بتقف لوحدها بعد 60 ثانية': 'Stops by itself after 60 seconds',
+  'هنطلب إذن الميكروفون. تسجيلك بيتبعت لخدمة ناصح وبيقراه مزوّد ذكاء اصطناعي عشان يتحوّل لنص وتتجهّز العملية، ومش بنحتفظ بالتسجيل بعد القراءة. توافق تبدأ؟':
+      'We will ask for microphone access. Your recording is sent to the Naseh service and read by an AI provider to turn it into text and prepare the transaction. We do not keep it after reading. Start?',
+  'صورة الإيصال هتتبعت لخدمة ناصح وبيقراها مزوّد ذكاء اصطناعي عشان تتجهّز العملية، ومش بنحتفظ بالصورة بعد القراءة. توافق تبدأ؟':
+      'The receipt photo is sent to the Naseh service and read by an AI provider to prepare the transaction. We do not keep the photo after reading. Start?',
+  'صوّر الإيصال': 'Take a photo of the receipt',
+  'اختار صورة من المعرض': 'Choose a photo from the gallery',
+  'سجّل العمليات من رسايل البنك تلقائيًا': 'Record bank messages automatically',
+  'لما تشغّلها، ناصح بيقرا على موبايلك رسايل البنوك اللي انت ضايفها هنا بس. بيبعت للخادم اسم المرسل ونص الرسالة ووقتها، والخادم بيطلع منها المبلغ ونوع العملية ويسجلها في الحساب اللي اخترته للبنك. الرسايل اللي مش واضحة بتستناك تراجعها.':
+      'When on, Naseh reads on your phone only the messages from the banks you add here. It sends the server the sender name, the message text and its time; the server reads the amount and type and records it in the account you chose for that bank. Unclear messages wait for your review.',
+  'مش بنحتفظ بنص الرسالة: بنحتفظ بالعملية نفسها (المبلغ والوقت والمرسل والرصيد لو مكتوب) وبصمة للرسالة عشان متتسجلش مرتين. رسايلك التانية مش بتتقري.':
+      'We do not keep the message text: we keep the transaction itself (amount, time, sender and balance when stated) and a fingerprint of the message so it is never recorded twice. Your other messages are never read.',
+  'توقفها في أي وقت من نفس المفتاح ده، وساعتها مفيش رسايل هتتبعت.':
+      'Turn it off any time with this same switch; no messages are sent after that.',
+  'وافق وشغّل': 'Agree and turn on',
+  'البنوك اللي بتتسجل': 'Banks being recorded',
+  'ضيف اسم مرسل البنك زي ما بيظهر فوق رسالته، واختار الحساب اللي تتسجل فيه عملياته.':
+      'Add the bank sender name exactly as it shows above its messages, and choose the account its transactions go to.',
+  'ضيف البنك': 'Add bank',
+  'شيل البنك': 'Remove bank',
+  'اختار الحساب اللي تتسجل فيه': 'Choose the account to record into',
+  'من غير حساب، العمليات بتستناك تراجعها.':
+      'Without an account, transactions wait for your review.',
+  'اقرا رسايل البنك دلوقتي': 'Read bank messages now',
+  'تعذر تحميل إعدادات رسايل البنك.': 'Could not load bank message settings.',
+  'وصلت لحد البنوك في باقتك. رقّي الباقة عشان تضيف أكتر.':
+      'You reached the bank limit of your plan. Upgrade to add more.',
+  'مفيش رسايل جديدة من البنوك.': 'No new bank messages.',
+  'مفيش رسايل اتقريت. اتأكد إن إذن الرسايل شغال وإنك ضايف بنك.':
+      'No messages were read. Check that the SMS permission is on and that you added a bank.',
+  'تعذر الوصول للرسايل على الجهاز. جرّب تاني.':
+      'Could not reach messages on this device. Try again.',
+  'بنطلب موافقتك قبل تشغيل قراءة رسايل البنك':
+      'We ask for your consent before reading bank messages.',
+  'باقتك الحالية فيها بنك واحد. لو محتاج تضيف بنك تاني، تقدر ترقّي باقتك.':
+      'Your current plan includes one bank. You can upgrade to add another.',
+  'اختار من رسايلك': 'Choose from your messages',
+  'اختار مرسل البنك': 'Choose a bank sender',
+  'ملقيناش مرسلين بنوك في رسايل آخر 30 يوم. تقدر تكتب الاسم بإيدك.':
+      'No bank senders found in the last 30 days. You can enter one manually.',
+  'تعذر قراءة مرسلين الرسايل. جرّب تاني.':
+      'Could not read message senders. Try again.',
+  'خدمة قراءة الصوت مش متاحة دلوقتي، جرّب بعد شوية أو سجّل بإيدك':
+      'Voice reading is unavailable right now. Try later or enter it manually.',
+  'خدمة قراءة الإيصال مش متاحة دلوقتي، جرّب بعد شوية أو سجّل بإيدك':
+      'Receipt reading is unavailable right now. Try later or enter it manually.',
+  'قراءة الصوت متاحة مع بريميوم. تقدر تسجّل بإيدك.':
+      'Voice reading is available with Premium. You can enter it manually.',
+  'قراءة الإيصال متاحة مع بريميوم. تقدر تسجّل بإيدك.':
+      'Receipt reading is available with Premium. You can enter it manually.',
+  'تعذّر إضافة مرسل بنك تاني دلوقتي. جرّب بعد شوية.':
+      'Could not add another bank sender right now. Try later.',
+  'التصدير مش متاح دلوقتي. جرّب بعد شوية.':
+      'Export is unavailable right now. Try later.',
+  'العيلة بلا حد': 'Unlimited family members',
+  'انضم لقايمة الانتظار': 'Join the waitlist',
+  'ناصح لسه في مرحلة قايمة الانتظار. سجّل بياناتك وهنبعتلك أول ما نفتح.':
+      'Naseh is still on a waitlist. Leave your details and we will message you as soon as we open.',
+  'ناصح لسه في مرحلة قايمة الانتظار. سجّل في القايمة وهنبعتلك أول ما نفتح.':
+      'Naseh is still on a waitlist. Join the list and we will message you as soon as we open.',
+  'لو معندكش حساب، انضم لقايمة الانتظار.': 'No account yet? Join the waitlist.',
+  'الإيميل (اختياري)': 'Email (optional)',
+  'اكتب إيميل صحيح أو سيبه فاضي.': 'Enter a valid email or leave it empty.',
+  'اتسجلت في القايمة': 'You are on the list',
+  'شكرًا إنك مهتم بناصح.': 'Thank you for your interest in Naseh.',
+  'ترتيبك': 'Your position',
+  'هنبعتلك أول ما نفتح.': 'We will message you as soon as we open.',
+  'تمام': 'Done',
 };

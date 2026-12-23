@@ -13,8 +13,8 @@ import 'plan_style.dart';
 /// The five colours of the score scale, as the frame draws them left to right.
 /// A row reads right to left here, so [HealthCard] lays them out reversed.
 const _scale = [
-  Color(0x400BA566),
   NasehColors.brand400,
+  NasehColors.brand500,
   NasehColors.accent500,
   NasehColors.warning500,
   NasehColors.danger500,

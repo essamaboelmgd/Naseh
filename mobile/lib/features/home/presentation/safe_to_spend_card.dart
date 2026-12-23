@@ -87,7 +87,7 @@ class SafeToSpendCard extends StatelessWidget {
               safe.status == SafeToSpendStatus.over
                   ? 'صرفت ${formatMoney(safe.inputs.overspent, currency: safe.currency)} '
                         'زيادة عن خطة الشهر.'
-                  : 'من ${formatMoney(safe.dailyAllowance, currency: safe.currency)} '
+                  : 'من ${formatWholeMoney(safe.dailyAllowance, currency: safe.currency)} '
                         'النهارده · فاضل ${dayCount(safe.daysLeft)} على المرتب',
               style: NasehType.caption.copyWith(
                 color: NasehPalette.of(context).muted,

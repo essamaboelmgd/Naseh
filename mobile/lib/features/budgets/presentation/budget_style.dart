@@ -34,7 +34,7 @@ String budgetRemainingLine(Budget budget) {
     return 'عديت الحد بـ ${formatMoney(-budget.remaining)}';
   }
   return 'باقي ${formatMoney(budget.remaining)} · '
-      '${formatMoney(budget.dailyAllowance)} في اليوم';
+      '${formatWholeMoney(budget.dailyAllowance)} في اليوم';
 }
 
 String budgetDaysLeft(Budget budget) => 'فاضل ${dayCount(budget.daysLeft)}';

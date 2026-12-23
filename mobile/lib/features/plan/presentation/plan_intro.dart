@@ -40,7 +40,12 @@ abstract final class PlanTourAnchors {
       emergency,
       timeline,
     ].indexed)
-      TourStep(anchor: key, title: _guide[index].$2, body: _guide[index].$3),
+      TourStep(
+        screen: TourScreen.planning,
+        anchor: key,
+        title: _guide[index].$2,
+        body: _guide[index].$3,
+      ),
   ];
 }
 

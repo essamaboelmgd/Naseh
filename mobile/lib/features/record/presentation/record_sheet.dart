@@ -105,14 +105,16 @@ class RecordSheet extends ConsumerWidget {
     final Widget body;
     if (loaded == null || loadedCategories == null) {
       final error = accounts.error ?? categories.error;
-      body = AsyncBody(
-        error: error == null ? null : errorMessage(error),
-        onRetry: () {
-          ref
-            ..invalidate(accountsProvider)
-            ..invalidate(categoriesProvider);
-        },
-      );
+      body = error == null
+          ? const _RecordSkeleton()
+          : AsyncBody(
+              error: errorMessage(error),
+              onRetry: () {
+                ref
+                  ..invalidate(accountsProvider)
+                  ..invalidate(categoriesProvider);
+              },
+            );
     } else {
       body = _RecordBody(
         accounts: loaded.accounts,
@@ -131,6 +133,40 @@ class RecordSheet extends ConsumerWidget {
       child: FractionallySizedBox(heightFactor: 1, child: body),
     );
   }
+}
+
+class _RecordSkeleton extends StatelessWidget {
+  const _RecordSkeleton();
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NasehText('سجّل عملية', style: NasehType.h3),
+          const SizedBox(height: 28),
+          for (final width in [140.0, 220.0, 280.0, 240.0]) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Container(
+                width: width,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: NasehPalette.of(context).soft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+          ],
+          const Spacer(),
+          const LinearProgressIndicator(),
+        ],
+      ),
+    ),
+  );
 }
 
 class _RecordBody extends ConsumerStatefulWidget {

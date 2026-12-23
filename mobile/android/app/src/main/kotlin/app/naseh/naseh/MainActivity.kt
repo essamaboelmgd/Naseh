@@ -1,24 +1,16 @@
 package app.naseh.naseh
 
 import android.app.Activity
-import android.app.AlertDialog
-import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.provider.MediaStore
 import android.provider.OpenableColumns
-import android.speech.RecognizerIntent
-import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
-import java.io.File
 import java.io.ByteArrayOutputStream
 import java.util.Locale
-
-class ReceiptFileProvider : FileProvider()
 
 class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
@@ -26,17 +18,11 @@ class MainActivity : FlutterFragmentActivity() {
     private var exportBytes: ByteArray? = null
     private val shared = ArrayDeque<String>()
     private var events: EventChannel.EventSink? = null
-    private var cameraFile: File? = null
-    private var cameraUri: Uri? = null
     private val bankSmsReader = BankSmsReader(this)
-    private val localVoice = LocalVoiceCapture(this, { finishCapture(it) }, { fail(it) })
-    private var voiceDialog: AlertDialog? = null
+    private val bankSmsSync = BankSmsSync(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // A killed process cannot resume its pending method-channel capture.
-        receiptDirectory.listFiles()?.filter { it.isFile && it !in activeCameraFiles }
-            ?.forEach { it.delete() }
         receiveText(intent)
     }
 
@@ -116,22 +102,10 @@ class MainActivity : FlutterFragmentActivity() {
                 } catch (_: android.content.ActivityNotFoundException) {
                     result.success(false)
                 }
+                in BankSmsSync.METHODS -> bankSmsSync.handle(call, result)
                 "readBankMessages" -> {
                     if (pending != null) result.error("busy", null, null)
                     else bankSmsReader.read(call.argument<String>("sender"), result)
-                }
-                "transcribeVoice" -> {
-                    if (!begin(result)) return@setMethodCallHandler
-                    val locale = call.argument<String>("locale") ?: "ar-EG"
-                    AlertDialog.Builder(this)
-                        .setMessage("هنستخدم التعرّف المحلي على الصوت لو متاح على جهازك. المتابعة؟\nUse on-device speech recognition if available?")
-                        .setNegativeButton(android.R.string.cancel) { _, _ -> finishCapture(null) }
-                        .setOnCancelListener { finishCapture(null) }
-                        .setPositiveButton(android.R.string.ok) { _, _ -> listenLocally(locale) }.show()
-                }
-                "recognizeReceipt" -> {
-                    if (!begin(result)) return@setMethodCallHandler
-                    chooseReceiptSource()
                 }
                 "pickStatement" -> {
                     if (!begin(result)) return@setMethodCallHandler
@@ -153,81 +127,6 @@ class MainActivity : FlutterFragmentActivity() {
         if (pending != null || bankSmsReader.isBusy) { result.error("busy", null, null); return false }
         pending = result
         return true
-    }
-
-    private fun listenLocally(locale: String) {
-        voiceDialog = AlertDialog.Builder(this)
-            .setMessage("جاري الاستماع… / Listening…")
-            .setNegativeButton(android.R.string.cancel) { _, _ -> finishCapture(null) }
-            .setOnCancelListener { finishCapture(null) }
-            .show()
-        localVoice.start(locale)
-    }
-
-    private fun closeVoice() {
-        localVoice.close()
-        voiceDialog?.dismiss()
-        voiceDialog = null
-    }
-
-    private val receiptDirectory: File
-        get() = File(cacheDir, "receipt-capture")
-
-    private fun chooseReceiptSource() {
-        val cameraAvailable = Intent(MediaStore.ACTION_IMAGE_CAPTURE).resolveActivity(packageManager) != null
-        val options = if (cameraAvailable) arrayOf("التقط صورة / Take photo", "اختر صورة / Choose image")
-            else arrayOf("اختر صورة / Choose image")
-        AlertDialog.Builder(this)
-            .setTitle("صورة الإيصال / Receipt image")
-            .setItems(options) { _, choice ->
-                if (cameraAvailable && choice == 0) launchReceiptCamera()
-                else launch(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "image/*"
-                }, RECEIPT)
-            }
-            .setNegativeButton(android.R.string.cancel) { _, _ -> finishCapture(null) }
-            .setOnCancelListener { finishCapture(null) }
-            .show()
-    }
-
-    private fun launchReceiptCamera() {
-        try {
-            receiptDirectory.mkdirs()
-            val file = File.createTempFile("receipt-", ".jpg", receiptDirectory)
-            cameraFile = file
-            activeCameraFiles.add(file)
-            val uri = FileProvider.getUriForFile(this, "$packageName.receipt-files", file)
-            cameraUri = uri
-            launch(Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
-                putExtra(MediaStore.EXTRA_OUTPUT, uri)
-                clipData = ClipData.newRawUri("receipt", uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            }, CAMERA)
-        } catch (_: SecurityException) {
-            fail("permission_denied")
-        } catch (_: Exception) {
-            fail("capture_failed")
-        }
-    }
-
-    private fun releaseCameraGrant() {
-        val uri = cameraUri ?: return
-        cameraUri = null
-        try {
-            revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        } catch (_: SecurityException) {
-            // The uniquely named cache file is still removed on completion.
-        }
-    }
-
-    private fun discardCameraFile() {
-        releaseCameraGrant()
-        cameraFile?.let {
-            it.delete()
-            activeCameraFiles.remove(it)
-        }
-        cameraFile = null
     }
 
     private fun launch(intent: Intent, request: Int) {
@@ -259,21 +158,11 @@ class MainActivity : FlutterFragmentActivity() {
             }.start()
             return
         }
-        if (requestCode !in setOf(RECEIPT, CAMERA, STATEMENT) || pending == null) return
+        if (requestCode != STATEMENT || pending == null) return
         if (resultCode != Activity.RESULT_OK) { finishCapture(null); return }
-        if (requestCode == STATEMENT) {
-            val uri = data?.data ?: run { finishCapture(null); return }
-            readStatement(uri)
-            return
-        }
-        val uri = if (requestCode == CAMERA) {
-            val output = cameraUri
-            releaseCameraGrant()
-            output ?: run { fail("capture_failed"); return }
-        } else data?.data ?: run { finishCapture(null); return }
-        recognizeReceipt(uri)
+        val uri = data?.data ?: run { finishCapture(null); return }
+        readStatement(uri)
     }
-
     private fun readStatement(uri: Uri) {
         Thread {
             try {
@@ -307,27 +196,13 @@ class MainActivity : FlutterFragmentActivity() {
         }.start()
     }
 
-    private fun recognizeReceipt(uri: Uri) {
-        Thread {
-            try {
-                val text = LocalReceiptReader(this).read(uri)
-                runOnUiThread { finishCapture(text) }
-            } catch (_: Exception) { runOnUiThread { fail("capture_failed") } }
-            catch (_: LinkageError) { runOnUiThread { fail("unavailable") } }
-        }.start()
-    }
-
     private fun finishCapture(text: String?) {
-        closeVoice()
-        discardCameraFile()
         val result = pending
         pending = null
         result?.success(text?.take(20000))
     }
 
     private fun fail(code: String) {
-        closeVoice()
-        discardCameraFile()
         val result = pending
         pending = null
         result?.error(code, null, null)
@@ -338,7 +213,7 @@ class MainActivity : FlutterFragmentActivity() {
         exportResult = null
         exportBytes = null
         bankSmsReader.cancel()
-        localVoice.close()
+        bankSmsSync.cancel()
         fail("capture_failed")
         shared.clear()
         events = null
@@ -348,7 +223,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         bankSmsReader.onPermissionResult(requestCode)
-        localVoice.onPermissionResult(requestCode, grantResults)
+        bankSmsSync.onPermissionResult(requestCode)
     }
 
     override fun onStop() {
@@ -357,11 +232,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     companion object {
-        private const val RECEIPT = 7202
-        private const val CAMERA = 7203
         private const val STATEMENT = 7205
         private const val EXPORT = 7206
         private const val MAX_STATEMENT_BYTES = 4 * 1024 * 1024
-        private val activeCameraFiles = mutableSetOf<File>()
     }
 }

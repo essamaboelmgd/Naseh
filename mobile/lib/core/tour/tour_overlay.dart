@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../format/format.dart';
 import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
@@ -12,6 +14,8 @@ const _scrim = Color(0xC4090D12);
 const _holePadding = 8.0;
 const _cardGap = 16.0;
 const _stepDuration = Duration(milliseconds: 280);
+const _retryEvery = Duration(milliseconds: 120);
+const _retryLimit = 10;
 
 /// A dimmed scrim with a cut-out around [step]'s anchor and a card that says
 /// what it is. Tapping the scrim does nothing; the buttons drive the tour.
@@ -22,6 +26,7 @@ class TourOverlay extends StatefulWidget {
     required this.index,
     required this.count,
     required this.onNext,
+    required this.onBack,
     required this.onSkip,
   });
 
@@ -29,6 +34,7 @@ class TourOverlay extends StatefulWidget {
   final int index;
   final int count;
   final VoidCallback onNext;
+  final VoidCallback onBack;
   final VoidCallback onSkip;
 
   @override
@@ -37,6 +43,10 @@ class TourOverlay extends StatefulWidget {
 
 class _TourOverlayState extends State<TourOverlay> with WidgetsBindingObserver {
   Rect? _target;
+  bool _resolved = false;
+  Timer? _retry;
+  var _attempts = 0;
+  var _scrolled = false;
 
   bool get _isLast => widget.index == widget.count - 1;
 
@@ -50,7 +60,10 @@ class _TourOverlayState extends State<TourOverlay> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(TourOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.step != widget.step) _locateAfterFrame();
+    if (oldWidget.step != widget.step) {
+      _resolved = false;
+      _locateAfterFrame();
+    }
   }
 
   @override
@@ -58,11 +71,15 @@ class _TourOverlayState extends State<TourOverlay> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _retry?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  void _locateAfterFrame() {
+  void _locateAfterFrame({bool keepScroll = false}) {
+    _retry?.cancel();
+    _attempts = 0;
+    if (!keepScroll) _scrolled = false;
     final step = widget.step;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && step == widget.step) _locate(step);
@@ -76,17 +93,35 @@ class _TourOverlayState extends State<TourOverlay> with WidgetsBindingObserver {
   }
 
   void _locate(TourStep step) {
-    final anchor = step.anchor.currentContext;
-    if (anchor == null) return widget.onNext();
-    var rect = _measure(anchor);
-    if (rect == null) return widget.onNext();
+    if (step.anchor == null) return _settle(null);
+    final anchor = step.anchor!.currentContext;
+    final rect = anchor == null ? null : _measure(anchor);
+    if (anchor == null || rect == null) return _retryLater(step);
     final screen = Offset.zero & MediaQuery.sizeOf(context);
-    if (!screen.contains(rect.topLeft) || !screen.contains(rect.bottomRight)) {
+    final visible =
+        screen.contains(rect.topLeft) && screen.contains(rect.bottomRight);
+    if (!visible && !_scrolled) {
+      _scrolled = true;
       Scrollable.ensureVisible(anchor, alignment: 0.3, duration: Duration.zero);
-      rect = _measure(anchor) ?? rect;
+      return _locateAfterFrame(keepScroll: true);
     }
-    setState(() => _target = rect);
+    _settle(rect);
   }
+
+  /// The target may still be building (a new tab, data on its way): look again
+  /// for a moment, then explain the step in a centred card instead.
+  void _retryLater(TourStep step) {
+    if (_attempts >= _retryLimit) return _settle(null);
+    _attempts++;
+    _retry = Timer(_retryEvery, () {
+      if (mounted && step == widget.step) _locate(step);
+    });
+  }
+
+  void _settle(Rect? rect) => setState(() {
+    _target = rect;
+    _resolved = true;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +146,7 @@ class _TourOverlayState extends State<TourOverlay> with WidgetsBindingObserver {
           )
         else
           const IgnorePointer(child: ColoredBox(color: _scrim)),
-        if (target != null)
+        if (_resolved)
           CustomSingleChildLayout(
             delegate: _CardLayout(target: target),
             child: _TourCard(
@@ -119,8 +154,8 @@ class _TourOverlayState extends State<TourOverlay> with WidgetsBindingObserver {
               index: widget.index,
               count: widget.count,
               isLast: _isLast,
-              reduceMotion: reduceMotion,
               onNext: widget.onNext,
+              onBack: widget.onBack,
               onSkip: widget.onSkip,
             ),
           ),
@@ -166,10 +201,11 @@ class _ScrimPainter extends CustomPainter {
 }
 
 /// Puts the card below the target, else above it, else pinned to the bottom.
+/// Without a target it sits in the middle of the screen.
 class _CardLayout extends SingleChildLayoutDelegate {
   const _CardLayout({required this.target});
 
-  final Rect target;
+  final Rect? target;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -177,10 +213,12 @@ class _CardLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final padded = target.inflate(_holePadding);
+    final dx = (size.width - childSize.width) / 2;
+    final hole = target;
+    if (hole == null) return Offset(dx, (size.height - childSize.height) / 2);
+    final padded = hole.inflate(_holePadding);
     final below = padded.bottom + _cardGap;
     final above = padded.top - _cardGap - childSize.height;
-    final dx = (size.width - childSize.width) / 2;
     if (below + childSize.height <= size.height - 24) return Offset(dx, below);
     if (above >= 48) return Offset(dx, above);
     return Offset(dx, size.height - childSize.height - 24);
@@ -196,8 +234,8 @@ class _TourCard extends StatelessWidget {
     required this.index,
     required this.count,
     required this.isLast,
-    required this.reduceMotion,
     required this.onNext,
+    required this.onBack,
     required this.onSkip,
   });
 
@@ -205,16 +243,17 @@ class _TourCard extends StatelessWidget {
   final int index;
   final int count;
   final bool isLast;
-  final bool reduceMotion;
   final VoidCallback onNext;
+  final VoidCallback onBack;
   final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
     final palette = NasehPalette.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       container: true,
-      liveRegion: true,
+      explicitChildNodes: true,
       child: Material(
         color: palette.surface,
         shape: RoundedRectangleBorder(
@@ -228,6 +267,45 @@ class _TourCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: NasehText(
+                        '${formatCount(index + 1)} / ${formatCount(count)}',
+                        textDirection: TextDirection.ltr,
+                        style: NasehType.captionMedium.copyWith(
+                          color: palette.muted,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (!isLast)
+                    Semantics(
+                      button: true,
+                      label: 'تخطّي',
+                      child: InkWell(
+                        onTap: onSkip,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          child: NasehText(
+                            'تخطّي',
+                            style: NasehType.captionMedium.copyWith(
+                              color: palette.muted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              _Progress(value: (index + 1) / count, reduceMotion: reduceMotion),
+              const SizedBox(height: 4),
               NasehText(
                 step.title,
                 style: NasehType.h3.copyWith(color: palette.ink),
@@ -237,27 +315,41 @@ class _TourCard extends StatelessWidget {
                 style: NasehType.body.copyWith(color: palette.muted),
               ),
               const SizedBox(height: 4),
-              _Dots(count: count, index: index, reduceMotion: reduceMotion),
-              const SizedBox(height: 4),
               Row(
                 spacing: 8,
                 children: [
-                  if (!isLast)
+                  if (index > 0)
                     Expanded(
-                      child: NasehButton(
-                        label: 'تخطي',
-                        variant: NasehButtonVariant.soft,
-                        size: NasehButtonSize.medium,
-                        onPressed: onSkip,
+                      child: Semantics(
+                        container: true,
+                        button: true,
+                        label: 'السابق',
+                        onTap: onBack,
+                        child: ExcludeSemantics(
+                          child: NasehButton(
+                            label: 'السابق',
+                            variant: NasehButtonVariant.soft,
+                            size: NasehButtonSize.medium,
+                            onPressed: onBack,
+                          ),
+                        ),
                       ),
                     ),
                   Expanded(
                     flex: 2,
-                    child: NasehButton(
-                      label: isLast ? 'يلا نبدأ' : 'التالي',
-                      variant: NasehButtonVariant.brand,
-                      size: NasehButtonSize.medium,
-                      onPressed: onNext,
+                    child: Semantics(
+                      container: true,
+                      button: true,
+                      label: isLast ? 'يلّا نبدأ' : 'التالي',
+                      onTap: onNext,
+                      child: ExcludeSemantics(
+                        child: NasehButton(
+                          label: isLast ? 'يلّا نبدأ' : 'التالي',
+                          variant: NasehButtonVariant.brand,
+                          size: NasehButtonSize.medium,
+                          onPressed: onNext,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -270,39 +362,31 @@ class _TourCard extends StatelessWidget {
   }
 }
 
-class _Dots extends StatelessWidget {
-  const _Dots({
-    required this.count,
-    required this.index,
-    required this.reduceMotion,
-  });
+class _Progress extends StatelessWidget {
+  const _Progress({required this.value, required this.reduceMotion});
 
-  final int count;
-  final int index;
+  final double value;
   final bool reduceMotion;
 
   @override
   Widget build(BuildContext context) {
     final palette = NasehPalette.of(context);
-    return Semantics(
-      label: '${index + 1} / $count',
-      excludeSemantics: true,
-      child: Row(
-        spacing: 6,
-        children: [
-          for (var i = 0; i < count; i++)
-            AnimatedContainer(
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 200),
-              width: i == index ? 20 : 7,
-              height: 7,
-              decoration: BoxDecoration(
-                color: i == index ? NasehColors.brand500 : palette.line,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-        ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        height: 6,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: value),
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 240),
+          builder: (context, fraction, _) => LinearProgressIndicator(
+            value: fraction,
+            minHeight: 6,
+            backgroundColor: palette.line,
+            valueColor: const AlwaysStoppedAnimation(NasehColors.brand500),
+          ),
+        ),
       ),
     );
   }

@@ -50,12 +50,6 @@ class NativeCaptureBridge {
     (_) {},
   );
 
-  Future<String?> transcribeVoice({String locale = 'ar-EG'}) =>
-      _text('transcribeVoice', {'locale': locale});
-
-  /// Asks the user to take a photo or choose an image, then returns OCR text.
-  Future<String?> recognizeReceipt() => _text('recognizeReceipt');
-
   Future<StatementFile?> pickStatement() async {
     try {
       final file = await _methods.invokeMapMethod<String, Object?>(

@@ -5,6 +5,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/tour/app_tour.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
@@ -68,6 +69,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
+            scrollCacheExtent: const ScrollCacheExtent.pixels(tourCacheExtent),
             padding: const EdgeInsets.fromLTRB(20, 4, 20, bottomNavClearance),
             children: [
               PageHeader(
@@ -110,7 +112,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final introSeen = ref.watch(planIntroSeenProvider).value ?? true;
     final investment = plan.investment;
     return [
-      if (!introSeen) ...[
+      if (!introSeen && ref.watch(appTourProvider) == null) ...[
         PlanIntroCard(
           onDismiss: () => markPlanIntroSeen(ref),
           onMore: () => showPlanGuide(context),
@@ -172,7 +174,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         InsightsPanel(insights: plan.insights),
       ],
       const SizedBox(height: 14),
-      const PlanShortcuts(),
+      PlanShortcuts(key: AppTourAnchors.planShortcuts),
     ];
   }
 }

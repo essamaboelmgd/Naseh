@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +19,8 @@ class _Assistant extends AssistantRepository {
   final confirmations = <String>[];
   final undos = <String>[];
   bool disabled = false;
+  bool planLimited = false;
+  Completer<AssistantAnswer>? pending;
   final remembered = <bool>[];
   List<AssistantHistoryTurn> saved = [];
   int clears = 0;
@@ -61,7 +65,9 @@ class _Assistant extends AssistantRepository {
   Future<AssistantAnswer> ask(String message, {bool remember = false}) async {
     questions.add(message);
     remembered.add(remember);
+    if (planLimited) throw const ApiException(402, 'PLAN_LIMIT_REACHED');
     if (disabled) throw const ApiException(503, 'PROVIDER_DISABLED');
+    if (pending != null) return pending!.future;
     return AssistantAnswer(
       reply: 'راجع المقترح',
       action: action(AssistantActionStatus.pending),
@@ -139,7 +145,9 @@ void main() {
     expect(find.text('اتلغى تسجيل العملية'), findsOneWidget);
   });
 
-  testWidgets('keeps the draft when the provider is disabled', (tester) async {
+  testWidgets('keeps the sent bubble when the provider is disabled', (
+    tester,
+  ) async {
     assistant.disabled = true;
     await openScreen(tester);
     await typeQuestion(tester);
@@ -148,6 +156,58 @@ void main() {
     expect(find.text('ناصح مش متاح دلوقتي. جرّب تاني بعدين.'), findsOneWidget);
     expect(find.text('سجل غدا'), findsOneWidget);
     expect(assistant.confirmations, isEmpty);
+  });
+
+  testWidgets('shows the sent bubble while waiting for the reply', (
+    tester,
+  ) async {
+    assistant.pending = Completer<AssistantAnswer>();
+    await openScreen(tester);
+    await typeQuestion(tester);
+    await tester.tap(find.text('وافق وابعت'));
+    await tester.pump();
+    expect(find.text('سجل غدا'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    assistant.pending!.complete(
+      const AssistantAnswer(reply: 'تمام', action: null),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('تمام'), findsOneWidget);
+  });
+
+  testWidgets('keeps the sent bubble and offers Premium on a plan limit', (
+    tester,
+  ) async {
+    assistant.planLimited = true;
+    await openScreen(tester);
+    await typeQuestion(tester);
+    await tester.tap(find.text('وافق وابعت'));
+    await tester.pumpAndSettle();
+    expect(find.text('سجل غدا'), findsOneWidget);
+    expect(find.text('اسأل ناصح متاح مع بريميوم.'), findsOneWidget);
+    expect(find.text('شوف بريميوم'), findsOneWidget);
+  });
+
+  testWidgets('offers Premium to a free plan before asking for consent', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    await tester.pumpWidget(
+      testApp(
+        const AssistantScreen(),
+        overrides: [
+          assistantRepositoryProvider.overrideWithValue(assistant),
+          financeRepositoryProvider.overrideWithValue(FakeFinance()),
+          assistantNeedsPremiumProvider.overrideWithValue(true),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await typeQuestion(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('وافق وابعت'), findsNothing);
+    expect(find.text('اسأل ناصح متاح مع بريميوم.'), findsOneWidget);
+    expect(find.text('شوف بريميوم'), findsOneWidget);
   });
 
   testWidgets('restores opted-in history and clears it only on confirmation', (

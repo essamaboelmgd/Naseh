@@ -10,6 +10,7 @@ final _date = DateFormat('d MMMM y', 'ar_EG');
 Future<void> initializeFormatting() async {
   await initializeDateFormatting('ar_EG');
   DateFormat.useNativeDigitsByDefaultFor('ar_EG', false);
+  DateFormat.useNativeDigitsByDefaultFor('ar', false);
 }
 
 /// Integer piastres to "599 ج.م", the same output as the web app.

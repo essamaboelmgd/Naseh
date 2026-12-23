@@ -15,12 +15,20 @@ bool isValidPhoneInput(String text) => _egyptianMobile.hasMatch(text.trim());
 /// Requests a sign-in code for the typed number. Shared by the phone page and
 /// the login screen so both validate and fail the same way.
 class PhoneSignInController extends ChangeNotifier {
-  PhoneSignInController({required this.request, required this.onSent}) {
+  PhoneSignInController({
+    required this.request,
+    required this.onSent,
+    this.onWaitlistOnly,
+  }) {
     text.addListener(notifyListeners);
   }
 
   final Future<CodeSent> Function(String phone) request;
   final Future<void> Function(CodeSent sent) onSent;
+
+  /// Called with the typed number when the server is in waitlist mode and the
+  /// number has no account; the caller offers the waitlist instead of an error.
+  final Future<void> Function(String phone)? onWaitlistOnly;
   final text = TextEditingController();
   bool _sending = false;
   String? _error;
@@ -38,6 +46,10 @@ class PhoneSignInController extends ChangeNotifier {
     try {
       await onSent(await request(text.text.trim()));
     } on ApiException catch (error) {
+      if (error.code == 'WAITLIST_ONLY' && onWaitlistOnly != null) {
+        await onWaitlistOnly!(text.text.trim());
+        return;
+      }
       _error = error.code == 'VALIDATION_FAILED'
           ? 'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678'
           : error.message;

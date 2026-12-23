@@ -37,14 +37,14 @@ class FakeBiometrics implements Biometrics {
 }
 
 const freeLimits = PlanLimits(
-  budgets: 3,
-  goals: 2,
-  bankSenders: 1,
-  aiQuestionsPerMonth: 10,
-  familyMembers: 1,
-  statementImport: false,
+  budgets: null,
+  goals: null,
+  bankSenders: null,
+  aiQuestionsPerMonth: 0,
+  familyMembers: null,
+  statementImport: true,
   receiptScan: false,
-  exports: false,
+  exports: true,
 );
 
 const freeSubscription = Subscription(

@@ -16,12 +16,8 @@ import '../data/subscription_repository.dart';
 /// What Premium includes, worded as in the design. Counts come from the plan.
 List<String> premiumFeatures(PlanLimits limits) => [
   if (limits.aiQuestionsPerMonth == null) 'أسئلة غير محدودة لـ «اسأل ناصح»',
-  if (limits.statementImport || limits.receiptScan)
-    'استيراد كشوف الحساب والإيصالات',
-  'الخطة المالية ودرجة الصحة',
-  if (limits.familyMembers > 1)
-    'العيلة لحد ${formatCount(limits.familyMembers)} أفراد وتقسيم الفواتير',
-  'تنبيهات الدهب والبورصة',
+  if (limits.receiptScan) 'قراءة الإيصالات والصوت بالذكاء الاصطناعي',
+  'باقي مميزات ناصح مجانية للكل',
 ];
 
 class PremiumHeader extends StatelessWidget {
@@ -71,7 +67,7 @@ class PremiumHeader extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         NasehText(
-          'خطة مالية كاملة، وتحليل ذكي بلا حدود.',
+          'مساعدك الذكي: اسأل ناصح بلا حدود، وسجّل بصوتك أو بصورة الإيصال.',
           style: NasehType.body.copyWith(color: soft),
         ),
       ],

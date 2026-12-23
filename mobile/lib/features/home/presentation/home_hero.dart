@@ -8,6 +8,7 @@ import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/tour/app_tour.dart';
 import '../../../core/widgets/line_chart.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/data/finance_models.dart';
@@ -69,6 +70,7 @@ class _HomeHeroState extends State<HomeHero> {
             child: _TopRow(name: widget.name, streak: widget.streak),
           ),
           HeroTabRow(
+            key: AppTourAnchors.heroTabs,
             tabs: [
               HeroTab(
                 'نظرة عامة',
@@ -85,7 +87,11 @@ class _HomeHeroState extends State<HomeHero> {
                 () => setState(() => _figure = _Figure.income),
                 active: _figure == _Figure.income,
               ),
-              HeroTab('صافي الثروة', () => context.push('/planning/net-worth')),
+              HeroTab(
+                'صافي الثروة',
+                () => context.push('/planning/net-worth'),
+                key: AppTourAnchors.netWorth,
+              ),
               HeroTab('المدفوعات', () => context.push('/planning/obligations')),
             ],
           ),
@@ -141,6 +147,7 @@ class _TopRow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         NasehIconButton(
+          key: AppTourAnchors.bell,
           icon: Lucide.bell,
           tooltip: 'التنبيهات',
           style: NasehIconStyle.onBrand,
@@ -182,7 +189,7 @@ class _MonthState extends State<_Month> {
         ? axisDate.format(dashboard.period.start.toLocal())
         : axisDate.format(DateTime.parse(daily.first.date));
     final selected = _selected != null && _selected! < daily.length
-        ? daily[_selected!]
+        ? _selected
         : null;
 
     return Column(
@@ -229,6 +236,7 @@ class _MonthState extends State<_Month> {
           ),
         ),
         HeroAmount(
+          key: AppTourAnchors.heroAmount,
           piastres: overview ? dashboard.netTotal : comparison.total,
           currency: dashboard.currency,
         ),
@@ -253,8 +261,13 @@ class _MonthState extends State<_Month> {
           hole: NasehColors.brand500,
           height: 84,
           semanticLabel: '${nasehTranslate(context, title)} · $start',
-          selectedIndex: _selected,
+          selectedIndex: selected,
           onSelected: (index) => setState(() => _selected = index),
+          tooltipBuilder: (context, index) => _DayTooltip(
+            day: daily[index],
+            date: axisDate.format(DateTime.parse(daily[index].date)),
+            currency: dashboard.currency,
+          ),
         ),
         Directionality(
           textDirection: TextDirection.ltr,
@@ -267,32 +280,94 @@ class _MonthState extends State<_Month> {
             ],
           ),
         ),
-        if (selected != null)
-          Semantics(
-            liveRegion: true,
-            child: Column(
-              spacing: 4,
-              children: [
-                _axisLabel(axisDate.format(DateTime.parse(selected.date))),
-                _axisLabel(
-                  '${nasehTranslate(context, selected.dayIncome == null ? 'الدخل حتى اليوم' : 'دخل اليوم')}: ${formatMoney(selected.dayIncome ?? selected.income, currency: dashboard.currency)}',
-                ),
-                _axisLabel(
-                  '${nasehTranslate(context, selected.daySpending == null ? 'الصرف حتى اليوم' : 'صرف اليوم')}: ${formatMoney(selected.daySpending ?? selected.spending, currency: dashboard.currency)}',
-                ),
-                if (selected.dayNet != null)
-                  _axisLabel(
-                    '${nasehTranslate(context, 'صافي اليوم')}: ${formatMoney(selected.dayNet!, currency: dashboard.currency)}',
-                  ),
-              ],
-            ),
-          ),
       ],
     );
   }
 
   Widget _axisLabel(String text) =>
       Text(text, style: NasehType.micro.copyWith(color: Colors.white));
+}
+
+/// The popup over a tapped point: the day and what moved on it.
+class _DayTooltip extends StatelessWidget {
+  const _DayTooltip({
+    required this.day,
+    required this.date,
+    required this.currency,
+  });
+
+  final DailyTotal day;
+  final String date;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    String money(int value) => formatMoney(value, currency: currency);
+    final rows = [
+      (
+        day.dayIncome == null ? 'الدخل حتى اليوم' : 'دخل اليوم',
+        money(day.dayIncome ?? day.income),
+      ),
+      (
+        day.daySpending == null ? 'الصرف حتى اليوم' : 'صرف اليوم',
+        money(day.daySpending ?? day.spending),
+      ),
+      if (day.dayNet case final net?) ('صافي اليوم', money(net)),
+    ];
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 16,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 4,
+            children: [
+              Text(
+                date,
+                style: NasehType.captionMedium.copyWith(
+                  color: NasehColors.ink900,
+                ),
+              ),
+              for (final (label, value) in rows)
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        nasehTranslate(context, label),
+                        style: NasehType.micro.copyWith(
+                          color: NasehColors.ink600,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      value,
+                      style: NasehType.micro.copyWith(
+                        color: NasehColors.ink900,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Income and spending beside the net, each with its arrow.

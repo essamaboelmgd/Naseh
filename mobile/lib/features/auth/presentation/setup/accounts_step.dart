@@ -157,27 +157,29 @@ class _ChoiceRow extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
+            child: Column(
               children: [
-                IconBadge(
-                  icon: accountKindIcon(choice.kind),
-                  tone: accountKindTones[choice.kind]!,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    choice.name,
-                    style: NasehType.bodyStrong.copyWith(
-                      color: NasehPalette.of(context).ink,
+                Row(
+                  children: [
+                    IconBadge(
+                      icon: accountKindIcon(choice.kind),
+                      tone: accountKindTones[choice.kind]!,
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        choice.name,
+                        style: NasehType.bodyStrong.copyWith(
+                          color: NasehPalette.of(context).ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    _Check(selected: selected),
+                  ],
                 ),
-                if (selected && balance != null) ...[
-                  const SizedBox(width: 12),
+                if (selected && balance != null)
                   _BalanceField(controller: balance!, enabled: enabled),
-                ],
-                const SizedBox(width: 12),
-                _Check(selected: selected),
               ],
             ),
           ),
@@ -187,53 +189,75 @@ class _ChoiceRow extends StatelessWidget {
   }
 }
 
-class _BalanceField extends StatelessWidget {
+class _BalanceField extends StatefulWidget {
   const _BalanceField({required this.controller, required this.enabled});
 
   final TextEditingController controller;
   final bool enabled;
 
   @override
+  State<_BalanceField> createState() => _BalanceFieldState();
+}
+
+class _BalanceFieldState extends State<_BalanceField> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: 72,
-          child: TextField(
-            controller: controller,
-            enabled: enabled,
-            textAlign: TextAlign.end,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-            ],
-            style: NasehType.bodyStrong.copyWith(
-              color: NasehPalette.of(context).ink,
-            ),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: false,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-              hintText: '0',
-              hintStyle: NasehType.bodyStrong.copyWith(
-                color: NasehPalette.of(context).subtle,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.enabled ? () => _focus.requestFocus() : null,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Expanded(
+              child: TextField(
+                focusNode: _focus,
+                controller: widget.controller,
+                enabled: widget.enabled,
+                textAlign: TextAlign.end,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                ],
+                style: NasehType.bodyStrong.copyWith(
+                  color: NasehPalette.of(context).ink,
+                ),
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
+                  hintText: '0',
+                  hintStyle: NasehType.bodyStrong.copyWith(
+                    color: NasehPalette.of(context).subtle,
+                  ),
+                ),
               ),
             ),
-          ),
+            const SizedBox(width: 4),
+            NasehText(
+              'ج.م',
+              style: NasehType.bodyStrong.copyWith(
+                color: NasehPalette.of(context).ink,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 4),
-        NasehText(
-          'ج.م',
-          style: NasehType.bodyStrong.copyWith(
-            color: NasehPalette.of(context).ink,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

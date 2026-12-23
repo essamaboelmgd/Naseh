@@ -9,7 +9,8 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/tour/app_tour.dart';
-import '../../../core/tour/tour_overlay.dart';
+import '../../../core/tour/tour_scope.dart';
+import '../../../core/tour/tour_step.dart';
 import '../../record/presentation/record_sheet.dart';
 
 /// Space a tab's scroll view leaves at its end so the floating bar covers nothing.
@@ -34,6 +35,7 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   DateTime? _firstPress;
+  var _settingsOpen = false;
 
   @override
   void initState() {
@@ -45,6 +47,30 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final seen = await ref.read(appTourSeenProvider.future);
     if (seen || !mounted) return;
     ref.read(appTourProvider.notifier).start();
+  }
+
+  /// Opens the screen the tour step is about, and closes settings when the
+  /// tour moves away from it.
+  void _showStep(AppTourState? tour) {
+    final screen = tour?.current.screen;
+    if (screen == TourScreen.settings) {
+      if (!_settingsOpen) _openSettings();
+      return;
+    }
+    if (_settingsOpen) {
+      _settingsOpen = false;
+      GoRouter.of(context).pop();
+    }
+    final tab = screen?.tab;
+    if (tab != null && tab != widget.shell.currentIndex) {
+      widget.shell.goBranch(tab);
+    }
+  }
+
+  Future<void> _openSettings() async {
+    _settingsOpen = true;
+    await context.push<void>('/settings');
+    _settingsOpen = false;
   }
 
   void _open(int index) => widget.shell.goBranch(
@@ -84,11 +110,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final nested = GoRouter.of(context).canPop();
     final tour = ref.watch(appTourProvider);
     final controller = ref.read(appTourProvider.notifier);
+    ref.listen(appTourProvider, (_, next) => _showStep(next));
     return PopScope(
       canPop: nested && tour == null,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        tour == null ? _back() : controller.finish();
+        tour == null ? _back() : controller.back();
       },
       child: Stack(
         fit: StackFit.expand,
@@ -102,14 +129,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               onRecord: () => showRecordSheet(context),
             ),
           ),
-          if (tour != null)
-            TourOverlay(
-              step: tour.current,
-              index: tour.index,
-              count: tour.steps.length,
-              onNext: controller.next,
-              onSkip: controller.finish,
-            ),
+          const TourLayer(onSettings: false),
         ],
       ),
     );

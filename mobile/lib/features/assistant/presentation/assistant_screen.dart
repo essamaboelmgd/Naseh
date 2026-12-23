@@ -3,6 +3,7 @@ import '../../../core/localization/naseh_localizations.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/tour/app_tour.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
@@ -47,6 +49,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   bool _remember = false;
   bool _busy = false;
   String? _error;
+  bool _planLimited = false;
 
   _Conversation get _conversation => _conversations[_current];
 
@@ -106,10 +109,6 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       return false;
     }
     if (!mounted) return false;
-    if (!preview.enabled) {
-      setState(() => _error = 'خدمة اسأل ناصح مش متاحة دلوقتي.');
-      return false;
-    }
     var remember = _remember;
     final accepted = await showDialog<bool>(
       context: context,
@@ -123,10 +122,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               spacing: 8,
               children: [
                 const NasehText(
-                  'هنرسل سؤالك وأسماء الحسابات والفئات وملخصك المالي إلى Gemini. البيانات بتتحدث مع كل سؤال.',
+                  'هنرسل سؤالك وأسماء الحسابات والفئات وملخصك المالي لمزوّد الذكاء الاصطناعي (Groq أو Gemini). البيانات بتتحدث مع كل سؤال.',
                 ),
                 Text(
-                  'الفترة: ${DateFormat('yyyy/MM/dd').format(preview.start.toLocal())} – ${DateFormat('yyyy/MM/dd').format(preview.end.toLocal())}',
+                  'الفترة: ${DateFormat('yyyy/MM/dd').format(preview.start.toLocal())} – ${DateFormat('yyyy/MM/dd').format(preview.end.toLocal().subtract(const Duration(days: 1)))}',
                 ),
                 Text(
                   'الدخل: ${formatMoney(preview.income, currency: preview.currency)}',
@@ -138,7 +137,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   'المتاح النهارده: ${formatMoney(preview.availableToday, currency: preview.currency)}',
                 ),
                 Text(
-                  'المخصص اليومي: ${formatMoney(preview.dailyAllowance, currency: preview.currency)}',
+                  'المخصص اليومي: ${formatWholeMoney(preview.dailyAllowance, currency: preview.currency)}',
                 ),
                 Text(_safeStatus(preview.status)),
                 CheckboxListTile(
@@ -186,6 +185,13 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Future<void> _send() async {
     final text = _input.text.trim();
     if (_busy || text.isEmpty || text.length > 2000) return;
+    if (ref.read(assistantNeedsPremiumProvider)) {
+      setState(() {
+        _planLimited = true;
+        _error = 'اسأل ناصح متاح مع بريميوم.';
+      });
+      return;
+    }
     setState(() => _busy = true);
     if (!_consent && !await _requestConsent()) {
       if (mounted) setState(() => _busy = false);
@@ -196,6 +202,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     final message = _Message(text, user: true);
     setState(() {
       _error = null;
+      _planLimited = false;
       conversation.messages.add(message);
       _input.clear();
     });
@@ -213,10 +220,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        conversation.messages.remove(message);
-        _input.text = text;
-        _input.selection = TextSelection.collapsed(offset: text.length);
-        _error = error is ApiException && error.code == 'PROVIDER_DISABLED'
+        _planLimited = error is ApiException && error.isPlanLimit;
+        _error = _planLimited
+            ? 'اسأل ناصح متاح مع بريميوم.'
+            : error is ApiException && error.code == 'PROVIDER_DISABLED'
             ? 'ناصح مش متاح دلوقتي. جرّب تاني بعدين.'
             : errorMessage(error);
       });
@@ -515,11 +522,24 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       if (_error != null)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            _error!,
-                            style: NasehType.body.copyWith(
-                              color: NasehColors.danger500,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              NasehText(
+                                _error!,
+                                style: NasehType.body.copyWith(
+                                  color: _planLimited
+                                      ? NasehPalette.of(context).ink
+                                      : NasehColors.danger500,
+                                ),
+                              ),
+                              if (_planLimited)
+                                TextButton(
+                                  onPressed: () =>
+                                      context.push('/subscription'),
+                                  child: const NasehText('شوف بريميوم'),
+                                ),
+                            ],
                           ),
                         ),
                     ],
@@ -541,6 +561,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       ),
                       const SizedBox(height: 12),
                       Container(
+                        key: AppTourAnchors.assistantInput,
                         padding: const EdgeInsetsDirectional.fromSTEB(
                           12,
                           4,

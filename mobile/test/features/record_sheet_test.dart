@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/features/finance/data/finance_repository.dart';
+import 'package:naseh/features/finance/data/finance_models.dart';
 import 'package:naseh/core/storage/secure_store.dart';
 import 'package:naseh/features/record/presentation/record_sheet.dart';
 import 'package:naseh/features/record/presentation/transfer_screen.dart';
@@ -8,8 +11,51 @@ import 'package:naseh/features/record/presentation/transfer_screen.dart';
 import '../finance_fixtures.dart';
 import '../helpers.dart';
 
+class _SlowFinance extends FakeFinance {
+  final ready = Completer<void>();
+
+  @override
+  Future<AccountList> accounts({bool includeArchived = false}) async {
+    await ready.future;
+    return super.accounts(includeArchived: includeArchived);
+  }
+
+  @override
+  Future<List<Category>> categories() async {
+    await ready.future;
+    return super.categories();
+  }
+}
+
 void main() {
   late FakeFinance fake;
+
+  testWidgets('record sheet opens before accounts and categories arrive', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    final slow = _SlowFinance();
+    await tester.pumpWidget(
+      testApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showRecordSheet(context),
+              child: const Text('افتح'),
+            ),
+          ),
+        ),
+        overrides: [financeRepositoryProvider.overrideWithValue(slow)],
+      ),
+    );
+    await tester.tap(find.text('افتح'));
+    await tester.pump();
+    expect(find.byType(RecordSheet), findsOneWidget);
+    expect(find.text('سجّل عملية'), findsOneWidget);
+    slow.ready.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('أكل وشرب'), findsOneWidget);
+  });
 
   Future<void> openSheet(WidgetTester tester) async {
     usePhoneScreen(tester);

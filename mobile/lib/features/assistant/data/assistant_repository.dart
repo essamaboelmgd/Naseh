@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../auth/application/session_controller.dart';
 
 enum AssistantActionStatus { pending, confirmed, undone }
 
@@ -167,3 +168,11 @@ class AssistantRepository {
 final assistantRepositoryProvider = Provider<AssistantRepository>(
   (ref) => AssistantRepository(ref.watch(apiClientProvider)),
 );
+
+/// True when the signed-in plan includes no Ask Naseh questions, so the
+/// screen can offer Premium before asking to share any data.
+final assistantNeedsPremiumProvider = Provider<bool>((ref) {
+  final session = ref.watch(sessionProvider).value;
+  return session is SignedIn &&
+      session.me.subscription.limits.aiQuestionsPerMonth == 0;
+});

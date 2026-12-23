@@ -8,7 +8,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/sheet_parts.dart';
 
-/// Shown when the free plan has no room for another asset.
+/// Shown if the server applies an asset limit.
 Future<void> showHoldingsLimitSheet(BuildContext context) {
   final router = GoRouter.maybeOf(context);
   return showModalBottomSheet<void>(
@@ -43,8 +43,7 @@ Future<void> showHoldingsLimitSheet(BuildContext context) {
                 ),
               ),
               NasehText(
-                'الباقة المجانية بتسمح بـ 5 أصول مفتوحة. اقفل أصل مش محتاجه، '
-                'أو رقّي باقتك علشان تتابع كل ثروتك من غير حد.',
+                'وصلت للحد المسموح للأصول. اقفل أصل مش محتاجه أو جرّب تاني بعد شوية.',
                 textAlign: TextAlign.center,
                 style: NasehType.body.copyWith(
                   color: NasehPalette.of(context).muted,

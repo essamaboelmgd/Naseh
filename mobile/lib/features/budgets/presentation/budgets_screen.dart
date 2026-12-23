@@ -173,7 +173,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           if (summary.dailyAllowance > 0)
             Text(
-              'يومي: تقدر تصرف ${formatAmount(summary.dailyAllowance)} '
+              'يومي: تقدر تصرف ${formatWholeAmount(summary.dailyAllowance)} '
               '${currencyLabel('EGP')} لحد آخر الشهر',
               style: NasehType.captionMedium.copyWith(color: soft),
             ),

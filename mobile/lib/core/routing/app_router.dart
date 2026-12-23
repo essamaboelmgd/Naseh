@@ -9,6 +9,7 @@ import '../../features/auth/presentation/credential_screen.dart';
 import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/auth/presentation/setup_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/waitlist/presentation/waitlist_screen.dart';
 import '../../features/accounts/presentation/account_detail_screen.dart';
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/budgets/presentation/budget_detail_screen.dart';
@@ -48,7 +49,14 @@ import '../../features/transactions/presentation/transaction_detail_screen.dart'
 import '../../features/transactions/presentation/transactions_screen.dart';
 import 'splash_screen.dart';
 
-const _signedOutRoutes = {'/welcome', '/phone', '/code', '/email', '/password'};
+const _signedOutRoutes = {
+  '/welcome',
+  '/phone',
+  '/code',
+  '/email',
+  '/password',
+  '/waitlist',
+};
 const _gateRoutes = {
   '/splash',
   '/setup',
@@ -108,6 +116,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/phone', builder: (_, _) => const PhoneScreen()),
+      GoRoute(
+        path: '/waitlist',
+        builder: (_, state) =>
+            WaitlistScreen(initialPhone: state.extra as String?),
+      ),
       GoRoute(
         path: '/email',
         builder: (_, _) => const CredentialScreen(email: true),

@@ -85,7 +85,7 @@ class Family {
     percent: json['percent']! as int,
     owner: json['owner']! as bool,
     shareSpending: json['shareSpending']! as bool,
-    memberLimit: json['memberLimit']! as int,
+    memberLimit: json['memberLimit'] as int?,
     members: (json['members']! as List<Object?>)
         .map((item) => FamilyMember.fromJson(item! as Json))
         .toList(),
@@ -103,7 +103,7 @@ class Family {
   final int percent;
   final bool owner;
   final bool shareSpending;
-  final int memberLimit;
+  final int? memberLimit;
   final List<FamilyMember> members;
   final List<FamilyExpense> recent;
 }

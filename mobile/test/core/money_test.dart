@@ -50,6 +50,11 @@ void main() {
       expect(formatMoney(5000, currency: 'USD'), r'50 $');
     });
 
+    test('writes a daily allowance in whole pounds', () {
+      expect(formatWholeAmount(133333), '1,333');
+      expect(formatWholeMoney(98350), '984 ج.م');
+    });
+
     test('signs money in and out', () {
       expect(formatSigned(5000), '+ 50');
       expect(formatSigned(-5000), '− 50');

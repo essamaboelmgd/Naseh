@@ -302,7 +302,9 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
           onChanged: _busy ? null : _sharing,
         ),
         Text(
-          'الأعضاء · ${family.members.length} من ${family.memberLimit}',
+          family.memberLimit == null
+              ? 'الأعضاء · ${family.members.length}'
+              : 'الأعضاء · ${family.members.length} من ${family.memberLimit}',
           style: NasehType.bodyStrong,
         ),
         for (final member in family.members)

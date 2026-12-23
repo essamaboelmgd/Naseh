@@ -10,6 +10,7 @@ import '../data/planning_models.dart';
 import '../data/split_models.dart';
 import 'finance_providers.dart';
 import 'wealth_providers.dart';
+import '../../daily_review/data/daily_review_provider.dart';
 
 /// Every change to the user's money goes through here, so each screen
 /// reads fresh numbers right after.
@@ -53,6 +54,7 @@ class FinanceActions {
       ..invalidate(splitsProvider)
       ..invalidate(splitDetailProvider)
       ..invalidate(netWorthProvider);
+    _ref.invalidate(dailyReviewProvider);
   }
 
   Future<Transaction> createTransaction(Json body) =>

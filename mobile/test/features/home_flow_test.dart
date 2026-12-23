@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:naseh/core/widgets/line_chart.dart';
 import 'package:naseh/features/home/presentation/daily_flow_card.dart';
 import 'package:naseh/features/home/presentation/flow_colors.dart';
 import 'package:naseh/features/home/presentation/flow_summary.dart';
@@ -93,9 +94,27 @@ void main() {
       ),
     );
     expect(axis, isNotEmpty);
-    final first = tester.getTopLeft(find.text('١ ديسمبر'));
-    final last = tester.getTopLeft(find.text('٨ ديسمبر'));
+    final first = tester.getTopLeft(find.text('1 ديسمبر'));
+    final last = tester.getTopLeft(find.text('8 ديسمبر'));
     expect(first.dx, lessThan(last.dx));
+  });
+
+  testWidgets('tapping the hero chart shows that day in a popup on the chart', (
+    tester,
+  ) async {
+    await pump(tester, HomeHero(name: 'عمر', dashboard: flowDashboard()));
+    expect(find.text('صافي اليوم'), findsNothing);
+    final box = tester.getRect(find.byType(LineChart));
+    await tester.tapAt(Offset(box.left + 9, box.center.dy));
+    await tester.pumpAndSettle();
+    final net = find.text('صافي اليوم');
+    expect(net, findsOneWidget);
+    final popup = tester.getRect(
+      find.ancestor(of: net, matching: find.byType(Container)).first,
+    );
+    expect(popup.overlaps(box.inflate(40)), isTrue);
+    expect(popup.left, greaterThanOrEqualTo(box.left - 0.5));
+    expect(popup.right, lessThanOrEqualTo(box.right + 0.5));
   });
 
   test('day figures fall back to running totals for an older server', () {

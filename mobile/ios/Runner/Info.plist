@@ -10,8 +10,6 @@
     <string>التقط صورة إيصال لاستخراج النص ومراجعته. Photograph a receipt to extract text for your review.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Record your voice only when you choose voice capture to review a transaction.</string>
-    <key>NSSpeechRecognitionUsageDescription</key>
-    <string>Transcribe your voice into editable text for your review.</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict><key>CFBundleURLSchemes</key><array><string>naseh</string></array></dict>

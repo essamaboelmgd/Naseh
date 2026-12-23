@@ -25,7 +25,7 @@ class PlanLimits {
     goals: json['goals'] as int?,
     bankSenders: json['bankSenders'] as int?,
     aiQuestionsPerMonth: json['aiQuestionsPerMonth'] as int?,
-    familyMembers: json['familyMembers']! as int,
+    familyMembers: json['familyMembers'] as int?,
     statementImport: json['statementImport']! as bool,
     receiptScan: json['receiptScan']! as bool,
     exports: json['exports']! as bool,
@@ -36,7 +36,7 @@ class PlanLimits {
   final int? goals;
   final int? bankSenders;
   final int? aiQuestionsPerMonth;
-  final int familyMembers;
+  final int? familyMembers;
   final bool statementImport;
   final bool receiptScan;
   final bool exports;

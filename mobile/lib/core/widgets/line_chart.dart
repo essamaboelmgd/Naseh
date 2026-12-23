@@ -15,7 +15,11 @@ class LineChart extends StatelessWidget {
     this.reverse = false,
     this.selectedIndex,
     this.onSelected,
+    this.tooltipBuilder,
   });
+
+  /// Builds the popup shown over the selected point.
+  final Widget Function(BuildContext context, int index)? tooltipBuilder;
 
   final List<int> values;
   final Color color;
@@ -56,6 +60,19 @@ class LineChart extends StatelessWidget {
               onSelected?.call(index);
             }
 
+            final painter = LineChartPainter(
+              values: values,
+              color: color,
+              slots: slots,
+              fromZero: fromZero,
+              hole: hole,
+              reverse: reverse,
+              selectedIndex: selectedIndex,
+            );
+            final index = selectedIndex;
+            final tooltip = index == null || values.isEmpty
+                ? null
+                : tooltipBuilder?.call(context, index);
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapDown: onSelected == null
@@ -64,16 +81,25 @@ class LineChart extends StatelessWidget {
               onHorizontalDragUpdate: onSelected == null
                   ? null
                   : (details) => select(details.localPosition),
-              child: CustomPaint(
-                painter: LineChartPainter(
-                  values: values,
-                  color: color,
-                  slots: slots,
-                  fromZero: fromZero,
-                  hole: hole,
-                  reverse: reverse,
-                  selectedIndex: selectedIndex,
-                ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(child: CustomPaint(painter: painter)),
+                  if (tooltip != null && index != null)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomSingleChildLayout(
+                          delegate: _TooltipLayout(
+                            painter.pointAt(
+                              Size(constraints.maxWidth, height),
+                              index,
+                            ),
+                          ),
+                          child: tooltip,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             );
           },
@@ -81,6 +107,32 @@ class LineChart extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Puts the popup above its point, or below when there is no room above,
+/// and keeps it inside the chart's width.
+class _TooltipLayout extends SingleChildLayoutDelegate {
+  const _TooltipLayout(this.point);
+
+  final Offset point;
+
+  static const _gap = 12.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(maxWidth: constraints.maxWidth);
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final maxLeft = (size.width - childSize.width).clamp(0.0, double.infinity);
+    final left = (point.dx - childSize.width / 2).clamp(0.0, maxLeft);
+    final above = point.dy - _gap - childSize.height;
+    final top = above >= -childSize.height / 2 ? above : point.dy + _gap;
+    return Offset(left, top);
+  }
+
+  @override
+  bool shouldRelayout(_TooltipLayout old) => old.point != point;
 }
 
 class LineChartPainter extends CustomPainter {
@@ -154,6 +206,10 @@ class LineChartPainter extends CustomPainter {
           ..strokeWidth = 2.5,
       );
   }
+
+  /// Where the point for [index] sits in a chart of [size].
+  Offset pointAt(Size size, int index) =>
+      _points(size)[index.clamp(0, values.length - 1)];
 
   List<Offset> _points(Size size) {
     final low = fromZero ? 0 : values.reduce((a, b) => a < b ? a : b);

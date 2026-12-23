@@ -11,60 +11,6 @@ void main() {
 
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-  test('voice passes locale and returns editable text', () async {
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      expect(call.method, 'transcribeVoice');
-      expect(call.arguments, {'locale': 'ar-EG'});
-      return '  دفعت ١٠٠ جنيه  ';
-    });
-    expect(await bridge.transcribeVoice(), 'دفعت ١٠٠ جنيه');
-  });
-
-  test('receipt camera or picker cancellation returns null', () async {
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      expect(call.method, 'recognizeReceipt');
-      return null;
-    });
-    expect(await bridge.recognizeReceipt(), isNull);
-  });
-
-  test('empty receipt OCR returns null', () async {
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      expect(call.method, 'recognizeReceipt');
-      return '  ';
-    });
-    expect(await bridge.recognizeReceipt(), isNull);
-  });
-
-  test('receipt OCR returns review text regardless of image source', () async {
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      expect(call.method, 'recognizeReceipt');
-      expect(call.arguments, isNull);
-      return '  Total EGP 150  ';
-    });
-    expect(await bridge.recognizeReceipt(), 'Total EGP 150');
-  });
-
-  test(
-    'receipt camera permission denial is distinct from cancellation',
-    () async {
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'recognizeReceipt');
-        throw PlatformException(code: 'permission_denied');
-      });
-      await expectLater(
-        bridge.recognizeReceipt(),
-        throwsA(
-          isA<PlatformException>().having(
-            (e) => e.code,
-            'code',
-            'permission_denied',
-          ),
-        ),
-      );
-    },
-  );
-
   test('shared text is pulled explicitly', () async {
     messenger.setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'takeSharedText');
@@ -132,22 +78,6 @@ void main() {
     },
   );
 
-  test('permission denial remains distinguishable from cancellation', () async {
-    messenger.setMockMethodCallHandler(channel, (_) async {
-      throw PlatformException(code: 'permission_denied');
-    });
-    await expectLater(
-      bridge.transcribeVoice(),
-      throwsA(
-        isA<PlatformException>().having(
-          (e) => e.code,
-          'code',
-          'permission_denied',
-        ),
-      ),
-    );
-  });
-
   test('statement picker returns a bounded file for explicit review', () async {
     messenger.setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'pickStatement');
@@ -170,15 +100,6 @@ void main() {
     await expectLater(
       bridge.pickStatement(),
       throwsA(isA<PlatformException>()),
-    );
-  });
-
-  test('unsupported platforms return an unavailable error', () async {
-    await expectLater(
-      bridge.recognizeReceipt(),
-      throwsA(
-        isA<PlatformException>().having((e) => e.code, 'code', 'unavailable'),
-      ),
     );
   });
 }

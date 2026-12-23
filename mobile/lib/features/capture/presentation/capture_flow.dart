@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/capture/native_capture_bridge.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -14,10 +13,13 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../data/capture_models.dart';
 import '../data/capture_repository.dart';
+import '../data/media_devices.dart';
+import '../data/media_repository.dart';
 import 'bank_sms_scan.dart';
 import 'capture_editor.dart';
 import 'capture_views.dart';
 import 'statement_entry.dart';
+import 'voice_recorder_sheet.dart';
 
 const captureLabels = {
   CaptureSource.voice: 'سجّل بصوتك',
@@ -107,60 +109,112 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   String? _importBank;
   bool _nativeBusy = false;
   String? _transcript;
+  ReceiptSuggestion? _voiceSuggestion;
 
-  static const _bridge = NativeCaptureBridge();
+  void _notice(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
 
-  Future<void> _captureNative() async {
-    if (_nativeBusy) return;
-    if (widget.source == CaptureSource.voice) {
-      final consent = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const NasehText('التسجيل الصوتي'),
-          content: const NasehText(
-            'هنطلب إذن الميكروفون. التعرف على الكلام بيتم على جهازك بس وصوتك مش بيتبعت لأي خدمة. لو جهازك مش بيدعمه هتكتب البيانات بنفسك. توافق تبدأ؟',
+  Future<bool> _agree(String title, String body) async {
+    final consent = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: NasehText(title),
+        content: NasehText(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const NasehText('رجوع'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const NasehText('رجوع'),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const NasehText('ابدأ'),
+          ),
+        ],
+      ),
+    );
+    return consent == true && mounted;
+  }
+
+  Future<void> _captureVoice() async {
+    if (_nativeBusy) return;
+    final agreed = await _agree(
+      'التسجيل الصوتي',
+      'هنطلب إذن الميكروفون. تسجيلك بيتبعت لخدمة ناصح وبيقراه مزوّد ذكاء اصطناعي عشان يتحوّل لنص وتتجهّز العملية، ومش بنحتفظ بالتسجيل بعد القراءة. توافق تبدأ؟',
+    );
+    if (!agreed || !mounted) return;
+    final outcome = await recordVoice(context);
+    if (!mounted || outcome == null) return;
+    switch (outcome.kind) {
+      case VoiceOutcomeKind.reading:
+        final reading = outcome.reading!;
+        if (reading.transcript.trim().isEmpty) {
+          _notice('مسمعناش كلام واضح. جرّب تاني.');
+          return;
+        }
+        setState(() {
+          _transcript = reading.transcript;
+          _voiceSuggestion = reading.suggestion;
+        });
+      case VoiceOutcomeKind.denied:
+        _notice('الإذن مرفوض. تقدر تدخل البيانات يدويًا.');
+      case VoiceOutcomeKind.failed:
+        _notice(outcome.message!);
+    }
+  }
+
+  Future<void> _captureReceipt() async {
+    if (_nativeBusy) return;
+    final agreed = await _agree(
+      'تصوير الإيصال',
+      'صورة الإيصال هتتبعت لخدمة ناصح وبيقراها مزوّد ذكاء اصطناعي عشان تتجهّز العملية، ومش بنحتفظ بالصورة بعد القراءة. توافق تبدأ؟',
+    );
+    if (!agreed || !mounted) return;
+    final source = await showModalBottomSheet<PhotoSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const LucideIcon(Lucide.camera),
+              title: const NasehText('صوّر الإيصال'),
+              onTap: () => Navigator.pop(context, PhotoSource.camera),
             ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const NasehText('ابدأ'),
+            ListTile(
+              leading: const LucideIcon(Lucide.upload),
+              title: const NasehText('اختار صورة من المعرض'),
+              onTap: () => Navigator.pop(context, PhotoSource.gallery),
             ),
           ],
         ),
-      );
-      if (consent != true || !mounted) return;
-    }
+      ),
+    );
+    if (source == null || !mounted) return;
     setState(() => _nativeBusy = true);
     try {
-      final text = widget.source == CaptureSource.voice
-          ? await _bridge.transcribeVoice()
-          : await _bridge.recognizeReceipt();
-      if (mounted && text != null) {
-        if (widget.source == CaptureSource.voice) {
-          setState(() => _transcript = text);
-        } else {
-          await _enter(text);
-        }
-      }
-    } on PlatformException catch (error) {
+      final bytes = await ref.read(receiptPhotosProvider).pick(source);
+      if (bytes == null || !mounted) return;
+      final reading = await ref
+          .read(mediaRepositoryProvider)
+          .readReceipt(bytes);
       if (!mounted) return;
-      final voice = widget.source == CaptureSource.voice;
-      final message = switch (error.code) {
-        'unavailable' when voice =>
-          'التعرف على الصوت على الجهاز مش متاح هنا، ومش هنبعت صوتك لأي خدمة. اكتب البيانات بنفسك.',
-        'permission_denied' => 'الإذن مرفوض. تقدر تدخل البيانات يدويًا.',
-        'busy' => 'التسجيل مشغول. جرّب تاني.',
-        'unavailable' =>
-          'الالتقاط غير متاح على الجهاز. تقدر تدخل البيانات يدويًا.',
-        _ => 'تعذر التقاط النص. جرّب تاني أو أدخل البيانات يدويًا.',
-      };
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      setState(() => _nativeBusy = false);
+      await _enter(
+        reading.rawText.isEmpty ? null : reading.rawText,
+        reading.suggestion,
+      );
+    } on PlatformException {
+      if (mounted) _notice('مقدرناش نفتح الكاميرا أو المعرض. جرّب تاني.');
+    } on Object catch (error) {
+      if (!mounted) return;
+      _notice(
+        error is ApiException && error.code == 'PLAN_LIMIT_REACHED'
+            ? 'قراءة الإيصال متاحة مع بريميوم. تقدر تسجّل بإيدك.'
+            : 'خدمة قراءة الإيصال مش متاحة دلوقتي، جرّب بعد شوية أو سجّل بإيدك',
+      );
     } finally {
       if (mounted) setState(() => _nativeBusy = false);
     }
@@ -176,8 +230,8 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     }
   }
 
-  Future<void> _enter([String? rawText]) async {
-    final suggestion = await _suggest(rawText);
+  Future<void> _enter([String? rawText, ReceiptSuggestion? suggested]) async {
+    final suggestion = suggested ?? await _suggest(rawText);
     if (!mounted) return;
     final draft = await Navigator.of(context).push<CaptureDraft>(
       MaterialPageRoute(
@@ -256,19 +310,22 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     if (source == CaptureSource.receipt) {
       view = ReceiptCameraView(
         onEnterText: _enter,
-        onCapture: _captureNative,
+        onCapture: _captureReceipt,
         busy: _nativeBusy,
         onPending: pending.isEmpty ? null : () => _list(pending),
       );
     } else if (source == CaptureSource.voice) {
       view = VoiceCaptureView(
-        onEnterText: () => _enter(_transcript),
-        onCapture: _captureNative,
+        onEnterText: () => _enter(_transcript, _voiceSuggestion),
+        onCapture: _captureVoice,
         onCancel: () {
           if (_transcript == null) {
             Navigator.of(context).maybePop();
           } else {
-            setState(() => _transcript = null);
+            setState(() {
+              _transcript = null;
+              _voiceSuggestion = null;
+            });
           }
         },
         busy: _nativeBusy,

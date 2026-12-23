@@ -15,8 +15,11 @@ class SmsStep extends StatelessWidget {
     required this.onAllow,
     required this.onSkip,
     required this.onBack,
+    this.autoRecord,
   });
 
+  /// The auto-record consent toggle, shown under the example.
+  final Widget? autoRecord;
   final VoidCallback onAllow;
   final VoidCallback onSkip;
   final VoidCallback onBack;
@@ -26,25 +29,34 @@ class SmsStep extends StatelessWidget {
     return SetupStepPage(
       step: 3,
       title: 'راجع رسائل البنك بسهولة',
-      subtitle:
-          'بعد الإعداد، افتح قراءة رسايل البنوك من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.',
+      subtitle: autoRecord == null
+          ? 'بعد الإعداد، افتح قراءة رسايل البنوك من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.'
+          : 'شغّل التسجيل التلقائي وضيف بنكك، وناصح يسجّل عملياتك من رسايله. وتقدر تغيّر ده بعدين من الإعدادات.',
       onBack: onBack,
-      content: const Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      scrollContent: true,
+      content: ListView(
+        padding: EdgeInsets.zero,
         children: [
-          _Demo(),
-          SizedBox(height: 16),
-          _Promise(
+          const _Demo(),
+          if (autoRecord case final toggle?) ...[
+            const SizedBox(height: 16),
+            toggle,
+          ],
+          const SizedBox(height: 16),
+          const _Promise(
             icon: Lucide.shield,
             text: 'الفحص لاسم المرسل اللي انت بتختاره',
           ),
-          SizedBox(height: 10),
-          _Promise(
+          const SizedBox(height: 10),
+          const _Promise(
             icon: Lucide.lock,
-            text: 'بنطلب موافقتك قبل إرسال أي رسالة للمراجعة',
+            text: 'بنطلب موافقتك قبل تشغيل قراءة رسايل البنك',
           ),
-          SizedBox(height: 10),
-          _Promise(icon: Lucide.repeat, text: 'تقدر توقف الميزة دي في أي وقت'),
+          const SizedBox(height: 10),
+          const _Promise(
+            icon: Lucide.repeat,
+            text: 'تقدر توقف الميزة دي في أي وقت',
+          ),
         ],
       ),
       actions: [
@@ -94,7 +106,7 @@ class _Demo extends StatelessWidget {
                 NasehText(
                   'VF-Cash · دلوقتي',
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehPalette.of(context).muted,
+                    color: NasehColors.ink900,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -146,7 +158,7 @@ class _Demo extends StatelessWidget {
                         child: NasehText(
                           'فودافون كاش · اتسجلت لوحدها',
                           style: NasehType.caption.copyWith(
-                            color: NasehPalette.of(context).muted,
+                            color: NasehColors.ink900,
                           ),
                         ),
                       ),
@@ -157,7 +169,7 @@ class _Demo extends StatelessWidget {
                 NasehText(
                   '− 500 ج.م',
                   style: NasehType.bodyStrong.copyWith(
-                    color: NasehPalette.of(context).muted,
+                    color: NasehColors.ink900,
                   ),
                 ),
               ],

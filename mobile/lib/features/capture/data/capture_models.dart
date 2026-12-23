@@ -83,6 +83,7 @@ class ReceiptSuggestion {
     this.date,
     this.merchant,
     this.currency,
+    this.income,
   });
 
   factory ReceiptSuggestion.fromJson(Json json) {
@@ -100,6 +101,11 @@ class ReceiptSuggestion {
       ),
       merchant: read('merchant', (j) => j['name']! as String),
       currency: read('currency', (j) => j['code']! as String),
+      income: switch (json['type']) {
+        'INCOME' => true,
+        'EXPENSE' => false,
+        _ => null,
+      },
     );
   }
 
@@ -107,6 +113,9 @@ class ReceiptSuggestion {
   final Suggested<DateTime>? date;
   final Suggested<String>? merchant;
   final Suggested<String>? currency;
+
+  /// Set by voice readings, which also tell income from spending.
+  final bool? income;
 }
 
 class SmsPreview {

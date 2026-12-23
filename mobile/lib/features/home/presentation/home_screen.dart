@@ -104,7 +104,12 @@ class HomeScreen extends ConsumerWidget {
         accounts: data.accounts.accounts,
       ),
       if (data.safeToSpend != null)
-        _inset(SafeToSpendCard(safe: data.safeToSpend!)),
+        _inset(
+          SafeToSpendCard(
+            key: AppTourAnchors.safeToSpend,
+            safe: data.safeToSpend!,
+          ),
+        ),
       _inset(FlowSummary(dashboard: data)),
       if (data.budgets.isNotEmpty) _inset(BudgetsCard(budgets: data.budgets)),
       if (data.goals.isNotEmpty) _inset(GoalsCard(goals: data.goals)),

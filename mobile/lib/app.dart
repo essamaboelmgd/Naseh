@@ -9,6 +9,8 @@ import 'core/config/app_config.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/application/session_controller.dart';
+import 'features/capture/application/sms_auto_sync.dart';
+import 'features/capture/presentation/bank_sms_scan.dart';
 import 'features/capture/presentation/capture_flow.dart';
 import 'features/lock/application/lock_controller.dart';
 import 'features/offline/data/draft_catalog.dart';
@@ -26,6 +28,7 @@ class NasehApp extends ConsumerStatefulWidget {
 class _NasehAppState extends ConsumerState<NasehApp> {
   late final AppLifecycleListener _lifecycle;
   static const _capture = NativeCaptureBridge();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
   StreamSubscription<void>? _sharedEvents;
   StreamSubscription<void>? _notificationEvents;
   bool _draining = false;
@@ -52,6 +55,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
             DateTime.now().difference(hiddenAt) >= AppConfig.lockAfter) {
           ref.read(lockProvider.notifier).lock();
         }
+        _syncBankMessages();
       },
     );
   }
@@ -75,6 +79,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
           (before is! SignedIn || before.me.user.id != after.me.user.id)) {
         if (after.me.user.onboarded) {
           unawaited(_cacheDraftCatalog(after.me.user.id));
+          _syncBankMessages();
         }
         unawaited(
           resumeNativePush(ref, after.me.user.id).then((_) {
@@ -87,8 +92,13 @@ class _NasehAppState extends ConsumerState<NasehApp> {
           !before.me.user.onboarded &&
           after.me.user.onboarded) {
         unawaited(_cacheDraftCatalog(after.me.user.id));
+        _syncBankMessages();
       }
       if (previous?.value is SignedIn && next.value is SignedOut) {
+        final signedOut = previous!.value as SignedIn;
+        unawaited(
+          ref.read(smsAutoSyncProvider).clearForSignOut(signedOut.me.user.id),
+        );
         unawaited(_discardShared());
       }
       _scheduleShared();
@@ -101,6 +111,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
     return MaterialApp.router(
       title: 'ناصح',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _messenger,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: switch (user?.theme) {
@@ -132,6 +143,28 @@ class _NasehAppState extends ConsumerState<NasehApp> {
     } on Object {
       // Offline startup keeps the last saved catalog.
     }
+  }
+
+  /// Sends new bank messages on start, sign-in and resume when auto-record is on.
+  void _syncBankMessages() {
+    if (!bankSmsScanAvailable) return;
+    final session = ref.read(sessionProvider).value;
+    if (session is! SignedIn || !session.me.user.onboarded) return;
+    final userId = session.me.user.id;
+    unawaited(
+      runSmsAutoSync(ref.read(smsAutoSyncProvider), userId).then((notice) {
+        final current = ref.read(sessionProvider).value;
+        if (notice == null ||
+            !mounted ||
+            current is! SignedIn ||
+            current.me.user.id != userId) {
+          return;
+        }
+        _messenger.currentState?.showSnackBar(
+          SnackBar(content: Text(notice), duration: const Duration(seconds: 5)),
+        );
+      }),
+    );
   }
 
   void _scheduleNotification() {

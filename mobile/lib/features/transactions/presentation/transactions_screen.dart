@@ -10,7 +10,6 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/format/format.dart';
-import '../../../core/format/money.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -19,6 +18,7 @@ import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/data/transaction_filter.dart';
+import '../../../core/tour/app_tour.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
 
@@ -140,6 +140,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         : 'عمليات الحساب',
                     actions: [
                       NasehIconButton(
+                        key: widget.accountId == null
+                            ? AppTourAnchors.txFilter
+                            : null,
                         icon: Lucide.filter,
                         tooltip: 'فلترة',
                         onPressed: _openFilter,
@@ -163,7 +166,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         ),
                       ),
                     ),
-                  TransactionSearchField(onChanged: _search),
+                  TransactionSearchField(
+                    key: widget.accountId == null
+                        ? AppTourAnchors.txSearch
+                        : null,
+                    onChanged: _search,
+                  ),
                   TypeChips(selected: _filter.type, onSelected: _select),
                 ],
               ),
@@ -303,12 +311,12 @@ class _DaySection extends StatelessWidget {
                 ),
               ),
               if (total case final DayTotals day)
-                Text(
-                  '${formatSigned(day.net)} ${currencyLabel(currency)}',
-                  textDirection: TextDirection.ltr,
-                  style: NasehType.captionMedium.copyWith(
-                    color: NasehPalette.of(context).muted,
-                  ),
+                MoneyText(
+                  day.net,
+                  currency: currency,
+                  signed: true,
+                  style: NasehType.captionMedium,
+                  color: NasehPalette.of(context).muted,
                 ),
             ],
           ),

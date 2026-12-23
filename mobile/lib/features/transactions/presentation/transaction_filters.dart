@@ -189,7 +189,6 @@ class TotalsTiles extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   value,
-                  textDirection: TextDirection.ltr,
                   style: NasehType.numberM.copyWith(
                     color: color ?? NasehPalette.of(context).ink,
                   ),

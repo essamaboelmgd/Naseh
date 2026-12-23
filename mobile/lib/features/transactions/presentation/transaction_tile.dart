@@ -36,6 +36,7 @@ class TransactionTile extends StatelessWidget {
   final DateTime? now;
 
   /// An account's own list shows the day, as its account is already known.
+  /// Each part is isolated so Latin names never pull a neighbour's text along.
   String get _subtitle => [
     if (transaction.type != TransactionType.transfer)
       ?transaction.category?.name,
@@ -44,7 +45,7 @@ class TransactionTile extends StatelessWidget {
       formatTime(transaction.occurredAt),
     ] else
       _shortDay(transaction.occurredAt, now ?? DateTime.now()),
-  ].join(' · ');
+  ].map((part) => '\u2068$part\u2069').join(' · ');
 
   @override
   Widget build(BuildContext context) {
