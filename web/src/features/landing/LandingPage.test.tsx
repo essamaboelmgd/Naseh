@@ -35,8 +35,7 @@ describe('landing page', () => {
     show(false);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('فلوسك بتتسجل');
     expect(screen.getByText('كل مميزات ناصح مجانًا')).toBeInTheDocument();
-    expect(screen.getByText('باقي مميزات ناصح مجانية للكل')).toBeInTheDocument();
-    expect(document.querySelector('.landing-phone')).toBeInTheDocument();
+    expect(screen.getByText('اسأل ناصح والإيصالات والصوت')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /هل ناصح بيعرف باسورد البنك/ })).toHaveAttribute(
       'aria-expanded',
       'true',

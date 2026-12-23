@@ -27,6 +27,8 @@ const english: Record<string, string> = {
   'قراءة الإيصالات بالذكاء الاصطناعي': 'AI receipt reading',
   'تسجيل صوتي بالذكاء الاصطناعي': 'AI voice recording',
   'باقي مميزات ناصح مجانية للكل': 'All other Naseh features are free for everyone',
+  'متاح للكل': 'Available to everyone',
+  'اسأل ناصح والإيصالات والصوت': 'Ask Naseh, receipts and voice',
 
   المميزات: 'Features',
   'إزاي بيشتغل': 'How it works',

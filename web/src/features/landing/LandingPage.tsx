@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowUpLeft,
@@ -20,6 +20,7 @@ import {
 import { Logo } from '@/components/ui/Logo';
 import type { Locale } from '@/lib/i18n/translations';
 import { LandingLocale, useLandingText } from './landing-copy';
+import { useWaitlistFlag } from './use-waitlist-flag';
 import './landing.css';
 
 const links = [
@@ -83,7 +84,47 @@ function StoreLinks({ light = false }: { light?: boolean }) {
   );
 }
 
-function LandingNav({ locale, changeLocale }: { locale: Locale; changeLocale: () => void }) {
+const WaitlistForm = lazy(() =>
+  import('@/features/waitlist/WaitlistForm').then((module) => ({ default: module.WaitlistForm })),
+);
+
+function WaitlistButton({ light = false }: { light?: boolean }) {
+  const t = useLandingText();
+  return (
+    <a className={`landing-waitlist-button ${light ? 'landing-waitlist-light' : ''}`} href="#waitlist">
+      {t('انضم لقايمة الانتظار')}
+    </a>
+  );
+}
+
+function WaitlistSection() {
+  const t = useLandingText();
+  return (
+    <section id="waitlist" className="landing-section landing-wrap">
+      <div className="landing-waitlist">
+        <div className="landing-heading">
+          <h2>{t('ناصح هيفتح قريب')}</h2>
+          <p>{t('سجّل بياناتك في قايمة الانتظار وهنبعتلك أول ما نفتح.')}</p>
+        </div>
+        <div className="landing-waitlist-card">
+          <Suspense fallback={null}>
+            <WaitlistForm t={t} />
+          </Suspense>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LandingNav({
+  locale,
+  changeLocale,
+  waitlist,
+}: {
+  locale: Locale;
+  changeLocale: () => void;
+  waitlist: boolean;
+}) {
   const t = useLandingText();
   return (
     <header className="landing-nav landing-wrap">
@@ -98,10 +139,16 @@ function LandingNav({ locale, changeLocale }: { locale: Locale; changeLocale: ()
         ))}
       </nav>
       <div className="landing-nav-actions">
-        <Link className="landing-dark-button" to="/download?platform=android">
-          <Download size={16} /> {t('حمّل التطبيق')}
-        </Link>
-        <Link className="landing-outline-button" to="/signin">
+        {waitlist ? (
+          <a className="landing-dark-button" href="#waitlist">
+            {t('انضم لقايمة الانتظار')}
+          </a>
+        ) : (
+          <Link className="landing-dark-button" to="/download?platform=android">
+            <Download size={16} /> {t('حمّل التطبيق')}
+          </Link>
+        )}
+        <Link className="landing-outline-button" to={waitlist ? '/signin?existing=1' : '/signin'}>
           {t('دخول')}
         </Link>
         <button type="button" className="landing-language" onClick={changeLocale}>
@@ -127,7 +174,7 @@ function LandingNav({ locale, changeLocale }: { locale: Locale; changeLocale: ()
   );
 }
 
-function Hero() {
+function Hero({ waitlist }: { waitlist: boolean }) {
   const t = useLandingText();
   return (
     <section className="landing-hero landing-wrap">
@@ -142,10 +189,16 @@ function Hero() {
             'ادفع زي ما انت متعود. ناصح بيقرا رسايل البنك، يسجّل ويصنّف، ويقولك كل يوم تقدر تصرف كام لحد المرتب الجاي.',
           )}
         </p>
-        <StoreLinks />
-        <Link className="landing-web-link" to="/signin">
-          {t('أو جرّبه على الويب')} <ArrowUpLeft size={16} />
-        </Link>
+        {waitlist ? (
+          <WaitlistButton />
+        ) : (
+          <>
+            <StoreLinks />
+            <Link className="landing-web-link" to="/signin">
+              {t('أو جرّبه على الويب')} <ArrowUpLeft size={16} />
+            </Link>
+          </>
+        )}
         <p className="landing-rating">
           <span>★★★★★</span> <b>{t('ناصح للمصريين')}</b>
         </p>
@@ -342,32 +395,33 @@ function Reviews() {
   );
 }
 
-function Plans() {
+function Plans({ waitlist }: { waitlist: boolean }) {
   const t = useLandingText();
+  const plans = [
+    ['مجاني', 'كل مميزات ناصح مجانًا', 'متاح للكل', false],
+    ['بريميوم', 'ذكاء اصطناعي يساعدك أكتر', 'اسأل ناصح والإيصالات والصوت', true],
+  ] as const;
   return (
     <section id="plans" className="landing-section landing-wrap">
       <div className="landing-heading">
         <h2>{t('ابدأ ببلاش')}</h2>
-        <p>{t('كل الميزات المتاحة حاليًا مجانية.')}</p>
+        <p>{t('كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.')}</p>
       </div>
-      <div className="landing-grid-three">
-        {[
-          ['مجاني', 'تسجيل العمليات والميزانيات والأهداف', false],
-          ['بريميوم', 'أدوات التخطيط والتحليل الإضافية', true],
-          ['العيلة', 'ميزانية مشتركة وصلاحيات لكل فرد', false],
-        ].map(([title, desc, featured]) => (
-          <article
-            className={`landing-tile ${featured ? 'landing-assistant' : ''}`}
-            key={String(title)}
-          >
-            <h3>{t(String(title))}</h3>
-            <p>{t(String(desc))}</p>
-            <span className="landing-plan-tag">
-              {t(featured ? 'تجربة الخطة' : 'متاح حسب الخطة')}
-            </span>
-            <Link className="landing-web-link" to="/signin">
-              {t('ابدأ على الويب')} <Check size={16} />
-            </Link>
+      <div className="landing-grid-three landing-plans-two">
+        {plans.map(([title, description, tag, featured]) => (
+          <article className={`landing-tile ${featured ? 'landing-assistant' : ''}`} key={title}>
+            <h3>{t(title)}</h3>
+            <p>{t(description)}</p>
+            <span className="landing-plan-tag">{t(tag)}</span>
+            {waitlist ? (
+              <a className="landing-web-link" href="#waitlist">
+                {t('انضم لقايمة الانتظار')} <Check size={16} />
+              </a>
+            ) : (
+              <Link className="landing-web-link" to="/signin">
+                {t('ابدأ على الويب')} <Check size={16} />
+              </Link>
+            )}
           </article>
         ))}
       </div>
@@ -422,10 +476,11 @@ export function LandingPage() {
 
 function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale: () => void }) {
   const t = useLandingText();
+  const waitlist = useWaitlistFlag();
   return (
     <main className="landing" dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
-      <LandingNav locale={locale} changeLocale={changeLocale} />
-      <Hero />
+      <LandingNav locale={locale} changeLocale={changeLocale} waitlist={waitlist} />
+      <Hero waitlist={waitlist} />
       <section className="landing-banks landing-wrap">
         <p>{t('بيقرأ رسايل البنوك والمحافظ المصرية')}</p>
         <div>
@@ -438,7 +493,8 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
       <Features />
       <Security />
       <Reviews />
-      <Plans />
+      {waitlist && <WaitlistSection />}
+      <Plans waitlist={waitlist} />
       <FAQ />
       <section className="landing-wrap landing-final-wrap">
         <div className="landing-final">
@@ -449,10 +505,16 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
               {t('وانت عارف فلوسك راحت فين.')}
             </h2>
             <p>{t('ابدأ مع ناصح ببلاش. الإعداد بياخد دقيقتين.')}</p>
-            <StoreLinks light />
-            <Link className="landing-final-link" to="/signin">
-              {t('ابدأ على الويب')} <ChevronDown size={16} />
-            </Link>
+            {waitlist ? (
+              <WaitlistButton light />
+            ) : (
+              <>
+                <StoreLinks light />
+                <Link className="landing-final-link" to="/signin">
+                  {t('ابدأ على الويب')} <ChevronDown size={16} />
+                </Link>
+              </>
+            )}
           </div>
           <img src="/landing/cta-phone.png" alt="" width="386" height="565" />
         </div>
