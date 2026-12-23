@@ -1,9 +1,8 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowUpLeft,
   Camera,
-  Check,
   ChevronDown,
   Download,
   Fingerprint,
@@ -20,6 +19,7 @@ import {
 import { Logo } from '@/components/ui/Logo';
 import type { Locale } from '@/lib/i18n/translations';
 import { LandingLocale, useLandingText } from './landing-copy';
+import { LandingPlans } from './LandingPlans';
 import { useWaitlistFlag } from './use-waitlist-flag';
 import './landing.css';
 
@@ -84,35 +84,15 @@ function StoreLinks({ light = false }: { light?: boolean }) {
   );
 }
 
-const WaitlistForm = lazy(() =>
-  import('@/features/waitlist/WaitlistForm').then((module) => ({ default: module.WaitlistForm })),
-);
-
 function WaitlistButton({ light = false }: { light?: boolean }) {
   const t = useLandingText();
   return (
-    <a className={`landing-waitlist-button ${light ? 'landing-waitlist-light' : ''}`} href="#waitlist">
+    <Link
+      className={`landing-waitlist-button ${light ? 'landing-waitlist-light' : ''}`}
+      to="/waitlist"
+    >
       {t('انضم لقايمة الانتظار')}
-    </a>
-  );
-}
-
-function WaitlistSection() {
-  const t = useLandingText();
-  return (
-    <section id="waitlist" className="landing-section landing-wrap">
-      <div className="landing-waitlist">
-        <div className="landing-heading">
-          <h2>{t('ناصح هيفتح قريب')}</h2>
-          <p>{t('سجّل بياناتك في قايمة الانتظار وهنبعتلك أول ما نفتح.')}</p>
-        </div>
-        <div className="landing-waitlist-card">
-          <Suspense fallback={null}>
-            <WaitlistForm t={t} />
-          </Suspense>
-        </div>
-      </div>
-    </section>
+    </Link>
   );
 }
 
@@ -140,17 +120,19 @@ function LandingNav({
       </nav>
       <div className="landing-nav-actions">
         {waitlist ? (
-          <a className="landing-dark-button" href="#waitlist">
+          <Link className="landing-dark-button" to="/waitlist">
             {t('انضم لقايمة الانتظار')}
-          </a>
-        ) : (
-          <Link className="landing-dark-button" to="/download?platform=android">
-            <Download size={16} /> {t('حمّل التطبيق')}
           </Link>
+        ) : (
+          <>
+            <Link className="landing-dark-button" to="/download?platform=android">
+              <Download size={16} /> {t('حمّل التطبيق')}
+            </Link>
+            <Link className="landing-outline-button" to="/signin">
+              {t('دخول')}
+            </Link>
+          </>
         )}
-        <Link className="landing-outline-button" to={waitlist ? '/signin?existing=1' : '/signin'}>
-          {t('دخول')}
-        </Link>
         <button type="button" className="landing-language" onClick={changeLocale}>
           {locale === 'ar' ? 'English' : 'العربية'}
         </button>
@@ -395,40 +377,6 @@ function Reviews() {
   );
 }
 
-function Plans({ waitlist }: { waitlist: boolean }) {
-  const t = useLandingText();
-  const plans = [
-    ['مجاني', 'كل مميزات ناصح مجانًا', 'متاح للكل', false],
-    ['بريميوم', 'ذكاء اصطناعي يساعدك أكتر', 'اسأل ناصح والإيصالات والصوت', true],
-  ] as const;
-  return (
-    <section id="plans" className="landing-section landing-wrap">
-      <div className="landing-heading">
-        <h2>{t('ابدأ ببلاش')}</h2>
-        <p>{t('كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.')}</p>
-      </div>
-      <div className="landing-grid-three landing-plans-two">
-        {plans.map(([title, description, tag, featured]) => (
-          <article className={`landing-tile ${featured ? 'landing-assistant' : ''}`} key={title}>
-            <h3>{t(title)}</h3>
-            <p>{t(description)}</p>
-            <span className="landing-plan-tag">{t(tag)}</span>
-            {waitlist ? (
-              <a className="landing-web-link" href="#waitlist">
-                {t('انضم لقايمة الانتظار')} <Check size={16} />
-              </a>
-            ) : (
-              <Link className="landing-web-link" to="/signin">
-                {t('ابدأ على الويب')} <Check size={16} />
-              </Link>
-            )}
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function FAQ() {
   const t = useLandingText();
   const [open, setOpen] = useState<number | null>(0);
@@ -493,8 +441,7 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
       <Features />
       <Security />
       <Reviews />
-      {waitlist && <WaitlistSection />}
-      <Plans waitlist={waitlist} />
+      <LandingPlans waitlist={waitlist} />
       <FAQ />
       <section className="landing-wrap landing-final-wrap">
         <div className="landing-final">
@@ -529,7 +476,7 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
             <nav aria-label="روابط ناصح">
               <a href="#features">{t('المميزات')}</a>
               <a href="#plans">{t('الأسعار والخطط')}</a>
-              <Link to="/signin">{t('ناصح للويب')}</Link>
+              {!waitlist && <Link to="/signin">{t('ناصح للويب')}</Link>}
               <Link to="/help">{t('مركز المساعدة')}</Link>
               <Link to="/privacy">{t('الخصوصية')}</Link>
             </nav>

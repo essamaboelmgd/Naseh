@@ -419,14 +419,6 @@
 .landing-review-dots {
   display: none;
 }
-.landing-plan-tag {
-  width: fit-content;
-  border-radius: 20px;
-  background: #dff3ea;
-  color: #067a47;
-  padding: 4px 10px;
-  font-size: 13px;
-}
 .landing-faq {
   background: var(--land-card);
   padding-block: 90px;
@@ -687,11 +679,6 @@
 .landing .landing-footer .text-ink-600 {
   color: var(--land-muted);
 }
-.landing-plans-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 820px;
-  margin-inline: auto;
-}
 .landing-waitlist-button {
   display: inline-flex;
   align-items: center;
@@ -711,37 +698,4 @@
 .landing a.landing-waitlist-light:hover {
   background: white;
   color: var(--land-ink);
-}
-.landing-waitlist {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 48px;
-}
-.landing-waitlist .landing-heading {
-  margin: 0;
-  text-align: start;
-}
-.landing-waitlist-card {
-  background: var(--land-card);
-  border: 1px solid var(--land-line);
-  border-radius: 28px;
-  padding: 32px;
-  max-width: 480px;
-  width: 100%;
-  justify-self: end;
-}
-@media (max-width: 900px) {
-  .landing-plans-two {
-    grid-template-columns: 1fr;
-  }
-  .landing-waitlist {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .landing-waitlist-card {
-    justify-self: stretch;
-    max-width: none;
-    padding: 22px;
-  }
 }

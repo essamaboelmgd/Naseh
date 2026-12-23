@@ -22,6 +22,9 @@ const copy = `
 خطة تناسب يومك|A plan that fits your day
 ناصح يساعدك تفهم فلوسك|Naseh helps you understand your money
 احجز مكاني|Reserve my spot
+مصاريفك بتتسجل لوحدها من رسايل البنك|Spending recorded from your bank messages
+خطة تقولك كل يوم تقدر تصرف كام|A plan that tells you what you can spend each day
+عمرنا ما هنطلب باسورد البنك. ناصح بيقرا الرسايل بس ومش بيحرّك فلوس.|We will never ask for your bank password. Naseh only reads messages and never moves money.
 بياناتك خاصة ومش هنشاركها مع حد.|Your details stay private and will not be shared.
 ناصح بيرد على أسئلة الفلوس واستخدام التطبيق بس، وبيفتكر المحادثة اللي مفتوحة كلها.|Naseh answers money and app questions and remembers the open conversation.
 افتح القائمة|Open menu

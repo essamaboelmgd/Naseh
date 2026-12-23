@@ -1,5 +1,14 @@
 # Naseh work log
 
+## 2026-12-23 · Claude · Waitlist page and landing pricing
+
+Owner request: the waitlist looked poor; give it its own page, hide every way to sign in while waitlist mode is on, and give the landing pricing a better look with real details.
+
+- **Waitlist page** at `/waitlist` (`WaitlistRoute`): the sign-in layout with the brand panel, a "opening soon" badge, three benefits, the form in a card and the bank-password note. When waitlist mode is off it redirects to `/signin`. `/signin` redirects to `/waitlist` in waitlist mode; `/signin?existing=1` stays as an unlinked way in for the team.
+- **Landing in waitlist mode.** Every call to action links to `/waitlist`; the "Sign in" button and the footer "Naseh for web" link are hidden; the inline waitlist section is removed.
+- **Pricing** (`LandingPlans.tsx`, `landing-plans.css`). Monthly/yearly toggle with the saving, Free and Premium cards with full feature lists (AI items shown as not included on Free), a 7-day trial note and a footnote. Premium prices are read from `GET /v1/plans` after mount (79 EGP a month, 599 a year today), so the admin's prices are what visitors see.
+- **Verification.** Web tsc, ESLint, Vitest 83 files / 271 tests; Playwright landing and onboarding 15/15 at 390/768/1440; screenshots of the waitlist page and pricing reviewed.
+
 ## 2026-12-23 · Claude · Automatic gold and crypto prices, setup header
 
 Owner request: fetch gold, certificate and stock prices automatically instead of typing them, and keep the Naseh logo and name on the right on the sign-in, sign-up and code pages.

@@ -30,6 +30,12 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: '/waitlist',
+    lazy: async () => ({
+      Component: (await import('@/features/waitlist/WaitlistPage')).WaitlistRoute,
+    }),
+  },
+  {
     path: '/s/:token',
     lazy: async () => ({
       Component: (await import('@/features/splits/PublicSplitPage')).PublicSplitPage,

@@ -6,10 +6,10 @@ const english: Record<string, string> = {
   'صافي الرصيد': 'Net balance',
   'ج.م': 'EGP',
   'دخل الشهر': 'Monthly income',
-  'المصروف': 'Spending',
+  المصروف: 'Spending',
   'اتسجلت · بنزين': 'Recorded · Fuel',
   'اتسجلت في ثانية': 'Recorded in a second',
-  'بنزين': 'Fuel',
+  بنزين: 'Fuel',
   'تقدر تصرف النهارده': 'Available to spend today',
   'خطة ديسمبر': 'December plan',
   'من 600 ج.م': 'of 600 EGP',
@@ -18,7 +18,8 @@ const english: Record<string, string> = {
   'منى خ.': 'Mona K.',
   'أحمد س.': 'Ahmed S.',
   'كريم م.': 'Karim M.',
-  'كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.': 'All Naseh features are free. Premium is for AI only.',
+  'كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.':
+    'All Naseh features are free. Premium is for AI only.',
   'كل مميزات ناصح مجانًا': 'All Naseh features for free',
   'حسابات وعمليات وميزانيات وأهداف': 'Accounts, transactions, budgets and goals',
   'عيلة وديون وجمعيات واستثمارات': 'Family, debts, savings groups and investments',
@@ -155,6 +156,32 @@ const english: Record<string, string> = {
     'The daily spending figure changed how I spend.',
   'الجمعية والسلف مع صحابي كانت دايمًا لخبطة.':
     'Tracking loans and savings groups with friends used to be confusing.',
+  'طريقة الدفع': 'Billing period',
+  شهري: 'Monthly',
+  سنوي: 'Yearly',
+  وفّر: 'Save',
+  'كل اللي تحتاجه عشان تفهم فلوسك وتمشي على خطة.':
+    'Everything you need to understand your money and follow a plan.',
+  'ج.م · على طول': 'EGP · forever',
+  'ذكاء اصطناعي': 'AI',
+  'كل حاجة في المجاني، ومعاها ناصح بيرد عليك ويقرا إيصالاتك وصوتك.':
+    'Everything in Free, plus Naseh answers you and reads your receipts and voice.',
+  'ج.م في الشهر': 'EGP a month',
+  'ج.م في السنة': 'EGP a year',
+  يعني: 'That is',
+  'أول 7 أيام ببلاش، وتقدر تلغي في أي وقت.': 'First 7 days free, cancel any time.',
+  'الأسعار بالجنيه المصري. بياناتك بتفضل بتاعتك في أي خطة.':
+    'Prices in Egyptian pounds. Your data stays yours on any plan.',
+  'جرّب 7 أيام ببلاش': 'Try 7 days free',
+  'كل مميزات المجاني': 'Everything in Free',
+  'مش موجود في الخطة دي:': 'Not in this plan:',
+  'حسابات وعمليات بلا حدود': 'Unlimited accounts and transactions',
+  'قراءة رسايل البنك والمحفظة تلقائي': 'Automatic bank and wallet message reading',
+  'ميزانيات وأهداف وخطة يومية': 'Budgets, goals and a daily plan',
+  'العيلة والديون والجمعيات': 'Family, debts and savings groups',
+  'دهب وأسهم وشهادات في مكان واحد': 'Gold, stocks and certificates in one place',
+  'استيراد كشف الحساب وتصدير بياناتك': 'Statement import and data export',
+  'إجابات مبنية على أرقامك الحقيقية': 'Answers based on your real numbers',
 };
 
 export const LandingLocale = createContext<Locale>('ar');

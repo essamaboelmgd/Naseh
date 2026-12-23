@@ -9,6 +9,7 @@ vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/client')>()),
   getPublicLaunch: vi.fn(),
   postWaitlist: vi.fn(),
+  getPlans: vi.fn(),
 }));
 
 const reply = (data: unknown) => Promise.resolve({ data, response: new Response() }) as never;
@@ -28,14 +29,17 @@ function show(waitlist: boolean) {
 
 beforeEach(() => {
   vi.mocked(api.postWaitlist).mockReset();
+  vi.mocked(api.getPlans).mockReturnValue(reply({ plans: [] }));
 });
 
 describe('landing page', () => {
   it('links to sign-in and explains the bank password question', async () => {
     show(false);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('فلوسك بتتسجل');
-    expect(screen.getByText('كل مميزات ناصح مجانًا')).toBeInTheDocument();
-    expect(screen.getByText('اسأل ناصح والإيصالات والصوت')).toBeInTheDocument();
+    expect(
+      screen.getByText('كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('دهب وأسهم وشهادات في مكان واحد')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /هل ناصح بيعرف باسورد البنك/ })).toHaveAttribute(
       'aria-expanded',
       'true',
@@ -69,29 +73,32 @@ describe('landing page', () => {
     expect(screen.getByRole('main')).toHaveAttribute('dir', 'rtl');
   });
 
-  it('swaps the calls to action for the waitlist while the server is in waitlist mode', async () => {
+  it('sends every call to action to the waitlist page and hides sign-in in waitlist mode', async () => {
     show(true);
-    expect(await screen.findByLabelText('رقم الموبايل')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'انضم لقايمة الانتظار' }).length).toBeGreaterThan(0);
+    const joins = await screen.findAllByRole('link', { name: 'انضم لقايمة الانتظار' });
+    expect(joins.length).toBeGreaterThan(0);
+    for (const link of joins) expect(link).toHaveAttribute('href', '/waitlist');
     expect(screen.queryByRole('link', { name: /App Store/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /ابدأ على الويب/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'دخول' })).toHaveAttribute(
-      'href',
-      '/signin?existing=1',
-    );
+    expect(screen.queryByRole('link', { name: 'دخول' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'ناصح للويب' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('رقم الموبايل')).not.toBeInTheDocument();
   });
 
-  it('shows the waitlist form in English and the position after joining', async () => {
-    vi.mocked(api.postWaitlist).mockReturnValue(reply({ position: 7 }));
-    show(true);
-    fireEvent.click(screen.getAllByRole('button', { name: 'English' })[0] as HTMLElement);
-    fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Mona' } });
-    fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '01012345678' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Join the waitlist' }));
-    expect(await screen.findByText('You are on the list')).toBeInTheDocument();
-    expect(screen.getByText('7')).toBeInTheDocument();
-    expect(api.postWaitlist).toHaveBeenCalledWith({
-      body: { name: 'Mona', phone: '01012345678', source: 'web' },
-    });
+  it('shows the free and premium plans with what each includes', async () => {
+    vi.mocked(api.getPlans).mockReturnValue(
+      reply({
+        plans: [
+          { code: 'FREE', monthlyPrice: 0, yearlyPrice: 0, limits: {} },
+          { code: 'PREMIUM', monthlyPrice: 7900, yearlyPrice: 59900, limits: {} },
+        ],
+      }),
+    );
+    show(false);
+    expect(await screen.findByText('79')).toBeInTheDocument();
+    expect(screen.getAllByText('اسأل ناصح بلا حدود').length).toBe(2);
+    fireEvent.click(screen.getByRole('button', { name: /سنوي/ }));
+    expect(screen.getByText('599')).toBeInTheDocument();
+    expect(screen.getByText(/37%/)).toBeInTheDocument();
   });
 });

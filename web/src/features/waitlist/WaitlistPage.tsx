@@ -1,27 +1,76 @@
-import { CircleCheck } from 'lucide-react';
-import { Link } from 'react-router';
+import { MessageSquareText, Shield, Sparkles, Wallet } from 'lucide-react';
+import { Navigate } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
+import { PageSpinner } from '@/components/ui/Spinner';
+import { BrandPanel } from '@/features/auth/BrandPanel';
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { useWaitlistMode } from './hooks';
 import { WaitlistForm } from './WaitlistForm';
 
-export const EXISTING_USER_SIGN_IN = '/signin?existing=1';
+const PERKS = [
+  { icon: MessageSquareText, text: 'مصاريفك بتتسجل لوحدها من رسايل البنك' },
+  { icon: Wallet, text: 'فلوسك كلها في مكان واحد' },
+  { icon: Sparkles, text: 'خطة تقولك كل يوم تقدر تصرف كام' },
+];
+
+/** The waitlist has its own page; when waitlist mode is off it sends visitors to sign-in. */
+export function WaitlistRoute() {
+  const { pending, waitlist } = useWaitlistMode();
+  if (pending) return <PageSpinner />;
+  return waitlist ? <WaitlistPage /> : <Navigate to="/signin" replace />;
+}
 
 export function WaitlistPage() {
   const { t } = useTranslation();
-  return <main className="min-h-dvh bg-bg-canvas px-4 py-6 md:px-8 lg:py-10">
-    <div className="mx-auto max-w-[1160px]"><Logo lockup />
-      <div className="grid items-center gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16 lg:py-24">
-        <div className="flex min-w-0 flex-col items-start gap-5">
-          <span className="rounded-pill bg-brand-50 px-3 py-1 text-caption-medium text-brand-600">{t('بنفتح قريب')}</span>
-          <h1 className="max-w-[620px] text-[clamp(32px,4vw,56px)] leading-[1.2] font-bold">{t('احجز مكانك في ناصح قبل ما نفتح.')}</h1>
-          <p className="max-w-[520px] text-body text-ink-600">{t('سجّل بياناتك في قايمة الانتظار وهنبعتلك أول ما نفتح.')}</p>
-          <ul className="grid gap-3 text-body-strong">{['فلوسك كلها في مكان واحد', 'خطة تناسب يومك', 'ناصح يساعدك تفهم فلوسك'].map((text) => <li key={text} className="flex items-center gap-2"><CircleCheck className="size-5 text-brand-600" />{t(text)}</li>)}</ul>
+  return (
+    <div className="min-h-dvh bg-bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-8 px-4 py-6 sm:px-5 lg:max-w-none lg:items-center lg:px-6 lg:py-10">
+        <div className="flex w-full max-w-[420px] flex-1 flex-col gap-8">
+          <header className="py-3">
+            <Logo lockup />
+          </header>
+
+          <section aria-labelledby="waitlist-title" className="flex flex-col items-start gap-4">
+            <span className="inline-flex items-center gap-2 rounded-pill bg-brand-50 px-3 py-1.5 text-caption-medium text-brand-600">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-500 opacity-60 motion-reduce:hidden" />
+                <span className="relative inline-flex size-2 rounded-full bg-brand-500" />
+              </span>
+              {t('بنفتح قريب')}
+            </span>
+            <h1
+              id="waitlist-title"
+              className="text-[clamp(30px,6vw,44px)] leading-[1.2] font-bold tracking-[-0.02em] text-balance"
+            >
+              {t('احجز مكانك في ناصح قبل ما نفتح.')}
+            </h1>
+            <p className="text-body text-ink-600">
+              {t('سجّل بياناتك في قايمة الانتظار وهنبعتلك أول ما نفتح.')}
+            </p>
+          </section>
+
+          <ul className="grid gap-2.5">
+            {PERKS.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-body-strong">
+                <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-bg-soft text-brand-600">
+                  <Icon className="size-[18px]" aria-hidden />
+                </span>
+                {t(text)}
+              </li>
+            ))}
+          </ul>
+
+          <div className="rounded-[24px] border border-line-default bg-bg-canvas p-5 shadow-float sm:p-6">
+            <WaitlistForm t={t} standalone />
+          </div>
         </div>
-        <div className="min-w-0 rounded-md border border-line-default bg-bg-surface p-5 shadow-float md:p-8">
-          <WaitlistForm t={t} standalone />
-          <p className="mt-5 text-center text-caption text-ink-600">{t('عندك حساب؟')} <Link to={EXISTING_USER_SIGN_IN} className="font-semibold text-brand-600 hover:underline">{t('ادخل')}</Link></p>
-        </div>
-      </div>
+
+        <footer className="flex w-full max-w-[420px] items-start gap-2.5 rounded-[16px] bg-bg-soft px-4 py-3.5 text-caption text-ink-600">
+          <Shield className="size-5 shrink-0 text-brand-600" aria-hidden />
+          {t('عمرنا ما هنطلب باسورد البنك. ناصح بيقرا الرسايل بس ومش بيحرّك فلوس.')}
+        </footer>
+      </main>
+      <BrandPanel />
     </div>
-  </main>;
+  );
 }

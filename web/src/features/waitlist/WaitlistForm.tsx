@@ -8,7 +8,13 @@ import { useJoinWaitlist } from './hooks';
 
 const MIN_PHONE_LENGTH = 10;
 
-export function WaitlistForm({ t, standalone = false }: { t: (text: string) => string; standalone?: boolean }) {
+export function WaitlistForm({
+  t,
+  standalone = false,
+}: {
+  t: (text: string) => string;
+  standalone?: boolean;
+}) {
   const join = useJoinWaitlist();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -17,7 +23,9 @@ export function WaitlistForm({ t, standalone = false }: { t: (text: string) => s
   if (join.data) {
     return (
       <div role="status" className="flex flex-col items-center gap-3 py-6 text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-brand-50"><CircleCheck className="size-9 text-brand-600" aria-hidden /></span>
+        <span className="grid size-16 place-items-center rounded-full bg-brand-50">
+          <CircleCheck className="size-9 text-brand-600" aria-hidden />
+        </span>
         <h3 className="text-h3">{t('اتسجلت في القايمة')}</h3>
         <p className="text-body">
           {t('ترتيبك')} <b className="tabular text-brand-600">{join.data.position}</b>
@@ -58,7 +66,11 @@ export function WaitlistForm({ t, standalone = false }: { t: (text: string) => s
         inputMode="tel"
         autoComplete="tel-national"
         placeholder="010 1234 5678"
-        icon={<span dir="ltr" className="text-caption-medium text-ink-600">+20</span>}
+        icon={
+          <span dir="ltr" className="text-caption-medium text-ink-600">
+            +20
+          </span>
+        }
         dir="ltr"
         value={phone}
         onChange={(event) => {
@@ -78,7 +90,14 @@ export function WaitlistForm({ t, standalone = false }: { t: (text: string) => s
         }}
       />
       <ErrorNote message={join.error ? messageFor(join.error) : null} />
-      <Button type="submit" variant="brand" size="lg" block loading={join.isPending} disabled={!ready}>
+      <Button
+        type="submit"
+        variant="brand"
+        size="lg"
+        block
+        loading={join.isPending}
+        disabled={!ready}
+      >
         {t(standalone ? 'احجز مكاني' : 'انضم لقايمة الانتظار')}
       </Button>
       <p className="text-center text-micro text-ink-400">{t('بياناتك خاصة ومش هنشاركها مع حد.')}</p>

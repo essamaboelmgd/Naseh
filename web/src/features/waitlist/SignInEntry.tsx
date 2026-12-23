@@ -1,14 +1,16 @@
-import { useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { SignInPage } from '@/features/auth/SignInPage';
 import { useWaitlistMode } from './hooks';
-import { WaitlistPage } from './WaitlistPage';
 
-/** The sign-in route: the waitlist while the server is in waitlist mode, unless the visitor says they have an account. */
+/**
+ * The sign-in route. In waitlist mode visitors go to the waitlist page; `?existing=1` is an
+ * unlinked way in for people who already have an account, such as the team.
+ */
 export function SignInEntry() {
   const [params] = useSearchParams();
   const { pending, waitlist } = useWaitlistMode();
   if (pending) return <PageSpinner />;
-  if (waitlist && !params.has('existing')) return <WaitlistPage />;
+  if (waitlist && !params.has('existing')) return <Navigate to="/waitlist" replace />;
   return <SignInPage />;
 }
