@@ -19,10 +19,11 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// AGP's release lint crashes on the Firebase Core plugin's Kotlin documentation.
+// AGP's release lint crashes while parsing the doc comments of these plugins
+// (Firebase Core's Kotlin, image_picker's ExifDataCopier.java).
 // The app's own release lint and Flutter analysis remain enabled.
 subprojects {
-    if (name == "firebase_core") {
+    if (name in setOf("firebase_core", "image_picker_android")) {
         tasks.matching { it.name.startsWith("lintVital") }.configureEach {
             enabled = false
         }
