@@ -68,8 +68,8 @@ export function TransactionResults({ result, narrowed, ...rest }: TransactionRes
 
 function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps) {
   const { t: translateCopy } = useTranslation();
-  const desktop = useMediaQuery('(min-width: 1024px)');
-  const sidePanel = useMediaQuery('(min-width: 1280px)');
+  const desktop = useMediaQuery('(min-width: 768px)');
+  const sidePanel = useMediaQuery('(min-width: 1600px)');
   // Undefined until the user chooses: the side panel then shows the newest transaction.
   const [openId, setOpenId] = useState<string | null | undefined>(undefined);
   const fallback = sidePanel && openId === undefined ? data.items[0] : undefined;
@@ -90,8 +90,8 @@ function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps)
   return (
     <div className="flex items-start gap-5">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
-        {!desktop && <Totals totals={data.totals} />}
-        <Card className="overflow-hidden max-lg:contents">
+        <Totals totals={data.totals} />
+        <Card className="overflow-hidden max-md:contents">
           {desktop ? (
             <TransactionTable {...selection} />
           ) : (
@@ -99,6 +99,7 @@ function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps)
           )}
           <Pager
             page={page}
+            pageSize={pageSize}
             pages={Math.max(1, Math.ceil(data.total / pageSize))}
             shown={data.items.length}
             total={data.total}
@@ -123,20 +124,20 @@ function Listing({ data, page, pageSize, onPage, picked, onPick }: ListingProps)
 function Totals({ totals }: { totals: Page['totals'] }) {
   const { t: translateCopy } = useTranslation();
   return (
-    <div className="grid grid-cols-3 gap-2.5">
+    <div className="grid grid-cols-3 gap-2.5 md:gap-5">
       <Card className="flex flex-col gap-1 p-3.5">
         <span className="text-caption text-ink-600">{translateCopy('دخل')}</span>
-        <span className="tabular text-number-m">{formatAmount(totals.income)}</span>
+        <span className="tabular break-all text-body-strong text-brand-600 md:text-number-m">{formatAmount(totals.income)}</span>
       </Card>
       <Card className="flex flex-col gap-1 p-3.5">
         <span className="text-caption text-ink-600">{translateCopy('صرف')}</span>
-        <span className="tabular text-number-m">{formatAmount(totals.spending)}</span>
+        <span className="tabular break-all text-body-strong md:text-number-m">{formatAmount(totals.spending)}</span>
       </Card>
       <Card className="flex flex-col gap-1 p-3.5">
         <span className="text-caption text-ink-600">{translateCopy('صافي')}</span>
         <span
           dir="ltr"
-          className={cn('tabular text-start text-number-m', totals.net > 0 && 'text-brand-600')}
+          className={cn('tabular break-all text-start text-body-strong md:text-number-m', totals.net > 0 && 'text-brand-600')}
         >
           {formatSigned(totals.net)}
         </span>

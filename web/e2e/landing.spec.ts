@@ -34,7 +34,7 @@ test('waitlist mode shows the waitlist form on the landing and sign-in routes', 
   await expect(page.getByRole('button', { name: 'انضم لقايمة الانتظار' })).toBeEnabled();
 
   await page.goto('/signin');
-  await expect(page.getByRole('heading', { name: 'ناصح هيفتح قريب' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'احجز مكانك في ناصح قبل ما نفتح.' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'waitlist-signin', info.project.name);
   await page.getByRole('link', { name: 'ادخل' }).click();

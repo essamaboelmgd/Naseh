@@ -5,7 +5,7 @@ import type { Transaction } from '@/lib/api/client';
 import type { Filters } from './FilterBar';
 import { ALL_TIME, currentMonthKey, monthRange } from './month-filter';
 
-export const PAGE_SIZE = 8;
+export const PAGE_SIZE = 10;
 
 export function useFilters() {
   const [params] = useSearchParams();

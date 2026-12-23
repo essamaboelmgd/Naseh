@@ -36,19 +36,19 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
   const hidden = useBalancesHidden();
   const { period, daily, currency } = dashboard;
   const overview = view === 'overview';
-  const total = overview ? dashboard.net.total : dashboard[view].total;
+  const total = overview ? dashboard.safeToSpend.availableToday : dashboard[view].total;
   const title = tr(
-    overview ? 'صافي الشهر ده' : view === 'spending' ? 'صرفك الشهر ده' : 'دخلك الشهر ده',
+    overview ? 'تقدر تصرف النهارده' : view === 'spending' ? 'صرفك الشهر ده' : 'دخلك الشهر ده',
   );
-  const trend = daily.map((day) => (overview ? day.income - day.spending : day[view]));
+  const trend = daily.map((day) => day[overview ? 'spending' : view]);
   const last = daily.at(-1);
 
   return (
     <section
       aria-label={title}
-      className="lg:bg-hero flex min-w-0 flex-col items-center gap-[18px] px-5 pt-6 pb-11 text-white lg:order-1 lg:items-start lg:gap-3.5 lg:rounded-lg lg:p-7"
+      className="flex min-w-0 flex-col items-center gap-[18px] rounded-lg bg-linear-to-br from-brand-400 to-brand-600 px-5 pt-6 pb-8 text-white lg:items-start lg:gap-3.5 lg:p-7"
     >
-      <div className="flex max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((tab) => (
           <button
             key={tab.view}
@@ -104,8 +104,8 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
           values={trend}
           label={
             locale === 'en'
-              ? `${title}, running total by day`
-              : `${title}، الإجمالي المتراكم يوم بيوم`
+              ? 'Spending, running total by day'
+              : 'الصرف، الإجمالي المتراكم يوم بيوم'
           }
         />
       )}

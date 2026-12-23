@@ -22,7 +22,7 @@ test('goals, the plan and safe to spend work end to end', async ({ page }, info)
   await expect(account).toBeHidden();
 
   await page.goto('/');
-  await expect(page.getByText('تقدر تصرف النهارده')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'تقدر تصرف النهارده' }).getByText('تقدر تصرف النهارده')).toBeVisible();
   await expect(page.getByRole('link', { name: 'ضيف هدف' })).toBeVisible();
   await snapshot(page, 'home-goals', project);
 

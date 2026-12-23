@@ -18,9 +18,9 @@ export function AccountsOverview({ data, desktop, onAdd }: AccountsOverviewProps
   const { accounts, summary } = data;
   return (
     <div className="flex flex-col gap-5">
-      <AccountsHero summary={summary} count={accounts.length} />
+      <AccountsHero summary={summary} count={accounts.length} onAdd={onAdd} />
       {desktop ? (
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-5">
           {accounts.map((account) => (
             <AccountCard key={account.id} account={account} />
           ))}

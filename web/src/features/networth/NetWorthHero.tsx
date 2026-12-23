@@ -67,7 +67,7 @@ export function NetWorthHero({
   return (
     <section
       aria-label={tr('صافي ثروتك')}
-      className="bg-hero flex min-w-0 flex-col gap-4 text-white max-lg:-mx-5 max-lg:-mt-5 max-lg:items-center max-lg:px-5 max-lg:pt-5 max-lg:pb-11 lg:rounded-lg lg:p-7"
+      className="bg-hero flex min-w-0 flex-col gap-4 text-white max-md:-mx-4 max-md:-mt-3 max-md:items-center max-md:px-4 max-md:pt-5 max-md:pb-11 md:max-lg:-mx-6 md:max-lg:-mt-5 md:max-lg:items-center md:max-lg:px-6 md:max-lg:pt-5 md:max-lg:pb-11 lg:rounded-lg lg:p-7"
     >
       <div className="flex max-w-full items-center gap-1 overflow-x-auto lg:hidden">
         <Link to="/" className={tabClass(false)}>

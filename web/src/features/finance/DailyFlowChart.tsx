@@ -68,8 +68,13 @@ export function DailyFlowChart({
         aria-valuenow={index + 1}
         aria-valuetext={dates.keyLong(day.date)}
         onPointerMove={pick}
+        onPointerEnter={pick}
         onPointerDown={pick}
+        onPointerLeave={() => setActive(null)}
+        onPointerUp={() => setActive(null)}
+        onPointerCancel={() => setActive(null)}
         onKeyDown={step}
+        onBlur={() => setActive(null)}
         className="relative h-[140px] w-full touch-pan-y rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       >
         <svg
@@ -109,12 +114,12 @@ export function DailyFlowChart({
             />
           ))}
         </svg>
-        <span
+        {active !== null && <span
           aria-hidden
           className="absolute inset-y-0 w-px -translate-x-1/2 bg-ink-400/60"
           style={{ left: `${left}%` }}
-        />
-        {(
+        />}
+        {active !== null && (
           [
             ['income', INCOME_COLOR],
             ['spending', SPENDING_COLOR],
@@ -131,7 +136,7 @@ export function DailyFlowChart({
             }}
           />
         ))}
-        <div
+        {active !== null && <div
           aria-live="polite"
           data-testid="daily-flow-readout"
           dir="rtl"
@@ -148,7 +153,7 @@ export function DailyFlowChart({
             <Figure label={t('الصرف')} icon={<ArrowUpRight aria-hidden className="size-4" />} tone="text-danger-600"><Money value={day.daySpending} currency={currency} className="text-danger-600" /></Figure>
             <Figure label={t('الصافي')} icon={day.dayNet < 0 ? <TrendingDown aria-hidden className="size-4" /> : <TrendingUp aria-hidden className="size-4" />} tone={day.dayNet < 0 ? 'text-danger-600' : 'text-brand-600'}><Money value={day.dayNet} signed currency={currency} /></Figure>
           </dl>
-        </div>
+        </div>}
       </div>
       <div dir="ltr" className="flex justify-between text-micro text-ink-600">
         <span>{dates.key(daily[0]?.date ?? day.date)}</span>

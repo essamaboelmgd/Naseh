@@ -61,7 +61,7 @@ export function PhoneStep({
               'flex h-[58px] items-center gap-3 rounded-[16px] border-[1.5px] pr-4 pl-3 transition-shadow',
               invalid
                 ? 'border-danger-500 bg-danger-50'
-                : 'border-line-default bg-bg-surface focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgb(10_166_102/0.18)]',
+                : 'border-line-default bg-bg-surface focus-within:border-brand-500',
             )}
           >
             <span className="flex shrink-0 items-center gap-1.5 rounded-xs bg-bg-soft px-2.5 py-2 text-[15px] font-semibold">
@@ -91,6 +91,7 @@ export function PhoneStep({
       {!fieldError && <ErrorNote message={request.error ? messageFor(request.error) : null} />}
       <Button
         type="submit"
+        variant="brand"
         size="lg"
         block
         icon={<ChevronLeft className="ltr:rotate-180" aria-hidden />}

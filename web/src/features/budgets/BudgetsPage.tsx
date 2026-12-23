@@ -75,13 +75,13 @@ export function BudgetsPage() {
       ) : desktop ? (
         <div className="flex flex-col gap-5">
           <BudgetsSummary totals={totals} />
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_420px]">
-            <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-start gap-5">
+            <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
               {list.map((budget) => (
                 <BudgetCard key={budget.id} budget={budget} />
               ))}
             </div>
-            <div className="flex flex-col gap-4">
+            <div className="grid gap-5 xl:grid-cols-2">
               <SpendDonut dashboard={dashboard.data} month={period.month} />
               <AdvisorSoon />
             </div>

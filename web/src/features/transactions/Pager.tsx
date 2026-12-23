@@ -4,6 +4,7 @@ import { formatCount } from '@/lib/format';
 
 interface PagerProps {
   page: number;
+  pageSize: number;
   pages: number;
   shown: number;
   total: number;
@@ -13,7 +14,7 @@ interface PagerProps {
 const circle =
   'grid size-10 place-items-center rounded-full border border-line-default bg-bg-surface hover:bg-bg-soft disabled:text-ink-400 disabled:hover:bg-bg-surface';
 
-export function Pager({ page, pages, shown, total, onPage }: PagerProps) {
+export function Pager({ page, pageSize, pages, shown, total, onPage }: PagerProps) {
   const { t: translateCopy } = useTranslation();
   return (
     <nav
@@ -21,7 +22,7 @@ export function Pager({ page, pages, shown, total, onPage }: PagerProps) {
       className="flex items-center justify-between gap-3 px-5 py-3.5"
     >
       <span className="tabular text-caption text-ink-600">
-        {translateCopy('عرض')} {formatCount(shown)} {translateCopy('من')} {formatCount(total)}
+        {translateCopy('عرض')} {formatCount((page - 1) * pageSize + 1)}–{formatCount((page - 1) * pageSize + shown)} {translateCopy('من')} {formatCount(total)}
       </span>
       <div className="flex">
         <button

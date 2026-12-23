@@ -19,7 +19,7 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
   await expect(page.getByRole('heading', { name: /عصام/ })).toBeVisible();
 
   await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'نظرة عامة' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'نظرة عامة', level: 1 })).toBeVisible();
   await expect(page.getByText('كل المستخدمين')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'admin-overview', info.project.name);
@@ -45,7 +45,7 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
   await snapshot(page, 'admin-user', info.project.name);
 
   await customerPage.reload();
-  await expect(customerPage.getByText('العيلة', { exact: true })).toBeVisible();
+  await expect(customerPage.getByRole('main').getByText('العيلة', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'أوقف الحساب' }).click();
   await expect(page.getByRole('button', { name: 'رجّع الحساب' })).toBeVisible();
@@ -57,7 +57,7 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
   await expect(page.getByText('تعديل مستخدم').first()).toBeVisible();
 
   await page.goto('/admin/prices');
-  await expect(page.getByRole('heading', { name: 'أسعار الأصول' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'أسعار الأصول', level: 1 })).toBeVisible();
   await page.getByLabel('نوع الأصل').selectOption('STOCK');
   await page.getByLabel('الرمز').fill('COMI');
   await page.getByLabel('سعر الوحدة بالجنيه').fill('80.50');

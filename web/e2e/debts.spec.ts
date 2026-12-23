@@ -54,7 +54,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /منى/ })).toBeVisible();
-  await openSecondary(page, 'الديون');
+  await openSecondary(page, 'الديون والسلف');
   await expect(page).toHaveURL(/\/debts$/);
   await expect(page.getByText('لسه مفيش ديون')).toBeVisible();
   await expectNoHorizontalOverflow(page);

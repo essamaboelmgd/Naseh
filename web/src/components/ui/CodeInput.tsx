@@ -95,7 +95,7 @@ export function CodeInput({
             event.target.select();
           }}
           className={cn(
-            'tabular h-[52px] w-full min-w-0 rounded-field border-[1.5px] text-center text-number-m transition-colors focus:border-brand-500 focus:bg-bg-surface focus:outline-none',
+            'tabular h-[60px] w-[54px] min-w-0 flex-1 rounded-sm border-[1.5px] text-center text-number-m transition-colors focus:border-2 focus:border-brand-500 focus:bg-bg-surface focus:outline-none',
             invalid
               ? 'border-danger-500 bg-danger-50 text-danger-500'
               : 'border-transparent bg-bg-soft',

@@ -1,5 +1,6 @@
-import { useId } from 'react';
+import { useId, useState, type PointerEvent } from 'react';
 import { cn } from '@/lib/cn';
+import { formatAmount } from '@/lib/format';
 
 interface AreaChartProps {
   values: readonly number[];
@@ -46,6 +47,7 @@ export function AreaChart({
   positions,
 }: AreaChartProps) {
   const gradientId = useId();
+  const [active, setActive] = useState<number | null>(null);
   const series = values.length === 1 && !positions ? [values[0] ?? 0, values[0] ?? 0] : values;
   const low = Math.min(...series);
   const high = Math.max(...series);
@@ -61,9 +63,15 @@ export function AreaChart({
   const line = smoothPath(points);
   const last = points.at(-1);
   const stroke = STROKES[variant];
+  const pick = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const ratio = box.width ? (event.clientX - box.left) / box.width : 0;
+    setActive(Math.min(series.length - 1, Math.max(0, Math.round(ratio * (series.length - 1)))));
+  };
+  const activePoint = active === null ? null : points[active];
 
   return (
-    <div className={cn('relative h-32 w-full', className)} dir="ltr">
+    <div className={cn('relative h-32 w-full touch-pan-y', className)} dir="ltr" onPointerEnter={pick} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setActive(null)} onPointerUp={() => setActive(null)} onPointerCancel={() => setActive(null)}>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
@@ -110,6 +118,10 @@ export function AreaChart({
           </>
         )}
       </svg>
+      {activePoint && <>
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-current opacity-40" style={{ left: `${activePoint[0] / WIDTH * 100}%` }} />
+        <span role="tooltip" className={cn('pointer-events-none absolute top-1 rounded-sm px-2 py-1 text-caption shadow-float', variant === 'onBrand' ? 'bg-bg-surface text-brand-600' : 'bg-ink-900 text-white')} style={{ left: `clamp(24px, ${activePoint[0] / WIDTH * 100}%, calc(100% - 24px))`, transform: 'translateX(-50%)' }}>{formatAmount(series[active ?? 0] ?? 0)}</span>
+      </>}
       {last && (
         <span
           aria-hidden

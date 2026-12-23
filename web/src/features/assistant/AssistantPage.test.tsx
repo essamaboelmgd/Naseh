@@ -90,7 +90,7 @@ describe('Ask Naseh', () => {
     renderPage();
     const user = await sendQuestion('سجل قهوة 65');
     expect(await screen.findByText('راجع العملية دي')).toBeVisible();
-    expect(assistantApi.ask).toHaveBeenCalledWith('سجل قهوة 65', false);
+    expect(assistantApi.ask).toHaveBeenCalledWith('سجل قهوة 65', false, []);
     expect(assistantApi.confirm).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'وافق وسجّل العملية' }));
     await user.click(await screen.findByRole('button', { name: 'تراجع عن التسجيل' }));
@@ -155,7 +155,7 @@ describe('Ask Naseh', () => {
     await user.click(screen.getByRole('checkbox', { name: 'أوافق على إرسال البيانات دي' }));
     await user.click(screen.getByRole('button', { name: 'وافق وابعت' }));
     expect(await screen.findByText('تمام')).toBeVisible();
-    expect(assistantApi.ask).toHaveBeenCalledWith('سؤال خاص', true);
+    expect(assistantApi.ask).toHaveBeenCalledWith('سؤال خاص', true, []);
   });
 
   it('restores retained exchanges and requires confirmation to clear history', async () => {

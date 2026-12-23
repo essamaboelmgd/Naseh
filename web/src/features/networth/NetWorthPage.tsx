@@ -39,7 +39,6 @@ export function NetWorthPage() {
 
   return (
     <>
-      {!desktop && <h1 className="sr-only">{tr('صافي الثروة')}</h1>}
       {desktop && (
         <PageHeader
           title={tr('صافي الثروة')}

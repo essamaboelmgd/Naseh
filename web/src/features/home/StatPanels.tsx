@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 import { formatCount } from '@/lib/format';
 import { useBalancesHidden } from '@/features/settings/preferences';
 
-export function StatPanels({ dashboard }: { dashboard: Dashboard }) {
+export function StatPanels({ dashboard, showChart = true }: { dashboard: Dashboard; showChart?: boolean }) {
   const { t: tr, dates } = useTranslation();
   const hidden = useBalancesHidden();
   const { income, spending, net, currency, period, daily } = dashboard;
@@ -53,7 +53,7 @@ export function StatPanels({ dashboard }: { dashboard: Dashboard }) {
         previous={previous}
         rising="bad"
       />
-      {!hidden && daily.length > 0 && (
+      {showChart && !hidden && daily.length > 0 && (
         <Card className="col-span-2 flex min-w-0 flex-col gap-3 p-[18px]">
           <h2 className="text-h3">{tr('الدخل والصرف يوم بيوم')}</h2>
           <div className="flex gap-4 text-caption-medium">

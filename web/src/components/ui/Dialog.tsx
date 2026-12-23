@@ -46,13 +46,13 @@ export function Dialog({
       className={cn(
         'm-auto max-h-[92dvh] w-[min(600px,calc(100vw-24px))] overflow-hidden rounded-lg bg-bg-surface p-0 text-ink-900 shadow-float',
         'backdrop:bg-ink-900/45',
-        'max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none',
-        phoneSheet && 'max-sm:h-[88dvh]',
+        'max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none',
+        phoneSheet && 'max-sm:max-h-[85dvh]',
         className,
       )}
     >
       {open && (
-        <div className={cn('flex max-h-[92dvh] flex-col', phoneSheet && 'max-sm:h-full')}>
+        <div className="flex max-h-[85dvh] flex-col sm:max-h-[92dvh]">
           <span
             aria-hidden
             className="mx-auto mt-2.5 h-1.5 w-10 rounded-pill bg-line-default sm:hidden"

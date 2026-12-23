@@ -238,7 +238,7 @@ export function CapturePage() {
     <section dir={dir} className="flex min-w-0 flex-col gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-h1">{tr('التسجيل التلقائي')}</h1>
+          <p className="text-h1">{tr('التسجيل التلقائي')}</p>
           <p className="text-body text-ink-600">
             {tr('راجع رسائل البنوك وكشوف الحساب والإيصالات قبل تسجيلها.')}
           </p>

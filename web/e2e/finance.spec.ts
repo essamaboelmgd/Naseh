@@ -30,7 +30,7 @@ test('a user adds accounts, records money and finds it again', async ({ page }, 
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'accounts', info.project.name);
 
-  await page.getByRole('link', { name: 'الرئيسية' }).filter({ visible: true }).first().click();
+  await page.goto('/');
   await page.getByRole('button', { name: 'سجّل عملية' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('المبلغ', { exact: true }).fill('١٨٥');
@@ -45,7 +45,12 @@ test('a user adds accounts, records money and finds it again', async ({ page }, 
   await expect(dialog).toBeHidden();
 
   await expect(page.getByTestId('net-panel')).toContainText('185');
-  await expect(page.getByTestId('daily-flow-chart').first()).toBeVisible();
+  const flow = page.getByTestId('daily-flow-chart').first();
+  await expect(flow).toBeVisible();
+  await expect(page.getByTestId('daily-flow-readout')).toHaveCount(0);
+  const slider = flow.getByRole('slider');
+  const box = await slider.boundingBox();
+  await slider.hover({ position: { x: (box?.width ?? 2) - 2, y: (box?.height ?? 2) / 2 } });
   await expect(page.getByTestId('daily-flow-readout').first()).toContainText('185');
   await expect(page.getByText('طلبات').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
@@ -65,7 +70,7 @@ test('a user adds accounts, records money and finds it again', async ({ page }, 
   await page.getByRole('link', { name: 'العمليات' }).filter({ visible: true }).first().click();
   await expect(page.getByRole('heading', { name: 'العمليات' })).toBeVisible();
   await expect(page.getByText(/(^|\s)2 عملية/)).toBeVisible();
-  if (info.project.name !== 'desktop') {
+  if (info.project.name === 'mobile') {
     await expect(page.getByTestId('day-net').first()).toBeVisible();
   }
   await page.getByPlaceholder('دوّر بالتاجر، الفئة، المبلغ أو الملاحظة').fill('طلبات');

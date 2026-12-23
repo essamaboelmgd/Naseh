@@ -110,7 +110,7 @@ export function GoalsPage() {
             )}
             <GoalsChart summary={summary} />
           </div>
-          <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
             {list
               .filter((goal) => goal.id !== nearest?.id && goal.status !== 'DONE')
               .map((goal) => (

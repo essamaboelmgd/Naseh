@@ -59,6 +59,7 @@ export function PhonePasswordStep() {
         dir="ltr"
         autoComplete="username"
         placeholder="010 1234 5678"
+        icon={<span dir="ltr" className="text-caption-medium text-ink-600">+20</span>}
         value={phone}
         onChange={(event) => setPhone(event.target.value)}
         required
@@ -75,6 +76,7 @@ export function PhonePasswordStep() {
       <ErrorNote message={submit.error ? t(messageFor(submit.error)) : null} />
       <Button
         type="submit"
+        variant="brand"
         size="lg"
         block
         loading={submit.isPending}

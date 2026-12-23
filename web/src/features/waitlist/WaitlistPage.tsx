@@ -1,48 +1,27 @@
-import { Hourglass } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
 import { useTranslation } from '@/lib/i18n/useTranslation';
-import { BrandPanel } from '@/features/auth/BrandPanel';
 import { WaitlistForm } from './WaitlistForm';
 
 export const EXISTING_USER_SIGN_IN = '/signin?existing=1';
 
-/** Shown instead of sign-in while the server is in waitlist mode. */
 export function WaitlistPage() {
   const { t } = useTranslation();
-  return (
-    <div className="min-h-dvh bg-bg-canvas lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:bg-bg-surface">
-      <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-between gap-8 px-6 py-6 lg:max-w-none lg:px-12 lg:pt-10 lg:pb-9 xl:px-[88px]">
-        <header className="flex items-center justify-center py-5 lg:justify-end">
-          <Logo lockup />
-        </header>
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col items-center gap-3 text-center lg:items-start lg:text-start">
-            <span className="grid size-14 place-items-center rounded-full bg-brand-50 text-brand-600">
-              <Hourglass className="size-6" aria-hidden />
-            </span>
-            <h1 className="text-[30px] leading-[1.3] font-bold lg:text-[44px] lg:leading-[1.1]">
-              {t('ناصح هيفتح قريب')}
-            </h1>
-            <p className="max-w-[420px] text-body text-ink-600">
-              {t('سجّل بياناتك في قايمة الانتظار وهنبعتلك أول ما نفتح.')}
-            </p>
-          </div>
-          <WaitlistForm t={t} />
+  return <main className="min-h-dvh bg-bg-canvas px-4 py-6 md:px-8 lg:py-10">
+    <div className="mx-auto max-w-[1160px]"><Logo lockup />
+      <div className="grid items-center gap-8 py-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16 lg:py-24">
+        <div className="flex min-w-0 flex-col items-start gap-5">
+          <span className="rounded-pill bg-brand-50 px-3 py-1 text-caption-medium text-brand-600">{t('بنفتح قريب')}</span>
+          <h1 className="max-w-[620px] text-[clamp(32px,4vw,56px)] leading-[1.2] font-bold">{t('احجز مكانك في ناصح قبل ما نفتح.')}</h1>
+          <p className="max-w-[520px] text-body text-ink-600">{t('سجّل بياناتك في قايمة الانتظار وهنبعتلك أول ما نفتح.')}</p>
+          <ul className="grid gap-3 text-body-strong">{['فلوسك كلها في مكان واحد', 'خطة تناسب يومك', 'ناصح يساعدك تفهم فلوسك'].map((text) => <li key={text} className="flex items-center gap-2"><CircleCheck className="size-5 text-brand-600" />{t(text)}</li>)}</ul>
         </div>
-        <footer className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-start">
-          <p className="text-caption text-ink-600">
-            {t('عندك حساب؟')}{' '}
-            <Link
-              to={EXISTING_USER_SIGN_IN}
-              className="font-semibold text-brand-600 hover:underline"
-            >
-              {t('ادخل')}
-            </Link>
-          </p>
-        </footer>
-      </main>
-      <BrandPanel />
+        <div className="min-w-0 rounded-md border border-line-default bg-bg-surface p-5 shadow-float md:p-8">
+          <WaitlistForm t={t} standalone />
+          <p className="mt-5 text-center text-caption text-ink-600">{t('عندك حساب؟')} <Link to={EXISTING_USER_SIGN_IN} className="font-semibold text-brand-600 hover:underline">{t('ادخل')}</Link></p>
+        </div>
+      </div>
     </div>
-  );
+  </main>;
 }

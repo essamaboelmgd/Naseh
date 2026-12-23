@@ -1,5 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Plus } from 'lucide-react';
 import { ACCOUNT_GROUP_LABEL, currencyLabel } from '@/features/finance/labels';
 import { useBalanceFormatter, useBalancesHidden } from '@/features/settings/preferences';
 import type { Account } from '@/lib/api/client';
@@ -26,18 +26,17 @@ function shares(byKind: Summary['byKind']) {
   }));
 }
 
-export function AccountsHero({ summary, count }: { summary: Summary; count: number }) {
+export function AccountsHero({ summary, count, onAdd }: { summary: Summary; count: number; onAdd: () => void }) {
   const { t: tr, currency } = useTranslation();
   const balance = useBalanceFormatter();
   const hidden = useBalancesHidden();
   const kinds = shares(summary.byKind);
   return (
-    <section aria-label={tr('كل فلوسك')} className="bg-hero rounded-lg p-5 text-white lg:p-7">
+    <section aria-label={tr('كل فلوسك')} className="rounded-lg bg-ink-900 p-5 text-white lg:p-7">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
         <div className="flex min-w-0 flex-col gap-1 max-lg:w-full">
           <p className="text-body-strong text-white/85">
-            <span className="lg:hidden">{tr('إجمالي فلوسك')}</span>
-            <span className="max-lg:hidden">{tr('كل فلوسك')}</span>
+            <span>{tr('إجمالي الفلوس اللي معاك')}</span>
           </p>
           <p className="tabular flex items-baseline gap-2.5 font-bold">
             <span dir="ltr" className="text-display">
@@ -54,7 +53,7 @@ export function AccountsHero({ summary, count }: { summary: Summary; count: numb
         <span className="flex h-7 items-center rounded-pill bg-white/20 px-3 text-caption-medium lg:hidden">
           {formatCount(count)} {tr('حسابات')}
         </span>
-        <Change value={summary.changeThisPeriod} />
+        <div className="flex flex-wrap items-center gap-3"><Change value={summary.changeThisPeriod} /><button type="button" onClick={onAdd} className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-brand-500 px-4 text-body-strong text-white"><Plus className="size-5" />{tr('ضيف حساب')}</button></div>
       </div>
       {kinds.length > 0 && !hidden && <Split kinds={kinds} />}
     </section>

@@ -63,26 +63,24 @@ export async function snapshot(page: Page, name: string, projectName: string) {
   });
 }
 
-/** Desktop has top tabs and an avatar menu; phones go home, then behind the avatar. */
+/** Use the drawer on phones and the sidebar on larger viewports. */
 export async function openSecondary(page: Page, name: string) {
-  const account = page.getByRole('button', { name: 'حسابك' });
-  if (await account.isVisible()) {
-    const tab = page
-      .getByRole('navigation', { name: 'القائمة الرئيسية' })
-      .getByRole('link', { name, exact: true });
-    if (await tab.isVisible()) {
-      await tab.click();
-      return;
-    }
-    await account.click();
-  } else {
-    await page
-      .getByRole('navigation', { name: 'القائمة', exact: true })
-      .getByRole('link', { name: 'الرئيسية' })
-      .click();
-    await page.getByRole('link', { name: 'المزيد' }).click();
+  const menu = page.getByRole('button', { name: 'القائمة', exact: true });
+  if (await menu.isVisible()) await menu.click();
+  const scope = await menu.isVisible() ? page.getByRole('dialog', { name: 'القائمة الرئيسية' }) : page;
+  const nav = scope.getByRole('navigation', { name: 'القائمة الرئيسية' });
+  const link = nav.getByRole('link', { name, exact: true });
+  if (await link.count()) {
+    await link.click();
+    return;
   }
-  await page.getByRole('link', { name, exact: true }).filter({ visible: true }).first().click();
+  const footerLink = scope.getByRole('link', { name, exact: true });
+  if (await footerLink.count()) {
+    await footerLink.first().click();
+    return;
+  }
+  await scope.getByRole('button', { name: 'حسابك' }).click();
+  await scope.getByRole('link', { name, exact: true }).click();
 }
 
 /** Walks the three setup steps, skipping the accounts and the salary day. */

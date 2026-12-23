@@ -15,7 +15,7 @@ type Conversation = { id: string; createdAt: string; exchanges: Exchange[] };
 const suggestions = ['مصروفي الفترة دي كام؟', 'دخلي الفترة دي كام؟', 'متاحلي أصرف كام النهارده؟'];
 const surface = 'rounded-[20px] border border-line-default bg-bg-surface';
 const chip =
-  'inline-flex items-center gap-1.5 rounded-pill border border-line-default bg-bg-surface px-3.5 py-2 text-caption-medium hover:bg-bg-soft disabled:opacity-50';
+  'inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-brand-50 px-3.5 py-2 text-caption-medium text-brand-600 hover:bg-bg-soft disabled:opacity-50';
 const primary =
   'inline-flex items-center justify-center gap-2 rounded-sm bg-ink-900 px-4 py-2.5 text-caption-medium text-white hover:opacity-90 disabled:opacity-50';
 
@@ -249,6 +249,10 @@ export function AssistantPage() {
     setBusy(true);
     setError('');
     const id = active ?? crypto.randomUUID();
+    const history = (conversations.find((item) => item.id === id)?.exchanges ?? [])
+      .filter((entry) => entry.question.trim() && entry.reply.trim())
+      .slice(-50)
+      .map((entry) => ({ message: entry.question, reply: entry.reply }));
     const exchangeId = crypto.randomUUID();
     const exchange: Exchange = { id: exchangeId, question, reply: '', action: null };
     setConversations((old) =>
@@ -269,7 +273,7 @@ export function AssistantPage() {
       })));
     };
     try {
-      const answer = await assistantApi.ask(question, remember);
+      const answer = await assistantApi.ask(question, remember, history);
       updateExchange(answer);
       if (remember) void queryClient.invalidateQueries({ queryKey: ['assistant-history'] });
       setRemember(false);
@@ -349,7 +353,7 @@ export function AssistantPage() {
             type="button"
             disabled={busy}
             aria-current={active === item.id ? 'true' : undefined}
-            className={`w-full rounded-field px-3 py-2.5 text-start text-body ${active === item.id ? 'bg-bg-soft' : 'text-ink-600 hover:bg-bg-soft'}`}
+            className={`w-full rounded-sm px-3 py-2.5 text-start text-body ${active === item.id ? 'bg-brand-50 text-brand-600' : 'text-ink-600 hover:bg-bg-soft'}`}
             onClick={() => {
               choose(item.id);
             }}
@@ -397,11 +401,11 @@ export function AssistantPage() {
   );
   return (
     <section dir={dir} aria-label={tr('اسأل ناصح')} className="flex min-w-0 flex-col gap-4">
-      <h1 className="text-h1 lg:sr-only">{tr('اسأل ناصح')}</h1>
-      <div className="grid min-w-0 items-start gap-4 lg:-mx-8 lg:-mt-4 lg:min-h-[calc(100dvh-80px)] lg:grid-cols-[minmax(190px,0.8fr)_minmax(0,2fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px] xl:gap-6 2xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+      <h2 className="sr-only">{tr('اسأل ناصح')}</h2>
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
         <aside
           aria-label={tr('المحادثات')}
-          className="hidden border border-line-default bg-bg-surface p-4 lg:block lg:min-h-[calc(100dvh-80px)]"
+          className="hidden rounded-md border border-line-default bg-bg-surface p-5 lg:order-2 lg:block"
         >
           {history}
         </aside>
@@ -411,7 +415,7 @@ export function AssistantPage() {
           </summary>
           <div className="mt-3">{history}</div>
         </details>
-        <div className="flex min-h-[min(620px,70dvh)] min-w-0 flex-col gap-4 rounded-[20px] bg-bg-canvas p-3 sm:p-5 lg:min-h-[calc(100dvh-80px)] lg:rounded-none lg:px-8">
+        <div className="flex min-h-[min(620px,70dvh)] min-w-0 flex-col gap-4 rounded-md border border-line-default bg-bg-surface p-4 sm:p-5 lg:order-1">
           <div
             role="log"
             aria-label={tr('المحادثة')}
@@ -431,11 +435,11 @@ export function AssistantPage() {
             )}
             {selected?.exchanges.map((exchange) => (
               <div key={exchange.id} className="flex w-full min-w-0 flex-col items-start gap-3">
-                <p className="max-w-[90%] self-end rounded-[20px] rounded-bl-[6px] bg-ink-900 px-4 py-3 text-body break-words text-white">
+                <p className="max-w-[90%] self-start rounded-md bg-ink-900 px-4 py-3 text-body break-words text-white">
                   {exchange.question}
                 </p>
                 {(exchange.reply || exchange.action) && <article
-                  className={`${surface} flex w-full min-w-0 flex-col gap-3 rounded-tr-[6px] p-4`}
+                  className="flex w-full min-w-0 flex-col gap-3 rounded-md bg-bg-soft p-4"
                 >
                   <p className="text-body whitespace-pre-wrap break-words">{exchange.reply}</p>
                   {exchange.planLimited && <Link to="/subscription" className="self-start text-caption-medium text-brand-600 underline">{tr('شوف بريميوم')}</Link>}
@@ -522,7 +526,7 @@ export function AssistantPage() {
                     setRemember(event.target.checked);
                   }}
                 />
-                {tr('احفظ السؤال والإجابة واستخدم آخر محادثات محفوظة كسياق للأسئلة القادمة')}
+                {tr('احفظ السؤال والإجابة عشان تلاقيهم بعدين')}
               </label>
               <label className="flex items-start gap-2 text-caption">
                 <input
@@ -552,7 +556,7 @@ export function AssistantPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={prepare} className={`${surface} flex items-end gap-2 p-2`}>
+            <form onSubmit={prepare} className="flex items-end gap-2 rounded-md bg-bg-soft p-2">
               <textarea
                 ref={inputRef}
                 aria-label={tr('سؤالك لناصح')}
@@ -582,16 +586,10 @@ export function AssistantPage() {
             </p>
           )}
           <p className="text-center text-micro text-ink-400">
-            {tr('ناصح ممكن يغلط. أي عملية بيسجلها بتستنى موافقتك الأول.')}
+            {tr('ناصح بيرد على أسئلة الفلوس واستخدام التطبيق بس، وبيفتكر المحادثة اللي مفتوحة كلها.')}
           </p>
         </div>
-        <aside
-          aria-label={tr('ملخص الخطة')}
-          className="hidden border border-line-default bg-bg-surface p-4 lg:min-h-[calc(100dvh-80px)] xl:block"
-        >
-          <Insights data={context.data} />
-        </aside>
-        <details className={`${surface} p-3 lg:col-span-2 xl:hidden`}>
+        <details className={`${surface} p-3 lg:order-3 lg:col-span-2`}>
           <summary className="flex cursor-pointer items-center justify-between text-body-strong">
             {tr('ناصح شايف إيه')} <ChevronDown className="size-4" aria-hidden />
           </summary>

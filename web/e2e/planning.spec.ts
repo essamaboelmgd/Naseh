@@ -92,7 +92,7 @@ test('budgets, recurring payments and credit cards work end to end', async ({ pa
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'budget-detail', project);
 
-  await openSecondary(page, 'المدفوعات');
+  await openSecondary(page, 'الالتزامات والاشتراكات');
   await expect(page.getByText('لسه مفيش مدفوعات متكررة')).toBeVisible();
   await snapshot(page, 'recurring-empty', project);
   await page.getByRole('button', { name: 'التزام جديد' }).click();

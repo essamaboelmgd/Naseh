@@ -41,13 +41,13 @@ export function SignInOptions({ onMethod }: { onMethod: (method: CredentialMetho
 
   return (
     <div className="flex flex-col gap-3 lg:gap-4">
-      <div className="hidden items-center gap-3.5 text-caption-medium text-ink-400 lg:flex">
+      <div className="flex items-center gap-3.5 text-caption-medium text-ink-400">
         <span className="h-px flex-1 bg-line-default" />
-        {tr('أو كمّل بـ')}
+        {tr('أو')}
         <span className="h-px flex-1 bg-line-default" />
       </div>
 
-      <div className="grid gap-2.5 lg:grid-cols-2 lg:gap-3">
+      <div className="grid gap-2.5">
         <Link to="/soon/apple" className={`${provider} bg-ink-900 text-white hover:bg-ink-900/90`}>
           <AppleLogo />
           <Continue name="Apple" />

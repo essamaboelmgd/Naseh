@@ -39,7 +39,7 @@ function show(waitlist: boolean, url = '/signin') {
 describe('sign-in route', () => {
   it('shows the waitlist, with a way back to sign-in, in waitlist mode', async () => {
     show(true);
-    expect(await screen.findByRole('heading', { name: 'ناصح هيفتح قريب' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'احجز مكانك في ناصح قبل ما نفتح.' })).toBeInTheDocument();
     expect(screen.getByLabelText('الاسم')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'ادخل' })).toHaveAttribute(
       'href',
@@ -51,7 +51,7 @@ describe('sign-in route', () => {
   it('shows normal sign-in to people who say they have an account', async () => {
     show(true, '/signin?existing=1');
     expect(await screen.findByRole('button', { name: 'ابعتلي الكود' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'ناصح هيفتح قريب' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'احجز مكانك في ناصح قبل ما نفتح.' })).not.toBeInTheDocument();
   });
 
   it('shows normal sign-in when waitlist mode is off', async () => {

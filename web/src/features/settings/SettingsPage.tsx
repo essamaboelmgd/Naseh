@@ -69,7 +69,7 @@ export function SettingsPage() {
 
   return (
     <div lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-      <h1 className="mb-5 text-h1 tracking-[-0.01em]">{copy.title}</h1>
+      <h2 className="sr-only">{copy.title}</h2>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <SectionNav copy={copy} />
         <div className="order-1 flex min-w-0 flex-1 flex-col gap-5">
@@ -147,7 +147,7 @@ function SectionNav({ copy }: { copy: Copy }) {
   return (
     <nav
       aria-label={copy.title}
-      className="order-0 flex flex-wrap gap-1 rounded-md border border-line-default bg-bg-surface p-3 lg:w-[280px] lg:shrink-0 lg:flex-col"
+      className="order-0 flex flex-wrap gap-1 rounded-md border border-line-default bg-bg-surface p-3 lg:order-2 lg:w-[260px] lg:shrink-0 lg:flex-col"
     >
       {sections.map((section) => {
         const Icon = section.icon;

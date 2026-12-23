@@ -1,5 +1,16 @@
 # Naseh work log
 
+## 2026-12-23 · Claude + Codex · Web sidebar redesign, mobile pickers and camera, Ask Naseh memory
+
+Owner request: restore the landing page, redesign every web page in Figma with a sidebar, fix the mobile dropdowns, open the receipt camera in the app, start new pages at the top, show chart values only while touching, keep Ask Naseh on money and the app, make it remember the open chat, and use the Gemini key.
+
+- **Landing.** Restored to the version before the polish commit (`aef9ca8`): hero images, step examples, CTA phone. The waitlist button and section and the two-plan pricing (everything free, AI in Premium) were re-added on top.
+- **Ask Naseh.** The instructions limit it to money and the app, refuse other topics in one sentence, ignore role-change attempts and never name the model or provider. Web and mobile send the open conversation as `history` (up to 50 turns); the server keeps the newest turns within 24,000 characters and falls back to the six saved turns when no history is sent. Consent copy says "the AI provider". `GEMINI_API_KEY` set in the ignored `server/.env` locally and on the server (backup taken first); the key was checked against the model list.
+- **Figma.** Page "05 · Web v2 · Sidebar": sidebar, rail and top bar components, 41 icons, and screens for home, transactions, add transaction and its compact picker, Ask Naseh, accounts, budgets, settings, sign in and code, waitlist and its success state, tablet 1024 and phone 390 with the drawer. The owner kept the current sign-in brand panel (phone art); the frame is marked so.
+- **Web (Codex, then fixes).** Right-hand sidebar at 1280+, remembered collapse to a 76px rail, icon rail at 768–1279, drawer under 768 with the bottom bar kept. The page title is the top bar's h1. Home, transactions (day-grouped table from 768), Ask Naseh, accounts, budgets, goals, settings, sign-in form side and the waitlist page follow the design; dialogs become bottom sheets on phones. Charts show the readout only while the pointer or finger is on them. Fixed after the Playwright run: the table crashed with "Invalid time value" (it passed an ISO time to a date-key formatter; it now groups by Cairo day), the sidebar account menu opened below the screen (it now opens upward), sidebar clipping, phone overflow from the hero pills and the net-worth bleed, and the accounts "+" overlap. Specs follow the new labels and open the drawer on phones.
+- **Mobile (Codex).** `NasehSelectField` replaces every dropdown: content-height sheet (max 60%), check on the selected row, search above 8 items. `ReceiptCameraScreen` (package `camera`, `CAMERA` permission) opens straight to the camera with gallery, flash and close, and handles denied permission and app pause. Tabs open at the top (the indexed shell kept old offsets). Home and daily charts show values only while touched.
+- **Verification.** Server assistant tests 7/7; web TypeScript, ESLint and 269 Vitest tests; Playwright at 390/768/1440 (final run recorded below); Flutter analyze clean, full Flutter suite 622 passed with 18 regenerated goldens. Camera and permissions were not tried on a real phone.
+
 ## 2026-12-23 · Claude · Ask Naseh quality, Groq-only voice, emulator pass
 
 Owner request: finish everything, check the logic and the copy, and leave a report.

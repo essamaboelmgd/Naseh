@@ -45,6 +45,6 @@ test('tasks, daily review and family privacy', async ({ page }, info) => {
   await expect(settings.getByRole('switch', { name: 'مشاركة مصاريفي' })).toBeChecked();
 
   await page.goto('/notifications');
-  await expect(page.getByRole('heading', { name: 'الإشعارات' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'الإشعارات', level: 1 })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

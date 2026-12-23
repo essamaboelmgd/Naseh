@@ -18,13 +18,22 @@ interface MenuProps {
   triggerClassName: string;
   items: readonly MenuItem[];
   header?: ReactNode;
+  /** `above` for triggers pinned to the bottom of the screen, such as the sidebar account card. */
+  placement?: 'below' | 'above';
 }
 
 const itemClass =
   'flex h-11 w-full items-center gap-3 rounded-sm px-3 text-body-strong hover:bg-bg-soft';
 
 /** A small card of links that opens under its trigger. */
-export function Menu({ label, trigger, triggerClassName, items, header }: MenuProps) {
+export function Menu({
+  label,
+  trigger,
+  triggerClassName,
+  items,
+  header,
+  placement = 'below',
+}: MenuProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -58,7 +67,12 @@ export function Menu({ label, trigger, triggerClassName, items, header }: MenuPr
         {trigger}
       </button>
       {open && (
-        <div className="absolute end-0 top-full z-30 mt-2 flex max-h-[min(70dvh,520px)] w-60 flex-col overflow-y-auto rounded-md border border-line-default bg-bg-surface p-2 shadow-float">
+        <div
+          className={cn(
+            'absolute end-0 z-30 flex max-h-[min(70dvh,520px)] w-60 flex-col overflow-y-auto rounded-md border border-line-default bg-bg-surface p-2 shadow-float',
+            placement === 'above' ? 'bottom-full mb-2' : 'top-full mt-2',
+          )}
+        >
           {header}
           {items.map((item) => {
             const content = (

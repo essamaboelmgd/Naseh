@@ -1,5 +1,39 @@
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
+نظرة عامة|Overview
+البطاقات|Cards
+التخطيط|Planning
+الخطة المالية|Financial plan
+الالتزامات والاشتراكات|Commitments and subscriptions
+الثروة|Wealth
+الاستثمارات|Investments
+الذهب|Gold
+الناس|People
+الديون والسلف|Debts and loans
+أدوات ذكية|Smart tools
+اسأل ناصح|Ask Naseh
+بريميوم|Premium
+التسجيل التلقائي|Automatic capture
+دوّر على أي حاجة|Search anything
+الوصف|Description
+بنفتح قريب|Opening soon
+احجز مكانك في ناصح قبل ما نفتح.|Reserve your spot in Naseh before we open.
+فلوسك كلها في مكان واحد|All your money in one place
+خطة تناسب يومك|A plan that fits your day
+ناصح يساعدك تفهم فلوسك|Naseh helps you understand your money
+احجز مكاني|Reserve my spot
+بياناتك خاصة ومش هنشاركها مع حد.|Your details stay private and will not be shared.
+ناصح بيرد على أسئلة الفلوس واستخدام التطبيق بس، وبيفتكر المحادثة اللي مفتوحة كلها.|Naseh answers money and app questions and remembers the open conversation.
+افتح القائمة|Open menu
+اقفل القائمة|Close menu
+اطوي القائمة|Collapse menu
+وسّع القائمة|Expand menu
+الإدارة|Admin
+تصدير البيانات|Export data
+أهلاً|Welcome
+أهلاً بيك في ناصح|Welcome to Naseh
+إجمالي الفلوس اللي معاك|Total money you have
+ضيف حساب|Add account
 حذف|Delete
 ميزانية|Budget
 راجع الرمز والسعر، واكتب سعر أكبر من صفر.|Check the symbol and enter a price above zero.
@@ -199,7 +233,7 @@ const copy = `
 هيتبعت سؤالك وتاريخ اليوم وملخص الدخل والصرف والمتاح اليوم ومعرّفات وأسماء الحسابات والفئات والعملات وأنواع الفئات إلى مزوّد الذكاء الاصطناعي. راجع سؤالك قبل الإرسال.|Your question, today's date, income, spending, available amount, and account and category details will be sent to the AI provider. Review your question before sending.
 معاينة الملخص المالي المرسل|Preview the financial summary sent
 الملخص المالي غير متاح للمعاينة دلوقتي.|The financial summary cannot be previewed right now.
-احفظ السؤال والإجابة واستخدم آخر محادثات محفوظة كسياق للأسئلة القادمة|Save this question and answer and use recent saved conversations for future questions
+احفظ السؤال والإجابة عشان تلاقيهم بعدين|Save this question and answer so you can find them later
 أوافق على إرسال البيانات دي|I agree to send this data
 بريميوم|Premium
 وفّر|Save

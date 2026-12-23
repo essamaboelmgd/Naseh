@@ -1,67 +1,50 @@
 import {
-  CalendarClock,
-  CreditCard,
-  Crown,
-  House,
-  List,
-  ListTodo,
-  ClipboardCheck,
-  MessageSquare,
-  Receipt,
-  Settings,
-  Target,
-  Users,
-  WalletCards,
+  CalendarClock, ChartNoAxesCombined, ClipboardCheck, CreditCard, Crown,
+  HandCoins, House, Landmark, List, ListTodo, MessageSquare, Mic,
+  Receipt, Settings, Target, Users, WalletCards, Gem, Coins, UserRound,
 } from 'lucide-react';
 import type { MenuItem } from '@/components/layout/Menu';
-import type { BottomItem, NavItem } from '@/components/layout/AppShell';
+import type { BottomItem, NavGroup } from '@/components/layout/AppShell';
 
-/** The desktop tabs, in the order of the Figma top navigation. */
-export const APP_NAV: NavItem[] = [
-  { to: '/', label: 'الرئيسية', also: ['/accounts', '/family', '/daily-review'] },
-  { to: '/transactions', label: 'العمليات' },
-  { to: '/budgets', label: 'الميزانيات' },
-  { to: '/plan', label: 'الخطة', also: ['/recurring', '/goals', '/tasks'] },
-  {
-    to: '/net-worth',
-    label: 'صافي الثروة',
-    also: ['/investments', '/gold', '/holdings', '/price-alerts'],
-  },
-  { to: '/debts', label: 'الديون', also: ['/people'] },
+export const APP_NAV: NavGroup[] = [
+  { items: [
+    { to: '/', label: 'نظرة عامة', icon: House },
+    { to: '/transactions', label: 'العمليات', icon: List },
+    { to: '/accounts', label: 'الحسابات', icon: WalletCards },
+    { to: '/cards', label: 'البطاقات', icon: CreditCard },
+  ] },
+  { label: 'التخطيط', items: [
+    { to: '/budgets', label: 'الميزانيات', icon: ChartNoAxesCombined },
+    { to: '/plan', label: 'الخطة المالية', icon: Landmark },
+    { to: '/recurring', label: 'الالتزامات والاشتراكات', icon: CalendarClock },
+    { to: '/goals', label: 'الأهداف', icon: Target },
+  ] },
+  { label: 'الثروة', items: [
+    { to: '/net-worth', label: 'صافي الثروة', icon: Coins, also: ['/holdings', '/price-alerts'] },
+    { to: '/investments', label: 'الاستثمارات', icon: ChartNoAxesCombined },
+    { to: '/gold', label: 'الذهب', icon: Gem },
+  ] },
+  { label: 'الناس', items: [
+    { to: '/debts', label: 'الديون والسلف', icon: HandCoins },
+    { to: '/people', label: 'الناس', icon: UserRound },
+    { to: '/splits', label: 'تقسيم فاتورة', icon: Receipt },
+    { to: '/family', label: 'العيلة', icon: Users },
+  ] },
+  { label: 'أدوات ذكية', items: [
+    { to: '/naseh', label: 'اسأل ناصح', icon: MessageSquare, premium: true },
+    { to: '/capture', label: 'التسجيل التلقائي', icon: Mic },
+    { to: '/daily-review', label: 'المراجعة اليومية', icon: ClipboardCheck },
+    { to: '/tasks', label: 'المهام والمواعيد', icon: ListTodo },
+  ] },
 ];
 
-/** The phone tab bar; the record button sits between the two halves. */
 export const APP_BOTTOM_NAV: BottomItem[] = [
-  {
-    to: '/',
-    label: 'الرئيسية',
-    icon: House,
-    also: ['/accounts', '/more', '/family', '/daily-review'],
-  },
+  { to: '/', label: 'الرئيسية', icon: House, also: ['/accounts', '/more', '/family', '/daily-review'] },
   { to: '/transactions', label: 'العمليات', icon: List },
-  {
-    to: '/plan',
-    label: 'الخطة',
-    icon: Target,
-    also: [
-      '/budgets',
-      '/recurring',
-      '/debts',
-      '/people',
-      '/splits',
-      '/goals',
-      '/net-worth',
-      '/investments',
-      '/gold',
-      '/holdings',
-      '/price-alerts',
-      '/tasks',
-    ],
-  },
+  { to: '/plan', label: 'الخطة', icon: Target, also: ['/budgets', '/recurring', '/debts', '/people', '/splits', '/goals', '/net-worth', '/investments', '/gold', '/holdings', '/price-alerts', '/tasks'] },
   { to: '/naseh', label: 'ناصح', icon: MessageSquare },
 ];
 
-/** Everything without a tab of its own, behind the avatar. */
 export const ACCOUNT_MENU: MenuItem[] = [
   { to: '/accounts', label: 'الحسابات', icon: WalletCards },
   { to: '/cards', label: 'بطاقات الائتمان', icon: CreditCard },

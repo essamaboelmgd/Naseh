@@ -53,7 +53,7 @@ export function AdminShell() {
   const { t } = useTranslation();
   return (
     <AppShell
-      nav={ADMIN_NAV}
+      nav={[{ items: ADMIN_NAV }]}
       bottomNav={ADMIN_NAV}
       adminLink={false}
       badge={<Badge tone="info">{t('أدمن')}</Badge>}

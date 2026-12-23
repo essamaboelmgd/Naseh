@@ -11,7 +11,7 @@ test('Ask Naseh offers Premium to a free user and fits each viewport', async ({ 
   await signIn(page, uniquePhone(info.project.name));
   await completeSetup(page, 'سلمى');
   await page.goto('/naseh');
-  await expect(page.getByRole('heading', { name: 'اسأل ناصح' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'اسأل ناصح', level: 1 })).toBeVisible();
   const box = page.getByRole('textbox', { name: 'سؤالك لناصح' });
   await expect(box).toBeEnabled();
   await box.fill('صرفت كام الشهر ده؟');

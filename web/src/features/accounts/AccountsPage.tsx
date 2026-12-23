@@ -36,7 +36,7 @@ export function AccountsPage() {
 
   return (
     <>
-      <div className="relative">
+      <div>
         <PageHeader
           title={tr('حساباتك')}
           description={list.length > 0 ? `${formatCount(list.length)} ${tr('حسابات')}` : undefined}
@@ -67,7 +67,7 @@ export function AccountsPage() {
             type="button"
             aria-label={tr('حساب جديد')}
             onClick={add}
-            className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
+            className="mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
             <Plus className="size-5" aria-hidden />
           </button>
@@ -86,7 +86,7 @@ export function AccountsPage() {
         <AccountsOverview data={accounts.data} desktop={desktop} onAdd={add} />
       )}
 
-      <div className="mt-5">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         {list.filter((account) => !account.archived).length > 1 && (
           <Button variant="secondary" onClick={() => setOrdering(true)}>
             {tr('ترتيب الحسابات')}
