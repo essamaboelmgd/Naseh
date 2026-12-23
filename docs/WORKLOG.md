@@ -1,5 +1,13 @@
 # Naseh work log
 
+## 2026-12-23 · Claude · Android release 0.1.10
+
+The v0.1.9 Android release and the last two CI runs failed in `:camera_android_camerax:lintVitalAnalyzeRelease`: AGP's release lint crashes (`NoSuchMethodError` in `JavaDocParser`) on the plugin's `AnalyzerProxyApi.java`. No APK was published for 0.1.9.
+
+- `camera_android_camerax` joins `firebase_core` and `image_picker_android` in the list of plugins whose `lintVital*` tasks are skipped (`mobile/android/build.gradle.kts`). The app's own release lint stays on.
+- Version 0.1.10+10, tagged `v0.1.10` so the release workflow builds and publishes the APK.
+- Production checked: server at `fcd2319`, `naseh-api`, `naseh-web-push` and `naseh-telegram-daily` online, the cron apps run on schedule, `/` and `/waitlist` answer 200, the API answers `{"waitlist":true}` and the plans list.
+
 ## 2026-12-23 · Claude · Waitlist page and landing pricing
 
 Owner request: the waitlist looked poor; give it its own page, hide every way to sign in while waitlist mode is on, and give the landing pricing a better look with real details.

@@ -20,10 +20,10 @@ subprojects {
 }
 
 // AGP's release lint crashes while parsing the doc comments of these plugins
-// (Firebase Core's Kotlin, image_picker's ExifDataCopier.java).
+// (Firebase Core's Kotlin, image_picker's ExifDataCopier.java, camerax's AnalyzerProxyApi.java).
 // The app's own release lint and Flutter analysis remain enabled.
 subprojects {
-    if (name in setOf("firebase_core", "image_picker_android")) {
+    if (name in setOf("firebase_core", "image_picker_android", "camera_android_camerax")) {
         tasks.matching { it.name.startsWith("lintVital") }.configureEach {
             enabled = false
         }
