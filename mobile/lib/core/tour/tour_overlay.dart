@@ -285,7 +285,7 @@ class _TourCard extends StatelessWidget {
                   if (!isLast)
                     Semantics(
                       button: true,
-                      label: 'تخطّي',
+                      label: nasehTranslate(context, 'تخطّي'),
                       child: InkWell(
                         onTap: onSkip,
                         borderRadius: BorderRadius.circular(8),
@@ -324,7 +324,7 @@ class _TourCard extends StatelessWidget {
                       child: Semantics(
                         container: true,
                         button: true,
-                        label: 'السابق',
+                        label: nasehTranslate(context, 'السابق'),
                         onTap: onBack,
                         child: ExcludeSemantics(
                           child: NasehButton(

@@ -35,7 +35,6 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/settings/presentation/security_settings_screen.dart';
 import '../../features/settings/presentation/identity_settings_screen.dart';
 import '../../features/telegram/presentation/telegram_screen.dart';
-import '../../features/soon/coming_soon_screen.dart';
 import '../../features/assistant/presentation/assistant_screen.dart';
 import '../../features/daily_review/presentation/daily_review_screen.dart';
 import '../../features/family/presentation/family_screen.dart';
@@ -230,15 +229,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/accounts/:id/transactions',
         builder: (_, state) =>
             TransactionsScreen(accountId: state.pathParameters['id']),
-      ),
-      GoRoute(
-        path: '/soon/:feature',
-        builder: (_, state) => ComingSoonScreen(
-          feature: SoonFeature.values.firstWhere(
-            (feature) => feature.slug == state.pathParameters['feature'],
-            orElse: () => SoonFeature.naseh,
-          ),
-        ),
       ),
       GoRoute(path: '/gold', builder: (_, _) => const GoldScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),

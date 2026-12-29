@@ -1,3 +1,4 @@
+import 'app_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'english_0.dart';
@@ -20,6 +21,9 @@ String? _signInLockedEnglish(String label) {
   final minutes = int.tryParse(match.group(1) ?? '1') ?? 1;
   return 'Too many attempts. Wait $minutes ${minutes == 1 ? 'minute' : 'minutes'} and try again.';
 }
+
+/// A name the server stores in Arabic, such as a default category or a bank.
+String storedName(String name) => inEnglish ? _english[name] ?? name : name;
 
 class NasehText extends StatelessWidget {
   const NasehText(
@@ -257,14 +261,13 @@ const _english = <String, String>{
   'عندي حساب': 'I have an account',
   'اعمل الحساب': 'Create account',
   'عندي كود دخول': 'I have a sign-in code',
-  'كلمة السر': 'Password',
   '10 حروف أو أرقام على الأقل.': 'At least 10 characters.',
   'الدخول والحساب الجديد برقم الموبايل وكلمة المرور دلوقتي.':
       'Sign in or create an account with your number and password for now.',
   'اعمل كلمة سر': 'Create a password',
   'تدخل بيها من أي مكان من غير ما تستنى كود.':
       'Sign in from anywhere without waiting for a code.',
-  'احفظ كلمة السر': 'Save password',
+  'احفظ كلمة المرور': 'Save password',
   'بعدين': 'Later',
   'طرق الدخول المرتبطة': 'Linked sign-in methods',
   'اربط طريقة دخول بديلة بحسابك الحالي بعد إثبات ملكيتها. لازم تكون سجلت الدخول مؤخرًا.':

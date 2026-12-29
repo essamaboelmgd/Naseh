@@ -213,7 +213,11 @@ class _ChoiceTile extends StatelessWidget {
                 ],
               ),
             ),
-            LucideIcon(Lucide.chevronLeft, size: 18, color: palette.subtle),
+            LucideIcon(
+              forwardChevron(context),
+              size: 18,
+              color: palette.subtle,
+            ),
           ],
         ),
       ),

@@ -42,9 +42,8 @@ class MoneyText extends StatelessWidget {
     final large = (style.fontSize ?? 14) >= 28;
     final label = Text(
       signed ? formatSigned(piastres) : formatAmount(piastres),
-      // Figma reads a signed amount right to left: the sign sits on the far
-      // side of the number from the currency.
-      textDirection: signed ? TextDirection.rtl : TextDirection.ltr,
+      // The sign sits on the far side of the number from the currency.
+      textDirection: signed ? Directionality.of(context) : TextDirection.ltr,
       style: style.copyWith(color: toneColor),
     );
     return Row(

@@ -1,91 +1,141 @@
 import '../../../core/theme/naseh_palette.dart';
 import '../../../core/localization/naseh_localizations.dart';
 
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/platform/web_pages.dart';
 import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/logo.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
-import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
-import '../../soon/coming_soon_screen.dart';
+import '../../settings/data/settings_export.dart';
+import '../application/share_text.dart';
 import 'debt_style.dart';
 
 /// The statement of an account with one person, laid out as the sheet that
 /// gets shared with them.
-class StatementScreen extends ConsumerWidget {
+class StatementScreen extends ConsumerStatefulWidget {
   const StatementScreen({super.key, required this.id});
 
   final String id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(personStatementProvider(id));
+  ConsumerState<StatementScreen> createState() => _StatementScreenState();
+}
+
+class _StatementScreenState extends ConsumerState<StatementScreen> {
+  static const _imageScale = 3.0;
+
+  final _sheetKey = GlobalKey();
+  bool _saving = false;
+
+  void _message(String text) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: NasehText(text)));
+
+  Future<void> _send(PersonStatement statement) async {
+    final opened = await openWhatsApp(statementText(statement));
+    if (!opened && mounted) _message('مقدرناش نفتح واتساب. جرّب تاني.');
+  }
+
+  Future<void> _save() async {
+    final sheet = _sheetKey.currentContext?.findRenderObject();
+    if (sheet is! RenderRepaintBoundary) return;
+    setState(() => _saving = true);
+    try {
+      final image = await sheet.toImage(pixelRatio: _imageScale);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      final saved = await ref
+          .read(exportFileSaverProvider)
+          .save(
+            TransactionExport(
+              fileName: 'naseh-statement.png',
+              mimeType: 'image/png',
+              bytes: data!.buffer.asUint8List(),
+            ),
+          );
+      if (saved && mounted) _message('الصورة اتحفظت.');
+    } on PlatformException {
+      if (mounted) _message('مقدرناش نحفظ الصورة. جرّب تاني.');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(personStatementProvider(widget.id));
     final statement = async.value;
     return Scaffold(
       backgroundColor: NasehExtraColors.paperBackdrop,
-      appBar: NasehAppBar(
-        title: 'كشف حساب',
-        action: NasehIconButton(
-          icon: Lucide.download,
-          tooltip: 'حفظ PDF',
-          onPressed: () => context.push(SoonFeature.statementShare.location),
-        ),
-      ),
+      appBar: const NasehAppBar(title: 'كشف حساب'),
       body: statement == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,
-              onRetry: () => ref.invalidate(personStatementProvider(id)),
+              onRetry: () => ref.invalidate(personStatementProvider(widget.id)),
             )
-          : ListView(
+          : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 34),
-              children: [
-                for (final currency in statement.currencies)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: _Document(
-                      person: statement.person,
-                      currency: currency,
-                    ),
-                  ),
-                if (statement.currencies.isEmpty)
-                  NasehText(
-                    'مفيش حركات لسه.',
-                    textAlign: TextAlign.center,
-                    style: NasehType.body.copyWith(
-                      color: NasehPalette.of(context).muted,
-                    ),
-                  ),
-                const SizedBox(height: 14),
-                NasehButton(
-                  label: 'ابعته على واتساب',
-                  variant: NasehButtonVariant.brand,
-                  icon: Lucide.send,
-                  onPressed: () =>
-                      context.push(SoonFeature.statementShare.location),
-                ),
-                const SizedBox(height: 14),
-                NasehButton(
-                  label: 'حفظ PDF',
-                  variant: NasehButtonVariant.secondary,
-                  icon: Lucide.download,
-                  onPressed: () =>
-                      context.push(SoonFeature.statementShare.location),
-                ),
-              ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: statement.currencies.isEmpty
+                    ? [
+                        NasehText(
+                          'مفيش حركات لسه.',
+                          textAlign: TextAlign.center,
+                          style: NasehType.body.copyWith(
+                            color: NasehPalette.of(context).muted,
+                          ),
+                        ),
+                      ]
+                    : _sheet(statement),
+              ),
             ),
     );
   }
+
+  List<Widget> _sheet(PersonStatement statement) => [
+    RepaintBoundary(
+      key: _sheetKey,
+      child: Column(
+        children: [
+          for (final currency in statement.currencies)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: _Document(person: statement.person, currency: currency),
+            ),
+        ],
+      ),
+    ),
+    const SizedBox(height: 14),
+    NasehButton(
+      label: 'ابعته على واتساب',
+      variant: NasehButtonVariant.brand,
+      icon: Lucide.send,
+      onPressed: () => _send(statement),
+    ),
+    const SizedBox(height: 14),
+    NasehButton(
+      label: 'احفظه صورة',
+      variant: NasehButtonVariant.secondary,
+      icon: Lucide.download,
+      onPressed: _saving ? null : _save,
+    ),
+  ];
 }
 
 class _Document extends StatelessWidget {
@@ -156,18 +206,7 @@ class _Document extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  tr(
-                    balance == 0
-                        ? tr('خلصتوا حسابكم', 'Settled')
-                        : balance > 0
-                        ? 'الصافي: ${person.name} عليه'
-                        : 'الصافي: عليك لـ${person.name}',
-                    balance == 0
-                        ? 'You are all settled'
-                        : balance > 0
-                        ? '${person.name} owes you'
-                        : 'You owe ${person.name}',
-                  ),
+                  statementNet(person.name, balance),
                   style: NasehType.bodyStrong,
                 ),
               ),
@@ -215,9 +254,7 @@ class _Line extends StatelessWidget {
             style: NasehType.caption.copyWith(color: ink),
           ),
         ),
-        Expanded(
-          child: Text(change, textDirection: TextDirection.rtl, style: cell),
-        ),
+        Expanded(child: Text(change, style: cell)),
         Expanded(
           child: Text(
             formatAmount(entry.runningBalance),

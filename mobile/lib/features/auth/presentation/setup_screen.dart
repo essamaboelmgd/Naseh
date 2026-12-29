@@ -180,7 +180,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             AccountForm(
               kind: choice.kind,
               institution: choice.institution ?? '',
-              name: choice.name,
+              name: storedName(choice.name),
               currency: choice.currency ?? _currency,
               openingBalance: _balances[key]?.text ?? '',
             ),
@@ -315,7 +315,7 @@ class _ProfileStep extends StatelessWidget {
           'ناصح بيحسب الشهر من يوم مرتبك عشان «تقدر تصرف كام» يطلع مظبوط.',
       action: NasehButton(
         label: 'التالي',
-        icon: Lucide.chevronLeft,
+        icon: forwardChevron(context),
         onPressed: name.text.trim().isEmpty ? null : onNext,
       ),
       children: [

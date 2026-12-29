@@ -188,7 +188,7 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const ListTile(title: Text('اختار مرسل البنك')),
+              const ListTile(title: NasehText('اختار مرسل البنك')),
               for (final (sender, count) in options)
                 ListTile(
                   title: Text(sender),

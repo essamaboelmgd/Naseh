@@ -5,6 +5,7 @@ import '../../../../core/localization/naseh_localizations.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/naseh_button.dart';
+import '../../../../core/widgets/password_field.dart';
 import '../../application/session_controller.dart';
 import '../phone_password_form.dart';
 
@@ -63,7 +64,7 @@ class _PasswordStepState extends ConsumerState<PasswordStep> {
       title: 'اعمل كلمة سر',
       subtitle: 'تدخل بيها من أي مكان من غير ما تستنى كود.',
       action: NasehButton(
-        label: 'احفظ كلمة السر',
+        label: 'احفظ كلمة المرور',
         loading: _saving,
         onPressed: _password.text.length >= minPasswordLength ? _save : null,
       ),
@@ -72,21 +73,13 @@ class _PasswordStepState extends ConsumerState<PasswordStep> {
         child: const NasehText('بعدين'),
       ),
       children: [
-        const FieldLabel('كلمة السر'),
-        TextField(
+        const FieldLabel('كلمة المرور'),
+        PasswordField(
           key: const Key('new-password-field'),
           controller: _password,
           enabled: !_saving,
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          maxLength: 128,
-          textDirection: TextDirection.ltr,
-          autofillHints: const [AutofillHints.newPassword],
-          decoration: pageFieldDecoration(context).copyWith(
-            counterText: '',
-            helperText: nasehTranslate(context, '10 حروف أو أرقام على الأقل.'),
-          ),
+          autofillHint: AutofillHints.newPassword,
+          helper: '10 حروف أو أرقام على الأقل.',
         ),
         ErrorText(_error),
       ],

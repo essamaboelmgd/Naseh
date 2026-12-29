@@ -34,7 +34,7 @@ class BudgetsCard extends StatelessWidget {
                 child: Text(
                   tr(
                     '${dayCount(budgets.first.daysLeft)} فاضلين',
-                    '${dayCount(budgets.first.daysLeft)} ${budgets.first.daysLeft == 1 ? 'day' : 'days'} left',
+                    '${dayCount(budgets.first.daysLeft)} left',
                   ),
                   style: NasehType.captionMedium.copyWith(
                     color: NasehPalette.of(context).muted,

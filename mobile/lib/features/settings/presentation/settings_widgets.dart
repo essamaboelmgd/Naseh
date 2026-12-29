@@ -138,7 +138,7 @@ class SettingsChevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LucideIcon(
-    Lucide.chevronLeft,
+    forwardChevron(context),
     size: 16,
     color: color ?? context.tone(NasehColors.ink400),
   );

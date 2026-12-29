@@ -11,6 +11,7 @@ import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/platform/web_pages.dart';
 import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
@@ -23,7 +24,7 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_filter.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
-import '../../soon/coming_soon_screen.dart';
+import '../application/share_text.dart';
 import 'debt_sheet.dart';
 import 'debt_style.dart';
 import 'debt_widgets.dart';
@@ -194,6 +195,18 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
     ),
   );
 
+  Future<void> _remind(Person person) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final opened = await openWhatsApp(
+      reminderText(person),
+      phone: person.phone,
+    );
+    if (opened) return;
+    messenger.showSnackBar(
+      const SnackBar(content: NasehText('مقدرناش نفتح واتساب. جرّب تاني.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(personProvider(widget.id));
@@ -226,8 +239,9 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
                       _Header(person: person),
                       const SizedBox(height: 14),
                       _Actions(
-                        onRemind: () =>
-                            context.push(SoonFeature.notifications.location),
+                        onRemind: person.balance.net > 0
+                            ? () => _remind(person)
+                            : null,
                         onStatement: () =>
                             context.push('/people/${person.id}/statement'),
                         onSettle: _busy ? null : () => _settleAll(person),
@@ -361,7 +375,7 @@ class _Actions extends StatelessWidget {
     required this.onLend,
   });
 
-  final VoidCallback onRemind;
+  final VoidCallback? onRemind;
   final VoidCallback onStatement;
   final VoidCallback? onSettle;
   final VoidCallback onLend;
@@ -377,7 +391,7 @@ class _Actions extends StatelessWidget {
           style: NasehIconStyle.brandSoft,
           onTap: onRemind,
         ),
-        _Action(label: 'كشف PDF', icon: Lucide.download, onTap: onStatement),
+        _Action(label: 'كشف حساب', icon: Lucide.download, onTap: onStatement),
         _Action(label: 'سداد', icon: Lucide.arrowDown, onTap: onSettle),
         _Action(
           label: 'سلفة',

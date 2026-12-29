@@ -106,7 +106,7 @@ class BalanceCard extends ConsumerWidget {
               hole: NasehPalette.of(context).deep,
               fromZero: false,
               height: 60,
-              semanticLabel: 'الرصيد آخر 30 يوم',
+              semanticLabel: nasehTranslate(context, 'الرصيد آخر 30 يوم'),
             ),
         ],
       ),

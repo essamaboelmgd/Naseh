@@ -92,7 +92,7 @@ class CaptureHub extends StatelessWidget {
                   style: NasehType.bodyStrong,
                 ),
               ),
-              const LucideIcon(Lucide.chevronLeft),
+              LucideIcon(forwardChevron(context)),
             ],
           ),
         ),

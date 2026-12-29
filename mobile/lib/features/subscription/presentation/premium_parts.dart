@@ -39,7 +39,7 @@ class PremiumHeader extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: Semantics(
               button: true,
-              label: 'إغلاق',
+              label: nasehTranslate(context, 'إغلاق'),
               child: GestureDetector(
                 onTap: onClose,
                 child: Container(

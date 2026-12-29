@@ -101,7 +101,7 @@ describe('password lockout', () => {
     const unknown = 'nobody@example.com';
     for (let i = 0; i < SIGN_IN_MAX_FAILURES; i++) {
       const response = await wrongLogin(unknown).expect(401);
-      expect(response.body.error.code).toBe('UNAUTHENTICATED');
+      expect(response.body.error.code).toBe('INVALID_CREDENTIALS');
     }
     const locked = await wrongLogin(unknown).expect(429);
     expect(locked.body.error.code).toBe('SIGN_IN_LOCKED');

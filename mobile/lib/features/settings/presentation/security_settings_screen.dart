@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../auth/application/session_controller.dart';
-import '../../../core/widgets/form_page.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/password_field.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/credential_screen.dart';
 import '../../../core/localization/app_language.dart';
@@ -158,29 +158,21 @@ class _SecuritySettingsScreenState
           onPressed: _busy ? null : () => context.push('/settings/identities'),
         ),
         const SizedBox(height: 16),
-        TextField(
+        PasswordField(
           controller: _password,
           enabled: !_busy,
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          maxLength: 128,
+          label: 'كلمة مرور جديدة',
+          helper: '10 حروف أو أرقام على الأقل.',
+          autofillHint: AutofillHints.newPassword,
           onChanged: (_) => setState(() {}),
-          decoration: pageFieldDecoration(
-            context,
-          ).copyWith(labelText: nasehTranslate(context, 'كلمة مرور جديدة')),
         ),
         const SizedBox(height: 12),
-        TextField(
+        PasswordField(
           controller: _confirm,
           enabled: !_busy,
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
+          label: 'أكد كلمة المرور',
+          autofillHint: AutofillHints.newPassword,
           onChanged: (_) => setState(() {}),
-          decoration: pageFieldDecoration(
-            context,
-          ).copyWith(labelText: nasehTranslate(context, 'أكد كلمة المرور')),
         ),
         const SizedBox(height: 12),
         NasehButton(

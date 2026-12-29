@@ -141,24 +141,39 @@ Future<({TransactionType? type})?> showTypeFilter(
 
 /// Income, spending and net of what the list is showing, as the API totals them.
 class TotalsTiles extends StatelessWidget {
-  const TotalsTiles({super.key, required this.totals});
+  const TotalsTiles({super.key, required this.totals, this.filtered = false});
 
   final Totals totals;
 
+  /// Whether the list is narrowed by a search, a type or dates.
+  final bool filtered;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      spacing: 10,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
       children: [
-        _tile(context, 'دخل', formatAmount(totals.income)),
-        _tile(context, 'صرف', formatAmount(totals.spending)),
-        _tile(
-          context,
-          'صافي',
-          formatSigned(totals.net),
-          color: totals.net > 0
-              ? context.tone(NasehColors.brand600)
-              : NasehPalette.of(context).ink,
+        NasehText(
+          filtered ? 'إجمالي النتايج اللي قدامك' : 'إجمالي كل عملياتك',
+          style: NasehType.caption.copyWith(
+            color: NasehPalette.of(context).muted,
+          ),
+        ),
+        Row(
+          spacing: 10,
+          children: [
+            _tile(context, 'دخل', formatAmount(totals.income)),
+            _tile(context, 'صرف', formatAmount(totals.spending)),
+            _tile(
+              context,
+              'صافي',
+              formatSigned(totals.net),
+              color: totals.net > 0
+                  ? context.tone(NasehColors.brand600)
+                  : NasehPalette.of(context).ink,
+            ),
+          ],
         ),
       ],
     );

@@ -84,12 +84,12 @@ class ApiException implements Exception {
       'That authenticator or recovery code is incorrect.',
     ),
     'INVALID_CREDENTIALS': tr(
-      'بيانات الدخول غير صحيحة.',
-      'Those sign-in details are incorrect.',
+      'الرقم أو الإيميل أو كلمة المرور غلط.',
+      'The number, email or password is wrong.',
     ),
     'UNAUTHENTICATED': tr(
-      'بيانات الدخول غير صحيحة أو محتاج تسجّل الدخول تاني.',
-      'Those sign-in details are incorrect or you need to sign in again.',
+      'جلستك انتهت. سجّل دخولك تاني.',
+      'Your session ended. Sign in again.',
     ),
     'OTP_EXPIRED': tr(
       'الكود خلص وقته. اطلب كود جديد.',

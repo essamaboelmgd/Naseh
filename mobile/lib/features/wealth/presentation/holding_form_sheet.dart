@@ -1,3 +1,4 @@
+import '../../../core/format/money.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -404,7 +405,7 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: InputDecoration(
         hintText: '0',
-        suffixText: 'ج.م',
+        suffixText: currencyLabel('EGP'),
         helperText: _editing
             ? tr(
                 'سيبه فاضي لو مش عايز تغيّر التكلفة.',

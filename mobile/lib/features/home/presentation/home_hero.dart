@@ -116,7 +116,7 @@ class _TopRow extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: 'الإعدادات',
+          label: nasehTranslate(context, 'الإعدادات'),
           excludeSemantics: true,
           child: Material(
             color: const Color(0x38FFFFFF),

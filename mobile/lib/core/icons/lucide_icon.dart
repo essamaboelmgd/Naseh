@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'lucide_icons.dart';
+
 export 'lucide_icons.dart';
 
 /// One Lucide icon on its 24×24 grid, as space separated absolute path commands.
@@ -46,6 +48,12 @@ class LucideIconData {
     return path;
   }
 }
+
+/// The arrow that leads into a page: it follows the reading direction.
+LucideIconData forwardChevron(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl
+    ? Lucide.chevronLeft
+    : Lucide.chevronRight;
 
 /// The design's icon set. Strokes are 2 units on the 24 unit grid, as in Figma.
 class LucideIcon extends StatelessWidget {

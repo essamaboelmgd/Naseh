@@ -280,7 +280,7 @@ class NoteRow extends StatelessWidget {
               textAlign: TextAlign.end,
               style: NasehType.bodyStrong,
               decoration: InputDecoration.collapsed(
-                hintText: 'اختياري',
+                hintText: nasehTranslate(context, 'اختياري'),
                 hintStyle: NasehType.bodyStrong.copyWith(
                   color: context.tone(NasehColors.ink400),
                 ),
@@ -289,7 +289,7 @@ class NoteRow extends StatelessWidget {
             ),
           ),
           LucideIcon(
-            Lucide.chevronLeft,
+            forwardChevron(context),
             size: 16,
             color: context.tone(NasehColors.ink400),
           ),

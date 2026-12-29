@@ -35,7 +35,6 @@ import 'package:naseh/features/recurring/presentation/pay_sheet.dart';
 import 'package:naseh/features/recurring/presentation/recurring_detail_screen.dart';
 import 'package:naseh/features/recurring/presentation/recurring_pickers.dart';
 import 'package:naseh/features/settings/presentation/settings_screen.dart';
-import 'package:naseh/features/soon/coming_soon_screen.dart';
 import 'package:naseh/features/splits/presentation/split_builder_screen.dart';
 import 'package:naseh/features/splits/presentation/splits_screen.dart';
 import 'package:naseh/features/subscription/presentation/plan_card.dart';
@@ -170,11 +169,6 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'عمر');
     await tester.pumpAndSettle();
     await expectGolden('setup_name');
-  });
-
-  testWidgets('coming soon', (tester) async {
-    await show(tester, const ComingSoonScreen(feature: SoonFeature.naseh));
-    await expectGolden('soon');
   });
 
   testWidgets('budget sheet', (tester) async {

@@ -130,7 +130,7 @@ class _Growth extends StatelessWidget {
       hole: NasehColors.brand500,
       fromZero: false,
       height: 70,
-      semanticLabel: 'تطور صافي ثروتك',
+      semanticLabel: nasehTranslate(context, 'تطور صافي ثروتك'),
     );
   }
 }
@@ -155,7 +155,7 @@ class _ChangePill extends ConsumerWidget {
               '${rangePhrase(net.range)}';
     return Semantics(
       button: true,
-      hint: 'غيّر المدة',
+      hint: nasehTranslate(context, 'غيّر المدة'),
       child: GlassPill(
         onTap: () => showRangeSheet(context),
         children: [

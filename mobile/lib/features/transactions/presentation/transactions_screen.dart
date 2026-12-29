@@ -240,7 +240,7 @@ class _List extends ConsumerWidget {
     final banner = list.history.hiddenCount > 0;
 
     final header = [
-      TotalsTiles(totals: list.totals),
+      TotalsTiles(totals: list.totals, filtered: filtered),
       if (waiting.isNotEmpty) _WaitingSection(items: waiting),
       if (banner) _HistoryBanner(history: list.history),
     ];

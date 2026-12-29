@@ -96,7 +96,7 @@ class SafeToSpendCard extends StatelessWidget {
                       'من ${formatWholeMoney(safe.dailyAllowance, currency: safe.currency)} '
                           'النهارده · فاضل ${dayCount(safe.daysLeft)} على المرتب',
                       'Of ${formatWholeMoney(safe.dailyAllowance, currency: safe.currency)} '
-                          'today · ${dayCount(safe.daysLeft)} days until payday',
+                          'today · ${dayCount(safe.daysLeft)} until payday',
                     ),
               style: NasehType.caption.copyWith(
                 color: NasehPalette.of(context).muted,

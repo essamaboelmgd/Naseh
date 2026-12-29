@@ -1,3 +1,4 @@
+import '../../../core/format/money.dart';
 import '../../finance/presentation/localized_field_label.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -188,7 +189,7 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             hintText: '0',
-            suffixText: 'ج.م',
+            suffixText: currencyLabel('EGP'),
             errorText: _errors[TradeField.amount],
           ),
         ),

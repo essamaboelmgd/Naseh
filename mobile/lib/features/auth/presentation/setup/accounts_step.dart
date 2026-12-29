@@ -119,7 +119,7 @@ class AccountsStep extends ConsumerWidget {
         ],
         NasehButton(
           label: 'التالي',
-          icon: Lucide.chevronLeft,
+          icon: forwardChevron(context),
           loading: saving,
           onPressed: onNext,
         ),

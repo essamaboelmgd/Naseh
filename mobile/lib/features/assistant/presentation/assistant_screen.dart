@@ -1,8 +1,6 @@
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/localization/app_language.dart';
 
-import 'dart:ui' as ui;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -478,201 +476,201 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: ui.TextDirection.rtl,
-    child: Scaffold(
-      backgroundColor: NasehPalette.of(context).canvas,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      const LogoMark(size: 40),
-                      Expanded(
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: NasehPalette.of(context).canvas,
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    const LogoMark(size: 40),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          NasehText(
+                            'ناصح',
+                            style: TextStyle(
+                              fontFamily: NasehFonts.wordmark,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: NasehPalette.of(context).ink,
+                            ),
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 4,
+                            children: [
+                              const DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: NasehColors.brand500,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: SizedBox.square(dimension: 7),
+                              ),
+                              NasehText(
+                                'بيفهم مصري',
+                                style: NasehType.caption.copyWith(
+                                  color: NasehPalette.of(context).muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    NasehIconButton(
+                      icon: Lucide.more,
+                      tooltip: 'قائمة ناصح',
+                      onPressed: _busy ? null : _menu,
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  children: [
+                    Center(
+                      child: NasehText(
+                        'النهارده',
+                        style: NasehType.micro.copyWith(
+                          color: NasehPalette.of(context).subtle,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_conversation.messages.isEmpty)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _bubble(
+                          nasehTranslate(
+                            context,
+                            'أهلاً! اسألني عن مصاريفك أو دخلك، أو اطلب مني تسجيل عملية.',
+                          ),
+                          user: false,
+                        ),
+                      ),
+                    for (var i = 0; i < _conversation.messages.length; i++) ...[
+                      _messageWidget(_conversation.messages[i], i),
+                      const SizedBox(height: 12),
+                    ],
+                    if (_busy)
+                      const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: LinearProgressIndicator(),
+                      ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             NasehText(
-                              'ناصح',
-                              style: TextStyle(
-                                fontFamily: NasehFonts.wordmark,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: NasehPalette.of(context).ink,
+                              _error!,
+                              style: NasehType.body.copyWith(
+                                color: _planLimited
+                                    ? NasehPalette.of(context).ink
+                                    : context.tone(NasehColors.danger500),
                               ),
                             ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 4,
-                              children: [
-                                const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: NasehColors.brand500,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: SizedBox.square(dimension: 7),
-                                ),
-                                NasehText(
-                                  'بيفهم مصري',
-                                  style: NasehType.caption.copyWith(
-                                    color: NasehPalette.of(context).muted,
-                                  ),
-                                ),
-                              ],
-                            ),
+                            if (_planLimited)
+                              TextButton(
+                                onPressed: () => context.push('/subscription'),
+                                child: const NasehText('شوف بريميوم'),
+                              ),
                           ],
                         ),
                       ),
-                      NasehIconButton(
-                        icon: Lucide.more,
-                        tooltip: 'قائمة ناصح',
-                        onPressed: _busy ? null : _menu,
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
-                Expanded(
-                  child: ListView(
-                    controller: _scroll,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Column(
+                  children: [
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        spacing: 8,
+                        children: [
+                          _suggestion(
+                            nasehTranslate(
+                              context,
+                              'متاحلي أصرف كام النهارده؟',
+                            ),
+                          ),
+                          _suggestion(nasehTranslate(context, 'حلّل مصاريفي')),
+                        ],
+                      ),
                     ),
-                    children: [
-                      Center(
-                        child: NasehText(
-                          'النهارده',
-                          style: NasehType.micro.copyWith(
-                            color: NasehPalette.of(context).subtle,
-                          ),
-                        ),
+                    const SizedBox(height: 12),
+                    Container(
+                      key: AppTourAnchors.assistantInput,
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        12,
+                        4,
+                        6,
+                        4,
                       ),
-                      const SizedBox(height: 12),
-                      if (_conversation.messages.isEmpty)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: _bubble(
-                            'أهلاً! اسألني عن مصاريفك أو دخلك، أو اطلب مني تسجيل عملية.',
-                            user: false,
-                          ),
+                      decoration: BoxDecoration(
+                        color: NasehPalette.of(context).surface,
+                        border: Border.all(
+                          color: NasehPalette.of(context).line,
                         ),
-                      for (
-                        var i = 0;
-                        i < _conversation.messages.length;
-                        i++
-                      ) ...[
-                        _messageWidget(_conversation.messages[i], i),
-                        const SizedBox(height: 12),
-                      ],
-                      if (_busy)
-                        const Padding(
-                          padding: EdgeInsets.all(8),
-                          child: LinearProgressIndicator(),
-                        ),
-                      if (_error != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              NasehText(
-                                _error!,
-                                style: NasehType.body.copyWith(
-                                  color: _planLimited
-                                      ? NasehPalette.of(context).ink
-                                      : context.tone(NasehColors.danger500),
-                                ),
-                              ),
-                              if (_planLimited)
-                                TextButton(
-                                  onPressed: () =>
-                                      context.push('/subscription'),
-                                  child: const NasehText('شوف بريميوم'),
-                                ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: Column(
-                    children: [
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          spacing: 8,
-                          children: [
-                            _suggestion('متاحلي أصرف كام النهارده؟'),
-                            _suggestion('حلّل مصاريفي'),
-                          ],
-                        ),
+                        borderRadius: BorderRadius.circular(26),
                       ),
-                      const SizedBox(height: 12),
-                      Container(
-                        key: AppTourAnchors.assistantInput,
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          12,
-                          4,
-                          6,
-                          4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: NasehPalette.of(context).surface,
-                          border: Border.all(
-                            color: NasehPalette.of(context).line,
-                          ),
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _input,
-                                focusNode: _focus,
-                                enabled: !_busy,
-                                maxLength: 2000,
-                                maxLines: 4,
-                                minLines: 1,
-                                textInputAction: TextInputAction.send,
-                                onSubmitted: (_) => _send(),
-                                style: NasehType.body,
-                                decoration: InputDecoration(
-                                  hintText: nasehTranslate(
-                                    context,
-                                    'اكتب بالمصري...',
-                                  ),
-                                  filled: false,
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  counterText: '',
-                                  isDense: true,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _input,
+                              focusNode: _focus,
+                              enabled: !_busy,
+                              maxLength: 2000,
+                              maxLines: 4,
+                              minLines: 1,
+                              textInputAction: TextInputAction.send,
+                              onSubmitted: (_) => _send(),
+                              style: NasehType.body,
+                              decoration: InputDecoration(
+                                hintText: nasehTranslate(
+                                  context,
+                                  'اكتب بالمصري...',
                                 ),
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                counterText: '',
+                                isDense: true,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            NasehIconButton(
-                              icon: Lucide.send,
-                              tooltip: 'ابعت السؤال',
-                              style: NasehIconStyle.brand,
-                              onPressed: _busy ? null : _send,
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 8),
+                          NasehIconButton(
+                            icon: Lucide.send,
+                            tooltip: 'ابعت السؤال',
+                            style: NasehIconStyle.brand,
+                            onPressed: _busy ? null : _send,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -705,7 +703,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     final action = message.action;
     final original = index > 0 ? _conversation.messages[index - 1].text : '';
     return Align(
-      alignment: message.user ? Alignment.centerLeft : Alignment.centerRight,
+      alignment: message.user
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 320),
         child: Column(

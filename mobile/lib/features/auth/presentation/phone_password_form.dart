@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/validation/email.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/password_field.dart';
 import '../../waitlist/application/launch_provider.dart';
 import '../application/session_controller.dart';
 import 'credential_screen.dart';
@@ -182,27 +183,16 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
           ),
         ],
         const SizedBox(height: 16),
-        const FieldLabel('كلمة السر'),
-        TextField(
+        const FieldLabel('كلمة المرور'),
+        PasswordField(
           key: const Key('password-field'),
           controller: _password,
           enabled: enabled,
-          obscureText: true,
-          autocorrect: false,
-          enableSuggestions: false,
-          maxLength: 128,
-          textDirection: TextDirection.ltr,
-          textInputAction: TextInputAction.done,
-          autofillHints: [
-            creating ? AutofillHints.newPassword : AutofillHints.password,
-          ],
+          autofillHint: creating
+              ? AutofillHints.newPassword
+              : AutofillHints.password,
+          helper: creating ? '10 حروف أو أرقام على الأقل.' : null,
           onSubmitted: (_) => _submit(),
-          decoration: pageFieldDecoration(context).copyWith(
-            counterText: '',
-            helperText: creating
-                ? nasehTranslate(context, '10 حروف أو أرقام على الأقل.')
-                : null,
-          ),
         ),
         ErrorText(_error),
         const SizedBox(height: 16),

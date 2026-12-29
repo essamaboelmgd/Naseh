@@ -5,6 +5,7 @@ import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/password_field.dart';
 import '../application/session_controller.dart';
 import '../../../core/localization/app_language.dart';
 
@@ -182,17 +183,14 @@ class _CredentialScreenState extends ConsumerState<CredentialScreen> {
             child: const NasehText('غيّر البريد'),
           ),
         ] else if (!widget.email)
-          TextField(
+          PasswordField(
             controller: _password,
             enabled: !_busy,
-            obscureText: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            maxLength: 128,
+            label: 'كلمة المرور',
             onChanged: (_) => setState(() {}),
-            decoration: pageFieldDecoration(
-              context,
-            ).copyWith(labelText: nasehTranslate(context, 'كلمة المرور')),
+            onSubmitted: (_) {
+              if (valid) _submit();
+            },
           ),
         ErrorText(_error),
       ],

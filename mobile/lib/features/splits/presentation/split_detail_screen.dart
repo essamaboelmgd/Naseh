@@ -10,6 +10,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/platform/web_pages.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
@@ -23,7 +24,6 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/split_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../auth/application/session_controller.dart';
-import '../../soon/coming_soon_screen.dart';
 import 'split_detail_parts.dart';
 import '../../../core/localization/app_language.dart';
 
@@ -78,6 +78,17 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: splitShareUrl(split)));
     messenger.showSnackBar(const SnackBar(content: NasehText('اتنسخ الرابط.')));
+  }
+
+  Future<void> _share(SplitDetail split) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final opened = await openWhatsApp(
+      '${split.title}: ${splitShareUrl(split)}',
+    );
+    if (opened) return;
+    messenger.showSnackBar(
+      const SnackBar(content: NasehText('مقدرناش نفتح واتساب. جرّب تاني.')),
+    );
   }
 
   Future<void> _regenerate() async {
@@ -206,7 +217,7 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
                   NasehButton(
                     label: 'ابعت للكل على واتساب',
                     icon: Lucide.send,
-                    onPressed: () => SoonFeature.splitShare.open(context),
+                    onPressed: () => _share(split),
                   ),
                 ],
               ),

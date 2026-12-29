@@ -7,7 +7,7 @@ const english0 = <String, String>{
   'أرشف الحساب': 'Archive account',
   'ضيف يوم السداد من تعديل البيانات عشان نفكّرك.':
       'Add a payment day in Edit details so we can remind you.',
-  'أكل وطلبات': 'Food and orders',
+  'أكل وطلبات': 'Food and dining',
   'اعرف تقدر تصرف كام النهارده': 'Know how much you can spend today',
   'حط خطة لشهرك مرة واحدة، وناصح يقولك كل يوم المبلغ اللي تقدر تصرفه من غير ما تلمس الادخار.':
       'Set a monthly plan once, and Naseh tells you each day how much you can spend without touching your savings.',

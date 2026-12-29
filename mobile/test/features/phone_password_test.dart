@@ -253,7 +253,7 @@ void main() {
       _password,
     );
     await tester.pump();
-    await tester.tap(find.text('احفظ كلمة السر'));
+    await tester.tap(find.text('احفظ كلمة المرور'));
     await tester.pumpAndSettle();
     verify(() => auth.setPassword(_password)).called(1);
     expect(container.read(passwordOfferProvider), isFalse);

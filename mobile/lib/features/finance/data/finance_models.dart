@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_client.dart' show Json;
 import 'debt_models.dart';
 import 'goal_models.dart';
@@ -244,10 +245,10 @@ class AccountDetail {
 class Institution {
   const Institution({
     required this.code,
-    required this.name,
+    required String name,
     required this.kind,
     required this.currency,
-  });
+  }) : _name = name;
 
   factory Institution.fromJson(Json json) => Institution(
     code: json['code']! as String,
@@ -257,7 +258,9 @@ class Institution {
   );
 
   final String code;
-  final String name;
+  final String _name;
+
+  String get name => storedName(_name);
 
   /// Either [AccountKind.bank] or [AccountKind.wallet].
   final AccountKind kind;
@@ -267,10 +270,10 @@ class Institution {
 class CategoryRef {
   const CategoryRef({
     required this.id,
-    required this.name,
+    required String name,
     required this.icon,
     required this.tone,
-  });
+  }) : _name = name;
 
   factory CategoryRef.fromJson(Json json) => CategoryRef(
     id: json['id']! as String,
@@ -280,9 +283,11 @@ class CategoryRef {
   );
 
   final String id;
-  final String name;
+  final String _name;
   final String icon;
   final String tone;
+
+  String get name => storedName(_name);
 }
 
 class Category {

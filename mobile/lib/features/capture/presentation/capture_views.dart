@@ -275,7 +275,7 @@ class _IdleWaveform extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'مؤشر الصوت غير نشط',
+    label: nasehTranslate(context, 'مؤشر الصوت غير نشط'),
     child: ExcludeSemantics(
       child: SizedBox(
         height: 48,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
@@ -193,7 +194,10 @@ class GoalsOverview extends StatelessWidget {
               color: NasehColors.brand500,
               projectedFrom: _firstProjected(summary.series),
               height: 64,
-              semanticLabel: 'المدخرات آخر 6 شهور والجاية',
+              semanticLabel: nasehTranslate(
+                context,
+                'المدخرات آخر 6 شهور والجاية',
+              ),
             ),
           if (summary.plannedMonthly > 0)
             Text(

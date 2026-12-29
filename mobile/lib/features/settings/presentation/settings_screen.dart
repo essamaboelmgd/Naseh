@@ -303,7 +303,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final user = me.user;
     final biometric = ref.watch(_biometricStateProvider).value;
     final hidden = ref.watch(balanceVisibilityProvider).value;
-    final currency = currencies[user.currency] ?? user.currency;
+    final currency = storedName(currencies[user.currency] ?? user.currency);
     final english = user.locale == 'en';
     final subtitle = [
       if (user.salaryDay != null)

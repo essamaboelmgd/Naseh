@@ -494,7 +494,7 @@ class PlanShortcuts extends StatelessWidget {
                       child: NasehText(label, style: NasehType.bodyStrong),
                     ),
                     LucideIcon(
-                      Lucide.chevronLeft,
+                      forwardChevron(context),
                       size: 18,
                       color: NasehPalette.of(context).subtle,
                     ),

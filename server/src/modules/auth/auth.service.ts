@@ -16,7 +16,7 @@ import { createSignInLockout, lockoutKey } from './lockout.js';
 
 class InvalidCredentialsError extends AppError {
   constructor() {
-    super('UNAUTHENTICATED', 'Invalid sign-in credentials');
+    super('INVALID_CREDENTIALS', 'Invalid sign-in credentials');
   }
 }
 

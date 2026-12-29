@@ -79,7 +79,7 @@ class SalaryStep extends StatelessWidget {
       actions: [
         NasehButton(
           label: 'التالي',
-          icon: Lucide.chevronLeft,
+          icon: forwardChevron(context),
           onPressed: onNext,
         ),
       ],
