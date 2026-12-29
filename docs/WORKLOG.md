@@ -1,5 +1,9 @@
 # Naseh work log
 
+## 2026-12-29 · Claude · Release 0.1.13, offline work merged
+
+Owner go-ahead: `feat/offline-sync` merged into `main` and released (server, web, Android 0.1.13+13). No migration in it. The stock feed stays off.
+
 ## 2026-12-29 · Claude · The app works without a connection, daily prices, full review (branch `feat/offline-sync`)
 
 Owner request: record without a connection and upload alone when it returns; review the whole program, logic and UI/UX; prices that update daily without typing them; ask Codex about decisions. Not merged and not released.
