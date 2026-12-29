@@ -41,12 +41,25 @@ const schema = z
       .min(1)
       .optional()
       .or(z.literal('').transform(() => undefined)),
+    /** Closing prices of the Egyptian Exchange. Without it stock prices stay manual. */
+    EODHD_API_KEY: z
+      .string()
+      .trim()
+      .min(1)
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
     GROQ_TRANSCRIBE_MODEL: z
       .string()
       .regex(/^[a-zA-Z0-9._-]+$/)
       .default('whisper-large-v3-turbo'),
-    GROQ_CHAT_MODEL: z.string().regex(/^[a-zA-Z0-9._/-]+$/).default('openai/gpt-oss-120b'),
-    GROQ_VISION_MODEL: z.string().regex(/^[a-zA-Z0-9._/-]*$/).default('qwen/qwen3.8-27b'),
+    GROQ_CHAT_MODEL: z
+      .string()
+      .regex(/^[a-zA-Z0-9._/-]+$/)
+      .default('openai/gpt-oss-120b'),
+    GROQ_VISION_MODEL: z
+      .string()
+      .regex(/^[a-zA-Z0-9._/-]*$/)
+      .default('qwen/qwen3.8-27b'),
     TELEGRAM_BOT_TOKEN: z.string().trim().default(''),
     TELEGRAM_WEBHOOK_SECRET: z.string().trim().default(''),
     TELEGRAM_BOT_USERNAME: z.string().trim().default(''),

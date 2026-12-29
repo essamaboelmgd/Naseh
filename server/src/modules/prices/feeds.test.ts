@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCryptoFeed, createGoldFeed, goldPerGram } from './feeds.js';
+import { createCryptoFeed, createGoldFeed, createStockFeed, goldPerGram } from './feeds.js';
 
 const respond =
   (routes: Record<string, unknown>, status = 200): typeof fetch =>
@@ -49,5 +49,35 @@ describe('price feeds', () => {
       }),
     );
     await expect(feed.fetch()).rejects.toThrow();
+  });
+
+  it('records the closing price of every traded share, dated by the exchange', async () => {
+    const urls: string[] = [];
+    const feed = createStockFeed('test-key', (input) => {
+      urls.push(input instanceof Request ? input.url : input.toString());
+      return respond({
+        'https://eodhd.com': [
+          { code: 'COMI', date: '2026-12-28', close: 83.75, volume: 10 },
+          { code: 'halted', date: '2026-12-28', close: 0 },
+        ],
+      })(input);
+    });
+    expect(await feed.fetch()).toEqual([
+      {
+        kind: 'STOCK',
+        symbol: 'COMI',
+        price: 8_375n,
+        asOf: new Date('2026-12-28T12:30:00.000Z'),
+      },
+    ]);
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain('/eod-bulk-last-day/EGX?');
+  });
+
+  it('keeps the stock feed key out of the error', async () => {
+    const feed = createStockFeed('test-key', respond({}, 402));
+    const failure = await feed.fetch().catch((error: unknown) => error);
+    expect(String(failure)).toContain('402');
+    expect(String(failure)).not.toContain('test-key');
   });
 });

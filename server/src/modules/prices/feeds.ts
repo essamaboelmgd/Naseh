@@ -9,6 +9,7 @@ const GRAMS_PER_TROY_OUNCE = 31.1034768;
 
 const GOLD_URL = 'https://api.gold-api.com/price/XAU';
 const USD_RATES_URL = 'https://open.er-api.com/v6/latest/USD';
+const EGX_BULK_URL = 'https://eodhd.com/api/eod-bulk-last-day/EGX';
 const COINGECKO_URL = 'https://api.coingecko.com/api/v3/simple/price';
 
 /** Coin symbols the app quotes, mapped to CoinGecko ids. */
@@ -38,6 +39,10 @@ const ratesSchema = z.object({
 });
 const coinsSchema = z.record(z.string(), z.object({ egp: z.number().positive() }));
 
+const closesSchema = z.array(
+  z.object({ code: z.string().min(1), date: z.iso.date(), close: z.number().nonnegative() }),
+);
+
 const toPiastres = (pounds: number): bigint => BigInt(Math.round(pounds * 100));
 
 async function getJson(fetcher: Fetch, url: string): Promise<unknown> {
@@ -45,7 +50,8 @@ async function getJson(fetcher: Fetch, url: string): Promise<unknown> {
     headers: { accept: 'application/json' },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  // The query may carry an API key, so only the address reaches the log.
+  if (!response.ok) throw new Error(`${url.split('?')[0]} answered ${response.status}`);
   return response.json();
 }
 
@@ -90,6 +96,30 @@ export function createCryptoFeed(fetcher: Fetch = fetch): PriceFetcher {
           ? [{ kind: 'CRYPTO' as const, symbol, price: toPiastres(quote.egp), asOf }]
           : [];
       });
+    },
+  };
+}
+
+/** The Egyptian Exchange closes at 14:30 Cairo time, 12:30 UTC outside summer time. */
+const closingTime = (date: string) => new Date(`${date}T12:30:00.000Z`);
+
+/** Last closing price of every share on the Egyptian Exchange, in one request. */
+export function createStockFeed(apiKey: string, fetcher: Fetch = fetch): PriceFetcher {
+  return {
+    name: 'stock-feed',
+    async fetch(): Promise<QuoteInput[]> {
+      const query = new URLSearchParams({ api_token: apiKey, fmt: 'json' });
+      const closes = closesSchema.parse(
+        await getJson(fetcher, `${EGX_BULK_URL}?${query.toString()}`),
+      );
+      return closes
+        .filter((row) => row.close > 0)
+        .map((row) => ({
+          kind: 'STOCK' as const,
+          symbol: row.code.toUpperCase(),
+          price: toPiastres(row.close),
+          asOf: closingTime(row.date),
+        }));
     },
   };
 }
