@@ -10,7 +10,10 @@ import { passwordLogin, registerWithPassword } from './auth-methods-api';
 import { FactorPrompt } from './FactorPrompt';
 import { useCompleteSignIn } from './use-complete-sign-in';
 
+const MIN_IDENTIFIER_LENGTH = 6;
+const MAX_EMAIL_LENGTH = 254;
 const MIN_PASSWORD_LENGTH = 10;
+const MAX_PASSWORD_LENGTH = 128;
 
 const needsFactor = (error: unknown) => error instanceof ApiError && error.code === 'TOTP_REQUIRED';
 
@@ -48,6 +51,7 @@ function SignInForm() {
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
+        maxLength={MAX_EMAIL_LENGTH}
         value={identifier}
         onChange={(event) => setIdentifier(event.target.value)}
         required
@@ -68,7 +72,9 @@ function SignInForm() {
         size="lg"
         block
         loading={login.isPending}
-        disabled={!credentials.identifier || !password || login.isPending}
+        disabled={
+          credentials.identifier.length < MIN_IDENTIFIER_LENGTH || !password || login.isPending
+        }
       >
         {t('ادخل')}
       </Button>
@@ -126,6 +132,7 @@ function CreateAccountForm() {
         dir="ltr"
         autoComplete="email"
         placeholder="name@gmail.com"
+        maxLength={MAX_EMAIL_LENGTH}
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         error={problem(emailOk, 'اكتب إيميل صحيح، زي name@gmail.com.')}
@@ -136,6 +143,7 @@ function CreateAccountForm() {
         name="new-password"
         type="password"
         autoComplete="new-password"
+        maxLength={MAX_PASSWORD_LENGTH}
         hint={t('10 حروف أو أرقام على الأقل.')}
         value={password}
         onChange={(event) => setPassword(event.target.value)}

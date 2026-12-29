@@ -21,7 +21,7 @@ import { AdConsent } from '@/features/marketing/AdConsent';
 import { CONTACT_EMAIL } from '@/features/marketing/page-meta';
 import { usePublicPage } from '@/features/marketing/use-page-meta';
 import type { Locale } from '@/lib/i18n/translations';
-import { LandingLocale, useLandingText } from './landing-copy';
+import { LandingLocale, useLandingText, useWaitlistPath } from './landing-copy';
 import { LandingPlans } from './LandingPlans';
 import { useWaitlistFlag } from './use-waitlist-flag';
 import './landing.css';
@@ -95,11 +95,12 @@ function StoreLinks({ light = false }: { light?: boolean }) {
 }
 
 function WaitlistButton({ light = false }: { light?: boolean }) {
+  const waitlistPath = useWaitlistPath();
   const t = useLandingText();
   return (
     <Link
       className={`landing-waitlist-button ${light ? 'landing-waitlist-light' : ''}`}
-      to="/waitlist"
+      to={waitlistPath}
     >
       {t('انضم لقايمة الانتظار')}
     </Link>
@@ -115,6 +116,7 @@ function LandingNav({
   changeLocale: () => void;
   waitlist: boolean;
 }) {
+  const waitlistPath = useWaitlistPath();
   const t = useLandingText();
   return (
     <header className="landing-nav landing-wrap">
@@ -130,7 +132,7 @@ function LandingNav({
       </nav>
       <div className="landing-nav-actions">
         {waitlist ? (
-          <Link className="landing-dark-button" to="/waitlist">
+          <Link className="landing-dark-button" to={waitlistPath}>
             {t('انضم لقايمة الانتظار')}
           </Link>
         ) : (

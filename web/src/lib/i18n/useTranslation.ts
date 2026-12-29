@@ -1,10 +1,14 @@
 import { QueryClientContext, notifyManager } from '@tanstack/react-query';
-import { useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
 import type { Me } from '@/lib/api/client';
 import { translate, type Locale } from './translations';
 import { localizedDates } from './dates';
 
+/** The language a signed-out visitor picked; once signed in, the account's language wins. */
+export const GuestLocale = createContext<Locale>('ar');
+
 export function useTranslation() {
+  const guestLocale = useContext(GuestLocale);
   const client = useContext(QueryClientContext);
   const subscribe = useCallback(
     (listener: () => void) => {
@@ -17,10 +21,11 @@ export function useTranslation() {
     },
     [client],
   );
-  const snapshot = useCallback(
-    (): Locale => (client?.getQueryData<Me>(['me'])?.user.locale === 'en' ? 'en' : 'ar'),
-    [client],
-  );
+  const snapshot = useCallback((): Locale => {
+    const user = client?.getQueryData<Me>(['me'])?.user;
+    if (!user) return guestLocale;
+    return user.locale === 'en' ? 'en' : 'ar';
+  }, [client, guestLocale]);
   const locale = useSyncExternalStore(subscribe, snapshot, () => 'ar' as const);
   return useMemo(
     () => ({

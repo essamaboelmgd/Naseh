@@ -1,10 +1,10 @@
 import { Gift, MessageSquareText, Shield, Sparkles, Wallet } from 'lucide-react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
 import { BrandPanel } from '@/features/auth/BrandPanel';
 import { AdConsent } from '@/features/marketing/AdConsent';
 import { usePublicPage } from '@/features/marketing/use-page-meta';
-import { useTranslation } from '@/lib/i18n/useTranslation';
+import { GuestLocale, useTranslation } from '@/lib/i18n/useTranslation';
 import { useWaitlistMode } from './hooks';
 import { WaitlistForm } from './WaitlistForm';
 
@@ -17,14 +17,24 @@ const PERKS = [
 /** Sends visitors to sign-in once the app is open to everyone; until then, or if unsure, shows the list. */
 export function WaitlistRoute() {
   const { open, founderOffer } = useWaitlistMode();
-  return open ? <Navigate to="/signin" replace /> : <WaitlistPage founderOffer={founderOffer} />;
+  const [params] = useSearchParams();
+  if (open) return <Navigate to="/signin" replace />;
+  return (
+    <GuestLocale value={params.get('lang') === 'en' ? 'en' : 'ar'}>
+      <WaitlistPage founderOffer={founderOffer} />
+    </GuestLocale>
+  );
 }
 
 export function WaitlistPage({ founderOffer = false }: { founderOffer?: boolean }) {
-  const { t } = useTranslation();
+  const { t, locale, dir } = useTranslation();
   usePublicPage('waitlist');
   return (
-    <div className="min-h-dvh bg-bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div
+      lang={locale}
+      dir={dir}
+      className="min-h-dvh bg-bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+    >
       <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-8 px-4 py-6 sm:px-5 lg:max-w-none lg:items-center lg:px-6 lg:py-10">
         <div className="flex w-full max-w-[420px] flex-1 flex-col gap-8">
           <header className="flex items-center justify-between gap-4 py-3">
@@ -81,7 +91,7 @@ export function WaitlistPage({ founderOffer = false }: { founderOffer?: boolean 
         </footer>
       </main>
       <BrandPanel />
-      <AdConsent />
+      <AdConsent locale={locale} />
     </div>
   );
 }

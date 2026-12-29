@@ -184,3 +184,7 @@ export function useLandingText() {
   return (value: string) =>
     locale === 'en' ? (english[value] ?? translate(locale, value)) : value;
 }
+
+/** The waitlist address, keeping the language picked on this page. */
+export const useWaitlistPath = () =>
+  useContext(LandingLocale) === 'en' ? '/waitlist?lang=en' : '/waitlist';

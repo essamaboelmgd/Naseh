@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Check, Minus, Sparkles } from 'lucide-react';
-import { useLandingText } from './landing-copy';
+import { useLandingText, useWaitlistPath } from './landing-copy';
 import './landing-plans.css';
 
 type Billing = 'monthly' | 'yearly';
@@ -70,11 +70,12 @@ function FeatureList({ items, included }: { items: string[]; included: boolean }
 }
 
 function PlanAction({ waitlist, featured }: { waitlist: boolean; featured: boolean }) {
+  const waitlistPath = useWaitlistPath();
   const t = useLandingText();
   const className = `landing-plan-cta ${featured ? 'landing-plan-cta-light' : ''}`;
   if (waitlist) {
     return (
-      <Link className={className} to="/waitlist">
+      <Link className={className} to={waitlistPath}>
         {t('انضم لقايمة الانتظار')}
       </Link>
     );

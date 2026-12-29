@@ -13,13 +13,13 @@ vi.mock('@/lib/api/client', async (importOriginal) => ({
 
 const reply = (data: unknown) => Promise.resolve({ data, response: new Response() }) as never;
 
-function show(waitlist: boolean, founderOffer = true) {
+function show(waitlist: boolean, founderOffer = true, path = '/waitlist') {
   vi.mocked(api.getPublicLaunch).mockReturnValue(reply({ waitlist, founderOffer }));
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <MemoryRouter initialEntries={['/waitlist']}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/waitlist" element={<WaitlistRoute />} />
           <Route path="/signin" element={<p>sign-in page</p>} />
@@ -40,6 +40,14 @@ describe('waitlist page', () => {
     expect(
       await screen.findByText('أول 500 يسجلوا: 3 شهور بريميوم مجانًا + خصم 50% بعدها'),
     ).toBeInTheDocument();
+  });
+
+  it('keeps the English picked on the landing page', async () => {
+    show(true, true, '/waitlist?lang=en');
+    const title = await screen.findByRole('heading', {
+      name: 'Reserve your spot in Naseh before we open.',
+    });
+    expect(title.closest('[lang]')).toHaveAttribute('dir', 'ltr');
   });
 
   it('drops the offer once the 500 places are gone', async () => {

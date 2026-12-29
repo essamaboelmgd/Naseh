@@ -13,6 +13,8 @@ import 'credential_screen.dart';
 import 'phone_sign_in.dart';
 
 const minPasswordLength = 10;
+const _minIdentifierLength = 6;
+const _maxEmailLength = 254;
 
 /// Sign-in while SMS codes are off: the number or email with a password. A new
 /// account needs all three. In waitlist mode it only signs in, and people
@@ -65,7 +67,8 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
       ? isValidPhoneInput(_phone.text) &&
             isValidEmailInput(_email.text) &&
             _password.text.length >= minPasswordLength
-      : _identifier.text.trim().isNotEmpty && _password.text.isNotEmpty;
+      : _identifier.text.trim().length >= _minIdentifierLength &&
+            _password.text.isNotEmpty;
 
   /// The number for the waitlist form, when that is what was typed here.
   String get _typedPhone =>
@@ -155,8 +158,9 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
             textDirection: TextDirection.ltr,
             autocorrect: false,
             textInputAction: TextInputAction.next,
+            maxLength: _maxEmailLength,
             autofillHints: const [AutofillHints.email],
-            decoration: pageFieldDecoration(context),
+            decoration: pageFieldDecoration(context).copyWith(counterText: ''),
           ),
         ] else ...[
           const FieldLabel('رقم الموبايل أو الإيميل'),
@@ -168,8 +172,9 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
             textDirection: TextDirection.ltr,
             autocorrect: false,
             textInputAction: TextInputAction.next,
+            maxLength: _maxEmailLength,
             autofillHints: const [AutofillHints.username],
-            decoration: pageFieldDecoration(context),
+            decoration: pageFieldDecoration(context).copyWith(counterText: ''),
           ),
         ],
         const SizedBox(height: 16),
