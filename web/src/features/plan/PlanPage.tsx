@@ -39,7 +39,7 @@ export function PlanPage() {
           title={tr('خطتك المالية')}
           description={tr('بتتعمل لوحدها من مرتبك والتزاماتك')}
           deskDescription
-          className="max-lg:mb-3.5"
+          className="max-lg:mb-0"
           action={
             desktop && (
               <>
@@ -59,7 +59,7 @@ export function PlanPage() {
             type="button"
             aria-label={tr('عدّل الخطة')}
             onClick={edit}
-            className="mb-4 grid size-10 place-items-center rounded-full bg-bg-surface"
+            className="ms-auto mb-4 grid size-10 place-items-center rounded-full bg-bg-surface"
           >
             <Settings className="size-5" aria-hidden />
           </button>

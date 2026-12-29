@@ -17,7 +17,7 @@ import { formatAmount, formatUnitPrice } from '@/lib/format';
 import { CERTIFICATE_NOUN, countNoun } from '@/lib/plural';
 
 const COLUMNS =
-  'grid min-w-[680px] grid-cols-[minmax(180px,1.8fr)_minmax(74px,.75fr)_minmax(90px,1fr)_minmax(84px,.9fr)_minmax(90px,1fr)_minmax(74px,.8fr)] items-center gap-2 px-3.5';
+  'grid min-w-[530px] grid-cols-[minmax(120px,1.4fr)_minmax(76px,.8fr)_minmax(70px,.85fr)_minmax(70px,.85fr)_minmax(90px,1fr)_minmax(80px,.9fr)] items-center gap-1 px-2';
 
 const quantityText = (holding: Holding) =>
   holding.kind === 'CERTIFICATE' ? countNoun(1, CERTIFICATE_NOUN) : quantityLabel(holding);
@@ -27,7 +27,7 @@ function ProfitCell({ holding }: { holding: Holding }) {
   if (holding.kind === 'CERTIFICATE' && monthly) {
     return (
       <Badge tone="brand">
-        {say(`+ ${formatAmount(monthly)}/شهر`, `+ ${formatAmount(monthly)} per month`)}
+        {say(`+${formatAmount(monthly)}/شهر`, `+${formatAmount(monthly)}/mo`)}
       </Badge>
     );
   }
@@ -43,7 +43,7 @@ function Row({
   selected: boolean;
   onSelect: () => void;
 }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const Icon = KIND_ICON[holding.kind];
   const cost =
     holding.kind === 'CERTIFICATE' ? holding.certificate?.principal : holding.averageCost;
@@ -55,16 +55,16 @@ function Row({
         onClick={onSelect}
         className={cn(COLUMNS, 'w-full py-[13px] text-start hover:bg-bg-soft/40')}
       >
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="flex min-w-0 items-center gap-1.5">
           <AssetTile icon={Icon} tone={KIND_TONE[holding.kind]} />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-body-strong">{holdingTitle(holding)}</span>
-            <span className="truncate text-caption text-ink-600">
-              {tr(holdingSubtitle(holding))}
+            <span className="truncate text-body-strong">{holdingTitle(holding, locale)}</span>
+            <span className="line-clamp-2 text-caption text-ink-600">
+              {holdingSubtitle(holding, locale)}
             </span>
           </span>
         </span>
-        <span className="text-body">{quantityText(holding)}</span>
+        <span className="text-caption-medium">{quantityText(holding)}</span>
         <span className="tabular text-body text-ink-600">
           {cost == null
             ? '—'
@@ -78,7 +78,7 @@ function Row({
         <span className="tabular text-end text-body-strong whitespace-nowrap">
           {formatAmount(holding.value)} {tr('ج.م')}
         </span>
-        <span className="flex justify-end">
+        <span className="flex min-w-0 justify-end text-end [&>*]:max-w-full [&>*]:whitespace-normal">
           <ProfitCell holding={holding} />
         </span>
       </button>
@@ -99,7 +99,7 @@ export function HoldingsTable({
   const { t: tr } = useTranslation();
   return (
     <Card className="min-w-0 overflow-x-auto px-4 pt-4 pb-2">
-      <div className="min-w-[680px]">
+      <div className="min-w-[530px]">
         <div
           className={cn(COLUMNS, 'rounded-sm bg-bg-soft py-2.5 text-caption-medium text-ink-600')}
           aria-hidden

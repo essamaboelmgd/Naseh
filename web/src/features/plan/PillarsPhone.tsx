@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import type { FinancialPlan, HealthComponent } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatCount } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { SectionHeader } from '@/features/home/SectionHeader';
 import {
   COMPONENT_LABEL,
@@ -30,13 +31,17 @@ function Pillar({ component, wide }: { component: HealthComponent; wide: boolean
   return (
     <Card className={cn('flex flex-col gap-1.5 p-4', wide && 'col-span-2')}>
       <span className="flex items-center justify-between gap-2">
-        <span className="text-caption-medium text-ink-600">{tr(COMPONENT_LABEL[component.key])}</span>
+        <span className="text-caption-medium text-ink-600">
+          {tr(COMPONENT_LABEL[component.key])}
+        </span>
         {createElement(PILLAR_ICON[component.key], {
           className: cn('size-4', STATUS_TEXT[component.status]),
           'aria-hidden': true,
         })}
       </span>
-      <span className="tabular text-number-l">{componentValue(component, locale)}</span>
+      <span className="tabular text-number-l max-lg:text-[22px]">
+        {componentValue(component, locale)}
+      </span>
       <span className={cn('text-caption', STATUS_TEXT[component.status])}>
         {component.status === 'GOOD'
           ? `${tr('الهدف')} ${componentTarget(component, locale)} ✓`
@@ -47,13 +52,15 @@ function Pillar({ component, wide }: { component: HealthComponent; wide: boolean
 }
 
 export function PillarsPhone({ components: all }: { components: HealthComponent[] }) {
-  const { t: tr } = useTranslation();
   const components = all.filter(
     (component) => component.key !== 'BUDGET_ADHERENCE' || component.status !== 'UNKNOWN',
   );
   return (
     <section className="flex flex-col gap-3 lg:hidden">
-      <SectionHeader title={tr('الأعمدة الأربعة')} action={null} />
+      <SectionHeader
+        title={say('أعمدة صحتك المالية', 'What your score is built on')}
+        action={null}
+      />
       <div className="grid grid-cols-2 gap-3">
         {components.map((component, index) => (
           <Pillar

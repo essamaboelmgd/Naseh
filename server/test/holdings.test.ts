@@ -551,6 +551,14 @@ describe('listing and summary', () => {
     const { body } = await m.auth(http.get('/v1/holdings')).expect(200);
     expect(body.summary.pricesStale).toBe(true);
   });
+
+  it('counts what was paid for a holding that has no price yet', async () => {
+    const { m } = await setup();
+    await m.holding(stock());
+    await m.holding(certificate());
+    const { body } = await m.auth(http.get('/v1/holdings')).expect(200);
+    expect(body.summary).toMatchObject({ invested: 5_000_000 + 288_000, profitBp: 0 });
+  });
 });
 
 describe('editing and deleting', () => {

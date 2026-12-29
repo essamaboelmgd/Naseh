@@ -70,7 +70,7 @@ export function NetWorthPage() {
           </p>
         )}
         {desktop ? (
-          <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)_minmax(0,360px)] xl:grid-cols-[400px_minmax(0,1fr)_400px]">
+          <div className="grid items-stretch gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,320px)_minmax(0,1.3fr)_minmax(0,1fr)]">
             <AllocationDonut slices={donutSlices(data.allocation)} assetsTotal={data.assetsTotal} />
             <AssetsPanel rows={rows} />
             <LiabilitiesPanel liabilities={data.liabilities} currency={data.currency} />

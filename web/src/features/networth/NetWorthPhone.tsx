@@ -54,7 +54,7 @@ export function AssetsPhone({ rows, onAdd }: { rows: readonly AssetRow[]; onAdd:
                 className="relative block h-1.5 overflow-hidden rounded-pill bg-bg-soft"
               >
                 <span
-                  className="absolute inset-y-0 end-0 rounded-pill"
+                  className="absolute inset-y-0 start-0 rounded-pill"
                   style={{
                     width: `${row.shareBp / 100}%`,
                     backgroundColor: classColor(row.assetClass),

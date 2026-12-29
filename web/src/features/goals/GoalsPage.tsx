@@ -57,7 +57,7 @@ export function GoalsPage() {
           title={tr('أهدافك')}
           description={description}
           deskDescription
-          className="max-lg:mb-3.5"
+          className="max-lg:mb-0"
           action={
             desktop && (
               <>
@@ -82,7 +82,7 @@ export function GoalsPage() {
             type="button"
             aria-label={tr('هدف جديد')}
             onClick={add}
-            className="mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
+            className="ms-auto mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
             <Plus className="size-5" aria-hidden />
           </button>

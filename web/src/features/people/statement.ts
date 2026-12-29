@@ -29,7 +29,7 @@ export interface StatementRow {
 
 /** "500 عليه" when the person owes the user, "200 له" the other way round. */
 export function formatBalance(value: number) {
-  if (value === 0) return say('متساوي', 'Settled');
+  if (value === 0) return say('خلصان', 'Settled');
   return say(
     `${formatAmount(Math.abs(value))} ${value > 0 ? 'عليه' : 'له'}`,
     `${formatAmount(Math.abs(value))} ${value > 0 ? 'owed to you' : 'you owe'}`,

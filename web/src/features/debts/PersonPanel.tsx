@@ -249,7 +249,7 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
         to={`/people/${person.id}`}
         className="self-start text-caption-medium text-brand-600 hover:underline"
       >
-        {tr('ديون')} {person.name} {tr('وإدارتها')}
+        {say(`ديون ${person.name} وإدارتها`, `Manage debts with ${person.name}`)}
       </Link>
 
       {paying && target && (

@@ -43,7 +43,7 @@ export function BudgetsPage() {
           title={tr('الميزانيات')}
           description={list.length > 0 ? period.line : tr('حدّد سقف لكل فئة وشوف فاضل كام.')}
           deskDescription
-          className="max-lg:mb-3.5"
+          className="max-lg:mb-0"
           action={
             desktop && (
               <Button icon={<Plus />} onClick={add}>
@@ -57,7 +57,7 @@ export function BudgetsPage() {
             type="button"
             aria-label={tr('ميزانية جديدة')}
             onClick={add}
-            className="mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
+            className="ms-auto mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
             <Plus className="size-5" aria-hidden />
           </button>
@@ -81,7 +81,7 @@ export function BudgetsPage() {
                 <BudgetCard key={budget.id} budget={budget} />
               ))}
             </div>
-            <div className="grid gap-5 xl:grid-cols-2">
+            <div className="grid items-start gap-5 xl:grid-cols-2">
               <SpendDonut dashboard={dashboard.data} month={period.month} />
               <AdvisorSoon />
             </div>

@@ -43,7 +43,7 @@ export function RecurringRow({ item }: { item: Recurring }) {
             )}
           >
             {finished
-              ? tr('خلص')
+              ? say('خلص', 'Done')
               : `${dueLabel(item.daysUntilDue, uiLocale)} · ${dates.key(item.nextDueDate)}`}
           </span>
         </div>

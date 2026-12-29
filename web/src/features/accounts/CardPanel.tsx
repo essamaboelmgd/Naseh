@@ -7,6 +7,7 @@ import { dueLabel } from '@/features/recurring/recurring-labels';
 import type { Account } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 import { useBalancesHidden } from '@/features/settings/preferences';
+import { say } from '@/lib/i18n/ui-text';
 
 interface CardPanelProps {
   account: Account;
@@ -54,7 +55,7 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
             />
           </div>
           <span className="text-caption text-ink-600">
-            {tr('مستخدم')} {formatCount(utilization)}% {tr('من الحد')}
+            {say(`مستخدم ${formatCount(utilization)}% من الحد`, `Used ${formatCount(utilization)}% of the limit`)}
           </span>
         </div>
       )}

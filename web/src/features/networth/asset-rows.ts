@@ -38,7 +38,7 @@ const HREF: Record<AssetClass, string> = {
 const MAX_NAMES = 3;
 
 const names = (holdings: readonly Holding[]) =>
-  holdings.slice(0, MAX_NAMES).map(holdingTitle).join(' · ');
+  holdings.slice(0, MAX_NAMES).map((holding) => holdingTitle(holding)).join(' · ');
 
 const dayChange = (holdings: readonly Holding[]): RowBadge => {
   const [only] = holdings;
@@ -59,7 +59,9 @@ function goldRow(
       ? `${translate(locale, 'عيار')} ${only.karat} · ${formatAmount(only.pricePerGram)} ${translate(locale, 'للجرام')}`
       : held.length > 1
         ? `${translate(locale, 'عيارات')} ${held.map((karat) => karat.karat).join(` ${say('و', 'and')}`)}`
-        : translate(locale, 'جنيهات دهب');
+        : held.length === 1 && only
+          ? `${translate(locale, 'عيار')} ${only.karat}`
+          : '';
   const week = gold?.weekChangeBp;
   return {
     title: `${translate(locale, 'دهب')} · ${formatQuantity(grams)} ${translate(locale, 'جرام')}`,

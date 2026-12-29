@@ -655,7 +655,6 @@ const copy = `
 المبلغ المتوقع (اختياري)|Expected amount (optional)
 مهم|Important
 تغيير النوع أو الميعاد أو المبلغ أو العملة هيفك الحجز.|Changing the type, date, amount, or currency releases the reservation.
-الأعمدة الأربعة|The four pillars
 مصاريفك بتتسجل لوحدها،|Your expenses are recorded automatically,
 وانت مطمّن.|with peace of mind.
 على أندرويد، ناصح بيقرا رسايل البنك والمحفظة، وبيقولك كل يوم تقدر تصرف كام من غير ما تكتب حاجة.|On Android, Naseh reads bank and wallet messages and helps you see what you can spend each day.

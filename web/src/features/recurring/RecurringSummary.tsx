@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn';
 import { SUBSCRIPTION_NOUN, countNoun } from '@/lib/plural';
 import { dueLabel } from './recurring-labels';
 import { HOME_CURRENCY, paidNote } from './recurring-totals';
+import { say } from '@/lib/i18n/ui-text';
 
 function subscriptionsOf(items: readonly Recurring[]) {
   const active = items.filter(
@@ -39,7 +40,7 @@ export function RecurringSummary({
   const subscriptions = subscriptionsOf(items);
   return (
     <StatGrid>
-      <StatPanel label={`${tr('التزامات')} ${month}`} note={tr('تقريبًا')}>
+      <StatPanel label={say(`التزامات ${month}`, `${month} commitments`)} note={tr('تقريبًا')}>
         <Money value={summary.monthlyTotal} size="l" className="gap-1.5" />
       </StatPanel>
       <StatPanel

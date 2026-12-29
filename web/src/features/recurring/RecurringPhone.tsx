@@ -34,7 +34,7 @@ export function RecurringHero({
     <Card className="flex flex-col items-start gap-2.5 p-[18px]">
       <div className="flex w-full items-center justify-between gap-3">
         <p className="text-body text-ink-600">
-          {tr('هتدفع')} {month} {tr('تقريبًا')}
+          {say(`هتدفع ${month} تقريبًا`, `${month} payments (approx.)`)}
         </p>
         {soon > 0 && (
           <Badge tone="warning" className="gap-1">

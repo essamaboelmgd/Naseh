@@ -14,6 +14,7 @@ import { MutationError } from '@/features/finance/MutationError';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { messageFor } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
 import { BudgetBar } from './BudgetBar';
 import { BudgetDialog } from './BudgetDialog';
@@ -96,7 +97,7 @@ export function BudgetDetailPage() {
                 <div className="flex flex-col gap-1">
                   <h1 className="text-h2">{budget.name}</h1>
                   <span className="text-caption text-ink-600">
-                    {tr(PERIOD_LABEL[budget.period])} · {tr('من')}{' '}
+                    {tr(PERIOD_LABEL[budget.period])} · {say('من', 'from')}{' '}
                     {dates.shortDate(budget.range.start)} ·{' '}
                     {daysLeftLabel(budget.daysLeft, uiLocale)}
                   </span>

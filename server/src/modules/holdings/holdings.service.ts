@@ -294,9 +294,10 @@ function presentYield(row: HoldingYield) {
 
 function summarize(holdings: PresentedHolding[]) {
   const open = holdings.filter((holding) => !holding.closed);
-  const withCost = open.filter((holding) => holding.costBasis !== null && holding.profit !== null);
-  const invested = withCost.reduce((sum, holding) => addValuations(sum, holding.costBasis ?? 0), 0);
-  const profit = withCost.reduce((sum, holding) => addValuations(sum, holding.profit ?? 0), 0);
+  const costOf = (rows: PresentedHolding[]) =>
+    rows.reduce((sum, holding) => addValuations(sum, holding.costBasis ?? 0), 0);
+  const measured = open.filter((holding) => holding.costBasis !== null && holding.profit !== null);
+  const profit = measured.reduce((sum, holding) => addValuations(sum, holding.profit ?? 0), 0);
   const kinds = new Map<string, { count: number; value: number }>();
   for (const holding of open) {
     const entry = kinds.get(holding.kind) ?? { count: 0, value: 0 };
@@ -308,9 +309,9 @@ function summarize(holdings: PresentedHolding[]) {
   return {
     count: open.length,
     value: open.reduce((sum, holding) => addValuations(sum, holding.value), 0),
-    invested,
+    invested: costOf(open),
     profit,
-    profitBp: ratioBp(BigInt(profit), BigInt(invested)),
+    profitBp: ratioBp(BigInt(profit), BigInt(costOf(measured))),
     realizedProfit: holdings.reduce(
       (sum, holding) => addValuations(sum, holding.realizedProfit),
       0,

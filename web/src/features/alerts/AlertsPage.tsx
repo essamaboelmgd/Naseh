@@ -41,16 +41,16 @@ function AlertRow({
           `Current price: ${formatAmount(alert.currentPrice)} EGP`,
         );
   return (
-    <li className="flex min-w-0 items-center gap-3 py-3.5">
+    <li className="flex min-w-0 flex-wrap items-center gap-3 py-3.5">
       <AssetTile icon={Bell} tone={alert.status === 'TRIGGERED' ? 'amber' : 'green'} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-body-strong">{alertTitle(alert)}</span>
+      <div className="flex min-w-0 flex-1 basis-[calc(100%-4rem)] flex-col sm:basis-auto">
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="text-body-strong">{alertTitle(alert)}</span>
           <Badge tone={alert.status === 'TRIGGERED' ? 'warning' : 'neutral'}>
             {tr(STATUS_LABEL[alert.status])}
           </Badge>
         </span>
-        <span className="truncate text-caption text-ink-600">
+        <span className="text-caption text-ink-600">
           {[alertSentence(alert), price].filter(Boolean).join(' · ')}
         </span>
       </div>
@@ -58,7 +58,7 @@ function AlertRow({
         type="button"
         aria-label={say(`عدّل تنبيه ${alertTitle(alert)}`, `Edit alert ${alertTitle(alert)}`)}
         onClick={onEdit}
-        className="grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-ink-900"
+        className="grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-ink-900 max-sm:ms-auto"
       >
         <Pencil className="size-4" aria-hidden />
       </button>

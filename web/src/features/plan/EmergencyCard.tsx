@@ -30,7 +30,7 @@ export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
       aria-label={tr('صندوق الطوارئ')}
       className="flex min-w-0 flex-col gap-3 rounded-md bg-accent-50 p-6"
     >
-      <span className="grid size-10 place-items-center self-start rounded-full bg-white">
+      <span className="grid size-10 place-items-center self-start rounded-full bg-bg-surface text-ink-900">
         <Shield className="size-5" aria-hidden />
       </span>
       <h2 className="text-h3">
@@ -47,7 +47,7 @@ export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
           )}
         </span>
       </p>
-      <div className="h-2 overflow-hidden rounded-pill bg-white">
+      <div className="h-2 overflow-hidden rounded-pill bg-bg-surface">
         <div className="h-full rounded-pill bg-accent-500" style={{ width: `${width}%` }} />
       </div>
       <p className="text-caption">{advice}</p>

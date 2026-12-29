@@ -63,7 +63,7 @@ export function HealthCard({ health }: { health: HealthScore }) {
             </Badge>
           )}
         </div>
-        <p className="tabular flex items-baseline gap-2 max-lg:justify-end">
+        <p className="tabular flex items-baseline gap-2">
           <bdi dir="ltr" className="flex items-baseline gap-2">
             <span className="text-number-xl max-lg:text-[48px]">
               {score === null ? '—' : formatCount(score)}
@@ -76,7 +76,7 @@ export function HealthCard({ health }: { health: HealthScore }) {
         </p>
         {health.labelText && (
           <p className="hidden text-h3 lg:block">
-            {tr('صحتك المالية')} {health.labelText}
+            {tr('صحتك المالية')}: {health.labelText}
           </p>
         )}
         {note && <p className="hidden text-caption text-ink-400 lg:block">{note}</p>}

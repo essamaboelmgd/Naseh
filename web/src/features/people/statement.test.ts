@@ -53,7 +53,7 @@ describe('person statement', () => {
   });
 
   it('says who owes whom in the balance', () => {
-    expect(formatBalance(0)).toBe('متساوي');
+    expect(formatBalance(0)).toBe('خلصان');
     expect(formatBalance(30_000)).toMatch(/عليه$/);
     expect(formatBalance(-30_000)).toMatch(/له$/);
   });

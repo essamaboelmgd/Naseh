@@ -15,6 +15,7 @@ import { messageFor, type Category } from '@/lib/api/client';
 import { joinDetails } from '@/lib/format';
 import { TRANSACTION_NOUN, countNoun } from '@/lib/plural';
 import { useCompleteReview, useDailyReview, type DailyReview } from './notifications-api';
+import { reviewAmount } from './review-amount';
 
 const dayLabel = (date: string, english: boolean) => {
   const day = new Date(`${date}T12:00:00Z`);
@@ -99,7 +100,7 @@ export function DailyReviewPage() {
                     ])}
                   </span>
                 </span>
-                <Money value={item.amount} currency={item.currency} />
+                <Money value={reviewAmount(item)} currency={item.currency} signed={item.type !== 'TRANSFER'} inline />
               </Link>
             ))
           ) : (

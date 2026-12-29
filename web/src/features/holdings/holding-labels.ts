@@ -132,5 +132,5 @@ export function holdingSubtitle(holding: Holding, locale: Locale = 'ar') {
   return translate(locale, KIND_LABEL[holding.kind]);
 }
 
-export const holdingTitle = (holding: Holding) =>
-  holding.name ?? holding.symbol ?? KIND_LABEL[holding.kind];
+export const holdingTitle = (holding: Holding, locale: Locale = 'ar') =>
+  holding.name ?? holding.symbol ?? translate(locale, KIND_LABEL[holding.kind]);

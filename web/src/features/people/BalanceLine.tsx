@@ -9,7 +9,7 @@ type Line = Pick<DebtBalance, 'net' | 'currency'>;
 /** «ليك 500» or «عليك 300», one line per currency. */
 export function BalanceLine({ net, currency }: Line) {
   const { t: tr } = useTranslation();
-  if (net === 0) return <span className="text-caption text-ink-600">{tr('متساوي')}</span>;
+  if (net === 0) return <span className="text-caption text-ink-600">{tr('خلصان')}</span>;
   const direction = net > 0 ? 'LENT' : 'BORROWED';
   return (
     <span className="flex items-baseline gap-2">

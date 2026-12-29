@@ -142,7 +142,7 @@ function TradeRow({ trade, holding }: { trade: HoldingTrade; holding: Holding })
 }
 
 export function HoldingDetailPage() {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale: uiLocale } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const detail = useHolding(id);
@@ -206,12 +206,12 @@ export function HoldingDetailPage() {
         main={
           <>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-h2 sm:text-h1">{holdingTitle(holding)}</h1>
+              <h1 className="text-h2 sm:text-h1">{holdingTitle(holding, uiLocale)}</h1>
               <Badge tone="neutral">{tr(KIND_LABEL[holding.kind])}</Badge>
               {holding.closed && <Badge tone="warning">{tr('مقفول')}</Badge>}
             </div>
             <section className="flex flex-col gap-2 rounded-lg bg-ink-900 p-6 text-white">
-              <p className="text-caption-medium text-white/70">{tr(holdingSubtitle(holding))}</p>
+              <p className="text-caption-medium text-white/70">{holdingSubtitle(holding, uiLocale)}</p>
               <Money value={holding.value} size="xl" className="[&_span]:text-white" />
               <div className="flex items-center gap-2">
                 <ChangeBadge bp={holding.profitBp} icon />

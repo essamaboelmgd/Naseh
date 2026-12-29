@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import { useBalanceFormatter, useBalancesHidden } from '@/features/settings/preferences';
 import { AccountTile } from './AccountTile';
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { creditUsedText } from './credit-used-text';
 
 export function AccountCard({ account }: { account: Account }) {
   return account.kind === 'CREDIT_CARD' ? (
@@ -34,9 +35,7 @@ function CreditTile({ account }: { account: Account }) {
         <CreditCard className="size-5 shrink-0" aria-hidden />
       </span>
       <span className="text-caption text-ink-400">
-        {account.creditLimit === null
-          ? `${tr('مستخدم')} ${balance(owed)}`
-          : `${tr('مستخدم')} ${balance(owed)} ${tr('من')} ${balance(account.creditLimit)}`}
+        {creditUsedText(owed, account.creditLimit, balance)}
         {account.archived && ` · ${tr('مؤرشف')}`}
       </span>
       {account.creditLimit !== null && !hidden && (

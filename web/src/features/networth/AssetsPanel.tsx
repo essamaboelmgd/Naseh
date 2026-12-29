@@ -42,7 +42,7 @@ export function AssetsPanel({ rows }: { rows: readonly AssetRow[] }) {
             <span className="truncate text-body-strong">{row.title}</span>
             <span className="truncate text-caption text-ink-600">{row.subtitle}</span>
           </span>
-          <span className="flex flex-col items-start gap-1">
+          <span className="flex flex-col items-end gap-1">
             <Money value={row.total} size="s" privateBalance />
             <RowBadge badge={row.badge} />
           </span>

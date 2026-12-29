@@ -27,7 +27,7 @@ export function DailyFlowChart({
   daily: readonly DailyEntry[];
   currency: string;
 }) {
-  const { t, dates } = useTranslation();
+  const { t, dates, dir } = useTranslation();
   const [active, setActive] = useState<number | null>(null);
   if (daily.length === 0) return null;
 
@@ -139,7 +139,7 @@ export function DailyFlowChart({
         {active !== null && <div
           aria-live="polite"
           data-testid="daily-flow-readout"
-          dir="rtl"
+          dir={dir}
           className="pointer-events-none absolute z-10 w-[min(220px,calc(100%-16px))] rounded-md border border-line-default bg-bg-surface/95 p-3 shadow-float backdrop-blur-sm"
           style={{
             left: `clamp(110px, ${left}%, calc(100% - 110px))`,

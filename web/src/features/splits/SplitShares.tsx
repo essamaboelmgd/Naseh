@@ -70,6 +70,7 @@ export function SplitShares({
                     </Link>
                   )}
                 </span>
+                <Money value={participant.share} currency={split.currency} size="s" />
               </span>
               {canSettle && (
                 <Button
@@ -83,7 +84,6 @@ export function SplitShares({
                   {tr('سجّل إنه دفع')}
                 </Button>
               )}
-              <Money value={participant.share} currency={split.currency} size="s" />
             </li>
           );
         })}

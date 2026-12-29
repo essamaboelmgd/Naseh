@@ -289,7 +289,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
               className="hidden h-11 w-[min(24vw,280px)] items-center gap-2 rounded-sm border border-line-default bg-bg-surface px-3 text-caption text-ink-400 md:flex"
             >
               <Search className="size-4" />
-              <span className="flex-1">{t('دوّر على أي حاجة')}</span>
+              <span className="min-w-0 flex-1 truncate">{t('دوّر على أي حاجة')}</span>
               <kbd className="rounded border border-line-default px-1">Ctrl K</kbd>
             </Link>
             {onRecord && <NotificationBell className={circle} />}
