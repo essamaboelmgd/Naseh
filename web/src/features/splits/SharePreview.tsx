@@ -17,10 +17,10 @@ export function SharePreview({ preview, participants, pending = false }: SharePr
   return (
     <Card
       className="flex flex-col gap-4 p-5"
-      aria-label="معاينة الأنصبة"
+      aria-label={tr('معاينة الأنصبة')}
       aria-busy={pending || undefined}
     >
-      <h2 className="text-h3">معاينة الأنصبة</h2>
+      <h2 className="text-h3">{tr('معاينة الأنصبة')}</h2>
       <ul className="flex flex-col divide-y divide-line-default">
         {participants.map(({ key, name }) => (
           <li key={key} className="flex items-center justify-between py-2.5">
@@ -38,7 +38,7 @@ export function SharePreview({ preview, participants, pending = false }: SharePr
         </div>
         {preview && preview.taxAmount > 0 && (
           <div className="flex justify-between">
-            <dt>الضريبة</dt>
+            <dt>{tr('الضريبة')}</dt>
             <dd>
               <Money value={preview.taxAmount} />
             </dd>
@@ -46,7 +46,7 @@ export function SharePreview({ preview, participants, pending = false }: SharePr
         )}
         {preview && preview.serviceAmount > 0 && (
           <div className="flex justify-between">
-            <dt>الخدمة</dt>
+            <dt>{tr('الخدمة')}</dt>
             <dd>
               <Money value={preview.serviceAmount} />
             </dd>

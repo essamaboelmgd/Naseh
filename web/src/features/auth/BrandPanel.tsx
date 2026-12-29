@@ -42,7 +42,7 @@ export function BrandPanel() {
           <div dir="rtl" className={`${floating} top-[90px] left-9 w-[250px] text-ink-900`}>
             <p className="flex items-center gap-1.5 text-micro text-ink-600">
               <MessageSquareText className="size-3.5" />
-              رسالة من CIB · دلوقتي
+              {tr('رسالة من CIB · دلوقتي')}
             </p>
             <p dir="ltr" className="text-caption-medium">
               Card 7713 charged EGP 185.00 at TALABAT
@@ -55,7 +55,7 @@ export function BrandPanel() {
             <span className="grid size-6 place-items-center rounded-full bg-brand-500">
               <Check className="size-3.5" strokeWidth={3} />
             </span>
-            <span className="text-body-strong">اتسجلت: طلبات · 185 ج.م</span>
+            <span className="text-body-strong">{tr('اتسجلت: طلبات · 185 ج.م')}</span>
             <span className="text-caption-medium text-brand-400">{tr('تراجع')}</span>
           </div>
           <div
@@ -65,7 +65,7 @@ export function BrandPanel() {
             <p className="text-caption-medium text-ink-600">{tr('تقدر تصرف النهارده')}</p>
             <p className="flex items-end gap-1">
               <span className="text-number-l">420</span>
-              <span className="text-caption-medium text-ink-600">ج.م</span>
+              <span className="text-caption-medium text-ink-600">{tr('ج.م')}</span>
             </p>
             <span className="h-1.5 rounded-pill bg-bg-soft">
               <span className="block h-full w-[70%] rounded-pill bg-brand-500" />

@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Card } from '@/components/ui/Card';
 import { formatSigned, transactionTitle } from '@/features/finance/labels';
 import type { DayTotals, Transaction } from '@/lib/api/client';
@@ -40,7 +41,10 @@ export function TransactionDays({
                     <input
                       type="checkbox"
                       className="size-5 shrink-0 accent-brand-500"
-                      aria-label={`اختار ${transactionTitle(transaction)}`}
+                      aria-label={say(
+                        `اختار ${transactionTitle(transaction)}`,
+                        `Select ${transactionTitle(transaction)}`,
+                      )}
                       checked={picked.has(transaction.id)}
                       onChange={() => {
                         onPick(transaction);

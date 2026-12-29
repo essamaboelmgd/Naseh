@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -56,7 +57,7 @@ export function ParticipantsEditor({
             ) : (
               <button
                 type="button"
-                aria-label={`شيل ${participant.name}`}
+                aria-label={say(`شيل ${participant.name}`, `Remove ${participant.name}`)}
                 onClick={() => {
                   onRemove(participant.key);
                 }}
@@ -93,7 +94,7 @@ export function ParticipantsEditor({
           icon={<Plus className="size-4" />}
           disabled={draft.name.trim() === ''}
         >
-          ضيف
+          {tr('ضيف')}
         </Button>
       </form>
       {error && (

@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -27,7 +28,12 @@ export function OrganizerReminderDialog({
       !item.dueAt ||
       time > Date.parse(item.dueAt)
     ) {
-      setError('اختار وقت في المستقبل، قبل الميعاد أو وقت الميعاد نفسه.');
+      setError(
+        say(
+          'اختار وقت في المستقبل، قبل الميعاد أو وقت الميعاد نفسه.',
+          'Choose a future time no later than the due time.',
+        ),
+      );
       return;
     }
     reminder.mutate(
@@ -72,7 +78,11 @@ export function OrganizerReminderDialog({
         }}
       >
         <p className="text-body text-ink-600">
-          {item.dueAt && `ميعادك ${formatDate(item.dueAt)} · ${formatTime(item.dueAt)}`}
+          {item.dueAt &&
+            say(
+              `ميعادك ${formatDate(item.dueAt)} · ${formatTime(item.dueAt)}`,
+              `Due ${formatDate(item.dueAt)} · ${formatTime(item.dueAt)}`,
+            )}
         </p>
         <Input
           label={tr('وقت التذكير')}

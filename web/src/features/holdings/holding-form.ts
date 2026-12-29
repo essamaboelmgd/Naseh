@@ -8,6 +8,7 @@ import type {
 } from '@/lib/api/client';
 import { toDateKey } from '@/lib/date-key';
 import { parsePounds, toPoundsText } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
 type Payout = NonNullable<CertificateTerms>['payoutFrequency'];
 
@@ -138,42 +139,62 @@ export function validateHolding(state: HoldingFormState, editing = false): Holdi
   const errors: HoldingFormErrors = {};
   const { kind } = state;
   const needsName = kind === 'CERTIFICATE' || kind === 'REAL_ESTATE' || kind === 'OTHER';
-  if (needsName && state.name.trim().length < 2) errors.name = 'اكتب اسم للأصل.';
+  if (needsName && state.name.trim().length < 2)
+    errors.name = say('اكتب اسم للأصل.', 'Enter an asset name.');
   if (
     (kind === 'STOCK' || kind === 'CRYPTO') &&
     !editing &&
     !/^[A-Za-z0-9.-]{1,12}$/.test(state.symbol.trim())
   ) {
-    errors.symbol = 'اكتب رمز السهم بالإنجليزي، زي COMI.';
+    errors.symbol = say(
+      'اكتب رمز السهم بالإنجليزي، زي COMI.',
+      'Enter the ticker in English, such as COMI.',
+    );
   }
   if (hasQuantity(kind)) {
     if (parseQuantity(state.quantity, quantityDecimals(kind, state.goldForm)) === null) {
       errors.quantity = quantityHint(kind, state.goldForm);
     }
-    if (parseCost(state.cost, true) === null) errors.cost = 'اكتب مبلغ، أو صفر لو هدية.';
+    if (parseCost(state.cost, true) === null)
+      errors.cost = say('اكتب مبلغ، أو صفر لو هدية.', 'Enter an amount, or zero for a gift.');
   }
   if (kind === 'CERTIFICATE') {
-    if (parseCost(state.principal) === null) errors.principal = 'اكتب مبلغ أكبر من صفر.';
-    if (parseRateBp(state.ratePercent) === null) errors.ratePercent = 'اكتب نسبة العائد، زي 27.';
-    if (!state.startDate) errors.startDate = 'اختار تاريخ البداية.';
-    if (!state.endDate) errors.endDate = 'اختار تاريخ الاستحقاق.';
-    else if (state.endDate <= state.startDate) errors.endDate = 'لازم يكون بعد تاريخ البداية.';
+    if (parseCost(state.principal) === null)
+      errors.principal = say('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.');
+    if (parseRateBp(state.ratePercent) === null)
+      errors.ratePercent = say('اكتب نسبة العائد، زي 27.', 'Enter the yield rate, such as 27.');
+    if (!state.startDate) errors.startDate = say('اختار تاريخ البداية.', 'Select a start date.');
+    if (!state.endDate) errors.endDate = say('اختار تاريخ الاستحقاق.', 'Select a maturity date.');
+    else if (state.endDate <= state.startDate)
+      errors.endDate = say('لازم يكون بعد تاريخ البداية.', 'It must be after the start date.');
   }
   if (kind === 'REAL_ESTATE' || kind === 'OTHER') {
-    if (parseCost(state.manualValue) === null) errors.manualValue = 'اكتب قيمته دلوقتي.';
+    if (parseCost(state.manualValue) === null)
+      errors.manualValue = say('اكتب قيمته دلوقتي.', 'Enter its current value.');
     if (state.cost.trim() !== '' && parseCost(state.cost, true) === null) {
-      errors.cost = 'اكتب مبلغ أو سيبه فاضي.';
+      errors.cost = say('اكتب مبلغ أو سيبه فاضي.', 'Enter an amount or leave this blank.');
     }
   }
   return errors;
 }
 
 export function quantityHint(kind: Holding['kind'], goldForm: 'GRAMS' | 'POUND') {
-  if (kind === 'STOCK') return 'اكتب عدد الأسهم، أرقام صحيحة بس.';
-  if (kind === 'CRYPTO') return 'اكتب الكمية، لحد 8 أرقام بعد العلامة.';
+  if (kind === 'STOCK')
+    return say('اكتب عدد الأسهم، أرقام صحيحة بس.', 'Enter the number of shares as a whole number.');
+  if (kind === 'CRYPTO')
+    return say(
+      'اكتب الكمية، لحد 8 أرقام بعد العلامة.',
+      'Enter the quantity with up to 8 decimal places.',
+    );
   return goldForm === 'POUND'
-    ? 'اكتب عدد الجنيهات، لحد رقمين بعد العلامة.'
-    : 'اكتب الوزن بالجرام، لحد 3 أرقام بعد العلامة.';
+    ? say(
+        'اكتب عدد الجنيهات، لحد رقمين بعد العلامة.',
+        'Enter the number of gold pounds with up to 2 decimal places.',
+      )
+    : say(
+        'اكتب الوزن بالجرام، لحد 3 أرقام بعد العلامة.',
+        'Enter the weight in grams with up to 3 decimal places.',
+      );
 }
 
 const boughtAt = (day: string, today: string) =>
@@ -288,7 +309,8 @@ export function validateTrade(holding: Holding, state: TradeFormState): TradeFor
   if (parseQuantity(state.quantity, decimals) === null) {
     errors.quantity = quantityHint(holding.kind, holding.goldForm ?? 'GRAMS');
   }
-  if (parseCost(state.price) === null) errors.price = 'اكتب مبلغ أكبر من صفر.';
+  if (parseCost(state.price) === null)
+    errors.price = say('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.');
   return errors;
 }
 
@@ -320,8 +342,10 @@ export type AlertFormErrors = Partial<Record<'symbol' | 'target', string>>;
 
 export function validateAlert(state: AlertFormState): AlertFormErrors {
   const errors: AlertFormErrors = {};
-  if (state.symbol.trim() === '') errors.symbol = 'اختار الأصل أو اكتب رمزه.';
-  if (parseCost(state.target) === null) errors.target = 'اكتب سعر أكبر من صفر.';
+  if (state.symbol.trim() === '')
+    errors.symbol = say('اختار الأصل أو اكتب رمزه.', 'Select an asset or enter its symbol.');
+  if (parseCost(state.target) === null)
+    errors.target = say('اكتب سعر أكبر من صفر.', 'Enter a price greater than zero.');
   return errors;
 }
 

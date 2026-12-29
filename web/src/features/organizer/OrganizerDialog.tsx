@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -46,7 +47,7 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
     <Dialog
       open
       onClose={onClose}
-      title={item ? 'تعديل المهمة أو الميعاد' : tr('مهمة جديدة')}
+      title={item ? tr('تعديل المهمة أو الميعاد') : tr('مهمة جديدة')}
       footer={
         <>
           {item && !confirmDelete && (
@@ -71,7 +72,7 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
             </Button>
           ) : (
             <Button type="submit" form={formId} loading={busy}>
-              {item ? tr('احفظ') : 'ضيف'}
+              {item ? tr('احفظ') : tr('ضيف')}
             </Button>
           )}
         </>
@@ -79,7 +80,7 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
     >
       {confirmDelete ? (
         <div className="flex flex-col gap-4">
-          <p>متأكد إنك عايز تحذف «{item?.title}»؟</p>
+          <p>{say(`متأكد إنك عايز تحذف «${item?.title}»؟`, `Delete “${item?.title}”?`)}</p>
           <MutationError error={remove.error} />
         </div>
       ) : (
@@ -103,15 +104,15 @@ export function OrganizerDialog({ item, onClose }: { item?: OrganizerItem; onClo
             label={tr('النوع')}
             value={form.kind}
             options={[
-              { value: 'TASK', label: 'مهمة' },
-              { value: 'APPOINTMENT', label: 'ميعاد' },
+              { value: 'TASK', label: tr('مهمة') },
+              { value: 'APPOINTMENT', label: tr('ميعاد') },
             ]}
             onChange={(event) => set('kind', event.target.value as OrganizerForm['kind'])}
           />
           <Input
-            label={
-              form.kind === 'APPOINTMENT' ? 'تاريخ ووقت الميعاد' : 'تاريخ ووقت المهمة (اختياري)'
-            }
+            label={tr(
+              form.kind === 'APPOINTMENT' ? 'تاريخ ووقت الميعاد' : 'تاريخ ووقت المهمة (اختياري)',
+            )}
             type="datetime-local"
             dir="ltr"
             value={form.dueAt}

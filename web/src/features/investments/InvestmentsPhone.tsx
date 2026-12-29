@@ -13,27 +13,40 @@ import {
 } from '@/features/holdings/holding-labels';
 import type { Holding } from '@/lib/api/client';
 import { formatAmount, formatBp, formatUnitPrice } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
-function caption(holding: Holding) {
+function caption(holding: Holding, locale: 'ar' | 'en') {
   if (holding.kind === 'CERTIFICATE') {
     const monthly = holding.certificate?.monthlyIncome;
-    return [holdingSubtitle(holding), monthly ? `عائد ${formatAmount(monthly)} شهرياً` : null]
+    return [
+      holdingSubtitle(holding, locale),
+      monthly
+        ? say(`عائد ${formatAmount(monthly)} شهرياً`, `${formatAmount(monthly)} monthly income`)
+        : null,
+    ]
       .filter(Boolean)
       .join(' · ');
   }
   if (holding.kind === 'STOCK') {
     return [
-      quantityLabel(holding),
-      holding.averageCost === null ? null : `متوسط ${formatUnitPrice(holding.averageCost)}`,
+      quantityLabel(holding, locale),
+      holding.averageCost === null
+        ? null
+        : say(
+            `متوسط ${formatUnitPrice(holding.averageCost)}`,
+            `Average ${formatUnitPrice(holding.averageCost)}`,
+          ),
     ]
       .filter(Boolean)
       .join(' · ');
   }
-  return holding.kind === 'CRYPTO' ? quantityLabel(holding) : holdingSubtitle(holding);
+  return holding.kind === 'CRYPTO'
+    ? quantityLabel(holding, locale)
+    : holdingSubtitle(holding, locale);
 }
 
 function PhoneRow({ holding }: { holding: Holding }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const Icon = KIND_ICON[holding.kind];
   const rate = holding.certificate?.annualRateBp;
   return (
@@ -42,7 +55,7 @@ function PhoneRow({ holding }: { holding: Holding }) {
         <AssetTile icon={Icon} tone={KIND_TONE[holding.kind]} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-body-strong">{holdingTitle(holding)}</span>
-          <span className="truncate text-caption text-ink-600">{caption(holding)}</span>
+          <span className="truncate text-caption text-ink-600">{caption(holding, locale)}</span>
         </span>
         <span className="flex flex-col items-start gap-1">
           <span className="tabular text-body-strong whitespace-nowrap">

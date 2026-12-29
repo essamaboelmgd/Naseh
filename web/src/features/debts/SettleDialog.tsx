@@ -56,9 +56,9 @@ export function SettleDialog({
         <Select
           label={tr('الحساب')}
           value={accountId}
-          hint="الفلوس اللي داخلة أو خارجة هتتسجل على الحساب ده."
+          hint={tr('الفلوس اللي داخلة أو خارجة هتتسجل على الحساب ده.')}
           options={[
-            { value: '', label: 'من غير حساب' },
+            { value: '', label: tr('من غير حساب') },
             ...(accounts.data?.accounts ?? []).map((account) => ({
               value: account.id,
               label: account.name,

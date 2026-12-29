@@ -11,6 +11,9 @@ export const SALARY_DAYS = [
   { value: '', label: 'مش ثابت' },
   ...Array.from({ length: 31 }, (_, index) => ({
     value: String(index + 1),
-    label: `يوم ${index + 1}`,
+    get label() {
+      return say(`يوم ${index + 1}`, `Day ${index + 1}`);
+    },
   })),
 ];
+import { say } from '@/lib/i18n/ui-text';

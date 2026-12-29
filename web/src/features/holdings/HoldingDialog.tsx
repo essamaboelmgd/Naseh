@@ -72,14 +72,14 @@ export function HoldingDialog({ holding, initialKind, onClose }: Props) {
     <Dialog
       open
       onClose={onClose}
-      title={holding ? 'تعديل الأصل' : tr('ضيف أصل')}
+      title={holding ? tr('تعديل الأصل') : tr('ضيف أصل')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {holding ? tr('احفظ') : 'ضيف الأصل'}
+            {holding ? tr('احفظ') : tr('ضيف الأصل')}
           </Button>
         </>
       }

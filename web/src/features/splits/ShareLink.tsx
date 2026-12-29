@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Link2 } from 'lucide-react';
 import { useState } from 'react';
 import { MutationError } from '@/features/finance/MutationError';
@@ -46,11 +47,11 @@ export function ShareLink({ path, regenerating, error, onRegenerate }: ShareLink
           className="min-w-0 flex-1 bg-transparent text-body-strong text-brand-600 outline-none"
         />
         <button type="button" onClick={copy} className="text-caption-medium text-brand-600">
-          {copied ? 'اتنسخ' : 'انسخ'}
+          {tr(copied ? 'اتنسخ' : 'انسخ')}
         </button>
       </div>
       <p className="px-1 text-caption text-ink-600">
-        اللي معاهوش ناصح يقدر يفتح اللينك ويشوف نصيبه ويدفع بإنستاباي.
+        {tr('اللي معاهوش ناصح يقدر يفتح اللينك ويشوف نصيبه ويدفع بإنستاباي.')}
       </p>
       {confirming ? (
         <button
@@ -62,7 +63,7 @@ export function ShareLink({ path, regenerating, error, onRegenerate }: ShareLink
           }}
           className="self-start px-1 text-caption-medium text-danger-500"
         >
-          أكيد؟ اللينك القديم هيقف
+          {say('أكيد؟ اللينك القديم هيقف', 'Are you sure? The old link will stop working.')}
         </button>
       ) : (
         <button

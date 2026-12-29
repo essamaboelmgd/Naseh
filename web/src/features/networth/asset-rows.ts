@@ -6,6 +6,7 @@ import {
   type AssetClass,
 } from '@/features/holdings/holding-labels';
 import { formatAmount, formatQuantity } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { ACCOUNT_NOUN, ASSET_NOUN, CERTIFICATE_NOUN, DEBT_NOUN, countNoun } from '@/lib/plural';
 import { translate, type Locale } from '@/lib/i18n/translations';
 import { localizedDates } from '@/lib/i18n/dates';
@@ -57,7 +58,7 @@ function goldRow(
     held.length === 1 && only?.pricePerGram != null
       ? `${translate(locale, 'عيار')} ${only.karat} · ${formatAmount(only.pricePerGram)} ${translate(locale, 'للجرام')}`
       : held.length > 1
-        ? `${translate(locale, 'عيارات')} ${held.map((karat) => karat.karat).join(locale === 'en' ? ' and ' : ' و')}`
+        ? `${translate(locale, 'عيارات')} ${held.map((karat) => karat.karat).join(` ${say('و', 'and')}`)}`
         : translate(locale, 'جنيهات دهب');
   const week = gold?.weekChangeBp;
   return {
@@ -94,9 +95,17 @@ function certificateRow(
 function marketRow(assetClass: 'STOCK' | 'CRYPTO', holdings: readonly Holding[], locale: Locale) {
   const [only] = holdings;
   if (assetClass === 'CRYPTO' && holdings.length === 1 && only) {
-    return { title: holdingTitle(only), subtitle: quantityLabel(only, locale), badge: dayChange(holdings) };
+    return {
+      title: holdingTitle(only),
+      subtitle: quantityLabel(only, locale),
+      badge: dayChange(holdings),
+    };
   }
-  return { title: translate(locale, CLASS_LABEL[assetClass]), subtitle: names(holdings), badge: dayChange(holdings) };
+  return {
+    title: translate(locale, CLASS_LABEL[assetClass]),
+    subtitle: names(holdings),
+    badge: dayChange(holdings),
+  };
 }
 
 /** One row per asset class of the net worth, worded from the holdings and the gold screen. */
@@ -120,13 +129,17 @@ export function buildAssetRows(
         case 'CASH_BANK':
           return {
             title: translate(locale, CLASS_LABEL.CASH_BANK),
-            subtitle: locale === 'en' ? `${item.count} accounts` : countNoun(item.count, ACCOUNT_NOUN),
+            subtitle:
+              locale === 'en' ? `${item.count} accounts` : countNoun(item.count, ACCOUNT_NOUN),
             badge: null,
           };
         case 'RECEIVABLE':
           return {
             title: translate(locale, CLASS_LABEL.RECEIVABLE),
-            subtitle: locale === 'en' ? `${item.count} ${item.count === 1 ? 'debt' : 'debts'}` : countNoun(item.count, DEBT_NOUN),
+            subtitle:
+              locale === 'en'
+                ? `${item.count} ${item.count === 1 ? 'debt' : 'debts'}`
+                : countNoun(item.count, DEBT_NOUN),
             badge: null,
           };
         default:

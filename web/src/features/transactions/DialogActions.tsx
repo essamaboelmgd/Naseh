@@ -6,6 +6,7 @@ import { buttonClass } from '@/components/ui/button-style';
 import { currencyLabel } from '@/features/finance/labels';
 import { draftCopy } from '@/features/offline/draft-copy';
 import { formatAmount } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import type { TransactionForm } from './use-transaction-form';
 
 const CAPTURE = [
@@ -16,6 +17,7 @@ const CAPTURE = [
 
 /** Shortcuts to the capture review flow. */
 export function CaptureShortcuts({ onClose }: { onClose: () => void }) {
+  const { t: tr } = useTranslation();
   return (
     <div className="grid grid-cols-3 gap-2.5 sm:hidden">
       {CAPTURE.map((item) => (
@@ -26,7 +28,7 @@ export function CaptureShortcuts({ onClose }: { onClose: () => void }) {
           className={buttonClass({ variant: 'soft' })}
         >
           <item.icon className="size-[18px]" aria-hidden />
-          {item.label}
+          {tr(item.label)}
         </Link>
       ))}
     </div>
@@ -37,7 +39,7 @@ export function DialogActions({ form, onClose }: { form: TransactionForm; onClos
   const { t: translateCopy } = useTranslation();
   const { editing, amount, from, saving, submit, draft, saveDraft, online, canSaveDraft, english } =
     form;
-  const label = english ? (editing ? 'Save changes' : 'Record') : editing ? 'احفظ التعديل' : 'سجّل';
+  const label = editing ? say('احفظ التعديل', 'Save changes') : say('سجّل', 'Record');
   return (
     <>
       <span className="me-auto text-caption text-ink-400 max-sm:hidden">

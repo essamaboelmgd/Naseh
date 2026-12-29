@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -61,7 +62,10 @@ export function CodeStep({ phone, resendAt, onBack, onResent }: CodeStepProps) {
 
   const remaining =
     verify.error instanceof ApiError && typeof verify.error.details?.remainingAttempts === 'number'
-      ? ` فاضلك ${verify.error.details.remainingAttempts} محاولات.`
+      ? say(
+          ` فاضلك ${verify.error.details.remainingAttempts} محاولات.`,
+          ` ${verify.error.details.remainingAttempts} attempts left.`,
+        )
       : '';
 
   if (needsTotp)

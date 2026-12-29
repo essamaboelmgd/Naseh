@@ -76,14 +76,14 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
     <Dialog
       open={open}
       onClose={onClose}
-      title={account ? 'تعديل الحساب' : tr('حساب جديد')}
+      title={account ? tr('تعديل الحساب') : tr('حساب جديد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {account ? tr('احفظ') : 'ضيف الحساب'}
+            {account ? tr('احفظ') : tr('ضيف الحساب')}
           </Button>
         </>
       }
@@ -123,10 +123,10 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
 
         {choices.length > 0 && (
           <Select
-            label={state.kind === 'WALLET' ? 'المحفظة' : 'البنك'}
+            label={state.kind === 'WALLET' ? tr('المحفظة') : tr('البنك')}
             value={state.institution}
             options={[
-              { value: '', label: 'اختار (اختياري)' },
+              { value: '', label: tr('اختار (اختياري)') },
               ...choices.map((institution) => ({
                 value: institution.code,
                 label: institution.name,
@@ -151,10 +151,10 @@ export function AccountDialog({ open, account, onClose, onSaved }: AccountDialog
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
-            label={account ? 'الرصيد الافتتاحي' : 'الرصيد دلوقتي'}
+            label={account ? tr('الرصيد الافتتاحي') : tr('الرصيد دلوقتي')}
             inputMode="decimal"
             placeholder="0"
-            hint={state.kind === 'CREDIT_CARD' ? 'لو عليك فلوس اكتبها بالسالب.' : undefined}
+            hint={state.kind === 'CREDIT_CARD' ? tr('لو عليك فلوس اكتبها بالسالب.') : undefined}
             value={state.openingBalance}
             error={errors.openingBalance}
             onChange={(event) => {

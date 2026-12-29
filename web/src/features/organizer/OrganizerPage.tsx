@@ -66,7 +66,7 @@ export function OrganizerPage() {
       <MutationError error={update.error} />
       {reserve.error instanceof ApiError &&
       ['CONFLICT', 'VALIDATION_FAILED'].includes(reserve.error.code) ? (
-        <ErrorNote message="الحجز محتاج مبلغ متاح بعملة الخطة لموعد في الفترة الحالية." />
+        <ErrorNote message={tr('الحجز محتاج مبلغ متاح بعملة الخطة لموعد في الفترة الحالية.')} />
       ) : (
         <MutationError error={reserve.error} />
       )}
@@ -90,12 +90,12 @@ export function OrganizerPage() {
             {next.amount !== null && next.currency && (
               <>
                 <p className="mt-1 text-body text-ink-400">
-                  مبلغ متوقع{' '}
+                  {tr('مبلغ متوقع')}{' '}
                   {formatPiastres(next.amount, next.currency === 'EGP' ? 'ج.م' : next.currency)}
                 </p>
                 <p className="mt-1 text-caption text-ink-400">
-                  {next.reserved ? 'المبلغ محجوز في خطة الصرف. ' : ''}
-                  الحجز بيخصص المبلغ في خطة الصرف من غير ما يغيّر أرصدة الحسابات.
+                  {next.reserved ? `${tr('المبلغ محجوز في خطة الصرف.')} ` : ''}
+                  {tr('الحجز بيخصص المبلغ في خطة الصرف من غير ما يغيّر أرصدة الحسابات.')}
                 </p>
               </>
             )}
@@ -122,7 +122,7 @@ export function OrganizerPage() {
                 disabled={update.isPending || reserve.isPending}
                 onClick={() => reserve.mutate({ id: next.id, reserved: !next.reserved })}
               >
-                {next.reserved ? 'فك الحجز' : 'احجز المبلغ'}
+                {next.reserved ? tr('فك الحجز') : tr('احجز المبلغ')}
               </Button>
             )}
             <Button

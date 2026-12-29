@@ -15,7 +15,9 @@ export function FirstRunEmpty() {
       large
       icon={<Receipt />}
       title={translateCopy('شهر جديد، صفحة بيضا')}
-      body="أول ما المرتب ينزل أو تدفع أي حاجة بالكارت، هتلاقيها هنا لوحدها. أو ابدأ بإيدك:"
+      body={translateCopy(
+        'أول ما المرتب ينزل أو تدفع أي حاجة بالكارت، هتلاقيها هنا لوحدها. أو ابدأ بإيدك:',
+      )}
       action={
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <Button

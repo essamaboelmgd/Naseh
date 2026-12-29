@@ -43,7 +43,7 @@ export function PhoneStep({
 
   const fieldError =
     request.error instanceof ApiError && request.error.code === 'VALIDATION_FAILED'
-      ? 'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678'
+      ? tr('اكتب رقم موبايل مصري صحيح، زي 010 1234 5678')
       : undefined;
 
   return (

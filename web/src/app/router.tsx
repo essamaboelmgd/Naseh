@@ -3,8 +3,6 @@ import { AdminShell, NotFound, UserShell } from './shells';
 import { PublicOnly, RequireAdmin, RequireAuth, RequireOnboarded } from '@/features/auth/guards';
 import { OnboardingPage } from '@/features/auth/OnboardingPage';
 import { SignInEntry } from '@/features/waitlist/SignInEntry';
-import { ComingSoonPage } from '@/features/soon/ComingSoonPage';
-import { SOON_TOPICS } from '@/features/soon/topics';
 import type { PublicInfoKind } from '@/features/public-info';
 
 const publicInfo = (kind: PublicInfoKind) => async () => {
@@ -39,12 +37,6 @@ export const router = createBrowserRouter([
     path: '/s/:token',
     lazy: async () => ({
       Component: (await import('@/features/splits/PublicSplitPage')).PublicSplitPage,
-    }),
-  },
-  {
-    path: '/soon/:topic',
-    lazy: async () => ({
-      Component: (await import('@/features/soon/PublicSoonPage')).PublicSoonPage,
     }),
   },
   {
@@ -274,7 +266,7 @@ export const router = createBrowserRouter([
             }),
           },
           { path: 'export', element: <Navigate to="/settings#data" replace /> },
-          { path: 'import', element: <ComingSoonPage topic={SOON_TOPICS.import} /> },
+          { path: 'import', element: <Navigate to="/capture?source=statement" replace /> },
           {
             path: 'capture',
             lazy: async () => ({

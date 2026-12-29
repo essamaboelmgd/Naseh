@@ -63,14 +63,15 @@ export function AdminShell() {
 }
 
 export function NotFound() {
-  usePrivatePage('الصفحة دي مش موجودة');
+  const { t } = useTranslation();
+  usePrivatePage(t('الصفحة دي مش موجودة'));
   return (
     <div className="grid min-h-dvh place-items-center p-6 text-center">
       <div className="flex flex-col items-center gap-3">
         <p className="tabular text-number-xl text-brand-500">404</p>
-        <h1 className="text-h2">الصفحة دي مش موجودة</h1>
+        <h1 className="text-h2">{t('الصفحة دي مش موجودة')}</h1>
         <Link to="/" className="text-body-strong text-brand-600 hover:underline">
-          ارجع للرئيسية
+          {t('ارجع للرئيسية')}
         </Link>
       </div>
     </div>

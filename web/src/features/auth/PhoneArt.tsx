@@ -61,7 +61,7 @@ function Hero() {
         <span className="flex items-center gap-2">
           <span className="flex items-center gap-1 rounded-pill bg-white/20 px-2.5 py-1 text-caption-medium">
             <Flame className="size-3.5" />
-            12 يوم
+            {tr('12 يوم')}
           </span>
           <span className="grid size-10 place-items-center rounded-full bg-white/20">
             <Bell className="size-5" />
@@ -78,7 +78,7 @@ function Hero() {
                 : 'px-3 py-2 text-caption-medium'
             }
           >
-            {tab}
+            {tr(tab)}
           </span>
         ))}
       </div>
@@ -88,10 +88,10 @@ function Hero() {
       </p>
       <p className="flex items-end gap-2 font-bold">
         <span className="text-[48px] leading-[1.1] tracking-[-0.02em]">8,420</span>
-        <span className="text-[16px]">ج.م</span>
+        <span className="text-[16px]">{tr('ج.م')}</span>
       </p>
       <p className="flex items-center gap-1 rounded-pill bg-white/20 px-2.5 py-1 text-caption-medium">
-        12% أقل من نوفمبر
+        {tr('12% أقل من نوفمبر')}
         <ArrowDownLeft className="size-3.5" />
       </p>
       <svg viewBox="0 0 352 84" className="w-full">
@@ -107,8 +107,8 @@ function Hero() {
         />
       </svg>
       <p className="flex w-full justify-between text-micro">
-        <span>25 نوفمبر</span>
-        <span>14 ديسمبر</span>
+        <span>{tr('25 نوفمبر')}</span>
+        <span>{tr('14 ديسمبر')}</span>
       </p>
     </div>
   );
@@ -132,8 +132,8 @@ function Sheet() {
             <span className={`grid size-10 place-items-center rounded-sm ${tone}`}>
               <Icon className="size-5" />
             </span>
-            <span className="text-body-strong">{name}</span>
-            <span className="text-caption text-ink-600">{note}</span>
+            <span className="text-body-strong">{tr(name)}</span>
+            <span className="text-caption text-ink-600">{tr(note)}</span>
             <span className="text-number-m">{amount}</span>
           </div>
         ))}

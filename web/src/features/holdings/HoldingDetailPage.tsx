@@ -12,6 +12,7 @@ import { Money } from '@/features/finance/Money';
 import { MutationError } from '@/features/finance/MutationError';
 import { messageFor, type Holding, type HoldingTrade } from '@/lib/api/client';
 import { formatAmount, formatBp, formatDate, formatUnitPrice } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { ChangeBadge } from './ChangeBadge';
 import { HoldingDialog } from './HoldingDialog';
 import { TradeDialog } from './TradeDialog';
@@ -38,35 +39,61 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function Facts({ holding }: { holding: Holding }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
   const terms = holding.certificate;
   return (
     <Card className="divide-y divide-line-default px-5 py-2">
-      {holding.quantity !== null && <Fact label={tr('الكمية')} value={quantityLabel(holding)} />}
+      {holding.quantity !== null && (
+        <Fact label={tr('الكمية')} value={quantityLabel(holding, locale)} />
+      )}
       {holding.averageCost !== null && (
-        <Fact label={tr('متوسط الشراء')} value={`${formatUnitPrice(holding.averageCost)} ج.م`} />
+        <Fact
+          label={tr('متوسط الشراء')}
+          value={say(
+            `${formatUnitPrice(holding.averageCost)} ج.م`,
+            `${formatUnitPrice(holding.averageCost)} EGP`,
+          )}
+        />
       )}
       {holding.unitPrice !== null && (
-        <Fact label={tr('السعر الحالي')} value={`${formatUnitPrice(holding.unitPrice)} ج.م`} />
+        <Fact
+          label={tr('السعر الحالي')}
+          value={say(
+            `${formatUnitPrice(holding.unitPrice)} ج.م`,
+            `${formatUnitPrice(holding.unitPrice)} EGP`,
+          )}
+        />
       )}
       {holding.costBasis !== null && (
-        <Fact label={tr('اللي دفعته')} value={`${formatAmount(holding.costBasis)} ج.م`} />
+        <Fact
+          label={tr('اللي دفعته')}
+          value={say(
+            `${formatAmount(holding.costBasis)} ج.م`,
+            `${formatAmount(holding.costBasis)} EGP`,
+          )}
+        />
       )}
       {holding.realizedProfit !== 0 && (
         <Fact
           label={tr('ربح اتحقق بالبيع')}
-          value={`${formatAmount(holding.realizedProfit)} ج.م`}
+          value={say(
+            `${formatAmount(holding.realizedProfit)} ج.م`,
+            `${formatAmount(holding.realizedProfit)} EGP`,
+          )}
         />
       )}
       {terms && (
         <>
           <Fact label={tr('العائد السنوي')} value={formatBp(terms.annualRateBp)} />
-          <Fact label={tr('بيصرف العائد')} value={PAYOUT_LABEL[terms.payoutFrequency]} />
+          <Fact label={tr('بيصرف العائد')} value={tr(PAYOUT_LABEL[terms.payoutFrequency])} />
           <Fact label={tr('من')} value={formatDate(terms.startDate)} />
-          <Fact label="لحد" value={formatDate(terms.endDate)} />
+          <Fact label={tr('لحد')} value={formatDate(terms.endDate)} />
           <Fact
             label={tr('فايدة اتكسبت لحد دلوقتي')}
-            value={`${formatAmount(terms.accruedInterest)} ج.م`}
+            value={say(
+              `${formatAmount(terms.accruedInterest)} ج.م`,
+              `${formatAmount(terms.accruedInterest)} EGP`,
+            )}
           />
           {terms.nextPayoutDate && (
             <Fact label={tr('الصرف الجاي')} value={formatDate(terms.nextPayoutDate)} />
@@ -78,24 +105,35 @@ function Facts({ holding }: { holding: Holding }) {
 }
 
 function TradeRow({ trade, holding }: { trade: HoldingTrade; holding: Holding }) {
+  const { t: tr, locale } = useTranslation();
   const buy = trade.type === 'BUY';
   return (
     <li className="flex items-center justify-between gap-3 py-3">
       <div className="flex min-w-0 flex-col">
         <span className="text-body-strong">
-          {buy ? 'شراء' : 'بيع'} {quantityLabel({ ...holding, quantity: trade.quantity })}
+          {tr(buy ? 'شراء' : 'بيع')}{' '}
+          {quantityLabel({ ...holding, quantity: trade.quantity }, locale)}
         </span>
         <span className="text-caption text-ink-600">
-          {formatDate(trade.occurredAt)} · سعر الوحدة {formatUnitPrice(trade.unitPrice)}
+          {say(
+            `${formatDate(trade.occurredAt)} · سعر الوحدة ${formatUnitPrice(trade.unitPrice)}`,
+            `${formatDate(trade.occurredAt)} · Unit price ${formatUnitPrice(trade.unitPrice)}`,
+          )}
         </span>
       </div>
       <div className="flex flex-col items-start gap-1">
         <span className="tabular text-body-strong whitespace-nowrap">
-          {buy ? '−' : '+'} {formatAmount(trade.amount)} ج.م
+          {say(
+            `${buy ? '−' : '+'} ${formatAmount(trade.amount)} ج.م`,
+            `${buy ? '−' : '+'} ${formatAmount(trade.amount)} EGP`,
+          )}
         </span>
         {trade.realizedProfit !== null && (
           <span className="text-caption text-ink-600">
-            ربح {formatAmount(trade.realizedProfit)}
+            {say(
+              `ربح ${formatAmount(trade.realizedProfit)}`,
+              `Profit ${formatAmount(trade.realizedProfit)}`,
+            )}
           </span>
         )}
       </div>
@@ -148,7 +186,7 @@ export function HoldingDetailPage() {
                   update.mutate({ id: holding.id, body: { closed: !holding.closed } }, leave);
                 }}
               >
-                {holding.closed ? 'رجّعه' : 'اقفله'}
+                {holding.closed ? tr('رجّعه') : tr('اقفله')}
               </Button>
             )}
             <Button
@@ -161,7 +199,7 @@ export function HoldingDetailPage() {
                 else setConfirmDelete(true);
               }}
             >
-              {confirmDelete ? 'أكيد؟ هيتمسح بكل حركاته' : 'امسح'}
+              {confirmDelete ? tr('أكيد؟ هيتمسح بكل حركاته') : tr('امسح')}
             </Button>
           </>
         }
@@ -170,7 +208,7 @@ export function HoldingDetailPage() {
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-h2 sm:text-h1">{holdingTitle(holding)}</h1>
               <Badge tone="neutral">{tr(KIND_LABEL[holding.kind])}</Badge>
-              {holding.closed && <Badge tone="warning">مقفول</Badge>}
+              {holding.closed && <Badge tone="warning">{tr('مقفول')}</Badge>}
             </div>
             <section className="flex flex-col gap-2 rounded-lg bg-ink-900 p-6 text-white">
               <p className="text-caption-medium text-white/70">{tr(holdingSubtitle(holding))}</p>
@@ -179,7 +217,10 @@ export function HoldingDetailPage() {
                 <ChangeBadge bp={holding.profitBp} icon />
                 {holding.profit !== null && (
                   <span className="text-caption text-white/70">
-                    {holding.profit < 0 ? '−' : '+'} {formatAmount(Math.abs(holding.profit))} ج.م
+                    {say(
+                      `${holding.profit < 0 ? '−' : '+'} ${formatAmount(Math.abs(holding.profit))} ج.م`,
+                      `${holding.profit < 0 ? '−' : '+'} ${formatAmount(Math.abs(holding.profit))} EGP`,
+                    )}
                   </span>
                 )}
               </div>
@@ -201,7 +242,7 @@ export function HoldingDetailPage() {
                     setTrade('SELL');
                   }}
                 >
-                  بعت
+                  {tr('بعت')}
                 </Button>
               </div>
             )}

@@ -29,7 +29,7 @@ export function SubscriptionPage() {
 
   if (me.isPending || plans.isPending) return <PageSpinner />;
   if (!me.data || !plans.data)
-    return <PageError message="مقدرناش نجيب بيانات الاشتراك. جرّب تاني." />;
+    return <PageError message={tr('مقدرناش نجيب بيانات الاشتراك. جرّب تاني.')} />;
 
   const subscription = me.data.subscription;
   const actionError = cancel.error ?? resume.error;
@@ -44,13 +44,19 @@ export function SubscriptionPage() {
       <header className="mx-auto mb-8 flex max-w-xl flex-col items-center gap-3 text-center">
         <LogoMark className="size-16" />
         <h1 className="text-h1">{tr('خطط ناصح')}</h1>
-        <p className="text-body text-ink-600">{tr('كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.')}</p>
+        <p className="text-body text-ink-600">
+          {tr('كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.')}
+        </p>
         <Segmented
           label={tr('مدة الدفع')}
           value={interval}
           onChange={setInterval}
           options={[
-            { value: 'YEAR', label: saving > 0 ? `${tr('سنوي')} · ${tr('وفّر')} ${formatCount(saving)}%` : tr('سنوي') },
+            {
+              value: 'YEAR',
+              label:
+                saving > 0 ? `${tr('سنوي')} · ${tr('وفّر')} ${formatCount(saving)}%` : tr('سنوي'),
+            },
             { value: 'MONTH', label: tr('شهري') },
           ]}
         />
@@ -89,25 +95,27 @@ export function SubscriptionPage() {
 
         <section className="flex flex-col gap-5">
           <div className="mx-auto grid w-full max-w-3xl items-start gap-5 md:grid-cols-2">
-            {plans.data.plans.filter((plan) => plan.code !== 'FAMILY').map((plan) => (
-              <PlanCard
-                key={plan.code}
-                plan={plan}
-                interval={interval}
-                current={plan.code === subscription.planCode}
-                action={
-                  <PlanAction
-                    plan={plan}
-                    current={plan.code === subscription.planCode}
-                    trial={subscription.trialAvailable}
-                    onTrial={() => {
-                      trial.mutate();
-                    }}
-                    pending={trial.isPending}
-                  />
-                }
-              />
-            ))}
+            {plans.data.plans
+              .filter((plan) => plan.code !== 'FAMILY')
+              .map((plan) => (
+                <PlanCard
+                  key={plan.code}
+                  plan={plan}
+                  interval={interval}
+                  current={plan.code === subscription.planCode}
+                  action={
+                    <PlanAction
+                      plan={plan}
+                      current={plan.code === subscription.planCode}
+                      trial={subscription.trialAvailable}
+                      onTrial={() => {
+                        trial.mutate();
+                      }}
+                      pending={trial.isPending}
+                    />
+                  }
+                />
+              ))}
           </div>
         </section>
       </div>
@@ -160,8 +168,14 @@ function PlanCard({
       {action}
       <ul className="flex flex-col gap-2.5">
         {(highlighted
-          ? [tr('اسأل ناصح بلا حدود'), tr('قراءة الإيصالات بالذكاء الاصطناعي'), tr('تسجيل صوتي بالذكاء الاصطناعي'), tr('باقي مميزات ناصح مجانية للكل')]
-          : [tr('كل مميزات ناصح مجانًا')]).map((line) => (
+          ? [
+              tr('اسأل ناصح بلا حدود'),
+              tr('قراءة الإيصالات بالذكاء الاصطناعي'),
+              tr('تسجيل صوتي بالذكاء الاصطناعي'),
+              tr('باقي مميزات ناصح مجانية للكل'),
+            ]
+          : [tr('كل مميزات ناصح مجانًا')]
+        ).map((line) => (
           <li key={line} className="flex items-center gap-2 text-body">
             <Check
               className={cn('size-4 shrink-0', highlighted ? 'text-brand-400' : 'text-brand-600')}

@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Check, Info } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
@@ -10,10 +11,12 @@ import { cn } from '@/lib/cn';
 import { formatAmount } from '@/lib/format';
 
 function stateLine(participant: SplitParticipant) {
-  if (participant.isMe) return { text: 'دفعت الفاتورة', className: 'text-ink-600' };
-  if (participant.settledAt) return { text: '✓ دفعت', className: 'text-brand-600' };
-  if (participant.claimedPaidAt) return { text: 'بيقول إنه دفع', className: 'text-info-500' };
-  return { text: 'لسه', className: 'text-ink-600' };
+  if (participant.isMe)
+    return { text: say('دفعت الفاتورة', 'Paid the bill'), className: 'text-ink-600' };
+  if (participant.settledAt) return { text: say('✓ دفعت', '✓ Paid'), className: 'text-brand-600' };
+  if (participant.claimedPaidAt)
+    return { text: say('بيقول إنه دفع', 'Says they paid'), className: 'text-info-500' };
+  return { text: say('لسه', 'Not yet'), className: 'text-ink-600' };
 }
 
 /** What the people who have not paid yet will owe, as the design's note under the shares. */
@@ -21,8 +24,12 @@ function owedNote(split: SplitDetail) {
   const owing = split.participants.filter((entry) => !entry.isMe && !entry.settledAt);
   if (!split.paidByMe || owing.length === 0) return null;
   const total = owing.reduce((sum, entry) => sum + entry.share, 0);
-  const names = owing.map((entry) => entry.name).join(' و');
-  return `هيتسجل لك ${formatAmount(total)} ج.م «ليك» عند ${names}`;
+  const names = owing.map((entry) => entry.name).join(say(' و', ' and '));
+  const englishNames = owing.map((entry) => entry.name).join(' and ');
+  return say(
+    `هيتسجل لك ${formatAmount(total)} ج.م «ليك» عند ${names}`,
+    `You will be owed ${formatAmount(total)} EGP by ${englishNames}`,
+  );
 }
 
 export function SplitShares({
@@ -50,7 +57,7 @@ export function SplitShares({
               <PersonAvatar person={participant} slot={participant.isMe ? 4 : slot} />
               <span className="flex min-w-[110px] flex-1 flex-col">
                 <span className="truncate text-body-strong">
-                  {participant.isMe ? 'انت' : participant.name}
+                  {participant.isMe ? tr('انت') : participant.name}
                 </span>
                 <span className={cn('flex items-center gap-2 text-caption', state.className)}>
                   {state.text}
@@ -59,7 +66,7 @@ export function SplitShares({
                       to={`/debts/${participant.debtId}`}
                       className="text-brand-600 hover:underline"
                     >
-                      الدين
+                      {tr('الدين')}
                     </Link>
                   )}
                 </span>

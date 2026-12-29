@@ -183,7 +183,7 @@ function AccountActions({ detail }: { detail: AdminUserDetail }) {
 const PLAN_OPTIONS = [
   { value: 'PREMIUM', label: PLAN_NAMES.PREMIUM },
   { value: 'FAMILY', label: PLAN_NAMES.FAMILY },
-  { value: 'FREE', label: `${PLAN_NAMES.FREE} (إنهاء الخطة الحالية)` },
+  { value: 'FREE', label: PLAN_NAMES.FREE },
 ] as const;
 
 function GrantPlanForm({ userId }: { userId: string }) {

@@ -96,7 +96,7 @@ export function TelegramConnect() {
                       .catch(() => setCopied(false));
                   }}
                 >
-                  {copied ? 'اتنسخ' : 'انسخ'}
+                  {tr(copied ? 'اتنسخ' : 'انسخ')}
                 </Button>
               </Card>
               <div className="flex flex-wrap gap-2">
@@ -121,7 +121,7 @@ export function TelegramConnect() {
           )}
           {link && (
             <Button variant="ghost" loading={create.isPending} onClick={() => create.mutate()}>
-              جدّد الكود
+              {tr('جدّد الكود')}
             </Button>
           )}
         </>

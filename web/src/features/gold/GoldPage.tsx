@@ -287,7 +287,7 @@ export function GoldPage() {
                 <EmptyState
                   icon={<Coins className="size-6" />}
                   title={tr('لسه معندكش دهب مسجل')}
-                  body="سجّل الجرامات أو الجنيهات اللي اشتريتها وشوف قيمتها بسعر النهارده."
+                  body={tr('سجّل الجرامات أو الجنيهات اللي اشتريتها وشوف قيمتها بسعر النهارده.')}
                   action={<Button onClick={add}>{tr('اشتريت دهب')}</Button>}
                 />
               </Card>

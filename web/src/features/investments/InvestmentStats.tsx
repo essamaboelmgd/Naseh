@@ -4,6 +4,7 @@ import { Money } from '@/features/finance/Money';
 import type { HoldingList } from '@/lib/api/client';
 import { formatSignedBp } from '@/lib/format';
 import { certificateCount } from '@/features/holdings/holding-labels';
+import { say } from '@/lib/i18n/ui-text';
 
 /** The four figures over the table: value, paid, total return and the certificates' monthly income. */
 export function InvestmentStats({
@@ -16,10 +17,10 @@ export function InvestmentStats({
   const { t: tr } = useTranslation();
   const certNote =
     certificates === 0
-      ? 'مفيش شهادات'
+      ? say('مفيش شهادات', 'No certificates')
       : certificates === 1
-        ? 'من شهادة واحدة'
-        : `من ${certificateCount(certificates)}`;
+        ? say('من شهادة واحدة', 'From 1 certificate')
+        : say(`من ${certificateCount(certificates)}`, `From ${certificates} certificates`);
   const profitTone = summary.profit < 0 ? 'text-danger-500' : 'text-brand-600';
   return (
     <div className="grid grid-cols-2 items-start gap-5 lg:grid-cols-4">
@@ -45,7 +46,7 @@ export function InvestmentStats({
           className={summary.profit < 0 ? 'text-danger-500' : ''}
         />
       </StatPanel>
-      <StatPanel label="عائد شهري ثابت" note={certNote}>
+      <StatPanel label={tr('عائد شهري ثابت')} note={certNote}>
         <Money value={summary.monthlyFixedIncome} size="l" />
       </StatPanel>
     </div>

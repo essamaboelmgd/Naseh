@@ -4,13 +4,15 @@ import { Money } from '@/features/finance/Money';
 import type { Budget } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatCount, formatPiastres, formatWholeAmount } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import type { Totals } from './budget-totals';
 
 function overNote(over: Budget[], tr: (text: string) => string, currency: string) {
   const [first] = over;
   if (!first) return tr('كله ماشي تمام');
-  if (over.length === 1) return `${first.name} ${tr('بـ')} ${formatPiastres(-first.remaining, currency)}`;
-  return over.map((budget) => budget.name).join('، ');
+  if (over.length === 1)
+    return `${first.name} ${tr('بـ')} ${formatPiastres(-first.remaining, currency)}`;
+  return over.map((budget) => budget.name).join(say('، ', ', '));
 }
 
 export function BudgetsSummary({ totals }: { totals: Totals }) {
@@ -30,7 +32,8 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
         note={
           exceeded
             ? undefined
-            : totals.perDay > 0 && `${tr('يعني')} ${formatWholeAmount(totals.perDay)} ${tr('ج.م')} ${tr('في اليوم')}`
+            : totals.perDay > 0 &&
+              `${tr('يعني')} ${formatWholeAmount(totals.perDay)} ${tr('ج.م')} ${tr('في اليوم')}`
         }
       >
         <Money

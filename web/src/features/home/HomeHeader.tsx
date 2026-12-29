@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useQuery } from '@tanstack/react-query';
 import { Bell, ChevronDown, Plus } from 'lucide-react';
 import { Link } from 'react-router';
@@ -17,10 +18,13 @@ function greeting(hour: number) {
 function recordedToday(count: number, locale: Locale) {
   if (locale === 'en')
     return `You recorded ${formatCount(count)} ${count === 1 ? 'transaction' : 'transactions'} today`;
-  if (count === 0) return 'لسه مسجلتش حاجة النهارده';
-  if (count === 1) return 'سجّلت عملية واحدة النهارده';
-  if (count === 2) return 'سجّلت عمليتين النهارده';
-  return `سجّلت ${formatCount(count)} ${count <= 10 ? 'عمليات' : 'عملية'} النهارده`;
+  if (count === 0) return say('لسه مسجلتش حاجة النهارده', 'You have not recorded anything today');
+  if (count === 1) return say('سجّلت عملية واحدة النهارده', 'You recorded 1 transaction today');
+  if (count === 2) return say('سجّلت عمليتين النهارده', 'You recorded 2 transactions today');
+  return say(
+    `سجّلت ${formatCount(count)} ${count <= 10 ? 'عمليات' : 'عملية'} النهارده`,
+    `You recorded ${formatCount(count)} transactions today`,
+  );
 }
 
 function useTodayCount() {
@@ -35,7 +39,7 @@ export function HomeHeader({ name, onRecord }: { name: string; onRecord?: (() =>
   const { t: tr, locale, dates } = useTranslation();
   const today = useTodayCount();
   const hello = tr(greeting(new Date().getHours()));
-  const title = locale === 'en' ? `${hello}, ${name}` : `${hello} يا ${name}`;
+  const title = say(`${hello} يا ${name}`, `${hello}, ${name}`);
   return (
     <div className="hidden items-center justify-between gap-4 lg:flex">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -64,12 +68,12 @@ export function HomeHeader({ name, onRecord }: { name: string; onRecord?: (() =>
 
 /** The phone's home starts on the green hero: avatar on one side, the bell on the other. */
 export function HomeTopBar({ name }: { name: string }) {
-  const { t: tr, locale } = useTranslation();
+  const { t: tr } = useTranslation();
   const hello = tr(greeting(new Date().getHours()));
   const circle = 'grid size-10 place-items-center rounded-full bg-white/20 text-white';
   return (
     <div className="flex items-center justify-between px-5 pt-5 lg:hidden">
-      <h1 className="sr-only">{locale === 'en' ? `${hello}, ${name}` : `${hello} يا ${name}`}</h1>
+      <h1 className="sr-only">{say(`${hello} يا ${name}`, `${hello}, ${name}`)}</h1>
       <Link to="/more" aria-label={tr('المزيد')} className={`${circle} text-h3`}>
         {name.trim().charAt(0) || 'ن'}
       </Link>

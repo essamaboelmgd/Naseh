@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router';
 import { ApiError, session } from '@/lib/api/client';
 import { ThemeSync } from '@/features/settings/ThemeSync';
-import { useTranslation } from '@/lib/i18n/useTranslation';
+import { setUiLocale } from '@/lib/i18n/ui-text';
+import { useGuestLocale } from '@/lib/i18n/guest-locale';
+import { GuestLocale, useTranslation } from '@/lib/i18n/useTranslation';
 import { router } from './router';
 
 function createQueryClient() {
@@ -27,8 +29,15 @@ function DocumentLocale() {
   return null;
 }
 
+function LocalizedRouter() {
+  const { locale } = useTranslation();
+  setUiLocale(locale);
+  return <RouterProvider key={locale} router={router} />;
+}
+
 export function App() {
   const [queryClient] = useState(createQueryClient);
+  const guestLocale = useGuestLocale();
 
   useEffect(() => {
     void session.refresh();
@@ -36,9 +45,11 @@ export function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <DocumentLocale />
-      <ThemeSync />
-      <RouterProvider router={router} />
+      <GuestLocale value={guestLocale}>
+        <DocumentLocale />
+        <ThemeSync />
+        <LocalizedRouter />
+      </GuestLocale>
     </QueryClientProvider>
   );
 }

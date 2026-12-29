@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -41,7 +42,7 @@ export function FamilySettingsDialog({
     <Dialog
       open
       onClose={onClose}
-      title={confirm ? 'تأكيد' : 'الصلاحيات وإعدادات العيلة'}
+      title={confirm ? tr('تأكيد') : tr('الصلاحيات وإعدادات العيلة')}
       footer={
         confirm ? (
           <>
@@ -79,8 +80,9 @@ export function FamilySettingsDialog({
               <div className="flex flex-col gap-1">
                 <h3 className="text-body-strong">{tr('مشاركة مصاريفي')}</h3>
                 <p className="text-caption text-ink-600">
-                  لما تفعّل المشاركة، أعضاء العيلة يقدروا يشوفوا أسماء مصاريفك ومبالغها وتواريخها
-                  وإجماليها في ميزانية البيت. تقدر توقفها في أي وقت.
+                  {tr(
+                    'لما تفعّل المشاركة، أعضاء العيلة يقدروا يشوفوا أسماء مصاريفك ومبالغها وتواريخها وإجماليها في ميزانية البيت. تقدر توقفها في أي وقت.',
+                  )}
                 </p>
               </div>
               <Toggle
@@ -92,7 +94,7 @@ export function FamilySettingsDialog({
                   if (checked)
                     setConfirm({
                       type: 'sharing',
-                      text: 'هتشارك مصاريفك مع كل أعضاء العيلة. متأكد إنك عايز تفعّل المشاركة؟',
+                      text: tr('هتشارك مصاريفك مع كل أعضاء العيلة. متأكد إنك عايز تفعّل المشاركة؟'),
                     });
                   else run({ type: 'sharing', shareSpending: false });
                 }}
@@ -106,7 +108,7 @@ export function FamilySettingsDialog({
                   className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-bg-soft p-3"
                 >
                   <span className="text-caption-medium">
-                    {member.name} · {member.shareSpending ? 'بيشارك' : 'مش بيشارك'}
+                    {member.name} · {member.shareSpending ? tr('بيشارك') : tr('مش بيشارك')}
                   </span>
                   {family.owner && !member.isMe && (
                     <Button
@@ -117,11 +119,14 @@ export function FamilySettingsDialog({
                         setConfirm({
                           type: 'removeMember',
                           id: member.id,
-                          text: `تشيل ${member.name} من العيلة؟`,
+                          text: say(
+                            `تشيل ${member.name} من العيلة؟`,
+                            `Remove ${member.name} from the family?`,
+                          ),
                         });
                       }}
                     >
-                      شيل العضو
+                      {tr('شيل العضو')}
                     </Button>
                   )}
                 </div>
@@ -132,7 +137,7 @@ export function FamilySettingsDialog({
             </section>
             {family.owner && (
               <Button variant="secondary" onClick={onEdit}>
-                عدّل اسم وميزانية العيلة
+                {tr('عدّل اسم وميزانية العيلة')}
               </Button>
             )}
             <Button
@@ -143,16 +148,16 @@ export function FamilySettingsDialog({
                   family.owner
                     ? {
                         type: 'delete',
-                        text: 'حذف العيلة هيشيل كل الأعضاء وينهي الميزانية المشتركة. متأكد؟',
+                        text: tr('حذف العيلة هيشيل كل الأعضاء وينهي الميزانية المشتركة. متأكد؟'),
                       }
                     : {
                         type: 'leave',
-                        text: 'هتخرج من العيلة ومصاريفك هتتوقف عن المشاركة معاهم. متأكد؟',
+                        text: tr('هتخرج من العيلة ومصاريفك هتتوقف عن المشاركة معاهم. متأكد؟'),
                       },
                 );
               }}
             >
-              {family.owner ? 'احذف العيلة' : 'اخرج من العيلة'}
+              {family.owner ? tr('احذف العيلة') : tr('اخرج من العيلة')}
             </Button>
           </>
         )}

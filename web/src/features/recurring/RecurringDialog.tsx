@@ -74,14 +74,14 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
     <Dialog
       open
       onClose={onClose}
-      title={item ? tr('تعديل الدفعة') : 'دفعة متكررة جديدة'}
+      title={item ? tr('تعديل الدفعة') : tr('دفعة متكررة جديدة')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {item ? tr('احفظ') : 'ضيف الدفعة'}
+            {item ? tr('احفظ') : tr('ضيف الدفعة')}
           </Button>
         </>
       }
@@ -101,7 +101,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
             onChange={(kind) => {
               set('kind', kind);
             }}
-            options={KINDS}
+            options={KINDS.map((entry) => ({ ...entry, label: tr(entry.label) }))}
           />
         )}
         <Input
@@ -143,7 +143,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
             label={tr('الحساب')}
             value={state.accountId}
             options={[
-              { value: '', label: 'اختار وقت الدفع' },
+              { value: '', label: tr('اختار وقت الدفع') },
               ...(accounts.data?.accounts ?? []).map((entry) => ({
                 value: entry.id,
                 label: entry.name,
@@ -157,7 +157,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
             label={tr('الفئة')}
             value={state.categoryId}
             options={[
-              { value: '', label: 'من غير فئة' },
+              { value: '', label: tr('من غير فئة') },
               ...expenseCategories.map((entry) => ({ value: entry.id, label: entry.name })),
             ]}
             onChange={(event) => {
@@ -169,7 +169,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
           <Select
             label={tr('بتتكرر')}
             value={state.frequency}
-            options={FREQUENCIES}
+            options={FREQUENCIES.map((entry) => ({ ...entry, label: tr(entry.label) }))}
             onChange={(event) => {
               set('frequency', event.target.value as Recurring['frequency']);
             }}
@@ -186,7 +186,7 @@ export function RecurringDialog({ item, preset, onClose }: RecurringDialogProps)
         <Input
           label={tr('فكّرني قبلها بـ')}
           inputMode="numeric"
-          addon="يوم"
+          addon={tr('يوم')}
           value={state.remindDaysBefore}
           error={errors.remindDaysBefore}
           onChange={(event) => {

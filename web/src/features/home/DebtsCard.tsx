@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Link } from 'react-router';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Money } from '@/features/finance/Money';
@@ -39,7 +40,10 @@ export function DebtsCard({ debts, currency }: { debts: Dashboard['debts']; curr
           </div>
           {debts.overdueCount > 0 && (
             <p className="mt-4 text-caption-medium text-danger-500">
-              {formatCount(debts.overdueCount)} متأخر عن ميعاده
+              {say(
+                `${formatCount(debts.overdueCount)} متأخر عن ميعاده`,
+                `${formatCount(debts.overdueCount)} overdue`,
+              )}
             </p>
           )}
         </>

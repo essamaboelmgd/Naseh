@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { FileText, GitMerge, HandCoins, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import { buttonClass } from '@/components/ui/button-style';
 import { useState } from 'react';
@@ -125,7 +126,7 @@ export function PersonDetailPage() {
                 );
               }}
             >
-              {confirmDelete ? 'أكيد؟ هيتمسح' : 'امسح الشخص'}
+              {tr(confirmDelete ? 'أكيد؟ هيتمسح' : 'امسح الشخص')}
             </Button>
           </>
         }
@@ -220,7 +221,9 @@ export function PersonDetailPage() {
                   <ErrorNote message={messageFor(debts.error)} />
                 </div>
               ) : debts.data.items.length === 0 ? (
-                <p className="mt-4 text-body text-ink-600">مفيش ديون مع {data.name} لسه.</p>
+                <p className="mt-4 text-body text-ink-600">
+                  {say(`مفيش ديون مع ${data.name} لسه.`, `No debts with ${data.name} yet.`)}
+                </p>
               ) : (
                 <ul className="-mx-4 mt-2 divide-y divide-line-default">
                   {debts.data.items.map((debt) => (
@@ -264,9 +267,15 @@ export function PersonDetailPage() {
       )}
       {settling && (
         <SettleDialog
-          title={`سدد كل اللي ${tr(DIRECTION_LABEL[settling])}`}
-          body={`هتتسجل سداد كامل لكل ديون ${data.name} اللي ${tr(DIRECTION_LABEL[settling])}.`}
-          confirmLabel="سدّد الكل"
+          title={say(
+            `سدد كل اللي ${tr(DIRECTION_LABEL[settling])}`,
+            `Settle everything ${tr(DIRECTION_LABEL[settling])}`,
+          )}
+          body={say(
+            `هتتسجل سداد كامل لكل ديون ${data.name} اللي ${tr(DIRECTION_LABEL[settling])}.`,
+            `This will record full settlement for all debts ${data.name} ${tr(DIRECTION_LABEL[settling])}.`,
+          )}
+          confirmLabel={tr('سدّد الكل')}
           pending={settle.isPending}
           error={settle.error}
           onSubmit={(accountId) => {

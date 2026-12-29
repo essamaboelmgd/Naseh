@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -24,8 +25,8 @@ export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => v
   const submit = () => {
     const parsed = parsePounds(amount);
     const found = {
-      ...(chosen ? {} : { accountId: 'اختار الحساب.' }),
-      ...(parsed === null ? { amount: 'اكتب مبلغ أكبر من صفر.' } : {}),
+      ...(chosen ? {} : { accountId: tr('اختار الحساب.') }),
+      ...(parsed === null ? {} : { amount: tr('اكتب مبلغ أكبر من صفر.') }),
     };
     setErrors(found);
     if (Object.keys(found).length > 0 || parsed === null) return;
@@ -39,7 +40,7 @@ export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => v
     <Dialog
       open
       onClose={onClose}
-      title={`ادفع ${item.name}`}
+      title={say(`ادفع ${item.name}`, `Pay ${item.name}`)}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
@@ -64,7 +65,7 @@ export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => v
           value={chosen}
           error={errors.accountId}
           options={[
-            ...(usable.length === 0 ? [{ value: '', label: 'مفيش حساب بنفس العملة' }] : []),
+            ...(usable.length === 0 ? [{ value: '', label: tr('مفيش حساب بنفس العملة') }] : []),
             ...usable.map((account) => ({ value: account.id, label: account.name })),
           ]}
           onChange={(event) => {

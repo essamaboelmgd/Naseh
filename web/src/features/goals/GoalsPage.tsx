@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { ArrowUpRight, Plus, Target } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -43,7 +44,10 @@ export function GoalsPage() {
     summary.activeCount > 0
       ? uiLocale === 'en'
         ? `Saving ${formatAmount(summary.plannedMonthly)} ${currency('EGP')} per month towards ${goalsLabel(summary.activeCount, uiLocale)}`
-        : `بتحوّش ${formatAmount(summary.plannedMonthly)} ج.م في الشهر على ${goalsLabel(summary.activeCount, uiLocale)}`
+        : say(
+            `بتحوّش ${formatAmount(summary.plannedMonthly)} ج.م في الشهر على ${goalsLabel(summary.activeCount, uiLocale)}`,
+            `Saving ${formatAmount(summary.plannedMonthly)} ${currency('EGP')} per month towards ${goalsLabel(summary.activeCount, 'en')}`,
+          )
       : tr('حدّد هدف وابدأ حوّش له كل شهر.');
 
   return (

@@ -1,10 +1,12 @@
 import { Check } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/cn';
 import { formatPiastres } from '@/lib/format';
 import type { OrganizerItem } from './organizer-api';
 import { dueLabel } from './organizer-dates';
+import { say } from '@/lib/i18n/ui-text';
 
 const LABELS = {
   important: 'مهم',
@@ -24,6 +26,7 @@ function OrganizerRow({
   onEdit: () => void;
   onToggle: () => void;
 }) {
+  const { t: tr } = useTranslation();
   const badge =
     item.priority === 'IMPORTANT'
       ? 'important'
@@ -36,7 +39,7 @@ function OrganizerRow({
         type="button"
         role="checkbox"
         aria-checked={item.completed}
-        aria-label={`إكمال ${item.title}`}
+        aria-label={say(`إكمال ${item.title}`, `Complete ${item.title}`)}
         disabled={busy}
         onClick={onToggle}
         className={cn(
@@ -52,7 +55,7 @@ function OrganizerRow({
         <button
           type="button"
           onClick={onEdit}
-          aria-label={`تعديل ${item.title}`}
+          aria-label={say(`تعديل ${item.title}`, `Edit ${item.title}`)}
           className={cn(
             'text-start text-body-strong text-ink-900 hover:underline',
             item.completed && 'text-ink-400 line-through',
@@ -62,7 +65,7 @@ function OrganizerRow({
         </button>
         <p className="mt-0.5 text-caption text-ink-600">
           {[
-            item.dueAt ? dueLabel(item.dueAt, now, item.kind === 'APPOINTMENT') : 'بدون ميعاد',
+            item.dueAt ? dueLabel(item.dueAt, now, item.kind === 'APPOINTMENT') : tr('بدون ميعاد'),
             item.amount !== null && item.currency
               ? formatPiastres(item.amount, item.currency === 'EGP' ? 'ج.م' : item.currency)
               : null,
@@ -72,7 +75,9 @@ function OrganizerRow({
         </p>
       </div>
       {!item.completed && badge !== 'task' && (
-        <Badge tone={badge === 'important' ? 'warning' : 'info'}>{LABELS[badge]}</Badge>
+        <Badge tone={badge === 'important' ? 'warning' : 'info'}>
+          {badge === 'important' ? tr(LABELS.important) : tr(LABELS.appointment)}
+        </Badge>
       )}
     </li>
   );
@@ -93,6 +98,7 @@ export function OrganizerGroup({
   onEdit: (item: OrganizerItem) => void;
   onToggle: (item: OrganizerItem) => void;
 }) {
+  const { t: tr } = useTranslation();
   return (
     <Card className="min-w-0 p-4 sm:p-[18px]">
       <section aria-label={title}>
@@ -116,7 +122,7 @@ export function OrganizerGroup({
             ))}
           </ul>
         ) : (
-          <p className="py-3 text-caption text-ink-600">مفيش حاجة هنا دلوقتي.</p>
+          <p className="py-3 text-caption text-ink-600">{tr('مفيش حاجة هنا دلوقتي.')}</p>
         )}
       </section>
     </Card>

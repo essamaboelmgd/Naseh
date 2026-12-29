@@ -25,7 +25,13 @@ export const pushConfig = () => unwrap(getPush());
 
 export async function enablePush(publicKey: string) {
   const permission = await Notification.requestPermission();
-  if (permission !== 'granted') throw new Error('اسمح بالإشعارات من إعدادات المتصفح الأول');
+  if (permission !== 'granted')
+    throw new Error(
+      say(
+        'اسمح بالإشعارات من إعدادات المتصفح الأول',
+        'Allow notifications in your browser settings first.',
+      ),
+    );
   const registration = await navigator.serviceWorker.register('/push-sw.js');
   await navigator.serviceWorker.ready;
   const subscription =
@@ -36,7 +42,7 @@ export async function enablePush(publicKey: string) {
     }));
   const json = subscription.toJSON();
   if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth)
-    throw new Error('تعذّر تجهيز الإشعارات');
+    throw new Error(say('تعذّر تجهيز الإشعارات', 'Could not set up notifications.'));
   await unwrap(
     postPushSubscribe({
       body: {
@@ -56,3 +62,4 @@ export async function disablePush() {
     await subscription.unsubscribe();
   }
 }
+import { say } from '@/lib/i18n/ui-text';

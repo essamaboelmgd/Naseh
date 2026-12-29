@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -19,7 +20,7 @@ export function AdjustDialog({ account, onClose }: { account: Account; onClose: 
   const submit = () => {
     const balance = signedPounds(text);
     if (balance === null) {
-      setError('اكتب رقم صحيح.');
+      setError(say('اكتب رقم صحيح.', 'Enter a valid number.'));
       return;
     }
     adjust.mutate({ id: account.id, balance }, { onSuccess: onClose });
@@ -50,8 +51,10 @@ export function AdjustDialog({ account, onClose }: { account: Account; onClose: 
         }}
       >
         <p className="text-body text-ink-600">
-          اكتب الرصيد الحقيقي اللي في {account.name} دلوقتي. الفرق هيتسجل كتعديل، ومش هيتحسب صرف ولا
-          دخل.
+          {say(
+            `اكتب الرصيد الحقيقي اللي في ${account.name} دلوقتي. الفرق هيتسجل كتعديل، ومش هيتحسب صرف ولا دخل.`,
+            `Enter the actual balance in ${account.name} now. The difference will be recorded as an adjustment, not spending or income.`,
+          )}
         </p>
         <Input
           label={tr('الرصيد الحقيقي')}

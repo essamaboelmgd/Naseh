@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { IconBadge } from '@/features/finance/icons';
@@ -56,7 +57,7 @@ export function RecurringRow({ item }: { item: Recurring }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={installment.progressPercent}
-              aria-label={`أقساط ${item.name}`}
+              aria-label={say(`أقساط ${item.name}`, `Installments for ${item.name}`)}
               className="h-2 flex-1 overflow-hidden rounded-pill bg-bg-soft"
             >
               <div

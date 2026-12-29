@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import type { FinancialPlan } from '@/lib/api/client';
 import { formatAmount, formatCount } from '@/lib/format';
 import { monthYearOf } from '@/features/goals/goal-text';
+import { say } from '@/lib/i18n/ui-text';
 
 export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
   const { t: tr, locale: uiLocale } = useTranslation();
@@ -14,12 +15,14 @@ export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
     months === null ? 0 : Math.min(100, Math.round((months / emergency.targetMonths) * 100));
   const advice =
     monthly && monthly.monthlyContribution > 0 && emergency.etaDate
-      ? uiLocale === 'en'
-        ? `At ${formatAmount(monthly.monthlyContribution)} per month, your fund will cover ${formatCount(emergency.targetMonths)} months by ${monthYearOf(emergency.etaDate, uiLocale)}.`
-        : `بـ ${formatAmount(monthly.monthlyContribution)} في الشهر هتوصل ${formatCount(emergency.targetMonths)} شهور في ${monthYearOf(emergency.etaDate, uiLocale)}.`
-      : uiLocale === 'en'
-        ? `The goal is to cover ${formatCount(emergency.targetMonths)} months of expenses.`
-        : `الهدف إن الصندوق يغطي ${formatCount(emergency.targetMonths)} شهور من مصاريفك.`;
+      ? say(
+          `بـ ${formatAmount(monthly.monthlyContribution)} في الشهر هتوصل ${formatCount(emergency.targetMonths)} شهور في ${monthYearOf(emergency.etaDate, uiLocale)}.`,
+          `At ${formatAmount(monthly.monthlyContribution)} per month, your fund will cover ${formatCount(emergency.targetMonths)} months by ${monthYearOf(emergency.etaDate, uiLocale)}.`,
+        )
+      : say(
+          `الهدف إن الصندوق يغطي ${formatCount(emergency.targetMonths)} شهور من مصاريفك.`,
+          `The goal is to cover ${formatCount(emergency.targetMonths)} months of expenses.`,
+        );
 
   return (
     <section

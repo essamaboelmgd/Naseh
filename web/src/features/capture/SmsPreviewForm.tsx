@@ -39,7 +39,7 @@ export function SmsPreviewForm({
     const time = new Date(date);
     if (!consent || busy) return;
     if (!sender.trim() || !text.trim() || !date || Number.isNaN(time.getTime())) {
-      setError('اكتب المرسل والرسالة ووقت الاستلام.');
+      setError(tr('اكتب المرسل والرسالة ووقت الاستلام.'));
       return;
     }
     setBusy(true);
@@ -57,8 +57,8 @@ export function SmsPreviewForm({
       } else {
         setError(
           result.reason === 'AMBIGUOUS'
-            ? 'الرسالة فيها بيانات محتملة لأكتر من عملية. اكتب البيانات يدويًا.'
-            : 'مقدرناش نتعرف على العملية. اكتب البيانات يدويًا.',
+            ? tr('الرسالة فيها بيانات محتملة لأكتر من عملية. اكتب البيانات يدويًا.')
+            : tr('مقدرناش نتعرف على العملية. اكتب البيانات يدويًا.'),
         );
       }
     } catch (failure) {
@@ -71,7 +71,9 @@ export function SmsPreviewForm({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-caption text-ink-600">
-        الرسالة هتتبعت للخادم للمعاينة بس، ومش هتتخزن. هتراجع البيانات قبل إضافتها لقائمة المراجعة.
+        {tr(
+          'الرسالة هتتبعت للخادم للمعاينة بس، ومش هتتخزن. هتراجع البيانات قبل إضافتها لقائمة المراجعة.',
+        )}
       </p>
       <label className="flex flex-col gap-1 text-caption-medium">
         {tr('اسم البنك أو المرسل')}

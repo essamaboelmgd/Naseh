@@ -84,7 +84,7 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
             {tr('إلغاء')}
           </Button>
           <Button loading={pending} onClick={submit}>
-            {debt ? tr('احفظ') : 'ضيف الدين'}
+            {debt ? tr('احفظ') : tr('ضيف الدين')}
           </Button>
         </>
       }
@@ -144,11 +144,11 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
             value={state.accountId}
             hint={
               state.direction === 'LENT'
-                ? 'الحساب اللي الفلوس خرجت منه. العملة بتتبع الحساب.'
-                : 'الحساب اللي الفلوس دخلت عليه. العملة بتتبع الحساب.'
+                ? tr('الحساب اللي الفلوس خرجت منه. العملة بتتبع الحساب.')
+                : tr('الحساب اللي الفلوس دخلت عليه. العملة بتتبع الحساب.')
             }
             options={[
-              { value: '', label: 'من غير حساب' },
+              { value: '', label: tr('من غير حساب') },
               ...(accounts.data?.accounts ?? []).map((entry) => ({
                 value: entry.id,
                 label: entry.name,

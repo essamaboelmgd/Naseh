@@ -6,6 +6,7 @@ import type {
 } from '@/lib/api/client';
 import { addDays, isDateKey, todayKey } from '@/lib/date-key';
 import { parsePounds, toPoundsText } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
 export interface RecurringFormState {
   kind: Recurring['kind'];
@@ -69,17 +70,22 @@ const wholeNumber = (text: string) => {
 
 export function validateRecurring(state: RecurringFormState, paidCount = 0): RecurringFormErrors {
   const errors: RecurringFormErrors = {};
-  if (state.name.trim() === '') errors.name = 'اكتب اسم الدفعة.';
+  if (state.name.trim() === '') errors.name = say('اكتب اسم الدفعة.', 'Enter a payment name.');
   if (parsePounds(state.amount) === null) errors.amount = 'اكتب مبلغ أكبر من صفر.';
-  if (!isDateKey(state.nextDueDate)) errors.nextDueDate = 'اختار تاريخ الاستحقاق.';
+  if (!isDateKey(state.nextDueDate))
+    errors.nextDueDate = say('اختار تاريخ الاستحقاق.', 'Select a due date.');
   const remind = wholeNumber(state.remindDaysBefore);
-  if (remind === null || remind > MAX_REMIND_DAYS) errors.remindDaysBefore = 'من 0 لـ 30 يوم.';
+  if (remind === null || remind > MAX_REMIND_DAYS)
+    errors.remindDaysBefore = say('من 0 لـ 30 يوم.', 'Enter 0 to 30 days.');
   if (state.kind === 'INSTALLMENT') {
     const total = wholeNumber(state.totalInstallments);
     if (total === null || total < 1 || total > MAX_INSTALLMENTS) {
-      errors.totalInstallments = 'اكتب عدد الأقساط.';
+      errors.totalInstallments = say('اكتب عدد الأقساط.', 'Enter the number of installments.');
     } else if (total < paidCount) {
-      errors.totalInstallments = 'العدد أقل من اللي اتدفع.';
+      errors.totalInstallments = say(
+        'العدد أقل من اللي اتدفع.',
+        'The total is less than the number already paid.',
+      );
     }
   }
   return errors;

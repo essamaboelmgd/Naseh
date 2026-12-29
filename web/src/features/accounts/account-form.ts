@@ -1,5 +1,6 @@
 import type { Account, CreateAccount, InstitutionList } from '@/lib/api/client';
 import { parsePounds, toPoundsText } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
 type Institution = InstitutionList['institutions'][number];
 export type InstitutionCode = Institution['code'];
@@ -94,17 +95,22 @@ function boundedInt(text: string, min: number, max: number): number | null {
 
 export function validateAccount(state: AccountFormState): AccountFormErrors {
   const errors: AccountFormErrors = {};
-  if (state.name.trim().length < 2) errors.name = 'اكتب اسم للحساب.';
-  if (state.last4 && !/^\d{4}$/.test(state.last4)) errors.last4 = 'آخر 4 أرقام بس.';
-  if (signedPounds(state.openingBalance) === null) errors.openingBalance = 'اكتب رقم صحيح.';
+  if (state.name.trim().length < 2) errors.name = say('اكتب اسم للحساب.', 'Enter an account name.');
+  if (state.last4 && !/^\d{4}$/.test(state.last4))
+    errors.last4 = say('آخر 4 أرقام بس.', 'Enter the last 4 digits only.');
+  if (signedPounds(state.openingBalance) === null)
+    errors.openingBalance = say('اكتب رقم صحيح.', 'Enter a valid number.');
   if (state.kind === 'CREDIT_CARD' && state.creditLimit && parsePounds(state.creditLimit) === null)
-    errors.creditLimit = 'اكتب الحد الائتماني رقم.';
+    errors.creditLimit = say('اكتب الحد الائتماني رقم.', 'Enter a valid credit limit.');
   if (state.kind === 'CREDIT_CARD') {
     const blankOrBad = (text: string, max: number) =>
       text.trim() !== '' && boundedInt(text, 1, max) === null;
-    if (blankOrBad(state.statementDay, MAX_CARD_DAY)) errors.statementDay = 'يوم من 1 لـ 28.';
-    if (blankOrBad(state.dueDay, MAX_CARD_DAY)) errors.dueDay = 'يوم من 1 لـ 28.';
-    if (blankOrBad(state.minPaymentPercent, 100)) errors.minPaymentPercent = 'نسبة من 1 لـ 100.';
+    if (blankOrBad(state.statementDay, MAX_CARD_DAY))
+      errors.statementDay = say('يوم من 1 لـ 28.', 'Enter a day from 1 to 28.');
+    if (blankOrBad(state.dueDay, MAX_CARD_DAY))
+      errors.dueDay = say('يوم من 1 لـ 28.', 'Enter a day from 1 to 28.');
+    if (blankOrBad(state.minPaymentPercent, 100))
+      errors.minPaymentPercent = say('نسبة من 1 لـ 100.', 'Enter a percentage from 1 to 100.');
   }
   return errors;
 }

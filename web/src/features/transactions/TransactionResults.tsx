@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { ListFilter, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -53,7 +54,7 @@ export function TransactionResults({ result, narrowed, ...rest }: TransactionRes
             <EmptyState
               icon={<ListFilter className="size-6" />}
               title={translateCopy('مفيش عمليات بالشروط دي')}
-              body="جرّب تشيل فلتر أو تدوّر بكلمة تانية."
+              body={translateCopy('جرّب تشيل فلتر أو تدوّر بكلمة تانية.')}
             />
           ) : (
             <FirstRunEmpty />
@@ -127,17 +128,24 @@ function Totals({ totals }: { totals: Page['totals'] }) {
     <div className="grid grid-cols-3 gap-2.5 md:gap-5">
       <Card className="flex flex-col gap-1 p-3.5">
         <span className="text-caption text-ink-600">{translateCopy('دخل')}</span>
-        <span className="tabular break-all text-body-strong text-brand-600 md:text-number-m">{formatAmount(totals.income)}</span>
+        <span className="tabular break-all text-body-strong text-brand-600 md:text-number-m">
+          {formatAmount(totals.income)}
+        </span>
       </Card>
       <Card className="flex flex-col gap-1 p-3.5">
         <span className="text-caption text-ink-600">{translateCopy('صرف')}</span>
-        <span className="tabular break-all text-body-strong md:text-number-m">{formatAmount(totals.spending)}</span>
+        <span className="tabular break-all text-body-strong md:text-number-m">
+          {formatAmount(totals.spending)}
+        </span>
       </Card>
       <Card className="flex flex-col gap-1 p-3.5">
         <span className="text-caption text-ink-600">{translateCopy('صافي')}</span>
         <span
           dir="ltr"
-          className={cn('tabular break-all text-start text-body-strong md:text-number-m', totals.net > 0 && 'text-brand-600')}
+          className={cn(
+            'tabular break-all text-start text-body-strong md:text-number-m',
+            totals.net > 0 && 'text-brand-600',
+          )}
         >
           {formatSigned(totals.net)}
         </span>
@@ -147,24 +155,15 @@ function Totals({ totals }: { totals: Page['totals'] }) {
 }
 
 function HistoryNotice({ history }: { history: Page['history'] }) {
-  const { dates, locale, t: translateCopy } = useTranslation();
+  const { dates, t: translateCopy } = useTranslation();
   if (history.hiddenCount === 0) return null;
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md bg-accent-50 px-4 py-3">
       <p className="flex items-center gap-2 text-caption-medium">
         <Sparkles className="size-4 text-warning-700" aria-hidden />
-        {locale === 'en' ? (
-          <>
-            The free plan shows the last 90 days. {formatCount(history.hiddenCount)} older
-            transactions are hidden
-            {history.limitedFrom ? ` before ${dates.date(history.limitedFrom)}` : ''}.
-          </>
-        ) : (
-          <>
-            فيه {formatCount(history.hiddenCount)} عملية أقدم من{' '}
-            {history.limitedFrom ? dates.date(history.limitedFrom) : '90 يوم'}. الخطة المجانية بتعرض
-            آخر 90 يوم.
-          </>
+        {say(
+          `فيه ${formatCount(history.hiddenCount)} عملية أقدم من ${history.limitedFrom ? dates.date(history.limitedFrom) : '90 يوم'}. الخطة المجانية بتعرض آخر 90 يوم.`,
+          `The free plan shows the last 90 days. ${formatCount(history.hiddenCount)} older transactions are hidden${history.limitedFrom ? ` before ${dates.date(history.limitedFrom)}` : ''}.`,
         )}
       </p>
       <Link to="/subscription" className="text-caption-medium text-brand-600 hover:underline">

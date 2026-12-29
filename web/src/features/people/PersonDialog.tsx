@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Field';
 import { useCreatePerson, useUpdatePerson } from '@/features/debts/hooks';
 import { MutationError } from '@/features/finance/MutationError';
 import type { Person } from '@/lib/api/client';
+import { say } from '@/lib/i18n/ui-text';
 import {
   MAX_ALIASES,
   addAlias,
@@ -61,14 +62,14 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
     <Dialog
       open
       onClose={onClose}
-      title={person ? 'تعديل الشخص' : tr('شخص جديد')}
+      title={person ? tr('تعديل الشخص') : tr('شخص جديد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {person ? tr('احفظ') : 'ضيف الشخص'}
+            {person ? tr('احفظ') : tr('ضيف الشخص')}
           </Button>
         </>
       }
@@ -92,7 +93,7 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
           }}
         />
         <Input
-          label="الموبايل"
+          label={tr('الموبايل')}
           inputMode="tel"
           placeholder={tr('اختياري')}
           dir="ltr"
@@ -107,8 +108,8 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
             <div className="flex-1">
               <Input
                 label={tr('أسماء تانية')}
-                hint="لو بتناديه بأكتر من اسم، عشان البحث يلاقيه."
-                placeholder="مثلاً: مونا"
+                hint={tr('لو بتناديه بأكتر من اسم، عشان البحث يلاقيه.')}
+                placeholder={tr('مثلاً: مونا')}
                 value={draft}
                 maxLength={60}
                 disabled={state.aliases.length >= MAX_ALIASES}
@@ -125,7 +126,7 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
             </div>
             <Button
               variant="secondary"
-              aria-label="ضيف الاسم"
+              aria-label={tr('ضيف الاسم')}
               className="mb-[22px] size-12 !px-0"
               disabled={draft.trim() === ''}
               onClick={commitAlias}
@@ -143,7 +144,7 @@ export function PersonDialog({ person, onClose, onSaved }: PersonDialogProps) {
                   {alias}
                   <button
                     type="button"
-                    aria-label={`شيل ${alias}`}
+                    aria-label={say(`شيل ${alias}`, `Remove ${alias}`)}
                     onClick={() => {
                       set(
                         'aliases',

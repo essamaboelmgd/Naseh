@@ -1,4 +1,5 @@
 import { formatDayMonth, formatTime } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import type { OrganizerItem } from './organizer-api';
 
 export type OrganizerGroup = 'today' | 'week' | 'later';
@@ -58,11 +59,11 @@ export function dueLabel(iso: string, now: Date, withTime = false) {
   const day = dayStart(date).getTime();
   const label =
     day === start.getTime()
-      ? 'النهارده'
+      ? say('النهارده', 'Today')
       : day === addDays(start, 1).getTime()
-        ? 'بكرة'
+        ? say('بكرة', 'Tomorrow')
         : day < start.getTime()
-          ? `متأخر · ${formatDayMonth(iso)}`
+          ? say(`متأخر · ${formatDayMonth(iso)}`, `Overdue · ${formatDayMonth(iso)}`)
           : formatDayMonth(iso);
   return withTime ? `${label} · ${formatTime(iso)}` : label;
 }

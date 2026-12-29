@@ -8,6 +8,7 @@ import { useAccounts } from '@/features/finance/hooks';
 import { MutationError } from '@/features/finance/MutationError';
 import type { Goal } from '@/lib/api/client';
 import { toPoundsText } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import {
   initialContribution,
   toContributionBody,
@@ -49,7 +50,7 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
   };
 
   const options = [
-    { value: '', label: 'من غير حساب' },
+    { value: '', label: tr('من غير حساب') },
     ...(accounts.data?.accounts ?? []).map((account) => ({
       value: account.id,
       label: account.name,
@@ -60,14 +61,18 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
     <Dialog
       open
       onClose={onClose}
-      title={deposit ? `ضيف فلوس لـ ${goal.name}` : `اسحب من ${goal.name}`}
+      title={
+        deposit
+          ? say(`ضيف فلوس لـ ${goal.name}`, `Add money to ${goal.name}`)
+          : say(`اسحب من ${goal.name}`, `Withdraw from ${goal.name}`)
+      }
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {tr('إلغاء')}
           </Button>
           <Button loading={add.isPending} onClick={submit}>
-            {deposit ? 'ضيف' : 'اسحب'}
+            {deposit ? tr('ضيف') : tr('اسحب')}
           </Button>
         </>
       }
@@ -84,7 +89,7 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
           label={tr('المبلغ')}
           inputMode="decimal"
           placeholder="0"
-          addon="ج.م"
+          addon={tr('ج.م')}
           value={state.amount}
           error={error}
           onChange={(event) => {
@@ -92,7 +97,7 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
           }}
         />
         <Select
-          label={deposit ? 'من حساب' : 'على حساب'}
+          label={deposit ? tr('من حساب') : tr('على حساب')}
           hint={tr('الرصيد مش بيتحرك، ده تسجيل لفلوس الهدف بس.')}
           options={options}
           value={state.accountId}

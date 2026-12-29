@@ -54,7 +54,7 @@ export function SelectedPanel({
             ? formatAmount(holding.value)
             : formatUnitPrice(holding.unitPrice)}
         </span>
-        <span className="text-caption-medium text-ink-600">ج.م</span>
+        <span className="text-caption-medium text-ink-600">{tr('ج.م')}</span>
       </p>
       {points.length ? (
         <AreaChart
@@ -68,18 +68,18 @@ export function SelectedPanel({
       ) : (
         <div className="grid h-[150px] w-full place-items-center rounded-field bg-bg-soft text-caption text-ink-600">
           {history.isFetching
-            ? 'بنحمّل الأسعار…'
+            ? tr('بنحمّل الأسعار…')
             : history.isError
-              ? 'تعذر تحميل الأسعار'
-              : 'مفيش أسعار مسجلة في الفترة دي'}
+              ? tr('تعذر تحميل الأسعار')
+              : tr('مفيش أسعار مسجلة في الفترة دي')}
         </div>
       )}
       <p className="text-caption text-ink-600">
-        {history.data?.truncated ? 'آخر 1000 سعر مسجل' : tr('الأسعار المسجلة في الفترة')}
+        {history.data?.truncated ? tr('آخر 1000 سعر مسجل') : tr('الأسعار المسجلة في الفترة')}
       </p>
       <div
         role="radiogroup"
-        aria-label="فترة أسعار العمليات"
+        aria-label={tr('فترة أسعار العمليات')}
         className="flex max-w-full items-center"
       >
         {RANGES.map((range) => (
@@ -98,7 +98,7 @@ export function SelectedPanel({
                 : 'text-caption-medium text-ink-600 hover:bg-bg-soft',
             )}
           >
-            {range.label}
+            {tr(range.label)}
           </button>
         ))}
       </div>

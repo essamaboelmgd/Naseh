@@ -1,6 +1,7 @@
 import type { CreateDebt, Debt, UpdateDebt } from '@/lib/api/client';
 import { isDateKey, toDateKey } from '@/lib/date-key';
 import { parsePounds, toPoundsText } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { defaultDebtTitle, type DebtDirection } from './debt-labels';
 
 export interface DebtFormState {
@@ -58,11 +59,17 @@ export function validateDebt(state: DebtFormState, editing = false): DebtFormErr
   const errors: DebtFormErrors = {};
   if (!editing && state.personId === null) {
     const length = state.personName.trim().length;
-    if (length === 0) errors.person = 'اختار الشخص أو اكتب اسمه.';
-    else if (length < MIN_NAME_LENGTH) errors.person = 'الاسم لازم يكون حرفين على الأقل.';
+    if (length === 0)
+      errors.person = say('اختار الشخص أو اكتب اسمه.', 'Select a person or enter a name.');
+    else if (length < MIN_NAME_LENGTH)
+      errors.person = say(
+        'الاسم لازم يكون حرفين على الأقل.',
+        'Name must be at least 2 characters.',
+      );
   }
   if (parsePounds(state.amount) === null) errors.amount = 'اكتب مبلغ أكبر من صفر.';
-  if (state.dueDate !== '' && !isDateKey(state.dueDate)) errors.dueDate = 'اختار تاريخ صح.';
+  if (state.dueDate !== '' && !isDateKey(state.dueDate))
+    errors.dueDate = say('اختار تاريخ صح.', 'Select a valid date.');
   return errors;
 }
 

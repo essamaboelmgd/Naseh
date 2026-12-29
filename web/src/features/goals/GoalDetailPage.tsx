@@ -26,6 +26,7 @@ import { MutationError } from '@/features/finance/MutationError';
 import { cn } from '@/lib/cn';
 import { messageFor, type Goal, type GoalContribution } from '@/lib/api/client';
 import { formatAmount } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { ContributionDialog, type ContributionType } from './ContributionDialog';
 import { GoalBar } from './GoalBar';
 import { GoalDialog } from './GoalDialog';
@@ -36,14 +37,20 @@ import { useDeleteContribution, useDeleteGoal, useGoal, useUpdateGoal } from './
 function GoalHero({ goal }: { goal: Goal }) {
   const { t: tr, locale: uiLocale } = useTranslation();
   const detail = goal.deadline
-    ? `فاضل ${formatAmount(goal.remainingAmount)} · الميعاد ${monthYearOf(goal.deadline, uiLocale)}`
-    : `فاضل ${formatAmount(goal.remainingAmount)}`;
+    ? say(
+        `فاضل ${formatAmount(goal.remainingAmount)} · الميعاد ${monthYearOf(goal.deadline, uiLocale)}`,
+        `${formatAmount(goal.remainingAmount)} left · Due ${monthYearOf(goal.deadline, uiLocale)}`,
+      )
+    : say(
+        `فاضل ${formatAmount(goal.remainingAmount)}`,
+        `${formatAmount(goal.remainingAmount)} left`,
+      );
   return (
     <section
       aria-label={goal.name}
       className="bg-hero flex flex-col items-center gap-3.5 rounded-lg px-5 py-7 text-center text-white"
     >
-      <p className="text-caption-medium text-white/90">جمعت</p>
+      <p className="text-caption-medium text-white/90">{tr('جمعت')}</p>
       <p className="tabular flex items-baseline gap-2.5">
         <span dir="ltr" className="text-[52px] leading-none font-bold">
           {formatAmount(goal.savedAmount)}
@@ -94,7 +101,7 @@ function ContributionRow({
         </span>
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-body-strong">
-            {entry.note ?? (deposit ? 'إيداع' : 'سحب')}
+            {entry.note ?? (deposit ? tr('إيداع') : tr('سحب'))}
           </span>
           <span className="truncate text-caption text-ink-600">{contributionCaption(entry)}</span>
         </div>
@@ -151,7 +158,7 @@ function DesktopActions({
         icon={<Trash2 className="size-5" />}
         onClick={onDelete}
       >
-        {confirmDelete ? 'أكيد؟ هتتمسح نهائي' : 'امسح الهدف'}
+        {confirmDelete ? tr('أكيد؟ هتتمسح نهائي') : tr('امسح الهدف')}
       </Button>
     </>
   );
@@ -189,7 +196,7 @@ export function GoalDetailPage() {
     <>
       <DetailShell
         backTo="/goals"
-        backLabel="الأهداف"
+        backLabel={tr('الأهداف')}
         compactActions={!desktop}
         actions={
           desktop ? (
@@ -207,10 +214,10 @@ export function GoalDetailPage() {
               trigger={<Ellipsis className="size-5" aria-hidden />}
               triggerClassName="grid size-10 place-items-center rounded-full bg-bg-surface"
               items={[
-                { label: 'تعديل الهدف', icon: Pencil, onSelect: edit },
-                { label: 'أرشف الهدف', icon: Archive, onSelect: archive },
+                { label: tr('تعديل الهدف'), icon: Pencil, onSelect: edit },
+                { label: tr('أرشف الهدف'), icon: Archive, onSelect: archive },
                 {
-                  label: 'امسح الهدف',
+                  label: tr('امسح الهدف'),
                   icon: Trash2,
                   danger: true,
                   onSelect: () => {
@@ -229,12 +236,15 @@ export function GoalDetailPage() {
             </div>
             <GoalHero goal={goal} />
             <div className="grid grid-cols-3 gap-3.5">
-              <Stat label="متوقع" value={goal.etaDate ? monthOf(goal.etaDate, uiLocale) : '—'} />
+              <Stat
+                label={tr('متوقع')}
+                value={goal.etaDate ? monthOf(goal.etaDate, uiLocale) : '—'}
+              />
               <Stat
                 label={tr('بقالك')}
                 value={goal.monthsLeft === null ? '—' : monthsLabel(goal.monthsLeft, uiLocale)}
               />
-              <Stat label="شهريًا" value={formatAmount(goal.monthlyContribution)} />
+              <Stat label={tr('شهريًا')} value={formatAmount(goal.monthlyContribution)} />
             </div>
             <div className="grid grid-cols-2 gap-3.5">
               <Button
@@ -254,7 +264,7 @@ export function GoalDetailPage() {
                   setMoving('WITHDRAWAL');
                 }}
               >
-                اسحب
+                {tr('اسحب')}
               </Button>
             </div>
           </>
@@ -263,7 +273,7 @@ export function GoalDetailPage() {
           <Card className="p-6">
             <CardHeader title={tr('الإيداعات')} />
             {contributions.length === 0 ? (
-              <p className="py-6 text-body text-ink-600">لسه مفيش حركات على الهدف ده.</p>
+              <p className="py-6 text-body text-ink-600">{tr('لسه مفيش حركات على الهدف ده.')}</p>
             ) : (
               <ul className="mt-2 divide-y divide-line-default">
                 {contributions.map((entry) => (
@@ -288,7 +298,7 @@ export function GoalDetailPage() {
           onClose={() => {
             setConfirmDelete(false);
           }}
-          title="تمسح الهدف؟"
+          title={tr('تمسح الهدف؟')}
           footer={
             <>
               <Button
@@ -298,7 +308,7 @@ export function GoalDetailPage() {
                   setConfirmDelete(false);
                 }}
               >
-                لأ
+                {tr('لأ')}
               </Button>
               <Button
                 variant="danger"
@@ -313,7 +323,12 @@ export function GoalDetailPage() {
             </>
           }
         >
-          <p className="text-body">هيتمسح هدف «{goal.name}» وكل حركاته، ومش هتقدر ترجّعه.</p>
+          <p className="text-body">
+            {say(
+              `هيتمسح هدف «${goal.name}» وكل حركاته، ومش هتقدر ترجّعه.`,
+              `The goal “${goal.name}” and all its activity will be deleted. This cannot be undone.`,
+            )}
+          </p>
         </Dialog>
       )}
       {editing && (

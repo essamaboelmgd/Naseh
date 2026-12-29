@@ -45,9 +45,9 @@ function CostFields({ state, errors, set, editing }: FieldsProps) {
       {!editing && (
         <Segmented
           block
-          label="طريقة كتابة السعر"
+          label={tr('طريقة كتابة السعر')}
           value={state.costMode}
-          options={COST_MODES}
+          options={COST_MODES.map((option) => ({ ...option, label: tr(option.label) }))}
           onChange={(value) => {
             set('costMode', value);
           }}
@@ -57,7 +57,7 @@ function CostFields({ state, errors, set, editing }: FieldsProps) {
         label={state.costMode === 'AVERAGE' ? 'سعر الوحدة اللي اشتريت بيه' : tr('اللي دفعته')}
         inputMode="decimal"
         placeholder="0"
-        addon="ج.م"
+        addon={tr('ج.م')}
         value={state.cost}
         error={errors.cost}
         onChange={(event) => {
@@ -69,13 +69,14 @@ function CostFields({ state, errors, set, editing }: FieldsProps) {
 }
 
 function SymbolField({ state, errors, set, editing }: FieldsProps) {
+  const { t: tr } = useTranslation();
   const kind = state.kind === 'CRYPTO' ? 'CRYPTO' : 'STOCK';
   const prices = usePrices(kind);
   const listId = `symbols-${kind}`;
   return (
     <>
       <Input
-        label={kind === 'STOCK' ? 'رمز السهم' : 'رمز العملة'}
+        label={tr(kind === 'STOCK' ? 'رمز السهم' : 'رمز العملة')}
         placeholder={kind === 'STOCK' ? 'COMI' : 'BTC'}
         dir="ltr"
         list={listId}
@@ -101,15 +102,15 @@ function QuantityFields(props: FieldsProps) {
   const { t: tr } = useTranslation();
   const { state, errors, set, editing } = props;
   const gold = state.kind === 'GOLD';
-  const unit = gold ? (state.goldForm === 'POUND' ? 'جنيه' : 'جرام') : undefined;
+  const unit = gold ? (state.goldForm === 'POUND' ? tr('جنيه') : tr('جرام')) : undefined;
   return (
     <>
       {gold && !editing && (
         <Segmented
           block
-          label="الدهب بالجرامات ولا بالجنيه"
+          label={tr('الدهب بالجرامات ولا بالجنيه')}
           value={state.goldForm}
-          options={GOLD_FORMS}
+          options={GOLD_FORMS.map((option) => ({ ...option, label: tr(option.label) }))}
           onChange={(value) => {
             set('goldForm', value);
           }}
@@ -118,7 +119,7 @@ function QuantityFields(props: FieldsProps) {
       {gold && state.goldForm === 'GRAMS' && !editing && (
         <Select
           label={tr('العيار')}
-          options={KARATS}
+          options={KARATS.map((option) => ({ ...option, label: tr(option.label) }))}
           value={state.karat}
           onChange={(event) => {
             set('karat', event.target.value as HoldingFormState['karat']);
@@ -127,7 +128,7 @@ function QuantityFields(props: FieldsProps) {
       )}
       {!gold && <SymbolField {...props} />}
       <Input
-        label={gold ? tr('الكمية') : state.kind === 'STOCK' ? 'عدد الأسهم' : tr('الكمية')}
+        label={gold ? tr('الكمية') : state.kind === 'STOCK' ? tr('عدد الأسهم') : tr('الكمية')}
         inputMode="decimal"
         placeholder="0"
         {...(unit ? { addon: unit } : {})}
@@ -157,7 +158,7 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
     <>
       <Input
         label={tr('اسم الشهادة')}
-        placeholder="مثلاً: شهادة الأهلي 27%"
+        placeholder={tr('مثلاً: شهادة الأهلي 27%')}
         value={state.name}
         error={errors.name}
         onChange={(event) => {
@@ -169,7 +170,7 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
           label={tr('المبلغ')}
           inputMode="decimal"
           placeholder="0"
-          addon="ج.م"
+          addon={tr('ج.م')}
           value={state.principal}
           error={errors.principal}
           onChange={(event) => {
@@ -190,7 +191,7 @@ function CertificateFields({ state, errors, set }: FieldsProps) {
       </div>
       <Select
         label={tr('بيصرف العائد')}
-        options={PAYOUTS}
+        options={PAYOUTS.map((option) => ({ ...option, label: tr(option.label) }))}
         value={state.payout}
         onChange={(event) => {
           set('payout', event.target.value as HoldingFormState['payout']);
@@ -224,7 +225,7 @@ function ManualFields({ state, errors, set, editing }: FieldsProps) {
     <>
       <Input
         label={tr('الاسم')}
-        placeholder={state.kind === 'REAL_ESTATE' ? 'مثلاً: شقة التجمع' : 'مثلاً: عربية'}
+        placeholder={tr(state.kind === 'REAL_ESTATE' ? 'مثلاً: شقة التجمع' : 'مثلاً: عربية')}
         value={state.name}
         error={errors.name}
         onChange={(event) => {
@@ -232,10 +233,10 @@ function ManualFields({ state, errors, set, editing }: FieldsProps) {
         }}
       />
       <Input
-        label="قيمته دلوقتي"
+        label={tr('قيمته دلوقتي')}
         inputMode="decimal"
         placeholder="0"
-        addon="ج.م"
+        addon={tr('ج.م')}
         value={state.manualValue}
         error={errors.manualValue}
         onChange={(event) => {
@@ -247,7 +248,7 @@ function ManualFields({ state, errors, set, editing }: FieldsProps) {
           label={tr('اشتريته بكام؟ (اختياري)')}
           inputMode="decimal"
           placeholder="0"
-          addon="ج.م"
+          addon={tr('ج.م')}
           value={state.cost}
           error={errors.cost}
           onChange={(event) => {
@@ -271,7 +272,7 @@ export function HoldingFields(props: FieldsProps) {
       {(state.kind === 'REAL_ESTATE' || state.kind === 'OTHER') && <ManualFields {...props} />}
       {quantityBased && (
         <Input
-          label={state.kind === 'GOLD' ? 'اسم (اختياري)' : 'اسم الشركة أو العملة (اختياري)'}
+          label={tr(state.kind === 'GOLD' ? 'اسم (اختياري)' : 'اسم الشركة أو العملة (اختياري)')}
           maxLength={60}
           value={state.name}
           onChange={(event) => {

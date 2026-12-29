@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Plus, Trash2 } from 'lucide-react';
 import { chipClass } from '@/components/ui/chip-style';
 import { Button } from '@/components/ui/Button';
@@ -25,7 +26,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
         {items.map((item, index) => (
           <li
             key={item.key}
-            aria-label={`الصنف ${String(index + 1)}`}
+            aria-label={say(`الصنف ${String(index + 1)}`, `Item ${String(index + 1)}`)}
             className="flex flex-col gap-3 rounded-md border border-line-default p-4"
           >
             <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-3 sm:grid-cols-[minmax(0,1fr)_128px_80px]">
@@ -77,7 +78,10 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
               {items.length > 1 && (
                 <button
                   type="button"
-                  aria-label={`امسح الصنف ${String(index + 1)}`}
+                  aria-label={say(
+                    `امسح الصنف ${String(index + 1)}`,
+                    `Remove item ${String(index + 1)}`,
+                  )}
                   onClick={() => {
                     onChange(items.filter((entry) => entry.key !== item.key));
                   }}

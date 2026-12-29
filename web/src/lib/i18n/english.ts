@@ -1,3 +1,7 @@
+import { englishPart0 } from './english-part0';
+import { englishPart1 } from './english-part1';
+import { englishPart2 } from './english-part2';
+
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
 نظرة عامة|Overview
@@ -1338,12 +1342,13 @@ const copy = `
 المصدر|Source
 ويب|Web
 ناصح لسه في مرحلة قايمة الانتظار. سجّل في القايمة وهنبعتلك أول ما نفتح.|Naseh is still on a waitlist. Join the list and we will message you as soon as we open.
+اظهر كلمة المرور|Show password
+اخفي كلمة المرور|Hide password
 `;
 
 export const english: Readonly<Record<string, string>> = Object.fromEntries(
-  copy
-    .trim()
-    .split('\n')
+  [copy, englishPart0, englishPart1, englishPart2]
+    .flatMap((part) => part.trim().split('\n'))
     .map((line): [string, string] => {
       const [arabic = '', translation = ''] = line.split('|');
       return [arabic, translation];

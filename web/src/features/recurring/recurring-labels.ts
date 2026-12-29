@@ -1,6 +1,7 @@
 import type { Recurring } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/translations';
+import { say } from '@/lib/i18n/ui-text';
 
 export const KIND_LABEL: Record<Recurring['kind'], string> = {
   BILL: 'فاتورة',
@@ -32,10 +33,10 @@ export const STATUS_TONE: Record<Recurring['status'], 'neutral' | 'warning' | 'd
 
 /** "يوم", "يومين", "3 أيام", "12 يوم". */
 export function daysWord(days: number) {
-  if (days === 1) return 'يوم';
-  if (days === 2) return 'يومين';
-  if (days <= 10) return `${formatCount(days)} أيام`;
-  return `${formatCount(days)} يوم`;
+  if (days === 1) return say('يوم', '1 day');
+  if (days === 2) return say('يومين', '2 days');
+  if (days <= 10) return say(`${formatCount(days)} أيام`, `${formatCount(days)} days`);
+  return say(`${formatCount(days)} يوم`, `${formatCount(days)} days`);
 }
 
 /** "النهارده", "بكرة", "بعد 3 أيام", "متأخر يومين". */
@@ -47,10 +48,11 @@ export function dueLabel(daysUntilDue: number, locale: Locale = 'ar') {
     const label = `${formatCount(days)} ${days === 1 ? 'day' : 'days'}`;
     return daysUntilDue < 0 ? `${label} overdue` : `In ${label}`;
   }
-  if (daysUntilDue < 0) return `متأخر ${daysWord(-daysUntilDue)}`;
-  if (daysUntilDue === 0) return 'النهارده';
-  if (daysUntilDue === 1) return 'بكرة';
-  return `بعد ${daysWord(daysUntilDue)}`;
+  if (daysUntilDue < 0)
+    return say(`متأخر ${daysWord(-daysUntilDue)}`, `${daysWord(-daysUntilDue)} overdue`);
+  if (daysUntilDue === 0) return say('النهارده', 'Today');
+  if (daysUntilDue === 1) return say('بكرة', 'Tomorrow');
+  return say(`بعد ${daysWord(daysUntilDue)}`, `In ${daysWord(daysUntilDue)}`);
 }
 
 export type DueGroupKey = 'overdue' | 'week' | 'later' | 'finished';
@@ -85,4 +87,8 @@ export function groupRecurring(items: readonly Recurring[]) {
 export const installmentText = (
   installment: NonNullable<Recurring['installment']>,
   total: number,
-) => `${formatCount(installment.paidCount)} من ${formatCount(total)}`;
+) =>
+  say(
+    `${formatCount(installment.paidCount)} من ${formatCount(total)}`,
+    `${formatCount(installment.paidCount)} of ${formatCount(total)}`,
+  );

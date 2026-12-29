@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Money } from '@/features/finance/Money';
@@ -24,7 +25,7 @@ export function DebtRow({ debt, selecting, selected, onToggle, showPerson }: Deb
       {selecting && (
         <input
           type="checkbox"
-          aria-label={`حدد ${debt.title}`}
+          aria-label={say(`حدد ${debt.title}`, `Select ${debt.title}`)}
           className="mt-1 size-5 shrink-0 accent-brand-500"
           checked={selected ?? false}
           disabled={settled}
@@ -53,7 +54,11 @@ export function DebtRow({ debt, selecting, selected, onToggle, showPerson }: Deb
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <DebtProgress debt={debt} label={`سداد ${debt.title}`} className="flex-1" />
+          <DebtProgress
+            debt={debt}
+            label={say(`سداد ${debt.title}`, `Repayment for ${debt.title}`)}
+            className="flex-1"
+          />
           <span className="text-caption text-ink-600 tabular">
             <Money value={debt.paid} currency={debt.currency} size="s" className="inline-flex" />
             {tr('من')}{' '}

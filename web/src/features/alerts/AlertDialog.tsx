@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -84,14 +85,18 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
     <Dialog
       open
       onClose={onClose}
-      title={alert ? `تعديل تنبيه ${alertTitle(alert)}` : 'تنبيه سعر جديد'}
+      title={
+        alert
+          ? say(`تعديل تنبيه ${alertTitle(alert)}`, `Edit alert ${alertTitle(alert)}`)
+          : tr('تنبيه سعر جديد')
+      }
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {tr('إلغاء')}
           </Button>
           <Button loading={mutation.isPending} onClick={submit}>
-            {alert ? tr('احفظ') : 'ضيف التنبيه'}
+            {alert ? tr('احفظ') : tr('ضيف التنبيه')}
           </Button>
         </>
       }
@@ -110,7 +115,7 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
               block
               label={tr('نوع الأصل')}
               value={state.kind}
-              options={KINDS}
+              options={KINDS.map((item) => ({ ...item, label: tr(item.label) }))}
               onChange={(kind) => {
                 setState((existing) => ({
                   ...existing,
@@ -122,7 +127,7 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
             {state.kind === 'GOLD' ? (
               <Select
                 label={tr('الدهب')}
-                options={GOLD_SYMBOLS}
+                options={GOLD_SYMBOLS.map((item) => ({ ...item, label: tr(item.label) }))}
                 value={state.symbol}
                 onChange={(event) => {
                   set('symbol', event.target.value);
@@ -156,17 +161,24 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
           block
           label={tr('اتجاه التنبيه')}
           value={state.direction}
-          options={DIRECTIONS}
+          options={DIRECTIONS.map((item) => ({ ...item, label: tr(item.label) }))}
           onChange={(direction) => {
             set('direction', direction);
           }}
         />
         <Input
           label={tr('السعر المستهدف')}
-          hint={current ? `السعر دلوقتي ${formatAmount(current.price)} ج.م` : undefined}
+          hint={
+            current
+              ? say(
+                  `السعر دلوقتي ${formatAmount(current.price)} ج.م`,
+                  `Current price: ${formatAmount(current.price)} EGP`,
+                )
+              : undefined
+          }
           inputMode="decimal"
           placeholder="0"
-          addon="ج.م"
+          addon={tr('ج.م')}
           value={state.target}
           error={errors.target}
           onChange={(event) => {

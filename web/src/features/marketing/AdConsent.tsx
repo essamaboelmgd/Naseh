@@ -1,29 +1,22 @@
 import { useEffect, useState } from 'react';
+import { say } from '@/lib/i18n/ui-text';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { adConsent, pixelsConfigured, saveAdConsent, trackPageView } from './pixels';
 
-const COPY = {
-  ar: {
-    label: 'قياس الإعلانات',
-    text: 'نستخدم أدوات ميتا وتيك توك نعرف بيها أنهي إعلان جاب ناس، من غير اسمك أو رقمك.',
-    more: 'التفاصيل',
-    accept: 'موافق',
-    decline: 'لأ، شكرًا',
-  },
-  en: {
-    label: 'Ad measurement',
-    text: 'We use Meta and TikTok tools to see which ad brought visitors, without your name or number.',
-    more: 'Details',
-    accept: 'Allow',
-    decline: 'No, thanks',
-  },
-};
-
 /** Asks before any ad pixel loads. It never appears while no pixel is configured. */
 export function AdConsent({ locale = 'ar' }: { locale?: 'ar' | 'en' }) {
   const [asking, setAsking] = useState(false);
-  const copy = COPY[locale];
+  const copy = {
+    label: say('قياس الإعلانات', 'Ad measurement'),
+    text: say(
+      'نستخدم أدوات ميتا وتيك توك نعرف بيها أنهي إعلان جاب ناس، من غير اسمك أو رقمك.',
+      'We use Meta and TikTok tools to see which ad brought visitors, without your name or number.',
+    ),
+    more: say('التفاصيل', 'Details'),
+    accept: say('موافق', 'Allow'),
+    decline: say('لأ، شكرًا', 'No, thanks'),
+  };
 
   useEffect(() => {
     if (!pixelsConfigured) return;

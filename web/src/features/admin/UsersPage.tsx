@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { ChevronLeft } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { SearchField } from '@/components/ui/SearchField';
@@ -41,7 +42,11 @@ export function UsersPage() {
     <>
       <PageHeader
         title={translateCopy('المستخدمين')}
-        description={users.data ? `${formatCount(users.data.meta.total)} ${translateCopy('مستخدم')}` : undefined}
+        description={
+          users.data
+            ? `${formatCount(users.data.meta.total)} ${translateCopy('مستخدم')}`
+            : undefined
+        }
       />
       <div className="mb-5 flex flex-col gap-3 md:flex-row">
         <SearchField
@@ -125,7 +130,10 @@ export function UsersPage() {
                   <td className="px-3">
                     <Link
                       to={`/admin/users/${user.id}`}
-                      aria-label={`فتح ${user.name ?? user.phone ?? ''}`}
+                      aria-label={say(
+                        `فتح ${user.name ?? user.phone ?? ''}`,
+                        `Open ${user.name ?? user.phone ?? ''}`,
+                      )}
                       className="grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-surface hover:text-ink-900"
                     >
                       <ChevronLeft className="size-4" />

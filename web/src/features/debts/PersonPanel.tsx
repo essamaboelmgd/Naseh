@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Clock, FileDown, Send } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -32,7 +33,10 @@ function maskedPhone(phone: string | null) {
 function whatsAppLink(person: Person) {
   if (!person.phone || person.balance.net <= 0) return null;
   const first = person.name.trim().split(/\s+/)[0] ?? person.name;
-  const text = `أهلًا ${first}، فكّرك بـ ${formatAmount(person.balance.net)} ج.م اللي ليا عندك. شكرًا!`;
+  const text = say(
+    `أهلًا ${first}، فكّرك بـ ${formatAmount(person.balance.net)} ج.م اللي ليا عندك. شكرًا!`,
+    `Hi ${first}, a reminder about the ${formatAmount(person.balance.net)} EGP you owe me. Thank you.`,
+  );
   return `https://wa.me/${person.phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 }
 
@@ -56,7 +60,13 @@ function Tiles({ person, block }: { person: Person; block: Block }) {
   return (
     <div className="grid grid-cols-3 gap-4">
       <Tile
-        label={net === 0 ? tr('الصافي') : net > 0 ? `${tr('الصافي:')} ${first} ${tr('عليه')}` : tr('الصافي: إنت عليك')}
+        label={
+          net === 0
+            ? tr('الصافي')
+            : net > 0
+              ? `${tr('الصافي:')} ${first} ${tr('عليه')}`
+              : tr('الصافي: إنت عليك')
+        }
       >
         <Money
           value={Math.abs(net)}
@@ -132,10 +142,19 @@ function Ledger({ block }: { block: Block }) {
 
 function lastPaymentLine(block: Block, lent: boolean, locale: Locale = 'ar') {
   const payment = [...block.entries].reverse().find((entry) => entry.kind === 'PAYMENT');
-  if (!payment) return locale === 'en' ? (lent ? 'Nothing repaid yet.' : "You haven't repaid anything yet.") : lent ? 'لسه مرجّعش حاجة.' : 'لسه مسدّدتش حاجة.';
+  if (!payment)
+    return locale === 'en'
+      ? lent
+        ? 'Nothing repaid yet.'
+        : "You haven't repaid anything yet."
+      : lent
+        ? say('لسه مرجّعش حاجة.', 'Nothing repaid yet.')
+        : say('لسه مسدّدتش حاجة.', "You haven't repaid anything yet.");
   const days = Math.max(0, Math.floor((Date.now() - new Date(payment.date).getTime()) / DAY_MS));
   if (locale === 'en') return days === 0 ? 'Last payment today.' : `Last payment ${days} days ago.`;
-  return days === 0 ? 'آخر سداد النهارده.' : `آخر سداد من ${daysWord(days)}.`;
+  return days === 0
+    ? say('آخر سداد النهارده.', 'Last payment today.')
+    : say(`آخر سداد من ${daysWord(days)}.`, `Last payment ${days} days ago.`);
 }
 
 /** The open debt that has waited longest: the one a payment goes against first. */
@@ -203,7 +222,9 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
           {person.balance.net !== 0 && (
             <div className="flex items-center gap-2.5 rounded-[16px] bg-accent-50 px-4 py-3.5">
               <Clock className="size-[18px] shrink-0" aria-hidden />
-              <p className="flex-1 text-body">{lastPaymentLine(block, person.balance.net > 0, locale)}</p>
+              <p className="flex-1 text-body">
+                {lastPaymentLine(block, person.balance.net > 0, locale)}
+              </p>
               {target && (
                 <Button
                   size="sm"
@@ -219,7 +240,9 @@ export function PersonPanel({ person, slot }: { person: Person; slot: number }) 
           )}
         </>
       ) : (
-        <p className="py-6 text-body text-ink-600">{tr('مفيش معاملات مع')} {person.name} {tr('لسه.')}</p>
+        <p className="py-6 text-body text-ink-600">
+          {tr('مفيش معاملات مع')} {person.name} {tr('لسه.')}
+        </p>
       )}
 
       <Link

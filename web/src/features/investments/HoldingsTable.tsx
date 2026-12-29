@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { AssetTile } from '@/features/holdings/AssetTile';
@@ -24,7 +25,11 @@ const quantityText = (holding: Holding) =>
 function ProfitCell({ holding }: { holding: Holding }) {
   const monthly = holding.certificate?.monthlyIncome;
   if (holding.kind === 'CERTIFICATE' && monthly) {
-    return <Badge tone="brand">+ {formatAmount(monthly)}/شهر</Badge>;
+    return (
+      <Badge tone="brand">
+        {say(`+ ${formatAmount(monthly)}/شهر`, `+ ${formatAmount(monthly)} per month`)}
+      </Badge>
+    );
   }
   return <ChangeBadge bp={holding.profitBp} />;
 }
@@ -71,7 +76,7 @@ function Row({
           {holding.unitPrice === null ? '—' : formatUnitPrice(holding.unitPrice)}
         </span>
         <span className="tabular text-end text-body-strong whitespace-nowrap">
-          {formatAmount(holding.value)} ج.م
+          {formatAmount(holding.value)} {tr('ج.م')}
         </span>
         <span className="flex justify-end">
           <ProfitCell holding={holding} />

@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useMe } from '@/features/auth/session-hooks';
+import { say } from '@/lib/i18n/ui-text';
 import { FINANCE } from '@/features/finance/hooks';
 import { currencyLabel } from '@/features/finance/labels';
 import { useRecord } from '@/features/transactions/record-context';
@@ -38,7 +39,7 @@ export function DraftsPage() {
   const action = useMutation({
     networkMode: 'always',
     mutationFn: async ({ draft, operation }: { draft: Draft; operation: 'send' | 'discard' }) => {
-      if (!userId) throw new Error('انتهت الجلسة.');
+      if (!userId) throw new Error(say('انتهت الجلسة.', 'Your session has expired.'));
       if (operation === 'send') {
         await markAttempted(userId, draft.mutationId);
         setSelected((current) =>

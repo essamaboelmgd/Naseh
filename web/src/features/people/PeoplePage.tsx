@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { SearchField } from '@/components/ui/SearchField';
@@ -61,11 +62,11 @@ export function PeoplePage() {
           <Card>
             <EmptyState
               icon={<Users className="size-6" />}
-              title={q ? 'مفيش حد بالاسم ده' : 'لسه مفيش ناس'}
+              title={q ? tr('مفيش حد بالاسم ده') : tr('لسه مفيش ناس')}
               body={
                 q
-                  ? 'جرّب اسم تاني، أو ضيفه كشخص جديد.'
-                  : 'هتتضاف لوحدها لما تسجل دين، أو ضيفهم من هنا.'
+                  ? tr('جرّب اسم تاني، أو ضيفه كشخص جديد.')
+                  : tr('هتتضاف لوحدها لما تسجل دين، أو ضيفهم من هنا.')
               }
               action={addButton}
             />
@@ -88,8 +89,11 @@ export function PeoplePage() {
                   <span className="truncate text-body-strong">{person.name}</span>
                   <span className="truncate text-caption text-ink-600">
                     {person.aliases.length > 0
-                      ? person.aliases.join('، ')
-                      : `${formatCount(person.debtCount)} دين`}
+                      ? person.aliases.join(say('، ', ', '))
+                      : say(
+                          `${formatCount(person.debtCount)} دين`,
+                          `${formatCount(person.debtCount)} debts`,
+                        )}
                   </span>
                 </span>
                 <BalanceLines balance={person.balance} />

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -7,6 +8,7 @@ import { messageFor } from '@/lib/api/client';
 import { currentPush, disablePush, enablePush, pushConfig, supportsPush } from './browser-push';
 
 export function PushSettings({ locale }: { locale: 'ar' | 'en' }) {
+  const { t: tr } = useTranslation();
   const client = useQueryClient();
   const supported = supportsPush();
   const config = useQuery({ queryKey: ['push-config'], queryFn: pushConfig });
@@ -26,29 +28,17 @@ export function PushSettings({ locale }: { locale: 'ar' | 'en' }) {
   });
   const available = supported && config.data?.configured;
   const english = locale === 'en';
-  const labels = english
-    ? {
-        title: 'Browser notifications',
-        unsupported: 'This browser does not support notifications here.',
-        loading: 'Checking settings…',
-        unconfigured: 'Push delivery is not configured on the server yet.',
-        enabled: 'Notifications are enabled in this browser.',
-        available: 'Receive alerts even after closing the page.',
-        enable: 'Enable',
-        disable: 'Disable',
-        error: 'Unable to update browser notifications. Please try again.',
-      }
-    : {
-        title: 'إشعارات المتصفح',
-        unsupported: 'المتصفح ده مش بيدعم الإشعارات هنا',
-        loading: 'بنراجع الإعدادات…',
-        unconfigured: 'الإرسال لسه مش متفعّل على السيرفر',
-        enabled: 'الإشعارات مفعّلة على المتصفح ده',
-        available: 'استقبل تنبيهات حتى بعد قفل الصفحة',
-        enable: 'تفعيل',
-        disable: 'إيقاف',
-        error: 'تعذر تحديث إشعارات المتصفح. حاول تاني.',
-      };
+  const labels = {
+    title: tr('إشعارات المتصفح'),
+    unsupported: tr('المتصفح ده مش بيدعم الإشعارات هنا'),
+    loading: tr('بنراجع الإعدادات…'),
+    unconfigured: tr('الإرسال لسه مش متفعّل على السيرفر'),
+    enabled: tr('الإشعارات مفعّلة على المتصفح ده'),
+    available: tr('استقبل تنبيهات حتى بعد قفل الصفحة'),
+    enable: tr('تفعيل'),
+    disable: tr('إيقاف'),
+    error: tr('تعذر تحديث إشعارات المتصفح. حاول تاني.'),
+  };
   return (
     <Card className="flex flex-col gap-4 p-6">
       <CardHeader title={labels.title} />

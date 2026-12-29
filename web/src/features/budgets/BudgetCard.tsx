@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -10,7 +11,7 @@ import { BudgetIcon } from './BudgetIcon';
 import { STATUS_BADGE, tileBadge } from './budget-status';
 
 export function BudgetCard({ budget }: { budget: Budget }) {
-  const { t: tr, locale, currency } = useTranslation();
+  const { t: tr, currency } = useTranslation();
   const over = budget.status === 'OVER';
   return (
     <Link to={`/budgets/${budget.id}`} className="block">
@@ -34,12 +35,14 @@ export function BudgetCard({ budget }: { budget: Budget }) {
         <BudgetBar budget={budget} size="md" />
         <p className={cn('tabular text-caption', over ? 'text-danger-500' : 'text-ink-600')}>
           {over
-            ? locale === 'en'
-              ? `Over by ${formatPiastres(-budget.remaining, currency('EGP'))}`
-              : `عدّيت بـ ${formatPiastres(-budget.remaining)}`
-            : locale === 'en'
-              ? `${formatPiastres(budget.remaining, currency('EGP'))} left · ${formatWholeAmount(budget.dailyAllowance)} per day`
-              : `فاضل ${formatPiastres(budget.remaining)} · ${formatWholeAmount(budget.dailyAllowance)} في اليوم`}
+            ? say(
+                `عدّيت بـ ${formatPiastres(-budget.remaining)}`,
+                `Over by ${formatPiastres(-budget.remaining, currency('EGP'))}`,
+              )
+            : say(
+                `فاضل ${formatPiastres(budget.remaining)} · ${formatWholeAmount(budget.dailyAllowance)} في اليوم`,
+                `${formatPiastres(budget.remaining, currency('EGP'))} left · ${formatWholeAmount(budget.dailyAllowance)} per day`,
+              )}
         </p>
       </Card>
     </Link>

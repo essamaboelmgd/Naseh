@@ -1,5 +1,6 @@
 import type { PersonStatement } from '@/lib/api/client';
 import { formatAmount, formatDate } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
 type Block = PersonStatement['currencies'][number];
 type Entry = Block['entries'][number];
@@ -28,13 +29,16 @@ export interface StatementRow {
 
 /** "500 عليه" when the person owes the user, "200 له" the other way round. */
 export function formatBalance(value: number) {
-  if (value === 0) return 'متساوي';
-  return `${formatAmount(Math.abs(value))} ${value > 0 ? 'عليه' : 'له'}`;
+  if (value === 0) return say('متساوي', 'Settled');
+  return say(
+    `${formatAmount(Math.abs(value))} ${value > 0 ? 'عليه' : 'له'}`,
+    `${formatAmount(Math.abs(value))} ${value > 0 ? 'owed to you' : 'you owe'}`,
+  );
 }
 
 function describe(entry: Entry) {
   if (entry.kind === 'DEBT') return entry.title;
-  return `سداد · ${entry.title}`;
+  return say(`سداد · ${entry.title}`, `Payment · ${entry.title}`);
 }
 
 export function statementRows(block: Block): StatementRow[] {
@@ -55,10 +59,10 @@ export function statementRows(block: Block): StatementRow[] {
 export function statementTotals(block: Block) {
   const { totals } = block;
   return [
-    { label: 'اللي سلّفته', value: formatAmount(totals.lent) },
-    { label: 'اللي استلفته', value: formatAmount(totals.borrowed) },
-    { label: 'اللي رجع ليك', value: formatAmount(totals.receivedBack) },
-    { label: 'اللي سدّدته', value: formatAmount(totals.paidBack) },
-    { label: 'الرصيد', value: formatBalance(totals.balance) },
+    { label: say('اللي سلّفته', 'You lent'), value: formatAmount(totals.lent) },
+    { label: say('اللي استلفته', 'You borrowed'), value: formatAmount(totals.borrowed) },
+    { label: say('اللي رجع ليك', 'Repaid to you'), value: formatAmount(totals.receivedBack) },
+    { label: say('اللي سدّدته', 'You repaid'), value: formatAmount(totals.paidBack) },
+    { label: say('الرصيد', 'Balance'), value: formatBalance(totals.balance) },
   ];
 }

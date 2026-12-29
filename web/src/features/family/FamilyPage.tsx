@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Lock, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -34,7 +35,10 @@ export function FamilyPage() {
         <>
           <PageHeader
             title={family.name}
-            description={`ميزانية البيت المشتركة · ${family.members.length} أعضاء`}
+            description={say(
+              `ميزانية البيت المشتركة · ${family.members.length} أعضاء`,
+              `Shared household budget · ${family.members.length} members`,
+            )}
             deskDescription
             className="mb-0!"
             action={
@@ -61,8 +65,8 @@ export function FamilyPage() {
                 <h2 className="text-h3">{tr('مشاركة المصاريف')}</h2>
                 <p className="text-body text-ink-600">
                   {family.shareSpending
-                    ? 'إنت بتشارك مصاريفك مع العيلة.'
-                    : 'مصاريفك مخفية عن العيلة.'}
+                    ? tr('إنت بتشارك مصاريفك مع العيلة.')
+                    : tr('مصاريفك مخفية عن العيلة.')}
                 </p>
                 <Button variant="secondary" onClick={() => setDialog('settings')}>
                   {tr('الصلاحيات')}

@@ -42,10 +42,13 @@ export function initialGoalState(goal?: Goal): GoalFormState {
 
 export function validateGoal(state: GoalFormState): GoalFormErrors {
   const errors: GoalFormErrors = {};
-  if (state.name.trim().length < 2) errors.name = 'اكتب اسم للهدف.';
+  if (state.name.trim().length < 2) errors.name = say('اكتب اسم للهدف.', 'Enter a goal name.');
   if (parsePounds(state.target) === null) errors.target = 'اكتب مبلغ أكبر من صفر.';
   if (state.monthly.trim() !== '' && parsePounds(state.monthly) === null) {
-    errors.monthly = 'اكتب مبلغ أكبر من صفر أو سيبه فاضي.';
+    errors.monthly = say(
+      'اكتب مبلغ أكبر من صفر أو سيبه فاضي.',
+      'Enter an amount above zero or leave it blank.',
+    );
   }
   return errors;
 }
@@ -96,3 +99,4 @@ export function toContributionBody(
       : {}),
   };
 }
+import { say } from '@/lib/i18n/ui-text';

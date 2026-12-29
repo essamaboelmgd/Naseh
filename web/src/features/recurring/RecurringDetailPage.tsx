@@ -97,7 +97,7 @@ export function RecurringDetailPage() {
                 });
               }}
             >
-              {confirmDelete ? 'أكيد؟ هتتمسح نهائي' : 'امسح الدفعة'}
+              {tr(confirmDelete ? 'أكيد؟ هتتمسح نهائي' : 'امسح الدفعة')}
             </Button>
           </>
         }

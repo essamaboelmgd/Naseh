@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { controlClass } from '@/components/ui/field-style';
 import { messageFor, type Account, type CaptureStatement } from '@/lib/api/client';
+import { say } from '@/lib/i18n/ui-text';
 import { parseCsv } from './csv';
 import { mappedStatement } from './extracted-csv';
 
@@ -67,7 +68,7 @@ export function ExtractedReview({
               );
       const count = Math.max(0, ...parsed.map((row) => row.length));
       if (!parsed.length || parsed.length > 101 || count > 50)
-        throw new Error('السطور أو الأعمدة أكتر من الحد المسموح.');
+        throw new Error(tr('السطور أو الأعمدة أكتر من الحد المسموح.'));
       setRows(parsed.map((row) => Array.from({ length: count }, (_, index) => row[index] ?? '')));
       setWidth(count);
       setColumns({ date: -1, amount: -1 });
@@ -75,7 +76,7 @@ export function ExtractedReview({
       setSplit(true);
       setError('');
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'مقدرناش نقسم النص.');
+      setError(failure instanceof Error ? failure.message : tr('مقدرناش نقسم النص.'));
     }
   }
 
@@ -100,7 +101,7 @@ export function ExtractedReview({
 
   function prepare() {
     if (!account || !sign) {
-      setError('اختار الحساب ومعنى المبلغ الموجب.');
+      setError(tr('اختار الحساب ومعنى المبلغ الموجب.'));
       return;
     }
     try {
@@ -108,7 +109,7 @@ export function ExtractedReview({
       setError('');
       setReview(true);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'راجع البيانات.');
+      setError(failure instanceof Error ? failure.message : tr('راجع البيانات.'));
     }
   }
 
@@ -163,7 +164,7 @@ export function ExtractedReview({
         <p className="break-words text-body-strong">{content.name}</p>
         {content.text && (
           <div>
-            <p className="mb-1 text-caption-medium">النص المستخرج</p>
+            <p className="mb-1 text-caption-medium">{tr('النص المستخرج')}</p>
             <pre
               dir="auto"
               className="max-h-48 overflow-auto rounded-field bg-bg-soft p-3 text-caption whitespace-pre-wrap"
@@ -178,7 +179,7 @@ export function ExtractedReview({
             {!review && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <label className="flex items-center gap-2 text-caption">
-                  الفاصل
+                  {tr('الفاصل')}
                   <select
                     className="rounded-field bg-bg-soft p-2"
                     value={separator}
@@ -194,7 +195,7 @@ export function ExtractedReview({
                   </select>
                 </label>
                 <Button size="sm" variant="secondary" disabled={!separator} onClick={splitText}>
-                  قسّم السطور
+                  {tr('قسّم السطور')}
                 </Button>
                 <p className="text-caption text-ink-600">{tr('التقسيم هيستبدل الصفوف الحالية.')}</p>
               </div>
@@ -204,11 +205,13 @@ export function ExtractedReview({
         {review ? (
           <>
             <p className="text-caption text-ink-600">
-              راجع القيم دي قبل إرسالها للاستيراد. الخادم هيتحقق منها قبل إضافتها لقائمة المراجعة.
+              {tr(
+                'راجع القيم دي قبل إرسالها للاستيراد. الخادم هيتحقق منها قبل إضافتها لقائمة المراجعة.',
+              )}
             </p>
             <p className="text-body-strong">
               {account?.name} · {account?.currency} ·{' '}
-              {sign === 'income' ? 'الموجب دخل' : 'الموجب مصروف'}
+              {sign === 'income' ? tr('الموجب دخل') : tr('الموجب مصروف')}
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-start text-caption">
@@ -256,7 +259,7 @@ export function ExtractedReview({
                   <tr>
                     {Array.from({ length: Math.min(width, 50) }, (_, index) => (
                       <th key={index} className="p-1">
-                        عمود {index + 1}
+                        {say(`عمود ${index + 1}`, `Column ${index + 1}`)}
                       </th>
                     ))}
                     <th />
@@ -268,7 +271,10 @@ export function ExtractedReview({
                       {row.map((cell, column) => (
                         <td key={column} className="p-1">
                           <input
-                            aria-label={`صف ${rowIndex + 1} عمود ${column + 1}`}
+                            aria-label={say(
+                              `صف ${rowIndex + 1} عمود ${column + 1}`,
+                              `Row ${rowIndex + 1} column ${column + 1}`,
+                            )}
                             className="w-28 rounded-xs bg-bg-soft p-2"
                             value={cell}
                             onChange={(event) => {
@@ -307,10 +313,10 @@ export function ExtractedReview({
             {(['date', 'amount', 'title'] as const).map((field) => (
               <label key={field} className="flex flex-col gap-1 text-caption-medium">
                 {field === 'date'
-                  ? 'عمود التاريخ'
+                  ? tr('عمود التاريخ')
                   : field === 'amount'
-                    ? 'عمود المبلغ'
-                    : 'عمود الوصف (اختياري)'}
+                    ? tr('عمود المبلغ')
+                    : tr('عمود الوصف (اختياري)')}
                 <select
                   className={controlClass(false)}
                   value={columns[field] ?? ''}
@@ -321,14 +327,14 @@ export function ExtractedReview({
                   <option value="">{tr('اختار عمود')}</option>
                   {Array.from({ length: Math.min(width, 50) }, (_, index) => (
                     <option key={index} value={index}>
-                      عمود {index + 1}
+                      {say(`عمود ${index + 1}`, `Column ${index + 1}`)}
                     </option>
                   ))}
                 </select>
               </label>
             ))}
             <label className="flex flex-col gap-1 text-caption-medium">
-              حساب الكشف
+              {tr('حساب الكشف')}
               <select
                 className={controlClass(false)}
                 value={accountId}
@@ -347,7 +353,7 @@ export function ExtractedReview({
               </select>
             </label>
             <label className="flex flex-col gap-1 text-caption-medium">
-              معنى المبلغ الموجب
+              {tr('معنى المبلغ الموجب')}
               <select
                 className={controlClass(false)}
                 value={sign}

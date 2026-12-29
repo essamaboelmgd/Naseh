@@ -7,16 +7,17 @@ import { Card } from '@/components/ui/Card';
 import { PageError } from '@/components/ui/Alert';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Money } from '@/features/finance/Money';
+import { say } from '@/lib/i18n/ui-text';
 import { useRecord } from '@/features/transactions/record-context';
 import { messageFor } from '@/lib/api/client';
 import { useCompleteReview, useDailyReview } from './notifications-api';
 
-const weekdays = ['ح', 'ن', 'ت', 'ر', 'خ', 'ج', 'س'];
 const dayLabel = (date: string, english: boolean) => {
   const day = new Date(`${date}T12:00:00Z`);
-  return english
-    ? new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(day)
-    : weekdays[day.getUTCDay()];
+  return new Intl.DateTimeFormat(english ? 'en-GB' : 'ar-EG', {
+    weekday: 'short',
+    timeZone: 'UTC',
+  }).format(day);
 };
 
 export function DailyReviewPage() {
@@ -54,9 +55,10 @@ export function DailyReviewPage() {
           ))}
         </div>
         <p className="text-caption">
-          {locale === 'en'
-            ? `Review ${review.transactions.length} ${review.transactions.length === 1 ? 'transaction' : 'transactions'}.`
-            : `راجع ${review.transactions.length} عمليات وخلّص.`}
+          {say(
+            `راجع ${review.transactions.length} عمليات وخلّص.`,
+            `Review ${review.transactions.length} ${review.transactions.length === 1 ? 'transaction' : 'transactions'}.`,
+          )}
         </p>
       </Card>
       <section className="flex flex-col gap-3">

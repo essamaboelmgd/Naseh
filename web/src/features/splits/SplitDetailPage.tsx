@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Send, X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -68,11 +69,11 @@ export function SplitDetailPage() {
               onClick={confirmRemove}
               className={confirmDelete ? 'text-danger-500' : undefined}
             >
-              {confirmDelete ? 'أكيد؟ هيتمسح هو وديونه' : 'الغي'}
+              {confirmDelete ? tr('أكيد؟ هيتمسح هو وديونه') : tr('الغي')}
             </Button>
             <a href={whatsapp} target="_blank" rel="noreferrer" className={buttonClass({})}>
               <Send className="size-[18px]" aria-hidden />
-              ابعت للكل
+              {tr('ابعت للكل')}
             </a>
           </>
         }
@@ -82,14 +83,18 @@ export function SplitDetailPage() {
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <div className="flex flex-col gap-3.5 lg:w-[420px] lg:shrink-0">
           <Card className="flex flex-col gap-4 p-6">
-            <span className="text-caption-medium text-ink-600">إجمالي الفاتورة</span>
+            <span className="text-caption-medium text-ink-600">{tr('إجمالي الفاتورة')}</span>
             <Money value={split.total} currency={split.currency} size="xl" />
             <span className="flex flex-wrap gap-2">
               {split.servicePercent > 0 && (
-                <Badge tone="neutral">{formatCount(split.servicePercent)}% خدمة</Badge>
+                <Badge tone="neutral">
+                  {formatCount(split.servicePercent)}% {tr('خدمة')}
+                </Badge>
               )}
               {split.taxPercent > 0 && (
-                <Badge tone="neutral">{formatCount(split.taxPercent)}% ضريبة</Badge>
+                <Badge tone="neutral">
+                  {formatCount(split.taxPercent)}% {tr('ضريبة')}
+                </Badge>
               )}
               {split.account && <Badge tone="neutral">{split.account.name}</Badge>}
             </span>
@@ -109,9 +114,12 @@ export function SplitDetailPage() {
 
       {settling && (
         <SettleDialog
-          title={`${settling.name} دفع`}
-          body={`هنسجّل إن ${settling.name} دفع نصيبه، ويتقفل الدين اللي عليه.`}
-          confirmLabel="سجّل إنه دفع"
+          title={say(`${settling.name} دفع`, `${settling.name} paid`)}
+          body={say(
+            `هنسجّل إن ${settling.name} دفع نصيبه، ويتقفل الدين اللي عليه.`,
+            `We'll record that ${settling.name} paid their share and close their debt.`,
+          )}
+          confirmLabel={tr('سجّل إنه دفع')}
           pending={settle.isPending}
           error={settle.error}
           onSubmit={(accountId) => {

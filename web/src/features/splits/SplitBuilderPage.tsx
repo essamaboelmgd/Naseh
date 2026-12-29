@@ -90,7 +90,7 @@ export function SplitBuilderPage() {
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
             <Input
               label={tr('اسم الحساب')}
-              placeholder="مثلاً: عشا الجمعة"
+              placeholder={tr('مثلاً: عشا الجمعة')}
               value={state.title}
               error={errors.title}
               maxLength={60}
@@ -115,7 +115,7 @@ export function SplitBuilderPage() {
             onChange={(method) => {
               set('method', method);
             }}
-            options={METHODS}
+            options={METHODS.map((item) => ({ ...item, label: tr(item.label) }))}
           />
 
           <ParticipantsEditor
@@ -149,7 +149,7 @@ export function SplitBuilderPage() {
               label={tr('مبلغ الحساب')}
               inputMode="decimal"
               placeholder="0"
-              addon="ج.م"
+              addon={tr('ج.م')}
               value={state.amount}
               error={errors.amount}
               onChange={(event) => {
@@ -169,7 +169,7 @@ export function SplitBuilderPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
-              label="الضريبة"
+              label={tr('الضريبة')}
               inputMode="decimal"
               placeholder="0"
               addon="%"
@@ -180,7 +180,7 @@ export function SplitBuilderPage() {
               }}
             />
             <Input
-              label="الخدمة"
+              label={tr('الخدمة')}
               inputMode="decimal"
               placeholder="0"
               addon="%"
@@ -207,11 +207,11 @@ export function SplitBuilderPage() {
             {state.paidByMe && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Select
-                  label="دفعت من حساب"
+                  label={tr('دفعت من حساب')}
                   hint={tr('نصيبك بس هيتسجل مصروف.')}
                   value={state.accountId}
                   options={[
-                    { value: '', label: 'من غير حساب' },
+                    { value: '', label: tr('من غير حساب') },
                     ...mainAccounts.map((account) => ({ value: account.id, label: account.name })),
                   ]}
                   onChange={(event) => {
@@ -222,7 +222,7 @@ export function SplitBuilderPage() {
                   label={tr('فئة نصيبك')}
                   value={state.categoryId}
                   options={[
-                    { value: '', label: 'من غير فئة' },
+                    { value: '', label: tr('من غير فئة') },
                     ...expenseCategories.map((entry) => ({ value: entry.id, label: entry.name })),
                   ]}
                   onChange={(event) => {
@@ -240,7 +240,7 @@ export function SplitBuilderPage() {
                   set('createPeople', event.target.checked);
                 }}
               />
-              اعمل أشخاص جداد للأسماء
+              {tr('اعمل أشخاص جداد للأسماء')}
             </label>
           </div>
 

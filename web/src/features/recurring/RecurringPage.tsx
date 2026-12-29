@@ -122,7 +122,7 @@ export function RecurringPage() {
             <EmptyState
               icon={<Repeat className="size-6" />}
               title={tr('لسه مفيش مدفوعات متكررة')}
-              body="ضيف فاتورة أو اشتراك أو قسط، وهنفكّرك قبل ميعاده."
+              body={tr('ضيف فاتورة أو اشتراك أو قسط، وهنفكّرك قبل ميعاده.')}
             />
           </Card>
         ) : (
@@ -161,7 +161,12 @@ export function RecurringPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-h2">{tr('كل المدفوعات')}</h2>
-                <Segmented label={tr('النوع')} value={tab} onChange={setTab} options={TABS.map((option) => ({ ...option, label: tr(option.label) }))} />
+                <Segmented
+                  label={tr('النوع')}
+                  value={tab}
+                  onChange={setTab}
+                  options={TABS.map((option) => ({ ...option, label: tr(option.label) }))}
+                />
               </div>
               {visible.length === 0 ? (
                 <Card className="p-6 text-body text-ink-600">{tr('مفيش حاجة من النوع ده.')}</Card>

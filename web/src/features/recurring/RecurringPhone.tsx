@@ -31,7 +31,9 @@ export function RecurringHero({
   return (
     <Card className="flex flex-col items-start gap-2.5 p-[18px]">
       <div className="flex w-full items-center justify-between gap-3">
-        <p className="text-body text-ink-600">{tr('هتدفع')} {month} {tr('تقريبًا')}</p>
+        <p className="text-body text-ink-600">
+          {tr('هتدفع')} {month} {tr('تقريبًا')}
+        </p>
         {soon > 0 && (
           <Badge tone="warning" className="gap-1">
             <Clock aria-hidden />
@@ -64,7 +66,7 @@ export function RecurringHero({
 
 /** The next seven days, a dot under each one with something to pay. */
 export function DayStrip({ calendar }: { calendar: RecurringCalendar | undefined }) {
-  const { dates, locale } = useTranslation();
+  const { dates, locale, t: tr } = useTranslation();
   const today = todayKey();
   const busy = new Set((calendar?.items ?? []).map((entry) => entry.date));
   return (
@@ -83,7 +85,9 @@ export function DayStrip({ calendar }: { calendar: RecurringCalendar | undefined
             )}
           >
             <span className={cn('text-micro', index === 0 ? 'text-white/85' : 'text-ink-600')}>
-              {locale === 'en' ? dates.weekday(date.toISOString()).split(',')[0] : WEEKDAY_NAMES[date.getDay()]}
+              {locale === 'en'
+                ? dates.weekday(date.toISOString()).split(',')[0]
+                : tr(WEEKDAY_NAMES[date.getDay()] ?? '')}
             </span>
             <span className="tabular text-h3">{formatCount(date.getDate())}</span>
             <span

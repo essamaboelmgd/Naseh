@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, MessageSquare, Mic, Plus, ReceiptText, Send, Settings2 } from 'lucide-react';
 import { useState } from 'react';
@@ -206,7 +207,8 @@ export function CapturePage() {
       result = await captureApi.stage(item);
       return result;
     });
-    if (result) setNotice(result.duplicateCount ? 'العملية دي مكررة.' : 'اتضافت العملية للمراجعة.');
+    if (result)
+      setNotice(result.duplicateCount ? tr('العملية دي مكررة.') : tr('اتضافت العملية للمراجعة.'));
     selectTab('review');
   }
 
@@ -337,7 +339,9 @@ export function CapturePage() {
           {tab !== 'review' && tab !== 'telegram' && (
             <>
               <h2 className="text-h3">
-                {tab === 'recorded' ? 'العمليات المسجلة' : `المسجلة · ${sourceLabel(source)}`}
+                {tab === 'recorded'
+                  ? tr('العمليات المسجلة')
+                  : say(`المسجلة · ${sourceLabel(source)}`, `Recorded · ${sourceLabel(source)}`)}
               </h2>
               {tab === 'statement' && (
                 <CsvImport
@@ -386,7 +390,9 @@ export function CapturePage() {
               >
                 {tr('السابق')}
               </Button>
-              <span className="text-caption text-ink-600">صفحة {page}</span>
+              <span className="text-caption text-ink-600">
+                {tr('صفحة')} {page}
+              </span>
               <Button
                 size="sm"
                 variant="secondary"

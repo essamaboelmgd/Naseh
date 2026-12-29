@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useId, useState } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -34,12 +35,16 @@ export function FamilyFormDialog({
     const found: typeof errors = {};
     const amount = parsePounds(budget);
     if (mode === 'join') {
-      if (!/^[a-f0-9]{64}$/.test(code.trim().toLowerCase())) found.code = 'اكتب كود الدعوة كامل.';
+      if (!/^[a-f0-9]{64}$/.test(code.trim().toLowerCase()))
+        found.code = say('اكتب كود الدعوة كامل.', 'Enter the full invite code.');
     } else {
       if (name.trim().length < 2 || name.trim().length > 60)
-        found.name = 'اكتب اسم من 2 إلى 60 حرف.';
+        found.name = say('اكتب اسم من 2 إلى 60 حرف.', 'Enter a name with 2 to 60 characters.');
       if (amount === null || amount > 1_000_000_000_000)
-        found.budget = 'اكتب ميزانية موجبة لحد 10 مليار.';
+        found.budget = say(
+          'اكتب ميزانية موجبة لحد 10 مليار.',
+          'Enter a positive budget up to 10 billion.',
+        );
     }
     setErrors(found);
     if (Object.keys(found).length) return;
@@ -60,10 +65,10 @@ export function FamilyFormDialog({
       onClose={onClose}
       title={
         mode === 'create'
-          ? 'اعمل عيلة جديدة'
+          ? tr('اعمل عيلة جديدة')
           : mode === 'join'
             ? tr('انضم لعيلة')
-            : 'تعديل ميزانية العيلة'
+            : tr('تعديل ميزانية العيلة')
       }
       footer={
         <>
@@ -71,7 +76,7 @@ export function FamilyFormDialog({
             {tr('إلغاء')}
           </Button>
           <Button type="submit" form={formId} loading={action.isPending}>
-            {mode === 'join' ? 'انضم' : mode === 'edit' ? tr('احفظ') : 'اعمل العيلة'}
+            {mode === 'join' ? tr('انضم') : mode === 'edit' ? tr('احفظ') : tr('اعمل العيلة')}
           </Button>
         </>
       }

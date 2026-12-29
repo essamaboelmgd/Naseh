@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Input } from '@/components/ui/Field';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { disableTotp, enableTotp, setPassword, setupTotp } from '@/features/auth/auth-methods-api';
 import { useMe, useSignOut } from '@/features/auth/session-hooks';
 import { ApiError, messageFor } from '@/lib/api/client';
@@ -110,9 +111,8 @@ function AuthenticationDialog({ mode, onClose }: { mode: Mode; onClose: () => vo
           </>
         ) : mode === 'password' ? (
           <>
-            <Input
+            <PasswordInput
               label={t('كلمة المرور')}
-              type="password"
               autoComplete="new-password"
               value={password}
               minLength={10}
@@ -121,9 +121,8 @@ function AuthenticationDialog({ mode, onClose }: { mode: Mode; onClose: () => vo
               onChange={(event) => setPasswordValue(event.target.value)}
               required
             />
-            <Input
+            <PasswordInput
               label={t('أعد كلمة المرور')}
-              type="password"
               autoComplete="new-password"
               value={repeat}
               onChange={(event) => setRepeat(event.target.value)}

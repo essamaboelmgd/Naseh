@@ -29,10 +29,16 @@ export function validatePayment(
 ): PaymentFormErrors {
   const errors: PaymentFormErrors = {};
   const amount = parsePounds(state.amount);
-  if (amount === null) errors.amount = 'اكتب مبلغ أكبر من صفر.';
-  else if (amount > remaining) errors.amount = 'المبلغ أكبر من اللي فاضل.';
-  if (!isDateKey(state.date)) errors.date = 'اختار تاريخ صح.';
-  else if (state.date > todayKey(now)) errors.date = 'التاريخ ده لسه مجاش.';
+  if (amount === null)
+    errors.amount = say('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.');
+  else if (amount > remaining)
+    errors.amount = say(
+      'المبلغ أكبر من اللي فاضل.',
+      'The amount is greater than the remaining balance.',
+    );
+  if (!isDateKey(state.date)) errors.date = say('اختار تاريخ صح.', 'Choose a valid date.');
+  else if (state.date > todayKey(now))
+    errors.date = say('التاريخ ده لسه مجاش.', 'This date is in the future.');
   return errors;
 }
 
@@ -50,3 +56,4 @@ export function toPayBody(state: PaymentFormState, now = new Date()): PayDebt {
   }
   return body;
 }
+import { say } from '@/lib/i18n/ui-text';

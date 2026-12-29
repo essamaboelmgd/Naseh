@@ -17,6 +17,7 @@ import type { Tone } from '@/features/finance/tones';
 import type { Locale } from '@/lib/i18n/translations';
 import { translate } from '@/lib/i18n/translations';
 import { localizedDates } from '@/lib/i18n/dates';
+import { say } from '@/lib/i18n/ui-text';
 
 export type HoldingKind = Holding['kind'];
 export type AssetClass = NetWorthAllocation['class'];
@@ -91,18 +92,24 @@ export const CLASS_TONE: Record<AssetClass, Tone> = {
 };
 
 /** "40 سهم", "42 جرام", "0.0042 BTC". */
-export function quantityLabel(holding: Pick<Holding, 'kind' | 'quantity' | 'goldForm' | 'symbol'>, locale: Locale = 'ar') {
+export function quantityLabel(
+  holding: Pick<Holding, 'kind' | 'quantity' | 'goldForm' | 'symbol'>,
+  locale: Locale = 'ar',
+) {
   if (holding.quantity === null) return '';
   const whole = /^\d+(\.0+)?$/.test(holding.quantity);
   const count = Number(holding.quantity);
   const text = formatQuantity(holding.quantity);
   if (holding.kind === 'CRYPTO') return `${text} ${holding.symbol ?? ''}`.trim();
-  if (locale === 'en' && holding.kind === 'STOCK') return `${text} ${count === 1 ? 'share' : 'shares'}`;
-  if (locale === 'en' && holding.kind === 'GOLD') return `${text} ${holding.goldForm === 'POUND' ? (count === 1 ? 'gold pound' : 'gold pounds') : (count === 1 ? 'gram' : 'grams')}`;
-  if (holding.kind === 'STOCK') return whole ? countNoun(count, SHARE_NOUN) : `${text} سهم`;
+  if (locale === 'en' && holding.kind === 'STOCK')
+    return `${text} ${count === 1 ? 'share' : 'shares'}`;
+  if (locale === 'en' && holding.kind === 'GOLD')
+    return `${text} ${holding.goldForm === 'POUND' ? (count === 1 ? 'gold pound' : 'gold pounds') : count === 1 ? 'gram' : 'grams'}`;
+  if (holding.kind === 'STOCK')
+    return whole ? countNoun(count, SHARE_NOUN) : say(`${text} سهم`, `${text} shares`);
   if (holding.kind === 'GOLD') {
     const forms = holding.goldForm === 'POUND' ? POUND_GOLD_NOUN : GRAM_NOUN;
-    return whole ? countNoun(count, forms) : `${text} ${forms.many}`;
+    return whole ? countNoun(count, forms) : `${text} ${forms.many()}`;
   }
   return text;
 }
@@ -112,9 +119,12 @@ export const certificateCount = (count: number) => countNoun(count, CERTIFICATE_
 /** The line under a holding's name: symbol and market, karat, or the certificate's maturity. */
 export function holdingSubtitle(holding: Holding, locale: Locale = 'ar') {
   if (holding.kind === 'GOLD') {
-    return holding.goldForm === 'POUND' ? translate(locale, 'جنيه دهب') : `${translate(locale, 'عيار')} ${holding.karat ?? ''}`;
+    return holding.goldForm === 'POUND'
+      ? translate(locale, 'جنيه دهب')
+      : `${translate(locale, 'عيار')} ${holding.karat ?? ''}`;
   }
-  if (holding.kind === 'STOCK') return `${holding.symbol ?? ''} · ${translate(locale, 'البورصة المصرية')}`;
+  if (holding.kind === 'STOCK')
+    return `${holding.symbol ?? ''} · ${say('البورصة المصرية', 'Egyptian Exchange')}`;
   if (holding.kind === 'CRYPTO') return holding.symbol ?? '';
   if (holding.kind === 'CERTIFICATE' && holding.certificate) {
     return `${translate(locale, 'تستحق')} ${localizedDates(locale).monthYear(holding.certificate.endDate)}`;

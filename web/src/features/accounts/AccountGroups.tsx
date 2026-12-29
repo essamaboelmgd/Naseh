@@ -76,8 +76,8 @@ function Row({ account }: { account: Account }) {
           ) : (
             tr(ACCOUNT_KIND_LABEL[account.kind])
           )}
-          {account.excludeFromTotal && ' · برا الإجمالي'}
-          {account.archived && ' · مؤرشف'}
+          {account.excludeFromTotal && <> · {tr('برا الإجمالي')}</>}
+          {account.archived && <> · {tr('مؤرشف')}</>}
         </span>
       </span>
       <span className="tabular text-body-strong">

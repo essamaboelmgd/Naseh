@@ -1,3 +1,4 @@
+import { setGuestLocale, useGuestLocale } from '@/lib/i18n/guest-locale';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -390,13 +391,13 @@ function FAQ() {
 }
 
 export function LandingPage() {
-  const [locale, setLocale] = useState<Locale>('ar');
+  const locale = useGuestLocale();
   usePublicPage('welcome');
   return (
     <LandingLocale.Provider value={locale}>
       <LandingContent
         locale={locale}
-        changeLocale={() => setLocale(locale === 'ar' ? 'en' : 'ar')}
+        changeLocale={() => setGuestLocale(locale === 'ar' ? 'en' : 'ar')}
       />
     </LandingLocale.Provider>
   );

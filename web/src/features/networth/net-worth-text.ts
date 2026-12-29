@@ -3,6 +3,7 @@ import { formatBp } from '@/lib/format';
 import { formatSigned } from '@/features/finance/labels';
 import type { NetWorthRange } from '@/features/holdings/hooks';
 import { translate, type Locale } from '@/lib/i18n/translations';
+import { say } from '@/lib/i18n/ui-text';
 
 export const RANGES: readonly { value: NetWorthRange; label: string; phrase: string }[] = [
   { value: '1m', label: 'شهر', phrase: 'في شهر' },
@@ -18,8 +19,7 @@ export function changeSentence(
   range: NetWorthRange,
   locale: Locale = 'ar',
 ) {
-  if (!change)
-    return locale === 'en' ? 'First day tracking your net worth' : 'أول يوم بنسجّل فيه ثروتك';
+  if (!change) return say('أول يوم بنسجّل فيه ثروتك', 'First day tracking your net worth');
   const phrase = RANGES.find((item) => item.value === range)?.phrase ?? '';
   const base = `${formatSigned(change.amount)} ${translate(locale, phrase)}`;
   return change.bp === null ? base : `${base} · ${formatBp(Math.abs(change.bp))}`;

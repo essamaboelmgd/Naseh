@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Check, UserPlus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Input } from '@/components/ui/Field';
@@ -56,7 +57,7 @@ export function PersonCombobox({
         label={label}
         value={name}
         error={error}
-        placeholder={placeholder ?? 'اكتب اسم الشخص'}
+        placeholder={placeholder ?? tr('اكتب اسم الشخص')}
         maxLength={60}
         autoComplete="off"
         role="combobox"
@@ -126,7 +127,10 @@ export function PersonCombobox({
             <li role="option" aria-selected={active === matches.length}>
               <span className="flex h-10 items-center gap-2 px-3 text-caption-medium text-brand-600">
                 <UserPlus className="size-4" aria-hidden />
-                هتتضاف «{name.trim()}» كشخص جديد
+                {say(
+                  `هتتضاف «${name.trim()}» كشخص جديد`,
+                  `“${name.trim()}” will be added as a new person`,
+                )}
               </span>
             </li>
           )}

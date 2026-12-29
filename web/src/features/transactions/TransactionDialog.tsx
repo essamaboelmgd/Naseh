@@ -5,6 +5,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { useCategories } from '@/features/finance/hooks';
 import { messageFor } from '@/lib/api/client';
 import { formatAmount } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { AccountFields } from './AccountFields';
 import { AmountField } from './AmountField';
 import { BudgetWarning } from './BudgetHint';
@@ -142,9 +143,10 @@ function AmountHint({ form }: { form: TransactionForm }) {
               {formatAmount(budget.remaining)} EGP remaining in {budget.name}
             </>
           ) : (
-            <>
-              فاضلك {formatAmount(budget.remaining)} في ميزانية {budget.name}
-            </>
+            say(
+              `فاضلك ${formatAmount(budget.remaining)} في ميزانية ${budget.name}`,
+              `${formatAmount(budget.remaining)} remaining in ${budget.name}`,
+            )
           )}
         </span>
       )}

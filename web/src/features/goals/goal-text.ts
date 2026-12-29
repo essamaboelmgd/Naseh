@@ -2,6 +2,7 @@ import type { Goal } from '@/lib/api/client';
 import { formatAmount, formatCount, formatDayMonth } from '@/lib/format';
 import { formatKeyLong } from '@/lib/date-key';
 import type { Locale } from '@/lib/i18n/translations';
+import { say } from '@/lib/i18n/ui-text';
 
 const monthYear = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' });
 const monthOnly = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long' });
@@ -26,18 +27,24 @@ export function monthsLabel(months: number, locale: Locale = 'ar') {
     return months <= 0
       ? 'less than a month'
       : `${formatCount(months)} ${months === 1 ? 'month' : 'months'}`;
-  if (months <= 0) return 'أقل من شهر';
-  if (months === 1) return 'شهر';
-  if (months === 2) return 'شهرين';
-  return `${formatCount(months)} ${months <= 10 ? 'شهور' : 'شهر'}`;
+  if (months <= 0) return say('أقل من شهر', 'less than a month');
+  if (months === 1) return say('شهر', '1 month');
+  if (months === 2) return say('شهرين', '2 months');
+  return say(
+    `${formatCount(months)} ${months <= 10 ? 'شهور' : 'شهر'}`,
+    `${formatCount(months)} months`,
+  );
 }
 
 /** "هدف واحد", "هدفين", "3 أهداف" or "12 هدف". */
 export function goalsLabel(count: number, locale: Locale = 'ar') {
   if (locale === 'en') return `${formatCount(count)} ${count === 1 ? 'goal' : 'goals'}`;
-  if (count === 1) return 'هدف واحد';
-  if (count === 2) return 'هدفين';
-  return `${formatCount(count)} ${count <= 10 ? 'أهداف' : 'هدف'}`;
+  if (count === 1) return say('هدف واحد', '1 goal');
+  if (count === 2) return say('هدفين', '2 goals');
+  return say(
+    `${formatCount(count)} ${count <= 10 ? 'أهداف' : 'هدف'}`,
+    `${formatCount(count)} goals`,
+  );
 }
 
 /** Whole months the planned contributions beat the deadline by; null when there is no gap to show. */
@@ -65,11 +72,19 @@ export function etaSentence(goal: Goal, locale: Locale = 'ar') {
     const base = `${left} · At ${formatAmount(goal.monthlyContribution)} per month, you will finish in ${monthOf(goal.etaDate, locale)}`;
     return ahead ? `${base}, ${monthsLabel(ahead, locale)} early` : base;
   }
-  const left = `فاضل ${formatAmount(goal.remainingAmount)}`;
+  const left = say(
+    `فاضل ${formatAmount(goal.remainingAmount)}`,
+    `${formatAmount(goal.remainingAmount)} left`,
+  );
   if (goal.monthlyContribution <= 0 || !goal.etaDate) return left;
   const ahead = monthsAhead(goal);
-  const base = `${left} · لو حطيت ${formatAmount(goal.monthlyContribution)} في الشهر هتخلّص في ${monthOf(goal.etaDate)}`;
-  return ahead ? `${base}، قبل ميعادك بـ ${monthsLabel(ahead)}` : base;
+  const base = say(
+    `${left} · لو حطيت ${formatAmount(goal.monthlyContribution)} في الشهر هتخلّص في ${monthOf(goal.etaDate)}`,
+    `At ${formatAmount(goal.monthlyContribution)} per month, you will finish in ${monthOf(goal.etaDate)}`,
+  );
+  return ahead
+    ? say(`${base}، قبل ميعادك بـ ${monthsLabel(ahead)}`, `${base}, ${monthsLabel(ahead)} early`)
+    : base;
 }
 
 export function contributionCaption(entry: {
@@ -77,5 +92,7 @@ export function contributionCaption(entry: {
   account: { name: string } | null;
 }) {
   const day = formatDayMonth(entry.occurredAt);
-  return entry.account ? `من ${entry.account.name} · ${day}` : day;
+  return entry.account
+    ? say(`من ${entry.account.name} · ${day}`, `From ${entry.account.name} · ${day}`)
+    : day;
 }

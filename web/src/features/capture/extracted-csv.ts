@@ -1,5 +1,6 @@
 import type { CaptureStatement } from '@/lib/api/client';
 import { validColumns } from './csv';
+import { say } from '@/lib/i18n/ui-text';
 
 export function mappedStatement(
   rows: string[][],
@@ -23,7 +24,12 @@ export function mappedStatement(
       (row) => row.length !== width || !row[columns.date]?.trim() || !row[columns.amount]?.trim(),
     )
   ) {
-    throw new Error('راجع الأعمدة والصفوف. كل صف محتاج تاريخ ومبلغ.');
+    throw new Error(
+      say(
+        'راجع الأعمدة والصفوف. كل صف محتاج تاريخ ومبلغ.',
+        'Check the columns and rows. Each row needs a date and amount.',
+      ),
+    );
   }
   const encode = (cell: string) => `"${cell.replace(/"/g, '""')}"`;
   const header = ['Date', 'Amount', ...(columns.title === undefined ? [] : ['Title'])];
@@ -33,7 +39,10 @@ export function mappedStatement(
     ...(columns.title === undefined ? [] : [row[columns.title] ?? '']),
   ]);
   const csv = [header, ...mapped].map((row) => row.map(encode).join(',')).join('\n');
-  if (csv.length > 60_000) throw new Error('البيانات أكبر من الحد المسموح للاستيراد.');
+  if (csv.length > 60_000)
+    throw new Error(
+      say('البيانات أكبر من الحد المسموح للاستيراد.', 'The data exceeds the import limit.'),
+    );
   return {
     csv,
     accountId: account.id,

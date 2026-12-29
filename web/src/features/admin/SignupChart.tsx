@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { formatCount } from '@/lib/format';
 
 interface Point {
@@ -19,7 +20,10 @@ export function SignupChart({ data }: { data: readonly Point[] }) {
         dir="ltr"
         className="flex h-40 items-end gap-[3px]"
         role="img"
-        aria-label={`${formatCount(total)} تسجيل في آخر 30 يوم`}
+        aria-label={say(
+          `${formatCount(total)} تسجيل في آخر 30 يوم`,
+          `${formatCount(total)} signups in the last 30 days`,
+        )}
       >
         {data.map((point) => (
           <div key={point.date} className="group relative flex h-full flex-1 items-end">

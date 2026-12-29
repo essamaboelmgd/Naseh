@@ -163,7 +163,7 @@ export function PlanSettingsDialog({
           label={tr('المرتب المتوقع (اختياري)')}
           hint={tr('سيبه فاضي وناصح هيحسبه من دخلك.')}
           inputMode="decimal"
-          addon="ج.م"
+          addon={tr('ج.م')}
           value={state.expectedIncome}
           error={errors.expectedIncome}
           onChange={(event) => {
@@ -173,7 +173,7 @@ export function PlanSettingsDialog({
         <Input
           label={tr('صندوق الطوارئ يغطي كام شهر؟')}
           inputMode="numeric"
-          addon="شهور"
+          addon={tr('شهور')}
           value={state.emergencyMonths}
           error={errors.emergencyMonths}
           onChange={(event) => {

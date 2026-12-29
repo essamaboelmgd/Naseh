@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Bell, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { DetailShell } from '@/components/layout/DetailShell';
@@ -33,7 +34,12 @@ function AlertRow({
 }) {
   const { t: tr } = useTranslation();
   const price =
-    alert.currentPrice === null ? null : `السعر دلوقتي ${formatAmount(alert.currentPrice)}`;
+    alert.currentPrice === null
+      ? null
+      : say(
+          `السعر دلوقتي ${formatAmount(alert.currentPrice)}`,
+          `Current price: ${formatAmount(alert.currentPrice)} EGP`,
+        );
   return (
     <li className="flex min-w-0 items-center gap-3 py-3.5">
       <AssetTile icon={Bell} tone={alert.status === 'TRIGGERED' ? 'amber' : 'green'} />
@@ -50,7 +56,7 @@ function AlertRow({
       </div>
       <button
         type="button"
-        aria-label={`عدّل تنبيه ${alertTitle(alert)}`}
+        aria-label={say(`عدّل تنبيه ${alertTitle(alert)}`, `Edit alert ${alertTitle(alert)}`)}
         onClick={onEdit}
         className="grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-ink-900"
       >
@@ -58,7 +64,11 @@ function AlertRow({
       </button>
       <button
         type="button"
-        aria-label={confirming ? 'أكيد؟ اضغط تاني للمسح' : `امسح تنبيه ${alertTitle(alert)}`}
+        aria-label={
+          confirming
+            ? tr('أكيد؟ اضغط تاني للمسح')
+            : say(`امسح تنبيه ${alertTitle(alert)}`, `Delete alert ${alertTitle(alert)}`)
+        }
         onClick={onDelete}
         className={
           confirming
@@ -66,10 +76,10 @@ function AlertRow({
             : 'grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-danger-500'
         }
       >
-        {confirming ? 'أكيد؟' : <Trash2 className="size-4" aria-hidden />}
+        {confirming ? tr('أكيد؟') : <Trash2 className="size-4" aria-hidden />}
       </button>
       <Toggle
-        label={`شغّل تنبيه ${alertTitle(alert)}`}
+        label={say(`شغّل تنبيه ${alertTitle(alert)}`, `Enable alert ${alertTitle(alert)}`)}
         checked={alert.status === 'ACTIVE'}
         onChange={onToggle}
       />
@@ -112,8 +122,8 @@ export function AlertsPage() {
               <h1 className="text-h1">{tr('تنبيهات الأسعار')}</h1>
               <p className="text-body text-ink-600">
                 {list.length === 0
-                  ? 'هننبهك لما أي سعر يوصل للرقم اللي تحدده.'
-                  : `عندك ${countNoun(list.length, ALERT_NOUN)}`}
+                  ? tr('هننبهك لما أي سعر يوصل للرقم اللي تحدده.')
+                  : `${say('عندك', 'You have')} ${countNoun(list.length, ALERT_NOUN)}`}
               </p>
             </div>
             <Card className="min-w-0 px-5">

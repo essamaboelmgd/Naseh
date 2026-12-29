@@ -41,7 +41,7 @@ export function BudgetsPage() {
       <div className="relative">
         <PageHeader
           title={tr('الميزانيات')}
-          description={list.length > 0 ? period.line : 'حدّد سقف لكل فئة وشوف فاضل كام.'}
+          description={list.length > 0 ? period.line : tr('حدّد سقف لكل فئة وشوف فاضل كام.')}
           deskDescription
           className="max-lg:mb-3.5"
           action={

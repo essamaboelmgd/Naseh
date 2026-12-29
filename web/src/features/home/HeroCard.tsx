@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -31,7 +32,7 @@ const tabClass = (active: boolean) =>
   );
 
 export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
-  const { t: tr, dates, currency: currencyName, locale } = useTranslation();
+  const { t: tr, dates, currency: currencyName } = useTranslation();
   const [view, setView] = useState<View>('overview');
   const hidden = useBalancesHidden();
   const { period, daily, currency } = dashboard;
@@ -102,11 +103,7 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
           variant="onBrand"
           className="h-[96px] w-full lg:mt-auto lg:h-[150px]"
           values={trend}
-          label={
-            locale === 'en'
-              ? 'Spending, running total by day'
-              : 'الصرف، الإجمالي المتراكم يوم بيوم'
-          }
+          label={say('الصرف، الإجمالي المتراكم يوم بيوم', 'Spending, running total by day')}
         />
       )}
       {!hidden && daily.length > 0 && (
@@ -133,18 +130,14 @@ function Flow({ icon, label, children }: { icon: ReactNode; label: string; child
 }
 
 function Change({ percent, previous }: { percent: number | null; previous: string }) {
-  const { t: tr, locale } = useTranslation();
+  const { t: tr } = useTranslation();
   const Icon = percent !== null && percent > 0 ? ArrowUpRight : ArrowDownLeft;
   return (
     <span className="flex items-center gap-1 rounded-pill bg-white/20 px-2.5 py-[5px] text-caption-medium">
       {percent === null ? (
         tr('أول شهر بنقارنه')
       ) : percent === 0 ? (
-        locale === 'en' ? (
-          `Same as ${previous}`
-        ) : (
-          `زي ${previous} بالظبط`
-        )
+        say(`زي ${previous} بالظبط`, `Same as ${previous}`)
       ) : (
         <>
           <Icon className="size-3.5" aria-hidden />

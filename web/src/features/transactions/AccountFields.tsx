@@ -1,5 +1,4 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
-import type { Locale } from '@/lib/i18n/translations';
 import { Input } from '@/components/ui/Field';
 import { useQuery } from '@tanstack/react-query';
 import { getPaymentMethods } from '@/features/accounts/account-management-api';
@@ -11,29 +10,29 @@ import { currencyLabel } from '@/features/finance/labels';
 import { useBalancesHidden } from '@/features/settings/preferences';
 import type { TransferFee } from '@/lib/api/client';
 import { formatAmount, formatPercent, toPoundsText } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { DateField } from './DateField';
 import type { TransactionForm } from './use-transaction-form';
 
 const BASIS_POINTS_PER_PERCENT = 100;
 
 /** "إنستاباي بياخد 0.1% (من 0.5 لحد 20 ج.م): 5 ج.م على المبلغ ده." */
-function feeNote(quote: TransferFee, locale: Locale) {
+function feeNote(quote: TransferFee) {
   const rate =
     quote.rateBasisPoints === null
       ? ''
       : ` ${formatPercent(quote.rateBasisPoints / BASIS_POINTS_PER_PERCENT)}`;
-  if (locale === 'en') {
-    const bounds =
-      quote.minFee !== null && quote.maxFee !== null
-        ? ` (from ${toPoundsText(quote.minFee)} to ${toPoundsText(quote.maxFee)} EGP)`
-        : '';
-    return `InstaPay charges${rate}${bounds}: ${toPoundsText(quote.fee)} EGP for this amount.`;
-  }
   const bounds =
     quote.minFee !== null && quote.maxFee !== null
-      ? ` (من ${toPoundsText(quote.minFee)} لحد ${toPoundsText(quote.maxFee)} ج.م)`
+      ? say(
+          ` (من ${toPoundsText(quote.minFee)} لحد ${toPoundsText(quote.maxFee)} ج.م)`,
+          ` (from ${toPoundsText(quote.minFee)} to ${toPoundsText(quote.maxFee)} EGP)`,
+        )
       : '';
-  return `إنستاباي بياخد${rate}${bounds}: ${toPoundsText(quote.fee)} ج.م على المبلغ ده.`;
+  return say(
+    `إنستاباي بياخد${rate}${bounds}: ${toPoundsText(quote.fee)} ج.م على المبلغ ده.`,
+    `InstaPay charges${rate}${bounds}: ${toPoundsText(quote.fee)} EGP for this amount.`,
+  );
 }
 
 export function AccountFields({ form }: { form: TransactionForm }) {
@@ -86,7 +85,7 @@ export function AccountFields({ form }: { form: TransactionForm }) {
 }
 
 function TransferFields({ form }: { form: TransactionForm }) {
-  const { t: translateCopy, locale } = useTranslation();
+  const { t: translateCopy } = useTranslation();
   const hidden = useBalancesHidden();
   const { state, set, errors, accountId, amount, needsToAmount, to, from } = form;
   const quote = useTransferFee(accountId, amount).data;
@@ -106,7 +105,7 @@ function TransferFields({ form }: { form: TransactionForm }) {
         />
         {quote && suggested > 0 && (
           <p className="text-caption text-ink-600">
-            {feeNote(quote, locale)}{' '}
+            {feeNote(quote)}{' '}
             {state.fee === '' && (
               <button
                 type="button"

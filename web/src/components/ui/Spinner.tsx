@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { cn } from '@/lib/cn';
 
 export function Spinner({ className }: { className?: string }) {
@@ -24,11 +25,12 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function PageSpinner() {
+  const { t } = useTranslation();
   return (
     <div
       className="grid min-h-[50vh] place-items-center text-brand-500"
       role="status"
-      aria-label="جاري التحميل"
+      aria-label={t('جاري التحميل')}
     >
       <Spinner className="size-7" />
     </div>

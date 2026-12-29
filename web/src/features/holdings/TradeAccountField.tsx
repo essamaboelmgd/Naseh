@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Select } from '@/components/ui/Field';
 import { useMe } from '@/features/auth/session-hooks';
 import { useAccounts } from '@/features/finance/hooks';
@@ -12,6 +13,7 @@ export function TradeAccountField({
   onChange: (id: string) => void;
   selling?: boolean;
 }) {
+  const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const me = useMe();
   const profileIsEgp = me.data?.user.currency === 'EGP';
@@ -20,19 +22,21 @@ export function TradeAccountField({
   );
   return (
     <Select
-      label={selling ? 'الحساب اللي هيدخله المبلغ (اختياري)' : 'الحساب اللي دفعت منه (اختياري)'}
+      label={
+        selling ? tr('الحساب اللي هيدخله المبلغ (اختياري)') : tr('الحساب اللي دفعت منه (اختياري)')
+      }
       value={value}
       disabled={accounts.isPending || accounts.isError || !profileIsEgp}
       options={[
-        { value: '', label: 'تسجيل الأصل بس من غير تحريك حساب' },
+        { value: '', label: tr('تسجيل الأصل بس من غير تحريك حساب') },
         ...eligible.map((account) => ({ value: account.id, label: account.name })),
       ]}
       hint={
         accounts.isError
-          ? 'تعذر تحميل الحسابات.'
+          ? tr('تعذر تحميل الحسابات.')
           : me.data && !profileIsEgp
-            ? 'ربط الحساب متاح لما تكون عملة ملفك الجنيه المصري.'
-            : 'لو اخترت حساب بالجنيه، رصيده هيتغير بالمبلغ.'
+            ? tr('ربط الحساب متاح لما تكون عملة ملفك الجنيه المصري.')
+            : tr('لو اخترت حساب بالجنيه، رصيده هيتغير بالمبلغ.')
       }
       onChange={(event) => {
         onChange(event.target.value);

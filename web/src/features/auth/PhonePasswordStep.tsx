@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { isEgyptianMobile, isEmail } from '@/lib/contact-validation';
 import { ApiError, messageFor } from '@/lib/api/client';
 import { useTranslation } from '@/lib/i18n/useTranslation';
@@ -56,10 +57,9 @@ function SignInForm() {
         onChange={(event) => setIdentifier(event.target.value)}
         required
       />
-      <Input
+      <PasswordInput
         label={t('كلمة المرور')}
         name="password"
-        type="password"
         autoComplete="current-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
@@ -120,7 +120,7 @@ function CreateAccountForm() {
         onChange={(event) => setPhone(event.target.value)}
         error={problem(
           phoneOk,
-          'اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.',
+          t('اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'),
         )}
         required
       />
@@ -135,19 +135,18 @@ function CreateAccountForm() {
         maxLength={MAX_EMAIL_LENGTH}
         value={email}
         onChange={(event) => setEmail(event.target.value)}
-        error={problem(emailOk, 'اكتب إيميل صحيح، زي name@gmail.com.')}
+        error={problem(emailOk, t('اكتب إيميل صحيح، زي name@gmail.com.'))}
         required
       />
-      <Input
+      <PasswordInput
         label={t('كلمة المرور')}
         name="new-password"
-        type="password"
         autoComplete="new-password"
         maxLength={MAX_PASSWORD_LENGTH}
         hint={t('10 حروف أو أرقام على الأقل.')}
         value={password}
         onChange={(event) => setPassword(event.target.value)}
-        error={problem(passwordOk, '10 حروف أو أرقام على الأقل.')}
+        error={problem(passwordOk, t('10 حروف أو أرقام على الأقل.'))}
         required
       />
       <ErrorNote message={register.error ? t(messageFor(register.error)) : null} />

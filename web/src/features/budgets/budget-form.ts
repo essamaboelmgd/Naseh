@@ -1,5 +1,6 @@
 import type { Budget, CreateBudget } from '@/lib/api/client';
 import { parsePounds, toPoundsText } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
 export const DEFAULT_ALERT_PERCENT = 80;
 
@@ -41,10 +42,13 @@ const alertOf = (text: string) => {
 
 export function validateBudget(state: BudgetFormState): BudgetFormErrors {
   const errors: BudgetFormErrors = {};
-  if (state.name.trim().length < 2) errors.name = 'اكتب اسم للميزانية.';
+  if (state.name.trim().length < 2)
+    errors.name = say('اكتب اسم للميزانية.', 'Enter a budget name.');
   if (parsePounds(state.amount) === null) errors.amount = 'اكتب مبلغ أكبر من صفر.';
-  if (state.categoryIds.length === 0) errors.categoryIds = 'اختار فئة واحدة على الأقل.';
-  if (alertOf(state.alertPercent) === null) errors.alertPercent = 'اكتب نسبة من 1 لـ 100.';
+  if (state.categoryIds.length === 0)
+    errors.categoryIds = say('اختار فئة واحدة على الأقل.', 'Select at least one category.');
+  if (alertOf(state.alertPercent) === null)
+    errors.alertPercent = say('اكتب نسبة من 1 لـ 100.', 'Enter a percentage from 1 to 100.');
   return errors;
 }
 

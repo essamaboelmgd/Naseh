@@ -9,6 +9,7 @@ import { usePersonStatement } from '@/features/debts/hooks';
 import { currencyLabel } from '@/features/finance/labels';
 import { messageFor } from '@/lib/api/client';
 import { formatDate } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { statementRows, statementTotals } from './statement';
 
 export function StatementPage() {
@@ -42,23 +43,35 @@ export function StatementPage() {
       </div>
 
       <header className="mb-6 flex flex-col gap-1">
-        <p className="text-caption text-ink-600">كشف حساب · ناصح</p>
+        <p className="text-caption text-ink-600">{tr('كشف حساب · ناصح')}</p>
         <h1 className="text-h1">{person.name}</h1>
-        <p className="text-caption text-ink-600">اتطلع في {formatDate(new Date().toISOString())}</p>
+        <p className="text-caption text-ink-600">
+          {say(
+            `اتطلع في ${formatDate(new Date().toISOString())}`,
+            `Generated on ${formatDate(new Date().toISOString())}`,
+          )}
+        </p>
       </header>
 
       {currencies.length === 0 ? (
-        <Card className="p-6 text-body text-ink-600">مفيش معاملات مع {person.name} لسه.</Card>
+        <Card className="p-6 text-body text-ink-600">
+          {say(`مفيش معاملات مع ${person.name} لسه.`, `No transactions with ${person.name} yet.`)}
+        </Card>
       ) : (
         <div className="flex flex-col gap-8">
           <p className="text-caption text-ink-600">
-            مدين: اللي زاد على {person.name}. دائن: اللي قلّ عليه. الرصيد «عليه» يعني هو مديون ليك،
-            و«له» يعني إنت مديون له.
+            {say(
+              `مدين: اللي زاد على ${person.name}. دائن: اللي قلّ عليه. الرصيد «عليه» يعني هو مديون ليك، و«له» يعني إنت مديون له.`,
+              `Debit: amounts added to ${person.name}. Credit: amounts paid back. A balance marked “owes you” means they owe you; “you owe” means you owe them.`,
+            )}
           </p>
           {currencies.map((block) => (
             <section
               key={block.currency}
-              aria-label={`كشف بـ${currencyLabel(block.currency)}`}
+              aria-label={say(
+                `كشف بـ${currencyLabel(block.currency)}`,
+                `Statement in ${currencyLabel(block.currency)}`,
+              )}
               className="flex flex-col gap-4 break-inside-avoid"
             >
               <h2 className="text-h3">{currencyLabel(block.currency)}</h2>

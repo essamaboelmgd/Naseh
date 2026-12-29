@@ -128,7 +128,7 @@ export function ReviewCard({
             <div className="flex flex-wrap items-center gap-2">
               {lockedAccount || eligible.length === 1 ? (
                 <span className="text-caption text-ink-600">
-                  {tr('الحساب ·')} {account?.name ?? 'غير متاح'}
+                  {tr('الحساب ·')} {account?.name ?? tr('غير متاح')}
                 </span>
               ) : (
                 <label className="flex items-center gap-2 text-caption text-ink-600">
@@ -171,11 +171,11 @@ export function ReviewCard({
             </div>
           )}
           {eligible.length === 0 && (
-            <p className="text-caption text-danger-500">محتاج حساب نشط بنفس العملة.</p>
+            <p className="text-caption text-danger-500">{tr('محتاج حساب نشط بنفس العملة.')}</p>
           )}
         </div>
         <div className="min-w-0 rounded-field bg-bg-soft p-3.5">
-          <p className="mb-1 text-micro text-ink-400">معاينة المصدر</p>
+          <p className="mb-1 text-micro text-ink-400">{tr('معاينة المصدر')}</p>
           {item.title && (
             <p dir="auto" className="break-words text-caption-medium text-ink-900">
               {item.title}
@@ -192,7 +192,7 @@ export function ReviewCard({
               .join(' · ')}
           </p>
           {item.source === 'SMS' && (
-            <p className="mt-1 text-micro text-ink-600">نص الرسالة الأصلية غير محفوظ.</p>
+            <p className="mt-1 text-micro text-ink-600">{tr('نص الرسالة الأصلية غير محفوظ.')}</p>
           )}
         </div>
       </div>

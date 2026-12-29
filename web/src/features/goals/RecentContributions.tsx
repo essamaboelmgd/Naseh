@@ -5,10 +5,11 @@ import { SectionHeader } from '@/features/home/SectionHeader';
 import type { RecentGoalContribution } from '@/lib/api/client';
 import { GoalIcon } from './GoalIcon';
 import { formatDayMonth } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
 function recentCaption(entry: RecentGoalContribution) {
   const day = formatDayMonth(entry.occurredAt);
-  const source = entry.account ? `من ${entry.account.name}` : '';
+  const source = entry.account ? say(`من ${entry.account.name}`, `From ${entry.account.name}`) : '';
   const detail = [entry.note, source].filter(Boolean).join(' ');
   return detail ? `${day} · ${detail}` : day;
 }

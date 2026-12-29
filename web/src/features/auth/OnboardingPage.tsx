@@ -33,12 +33,12 @@ const STEPS = [
   {
     title: 'فلوسك فين؟',
     description: 'اختار البنوك والمحافظ اللي معاك واكتب رصيد كل حساب. تقدر تضيف حسابات بعدين.',
-    note: ' · تقدر تكمل بعدين',
+    note: 'تقدر تكمل بعدين',
   },
   {
     title: 'مرتبك بينزل إمتى؟',
     description: 'ناصح بيحسب الشهر من يوم مرتبك، عشان «تقدر تصرف كام» يطلع مظبوط.',
-    note: ' · تقدر تكمل بعدين',
+    note: 'تقدر تكمل بعدين',
   },
 ] as const;
 
@@ -77,7 +77,7 @@ function OnboardingForm({ initialName }: { initialName: string }) {
         <p className="text-caption-medium text-ink-600">
           {tr('خطوة')} {step + 1}
           {tr('من')} {STEPS.length}
-          {tr(current.note)}
+          {current.note && <> · {tr(current.note)}</>}
         </p>
       </header>
 

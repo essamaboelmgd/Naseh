@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Link, ReceiptText } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -10,21 +11,27 @@ import { Card } from '@/components/ui/Card';
 import { currencyLabel } from '@/features/finance/labels';
 import { messageFor, type Family } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatAmount, formatPiastres, formatRelativeDay, LOCALE } from '@/lib/format';
+import { formatAmount, formatPiastres, LOCALE } from '@/lib/format';
 import { familyApi } from './family-api';
 
 const colors = ['bg-ink-900', 'bg-[#d92674]', 'bg-[#7438ef]', 'bg-brand-500'];
 
 export function FamilyBudget({ family }: { family: Family }) {
-  const { t: tr } = useTranslation();
-  const month = new Intl.DateTimeFormat(LOCALE, { month: 'long', timeZone: 'Africa/Cairo' }).format(
-    new Date(),
-  );
+  const { t: tr, locale } = useTranslation();
+  const month = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : LOCALE, {
+    month: 'long',
+    timeZone: 'Africa/Cairo',
+  }).format(new Date());
   const percent = Math.max(0, Math.min(100, family.percent));
   const currency = currencyLabel(family.currency);
   return (
     <section aria-label={tr('ميزانية البيت')} className="rounded-lg bg-hero p-6 text-white sm:px-7">
-      <p className="text-body-strong">ميزانية البيت · {month}</p>
+      <p className="text-body-strong">
+        {say(
+          `ميزانية البيت · ${month}`,
+          `Household budget · ${new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'Africa/Cairo' }).format(new Date())}`,
+        )}
+      </p>
       <div className="mt-1 flex items-end justify-between gap-4">
         <p className="flex flex-wrap items-baseline gap-2">
           <strong className="text-[40px] leading-tight sm:text-[48px]">
@@ -63,9 +70,15 @@ export function FamilyBudget({ family }: { family: Family }) {
       </div>
       <p className="mt-3 text-body">
         {family.remaining < 0
-          ? `تجاوزت الميزانية بـ ${formatPiastres(Math.abs(family.remaining), currency)}`
-          : `فاضل ${formatPiastres(family.remaining, currency)}`}
-        <span className="opacity-90"> · من المصاريف اللي اتشاركت</span>
+          ? say(
+              `تجاوزت الميزانية بـ ${formatPiastres(Math.abs(family.remaining), currency)}`,
+              `Over budget by ${formatPiastres(Math.abs(family.remaining), currency)}`,
+            )
+          : say(
+              `فاضل ${formatPiastres(family.remaining, currency)}`,
+              `${formatPiastres(family.remaining, currency)} left`,
+            )}
+        <span className="opacity-90"> · {tr('من المصاريف اللي اتشاركت')}</span>
       </p>
     </section>
   );
@@ -91,21 +104,23 @@ export function FamilyMembers({ family }: { family: Family }) {
             <div className="min-w-0 flex-1">
               <h3 className="truncate text-h3">
                 {member.name}
-                {member.isMe ? ' (إنت)' : ''}
+                {member.isMe ? ` (${tr('إنت')})` : ''}
               </h3>
-              <p className="text-caption text-ink-600">{member.owner ? 'مدير العيلة' : 'عضو'}</p>
+              <p className="text-caption text-ink-600">
+                {tr(member.owner ? 'مدير العيلة' : 'عضو')}
+              </p>
             </div>
             <Badge tone={member.shareSpending ? 'brand' : 'neutral'}>
-              {member.shareSpending ? 'بيشارك' : 'مش بيشارك'}
+              {tr(member.shareSpending ? 'بيشارك' : 'مش بيشارك')}
             </Badge>
           </div>
           <p className="mt-4 text-body-strong">
             {member.shareSpending
               ? formatPiastres(member.spent, currencyLabel(family.currency))
-              : 'المصاريف مخفية'}
+              : tr('المصاريف مخفية')}
           </p>
           <p className="mt-1 text-caption text-ink-600">
-            {member.shareSpending ? 'المصروف الشهر ده' : 'المشاركة مقفولة'}
+            {tr(member.shareSpending ? 'المصروف الشهر ده' : 'المشاركة مقفولة')}
           </p>
           {member.shareSpending && (
             <div
@@ -129,7 +144,7 @@ export function FamilyMembers({ family }: { family: Family }) {
 }
 
 export function FamilyRecent({ family }: { family: Family }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const members = new Map(
     family.members.filter((member) => member.shareSpending).map((member) => [member.id, member]),
   );
@@ -163,7 +178,7 @@ export function FamilyRecent({ family }: { family: Family }) {
                     {members.get(entry.memberId)?.name}
                   </p>
                   <p className="text-caption text-ink-600">
-                    {refund ? tr('استرجاع') : tr('مصروف')} · {formatRelativeDay(entry.occurredAt)}
+                    {refund ? tr('استرجاع') : tr('مصروف')} · {dates.relativeDay(entry.occurredAt)}
                   </p>
                 </div>
                 <span className="shrink-0 text-body-strong">
@@ -180,7 +195,7 @@ export function FamilyRecent({ family }: { family: Family }) {
 }
 
 export function FamilyInvite({ family }: { family: Family }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, dates } = useTranslation();
   const invite = useMutation({ mutationFn: familyApi.invite });
   const input = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
@@ -202,7 +217,7 @@ export function FamilyInvite({ family }: { family: Family }) {
         {tr('ادعي حد لبيتك')}
       </h2>
       <p className="text-body">
-        كود الدعوة صالح 24 ساعة ولمرة واحدة. مشاركة المصاريف اختيارية لكل عضو.
+        {tr('كود الدعوة صالح 24 ساعة ولمرة واحدة. مشاركة المصاريف اختيارية لكل عضو.')}
       </p>
       {invite.data && (
         <>
@@ -215,7 +230,10 @@ export function FamilyInvite({ family }: { family: Family }) {
             className="w-full rounded-field bg-bg-surface p-3 text-caption"
           />
           <p className="text-caption text-ink-600">
-            ينتهي في {formatRelativeDay(invite.data.expiresAt)}
+            {say(
+              `ينتهي في ${dates.relativeDay(invite.data.expiresAt)}`,
+              `Expires ${dates.relativeDay(invite.data.expiresAt)}`,
+            )}
           </p>
         </>
       )}
@@ -230,7 +248,7 @@ export function FamilyInvite({ family }: { family: Family }) {
             invite.mutate();
           }}
         >
-          {invite.data ? 'اعمل كود جديد' : 'اعمل كود دعوة'}
+          {tr(invite.data ? 'اعمل كود جديد' : 'اعمل كود دعوة')}
         </Button>
         {invite.data && (
           <Button
@@ -240,23 +258,23 @@ export function FamilyInvite({ family }: { family: Family }) {
               void copy();
             }}
           >
-            {copied ? 'اتنسخ' : 'انسخ الكود'}
+            {tr(copied ? 'اتنسخ' : 'انسخ الكود')}
           </Button>
         )}
       </div>
       {full &&
         (family.memberLimit !== null && family.memberLimit <= 1 ? (
           <p className="text-caption text-ink-600">
-            الدعوات محتاجة خطة العيلة.{' '}
+            {tr('الدعوات محتاجة خطة العيلة.')}{' '}
             <RouterLink className="text-brand-600 underline" to="/subscription">
               {tr('شوف الخطط')}
             </RouterLink>
           </p>
         ) : (
-          <p className="text-caption text-ink-600">وصلت للحد الأقصى للأعضاء.</p>
+          <p className="text-caption text-ink-600">{tr('وصلت للحد الأقصى للأعضاء.')}</p>
         ))}
       {invite.data && (
-        <p className="text-caption text-ink-600">الكود الجديد بيلغي أي كود دعوة سابق.</p>
+        <p className="text-caption text-ink-600">{tr('الكود الجديد بيلغي أي كود دعوة سابق.')}</p>
       )}
     </section>
   );

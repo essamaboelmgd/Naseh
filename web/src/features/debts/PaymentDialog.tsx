@@ -79,10 +79,10 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
           }}
         />
         <Select
-          label={lent ? 'استلمتها في حساب' : 'سدّدتها من حساب'}
+          label={tr(lent ? 'استلمتها في حساب' : 'سدّدتها من حساب')}
           value={state.accountId}
           options={[
-            { value: '', label: 'من غير حساب' },
+            { value: '', label: tr('من غير حساب') },
             ...usable.map((account) => ({ value: account.id, label: account.name })),
           ]}
           onChange={(event) => {

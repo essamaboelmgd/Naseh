@@ -1,6 +1,7 @@
 import type { CreateSplit, PreviewSplit } from '@/lib/api/client';
 import { fromDateKey, isDateKey, todayKey } from '@/lib/date-key';
 import { parsePounds } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 
 export type SplitMethod = CreateSplit['method'];
 
@@ -138,16 +139,24 @@ export function toggleAssignee(item: ItemDraft, key: string): ItemDraft {
 
 export function validateSplit(state: SplitFormState, now = new Date()): SplitFormErrors {
   const errors: SplitFormErrors = {};
-  if (state.title.trim() === '') errors.title = 'اكتب اسم للحساب، مثلاً «عشا الجمعة».';
-  if (!isDateKey(state.date)) errors.date = 'اختار تاريخ صح.';
-  else if (state.date > todayKey(now)) errors.date = 'التاريخ ده لسه مجاش.';
-  if (parsePercent(state.taxPercent) === null) errors.taxPercent = 'من 0 لـ 30%.';
-  if (parsePercent(state.servicePercent) === null) errors.servicePercent = 'من 0 لـ 30%.';
+  if (state.title.trim() === '')
+    errors.title = say(
+      'اكتب اسم للحساب، مثلاً «عشا الجمعة».',
+      'Enter a bill name, such as “Friday dinner”.',
+    );
+  if (!isDateKey(state.date)) errors.date = say('اختار تاريخ صح.', 'Choose a valid date.');
+  else if (state.date > todayKey(now))
+    errors.date = say('التاريخ ده لسه مجاش.', 'This date is in the future.');
+  if (parsePercent(state.taxPercent) === null)
+    errors.taxPercent = say('من 0 لـ 30%.', 'Enter a value from 0 to 30%.');
+  if (parsePercent(state.servicePercent) === null)
+    errors.servicePercent = say('من 0 لـ 30%.', 'Enter a value from 0 to 30%.');
   if (state.participants.length < MIN_PARTICIPANTS) {
-    errors.participants = 'ضيف شخص واحد على الأقل غيرك.';
+    errors.participants = say('ضيف شخص واحد على الأقل غيرك.', 'Add at least one other person.');
   }
   if (state.method === 'EQUAL') {
-    if (parsePounds(state.amount) === null) errors.amount = 'اكتب مبلغ الحساب.';
+    if (parsePounds(state.amount) === null)
+      errors.amount = say('اكتب مبلغ الحساب.', 'Enter the bill amount.');
   } else {
     errors.items = validateItems(state);
     if (errors.items === undefined) delete errors.items;
@@ -156,15 +165,20 @@ export function validateSplit(state: SplitFormState, now = new Date()): SplitFor
 }
 
 function validateItems(state: SplitFormState): string | undefined {
-  if (state.items.length === 0) return 'ضيف صنف واحد على الأقل.';
+  if (state.items.length === 0) return say('ضيف صنف واحد على الأقل.', 'Add at least one item.');
   for (const item of state.items) {
     const quantity = wholeNumber(item.quantity);
-    if (item.name.trim() === '') return 'كل صنف لازم له اسم.';
-    if (parsePounds(item.price) === null) return `اكتب سعر «${item.name.trim()}».`;
+    if (item.name.trim() === '') return say('كل صنف لازم له اسم.', 'Each item needs a name.');
+    if (parsePounds(item.price) === null)
+      return say(`اكتب سعر «${item.name.trim()}».`, `Enter a price for “${item.name.trim()}”.`);
     if (quantity === null || quantity < 1 || quantity > MAX_QUANTITY) {
-      return `عدد «${item.name.trim()}» من 1 لـ ${String(MAX_QUANTITY)}.`;
+      return say(
+        `عدد «${item.name.trim()}» من 1 لـ ${String(MAX_QUANTITY)}.`,
+        `Enter a quantity for “${item.name.trim()}” from 1 to ${String(MAX_QUANTITY)}.`,
+      );
     }
-    if (item.assignees.length === 0) return `اختار مين بياكل «${item.name.trim()}».`;
+    if (item.assignees.length === 0)
+      return say(`اختار مين بياكل «${item.name.trim()}».`, `Choose who had “${item.name.trim()}”.`);
   }
   return undefined;
 }

@@ -2,6 +2,7 @@ import type { Debt, Person } from '@/lib/api/client';
 import { formatAmount, formatCount, formatRelativeDay } from '@/lib/format';
 import { localizedDates } from '@/lib/i18n/dates';
 import type { Locale } from '@/lib/i18n/translations';
+import { say } from '@/lib/i18n/ui-text';
 
 export type PeopleFilter = 'ALL' | 'LENT' | 'BORROWED' | 'SETTLED';
 
@@ -47,19 +48,30 @@ export function latestDebtByPerson(debts: readonly Debt[]) {
 }
 
 export function lastMovement(person: Person, latest: Debt | undefined, locale: Locale = 'ar') {
-  if (person.debtCount === 0 || !latest) return locale === 'en' ? 'No debts' : 'مفيش ديون';
-  if (person.balance.net === 0) return locale === 'en' ? 'Settled ✓' : 'خلصانين ✓';
+  if (person.debtCount === 0 || !latest)
+    return locale === 'en' ? 'No debts' : say('مفيش ديون', 'No debts');
+  if (person.balance.net === 0)
+    return locale === 'en' ? 'Settled ✓' : say('خلصانين ✓', 'Settled ✓');
   return `${latest.title} · ${locale === 'en' ? localizedDates(locale).relativeDay(latest.occurredAt) : formatRelativeDay(latest.occurredAt)}`;
 }
 
 /** «عند 2» for the people who owe the user. */
-export const owedByLabel = (count: number, locale: Locale = 'ar') => locale === 'en' ? `Owed by ${formatCount(count)}` : `عند ${formatCount(count)}`;
+export const owedByLabel = (count: number, locale: Locale = 'ar') =>
+  locale === 'en'
+    ? `Owed by ${formatCount(count)}`
+    : say(`عند ${formatCount(count)}`, `Owed by ${formatCount(count)}`);
 
 /** «لشخص واحد», «لشخصين», «لـ 5 أشخاص». */
 export function owedToLabel(count: number, locale: Locale = 'ar') {
-  if (locale === 'en') return count === 0 ? 'Nobody' : `Owed to ${formatCount(count)} ${count === 1 ? 'person' : 'people'}`;
-  if (count === 0) return 'مفيش حد';
-  if (count === 1) return 'لشخص واحد';
-  if (count === 2) return 'لشخصين';
-  return `لـ ${formatCount(count)} ${count <= 10 ? 'أشخاص' : 'شخص'}`;
+  if (locale === 'en')
+    return count === 0
+      ? 'Nobody'
+      : `Owed to ${formatCount(count)} ${count === 1 ? 'person' : 'people'}`;
+  if (count === 0) return say('مفيش حد', 'Nobody');
+  if (count === 1) return say('لشخص واحد', 'Owed to 1 person');
+  if (count === 2) return say('لشخصين', 'Owed to 2 people');
+  return say(
+    `لـ ${formatCount(count)} ${count <= 10 ? 'أشخاص' : 'شخص'}`,
+    `Owed to ${formatCount(count)} people`,
+  );
 }

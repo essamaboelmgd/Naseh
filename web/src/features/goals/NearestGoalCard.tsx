@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
@@ -35,9 +36,10 @@ export function NearestGoalCard({ goal, onDeposit }: { goal: Goal; onDeposit: ()
         <p className="text-body text-ink-400">{etaSentence(goal, uiLocale)}</p>
         <Button variant="brand" icon={<Plus />} onClick={onDeposit}>
           {goal.monthlyContribution > 0
-            ? uiLocale === 'en'
-              ? `Add ${formatAmount(goal.monthlyContribution)} now`
-              : `حط ${formatAmount(goal.monthlyContribution)} دلوقتي`
+            ? say(
+                `حط ${formatAmount(goal.monthlyContribution)} دلوقتي`,
+                `Add ${formatAmount(goal.monthlyContribution)} now`,
+              )
             : tr('ضيف فلوس')}
         </Button>
       </div>

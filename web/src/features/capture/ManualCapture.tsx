@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -32,7 +33,7 @@ export function ManualCapture({
   onStage: (item: CaptureInput) => Promise<void>;
   onPreviewSms?: (body: SmsPreviewInput) => Promise<SmsPreviewResult>;
 }) {
-  const { t: tr, locale } = useTranslation();
+  const { t: tr } = useTranslation();
   const [type, setType] = useState<CaptureInput['type']>('EXPENSE');
   const [amount, setAmount] = useState('');
   const [title, setTitle] = useState('');
@@ -58,7 +59,7 @@ export function ManualCapture({
       Number.isNaN(time.getTime()) ||
       (source === 'SMS' && !sender.trim())
     ) {
-      setError('راجع المبلغ والتاريخ واسم البنك لو دي رسالة.');
+      setError(tr('راجع المبلغ والتاريخ واسم البنك لو دي رسالة.'));
       return;
     }
     setError('');
@@ -103,11 +104,7 @@ export function ManualCapture({
   return (
     <Dialog
       open
-      title={
-        locale === 'en'
-          ? `Add ${tr(sourceLabel(source))} manually`
-          : `ضيف ${sourceLabel(source)} يدويًا`
-      }
+      title={say(`ضيف ${sourceLabel(source)} يدويًا`, `Add ${tr(sourceLabel(source))} manually`)}
       onClose={onClose}
       footer={
         pasting ? undefined : draft ? (
@@ -163,9 +160,13 @@ export function ManualCapture({
           <p>
             <bdi>{formatPiastres(draft.amount, draft.currency)}</bdi> · {date.replace('T', ' ')}
           </p>
-          {draft.sender && <p>البنك: {draft.sender}</p>}
+          {draft.sender && (
+            <p>
+              {tr('البنك:')} {draft.sender}
+            </p>
+          )}
           <p>
-            {tr('الحساب:')} {account?.name ?? 'هتختاره وقت التسجيل'}
+            {tr('الحساب:')} {account?.name ?? tr('هتختاره وقت التسجيل')}
           </p>
           {error && (
             <p role="alert" className="text-danger-500">
@@ -180,7 +181,7 @@ export function ManualCapture({
           </p>
           {originalTime && (
             <p className="text-caption text-brand-600">
-              دي بيانات المعاينة. تقدر تعدّل أي حقل قبل إضافتها.
+              {tr('دي بيانات المعاينة. تقدر تعدّل أي حقل قبل إضافتها.')}
             </p>
           )}
           {source === 'SMS' && onPreviewSms && (
@@ -263,7 +264,7 @@ export function ManualCapture({
                 setAccountId(event.target.value);
               }}
             >
-              <option value="">اختاره وقت التسجيل</option>
+              <option value="">{tr('اختاره وقت التسجيل')}</option>
               {accounts
                 .filter((entry) => !entry.archived)
                 .map((entry) => (

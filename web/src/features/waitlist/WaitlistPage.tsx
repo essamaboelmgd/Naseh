@@ -4,6 +4,7 @@ import { Logo } from '@/components/ui/Logo';
 import { BrandPanel } from '@/features/auth/BrandPanel';
 import { AdConsent } from '@/features/marketing/AdConsent';
 import { usePublicPage } from '@/features/marketing/use-page-meta';
+import { useGuestLocale } from '@/lib/i18n/guest-locale';
 import { GuestLocale, useTranslation } from '@/lib/i18n/useTranslation';
 import { useWaitlistMode } from './hooks';
 import { WaitlistForm } from './WaitlistForm';
@@ -18,9 +19,10 @@ const PERKS = [
 export function WaitlistRoute() {
   const { open, founderOffer } = useWaitlistMode();
   const [params] = useSearchParams();
+  const chosen = useGuestLocale();
   if (open) return <Navigate to="/signin" replace />;
   return (
-    <GuestLocale value={params.get('lang') === 'en' ? 'en' : 'ar'}>
+    <GuestLocale value={params.get('lang') === 'en' ? 'en' : chosen}>
       <WaitlistPage founderOffer={founderOffer} />
     </GuestLocale>
   );

@@ -51,7 +51,7 @@ export function useTransactionForm(request: RecordRequest, onDone: () => void) {
   const draft = useMutation({
     networkMode: 'always',
     mutationFn: async () => {
-      if (!me.data?.user.id) throw new Error('سجّل الدخول الأول.');
+      if (!me.data?.user.id) throw new Error(t('سجّل الدخول الأول.'));
       if (!from || (state.type === 'TRANSFER' && !to))
         throw new Error('Account details are unavailable.');
       const current = { ...state, accountId };

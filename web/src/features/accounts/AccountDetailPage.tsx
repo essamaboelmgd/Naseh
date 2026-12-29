@@ -86,7 +86,7 @@ export function AccountDetailPage() {
                 update.mutate({ id: account.id, body: { archived: !account.archived } });
               }}
             >
-              {account.archived ? 'رجّعه من الأرشيف' : 'أرشف الحساب'}
+              {account.archived ? tr('رجّعه من الأرشيف') : tr('أرشف الحساب')}
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
@@ -105,7 +105,7 @@ export function AccountDetailPage() {
                 });
               }}
             >
-              {confirmDelete ? 'أكيد؟ هيتمسح هو وكل عملياته' : 'امسح الحساب'}
+              {confirmDelete ? tr('أكيد؟ هيتمسح هو وكل عملياته') : tr('امسح الحساب')}
             </Button>
             <ErrorNote message={error ? messageFor(error) : null} />
           </>
@@ -121,7 +121,7 @@ export function AccountDetailPage() {
                     <span className="text-caption text-ink-600">
                       {tr(ACCOUNT_KIND_LABEL[account.kind])}
                       {account.last4 && <span dir="ltr"> · {maskedNumber(account.last4)}</span>}
-                      {account.archived && ' · مؤرشف'}
+                      {account.archived && ` · ${tr('مؤرشف')}`}
                     </span>
                   </div>
                 </div>

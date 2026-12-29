@@ -1,3 +1,4 @@
+import { setGuestLocale } from '@/lib/i18n/guest-locale';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Globe, Shield } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -49,7 +50,8 @@ function JoinWaitlistNote() {
 
 /** `newAccounts` is false in waitlist mode: only people who already have an account can get in. */
 export function SignInPage({ newAccounts = true }: { newAccounts?: boolean }) {
-  const { t: tr } = useTranslation();
+  const { t: tr, locale } = useTranslation();
+  const otherLocale = locale === 'en' ? 'ar' : 'en';
   usePrivatePage(tr('تسجيل الدخول'));
   const [step, setStep] = useState<Step>({ name: 'phone' });
   const [useCode, setUseCode] = useState(false);
@@ -64,13 +66,16 @@ export function SignInPage({ newAccounts = true }: { newAccounts?: boolean }) {
         <div className="flex w-full max-w-[400px] flex-col gap-10">
           <header className="flex items-center justify-between gap-6 py-3">
             <Logo lockup />
-            <Link
-              to="/soon/english"
-              className="flex items-center gap-1.5 text-caption-medium text-ink-600 hover:text-ink-900"
-            >
-              <Globe className="size-4" aria-hidden />
-              <span lang="en">English</span>
-            </Link>
+            {step.name === 'phone' && (
+              <button
+                type="button"
+                onClick={() => setGuestLocale(otherLocale)}
+                className="flex min-h-11 items-center gap-1.5 text-caption-medium text-ink-600 hover:text-ink-900"
+              >
+                <Globe className="size-4" aria-hidden />
+                <span lang={otherLocale}>{otherLocale === 'en' ? 'English' : 'العربية'}</span>
+              </button>
+            )}
           </header>
 
           {step.name === 'phone' ? (
@@ -133,11 +138,13 @@ export function SignInPage({ newAccounts = true }: { newAccounts?: boolean }) {
         <footer className="flex w-full max-w-[400px] flex-col gap-3.5">
           <p className="hidden items-center gap-2.5 rounded-[16px] bg-bg-soft px-4 py-3.5 text-caption lg:flex">
             <Shield className="size-5 shrink-0 text-brand-600" aria-hidden />
-            عمرنا ما هنطلب باسورد البنك. ناصح بيقرا الرسايل بس ومش بيحرّك فلوس.
+            {tr('عمرنا ما هنطلب باسورد البنك. ناصح بيقرا الرسايل بس ومش بيحرّك فلوس.')}
           </p>
           <p className="text-center text-micro text-ink-600 lg:text-start lg:text-ink-400">
             <span className="lg:hidden">
-              لما تكمّل انت موافق على شروط الاستخدام وسياسة الخصوصية. بياناتك متشفرة ومش بنبيعها لحد.
+              {tr(
+                'لما تكمّل انت موافق على شروط الاستخدام وسياسة الخصوصية. بياناتك متشفرة ومش بنبيعها لحد.',
+              )}
             </span>
             <span className="hidden lg:inline">
               {tr('بدخولك انت موافق على الشروط وسياسة الخصوصية.')}

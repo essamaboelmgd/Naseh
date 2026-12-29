@@ -1,5 +1,6 @@
 import type { UpdatePlan } from '@/lib/api/client';
 import { parsePounds, toPoundsText } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import type { Strategy } from './plan-text';
 
 export interface PlanFormState {
@@ -52,24 +53,33 @@ export function validatePlan(state: PlanFormState): PlanFormErrors {
   const errors: PlanFormErrors = {};
   const percent = toInt(state.savingsPercent);
   if (percent === null || percent < 1 || percent > 90)
-    errors.savingsPercent = 'اكتب نسبة من 1 لـ 90.';
+    errors.savingsPercent = say('اكتب نسبة من 1 لـ 90.', 'Enter a percentage from 1 to 90.');
   if (state.custom) {
     const values = [state.essentials, state.wants, state.savings].map(toInt);
     if (
       values.some((value) => value === null || value < 0 || value > 100) ||
       values.reduce<number>((sum, value) => sum + (value ?? 0), 0) !== 100
     )
-      errors.allocation = 'لازم مجموع نسب الخطة يكون 100%.';
+      errors.allocation = say(
+        'لازم مجموع نسب الخطة يكون 100%.',
+        'The plan percentages must add up to 100%.',
+      );
   }
   const investment = toInt(state.investmentPercent);
   if (investment === null || investment < 0 || investment > 100)
-    errors.investmentPercent = 'اكتب نسبة من 0 لـ 100.';
+    errors.investmentPercent = say('اكتب نسبة من 0 لـ 100.', 'Enter a percentage from 0 to 100.');
   if (state.expectedIncome.trim() !== '' && parsePounds(state.expectedIncome) === null) {
-    errors.expectedIncome = 'اكتب مبلغ أكبر من صفر أو سيبه فاضي.';
+    errors.expectedIncome = say(
+      'اكتب مبلغ أكبر من صفر أو سيبه فاضي.',
+      'Enter an amount greater than zero or leave it blank.',
+    );
   }
   const months = toInt(state.emergencyMonths);
   if (months === null || months < 1 || months > 24)
-    errors.emergencyMonths = 'اكتب عدد شهور من 1 لـ 24.';
+    errors.emergencyMonths = say(
+      'اكتب عدد شهور من 1 لـ 24.',
+      'Enter a number of months from 1 to 24.',
+    );
   return errors;
 }
 

@@ -4,6 +4,7 @@ import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { CodeInput } from '@/components/ui/CodeInput';
 import { Input } from '@/components/ui/Field';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { ApiError, messageFor } from '@/lib/api/client';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { passwordLogin, requestEmailCode, verifyEmailCode } from './auth-methods-api';
@@ -103,9 +104,8 @@ export function CredentialsStep({
           />
         )}
         {method === 'password' && !needsTotp && (
-          <Input
+          <PasswordInput
             label={t('كلمة المرور')}
-            type="password"
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}

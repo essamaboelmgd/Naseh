@@ -9,8 +9,15 @@ import type { Dashboard } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatCount } from '@/lib/format';
 import { useBalancesHidden } from '@/features/settings/preferences';
+import { say } from '@/lib/i18n/ui-text';
 
-export function StatPanels({ dashboard, showChart = true }: { dashboard: Dashboard; showChart?: boolean }) {
+export function StatPanels({
+  dashboard,
+  showChart = true,
+}: {
+  dashboard: Dashboard;
+  showChart?: boolean;
+}) {
   const { t: tr, dates } = useTranslation();
   const hidden = useBalancesHidden();
   const { income, spending, net, currency, period, daily } = dashboard;
@@ -101,7 +108,7 @@ function Panel({
   previous: string;
   rising: 'good' | 'bad';
 }) {
-  const { t: tr, locale } = useTranslation();
+  const { t: tr } = useTranslation();
   const percent = figures.changePercent;
   const up = percent !== null && percent > 0;
   const Icon = up ? ArrowUpRight : ArrowDownLeft;
@@ -124,7 +131,7 @@ function Panel({
         size="l"
         className={cn('gap-1.5', income ? 'text-brand-600' : 'text-danger-600')}
       />
-      {percent === 0 && <Badge>{locale === 'en' ? `Same as ${previous}` : `زي ${previous}`}</Badge>}
+      {percent === 0 && <Badge>{say(`زي ${previous}`, `Same as ${previous}`)}</Badge>}
       {percent !== null && percent !== 0 && (
         <Badge tone={up === income ? 'brand' : 'warning'}>
           <Icon aria-hidden />

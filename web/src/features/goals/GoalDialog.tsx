@@ -67,7 +67,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
       >
         <Input
           label={tr('اسم الهدف')}
-          placeholder="مثلاً: مصيف الساحل"
+          placeholder={tr('مثلاً: مصيف الساحل')}
           value={state.name}
           error={errors.name}
           maxLength={40}
@@ -80,7 +80,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
             label={tr('المبلغ المطلوب')}
             inputMode="decimal"
             placeholder="0"
-            addon="ج.م"
+            addon={tr('ج.م')}
             value={state.target}
             error={errors.target}
             onChange={(event) => {
@@ -88,10 +88,10 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
             }}
           />
           <Input
-            label="هتحوّش كام في الشهر؟"
+            label={tr('هتحوّش كام في الشهر؟')}
             inputMode="decimal"
             placeholder="0"
-            addon="ج.م"
+            addon={tr('ج.م')}
             value={state.monthly}
             error={errors.monthly}
             onChange={(event) => {
@@ -100,7 +100,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose: () => void
           />
         </div>
         <DayField
-          label="الميعاد (اختياري)"
+          label={tr('الميعاد (اختياري)')}
           value={state.deadline}
           onChange={(value) => {
             set('deadline', value);

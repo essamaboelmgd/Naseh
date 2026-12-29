@@ -70,7 +70,7 @@ export function NotificationBell({ className }: { className: string }) {
             />
           ) : (
             <p className="py-4 text-caption text-ink-600">
-              {query.isError ? 'تعذّر تحميل الإشعارات' : tr('مفيش إشعارات دلوقت')}
+              {query.isError ? tr('تعذّر تحميل الإشعارات') : tr('مفيش إشعارات دلوقت')}
             </p>
           )}
           <Link

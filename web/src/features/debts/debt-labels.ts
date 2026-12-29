@@ -1,4 +1,5 @@
 import { daysWord } from '@/features/recurring/recurring-labels';
+import { say } from '@/lib/i18n/ui-text';
 import type { Debt, PersonRef } from '@/lib/api/client';
 import type { Locale } from '@/lib/i18n/translations';
 
@@ -48,13 +49,14 @@ export function debtDueLabel(debt: DueFields, locale: Locale = 'ar') {
     const label = `${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'}`;
     return days < 0 ? `${label} overdue` : `Due in ${label}`;
   }
-  if (debt.status === 'SETTLED') return 'اتسدد';
+  if (debt.status === 'SETTLED') return say('اتسدد', 'Settled');
   const days = debt.daysUntilDue;
-  if (days === null) return 'من غير ميعاد';
-  if (days < 0) return `متأخر ${daysWord(-days)}`;
-  if (days === 0) return 'ميعاده النهارده';
-  if (days === 1) return 'ميعاده بكرة';
-  return `بعد ${daysWord(days)}`;
+  if (days === null) return say('من غير ميعاد', 'No due date');
+  if (days < 0)
+    return say(`متأخر ${daysWord(-days)}`, `${-days} ${days === -1 ? 'day' : 'days'} overdue`);
+  if (days === 0) return say('ميعاده النهارده', 'Due today');
+  if (days === 1) return say('ميعاده بكرة', 'Due tomorrow');
+  return say(`بعد ${daysWord(days)}`, `Due in ${days} days`);
 }
 
 export const paidPercent = (debt: Pick<Debt, 'paid' | 'amount'>) =>
@@ -70,8 +72,14 @@ export function debtMovementTitle(
   debt: { personName: string; direction: DebtDirection },
 ) {
   const name = debt.personName;
-  if (debt.direction === 'LENT') return type === 'DEBT_OUT' ? `سلفة لـ${name}` : `سداد من ${name}`;
-  return type === 'DEBT_IN' ? `سلفة من ${name}` : `سداد لـ${name}`;
+  if (debt.direction === 'LENT') {
+    return type === 'DEBT_OUT'
+      ? say(`سلفة لـ${name}`, `Loan to ${name}`)
+      : say(`سداد من ${name}`, `Repayment from ${name}`);
+  }
+  return type === 'DEBT_IN'
+    ? say(`سلفة من ${name}`, `Borrowed from ${name}`)
+    : say(`سداد لـ${name}`, `Repayment to ${name}`);
 }
 
 export interface PersonDebtGroup {

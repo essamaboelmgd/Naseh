@@ -1,4 +1,5 @@
 import type { CreatePerson, Person, UpdatePerson } from '@/lib/api/client';
+import { say } from '@/lib/i18n/ui-text';
 
 export interface PersonFormState {
   name: string;
@@ -35,9 +36,10 @@ export function initialPersonState(person?: Person): PersonFormState {
 
 export function validatePerson(state: PersonFormState): PersonFormErrors {
   const errors: PersonFormErrors = {};
-  if (state.name.trim().length < MIN_NAME_LENGTH) errors.name = 'الاسم لازم يكون حرفين على الأقل.';
+  if (state.name.trim().length < MIN_NAME_LENGTH)
+    errors.name = say('الاسم لازم يكون حرفين على الأقل.', 'Name must be at least 2 characters.');
   if (state.phone.trim() !== '' && normalizePhone(state.phone) === null) {
-    errors.phone = 'اكتب رقم موبايل مصري صح.';
+    errors.phone = say('اكتب رقم موبايل مصري صح.', 'Enter a valid Egyptian mobile number.');
   }
   return errors;
 }

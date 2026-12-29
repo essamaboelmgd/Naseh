@@ -1,6 +1,7 @@
 import type { FinancialPlan, HealthComponent } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/translations';
+import { say } from '@/lib/i18n/ui-text';
 
 export type Strategy = FinancialPlan['settings']['strategy'];
 export type BucketKey = FinancialPlan['buckets'][number]['key'];
@@ -47,7 +48,9 @@ export const splitLabel = (split: { essentials: number; wants: number; savings: 
 export function componentValue(component: HealthComponent, locale: Locale = 'ar') {
   if (component.value === null) return '—';
   const rounded = Math.round(component.value * 10) / 10;
-  return component.unit === 'PERCENT' ? `${formatCount(rounded)}%` : `${formatCount(rounded)} ${locale === 'en' ? 'months' : 'شهر'}`;
+  return component.unit === 'PERCENT'
+    ? `${formatCount(rounded)}%`
+    : `${formatCount(rounded)} ${locale === 'en' ? 'months' : 'شهر'}`;
 }
 
 export const componentTarget = (component: HealthComponent, locale: Locale = 'ar') =>
@@ -77,7 +80,10 @@ export const BAND_COLORS = [
   'bg-brand-600',
 ] as const;
 
-export const deltaText = (delta: number | null, locale: Locale = 'ar') =>
-  delta === null || delta === 0
-    ? null
-    : `${delta > 0 ? '+' : '−'}${formatCount(Math.abs(delta))} ${locale === 'en' ? 'from last month' : 'من الشهر اللي فات'}`;
+export const deltaText = (delta: number | null, locale: Locale = 'ar') => {
+  if (delta === null || delta === 0) return null;
+  const sign = delta > 0 ? '+' : '−';
+  const count = formatCount(Math.abs(delta));
+  const english = `${sign}${count} from last month`;
+  return locale === 'en' ? english : say(`${sign}${count} من الشهر اللي فات`, english);
+};

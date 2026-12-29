@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -23,7 +24,7 @@ export function MergeDialog({ person, onMerged, onClose }: MergeDialogProps) {
 
   const submit = () => {
     if (!intoId) {
-      setError('اختار الشخص اللي هتدمجه فيه.');
+      setError(say('اختار الشخص اللي هتدمجه فيه.', 'Choose the person to merge this one into.'));
       return;
     }
     merge.mutateAsync({ id: person.id, intoId }).then(onMerged, () => undefined);
@@ -33,7 +34,7 @@ export function MergeDialog({ person, onMerged, onClose }: MergeDialogProps) {
     <Dialog
       open
       onClose={onClose}
-      title={`ادمج ${person.name}`}
+      title={say(`ادمج ${person.name}`, `Merge ${person.name}`)}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
@@ -55,7 +56,10 @@ export function MergeDialog({ person, onMerged, onClose }: MergeDialogProps) {
           value={intoId}
           error={error}
           options={[
-            { value: '', label: others.length === 0 ? 'مفيش حد تاني' : 'اختار شخص' },
+            {
+              value: '',
+              label: others.length === 0 ? tr('مفيش حد تاني') : tr('اختار شخص'),
+            },
             ...others.map((entry) => ({ value: entry.id, label: entry.name })),
           ]}
           onChange={(event) => {

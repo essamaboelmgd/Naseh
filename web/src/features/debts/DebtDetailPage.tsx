@@ -13,6 +13,7 @@ import { MutationError } from '@/features/finance/MutationError';
 import { messageFor } from '@/lib/api/client';
 import { formatDate } from '@/lib/format';
 import { formatKeyLong, toDateKey } from '@/lib/date-key';
+import { say } from '@/lib/i18n/ui-text';
 import { DebtDialog } from './DebtDialog';
 import {
   DIRECTION_LABEL,
@@ -74,7 +75,7 @@ export function DebtDetailPage() {
                 );
               }}
             >
-              {confirmDelete ? 'أكيد؟ هيتمسح هو وسداده' : 'امسح الدين'}
+              {confirmDelete ? tr('أكيد؟ هيتمسح هو وسداده') : tr('امسح الدين')}
             </Button>
           </>
         }
@@ -120,7 +121,7 @@ export function DebtDetailPage() {
               </div>
 
               <dl className="divide-y divide-line-default border-y border-line-default text-body">
-                <Fact label="اتسجل">{formatDate(debt.occurredAt)}</Fact>
+                <Fact label={tr('اتسجل')}>{formatDate(debt.occurredAt)}</Fact>
                 {debt.dueAt && (
                   <Fact label={tr('ميعاد السداد')}>
                     {formatKeyLong(toDateKey(new Date(debt.dueAt)))}
@@ -128,7 +129,7 @@ export function DebtDetailPage() {
                 )}
                 {debt.account && <Fact label={tr('الحساب')}>{debt.account.name}</Fact>}
                 <Fact label={tr('صافي الثروة')}>
-                  {debt.includeInNetWorth ? 'محسوب' : 'مش محسوب'}
+                  {debt.includeInNetWorth ? tr('محسوب') : tr('مش محسوب')}
                 </Fact>
                 {debt.note && <Fact label={tr('ملاحظة')}>{debt.note}</Fact>}
               </dl>
@@ -160,7 +161,7 @@ export function DebtDetailPage() {
                         <span className="text-body-strong">{formatDate(payment.occurredAt)}</span>
                         <span className="truncate text-caption text-ink-600">
                           {[payment.account?.name, payment.note].filter(Boolean).join(' · ') ||
-                            'من غير حساب'}
+                            tr('من غير حساب')}
                         </span>
                       </div>
                       <Money value={payment.amount} currency={debt.currency} />
@@ -185,7 +186,10 @@ export function DebtDetailPage() {
                       ) : (
                         <button
                           type="button"
-                          aria-label={`امسح سداد ${formatDate(payment.occurredAt)}`}
+                          aria-label={say(
+                            `امسح سداد ${formatDate(payment.occurredAt)}`,
+                            `Delete payment from ${formatDate(payment.occurredAt)}`,
+                          )}
                           onClick={() => {
                             setConfirmPayment(payment.id);
                           }}

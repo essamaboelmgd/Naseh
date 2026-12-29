@@ -4,6 +4,7 @@ import { useRef, useState, type DragEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { controlClass } from '@/components/ui/field-style';
+import { say } from '@/lib/i18n/ui-text';
 import {
   ApiError,
   messageFor,
@@ -57,16 +58,16 @@ export function CsvImport({
         statementFormat(file);
         setDocument(file);
       } catch (failure) {
-        setError(failure instanceof Error ? failure.message : 'الملف غير صالح.');
+        setError(failure instanceof Error ? failure.message : tr('الملف غير صالح.'));
       }
       return;
     }
     if (!file.name.toLowerCase().endsWith('.csv')) {
-      setError('اختار ملف CSV أو PDF أو XLSX.');
+      setError(tr('اختار ملف CSV أو PDF أو XLSX.'));
       return;
     }
     if (file.size > 240_000) {
-      setError('الملف أكبر من الحد المسموح.');
+      setError(tr('الملف أكبر من الحد المسموح.'));
       return;
     }
     setReading(true);
@@ -76,7 +77,7 @@ export function CsvImport({
       setAccountId('');
       setPositiveIsIncome(true);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'مقدرناش نقرا الملف.');
+      setError(failure instanceof Error ? failure.message : tr('مقدرناش نقرا الملف.'));
     } finally {
       setReading(false);
       if (input.current) input.current.value = '';
@@ -144,7 +145,10 @@ export function CsvImport({
       const row = failure instanceof ApiError ? failure.details?.row : undefined;
       setError(
         typeof row === 'number'
-          ? `راجع بيانات الصف ${row}. التاريخ YYYY-MM-DD والمبلغ رقم موجب أو سالب.`
+          ? say(
+              `راجع بيانات الصف ${row}. التاريخ YYYY-MM-DD والمبلغ رقم موجب أو سالب.`,
+              `Check row ${row}. The date must use YYYY-MM-DD and the amount must be positive or negative.`,
+            )
           : messageFor(failure),
       );
     }
@@ -167,7 +171,9 @@ export function CsvImport({
           <Upload className="size-5" aria-hidden />
         </span>
         <h2 className="text-h3">{tr('اسحب كشف حساب هنا')}</h2>
-        <p className="text-caption text-ink-600">CSV · PDF · XLSX · {tr('راجع البيانات قبل الاستيراد')}</p>
+        <p className="text-caption text-ink-600">
+          CSV · PDF · XLSX · {tr('راجع البيانات قبل الاستيراد')}
+        </p>
         <input
           ref={input}
           type="file"
@@ -281,10 +287,13 @@ export function CsvImport({
         {preview && (
           <div className="flex flex-col gap-4">
             <p className="break-words text-body-strong">
-              {preview.name} · {preview.rows.length} صف
+              {say(
+                `${preview.name} · ${preview.rows.length} صف`,
+                `${preview.name} · ${preview.rows.length} rows`,
+              )}
             </p>
             <label className="flex flex-col gap-1 text-caption-medium">
-              حساب الكشف
+              {tr('حساب الكشف')}
               <select
                 className={controlClass(false)}
                 value={accountId}
@@ -335,7 +344,7 @@ export function CsvImport({
                   setPositiveIsIncome(event.target.checked);
                 }}
               />{' '}
-              المبلغ الموجب دخل
+              {tr('المبلغ الموجب دخل')}
             </label>
             <div className="overflow-x-auto">
               <table className="w-full text-start text-caption">

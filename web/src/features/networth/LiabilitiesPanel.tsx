@@ -7,6 +7,7 @@ import type { NetWorth, NetWorthLiability } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 import { localizedDates } from '@/lib/i18n/dates';
 import { translate, type Locale } from '@/lib/i18n/translations';
+import { say } from '@/lib/i18n/ui-text';
 import { useBalanceFormatter } from '@/features/settings/preferences';
 import { INSTALLMENT_NOUN, countNoun } from '@/lib/plural';
 
@@ -20,7 +21,12 @@ const ICON: Record<NetWorthLiability['kind'], LucideIcon> = {
 function liabilitySubtitle(item: NetWorthLiability, locale: Locale) {
   const progress =
     item.paidCount !== null && item.totalCount !== null
-      ? locale === 'en' ? `${formatCount(item.paidCount)} of ${formatCount(item.totalCount)} installments` : `${formatCount(item.paidCount)} من ${countNoun(item.totalCount, INSTALLMENT_NOUN)}`
+      ? locale === 'en'
+        ? `${formatCount(item.paidCount)} of ${formatCount(item.totalCount)} installments`
+        : say(
+            `${formatCount(item.paidCount)} من ${countNoun(item.totalCount, INSTALLMENT_NOUN)}`,
+            `${formatCount(item.paidCount)} of ${formatCount(item.totalCount)} installments`,
+          )
       : null;
   const parts: (string | null)[] = (() => {
     switch (item.kind) {
@@ -31,7 +37,9 @@ function liabilitySubtitle(item: NetWorthLiability, locale: Locale) {
       case 'CREDIT_CARD':
         return [
           item.last4 ? `*** ${item.last4}` : translate(locale, 'كارت ائتمان'),
-          item.dueDate ? `${translate(locale, 'يستحق')} ${localizedDates(locale).dayMonth(item.dueDate)}` : null,
+          item.dueDate
+            ? `${translate(locale, 'يستحق')} ${localizedDates(locale).dayMonth(item.dueDate)}`
+            : null,
         ];
       default:
         return [translate(locale, 'رصيد بالسالب'), item.last4 ? `*** ${item.last4}` : null];
@@ -66,7 +74,9 @@ export function LiabilityRows({
           <AssetTile icon={ICON[item.kind]} tone="gray" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-body-strong">{item.name}</span>
-            <span className="truncate text-caption text-ink-600">{liabilitySubtitle(item, locale)}</span>
+            <span className="truncate text-caption text-ink-600">
+              {liabilitySubtitle(item, locale)}
+            </span>
           </span>
           <span className="tabular text-body-strong whitespace-nowrap text-danger-500">
             − {balance(item.amount)} {currencyLabel(currency)}
