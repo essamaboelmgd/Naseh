@@ -155,6 +155,7 @@ class AuthInterceptor extends QueuedInterceptor {
   final Dio _refreshDio;
 
   static const _retried = 'naseh.retried';
+  static const _sender = 'naseh.sender';
 
   @override
   Future<void> onResponse(
@@ -184,6 +185,7 @@ class AuthInterceptor extends QueuedInterceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final token = _tokens.accessToken;
     if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    options.extra.putIfAbsent(_sender, () => _tokens.generation);
     final revision = _tokens.currencyRevision;
     if (revision != null &&
         options.method != 'GET' &&
@@ -219,10 +221,15 @@ class AuthInterceptor extends QueuedInterceptor {
       return handler.next(err);
     }
 
+    // Someone else signed in since: their session must not carry this request.
+    bool sameSession() => options.extra[_sender] == _tokens.generation;
+    if (!sameSession()) return handler.next(err);
+
     final sentWith = options.headers['Authorization'];
     final current = _tokens.accessToken;
     final refreshedMeanwhile = current != null && sentWith != 'Bearer $current';
     if (!refreshedMeanwhile && !await _refresh()) return handler.next(err);
+    if (!sameSession()) return handler.next(err);
 
     options
       ..extra[_retried] = true

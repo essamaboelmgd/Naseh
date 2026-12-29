@@ -23,6 +23,11 @@ class TokenStore {
   String? ownerId;
   int? currencyRevision;
 
+  /// Changes whenever the signed-in person may have changed, so a request
+  /// started before that is never repeated for the next one.
+  int get generation => _generation;
+  int _generation = 0;
+
   /// Fires with the user's id when the server ends the session.
   Stream<String?> get expired => _expired.stream;
 
@@ -33,13 +38,16 @@ class TokenStore {
 
   Future<void> save({required String accessToken, String? refreshToken}) async {
     this.accessToken = accessToken;
-    ownerId = financialOwner(accessToken);
+    final owner = financialOwner(accessToken);
+    if (ownerId != null && owner != ownerId) _generation++;
+    ownerId = owner;
     currencyRevision ??= _revisionFromToken(accessToken);
     if (ownerId != null) await _store.write(_ownerKey, ownerId!);
     if (refreshToken != null) await _store.write(_refreshKey, refreshToken);
   }
 
   Future<void> clear() async {
+    _generation++;
     accessToken = null;
     ownerId = null;
     currencyRevision = null;

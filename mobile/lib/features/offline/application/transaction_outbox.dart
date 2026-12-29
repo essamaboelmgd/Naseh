@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -40,13 +41,16 @@ class TransactionOutbox {
   Future<RecordResult> record(Json body, {TransactionDraft? replaces}) async {
     final owner = _owner;
     if (owner == null) throw const ApiException(401, 'UNAUTHENTICATED');
-    final item = await _store.add(owner, body, replaces: replaces);
+    final item = await _save(owner, body, replaces);
     _changed();
     if (_ref.read(connectionProvider).offline) return _leftWaiting();
 
     try {
       await flush().timeout(_patience);
     } on TimeoutException {
+      return _leftWaiting();
+    } on PlatformException {
+      // Already saved above, so the background upload finishes the job.
       return _leftWaiting();
     }
     final left = await _find(owner, item.id);
@@ -62,6 +66,20 @@ class TransactionOutbox {
     throw ApiException(409, left.errorCode ?? 'CONFLICT', {
       'reason': ?left.errorReason,
     });
+  }
+
+  Future<TransactionDraft> _save(
+    String owner,
+    Json body,
+    TransactionDraft? replaces,
+  ) async {
+    try {
+      return await _store.add(owner, body, replaces: replaces);
+    } on DraftUnavailable {
+      throw const ApiException(409, 'DRAFT_UNAVAILABLE');
+    } on PlatformException {
+      throw const ApiException(507, 'PHONE_STORAGE');
+    }
   }
 
   RecordResult _leftWaiting() {

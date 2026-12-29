@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,17 +37,20 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
     setState(() => _busy = true);
     try {
       await work();
+    } on PlatformException {
+      if (mounted) _say('الموبايل رفض يحفظ التغيير. جرّب تاني.');
+      return;
     } finally {
       if (mounted) setState(() => _busy = false);
     }
     if (mounted && ref.read(connectionProvider).offline) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: NasehText('لسه مفيش نت. هتترفع لوحدها أول ما يرجع.'),
-        ),
-      );
+      _say('لسه مفيش نت. هتترفع لوحدها أول ما يرجع.');
     }
   }
+
+  void _say(String message) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: NasehText(message)));
 
   Future<void> _delete(TransactionDraft draft) async {
     final mayHaveArrived = draft.isWaiting && draft.attempts > 0;
@@ -80,7 +84,9 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
         ],
       ),
     );
-    if (confirmed == true && mounted) await _outbox.remove(draft);
+    if (confirmed == true && mounted) {
+      await _run(() => _outbox.remove(draft));
+    }
   }
 
   @override

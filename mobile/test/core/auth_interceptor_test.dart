@@ -17,6 +17,9 @@ class FakeServer implements HttpClientAdapter {
   int refreshCalls = 0;
   final seenTokens = <String?>[];
 
+  /// Runs while a request is on its way.
+  Future<void> Function()? onRequest;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -40,6 +43,7 @@ class FakeServer implements HttpClientAdapter {
       '',
     );
     seenTokens.add(token);
+    await onRequest?.call();
     if (staleCurrency) {
       return _json(409, {
         'error': {
@@ -109,6 +113,43 @@ void main() {
     expect(tokens.currencyRevision, 2);
     await tokens.clear();
     expect(tokens.currencyRevision, isNull);
+  });
+
+  test('a request never leaves with the next user\'s session', () async {
+    String token(String user) =>
+        'header.${base64Url.encode(utf8.encode(jsonEncode({'sub': user})))}.signature';
+    final next = token('22222222-2222-4222-8222-222222222222');
+    await tokens.save(
+      accessToken: token('11111111-1111-4111-8111-111111111111'),
+    );
+    server
+      ..validToken = next
+      ..onRequest = () async {
+        server.onRequest = null;
+        await tokens.clear();
+        await tokens.save(accessToken: next, refreshToken: 'refresh-b');
+      };
+
+    await expectLater(
+      api.post('/sync/transactions', {'mutationId': 'a'}),
+      throwsA(isA<ApiException>().having((e) => e.status, 'status', 401)),
+    );
+    expect(server.seenTokens, [token('11111111-1111-4111-8111-111111111111')]);
+    expect(tokens.accessToken, next);
+  });
+
+  test('an unknown sender is not replaced by the next user', () async {
+    server.onRequest = () async {
+      server.onRequest = null;
+      await tokens.clear();
+      await tokens.save(accessToken: 'access-2', refreshToken: 'refresh-b');
+    };
+
+    await expectLater(
+      api.post('/sync/transactions', {'mutationId': 'a'}),
+      throwsA(isA<ApiException>()),
+    );
+    expect(server.seenTokens, ['access-1']);
   });
 
   test('parallel requests share one refresh', () async {

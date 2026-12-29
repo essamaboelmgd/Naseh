@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -97,6 +98,10 @@ class TransactionDraft {
   };
 }
 
+class DraftUnavailable implements Exception {
+  const DraftUnavailable();
+}
+
 /// Encrypted per-user list. Operations run one at a time so a sign-out cannot
 /// race an earlier save.
 class TransactionDraftStore {
@@ -116,10 +121,52 @@ class TransactionDraftStore {
   Future<List<TransactionDraft>> _read(String userId) async {
     final raw = await _store.read(_key(userId));
     if (raw == null) return [];
-    return [
-      for (final item in jsonDecode(raw) as List)
-        TransactionDraft.fromJson(Map<String, Object?>.from(item as Map)),
-    ];
+    try {
+      return [
+        for (final item in jsonDecode(raw) as List)
+          TransactionDraft.fromJson(Map<String, Object?>.from(item as Map)),
+      ];
+    } on Object catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'offline transactions',
+        ),
+      );
+      return _setDamagedAside(userId, raw);
+    }
+  }
+
+  /// Keeps the items that can still be read and moves the unreadable text to
+  /// its own key, so one damaged entry never blocks new transactions.
+  Future<List<TransactionDraft>> _setDamagedAside(
+    String userId,
+    String raw,
+  ) async {
+    await _store.write('${_key(userId)}.damaged', raw);
+    final readable = _readable(raw);
+    await _write(userId, readable);
+    return readable;
+  }
+
+  static List<TransactionDraft> _readable(String raw) {
+    final Object? stored;
+    try {
+      stored = jsonDecode(raw);
+    } on FormatException {
+      return [];
+    }
+    if (stored is! List) return [];
+    return [for (final item in stored) ?_tryItem(item)];
+  }
+
+  static TransactionDraft? _tryItem(Object? item) {
+    try {
+      return TransactionDraft.fromJson(Map<String, Object?>.from(item! as Map));
+    } on Object {
+      return null;
+    }
   }
 
   Future<void> _write(String userId, List<TransactionDraft> drafts) =>
@@ -134,18 +181,25 @@ class TransactionDraftStore {
       _queue(() => _read(userId));
 
   /// Saves a new item and drops the one it [replaces] in the same write.
+  /// Throws [DraftUnavailable] once that one was sent or is being sent, since
+  /// saving its edited copy would record the transaction twice.
   Future<TransactionDraft> add(
     String userId,
     Json transaction, {
     TransactionDraft? replaces,
   }) => _queue(() async {
+    final stored = await _read(userId);
+    if (replaces != null &&
+        !stored.any((item) => item.id == replaces.id && !item.isWaiting)) {
+      throw const DraftUnavailable();
+    }
     final draft = TransactionDraft(
       id: newMutationId(),
       transaction: Map.of(transaction),
       createdAt: DateTime.now(),
     );
     await _write(userId, [
-      for (final item in await _read(userId))
+      for (final item in stored)
         if (item.id != replaces?.id) item,
       draft,
     ]);
@@ -169,8 +223,10 @@ class TransactionDraftStore {
     ]);
   });
 
-  Future<void> clear(String userId) =>
-      _queue(() => _store.delete(_key(userId)));
+  Future<void> clear(String userId) => _queue(() async {
+    await _store.delete(_key(userId));
+    await _store.delete('${_key(userId)}.damaged');
+  });
 }
 
 class TransactionDraftSync {

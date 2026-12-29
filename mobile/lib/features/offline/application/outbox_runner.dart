@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -53,6 +55,22 @@ class OutboxRunner {
   }
 
   Future<void> _run() async {
+    try {
+      await _upload();
+    } on PlatformException catch (error, stack) {
+      // The phone's storage failed for now; the items are tried again later.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'offline transactions',
+        ),
+      );
+      if (_running) _plan();
+    }
+  }
+
+  Future<void> _upload() async {
     _timer?.cancel();
     final sent = await _ref.read(transactionOutboxProvider).flush();
     if (!_running) return;

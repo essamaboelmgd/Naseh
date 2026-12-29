@@ -134,6 +134,14 @@ class ApiException implements Exception {
       'وصلت للحد الأقصى في باقتك.',
       'You reached your plan limit.',
     ),
+    'DRAFT_UNAVAILABLE': tr(
+      'العملية دي اترفعت أو بتترفع دلوقتي. لو محتاجة تعديل، عدّلها من صفحة العمليات.',
+      'This transaction was uploaded or is uploading now. To change it, edit it on the transactions page.',
+    ),
+    'PHONE_STORAGE': tr(
+      'العملية ماتسجلتش، الموبايل رفض يحفظها. فضّي مساحة وجرّب تاني.',
+      'Not recorded: your phone refused to save it. Free up some space and try again.',
+    ),
     'CONFLICT': tr(
       'العملية دي مش متاحة دلوقتي.',
       'This action is unavailable right now.',
