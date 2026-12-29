@@ -114,12 +114,12 @@ void main() {
     expect(api.staged, isEmpty);
     await tester.tap(find.byType(NasehCard).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('عاين الرسالة على الخادم'));
+    await tester.tap(find.text('عاين الرسالة على السيرفر'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('رجوع').last);
     await tester.pumpAndSettle();
     expect(api.previews, 0);
-    await tester.tap(find.text('عاين الرسالة على الخادم'));
+    await tester.tap(find.text('عاين الرسالة على السيرفر'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('أرسل للمعاينة'));
     await tester.pumpAndSettle();

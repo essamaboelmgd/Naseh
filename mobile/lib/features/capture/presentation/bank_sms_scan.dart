@@ -253,7 +253,7 @@ class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
           ),
         ),
         content: const NasehText(
-          'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام للخادم لتحليلها. مفيش عملية هتتسجل دلوقتي.',
+          'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام لسيرفر ناصح عشان يحللها. مفيش عملية هتتسجل دلوقتي.',
         ),
         actions: [
           TextButton(
@@ -312,7 +312,7 @@ class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
       mainAxisSize: MainAxisSize.min,
       children: [
         NasehButton(
-          label: 'عاين الرسالة على الخادم',
+          label: 'عاين الرسالة على السيرفر',
           loading: _busy,
           onPressed: _preview,
         ),

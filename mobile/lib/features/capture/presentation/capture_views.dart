@@ -21,6 +21,12 @@ String captureMoney(int? amount, String currency) => amount == null
     ? tr('المبلغ غير محدد', 'Amount not set')
     : formatMoney(amount, currency: currency);
 
+/// A bank statement only gives the day, so its drafts show no time.
+String _draftMoment(CaptureDraft draft, String day) => formatPattern(
+  draft.source == CaptureSource.statement ? day : '$day · HH:mm',
+  draft.occurredAt,
+);
+
 class CaptureRow extends StatelessWidget {
   const CaptureRow({super.key, required this.draft, this.onTap});
 
@@ -48,10 +54,7 @@ class CaptureRow extends StatelessWidget {
                   style: NasehType.bodyStrong,
                 ),
                 Text(
-                  joinDetails([
-                    ?draft.sender,
-                    formatPattern('d MMMM · HH:mm', draft.occurredAt),
-                  ]),
+                  joinDetails([?draft.sender, _draftMoment(draft, 'd MMMM')]),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),
@@ -594,7 +597,7 @@ class ReceiptReviewView extends StatelessWidget {
               ],
             ),
             Text(
-              formatPattern('d MMMM y · HH:mm', draft.occurredAt),
+              _draftMoment(draft, 'd MMMM y'),
               style: NasehType.caption.copyWith(
                 color: NasehPalette.of(context).muted,
               ),

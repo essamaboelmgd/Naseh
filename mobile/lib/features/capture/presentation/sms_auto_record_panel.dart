@@ -26,7 +26,7 @@ String get smsAutoRecordLabel => tr(
   'Record bank messages automatically',
 );
 String get smsAutoRecordExplanation => tr(
-  'لما تشغّلها، ناصح بيقرا على موبايلك رسايل البنوك اللي انت ضايفها هنا بس. بيبعت للخادم اسم المرسل ونص الرسالة ووقتها، والخادم بيطلع منها المبلغ ونوع العملية ويسجلها في الحساب اللي اخترته للبنك. الرسايل اللي مش واضحة بتستناك تراجعها.',
+  'لما تشغّلها، ناصح بيقرا على موبايلك رسايل البنوك اللي انت ضايفها هنا بس. بيبعت للسيرفر اسم المرسل ونص الرسالة ووقتها، والسيرفر بيطلع منها المبلغ ونوع العملية ويسجلها في الحساب اللي اخترته للبنك. الرسايل اللي مش واضحة بتستناك تراجعها.',
   'When on, Naseh reads on your phone only the messages from the banks you add here. It sends the server the sender name, the message text and its time; the server reads the amount and type and records it in the account you chose for that bank. Unclear messages wait for your review.',
 );
 String get smsAutoRecordStorage => tr(

@@ -32,8 +32,8 @@ class SmsStep extends StatelessWidget {
       title: 'راجع رسائل البنك بسهولة',
       subtitle: autoRecord == null
           ? tr(
-              'بعد الإعداد، افتح قراءة رسايل البنوك من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.',
-              'After setup, open Bank messages in Settings. On Android choose a sender and allow scanning. On iPhone use Shortcuts or sharing.',
+              'بعد الإعداد، افتح رسايل البنوك وكشف الحساب من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.',
+              'After setup, open Bank messages and statements in Settings. On Android choose a sender and allow scanning. On iPhone use Shortcuts or sharing.',
             )
           : tr(
               'شغّل التسجيل التلقائي وضيف بنكك، وناصح يسجّل عملياتك من رسايله. وتقدر تغيّر ده بعدين من الإعدادات.',

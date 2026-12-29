@@ -392,7 +392,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 rows: [
                   SettingsRow(
                     icon: Lucide.sms,
-                    label: _text('قراءة رسايل البنوك', 'Bank messages'),
+                    label: _text(
+                      'رسايل البنوك وكشف الحساب',
+                      'Bank messages and statements',
+                    ),
                     accentTile: true,
                     trailing: const SettingsChevron(),
                     onTap: () => openCapture(context),

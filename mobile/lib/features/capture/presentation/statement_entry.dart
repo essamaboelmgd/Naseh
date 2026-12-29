@@ -285,7 +285,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
       children: [
         CaptureNotice(
           tr(
-            'اختار ملفًا حتى 4 ميبيبايت أو الصق CSV. الإرسال للخادم بعد موافقتك.',
+            'اختار ملف لحد 4 ميجا أو الصق CSV. مش هيتبعت حاجة غير بعد موافقتك.',
             'Choose a file up to 4 MB or paste CSV. It will be sent to the server after you agree.',
           ),
         ),

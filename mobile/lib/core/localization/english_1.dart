@@ -121,7 +121,7 @@ const english1 = <String, String>{
   'الأمان': 'Security',
   'البصمة / Face ID': 'Biometrics / Face ID',
   'اخفي الأرصدة': 'Hide balances',
-  'قراءة رسايل البنوك': 'Bank messages',
+  'رسايل البنوك وكشف الحساب': 'Bank messages and statements',
   'عام': 'General',
   'اللغة': 'Language',
   'جولة في التطبيق': 'App tour',

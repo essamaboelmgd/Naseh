@@ -365,8 +365,8 @@ const _english = <String, String>{
       'Enter the sender exactly as shown at the top of the bank message.',
   'رجوع للإدخال اليدوي': 'Back to manual entry',
   'راجع رسائل البنك بسهولة': 'Review bank messages easily',
-  'بعد الإعداد، افتح قراءة رسايل البنوك من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.':
-      'After setup, open Bank messages in Settings. On Android choose a sender and allow scanning. On iPhone use Shortcuts or sharing.',
+  'بعد الإعداد، افتح رسايل البنوك وكشف الحساب من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.':
+      'After setup, open Bank messages and statements in Settings. On Android choose a sender and allow scanning. On iPhone use Shortcuts or sharing.',
   'الفحص لاسم المرسل اللي انت بتختاره':
       'Scanning is limited to the sender you choose.',
   'بنطلب موافقتك قبل إرسال أي رسالة للمراجعة':
@@ -1009,7 +1009,7 @@ const _english = <String, String>{
   'طلبات': 'Talabat',
   'عائد اتجمّع لحد دلوقتي': 'Returns accrued so far',
   'عائد شهري ثابت': 'Fixed monthly return',
-  'عاين الرسالة على الخادم': 'Preview message on server',
+  'عاين الرسالة على السيرفر': 'Preview message on server',
   'عدد الأقساط': 'Number of installments',
   'عديت الحد': 'Over budget',
   'عدّل الرصيد': 'Adjust balance',
@@ -1150,7 +1150,7 @@ const _english = <String, String>{
   'هسجل بإيدي': 'I’ll record manually',
   'هنرسل سؤالك والمحادثة المفتوحة وأسماء الحسابات والفئات وملخصك المالي لمزوّد الذكاء الاصطناعي. البيانات بتتحدث مع كل سؤال.':
       'Your question, the open chat, account and category names, and financial summary are sent to the AI provider. The data updates with each question.',
-  'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام للخادم لتحليلها. مفيش عملية هتتسجل دلوقتي.':
+  'هنرسل نص الرسالة دي واسم المرسل ووقت الاستلام لسيرفر ناصح عشان يحللها. مفيش عملية هتتسجل دلوقتي.':
       'The message, sender and receipt time will be sent to the server for analysis. No transaction will be recorded yet.',
   'هنسجّل نصيب كل واحد دين ليك. لو مش مفعّل هنحسب الأنصبة بس.':
       'Each share will be recorded as a debt owed to you. When off, only shares are calculated.',
@@ -1266,7 +1266,7 @@ const _english = <String, String>{
   'صوّر الإيصال': 'Take a photo of the receipt',
   'اختار صورة من المعرض': 'Choose a photo from the gallery',
   'سجّل العمليات من رسايل البنك تلقائيًا': 'Record bank messages automatically',
-  'لما تشغّلها، ناصح بيقرا على موبايلك رسايل البنوك اللي انت ضايفها هنا بس. بيبعت للخادم اسم المرسل ونص الرسالة ووقتها، والخادم بيطلع منها المبلغ ونوع العملية ويسجلها في الحساب اللي اخترته للبنك. الرسايل اللي مش واضحة بتستناك تراجعها.':
+  'لما تشغّلها، ناصح بيقرا على موبايلك رسايل البنوك اللي انت ضايفها هنا بس. بيبعت للسيرفر اسم المرسل ونص الرسالة ووقتها، والسيرفر بيطلع منها المبلغ ونوع العملية ويسجلها في الحساب اللي اخترته للبنك. الرسايل اللي مش واضحة بتستناك تراجعها.':
       'When on, Naseh reads on your phone only the messages from the banks you add here. It sends the server the sender name, the message text and its time; the server reads the amount and type and records it in the account you chose for that bank. Unclear messages wait for your review.',
   'مش بنحتفظ بنص الرسالة: بنحتفظ بالعملية نفسها (المبلغ والوقت والمرسل والرصيد لو مكتوب) وبصمة للرسالة عشان متتسجلش مرتين. رسايلك التانية مش بتتقري.':
       'We do not keep the message text: we keep the transaction itself (amount, time, sender and balance when stated) and a fingerprint of the message so it is never recorded twice. Your other messages are never read.',
