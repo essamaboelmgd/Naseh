@@ -179,6 +179,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       return;
     }
     final lists = <Future<Object?> Function()>[
+      () => ref.read(dashboardProvider.future),
       () => ref.read(transactionsProvider(const TransactionFilter()).future),
       () => ref.read(planProvider.future),
       () => ref.read(budgetsProvider.future),
@@ -203,7 +204,10 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       ..start();
   }
 
+  /// The copies kept for later must include what was just uploaded, also for
+  /// the pages that are not on screen.
   void _announceUploads(int count) {
+    unawaited(_prefetchCatalog());
     final session = ref.read(sessionProvider).value;
     final english = session is SignedIn && session.me.user.locale == 'en';
     _messenger.currentState?.showSnackBar(
