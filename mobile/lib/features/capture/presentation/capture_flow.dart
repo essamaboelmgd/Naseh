@@ -395,49 +395,55 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       );
     }
     if (source == CaptureSource.sms) {
-      return Column(
-        children: [
-          Expanded(child: view),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (bankSmsScanAvailable)
-                    NasehButton(
-                      label: 'افحص رسائل مرسل محدد',
-                      icon: Lucide.sms,
-                      onPressed: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const BankSmsScanScreen(),
+      return Material(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Column(
+          children: [
+            Expanded(child: view),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (bankSmsScanAvailable)
+                      NasehButton(
+                        label: 'افحص رسائل مرسل محدد',
+                        icon: Lucide.sms,
+                        onPressed: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => const BankSmsScanScreen(),
+                          ),
                         ),
                       ),
+                    TextButton(
+                      onPressed: _enter,
+                      child: const NasehText('أضف بيانات رسالة يدويًا'),
                     ),
-                  TextButton(
-                    onPressed: _enter,
-                    child: const NasehText('أضف بيانات رسالة يدويًا'),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
     if (source == CaptureSource.voice && pending.isNotEmpty) {
-      return Column(
-        children: [
-          Expanded(child: view),
-          SafeArea(
-            top: false,
-            child: TextButton(
-              onPressed: () => _list(pending),
-              child: const NasehText('كل العمليات للمراجعة'),
+      return Material(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Column(
+          children: [
+            Expanded(child: view),
+            SafeArea(
+              top: false,
+              child: TextButton(
+                onPressed: () => _list(pending),
+                child: const NasehText('كل العمليات للمراجعة'),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
     return view;

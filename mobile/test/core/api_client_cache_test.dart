@@ -12,6 +12,7 @@ import '../helpers.dart';
 /// Answers with [status], or drops the connection when it is null.
 class _Server implements HttpClientAdapter {
   int? status = 200;
+  void Function()? onRequest;
 
   @override
   Future<ResponseBody> fetch(
@@ -19,6 +20,7 @@ class _Server implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    onRequest?.call();
     final code = status;
     if (code == null) {
       throw DioException.connectionError(
@@ -42,14 +44,16 @@ class _Server implements HttpClientAdapter {
 void main() {
   late _Server server;
   late ApiClient client;
+  late String owner;
 
   setUp(() {
     server = _Server();
+    owner = 'user-1';
     final dio = Dio(BaseOptions(baseUrl: 'http://api.test/v1'))
       ..httpClientAdapter = server;
     client = ApiClient(
       dio,
-      owner: () => 'user-1',
+      owner: () => owner,
       cache: ResponseCache(MemorySecureStore()),
     );
   });
@@ -58,6 +62,27 @@ void main() {
     await client.get('/accounts');
     await Future<void>.delayed(Duration.zero);
   }
+
+  test('an answer that arrives after a user switch is not saved', () async {
+    server.onRequest = () => owner = 'user-2';
+    await loadOnce();
+    server
+      ..onRequest = null
+      ..status = null;
+    await expectLater(client.get('/accounts'), throwsA(isA<ApiException>()));
+    owner = 'user-1';
+    await expectLater(client.get('/accounts'), throwsA(isA<ApiException>()));
+  });
+
+  test('a lost request never answers with the next user\'s copy', () async {
+    owner = 'user-2';
+    await loadOnce();
+    owner = 'user-1';
+    server
+      ..status = null
+      ..onRequest = () => owner = 'user-2';
+    await expectLater(client.get('/accounts'), throwsA(isA<ApiException>()));
+  });
 
   for (final status in [null, 502, 503]) {
     test('shows the saved answer when the server gives $status', () async {

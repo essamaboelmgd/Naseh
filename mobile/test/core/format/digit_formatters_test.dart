@@ -26,6 +26,19 @@ void main() {
     expect(await type(tester, '٠١٠١٢٣٤٥٦٧٨', 11), '01012345678');
   });
 
+  test('keeps the caret where a digit was typed in the middle', () {
+    const typed = TextEditingValue(
+      text: '010٥1234',
+      selection: TextSelection.collapsed(offset: 4),
+    );
+    final result = const WesternDigitsFormatter().formatEditUpdate(
+      TextEditingValue.empty,
+      typed,
+    );
+    expect(result.text, '01051234');
+    expect(result.selection.baseOffset, 4);
+  });
+
   testWidgets('drops spaces and letters and stops at the length', (
     tester,
   ) async {

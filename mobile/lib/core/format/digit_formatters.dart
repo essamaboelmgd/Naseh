@@ -12,11 +12,16 @@ class WesternDigitsFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final text = normalizeNumberText(newValue.text);
-    if (text == newValue.text) return newValue;
+    final typed = newValue.text;
+    final text = normalizeNumberText(typed);
+    if (text == typed) return newValue;
+    final caret = newValue.selection.extentOffset;
+    final offset = caret < 0
+        ? text.length
+        : normalizeNumberText(typed.substring(0, caret)).length;
     return TextEditingValue(
       text: text,
-      selection: TextSelection.collapsed(offset: text.length),
+      selection: TextSelection.collapsed(offset: offset),
     );
   }
 }

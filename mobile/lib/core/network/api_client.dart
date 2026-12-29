@@ -38,20 +38,23 @@ class ApiClient {
   final String? Function()? _owner;
 
   /// Falls back to the last saved answer while the server cannot be reached.
+  ///
+  /// The answer belongs to whoever asked: if someone else has signed in since,
+  /// it is neither saved nor read for them.
   Future<Json> get(String path, {Map<String, Object?>? query}) async {
     final cache = _cache;
+    final owner = _owner?.call();
     try {
       final body = await _send(
         () => _dio.get<Object?>(path, queryParameters: query),
       );
-      final owner = _owner?.call();
-      if (cache != null && owner != null) {
+      if (cache != null && owner != null && owner == _owner?.call()) {
         unawaited(cache.save(owner, path, query, body));
       }
       return body;
     } on ApiException catch (error) {
-      final owner = _owner?.call();
       if (!error.isUnreachable || cache == null || owner == null) rethrow;
+      if (owner != _owner?.call()) rethrow;
       final saved = await cache.read(owner, path, query);
       if (saved == null) rethrow;
       _connection?.showCached(saved.savedAt);

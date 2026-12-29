@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/capture/native_capture_bridge.dart';
 import 'core/config/app_config.dart';
 import 'core/routing/app_router.dart';
+import 'core/routing/open_route.dart';
 import 'core/localization/app_language.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/system_bars.dart';
@@ -16,6 +17,8 @@ import 'features/capture/presentation/bank_sms_scan.dart';
 import 'features/capture/presentation/capture_flow.dart';
 import 'features/lock/application/lock_controller.dart';
 import 'features/finance/application/finance_providers.dart';
+import 'features/finance/data/debt_filter.dart';
+import 'features/finance/data/transaction_filter.dart';
 import 'features/offline/application/outbox_runner.dart';
 import 'features/offline/presentation/outbox_text.dart';
 import 'features/push/native_push_service.dart';
@@ -84,6 +87,10 @@ class _NasehAppState extends ConsumerState<NasehApp> {
     ref.listen(sessionProvider, (previous, next) {
       final before = previous?.value;
       final after = next.value;
+      if (before is SignedIn &&
+          (after is! SignedIn || before.me.user.id != after.me.user.id)) {
+        ref.invalidate(categoriesProvider);
+      }
       if (after is SignedIn &&
           (before is! SignedIn || before.me.user.id != after.me.user.id)) {
         if (after.me.user.onboarded) {
@@ -160,8 +167,8 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       ..visitChildren(_rebuild);
   }
 
-  /// Keeps the lists a new transaction needs on the phone, so one can be
-  /// recorded without a connection even before the form was ever opened.
+  /// Keeps the lists a new transaction needs on the phone, then the main lists,
+  /// so both work without a connection even if they were never opened.
   Future<void> _prefetchCatalog() async {
     try {
       await Future.wait([
@@ -170,6 +177,22 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       ]);
     } on Object {
       return;
+    }
+    final lists = <Future<Object?> Function()>[
+      () => ref.read(transactionsProvider(const TransactionFilter()).future),
+      () => ref.read(planProvider.future),
+      () => ref.read(budgetsProvider.future),
+      () => ref.read(goalsProvider.future),
+      () => ref.read(recurringListProvider(null).future),
+      () => ref.read(debtsProvider(const DebtFilter()).future),
+    ];
+    for (final load in lists) {
+      if (!mounted) return;
+      try {
+        await load();
+      } on Object {
+        continue;
+      }
     }
   }
 
@@ -219,7 +242,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       final session = ref.read(sessionProvider).value;
       if (session is! SignedIn || !session.me.user.onboarded) return;
       final route = ref.read(nativePushServiceProvider).takeNotificationRoute();
-      if (route != null) ref.read(routerProvider).go(route);
+      if (route != null) openRoute(ref.read(routerProvider), route);
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
