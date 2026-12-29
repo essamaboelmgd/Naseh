@@ -179,6 +179,11 @@ export function InvestmentsPage() {
               />
             </>
           )}
+          {summary.pricesStale && (
+            <p className="rounded-field bg-warning-50 px-4 py-3 text-caption-medium text-warning-700">
+              {tr('بعض الأسعار قديمة أو لسه متسجلتش، فالقيم دي ممكن تفرق عن السوق.')}
+            </p>
+          )}
           {list.length === 0 ? (
             <Card>
               <EmptyState
