@@ -167,7 +167,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
 
   Widget _title(String text) => Padding(
     padding: const EdgeInsets.only(top: 18, bottom: 14),
-    child: Text(text, style: NasehType.h3),
+    child: NasehText(text, style: NasehType.h3),
   );
 }
 

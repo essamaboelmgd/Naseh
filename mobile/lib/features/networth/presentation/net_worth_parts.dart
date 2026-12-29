@@ -1,3 +1,4 @@
+import '../../../core/format/format.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,7 +60,7 @@ class AssetRow extends StatelessWidget {
     final style = assetStyle(slice.assetClass);
     final grams = slice.grams;
     final title = slice.assetClass == AssetClass.gold && grams != null
-        ? '${style.label} · ${gramsText(grams)}'
+        ? joinDetails([nasehTranslate(context, style.label), gramsText(grams)])
         : style.label;
     return InkWell(
       onTap: () => openAssetClass(context, slice.assetClass),
@@ -177,7 +178,7 @@ class WealthNote extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Text(
+          child: NasehText(
             text,
             style: NasehType.caption.copyWith(
               color: NasehPalette.of(context).muted,

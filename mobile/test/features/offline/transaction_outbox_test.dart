@@ -262,15 +262,15 @@ void main() {
     await container.read(transactionOutboxProvider).record(_expense(1));
     expect(sync.attempts, hasLength(1));
 
-    await tester.pump(const Duration(seconds: 15));
+    await tester.pump(const Duration(seconds: 5));
     expect(sync.attempts, hasLength(2));
-    await tester.pump(const Duration(seconds: 29));
+    await tester.pump(const Duration(seconds: 9));
     expect(sync.attempts, hasLength(2));
     await tester.pump(const Duration(seconds: 1));
     expect(sync.attempts, hasLength(3));
-    await tester.pump(const Duration(seconds: 60));
+    await tester.pump(const Duration(seconds: 20));
     expect(sync.attempts, hasLength(4));
-    await tester.pump(const Duration(seconds: 60));
+    await tester.pump(const Duration(seconds: 20));
     expect(uploads, [1]);
 
     await tester.pump(const Duration(minutes: 5));
@@ -305,7 +305,7 @@ void main() {
     await tester.pump();
     final runner = container.read(outboxRunnerProvider)..start();
     await tester.pump();
-    await tester.pump(const Duration(seconds: 15));
+    await tester.pump(const Duration(seconds: 5));
     expect(api.pings, 2);
 
     runner.stop();

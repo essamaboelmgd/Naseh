@@ -10,8 +10,8 @@ import '../../../core/network/connection_state.dart';
 import '../../finance/application/finance_actions.dart';
 import 'transaction_outbox.dart';
 
-const outboxFirstDelay = Duration(seconds: 15);
-const outboxLongestDelay = Duration(seconds: 60);
+const outboxFirstDelay = Duration(seconds: 5);
+const outboxLongestDelay = Duration(seconds: 20);
 
 /// Uploads waiting transactions without being asked: when it starts, when the
 /// connection returns, and on a slowing timer in between. It runs only while
