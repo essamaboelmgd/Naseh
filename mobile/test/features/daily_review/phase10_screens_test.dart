@@ -1,3 +1,4 @@
+import 'package:naseh/core/format/format.dart';
 import 'package:naseh/core/widgets/naseh_select_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,8 +114,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('طلبات'), findsOneWidget);
-    expect(find.text('أكل · إنستاباي'), findsOneWidget);
-    expect(find.text('مواصلات · نقدي'), findsOneWidget);
+    expect(find.text(joinDetails(['أكل', 'إنستاباي'])), findsOneWidget);
+    expect(find.text(joinDetails(['مواصلات', 'نقدي'])), findsOneWidget);
     await tester.tap(find.text('تمام، خلّصت المراجعة'));
     await tester.pumpAndSettle();
     expect(find.text('تمت المراجعة'), findsOneWidget);

@@ -496,12 +496,12 @@ class _ExpensesSheet extends StatelessWidget {
                       : tr('مصروف', 'Expense')),
             ),
             subtitle: Text(
-              [
+              joinDetails([
                 for (final member in family.members)
                   if (member.id == expense.memberId) member.name,
-                if (expense.type == 'REFUND') 'استرداد',
+                if (expense.type == 'REFUND') tr('استرداد', 'Refund'),
                 formatDate(expense.occurredAt),
-              ].join(' · '),
+              ]),
             ),
             trailing: Text(
               formatMoney(expense.amount, currency: family.currency),

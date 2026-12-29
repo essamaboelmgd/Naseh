@@ -1,3 +1,4 @@
+import '../../../core/format/format.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -334,7 +335,7 @@ class _ReviewRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    details.isEmpty ? typeLabel : details.join(' · '),
+                    details.isEmpty ? typeLabel : joinDetails(details),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: NasehType.caption.copyWith(

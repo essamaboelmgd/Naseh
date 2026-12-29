@@ -1,3 +1,4 @@
+import '../../../core/format/format.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -371,7 +372,7 @@ class _TimelineRow extends StatelessWidget {
     final palette = NasehPalette.of(context);
     final date = entry.date;
     final pill = _pill;
-    final note = [?_note, if (date != null) dayMonth(date)].join(' · ');
+    final note = joinDetails([?_note, if (date != null) dayMonth(date)]);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(

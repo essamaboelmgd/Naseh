@@ -106,7 +106,7 @@ String goalSubtitle(Goal goal, {int? emergencyMonths}) {
       goal.note!,
     if (goal.deadline != null) monthYear(goal.deadline!),
   ];
-  return parts.join(' · ');
+  return joinDetails(parts);
 }
 
 /// "5 شهور", how long ago the goal was started, at least a month.

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
@@ -96,7 +97,7 @@ String _liabilityKind(LiabilityKind kind) => switch (kind) {
 
 String _liabilityDetail(Liability item) {
   final remaining = item.remainingCount;
-  return [
+  return joinDetails([
     _liabilityKind(item.kind),
     if (item.last4 != null) '*** ${item.last4}',
     if (item.personName != null) item.personName!,
@@ -112,7 +113,7 @@ String _liabilityDetail(Liability item) {
       ),
     if (item.dueDate != null)
       tr('ميعاده ${dayMonth(item.dueDate!)}', 'due ${dayMonth(item.dueDate!)}'),
-  ].join(' · ');
+  ]);
 }
 
 class _LiabilitiesSheet extends StatelessWidget {

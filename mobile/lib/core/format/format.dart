@@ -42,3 +42,8 @@ String formatCount(int value) => _count.format(value);
 
 /// 80 → "80%".
 String formatPercent(int value) => '${formatCount(value)}%';
+
+/// Joins short details into one line. Each part is isolated, so an Arabic name
+/// inside an English line, or the reverse, never reorders its neighbours.
+String joinDetails(Iterable<String> parts) =>
+    parts.map((part) => '\u2068$part\u2069').join(' · ');

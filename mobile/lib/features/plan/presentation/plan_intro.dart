@@ -137,6 +137,7 @@ class PlanIntroCard extends StatelessWidget {
                   ),
                   child: Text(
                     '${index + 1}',
+                    textScaler: TextScaler.noScaling,
                     style: NasehType.micro.copyWith(color: Colors.white),
                   ),
                 ),

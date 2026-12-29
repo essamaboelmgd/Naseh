@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/format.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../finance/data/goal_models.dart';
@@ -34,12 +35,12 @@ class ContributionTile extends StatelessWidget {
             ? tr('إيداع', 'Deposit')
             : tr('سحب', 'Withdraw'));
     final account = contribution.account;
-    final subtitle = [
+    final subtitle = joinDetails([
       if (title != null) ?(note != null && note.isNotEmpty ? note : null),
       if (account != null)
         '${deposit ? tr('من', 'From') : tr('إلى', 'To')} ${account.name}',
       dayMonth(contribution.occurredAt),
-    ].join(' · ');
+    ]);
     return InkWell(
       onTap: onTap,
       child: Padding(

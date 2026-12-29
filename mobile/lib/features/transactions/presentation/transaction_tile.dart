@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -37,7 +38,7 @@ class TransactionTile extends StatelessWidget {
 
   /// An account's own list shows the day, as its account is already known.
   /// Each part is isolated so Latin names never pull a neighbour's text along.
-  String get _subtitle => [
+  String get _subtitle => joinDetails([
     if (transaction.type != TransactionType.transfer)
       ?transaction.category?.name,
     if (accountId == null) ...[
@@ -45,7 +46,7 @@ class TransactionTile extends StatelessWidget {
       formatTime(transaction.occurredAt),
     ] else
       _shortDay(transaction.occurredAt, now ?? DateTime.now()),
-  ].map((part) => '\u2068$part\u2069').join(' · ');
+  ]);
 
   @override
   Widget build(BuildContext context) {

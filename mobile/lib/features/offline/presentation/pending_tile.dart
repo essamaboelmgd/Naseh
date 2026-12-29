@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/format.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
@@ -45,11 +46,11 @@ class PendingTile extends ConsumerWidget {
               });
     final occurredAt = DateTime.tryParse(body['occurredAt'] as String? ?? '');
     final arrow = Directionality.of(context) == TextDirection.rtl ? '←' : '→';
-    final details = [
+    final details = joinDetails([
       if (account != null)
         target == null ? account.name : '${account.name} $arrow ${target.name}',
       if (occurredAt != null) savedAtLabel(context, occurredAt),
-    ].map((part) => '\u2068$part\u2069').join(' · ');
+    ]);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
