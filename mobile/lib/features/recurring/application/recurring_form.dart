@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart' show DateFormat;
+import '../../../core/localization/app_language.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
@@ -94,14 +95,22 @@ class RecurringForm {
 RecurringErrors validateRecurring(RecurringForm form) {
   final errors = <RecurringField, String>{};
   if (form.name.trim().isEmpty) {
-    errors[RecurringField.name] = 'اكتب اسم الدفعة.';
+    errors[RecurringField.name] = tr(
+      'اكتب اسم الدفعة.',
+      'Enter a recurring bill name.',
+    );
   }
   if (parsePiastres(form.amount) == null) {
-    errors[RecurringField.amount] = 'اكتب مبلغ أكبر من صفر.';
+    errors[RecurringField.amount] = tr(
+      'اكتب مبلغ أكبر من صفر.',
+      'Enter an amount greater than zero.',
+    );
   }
   if (form.isInstallment && form.installmentCount == null) {
-    errors[RecurringField.totalInstallments] =
-        'اكتب عدد الأقساط، من 1 لـ $maxInstallments.';
+    errors[RecurringField.totalInstallments] = tr(
+      'اكتب عدد الأقساط، من 1 لـ $maxInstallments.',
+      'Enter between 1 and $maxInstallments installments.',
+    );
   }
   return errors;
 }

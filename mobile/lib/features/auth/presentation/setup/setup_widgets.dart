@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/naseh_app_bar.dart';
+import '../../../../core/localization/app_language.dart';
+import '../../../../core/localization/naseh_localizations.dart';
 
 /// Four thin bars; [done] of them are green, counted from the reading start.
 class SetupProgress extends StatelessWidget {
@@ -15,7 +17,7 @@ class SetupProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'خطوة $done من $steps',
+      label: tr('خطوة $done من $steps', 'Step $done of $steps'),
       child: Row(
         children: [
           for (var i = 0; i < steps; i++) ...[
@@ -68,7 +70,7 @@ class SetupStepPage extends StatelessWidget {
     final heading = [
       SetupProgress(done: step),
       SizedBox(height: gap),
-      Text(title, style: NasehType.h1),
+      NasehText(title, style: NasehType.h1),
       SizedBox(height: gap),
       Text(
         subtitle,

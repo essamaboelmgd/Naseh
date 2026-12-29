@@ -8,14 +8,17 @@ import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../../core/localization/app_language.dart';
 
 final _date = DateFormat('d MMMM', 'ar_EG');
 
 String _shortDay(DateTime moment, DateTime now) {
   final day = DateUtils.dateOnly(moment.toLocal());
   final today = DateUtils.dateOnly(now);
-  if (day == today) return 'النهارده';
-  if (day == DateTime(today.year, today.month, today.day - 1)) return 'أمس';
+  if (day == today) return tr('النهارده', 'Today');
+  if (day == DateTime(today.year, today.month, today.day - 1)) {
+    return tr('أمس', 'Yesterday');
+  }
   return _date.format(day);
 }
 
@@ -50,10 +53,12 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final flag = switch (transaction.type) {
-      TransactionType.refund => 'استرجاع',
-      _ when transaction.isDebt => 'دين',
+      TransactionType.refund => tr('استرجاع', 'Refund'),
+      _ when transaction.isDebt => tr('دين', 'Debt'),
       _ when transaction.refundedAmount > 0 =>
-        transaction.refundable > 0 ? 'اترجع جزء' : 'اترجع كله',
+        transaction.refundable > 0
+            ? tr('اترجع جزء', 'Partially refunded')
+            : tr('اترجع كله', 'Fully refunded'),
       _ => null,
     };
 

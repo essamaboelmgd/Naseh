@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../finance/data/goal_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'goal_style.dart';
+import '../../../core/localization/app_language.dart';
 
 /// One deposit or withdrawal, in the layout of a transaction row.
 class ContributionTile extends StatelessWidget {
@@ -30,12 +31,13 @@ class ContributionTile extends StatelessWidget {
         (note != null && note.isNotEmpty
             ? note
             : deposit
-            ? 'إيداع'
-            : 'سحب');
+            ? tr('إيداع', 'Deposit')
+            : tr('سحب', 'Withdraw'));
     final account = contribution.account;
     final subtitle = [
       if (title != null) ?(note != null && note.isNotEmpty ? note : null),
-      if (account != null) '${deposit ? 'من' : 'إلى'} ${account.name}',
+      if (account != null)
+        '${deposit ? tr('من', 'From') : tr('إلى', 'To')} ${account.name}',
       dayMonth(contribution.occurredAt),
     ].join(' · ');
     return InkWell(

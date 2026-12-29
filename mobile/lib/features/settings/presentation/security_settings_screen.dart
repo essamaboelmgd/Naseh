@@ -12,6 +12,7 @@ import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/credential_screen.dart';
+import '../../../core/localization/app_language.dart';
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -49,7 +50,10 @@ class _SecuritySettingsScreenState
           () => _message =
               error.code == 'UNAUTHENTICATED' ||
                   error.details['reason'] == 'RECENT_SIGN_IN_REQUIRED'
-              ? 'سجّل الدخول تاني قبل تغيير إعدادات الأمان.'
+              ? tr(
+                  'سجّل الدخول تاني قبل تغيير إعدادات الأمان.',
+                  'Sign in again before changing security settings.',
+                )
               : error.message,
         );
       }
@@ -63,7 +67,7 @@ class _SecuritySettingsScreenState
     if (!mounted) return;
     _password.clear();
     _confirm.clear();
-    setState(() => _message = 'تم حفظ كلمة المرور.');
+    setState(() => _message = tr('تم حفظ كلمة المرور.', 'Password saved.'));
   });
 
   /// The change is already saved, so a failed refresh is not worth an error.
@@ -115,7 +119,14 @@ class _SecuritySettingsScreenState
         ],
       ),
     );
-    if (mounted) setState(() => _message = 'تم تفعيل المصادقة الثنائية.');
+    if (mounted) {
+      setState(
+        () => _message = tr(
+          'تم تفعيل المصادقة الثنائية.',
+          'Two-factor authentication enabled.',
+        ),
+      );
+    }
   });
 
   Future<void> _disable() => _run((auth) async {
@@ -123,7 +134,14 @@ class _SecuritySettingsScreenState
     if (code == null || !mounted) return;
     await auth.disableTotp(code);
     await _refreshAccount();
-    if (mounted) setState(() => _message = 'تم إيقاف المصادقة الثنائية.');
+    if (mounted) {
+      setState(
+        () => _message = tr(
+          'تم إيقاف المصادقة الثنائية.',
+          'Two-factor authentication disabled.',
+        ),
+      );
+    }
   });
 
   @override

@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/format/money.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/detail_row.dart';
@@ -29,10 +29,10 @@ import 'record_fields.dart';
 import 'record_parts.dart';
 import 'transfer_screen.dart';
 
-const _typeLabels = {
-  RecordType.expense: 'مصروف',
-  RecordType.income: 'دخل',
-  RecordType.transfer: 'تحويل',
+Map<RecordType, String> get _typeLabels => {
+  RecordType.expense: tr('مصروف', 'Expense'),
+  RecordType.income: tr('دخل', 'Income'),
+  RecordType.transfer: tr('تحويل', 'Transfer'),
 };
 
 /// How much of the page stays visible above the sheet.
@@ -348,7 +348,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
   Future<void> _pickAccount({required bool destination}) async {
     final id = await showAccountPicker(
       context,
-      title: destination ? 'إلى حساب' : _accountLabel(),
+      title: destination ? tr('إلى حساب', 'To account') : _accountLabel(),
       choices: _choices,
       selectedId: destination ? _form.toAccountId : _form.accountId,
     );
@@ -363,13 +363,13 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
 
   /// Names the first account row: where the money leaves, lands, or both.
   String _accountLabel() => switch (_form.type) {
-    RecordType.income => 'في أنهي حساب',
-    RecordType.transfer => 'من',
-    RecordType.expense => 'من أنهي حساب',
+    RecordType.income => tr('في أنهي حساب', 'In which account'),
+    RecordType.transfer => tr('من', 'From'),
+    RecordType.expense => tr('من أنهي حساب', 'From which account'),
   };
 
   String _accountValue(AccountChoice? choice) {
-    if (choice == null) return 'اختار حساب';
+    if (choice == null) return tr('اختار حساب', 'Choose an account');
     final balance = choice.balance;
     final hidden = ref.watch(balanceVisibilityProvider).value ?? true;
     return balance == null
@@ -381,10 +381,14 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     final date = _form.occurredAt;
     final now = widget.now ?? DateTime.now();
     final time = formatTime(date);
-    if (DateUtils.isSameDay(date, now)) return 'النهارده $time';
+    if (DateUtils.isSameDay(date, now)) {
+      return tr('النهارده $time', 'Today $time');
+    }
     final yesterday = DateTime(now.year, now.month, now.day - 1);
-    if (DateUtils.isSameDay(date, yesterday)) return 'أمس $time';
-    return DateFormat('EEEE d MMMM', 'ar_EG').format(date);
+    if (DateUtils.isSameDay(date, yesterday)) {
+      return tr('أمس $time', 'Yesterday $time');
+    }
+    return formatPattern('EEEE d MMMM', date);
   }
 
   /// The budget that covers the chosen category, for a new expense.
@@ -399,11 +403,14 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
   }
 
   String get _submitLabel {
-    if (_editing != null) return 'احفظ التعديل';
+    if (_editing != null) return tr('احفظ التعديل', 'Save changes');
     final amount = parsePiastres(_amount.text);
     if (amount == null) return nasehTranslate(context, 'سجّل');
     final currency = _choice(_form.accountId)?.currency ?? 'EGP';
-    return 'سجّل ${formatMoney(amount, currency: currency)}';
+    return tr(
+      'سجّل ${formatMoney(amount, currency: currency)}',
+      'Record ${formatMoney(amount, currency: currency)}',
+    );
   }
 
   Future<void> _pickDate() async {
@@ -453,8 +460,11 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
       setState(() {
         _loadingFee = false;
         _feeHint = suggestion.isInstapay
-            ? 'إنستاباي بياخد ${formatAmount(suggestion.fee)} ج.م على المبلغ ده.'
-            : 'مفيش رسوم على التحويل ده.';
+            ? tr(
+                'إنستاباي بياخد ${formatAmount(suggestion.fee)} ج.م على المبلغ ده.',
+                'InstaPay charges ${formatAmount(suggestion.fee)} EGP on this amount.',
+              )
+            : tr('مفيش رسوم على التحويل ده.', 'This transfer has no fee.');
       });
     } on ApiException catch (error) {
       if (mounted) {
@@ -485,7 +495,9 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     final queued = nasehTranslate(context, savedOfflineNotice);
     var notice = nasehTranslate(
       context,
-      _editing == null ? 'اتسجّلت العملية.' : 'اتحفظ التعديل.',
+      _editing == null
+          ? tr('اتسجّلت العملية.', 'Transaction recorded.')
+          : tr('اتحفظ التعديل.', 'Changes saved.'),
     );
     try {
       final actions = ref.read(financeActionsProvider);
@@ -666,7 +678,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
         ),
         TextButton(
           onPressed: _loadingFee ? null : _suggestFee,
-          child: const Text('استخدم رسوم إنستاباي'),
+          child: const NasehText('استخدم رسوم إنستاباي'),
         ),
       ],
     ),
@@ -686,7 +698,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
       return [
         TextButton(
           onPressed: () => setState(() => _more = true),
-          child: const Text('تفاصيل أكتر'),
+          child: const NasehText('تفاصيل أكتر'),
         ),
       ];
     }
@@ -696,8 +708,8 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
         controller: _title,
         maxLength: 60,
         hint: _form.type == RecordType.income
-            ? 'مثلاً: مرتب ديسمبر'
-            : 'مثلاً: طلبات',
+            ? tr('مثلاً: مرتب ديسمبر', 'For example: December salary')
+            : tr('مثلاً: طلبات', 'For example: orders'),
       ),
       if (!_wordsOnly)
         SwitchRow(

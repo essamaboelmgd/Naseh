@@ -21,6 +21,7 @@ import '../../finance/presentation/finance_style.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/debt_form.dart';
 import 'person_picker.dart';
+import '../../../core/localization/app_language.dart';
 
 const _noAccount = AccountChoice(id: '', name: 'مش محدد', currency: '');
 const _dateRange = Duration(days: 365 * 10);
@@ -187,7 +188,9 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         child: Column(
           children: [
             SheetHeader(
-              title: editing ? 'تعديل الدين' : 'دين جديد',
+              title: editing
+                  ? tr('تعديل الدين', 'Edit debt')
+                  : tr('دين جديد', 'New debt'),
               onClose: () => Navigator.pop(context),
             ),
             Expanded(
@@ -199,7 +202,9 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
               child: SubmitButton(
-                label: editing ? 'احفظ' : 'ضيف الدين',
+                label: editing
+                    ? tr('احفظ', 'Save')
+                    : tr('ضيف الدين', 'Add debt'),
                 loading: _saving,
                 onPressed: _submit,
               ),
@@ -222,7 +227,9 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
             suffixIcon: editing ? null : const FieldIcon(Lucide.search),
           ),
           child: Text(
-            _form.personName.isEmpty ? 'اختار أو ضيف شخص' : _form.personName,
+            _form.personName.isEmpty
+                ? tr('اختار أو ضيف شخص', 'Choose or add a person')
+                : _form.personName,
             style: NasehTextStyles.body.copyWith(
               color: _form.personName.isEmpty
                   ? NasehPalette.of(context).subtle
@@ -243,8 +250,14 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         padding: const EdgeInsets.only(top: 6),
         child: Text(
           _form.direction == DebtDirection.lent
-              ? 'سلّفت فلوس لحد، وهترجعلك.'
-              : 'استلفت فلوس من حد، وهترجعله.',
+              ? tr(
+                  'سلّفت فلوس لحد، وهترجعلك.',
+                  'I lent someone money, and they’ll pay me back.',
+                )
+              : tr(
+                  'استلفت فلوس من حد، وهترجعله.',
+                  'I borrowed money from someone, and I’ll pay them back.',
+                ),
           style: NasehTextStyles.caption.copyWith(
             color: NasehPalette.of(context).muted,
           ),
@@ -359,7 +372,7 @@ class _DueDateField extends StatelessWidget {
             ),
             child: Text(
               picked == null
-                  ? 'من غير ميعاد'
+                  ? tr('من غير ميعاد', 'No due date')
                   : DateFormat('EEEE d MMMM y', 'ar_EG').format(picked),
               style: NasehTextStyles.body.copyWith(
                 color: picked == null ? NasehPalette.of(context).subtle : null,

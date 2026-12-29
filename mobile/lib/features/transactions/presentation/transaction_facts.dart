@@ -7,6 +7,7 @@ import '../../../core/widgets/detail_row.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
+import '../../../core/localization/app_language.dart';
 
 final _date = DateFormat('EEEE d MMMM', 'ar_EG');
 
@@ -41,7 +42,9 @@ class TransactionFacts extends StatelessWidget {
     final category = t.category;
     final note = t.note;
     final moment = t.occurredAt.toLocal();
-    final from = t.type == TransactionType.transfer ? 'من' : 'الحساب';
+    final from = t.type == TransactionType.transfer
+        ? tr('من', 'From')
+        : tr('الحساب', 'Account');
     return [
       (Lucide.wallet, from, _accountText(t.account)),
       if (t.toAccount != null)

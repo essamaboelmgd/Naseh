@@ -7,6 +7,7 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../settings/presentation/private_balance.dart';
+import '../../../core/localization/app_language.dart';
 
 /// The user's accounts as cards that scroll sideways to the screen's edge.
 class HomeAccounts extends StatelessWidget {
@@ -54,7 +55,7 @@ class _AccountTile extends StatelessWidget {
     final last4 = account.last4;
     if (last4 != null) return maskedNumber(last4);
     return account.kind == AccountKind.cash
-        ? 'في المحفظة'
+        ? tr('في المحفظة', 'In your wallet')
         : accountKindLabels[account.kind]!;
   }
 

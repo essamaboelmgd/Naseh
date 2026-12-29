@@ -10,6 +10,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/naseh_design.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/localization/app_language.dart';
 
 class TelegramRepository {
   TelegramRepository(this.api);
@@ -112,17 +113,30 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
       });
       if (mounted && opened != true) {
         setState(
-          () => _error = 'تعذّر فتح تليجرام. انسخ الكود وافتح البوت يدويًا.',
+          () => _error = tr(
+            'تعذّر فتح تليجرام. انسخ الكود وافتح البوت يدويًا.',
+            'Could not open Telegram. Copy the code and open the bot yourself.',
+          ),
         );
       }
     } on PlatformException {
       if (mounted) {
         setState(
-          () => _error = 'تعذّر فتح تليجرام. انسخ الكود وافتح البوت يدويًا.',
+          () => _error = tr(
+            'تعذّر فتح تليجرام. انسخ الكود وافتح البوت يدويًا.',
+            'Could not open Telegram. Copy the code and open the bot yourself.',
+          ),
         );
       }
     } on MissingPluginException {
-      if (mounted) setState(() => _error = 'انسخ الكود وافتح البوت يدويًا.');
+      if (mounted) {
+        setState(
+          () => _error = tr(
+            'انسخ الكود وافتح البوت يدويًا.',
+            'Copy the code and open the bot yourself.',
+          ),
+        );
+      }
     }
   }
 
@@ -178,7 +192,10 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
                             'افتح البوت',
                             configured
                                 ? '@${_status?['username']}'
-                                : 'الربط غير متاح حاليًا',
+                                : tr(
+                                    'الربط غير متاح حاليًا',
+                                    'Linking is currently unavailable',
+                                  ),
                           ),
                           _step(
                             2,
@@ -306,7 +323,7 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: NasehType.bodyStrong),
+              NasehText(title, style: NasehType.bodyStrong),
               Text(
                 subtitle,
                 textDirection: subtitle.startsWith('@')

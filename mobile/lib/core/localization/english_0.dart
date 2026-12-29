@@ -1,0 +1,173 @@
+const english0 = <String, String>{
+  'كود الدخول': 'Sign-in code',
+  'اختار': 'Choose',
+  'ابحث': 'Search',
+  'حساب': 'Account',
+  'سجل': 'History',
+  'أرشف الحساب': 'Archive account',
+  'ضيف يوم السداد من تعديل البيانات عشان نفكّرك.':
+      'Add a payment day in Edit details so we can remind you.',
+  'أكل وطلبات': 'Food and orders',
+  'اعرف تقدر تصرف كام النهارده': 'Know how much you can spend today',
+  'حط خطة لشهرك مرة واحدة، وناصح يقولك كل يوم المبلغ اللي تقدر تصرفه من غير ما تلمس الادخار.':
+      'Set a monthly plan once, and Naseh tells you each day how much you can spend without touching your savings.',
+  'كلم ناصح زي ما بتكلم صاحبك': 'Talk to Naseh like a friend',
+  'نقدي': 'Cash',
+  'شغّل التسجيل التلقائي وضيف بنكك، وناصح يسجّل عملياتك من رسايله. وتقدر تغيّر ده بعدين من الإعدادات.':
+      'Turn on automatic recording and add your bank. Naseh records transactions from its messages. You can change this later in Settings.',
+  'تقدر توقف الميزة دي في أي وقت': 'You can turn this feature off at any time',
+  'جنيه مصري': 'Egyptian pound',
+  'دولار أمريكي': 'US dollar',
+  'ريال سعودي': 'Saudi riyal',
+  'درهم إماراتي': 'UAE dirham',
+  'دينار كويتي': 'Kuwaiti dinar',
+  'يورو': 'Euro',
+  'اكتب الرصيد رقم صحيح.': 'Enter a whole number for the balance.',
+  'خطوة واحدة وخلاص': 'One last step',
+  'قربت': 'Close to the limit',
+  'رجّعها من الأرشيف': 'Restore from archive',
+  'ضيف الميزانية': 'Add budget',
+  'إدخال البيانات': 'Enter details',
+  'أرسل للمراجعة': 'Send for review',
+  'سجّل العملية': 'Record transaction',
+  'كمّل البيانات المطلوبة وراجعها الأول.':
+      'Complete the required details and review them first.',
+  'العملية دي مضافة قبل كده.': 'This transaction was already added.',
+  'راجع اقتراح المعاينة وعدّل البيانات قبل إرسالها للمراجعة.':
+      'Review the suggested details and edit them before sending for review.',
+  'اكتب البيانات بنفسك. بموافقتك هنرسلها لناصر للمراجعة من غير تسجيل عملية مالية.':
+      'Enter the details yourself. With your consent, we will send them for review without recording a transaction.',
+  'راجع البيانات واختر الفئة والحساب قبل تسجيل العملية.':
+      'Review the details and choose a category and account before recording the transaction.',
+  'مفيش حساب نشط بالعملة المطلوبة. ضيف حساب الأول.':
+      'There is no active account in the required currency. Add an account first.',
+  'اكتب المبلغ واختار الحساب والفئة.':
+      'Enter the amount and choose an account and category.',
+  'استلم كل اللي ليك': 'Collect everything owed to you',
+  'سجّل الاستلام': 'Record payment received',
+  'هيدخل في حساب': 'Will go into account',
+  'هيتسحب من حساب': 'Will come from account',
+  'اضمهم': 'Merge them',
+  'افصل بين الأسماء بفاصلة. بيساعدك تلاقيه في البحث.':
+      'Separate names with commas. This helps you find it in search.',
+  'سلّفت': 'Lent',
+  'استلمت': 'Received',
+  'سدّدت': 'Paid',
+  'استلفت': 'Borrowed',
+  'اكتب اسم للهدف.': 'Enter a goal name.',
+  'اكتب مبلغ صح، أو سيبه فاضي.': 'Enter a valid amount, or leave it blank.',
+  'امسح الهدف': 'Delete goal',
+  'تمسح الإيداع؟': 'Delete this deposit?',
+  'تمسح السحب؟': 'Delete this withdrawal?',
+  'الهدف اتحقق': 'Goal reached',
+  'متوقع': 'Expected',
+  'شهريًا': 'Monthly',
+  'من الأسعار المسجّلة.': 'Based on recorded prices.',
+  'استثمارات أخرى': 'Other investments',
+  'بعض الأسعار قديمة، فالقيم ممكن تكون مختلفة شوية.':
+      'Some prices are out of date, so values may be slightly different.',
+  'افتح ناصح': 'Open Naseh',
+  'إضافة جديدة': 'Add new',
+  'اختار ميعاد للموعد الأول.': 'Choose a time for the first appointment.',
+  'اكتب عنوان من حرفين على الأقل.':
+      'Enter a title with at least two characters.',
+  'اختار ميعاد': 'Choose a date and time',
+  'اختار ميعاد (اختياري)': 'Choose a date and time (optional)',
+  'اكتب مبلغ صحيح بأقل من 3 أرقام عشرية.':
+      'Enter a valid amount with up to two decimal places.',
+  'رجّع لسه مخلصش': 'Mark as not done',
+  'علّم كمكتمل': 'Mark as done',
+  'ميعاد الموعد فات.': 'The appointment time has passed.',
+  'اختار وقت في المستقبل قبل الميعاد أو وقت الميعاد نفسه.':
+      'Choose a future time no later than the appointment.',
+  'اختار وقت للتذكير قبل الميعاد أو وقت الميعاد نفسه.':
+      'Choose a reminder time no later than the appointment.',
+  'ميعاد الموعد فات، ومفيش وقت متاح لتذكير جديد.':
+      'The appointment time has passed, so there is no time for a new reminder.',
+  'المبلغ المتاح في الخطة مش كفاية للحجز.':
+      'There is not enough available in your plan to reserve this amount.',
+  'الحجز متاح لموعد في الفترة الحالية بمبلغ بعملتك.':
+      'You can reserve an amount in your currency for an appointment in the current period.',
+  'تفك الحجز؟': 'Release this reservation?',
+  'تحجز المبلغ؟': 'Reserve this amount?',
+  'المبلغ هيرجع متاح في الخطة. رصيد حساباتك مش هيتغير.':
+      'The amount will be available in your plan again. Your account balances will not change.',
+  'فك الحجز': 'Release reservation',
+  'احجز المبلغ': 'Reserve amount',
+  'مفيش مهام لسه': 'No tasks yet',
+  'مفيش مواعيد لسه': 'No appointments yet',
+  'عادي': 'Normal',
+  'إنجاز': 'Complete',
+  'سيبه فاضي وناصح يحسبه': 'Leave blank and Naseh will calculate it',
+  'كل الفئات': 'All categories',
+  'صوت': 'Voice',
+  'إيصال': 'Receipt',
+  'رسالة': 'Message',
+  'احفظ التعديل': 'Save changes',
+  'امتى': 'When',
+  'استخدم رسوم إنستاباي': 'Use InstaPay fee',
+  'المبلغ اللي وصل': 'Amount received',
+  'مثلاً: مرتب ديسمبر': 'For example: December salary',
+  'مثلاً: طلبات': 'For example: orders',
+  'متحسبهاش في إحصائيات الشهر': 'Exclude from monthly stats',
+  'حوّل': 'Transfer',
+  'بدّل الحسابين': 'Swap accounts',
+  'أسبوع': 'Week',
+  'من غير فئة': 'No category',
+  'فكّرني يوم الدفع': 'Remind me on the payment day',
+  'احفظ الالتزام': 'Save recurring bill',
+  'قيمة القسط': 'Installment amount',
+  'مثلاً: 12': 'For example: 12',
+  'ابعت الكود': 'Send code',
+  'بريميوم': 'Premium',
+  'اسأل ناصح عن فلوسك ويرد عليك.':
+      'Ask Naseh about your money and get an answer.',
+  'الدهب والأسهم والشهادات وكل اللي تملكه في رقم واحد.':
+      'Gold, stocks, certificates and everything you own in one number.',
+  'رقم يومي محسوب من دخلك وأهدافك ومدفوعاتك الجاية.':
+      'A daily amount based on your income, goals and upcoming payments.',
+  'أيام ورا بعض': 'Days in a row',
+  'متابعتك اليومية لمصاريفك.': 'Your daily spending check-in.',
+  'تنبيهات بمواعيد الدفع والميزانيات.':
+      'Reminders for payment dates and budgets.',
+  'مشاركة كشف الحساب': 'Share account statement',
+  'ابعت كشف الحساب على واتساب أو احفظه PDF.':
+      'Send the account statement on WhatsApp or save it as a PDF.',
+  'مشاركة الفاتورة على واتساب': 'Share the bill on WhatsApp',
+  'ابعت الفاتورة لكل صحابك في رسالة واحدة. دلوقتي تقدر تنسخ الرابط.':
+      'Send the bill to all your friends in one message. You can now copy the link.',
+  'تصدير بياناتك': 'Export your data',
+  'نزّل كل عملياتك وحساباتك في ملف Excel.':
+      'Download all your transactions and accounts in an Excel file.',
+  'مسح الحساب': 'Delete account',
+  'مسح حسابك وكل بياناتك هيبقى متاح من هنا قريب.':
+      'Deleting your account and all its data will be available here soon.',
+  'الدخول بجوجل أو الإيميل': 'Sign in with Google or email',
+  'دلوقتي بتدخل برقم موبايلك. باقي الطرق جاية قريب.':
+      'For now, sign in with your phone number. Other options are coming soon.',
+  'اكتب اسم الفاتورة.': 'Enter a bill name.',
+  'ضيف شخص واحد على الأقل معاك.': 'Add at least one person.',
+  'اكتب إجمالي الفاتورة.': 'Enter the bill total.',
+  'اكتب نسبة من 0 لـ 30.': 'Enter a percentage from 0 to 30.',
+  'ضيف صنف واحد على الأقل.': 'Add at least one item.',
+  'اكتب اسم كل صنف.': 'Enter a name for each item.',
+  'اكتب سعر كل صنف.': 'Enter a price for each item.',
+  'اختار مين هيدفع في كل صنف.': 'Choose who pays for each item.',
+  'ميزانيات بلا حد': 'Unlimited budgets',
+  'أهداف بلا حد': 'Unlimited goals',
+  'كل البنوك والمحافظ': 'All banks and wallets',
+  'أسئلة لناصح بلا حد': 'Unlimited questions for Naseh',
+  'استيراد كشوف الحساب': 'Import account statements',
+  'قراية الإيصالات': 'Receipt scanning',
+  'تصدير Excel وPDF': 'Export to Excel and PDF',
+  '90 يوم': '90 days',
+  'لسه مسجلتش ولا عملية': 'You have not recorded any transactions yet',
+  'جرّب تشيل فلتر أو تدوّر بكلمة تانية.':
+      'Try removing a filter or searching for something else.',
+  'سجّل أول مصروف أو دخل، وهيظهر هنا بالتاريخ.':
+      'Record your first expense or income and it will appear here by date.',
+  'راجع المبلغ والقيمة الحالية.': 'Check the amount and current value.',
+  'تأكيد': 'Confirm',
+  'وصلت للحد المسموح للأصول. اقفل أصل مش محتاجه أو جرّب تاني بعد شوية.':
+      'You reached the asset limit. Close an asset you no longer need or try again later.',
+};

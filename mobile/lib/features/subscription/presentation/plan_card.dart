@@ -14,6 +14,7 @@ import '../../auth/application/session_controller.dart';
 import '../data/plan_copy.dart';
 import '../data/subscription_models.dart';
 import '../data/subscription_repository.dart';
+import '../../../core/localization/app_language.dart';
 
 /// The user's current plan, with the one action that makes sense for it.
 class CurrentPlanCard extends ConsumerStatefulWidget {
@@ -59,17 +60,28 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
     final String status;
     if (!paid) {
       status = subscription.trialAvailable
-          ? 'جرّب بريميوم 7 أيام ببلاش. مش محتاج كارت.'
-          : 'الخطة المجانية.';
+          ? tr(
+              'جرّب بريميوم 7 أيام ببلاش. مش محتاج كارت.',
+              'Try Premium free for 7 days. No card needed.',
+            )
+          : tr('الخطة المجانية.', 'The free plan.');
     } else if (end == null) {
       status = '';
     } else if (subscription.isTrial) {
-      status =
-          'التجربة بتخلص في ${formatDate(end)} · فاضل ${daysUntil(end)} أيام';
+      status = tr(
+        'التجربة بتخلص في ${formatDate(end)} · فاضل ${daysUntil(end)} أيام',
+        'Trial ends on ${formatDate(end)} · days left: ${daysUntil(end)}',
+      );
     } else if (subscription.cancelAtPeriodEnd) {
-      status = 'هترجع للمجاني في ${formatDate(end)}';
+      status = tr(
+        'هترجع للمجاني في ${formatDate(end)}',
+        'Goes back to Free on ${formatDate(end)}',
+      );
     } else {
-      status = 'بيتجدد في ${formatDate(end)}';
+      status = tr(
+        'بيتجدد في ${formatDate(end)}',
+        'Renews on ${formatDate(end)}',
+      );
     }
 
     return Container(

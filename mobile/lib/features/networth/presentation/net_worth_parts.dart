@@ -12,14 +12,15 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../wealth/presentation/wealth_style.dart';
 import '../../wealth/presentation/wealth_widgets.dart';
 import 'net_worth_sheets.dart';
+import '../../../core/localization/app_language.dart';
 
 /// "في 3 شهور": the stretch of time the change is measured over.
 String rangePhrase(NetWorthRange range) => switch (range) {
-  NetWorthRange.month => 'في شهر',
-  NetWorthRange.quarter => 'في 3 شهور',
-  NetWorthRange.half => 'في 6 شهور',
-  NetWorthRange.year => 'في سنة',
-  NetWorthRange.all => 'من أول ما بدأت',
+  NetWorthRange.month => tr('في شهر', 'in one month'),
+  NetWorthRange.quarter => tr('في 3 شهور', 'in 3 months'),
+  NetWorthRange.half => tr('في 6 شهور', 'in 6 months'),
+  NetWorthRange.year => tr('في سنة', 'in one year'),
+  NetWorthRange.all => tr('من أول ما بدأت', 'Since you started'),
 };
 
 /// "1,200 $ و 300 €" for the balances kept in other currencies.
@@ -28,7 +29,7 @@ String otherCurrenciesText(List<CurrencyTotal> totals) => totals
       (total) =>
           '${formatAmount(total.total)} ${currencyLabel(total.currency)}',
     )
-    .join(' و ');
+    .join(tr(' و ', ' and '));
 
 /// The bars of the design: one row per asset class with its share.
 class AssetsPanel extends StatelessWidget {
@@ -70,7 +71,7 @@ class AssetRow extends StatelessWidget {
             spacing: 10,
             children: [
               AssetBadge(style),
-              Expanded(child: Text(title, style: NasehType.bodyStrong)),
+              Expanded(child: NasehText(title, style: NasehType.bodyStrong)),
               Text(
                 formatAmount(slice.total),
                 textDirection: TextDirection.ltr,

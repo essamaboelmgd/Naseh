@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
@@ -236,7 +236,10 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       if (!mounted) return;
       setState(
         () => _feeHint = error.isTemporary
-            ? 'مش هنقدر نحسب الرسوم من غير نت. لو فيه رسوم اكتبها.'
+            ? tr(
+                'مش هنقدر نحسب الرسوم من غير نت. لو فيه رسوم اكتبها.',
+                'Fees cannot be worked out without a connection. Type them if there are any.',
+              )
             : error.message,
       );
     }
@@ -253,13 +256,18 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       return null;
     }
     final left = formatMoney(quote.balanceAfter, currency: from.currency);
-    return 'فاضل في ${from.name} بعد التحويل $left';
+    return tr(
+      'فاضل في ${from.name} بعد التحويل $left',
+      'Left in ${from.name} after the transfer: $left',
+    );
   }
 
   Future<void> _pickAccount({required bool destination}) async {
     final id = await showAccountPicker(
       context,
-      title: destination ? 'إلى حساب' : 'من حساب',
+      title: destination
+          ? tr('إلى حساب', 'To account')
+          : tr('من حساب', 'From account'),
       choices: [
         for (final account in widget.accounts)
           AccountChoice(
@@ -341,9 +349,12 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
 
   String get _submitLabel {
     final amount = parsePiastres(_amount.text);
-    if (amount == null) return 'حوّل';
+    if (amount == null) return tr('حوّل', 'Transfer');
     final currency = _account(_form.accountId)?.currency ?? 'EGP';
-    return 'حوّل ${formatMoney(amount, currency: currency)}';
+    return tr(
+      'حوّل ${formatMoney(amount, currency: currency)}',
+      'Transfer ${formatMoney(amount, currency: currency)}',
+    );
   }
 
   @override
@@ -448,7 +459,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       return [
         TextButton(
           onPressed: () => setState(() => _more = true),
-          child: const Text('تفاصيل أكتر'),
+          child: const NasehText('تفاصيل أكتر'),
         ),
       ];
     }
@@ -462,10 +473,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
             DetailRow(
               icon: Lucide.calendar,
               label: 'امتى',
-              value: DateFormat(
-                'EEEE d MMMM',
-                'ar_EG',
-              ).format(_form.occurredAt),
+              value: formatPattern('EEEE d MMMM', _form.occurredAt),
               verticalPadding: 12,
               onTap: _pickDate,
             ),

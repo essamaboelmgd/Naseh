@@ -6,6 +6,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/wealth_models.dart';
 import '../../goals/presentation/goal_style.dart' show dayMonth, monthYear;
+import '../../../core/localization/app_language.dart';
 
 /// 420 → "4.2", 2700 → "27". Basis points as the percent the design shows.
 String formatBp(int bp) {
@@ -68,11 +69,13 @@ String alertCount(int count) => countedNoun(
 );
 
 /// "40 سهم" with the quantity as the API wrote it.
-String shareCount(String quantity) => '${plainQuantity(quantity)} سهم';
+String shareCount(String quantity) =>
+    tr('${plainQuantity(quantity)} سهم', '${plainQuantity(quantity)} shares');
 
-String gramsText(String grams) => '${plainQuantity(grams)} جرام';
+String gramsText(String grams) =>
+    tr('${plainQuantity(grams)} جرام', '${plainQuantity(grams)} g');
 
-String karatName(int karat) => 'عيار $karat';
+String karatName(int karat) => tr('عيار $karat', '${karat}K');
 
 class AssetStyle {
   const AssetStyle(this.label, this.icon, this.background, this.foreground);
@@ -176,15 +179,15 @@ AssetStyle holdingStyle(HoldingKind kind) => switch (kind) {
   ),
 };
 
-const holdingKindLabels = {
-  HoldingKind.gold: 'دهب',
-  HoldingKind.stock: 'سهم',
-  HoldingKind.certificate: 'شهادة',
-  HoldingKind.crypto: 'كريبتو',
-  HoldingKind.realEstate: 'عقار',
-  HoldingKind.other: 'أصل تاني',
-  HoldingKind.fund: 'صندوق استثمار',
-  HoldingKind.yieldProduct: 'منتج بعائد',
+Map<HoldingKind, String> get holdingKindLabels => {
+  HoldingKind.gold: tr('دهب', 'Gold'),
+  HoldingKind.stock: tr('سهم', 'Stock'),
+  HoldingKind.certificate: tr('شهادة', 'Certificate'),
+  HoldingKind.crypto: tr('كريبتو', 'Crypto'),
+  HoldingKind.realEstate: tr('عقار', 'Real estate'),
+  HoldingKind.other: tr('أصل تاني', 'Other asset'),
+  HoldingKind.fund: tr('صندوق استثمار', 'Investment fund'),
+  HoldingKind.yieldProduct: tr('منتج بعائد', 'Yield product'),
 };
 
 String holdingTitle(Holding holding) {
@@ -192,7 +195,12 @@ String holdingTitle(Holding holding) {
   final symbol = holding.symbol;
   return switch (holding.kind) {
     HoldingKind.gold =>
-      holding.isPound ? 'جنيه دهب' : 'دهب ${karatName(holding.karat ?? 21)}',
+      holding.isPound
+          ? tr('جنيه دهب', 'Gold pound')
+          : tr(
+              'دهب ${karatName(holding.karat ?? 21)}',
+              '${karatName(holding.karat ?? 21)} gold',
+            ),
     HoldingKind.stock => [?name, ?symbol].join(' · '),
     HoldingKind.crypto => name ?? symbol ?? '',
     _ => name ?? holdingKindLabels[holding.kind]!,
@@ -205,13 +213,20 @@ String holdingSubtitle(Holding holding) {
     case HoldingKind.gold:
       if (quantity == null) return '';
       return holding.isPound
-          ? '${plainQuantity(quantity)} جنيه'
+          ? tr(
+              '${plainQuantity(quantity)} جنيه',
+              'Gold pounds: ${plainQuantity(quantity)}',
+            )
           : gramsText(quantity);
     case HoldingKind.stock:
       final average = holding.averageCost;
       return [
         if (quantity != null) shareCount(quantity),
-        if (average != null) 'متوسط ${formatAmount(average)}',
+        if (average != null)
+          tr(
+            'متوسط ${formatAmount(average)}',
+            'average ${formatAmount(average)}',
+          ),
       ].join(' · ');
     case HoldingKind.crypto:
       return quantity == null
@@ -221,14 +236,24 @@ String holdingSubtitle(Holding holding) {
       final certificate = holding.certificate;
       if (certificate == null) return '';
       if (certificate.status == CertificateStatus.redeemed) {
-        return 'تم استرداد الشهادة';
+        return tr('تم استرداد الشهادة', 'Certificate redeemed');
       }
       final income = certificate.monthlyIncome;
       return [
         certificate.status == CertificateStatus.matured
-            ? 'استحقت ${monthYear(certificate.endDate)}'
-            : 'تستحق ${monthYear(certificate.endDate)}',
-        if (income != null) 'عائد شهري ${formatAmount(income)}',
+            ? tr(
+                'استحقت ${monthYear(certificate.endDate)}',
+                'Matured ${monthYear(certificate.endDate)}',
+              )
+            : tr(
+                'تستحق ${monthYear(certificate.endDate)}',
+                'Matures ${monthYear(certificate.endDate)}',
+              ),
+        if (income != null)
+          tr(
+            'عائد شهري ${formatAmount(income)}',
+            'monthly return ${formatAmount(income)}',
+          ),
       ].join(' · ');
     case HoldingKind.yieldProduct:
       return yieldProductSubtitle(holding.yieldProduct);
@@ -246,21 +271,37 @@ String yieldProductSubtitle(YieldProduct? product) {
   final next = product.nextPeriodDate;
   final interest = product.nextPeriodInterest;
   return [
-    'عائد ${formatBp(product.annualRateBp)}%',
+    tr(
+      'عائد ${formatBp(product.annualRateBp)}%',
+      '${formatBp(product.annualRateBp)}% return',
+    ),
     if (next != null)
       interest == null
-          ? 'الدفعة الجاية ${dayMonth(next)}'
-          : 'الدفعة الجاية ${dayMonth(next)}: ${formatAmount(interest)}',
+          ? tr(
+              'الدفعة الجاية ${dayMonth(next)}',
+              'next payout ${dayMonth(next)}',
+            )
+          : tr(
+              'الدفعة الجاية ${dayMonth(next)}: ${formatAmount(interest)}',
+              'next payout ${dayMonth(next)}: ${formatAmount(interest)}',
+            ),
   ].join(' · ');
 }
 
 /// The note under a row when its price is old or missing, else null.
 String? priceNote(Holding holding) => switch (holding.priceStatus) {
-  PriceStatus.missing => 'مفيش سعر لسه، القيمة بسعر الشراء',
-  PriceStatus.stale => 'السعر قديم',
-  PriceStatus.missingProvider => 'القيمة محدثة يدويًا',
+  PriceStatus.missing => tr(
+    'مفيش سعر لسه، القيمة بسعر الشراء',
+    'No price yet. Value uses the purchase price.',
+  ),
+  PriceStatus.stale => tr('السعر قديم', 'Price is out of date'),
+  PriceStatus.missingProvider => tr(
+    'القيمة محدثة يدويًا',
+    'Value updated manually',
+  ),
   _ => null,
 };
 
-String updatedAt(DateTime? asOf) =>
-    asOf == null ? '' : 'آخر تحديث ${formatTime(asOf)}';
+String updatedAt(DateTime? asOf) => asOf == null
+    ? ''
+    : tr('آخر تحديث ${formatTime(asOf)}', 'Last updated ${formatTime(asOf)}');

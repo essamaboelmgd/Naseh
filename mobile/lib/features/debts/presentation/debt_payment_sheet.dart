@@ -15,6 +15,7 @@ import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/debt_form.dart';
+import '../../../core/localization/app_language.dart';
 
 const _noAccount = AccountChoice(id: '', name: 'من غير حساب', currency: '');
 
@@ -139,8 +140,10 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
           children: [
             SheetHeader(
               title: 'سجّل سداد',
-              subtitle:
-                  'الباقي ${formatMoney(debt.remaining, currency: debt.currency)}',
+              subtitle: tr(
+                'الباقي ${formatMoney(debt.remaining, currency: debt.currency)}',
+                'Remaining ${formatMoney(debt.remaining, currency: debt.currency)}',
+              ),
               padding: const EdgeInsets.only(bottom: 16),
               onClose: () => Navigator.pop(context),
             ),

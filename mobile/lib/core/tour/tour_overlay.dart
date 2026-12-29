@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 import '../widgets/naseh_button.dart';
 import 'tour_step.dart';
+import '../localization/app_language.dart';
 
 const _scrim = Color(0xC4090D12);
 const _holePadding = 8.0;
@@ -340,11 +341,15 @@ class _TourCard extends StatelessWidget {
                     child: Semantics(
                       container: true,
                       button: true,
-                      label: isLast ? 'يلّا نبدأ' : 'التالي',
+                      label: isLast
+                          ? tr('يلّا نبدأ', 'Let\'s go')
+                          : tr('التالي', 'Next'),
                       onTap: onNext,
                       child: ExcludeSemantics(
                         child: NasehButton(
-                          label: isLast ? 'يلّا نبدأ' : 'التالي',
+                          label: isLast
+                              ? tr('يلّا نبدأ', 'Let\'s go')
+                              : tr('التالي', 'Next'),
                           variant: NasehButtonVariant.brand,
                           size: NasehButtonSize.medium,
                           onPressed: onNext,

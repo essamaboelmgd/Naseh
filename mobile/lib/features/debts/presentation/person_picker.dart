@@ -13,6 +13,7 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'debt_style.dart';
+import '../../../core/localization/app_language.dart';
 
 const _searchDelay = Duration(milliseconds: 250);
 
@@ -94,7 +95,7 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.title, style: NasehTextStyles.h2),
+                  NasehText(widget.title, style: NasehTextStyles.h2),
                   const SizedBox(height: 12),
                   TextField(
                     autofocus: true,
@@ -117,7 +118,7 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                         Lucide.user,
                         color: context.tone(NasehColors.brand600),
                       ),
-                      title: Text('ضيف "$typed"'),
+                      title: Text(tr('ضيف "$typed"', 'Add "$typed"')),
                       onTap: () =>
                           Navigator.pop(context, PersonChoice(name: typed)),
                     ),

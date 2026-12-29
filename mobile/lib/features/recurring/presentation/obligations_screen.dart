@@ -2,6 +2,7 @@ import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
@@ -145,15 +146,21 @@ class _SummaryCard extends StatelessWidget {
               ),
               if (summary.overdueCount > 0)
                 StatusPill(
-                  label: 'متأخر ${formatCount(summary.overdueCount)}',
+                  label: tr(
+                    'متأخر ${formatCount(summary.overdueCount)}',
+                    '${formatCount(summary.overdueCount)} overdue',
+                  ),
                   color: context.tone(NasehColors.danger500),
                   background: context.tone(NasehColors.danger50),
                 ),
               if (summary.dueThisWeek > 0)
                 StatusPill(
                   label: summary.dueThisWeek == 1
-                      ? 'واحد قرّب'
-                      : '${formatCount(summary.dueThisWeek)} قربوا',
+                      ? tr('واحد قرّب', '1 due soon')
+                      : tr(
+                          '${formatCount(summary.dueThisWeek)} قربوا',
+                          '${formatCount(summary.dueThisWeek)} due soon',
+                        ),
                   color: NasehColors.warning500,
                   background: context.tone(NasehColors.warning50),
                   icon: Lucide.clock,
@@ -186,8 +193,10 @@ class _SummaryCard extends StatelessWidget {
               height: 8,
             ),
             Text(
-              'دفعت ${formatAmount(summary.paidThisMonth)} '
-              'من ${formatAmount(summary.monthlyTotal)}',
+              tr(
+                'دفعت ${formatAmount(summary.paidThisMonth)} من ${formatAmount(summary.monthlyTotal)}',
+                'Paid ${formatAmount(summary.paidThisMonth)} of ${formatAmount(summary.monthlyTotal)}',
+              ),
               style: NasehType.captionMedium.copyWith(
                 color: NasehPalette.of(context).muted,
               ),

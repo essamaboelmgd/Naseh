@@ -23,6 +23,7 @@ import '../../home/presentation/home_shell.dart';
 import '../../wealth/presentation/add_asset_sheet.dart';
 import 'net_worth_parts.dart';
 import 'net_worth_sheets.dart';
+import '../../../core/localization/app_language.dart';
 
 const _heroOverlap = 28.0;
 
@@ -144,9 +145,12 @@ class _ChangePill extends ConsumerWidget {
     final change = net.change;
     final amount = change?.amount ?? 0;
     final label = change == null
-        ? 'أول يوم بنسجل فيه ثروتك'
+        ? tr('أول يوم بنسجل فيه ثروتك', 'First day of tracking your net worth')
         : amount == 0
-        ? 'زي ما هي ${rangePhrase(net.range)}'
+        ? tr(
+            'زي ما هي ${rangePhrase(net.range)}',
+            'No change ${rangePhrase(net.range)}',
+          )
         : '${amount > 0 ? '+' : '−'} ${formatAmount(amount.abs())} '
               '${rangePhrase(net.range)}';
     return Semantics(
@@ -207,8 +211,7 @@ class _Body extends StatelessWidget {
         icon: Lucide.pie,
         title: 'لسه مفيش أصول',
         body:
-            'ضيف دهب أو شهادة أو أسهم، وضيف حساباتك، وهنحسبلك صافي ثروتك '
-            'ونتابعها كل يوم.',
+            'ضيف دهب أو شهادة أو أسهم، وضيف حساباتك، وهنحسبلك صافي ثروتك ونتابعها كل يوم.',
         action: NasehButton(
           label: 'ضيف أول أصل',
           icon: Lucide.plus,
@@ -245,10 +248,10 @@ class _Body extends StatelessWidget {
         if (data.otherCurrencies.isNotEmpty)
           WealthNote(
             icon: Lucide.globe,
-            text:
-                'عندك فلوس بعملات تانية '
-                '(${otherCurrenciesText(data.otherCurrencies)}) '
-                'ومش محسوبة في الإجمالي.',
+            text: tr(
+              'عندك فلوس بعملات تانية (${otherCurrenciesText(data.otherCurrencies)}) ومش محسوبة في الإجمالي.',
+              'You have money in other currencies (${otherCurrenciesText(data.otherCurrencies)}) that is not in the total.',
+            ),
           ),
         for (final group in data.otherCurrencyLiabilities) ...[
           WealthNote(

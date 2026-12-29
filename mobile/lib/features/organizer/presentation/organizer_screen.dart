@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -56,9 +57,15 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
     } on ApiException catch (error) {
       if (mounted) {
         final message = reserving && error.code == 'CONFLICT'
-            ? 'المبلغ المتاح في الخطة مش كفاية للحجز.'
+            ? tr(
+                'المبلغ المتاح في الخطة مش كفاية للحجز.',
+                'There is not enough available in your plan to reserve this amount.',
+              )
             : reserving && error.code == 'VALIDATION_FAILED'
-            ? 'الحجز متاح لموعد في الفترة الحالية بمبلغ بعملتك.'
+            ? tr(
+                'الحجز متاح لموعد في الفترة الحالية بمبلغ بعملتك.',
+                'You can reserve an amount in your currency for an appointment in the current period.',
+              )
             : error.message;
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
@@ -85,11 +92,21 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
     }
     final confirmed = await showNasehConfirm(
       context,
-      title: item.reserved ? 'تفك الحجز؟' : 'تحجز المبلغ؟',
+      title: item.reserved
+          ? tr('تفك الحجز؟', 'Release this reservation?')
+          : tr('تحجز المبلغ؟', 'Reserve this amount?'),
       message: item.reserved
-          ? 'المبلغ هيرجع متاح في الخطة. رصيد حساباتك مش هيتغير.'
-          : 'هنخصص ${formatMoney(item.amount!, currency: item.currency!)} للموعد في الخطة. الحجز متاح للفترة الحالية بعملتك لو المبلغ المتاح يكفي. مفيش حركة من حساباتك.',
-      confirmLabel: item.reserved ? 'فك الحجز' : 'احجز المبلغ',
+          ? tr(
+              'المبلغ هيرجع متاح في الخطة. رصيد حساباتك مش هيتغير.',
+              'The amount will be available in your plan again. Your account balances will not change.',
+            )
+          : tr(
+              'هنخصص ${formatMoney(item.amount!, currency: item.currency!)} للموعد في الخطة. الحجز متاح للفترة الحالية بعملتك لو المبلغ المتاح يكفي. مفيش حركة من حساباتك.',
+              'We will reserve ${formatMoney(item.amount!, currency: item.currency!)} for this appointment in your plan. This period supports reservations in your currency if enough is available. Your accounts will not change.',
+            ),
+      confirmLabel: item.reserved
+          ? tr('فك الحجز', 'Release reservation')
+          : tr('احجز المبلغ', 'Reserve amount'),
       destructive: false,
     );
     if (!mounted || !confirmed) return;
@@ -205,8 +222,10 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
         if (today.isNotEmpty) ...[
           SectionHeader(
             title: 'مهام النهارده',
-            action:
-                '${formatCount(today.where((i) => i.completed).length)} من ${formatCount(today.length)}',
+            action: tr(
+              '${formatCount(today.where((i) => i.completed).length)} من ${formatCount(today.length)}',
+              '${formatCount(today.where((i) => i.completed).length)} of ${formatCount(today.length)}',
+            ),
           ),
           const SizedBox(height: 10),
           _ItemPanel(items: today, now: now, busy: _busy, onToggle: _toggle),
@@ -236,8 +255,13 @@ class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
 
   Widget _empty() => EmptyState(
     icon: _kind == OrganizerKind.task ? Lucide.check : Lucide.calendar,
-    title: _kind == OrganizerKind.task ? 'مفيش مهام لسه' : 'مفيش مواعيد لسه',
-    body: 'ضيف ${_kind.singular} عشان تتابعه من هنا.',
+    title: _kind == OrganizerKind.task
+        ? tr('مفيش مهام لسه', 'No tasks yet')
+        : tr('مفيش مواعيد لسه', 'No appointments yet'),
+    body: tr(
+      'ضيف ${_kind.singular} عشان تتابعه من هنا.',
+      'Add your first ${_kind.singular} to follow it here.',
+    ),
     action: NasehButton(
       label: 'إضافة',
       icon: Lucide.plus,
@@ -280,7 +304,7 @@ class _ItemPanel extends StatelessWidget {
                 spacing: 12,
                 children: [
                   Semantics(
-                    label: 'إنجاز ${item.title}',
+                    label: tr('إنجاز ${item.title}', 'Complete ${item.title}'),
                     checked: item.completed,
                     child: InkWell(
                       key: ValueKey('complete-${item.id}'),
@@ -373,7 +397,7 @@ class _PriorityBadge extends StatelessWidget {
         color: background,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(label, style: NasehType.micro.copyWith(color: color)),
+      child: NasehText(label, style: NasehType.micro.copyWith(color: color)),
     );
   }
 }
@@ -411,7 +435,10 @@ class _AppointmentCard extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                'الميعاد الجاي · ${organizerDate(item.dueAt!, now, withTime: true)}',
+                tr(
+                  'الميعاد الجاي · ${organizerDate(item.dueAt!, now, withTime: true)}',
+                  'Next · ${organizerDate(item.dueAt!, now, withTime: true)}',
+                ),
                 style: NasehType.captionMedium.copyWith(
                   color: NasehColors.brand400,
                 ),
@@ -430,7 +457,10 @@ class _AppointmentCard extends StatelessWidget {
         if (item.amount != null) ...[
           const SizedBox(height: 8),
           Text(
-            'رسوم متوقعة ${formatMoney(item.amount!, currency: item.currency ?? 'EGP')}',
+            tr(
+              'رسوم متوقعة ${formatMoney(item.amount!, currency: item.currency ?? 'EGP')}',
+              'Expected cost ${formatMoney(item.amount!, currency: item.currency ?? 'EGP')}',
+            ),
             style: NasehType.caption.copyWith(
               color: NasehPalette.of(context).subtle,
             ),
@@ -439,7 +469,10 @@ class _AppointmentCard extends StatelessWidget {
         if (item.remindAt != null) ...[
           const SizedBox(height: 4),
           Text(
-            'التذكير · ${organizerDate(item.remindAt!, now, withTime: true)}',
+            tr(
+              'التذكير · ${organizerDate(item.remindAt!, now, withTime: true)}',
+              'Reminder · ${organizerDate(item.remindAt!, now, withTime: true)}',
+            ),
             style: NasehType.caption.copyWith(
               color: NasehPalette.of(context).subtle,
             ),
@@ -451,7 +484,9 @@ class _AppointmentCard extends StatelessWidget {
           runSpacing: 8,
           children: [
             NasehButton(
-              label: item.reserved ? 'فك الحجز' : 'احجز المبلغ',
+              label: item.reserved
+                  ? tr('فك الحجز', 'Release reservation')
+                  : tr('احجز المبلغ', 'Reserve amount'),
               icon: Lucide.wallet,
               variant: NasehButtonVariant.brand,
               size: NasehButtonSize.small,

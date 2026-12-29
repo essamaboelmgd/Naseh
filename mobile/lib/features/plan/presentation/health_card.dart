@@ -1,6 +1,8 @@
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
+
 import '../../../core/format/format.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
@@ -118,7 +120,7 @@ class _DeltaBadge extends StatelessWidget {
     return StatusPill(
       // The frame sets this label left to right: the figure first.
       label:
-          '\u202D${up ? '+' : '−'}${formatCount(delta.abs())}\u202C من الشهر اللي فات',
+          '\u202D${up ? '+' : '−'}${formatCount(delta.abs())}\u202C ${tr('من الشهر اللي فات', 'since last month')}',
       color: up
           ? context.tone(NasehColors.brand600)
           : context.tone(NasehColors.danger500),

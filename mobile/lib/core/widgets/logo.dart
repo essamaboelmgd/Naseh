@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/naseh_palette.dart';
 import '../theme/tokens.g.dart';
+import '../localization/app_language.dart';
 
 /// The «ن» drawn as a check mark, on the brand gradient.
 class LogoMark extends StatelessWidget {
@@ -97,7 +98,7 @@ class Logo extends StatelessWidget {
         LogoMark(size: size),
         SizedBox(width: size * 0.28),
         Text(
-          'ناصح',
+          tr('ناصح', 'Naseh'),
           style: TextStyle(
             fontFamily: NasehFonts.wordmark,
             fontWeight: FontWeight.w700,

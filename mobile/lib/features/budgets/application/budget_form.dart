@@ -1,3 +1,4 @@
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
 import '../../finance/data/planning_models.dart';
@@ -58,13 +59,22 @@ class BudgetForm {
 BudgetErrors validateBudget(BudgetForm form) {
   final errors = <BudgetField, String>{};
   if (form.name.trim().length < 2) {
-    errors[BudgetField.name] = 'اكتب اسم للميزانية.';
+    errors[BudgetField.name] = tr(
+      'اكتب اسم للميزانية.',
+      'Enter a budget name.',
+    );
   }
   if (parsePiastres(form.amount) == null) {
-    errors[BudgetField.amount] = 'اكتب مبلغ أكبر من صفر.';
+    errors[BudgetField.amount] = tr(
+      'اكتب مبلغ أكبر من صفر.',
+      'Enter an amount greater than zero.',
+    );
   }
   if (form.categoryIds.isEmpty) {
-    errors[BudgetField.categories] = 'اختار فئة واحدة على الأقل.';
+    errors[BudgetField.categories] = tr(
+      'اختار فئة واحدة على الأقل.',
+      'Choose at least one category.',
+    );
   }
   return errors;
 }

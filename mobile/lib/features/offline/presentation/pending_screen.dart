@@ -16,6 +16,7 @@ import '../../record/presentation/record_sheet.dart';
 import '../application/transaction_outbox.dart';
 import '../data/transaction_drafts.dart';
 import 'pending_tile.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Everything recorded on this phone that the server does not have yet.
 class PendingScreen extends ConsumerStatefulWidget {
@@ -55,8 +56,14 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
         title: const NasehText('تمسح العملية؟'),
         content: NasehText(
           mayHaveArrived
-              ? 'لو كانت وصلت قبل ما النت يقطع هتلاقيها في العمليات.'
-              : 'مش هتتسجل في حساباتك ومش هتقدر ترجّعها.',
+              ? tr(
+                  'لو كانت وصلت قبل ما النت يقطع هتلاقيها في العمليات.',
+                  'If it arrived before the connection dropped, you will find it in transactions.',
+                )
+              : tr(
+                  'مش هتتسجل في حساباتك ومش هتقدر ترجّعها.',
+                  'It will not be recorded in your accounts, and you cannot get it back.',
+                ),
         ),
         actions: [
           TextButton(
@@ -176,11 +183,17 @@ class _ReviewCard extends StatelessWidget {
 
   String get _reason {
     if (draft.status == DraftStatus.review) {
-      return 'محفوظة من نسخة قديمة. راجعها وابعتها.';
+      return tr(
+        'محفوظة من نسخة قديمة. راجعها وابعتها.',
+        'Saved by an older version. Check it, then send it.',
+      );
     }
     final reason = draft.errorReason;
     if (draft.errorCode == 'CONFLICT' && reason == null) {
-      return 'العملية دي وصلت قبل كده أو اتمسحت. امسحها من هنا.';
+      return tr(
+        'العملية دي وصلت قبل كده أو اتمسحت. امسحها من هنا.',
+        'This transaction already arrived or was deleted. Delete it here.',
+      );
     }
     return ApiException(409, draft.errorCode ?? '', {
       'reason': ?reason,

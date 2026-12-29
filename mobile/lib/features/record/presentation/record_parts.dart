@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
@@ -97,8 +99,14 @@ class BudgetHint extends StatelessWidget {
     final over = budget.isOver;
     return Text(
       over
-          ? 'عديت ميزانية ${budget.name} بـ ${formatAmount(-budget.remaining)}'
-          : 'فاضلك ${formatAmount(budget.remaining)} في ميزانية ${budget.name}',
+          ? tr(
+              'عديت ميزانية ${budget.name} بـ ${formatAmount(-budget.remaining)}',
+              'You went over the ${budget.name} budget by ${formatAmount(-budget.remaining)}',
+            )
+          : tr(
+              'فاضلك ${formatAmount(budget.remaining)} في ميزانية ${budget.name}',
+              '${formatAmount(budget.remaining)} left in the ${budget.name} budget',
+            ),
       textAlign: TextAlign.center,
       style: NasehType.captionMedium.copyWith(
         color: over
@@ -152,12 +160,12 @@ class _CategoryPickerState extends State<CategoryPicker> {
       children: [
         Row(
           children: [
-            Expanded(child: Text('الفئة', style: NasehType.h3)),
+            Expanded(child: NasehText('الفئة', style: NasehType.h3)),
             if (widget.categories.length > CategoryPicker.shown)
               InkWell(
                 onTap: () => setState(() => _all = !_all),
-                child: Text(
-                  _all ? 'أقل' : 'كل الفئات',
+                child: NasehText(
+                  _all ? tr('أقل', 'Less') : tr('كل الفئات', 'All categories'),
                   style: NasehType.captionMedium.copyWith(
                     color: context.tone(NasehColors.brand600),
                   ),
@@ -224,7 +232,7 @@ class CaptureShortcuts extends StatelessWidget {
                         size: 18,
                         color: context.tone(NasehColors.brand600),
                       ),
-                      Text(
+                      NasehText(
                         label,
                         style: NasehType.captionMedium.copyWith(
                           color: context.tone(NasehColors.brand600),
@@ -260,7 +268,7 @@ class NoteRow extends StatelessWidget {
             color: context.tone(NasehColors.ink400),
           ),
           Text(
-            'ملاحظة',
+            tr('ملاحظة', 'Note'),
             style: NasehType.body.copyWith(
               color: context.tone(NasehColors.ink600),
             ),

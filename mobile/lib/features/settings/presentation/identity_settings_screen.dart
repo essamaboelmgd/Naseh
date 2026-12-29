@@ -10,10 +10,17 @@ import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../auth/application/google_proof.dart';
 import '../../auth/application/session_controller.dart';
+import '../../../core/localization/app_language.dart';
 
 String _linkError(ApiException error) => switch (error.code) {
-  'UNAUTHENTICATED' => 'سجّل الدخول تاني قبل تغيير إعدادات الأمان.',
-  'CONFLICT' => 'طريقة الدخول دي مرتبطة بحساب تاني.',
+  'UNAUTHENTICATED' => tr(
+    'سجّل الدخول تاني قبل تغيير إعدادات الأمان.',
+    'Sign in again before changing security settings.',
+  ),
+  'CONFLICT' => tr(
+    'طريقة الدخول دي مرتبطة بحساب تاني.',
+    'This sign-in method belongs to another account.',
+  ),
   _ => error.message,
 };
 
@@ -43,7 +50,11 @@ class _IdentitySettingsScreenState
       final active = ref.read(sessionProvider).value;
       if (active is! SignedIn || active.me.user.id != owner) return;
       await ref.read(sessionProvider.notifier).linkGoogle(token);
-      if (mounted) setState(() => _message = 'تم ربط حساب Google.');
+      if (mounted) {
+        setState(
+          () => _message = tr('تم ربط حساب Google.', 'Google account linked.'),
+        );
+      }
     } on ApiException catch (error) {
       if (mounted) setState(() => _message = _linkError(error));
     } finally {
@@ -56,7 +67,9 @@ class _IdentitySettingsScreenState
       email ? '/settings/identities/email' : '/settings/identities/phone',
     );
     if (linked == true && mounted) {
-      setState(() => _message = 'تم ربط طريقة الدخول.');
+      setState(
+        () => _message = tr('تم ربط طريقة الدخول.', 'Sign-in method linked.'),
+      );
     }
   }
 
@@ -81,8 +94,8 @@ class _IdentitySettingsScreenState
           ),
           NasehButton(
             label: user.email == null
-                ? 'اربط بريد إلكتروني'
-                : 'غيّر البريد الإلكتروني',
+                ? tr('اربط بريد إلكتروني', 'Link email address')
+                : tr('غيّر البريد الإلكتروني', 'Change email address'),
             variant: NasehButtonVariant.secondary,
             onPressed: _busy ? null : () => _openContact(true),
           ),
@@ -95,7 +108,9 @@ class _IdentitySettingsScreenState
                 : Text(user.phone!, textDirection: TextDirection.ltr),
           ),
           NasehButton(
-            label: user.phone == null ? 'اربط رقم موبايل' : 'غيّر رقم الموبايل',
+            label: user.phone == null
+                ? tr('اربط رقم موبايل', 'Link phone number')
+                : tr('غيّر رقم الموبايل', 'Change phone number'),
             variant: NasehButtonVariant.secondary,
             onPressed: _busy ? null : () => _openContact(false),
           ),
@@ -182,11 +197,15 @@ class _LinkContactScreenState extends ConsumerState<LinkContactScreen> {
               : contact.length >= 10 && contact.length <= 20
         : RegExp(r'^[0-9]{6}$').hasMatch(_code.text.trim());
     return FormPage(
-      title: widget.email ? 'اربط بريد إلكتروني' : 'اربط رقم موبايل',
+      title: widget.email
+          ? tr('اربط بريد إلكتروني', 'Link email address')
+          : tr('اربط رقم موبايل', 'Link phone number'),
       subtitle:
           'هنبعتلك كود لإثبات ملكيتك قبل ربط طريقة الدخول بالحساب الحالي.',
       action: NasehButton(
-        label: requested == null ? 'ابعت الكود' : 'تأكيد الربط',
+        label: requested == null
+            ? tr('ابعت الكود', 'Send code')
+            : tr('تأكيد الربط', 'Confirm link'),
         loading: _busy,
         onPressed: ready ? _submit : null,
       ),
@@ -203,7 +222,9 @@ class _LinkContactScreenState extends ConsumerState<LinkContactScreen> {
           decoration: pageFieldDecoration(context).copyWith(
             labelText: nasehTranslate(
               context,
-              widget.email ? 'البريد الإلكتروني' : 'رقم الموبايل',
+              widget.email
+                  ? tr('البريد الإلكتروني', 'Email')
+                  : tr('رقم الموبايل', 'Mobile number'),
             ),
           ),
         ),

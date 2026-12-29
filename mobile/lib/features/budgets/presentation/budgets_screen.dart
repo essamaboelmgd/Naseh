@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -21,8 +21,6 @@ import '../../home/presentation/home_shell.dart';
 import '../../recurring/application/due_label.dart';
 import 'budget_sheet.dart';
 import 'budget_style.dart';
-
-final _month = DateFormat('MMMM', 'ar_EG');
 
 /// The first page of the plan tab: every budget and how much of it is gone.
 class BudgetsScreen extends ConsumerWidget {
@@ -107,7 +105,10 @@ class _SummaryCard extends StatelessWidget {
     // The period ends on the day the next one starts.
     final month = monthly == null
         ? null
-        : _month.format(monthly.rangeEnd.subtract(const Duration(days: 1)));
+        : formatPattern(
+            'MMMM',
+            monthly.rangeEnd.subtract(const Duration(days: 1)),
+          );
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -130,8 +131,11 @@ class _SummaryCard extends StatelessWidget {
               Flexible(
                 child: Text(
                   month == null
-                      ? 'صرفت من ميزانياتك'
-                      : 'صرفت من ميزانية $month',
+                      ? tr('صرفت من ميزانياتك', 'Spent from your budgets')
+                      : tr(
+                          'صرفت من ميزانية $month',
+                          'Spent from the $month budget',
+                        ),
                   style: NasehType.body.copyWith(color: soft),
                 ),
               ),
@@ -159,7 +163,10 @@ class _SummaryCard extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'من ${formatAmount(summary.totalBudgeted)}',
+                  tr(
+                    'من ${formatAmount(summary.totalBudgeted)}',
+                    'of ${formatAmount(summary.totalBudgeted)}',
+                  ),
                   style: NasehType.bodyStrong.copyWith(color: soft),
                 ),
               ),
@@ -175,8 +182,10 @@ class _SummaryCard extends StatelessWidget {
           ),
           if (summary.dailyAllowance > 0)
             Text(
-              'يومي: تقدر تصرف ${formatWholeAmount(summary.dailyAllowance)} '
-              '${currencyLabel('EGP')} لحد آخر الشهر',
+              tr(
+                'يومي: تقدر تصرف ${formatWholeMoney(summary.dailyAllowance)} لحد آخر الشهر',
+                'Daily: you can spend ${formatWholeMoney(summary.dailyAllowance)} until the end of the month',
+              ),
               style: NasehType.captionMedium.copyWith(color: soft),
             ),
         ],
@@ -199,7 +208,9 @@ class _DaysLeftPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(NasehRadius.pill),
       ),
       child: Text(
-        days <= 1 ? 'آخر يوم' : '${dayCount(days)} فاضلين',
+        days <= 1
+            ? tr('آخر يوم', 'Last day')
+            : tr('${dayCount(days)} فاضلين', '${dayCount(days)} left'),
         style: NasehType.captionMedium.copyWith(color: Colors.white),
       ),
     );

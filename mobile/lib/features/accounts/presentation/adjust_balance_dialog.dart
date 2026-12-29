@@ -1,5 +1,6 @@
 import '../../finance/presentation/localized_field_label.dart';
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,7 +43,7 @@ class _AdjustBalanceDialogState extends ConsumerState<_AdjustBalanceDialog> {
   Future<void> _save() async {
     final balance = parseSignedPiastres(_balance.text);
     if (balance == null) {
-      setState(() => _error = 'اكتب رقم صحيح.');
+      setState(() => _error = tr('اكتب رقم صحيح.', 'Enter a valid number.'));
       return;
     }
     setState(() {
@@ -84,8 +85,12 @@ class _AdjustBalanceDialogState extends ConsumerState<_AdjustBalanceDialog> {
             ),
             const SizedBox(height: 8),
             Text(
-              'اكتب الرصيد الحقيقي اللي في ${widget.account.name} دلوقتي. '
-              'الفرق هيتسجل كتعديل، ومش هيتحسب صرف ولا دخل.',
+              tr(
+                'اكتب الرصيد الحقيقي اللي في ${widget.account.name} دلوقتي. '
+                    'الفرق هيتسجل كتعديل، ومش هيتحسب صرف ولا دخل.',
+                'Enter the actual balance in ${widget.account.name} now. '
+                    'The difference will be recorded as an adjustment, not income or spending.',
+              ),
               style: NasehType.body.copyWith(
                 color: NasehPalette.of(context).muted,
               ),

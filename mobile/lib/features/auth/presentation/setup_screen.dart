@@ -23,6 +23,7 @@ import 'setup/password_step.dart';
 import 'setup/ready_step.dart';
 import 'setup/salary_step.dart';
 import 'setup/sms_step.dart';
+import '../../../core/localization/app_language.dart';
 
 const currencies = {
   'EGP': 'جنيه مصري',
@@ -184,7 +185,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             ),
       ];
       if (forms.any((form) => form.openingPiastres == null)) {
-        setState(() => _error = 'اكتب الرصيد رقم صحيح.');
+        setState(
+          () => _error = tr(
+            'اكتب الرصيد رقم صحيح.',
+            'Enter a whole number for the balance.',
+          ),
+        );
         return;
       }
       final actions = ref.read(financeActionsProvider);
@@ -200,7 +206,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } on Object {
-      if (mounted) setState(() => _error = 'حصلت مشكلة. جرّب تاني.');
+      if (mounted) {
+        setState(
+          () => _error = tr(
+            'حصلت مشكلة. جرّب تاني.',
+            'Something went wrong. Try again.',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }

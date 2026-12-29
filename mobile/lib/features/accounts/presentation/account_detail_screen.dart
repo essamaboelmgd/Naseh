@@ -23,6 +23,7 @@ import '../../record/presentation/record_sheet.dart';
 import 'account_sheet.dart';
 import 'adjust_balance_dialog.dart';
 import 'card_summary_panel.dart';
+import '../../../core/localization/app_language.dart';
 
 const _recentLimit = 10;
 
@@ -122,7 +123,7 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
         title: detail == null
             ? ''
             : detail.account.isCreditCard
-            ? 'بطاقاتك'
+            ? tr('بطاقاتك', 'Your cards')
             : detail.account.name,
         action: detail == null
             ? null
@@ -191,8 +192,10 @@ class _Recent extends ConsumerWidget {
       spacing: 14,
       children: [
         SectionHeader(
-          title: isCard ? 'عمليات البطاقة' : 'عمليات الحساب',
-          action: isCard ? 'الكل' : 'عرض الكل',
+          title: isCard
+              ? tr('عمليات البطاقة', 'Card transactions')
+              : tr('عمليات الحساب', 'Account transactions'),
+          action: isCard ? tr('الكل', 'All') : tr('عرض الكل', 'View all'),
           onTap: () => context.push('/accounts/$accountId/transactions'),
         ),
         if (items == null)

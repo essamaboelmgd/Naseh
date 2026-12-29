@@ -12,6 +12,7 @@ import '../../../core/widgets/naseh_button.dart';
 import '../data/media_devices.dart';
 import '../data/media_repository.dart';
 import '../data/wav.dart';
+import '../../../core/localization/app_language.dart';
 
 const voiceMaxSeconds = 60;
 
@@ -125,8 +126,14 @@ class _VoiceRecorderSheetState extends ConsumerState<VoiceRecorderSheet> {
       _finish(
         VoiceOutcome.failed(
           error is ApiException && error.code == 'PLAN_LIMIT_REACHED'
-              ? 'قراءة الصوت متاحة مع بريميوم. تقدر تسجّل بإيدك.'
-              : 'خدمة قراءة الصوت مش متاحة دلوقتي، جرّب بعد شوية أو سجّل بإيدك',
+              ? tr(
+                  'قراءة الصوت متاحة مع بريميوم. تقدر تسجّل بإيدك.',
+                  'Voice reading is available with Premium. You can enter it manually.',
+                )
+              : tr(
+                  'خدمة قراءة الصوت مش متاحة دلوقتي، جرّب بعد شوية أو سجّل بإيدك',
+                  'Voice reading is unavailable right now. Try later or enter it manually.',
+                ),
         ),
       );
     }
@@ -174,15 +181,21 @@ class _VoiceRecorderSheetState extends ConsumerState<VoiceRecorderSheet> {
             children: [
               NasehText(
                 uploading
-                    ? 'بنسمع التسجيل…'
+                    ? tr('بنسمع التسجيل…', 'Listening to your recording…')
                     : recording
-                    ? 'بنسمعك… قول العملية'
-                    : 'بنجهّز الميكروفون…',
+                    ? tr(
+                        'بنسمعك… قول العملية',
+                        'Listening… say the transaction',
+                      )
+                    : tr('بنجهّز الميكروفون…', 'Getting the microphone ready…'),
                 style: NasehType.h3,
               ),
               Semantics(
                 liveRegion: true,
-                label: 'مدة التسجيل ${formatElapsed(_seconds)}',
+                label: tr(
+                  'مدة التسجيل ${formatElapsed(_seconds)}',
+                  'Recording time ${formatElapsed(_seconds)}',
+                ),
                 child: Text(
                   formatElapsed(_seconds),
                   textDirection: TextDirection.ltr,

@@ -7,6 +7,7 @@ import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/brand_gradient.dart';
 import '../../../../core/widgets/naseh_button.dart';
 import 'setup_widgets.dart';
+import '../../../../core/localization/app_language.dart';
 
 /// A10: explains optional bank-message capture before device permissions.
 class SmsStep extends StatelessWidget {
@@ -30,8 +31,14 @@ class SmsStep extends StatelessWidget {
       step: 3,
       title: 'راجع رسائل البنك بسهولة',
       subtitle: autoRecord == null
-          ? 'بعد الإعداد، افتح قراءة رسايل البنوك من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.'
-          : 'شغّل التسجيل التلقائي وضيف بنكك، وناصح يسجّل عملياتك من رسايله. وتقدر تغيّر ده بعدين من الإعدادات.',
+          ? tr(
+              'بعد الإعداد، افتح قراءة رسايل البنوك من الإعدادات. على أندرويد اختار المرسل واسمح بالفحص، وعلى آيفون استخدم Shortcut أو المشاركة.',
+              'After setup, open Bank messages in Settings. On Android choose a sender and allow scanning. On iPhone use Shortcuts or sharing.',
+            )
+          : tr(
+              'شغّل التسجيل التلقائي وضيف بنكك، وناصح يسجّل عملياتك من رسايله. وتقدر تغيّر ده بعدين من الإعدادات.',
+              'Turn on automatic recording and add your bank. Naseh records transactions from its messages. You can change this later in Settings.',
+            ),
       onBack: onBack,
       scrollContent: true,
       content: ListView(

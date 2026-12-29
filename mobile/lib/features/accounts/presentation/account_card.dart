@@ -2,6 +2,7 @@ import '../../../core/localization/naseh_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
@@ -27,7 +28,7 @@ class AccountCard extends StatelessWidget {
     final last4 = account.last4;
     if (last4 != null) return maskedNumber(last4);
     return account.kind == AccountKind.cash
-        ? 'في المحفظة'
+        ? tr('في المحفظة', 'In your wallet')
         : accountKindLabels[account.kind]!;
   }
 
@@ -93,7 +94,10 @@ class AccountCard extends StatelessWidget {
                   color: NasehColors.brand500,
                 ),
                 Text(
-                  'مستخدم ${formatAmount(account.used)} من ${formatAmount(limit)}',
+                  tr(
+                    'مستخدم ${formatAmount(account.used)} من ${formatAmount(limit)}',
+                    'Used ${formatAmount(account.used)} of ${formatAmount(limit)}',
+                  ),
                   style: muted,
                 ),
               ],

@@ -14,6 +14,7 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../record/application/record_form.dart';
 import '../../offline/application/transaction_outbox.dart';
 import '../../offline/presentation/outbox_text.dart';
+import '../../../core/localization/app_language.dart';
 
 class QuickExpenseDialog extends ConsumerStatefulWidget {
   const QuickExpenseDialog({super.key, required this.title});
@@ -40,7 +41,12 @@ class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
   Future<void> _save() async {
     final amount = parsePiastres(_amount.text);
     if (amount == null || _account == null || _category == null) {
-      setState(() => _error = 'اكتب المبلغ واختار الحساب والفئة.');
+      setState(
+        () => _error = tr(
+          'اكتب المبلغ واختار الحساب والفئة.',
+          'Enter the amount and choose an account and category.',
+        ),
+      );
       return;
     }
     if (_saving) return;
@@ -85,7 +91,12 @@ class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
     final cats = categories.value;
     final error = accounts.error ?? categories.error;
     return AlertDialog(
-      title: Text('سجّل ${widget.title}'),
+      title: Text(
+        tr(
+          'سجّل ${widget.title}',
+          'Record ${nasehTranslate(context, widget.title)}',
+        ),
+      ),
       content: SingleChildScrollView(
         child: list == null || cats == null
             ? AsyncBody(

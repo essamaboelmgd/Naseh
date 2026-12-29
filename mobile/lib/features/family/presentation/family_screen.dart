@@ -17,6 +17,7 @@ import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../data/family_repository.dart';
 import 'family_sheets.dart';
+import '../../../core/localization/app_language.dart';
 
 class FamilyScreen extends ConsumerWidget {
   const FamilyScreen({super.key, this.clock = DateTime.now});
@@ -45,13 +46,15 @@ class FamilyScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
                 children: [
                   PageHeader(
-                    title: family?.name ?? 'العيلة',
+                    title: family?.name ?? tr('العيلة', 'Family'),
                     actions: [
                       NasehIconButton(
                         icon: family == null || family.owner
                             ? Lucide.plus
                             : Lucide.settings,
-                        tooltip: family == null ? 'إضافة عيلة' : 'إدارة العيلة',
+                        tooltip: family == null
+                            ? tr('إضافة عيلة', 'Add family')
+                            : tr('إدارة العيلة', 'Manage family'),
                         style: NasehIconStyle.ink,
                         onPressed: state.isLoading || state.hasError
                             ? null
@@ -173,7 +176,10 @@ class _BudgetCard extends StatelessWidget {
                 style: NasehType.numberXl.copyWith(color: Colors.white),
               ),
               Text(
-                'من ${formatMoney(family.budget, currency: family.currency)}',
+                tr(
+                  'من ${formatMoney(family.budget, currency: family.currency)}',
+                  'of ${formatMoney(family.budget, currency: family.currency)}',
+                ),
                 style: NasehType.bodyStrong.copyWith(
                   color: const Color(0xD9FFFFFF),
                 ),
@@ -195,8 +201,11 @@ class _BudgetCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   sharing.isEmpty
-                      ? 'مفيش مشاركة مصروفات لسه'
-                      : '${sharing.length} أعضاء بيصرفوا منها',
+                      ? tr('مفيش مشاركة مصروفات لسه', 'No shared spending yet')
+                      : tr(
+                          '${sharing.length} أعضاء بيصرفوا منها',
+                          'Members spending from it: ${sharing.length}',
+                        ),
                   style: NasehType.captionMedium.copyWith(
                     color: const Color(0xD9FFFFFF),
                   ),
@@ -249,7 +258,9 @@ class _Avatar extends StatelessWidget {
         border: border ? Border.all(color: Colors.white, width: 2) : null,
       ),
       child: Text(
-        member.name.trim().isEmpty ? '؟' : member.name.trim().characters.first,
+        member.name.trim().isEmpty
+            ? tr('؟', '?')
+            : member.name.trim().characters.first,
         style: (size == 32 ? NasehType.captionMedium : NasehType.h3).copyWith(
           color: fill == null ? palette.onInk : Colors.white,
           fontWeight: FontWeight.w700,
@@ -341,10 +352,16 @@ class _MembersPanel extends StatelessWidget {
                       Text(member.name, style: NasehType.bodyStrong),
                       Text(
                         member.owner
-                            ? 'مدير العيلة'
+                            ? tr('مدير العيلة', 'Family manager')
                             : member.shareSpending
-                            ? 'عضو · بيشارك مصروفاته'
-                            : 'عضو · مصروفاته خاصة',
+                            ? tr(
+                                'عضو · بيشارك مصروفاته',
+                                'Member · shares spending',
+                              )
+                            : tr(
+                                'عضو · مصروفاته خاصة',
+                                'Member · private spending',
+                              ),
                         style: NasehType.caption.copyWith(
                           color: NasehPalette.of(context).muted,
                         ),
@@ -386,13 +403,21 @@ class _FamilyBanner extends StatelessWidget {
         Expanded(
           child: Text(
             family.owner
-                ? 'ادعي حد بكود. كل واحد يشوف بس اللي انت سامحله بيه.'
-                : 'اختار بنفسك إذا كنت عايز تشارك مصروفاتك مع العيلة.',
+                ? tr(
+                    'ادعي حد بكود. كل واحد يشوف بس اللي انت سامحله بيه.',
+                    'Invite someone with a code. Each person only sees what you allow.',
+                  )
+                : tr(
+                    'اختار بنفسك إذا كنت عايز تشارك مصروفاتك مع العيلة.',
+                    'Choose whether to share your spending with the family.',
+                  ),
             style: NasehType.caption,
           ),
         ),
         NasehButton(
-          label: family.owner ? 'ادعي' : 'الخصوصية',
+          label: family.owner
+              ? tr('ادعي', 'Invite')
+              : tr('الخصوصية', 'Privacy'),
           size: NasehButtonSize.small,
           expand: false,
           onPressed: () => family.owner

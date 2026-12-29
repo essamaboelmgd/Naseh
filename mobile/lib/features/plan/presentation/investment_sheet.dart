@@ -16,6 +16,7 @@ import '../../finance/data/plan_models.dart';
 import '../application/plan_form.dart';
 import 'plan_style.dart';
 import 'share_editor.dart';
+import '../../../core/localization/app_language.dart';
 
 const _previewDelay = Duration(milliseconds: 350);
 
@@ -107,7 +108,12 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
 
   Future<void> _save() async {
     if (!_valid) {
-      setState(() => _error = 'لازم مجموع النسب يبقى 100%.');
+      setState(
+        () => _error = tr(
+          'لازم مجموع النسب يبقى 100%.',
+          'The shares must add up to 100%.',
+        ),
+      );
       return;
     }
     setState(() {
@@ -160,7 +166,10 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
             ),
             if (_fromSavings) ...[
               Text(
-                '${formatPercent(_percentOfSavings)} من فلوس الادخار تروح للاستثمار',
+                tr(
+                  '${formatPercent(_percentOfSavings)} من فلوس الادخار تروح للاستثمار',
+                  '${formatPercent(_percentOfSavings)} of savings goes to investing',
+                ),
                 style: NasehType.bodyStrong,
               ),
               Slider(
@@ -176,7 +185,10 @@ class _InvestmentSheetState extends ConsumerState<InvestmentSheet> {
             ],
             if (planned != null)
               Text(
-                'هتستثمر ${formatMoney(planned, currency: widget.plan.currency)} في الشهر',
+                tr(
+                  'هتستثمر ${formatMoney(planned, currency: widget.plan.currency)} في الشهر',
+                  'You invest ${formatMoney(planned, currency: widget.plan.currency)} a month',
+                ),
                 style: NasehType.caption.copyWith(color: palette.muted),
               ),
             for (final kind in InvestmentKind.values)

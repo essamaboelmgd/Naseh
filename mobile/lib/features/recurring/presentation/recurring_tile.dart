@@ -9,6 +9,7 @@ import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../application/due_label.dart';
 import 'recurring_style.dart';
+import '../../../core/localization/app_language.dart';
 
 /// One bill, subscription or installment in a list.
 class RecurringTile extends StatelessWidget {
@@ -22,7 +23,7 @@ class RecurringTile extends StatelessWidget {
   String get _subtitle {
     final day = item.frequency == RecurringFrequency.weekly
         ? weekdayNames[item.nextDueDate.weekday - 1]
-        : 'يوم ${item.nextDueDate.day}';
+        : tr('يوم ${item.nextDueDate.day}', 'day ${item.nextDueDate.day}');
     final lead =
         installmentProgressText(item) ??
         (item.kind == RecurringKind.subscription
@@ -107,7 +108,7 @@ class _DuePill extends StatelessWidget {
             context.tone(NasehColors.brand50),
           )
         : (
-            item.finished ? 'خلص' : dueLabel(item.daysUntilDue),
+            item.finished ? tr('خلص', 'Finished') : dueLabel(item.daysUntilDue),
             recurringColor(item.status),
             recurringTint(item.status),
           );

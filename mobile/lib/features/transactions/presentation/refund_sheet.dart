@@ -9,6 +9,7 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/data/finance_models.dart';
+import '../../../core/localization/app_language.dart';
 
 Future<void> showRefundSheet(BuildContext context, Transaction transaction) =>
     showModalBottomSheet<void>(
@@ -46,8 +47,11 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
     if (text.isNotEmpty && (amount == null || amount > remaining)) {
       setState(
         () => _error = amount == null
-            ? 'اكتب مبلغ أكبر من صفر.'
-            : 'المبلغ أكبر من اللي فاضل يترجع.',
+            ? tr('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.')
+            : tr(
+                'المبلغ أكبر من اللي فاضل يترجع.',
+                'The amount is more than the remaining refundable balance.',
+              ),
       );
       return;
     }

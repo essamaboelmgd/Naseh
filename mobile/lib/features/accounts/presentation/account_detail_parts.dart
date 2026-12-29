@@ -18,6 +18,7 @@ import '../../settings/application/balance_visibility.dart';
 import '../../settings/presentation/private_balance.dart';
 import 'account_card.dart';
 import 'adjust_balance_dialog.dart';
+import '../../../core/localization/app_language.dart';
 
 /// The dark card with the balance and how it moved.
 class BalanceCard extends ConsumerWidget {
@@ -56,7 +57,10 @@ class BalanceCard extends ConsumerWidget {
                       // "حساب المرتب", unless the name already says so.
                       account.name.startsWith('حساب')
                           ? account.name
-                          : 'حساب ${account.name}',
+                          : tr(
+                              'حساب ${account.name}',
+                              'Account ${account.name}',
+                            ),
                       style: NasehType.bodyStrong.copyWith(color: Colors.white),
                     ),
                     Text(
@@ -156,7 +160,7 @@ class AccountShortcuts extends StatelessWidget {
                   spacing: 6,
                   children: [
                     LucideIcon(icon),
-                    Text(label, style: NasehType.captionMedium),
+                    NasehText(label, style: NasehType.captionMedium),
                   ],
                 ),
               ),
@@ -215,7 +219,9 @@ Future<AccountAction?> showAccountMenu(
             item(
               AccountAction.archive,
               account.archived ? Lucide.archiveRestore : Lucide.archive,
-              account.archived ? 'رجّعه من الأرشيف' : 'أرشف الحساب',
+              account.archived
+                  ? tr('رجّعه من الأرشيف', 'Restore from archive')
+                  : tr('أرشف الحساب', 'Archive account'),
             ),
             item(
               AccountAction.delete,

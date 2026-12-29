@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/lucide_icon.dart';
 import '../theme/app_theme.dart';
+import '../localization/naseh_localizations.dart';
 
 /// Icon and label on one side, the value on the other, with a chevron when
 /// the row can be changed.
@@ -35,7 +36,10 @@ class DetailRow extends StatelessWidget {
           children: [
             LucideIcon(icon, size: 18, color: palette.subtle),
             const SizedBox(width: 10),
-            Text(label, style: NasehType.body.copyWith(color: palette.muted)),
+            NasehText(
+              label,
+              style: NasehType.body.copyWith(color: palette.muted),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

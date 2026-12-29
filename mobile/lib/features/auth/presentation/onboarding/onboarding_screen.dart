@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/naseh_button.dart';
 import 'onboarding_illustrations.dart';
+import '../../../../core/localization/app_language.dart';
 
 class _Slide {
   const _Slide(this.picture, this.title, this.body);
@@ -101,7 +102,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               const SizedBox(height: 20),
               NasehButton(
-                label: last ? 'يلا نبدأ' : 'التالي',
+                label: last
+                    ? tr('يلا نبدأ', 'Let\'s start')
+                    : tr('التالي', 'Next'),
                 icon: last
                     ? null
                     : Directionality.of(context) == TextDirection.rtl

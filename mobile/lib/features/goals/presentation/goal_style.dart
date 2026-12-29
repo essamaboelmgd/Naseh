@@ -1,8 +1,8 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/goal_models.dart';
@@ -45,51 +45,63 @@ Color goalBarColor(Goal goal) => goal.status == GoalStatus.behind
     ? NasehColors.accent500
     : NasehColors.brand500;
 
-final _month = DateFormat('MMMM y', 'ar_EG');
-final _day = DateFormat('d MMMM', 'ar_EG');
+String monthYear(DateTime date) => formatPattern('MMMM y', date);
 
-String monthYear(DateTime date) => _month.format(date);
-
-String dayMonth(DateTime date) => _day.format(date.toLocal());
+String dayMonth(DateTime date) => formatPattern('d MMMM', date.toLocal());
 
 /// "شهر", "شهرين", "3 شهور" or "12 شهر".
 String monthCount(int months) => switch (months) {
-  1 => 'شهر',
-  2 => 'شهرين',
-  <= 10 => '${formatCount(months)} شهور',
-  _ => '${formatCount(months)} شهر',
+  1 => tr('شهر', '1 month'),
+  2 => tr('شهرين', '2 months'),
+  <= 10 => tr('${formatCount(months)} شهور', '$months months'),
+  _ => tr('${formatCount(months)} شهر', '$months months'),
 };
 
 /// "هدف واحد", "هدفين", "3 أهداف" or "12 هدف".
 String goalCount(int goals) => switch (goals) {
-  1 => 'هدف واحد',
-  2 => 'هدفين',
-  <= 10 => '${formatCount(goals)} أهداف',
-  _ => '${formatCount(goals)} هدف',
+  1 => tr('هدف واحد', '1 goal'),
+  2 => tr('هدفين', '2 goals'),
+  <= 10 => tr('${formatCount(goals)} أهداف', '$goals goals'),
+  _ => tr('${formatCount(goals)} هدف', '$goals goals'),
 };
 
 /// One line under a goal's bar: what to set aside, or why it is late.
 String goalHint(Goal goal) {
-  if (goal.isDone) return 'الهدف اتحقق';
+  if (goal.isDone) return tr('الهدف اتحقق', 'Goal reached');
   final monthly = goal.monthlyContribution;
   final shortfall = goal.shortfall ?? 0;
   if (goal.deadline != null && shortfall > 0) {
-    return 'زوّد ${formatAmount(shortfall)} في الشهر علشان توصل في الميعاد';
+    return tr(
+      'زوّد ${formatAmount(shortfall)} في الشهر علشان توصل في الميعاد',
+      'Add ${formatAmount(shortfall)} a month to reach your goal on time',
+    );
   }
   if (monthly > 0 && goal.deadline != null) {
-    return 'حوّل ${formatAmount(monthly)} كل شهر وتوصل في الميعاد';
+    return tr(
+      'حوّل ${formatAmount(monthly)} كل شهر وتوصل في الميعاد',
+      'Save ${formatAmount(monthly)} a month to reach your goal on time',
+    );
   }
   if (monthly > 0 && goal.etaDate != null) {
-    return 'حوّل ${formatAmount(monthly)} كل شهر وتوصل ${monthYear(goal.etaDate!)}';
+    return tr(
+      'حوّل ${formatAmount(monthly)} كل شهر وتوصل ${monthYear(goal.etaDate!)}',
+      'Save ${formatAmount(monthly)} a month to reach your goal by ${monthYear(goal.etaDate!)}',
+    );
   }
-  return 'حدّد مبلغ شهري علشان نعرف هتوصل إمتى';
+  return tr(
+    'حدّد مبلغ شهري علشان نعرف هتوصل إمتى',
+    'Set a monthly amount to see when you will reach your goal',
+  );
 }
 
 /// "3 شهور مصاريف · مارس 2027", or the note and deadline of a custom goal.
 String goalSubtitle(Goal goal, {int? emergencyMonths}) {
   final parts = [
     if (goal.isEmergency && emergencyMonths != null)
-      '${monthCount(emergencyMonths)} مصاريف'
+      tr(
+        '${monthCount(emergencyMonths)} مصاريف',
+        '${monthCount(emergencyMonths)} of expenses',
+      )
     else if (goal.note != null && goal.note!.isNotEmpty)
       goal.note!,
     if (goal.deadline != null) monthYear(goal.deadline!),

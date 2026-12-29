@@ -1,3 +1,4 @@
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
 import '../../finance/data/finance_models.dart';
@@ -124,28 +125,49 @@ final _last4 = RegExp(r'^\d{4}$');
 AccountErrors validateAccount(AccountForm form) {
   final errors = <AccountField, String>{};
   if (form.name.trim().length < 2) {
-    errors[AccountField.name] = 'اكتب اسم للحساب.';
+    errors[AccountField.name] = tr(
+      'اكتب اسم للحساب.',
+      'Enter an account name.',
+    );
   }
   if (form.last4.isNotEmpty && !_last4.hasMatch(form.last4)) {
-    errors[AccountField.last4] = 'آخر 4 أرقام بس.';
+    errors[AccountField.last4] = tr(
+      'آخر 4 أرقام بس.',
+      'Enter the last 4 digits only.',
+    );
   }
   if (form.openingPiastres == null) {
-    errors[AccountField.openingBalance] = 'اكتب رقم صحيح.';
+    errors[AccountField.openingBalance] = tr(
+      'اكتب رقم صحيح.',
+      'Enter a valid number.',
+    );
   }
   if (form.isCard &&
       form.creditLimit.trim().isNotEmpty &&
       parsePiastres(form.creditLimit) == null) {
-    errors[AccountField.creditLimit] = 'اكتب الحد الائتماني رقم.';
+    errors[AccountField.creditLimit] = tr(
+      'اكتب الحد الائتماني رقم.',
+      'Enter the credit limit as a number.',
+    );
   }
   if (form.isCard) {
     if (!_validOptional(form.statementDay, maxCardDay)) {
-      errors[AccountField.statementDay] = 'يوم من 1 لـ $maxCardDay.';
+      errors[AccountField.statementDay] = tr(
+        'يوم من 1 لـ $maxCardDay.',
+        'Enter a day from 1 to $maxCardDay.',
+      );
     }
     if (!_validOptional(form.dueDay, maxCardDay)) {
-      errors[AccountField.dueDay] = 'يوم من 1 لـ $maxCardDay.';
+      errors[AccountField.dueDay] = tr(
+        'يوم من 1 لـ $maxCardDay.',
+        'Enter a day from 1 to $maxCardDay.',
+      );
     }
     if (!_validOptional(form.minPaymentPercent, 100)) {
-      errors[AccountField.minPaymentPercent] = 'نسبة من 1 لـ 100.';
+      errors[AccountField.minPaymentPercent] = tr(
+        'نسبة من 1 لـ 100.',
+        'Enter a percentage from 1 to 100.',
+      );
     }
   }
   return errors;

@@ -13,6 +13,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../data/family_repository.dart';
+import '../../../core/localization/app_language.dart';
 
 enum FamilyEditMode { create, edit, join }
 
@@ -123,9 +124,12 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(switch (widget.mode) {
-            FamilyEditMode.create => 'عيلة جديدة',
-            FamilyEditMode.edit => 'تعديل ميزانية العيلة',
-            FamilyEditMode.join => 'انضم للعيلة',
+            FamilyEditMode.create => tr('عيلة جديدة', 'New family'),
+            FamilyEditMode.edit => tr(
+              'تعديل ميزانية العيلة',
+              'Edit family budget',
+            ),
+            FamilyEditMode.join => tr('انضم للعيلة', 'Join family'),
           }, style: NasehType.h2),
           const SizedBox(height: 16),
           if (joining)
@@ -138,7 +142,7 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
               validator: (v) =>
                   RegExp(r'^[a-f0-9]{64}$').hasMatch(v?.trim() ?? '')
                   ? null
-                  : 'اكتب كود دعوة صحيح.',
+                  : tr('اكتب كود دعوة صحيح.', 'Enter a valid invite code.'),
             )
           else ...[
             TextFormField(
@@ -148,7 +152,10 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
                 labelText: nasehTranslate(context, 'اسم العيلة'),
               ),
               validator: (v) => (v?.trim().length ?? 0) < 2
-                  ? 'اكتب اسم من حرفين على الأقل.'
+                  ? tr(
+                      'اكتب اسم من حرفين على الأقل.',
+                      'Enter a name with at least two characters.',
+                    )
                   : null,
             ),
             TextFormField(
@@ -159,8 +166,9 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
               decoration: InputDecoration(
                 labelText: nasehTranslate(context, 'الميزانية الشهرية'),
               ),
-              validator: (v) =>
-                  parsePiastres(v ?? '') == null ? 'اكتب ميزانية صحيحة.' : null,
+              validator: (v) => parsePiastres(v ?? '') == null
+                  ? tr('اكتب ميزانية صحيحة.', 'Enter a valid budget.')
+                  : null,
             ),
             if (widget.mode == FamilyEditMode.create) ...[
               const SizedBox(height: 12),
@@ -196,7 +204,7 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
           ],
           const SizedBox(height: 20),
           NasehButton(
-            label: joining ? 'انضم' : 'احفظ',
+            label: joining ? tr('انضم', 'Join') : tr('احفظ', 'Save'),
             loading: _busy,
             onPressed: _save,
           ),
@@ -257,7 +265,10 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
     final confirmed = await showNasehConfirm(
       context,
       title: 'تشيل العضو؟',
-      message: 'هيتم إزالة ${member.name} من العيلة.',
+      message: tr(
+        'هيتم إزالة ${member.name} من العيلة.',
+        '${member.name} will be removed from the family.',
+      ),
       confirmLabel: 'شيل العضو',
     );
     if (!mounted || !confirmed) return;
@@ -269,11 +280,21 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
   Future<void> _exit(bool owner) async {
     final confirmed = await showNasehConfirm(
       context,
-      title: owner ? 'تمسح العيلة؟' : 'تسيب العيلة؟',
+      title: owner
+          ? tr('تمسح العيلة؟', 'Delete this family?')
+          : tr('تسيب العيلة؟', 'Leave this family?'),
       message: owner
-          ? 'هيتم حذف ميزانية العيلة وإزالة كل الأعضاء.'
-          : 'مصروفاتك هتتوقف عن المشاركة مع العيلة.',
-      confirmLabel: owner ? 'امسح العيلة' : 'سيب العيلة',
+          ? tr(
+              'هيتم حذف ميزانية العيلة وإزالة كل الأعضاء.',
+              'The family budget and all members will be removed.',
+            )
+          : tr(
+              'مصروفاتك هتتوقف عن المشاركة مع العيلة.',
+              'Your expenses will no longer be shared with the family.',
+            ),
+      confirmLabel: owner
+          ? tr('امسح العيلة', 'Delete family')
+          : tr('سيب العيلة', 'Leave family'),
     );
     if (!mounted || !confirmed) return;
     final repo = ref.read(familyRepositoryProvider);
@@ -307,8 +328,14 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
         ),
         Text(
           family.memberLimit == null
-              ? 'الأعضاء · ${family.members.length}'
-              : 'الأعضاء · ${family.members.length} من ${family.memberLimit}',
+              ? tr(
+                  'الأعضاء · ${family.members.length}',
+                  'Members · ${family.members.length}',
+                )
+              : tr(
+                  'الأعضاء · ${family.members.length} من ${family.memberLimit}',
+                  'Members · ${family.members.length} of ${family.memberLimit}',
+                ),
           style: NasehType.bodyStrong,
         ),
         for (final member in family.members)
@@ -316,7 +343,7 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
             children: [
               Expanded(
                 child: Text(
-                  '${member.name}${member.isMe ? ' (أنت)' : ''}',
+                  '${member.name}${member.isMe ? tr(' (أنت)', ' (you)') : ''}',
                   style: NasehType.body,
                 ),
               ),
@@ -349,7 +376,9 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
             style: TextStyle(color: context.tone(NasehColors.danger600)),
           ),
         NasehButton(
-          label: family.owner ? 'امسح العيلة' : 'سيب العيلة',
+          label: family.owner
+              ? tr('امسح العيلة', 'Delete family')
+              : tr('سيب العيلة', 'Leave family'),
           variant: NasehButtonVariant.danger,
           loading: _busy,
           onPressed: () => _exit(family.owner),
@@ -413,11 +442,19 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
         const SizedBox(height: 12),
         SelectableText(invite.code, textDirection: TextDirection.ltr),
         Text(
-          'ينتهي في ${formatDate(invite.expiresAt)} · ${formatTime(invite.expiresAt)}',
+          tr(
+            'ينتهي في ${formatDate(invite.expiresAt)} · ${formatTime(invite.expiresAt)}',
+            'Expires ${formatDate(invite.expiresAt)} · ${formatTime(invite.expiresAt)}',
+          ),
           style: NasehType.caption,
         ),
         const SizedBox(height: 8),
-        NasehButton(label: _copied ? 'اتنسخ' : 'انسخ الكود', onPressed: _copy),
+        NasehButton(
+          label: _copied
+              ? tr('اتنسخ', 'Copied')
+              : tr('انسخ الكود', 'Copy code'),
+          onPressed: _copy,
+        ),
       ],
       if (_error != null)
         Text(
@@ -426,7 +463,9 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
         ),
       const SizedBox(height: 12),
       NasehButton(
-        label: _invite == null ? 'اعمل كود دعوة' : 'اعمل كود جديد',
+        label: _invite == null
+            ? tr('اعمل كود دعوة', 'Create invite code')
+            : tr('اعمل كود جديد', 'Create new code'),
         loading: _busy,
         onPressed: _generate,
       ),
@@ -451,7 +490,10 @@ class _ExpensesSheet extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
-              expense.title ?? (expense.type == 'REFUND' ? 'استرداد' : 'مصروف'),
+              expense.title ??
+                  (expense.type == 'REFUND'
+                      ? tr('استرداد', 'Refund')
+                      : tr('مصروف', 'Expense')),
             ),
             subtitle: Text(
               [

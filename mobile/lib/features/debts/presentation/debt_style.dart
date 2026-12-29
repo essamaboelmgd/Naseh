@@ -3,16 +3,17 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/theme/naseh_design.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/debt_models.dart';
 import '../../recurring/application/due_label.dart';
 
-const debtStatusLabels = {
-  DebtStatus.open: 'مفتوح',
-  DebtStatus.partial: 'اتدفع جزء',
-  DebtStatus.settled: 'اتسدد',
-  DebtStatus.overdue: 'متأخر',
+Map<DebtStatus, String> get debtStatusLabels => {
+  DebtStatus.open: tr('مفتوح', 'Open'),
+  DebtStatus.partial: tr('اتدفع جزء', 'Partially paid'),
+  DebtStatus.settled: tr('اتسدد', 'Settled'),
+  DebtStatus.overdue: tr('متأخر', 'Overdue'),
 };
 
 /// Money owed to the user reads green, money the user owes reads red.
@@ -32,21 +33,21 @@ Color debtStatusColor(DebtStatus status) => switch (status) {
 String debtDueText(Debt debt) {
   if (debt.isSettled) return debtStatusLabels[DebtStatus.settled]!;
   final days = debt.daysUntilDue;
-  return days == null ? 'من غير ميعاد' : dueLabel(days);
+  return days == null ? tr('من غير ميعاد', 'No due date') : dueLabel(days);
 }
 
 /// What the person owes the user, or what the user owes them, in words.
 String debtDirectionPhrase(DebtDirection direction) => switch (direction) {
-  DebtDirection.lent => 'ليك عنده',
-  DebtDirection.borrowed => 'عليك ليه',
+  DebtDirection.lent => tr('ليك عنده', 'They owe you'),
+  DebtDirection.borrowed => tr('عليك ليه', 'You owe them'),
 };
 
 String statementEntryLabel(StatementEntry entry) =>
     switch ((entry.kind, entry.direction)) {
-      (StatementKind.debt, DebtDirection.lent) => 'سلفة',
-      (StatementKind.debt, DebtDirection.borrowed) => 'استلفت',
-      (StatementKind.payment, DebtDirection.lent) => 'رجّع',
-      (StatementKind.payment, DebtDirection.borrowed) => 'سدّدت',
+      (StatementKind.debt, DebtDirection.lent) => tr('سلفة', 'Loan'),
+      (StatementKind.debt, DebtDirection.borrowed) => tr('استلفت', 'Borrowed'),
+      (StatementKind.payment, DebtDirection.lent) => tr('رجّع', 'Repaid'),
+      (StatementKind.payment, DebtDirection.borrowed) => tr('سدّدت', 'Paid'),
     };
 
 /// Whether a statement line raises what the other person owes the user.
@@ -75,7 +76,7 @@ class PersonAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final first = name.trim().isEmpty ? null : name.trim().runes.first;
-    final letter = first == null ? '؟' : String.fromCharCode(first);
+    final letter = first == null ? tr('؟', '?') : String.fromCharCode(first);
     return Container(
       width: size,
       height: size,
@@ -97,8 +98,8 @@ class PersonAvatar extends StatelessWidget {
 
 /// "3 ديون" style counts.
 String debtCount(int count) => switch (count) {
-  1 => 'دين واحد',
-  2 => 'دينين',
-  <= 10 => '${formatCount(count)} ديون',
-  _ => '${formatCount(count)} دين',
+  1 => tr('دين واحد', '1 debt'),
+  2 => tr('دينين', '2 debts'),
+  <= 10 => tr('${formatCount(count)} ديون', '$count debts'),
+  _ => tr('${formatCount(count)} دين', '$count debts'),
 };

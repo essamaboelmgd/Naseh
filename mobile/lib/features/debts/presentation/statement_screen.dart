@@ -3,10 +3,10 @@ import '../../../core/localization/naseh_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/naseh_design.dart';
@@ -20,9 +20,6 @@ import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../soon/coming_soon_screen.dart';
 import 'debt_style.dart';
-
-final _short = DateFormat('dd/MM', 'ar_EG');
-final _long = DateFormat('d MMMM y', 'ar_EG');
 
 /// The statement of an account with one person, laid out as the sheet that
 /// gets shared with them.
@@ -126,14 +123,21 @@ class _Document extends StatelessWidget {
             children: [
               const LogoMark(size: 28),
               Expanded(
-                child: Text('كشف حساب · ${person.name}', style: NasehType.h3),
+                child: Text(
+                  tr('كشف حساب · ${person.name}', 'Statement · ${person.name}'),
+                  style: NasehType.h3,
+                ),
               ),
             ],
           ),
           if (entries.isNotEmpty)
             Text(
-              'من ${_long.format(entries.first.date.toLocal())} '
-              'لـ ${_long.format(entries.last.date.toLocal())} · اتعمل بـ ناصح',
+              tr(
+                'من ${formatPattern('d MMMM y', entries.first.date.toLocal())} '
+                    'لـ ${formatPattern('d MMMM y', entries.last.date.toLocal())} · اتعمل بـ ناصح',
+                'From ${formatPattern('d MMMM y', entries.first.date.toLocal())} '
+                    'to ${formatPattern('d MMMM y', entries.last.date.toLocal())} · Made with Naseh',
+              ),
               style: NasehType.caption.copyWith(
                 color: NasehPalette.of(context).muted,
               ),
@@ -152,11 +156,18 @@ class _Document extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  balance == 0
-                      ? 'خلصتوا حسابكم'
-                      : balance > 0
-                      ? 'الصافي: ${person.name} عليه'
-                      : 'الصافي: عليك لـ${person.name}',
+                  tr(
+                    balance == 0
+                        ? tr('خلصتوا حسابكم', 'Settled')
+                        : balance > 0
+                        ? 'الصافي: ${person.name} عليه'
+                        : 'الصافي: عليك لـ${person.name}',
+                    balance == 0
+                        ? 'You are all settled'
+                        : balance > 0
+                        ? '${person.name} owes you'
+                        : 'You owe ${person.name}',
+                  ),
                   style: NasehType.bodyStrong,
                 ),
               ),
@@ -199,7 +210,7 @@ class _Line extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            '${_short.format(entry.date.toLocal())} · '
+            '${formatPattern('dd/MM', entry.date.toLocal())} · '
             '${statementEntryLabel(entry)}',
             style: NasehType.caption.copyWith(color: ink),
           ),

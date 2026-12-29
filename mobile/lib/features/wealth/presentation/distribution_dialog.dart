@@ -11,6 +11,7 @@ import '../../finance/application/wealth_actions.dart';
 import '../../finance/data/wealth_models.dart';
 import '../application/holding_form.dart';
 import 'trade_account_field.dart';
+import '../../../core/localization/app_language.dart';
 
 Future<void> showDistributionDialog(
   BuildContext context,
@@ -69,7 +70,12 @@ class _DistributionDialogState extends ConsumerState<_DistributionDialog> {
         : parsePiastres(_amount.text);
     final value = _fund ? parseCost(_value.text) : null;
     if ((!widget.voided && amount == null) || (_fund && value == null)) {
-      setState(() => _error = 'راجع المبلغ والقيمة الحالية.');
+      setState(
+        () => _error = tr(
+          'راجع المبلغ والقيمة الحالية.',
+          'Check the amount and current value.',
+        ),
+      );
       return;
     }
     setState(() {
@@ -110,12 +116,12 @@ class _DistributionDialogState extends ConsumerState<_DistributionDialog> {
   Widget build(BuildContext context) => AlertDialog(
     title: NasehText(
       widget.redeem
-          ? 'استرداد أصل الشهادة'
+          ? tr('استرداد أصل الشهادة', 'Redeem certificate principal')
           : widget.voided
-          ? 'إلغاء العائد'
+          ? tr('إلغاء العائد', 'Void distribution')
           : widget.editing != null
-          ? 'تعديل العائد'
-          : 'تسجيل عائد فعلي',
+          ? tr('تعديل العائد', 'Correct distribution')
+          : tr('تسجيل عائد فعلي', 'Record actual distribution'),
     ),
     content: SingleChildScrollView(
       child: Column(
@@ -139,7 +145,9 @@ class _DistributionDialogState extends ConsumerState<_DistributionDialog> {
               decoration: InputDecoration(
                 labelText: nasehTranslate(
                   context,
-                  widget.redeem ? 'أصل المبلغ المسترد' : 'العائد الفعلي',
+                  widget.redeem
+                      ? tr('أصل المبلغ المسترد', 'Returned principal')
+                      : tr('العائد الفعلي', 'Actual distribution'),
                 ),
               ),
             ),

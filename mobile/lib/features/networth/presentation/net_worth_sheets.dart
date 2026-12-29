@@ -16,13 +16,14 @@ import '../../goals/presentation/goal_style.dart' show dayMonth;
 import '../../wealth/presentation/holding_sheet.dart';
 import '../../wealth/presentation/wealth_style.dart';
 import '../../wealth/presentation/wealth_widgets.dart';
+import '../../../core/localization/app_language.dart';
 
-const _rangeLabels = {
-  NetWorthRange.month: 'شهر',
-  NetWorthRange.quarter: '3 شهور',
-  NetWorthRange.half: '6 شهور',
-  NetWorthRange.year: 'سنة',
-  NetWorthRange.all: 'الكل',
+Map<NetWorthRange, String> get _rangeLabels => {
+  NetWorthRange.month: tr('شهر', 'Month'),
+  NetWorthRange.quarter: tr('3 شهور', '3 months'),
+  NetWorthRange.half: tr('6 شهور', '6 months'),
+  NetWorthRange.year: tr('سنة', 'Year'),
+  NetWorthRange.all: tr('الكل', 'All'),
 };
 
 Future<void> showRangeSheet(BuildContext context) => showModalBottomSheet<void>(
@@ -87,10 +88,10 @@ Future<void> showLiabilitiesSheet(
 );
 
 String _liabilityKind(LiabilityKind kind) => switch (kind) {
-  LiabilityKind.creditCard => 'كارت ائتمان',
-  LiabilityKind.overdraft => 'رصيد بالسالب',
-  LiabilityKind.debt => 'دين',
-  LiabilityKind.installment => 'أقساط',
+  LiabilityKind.creditCard => tr('كارت ائتمان', 'Credit card'),
+  LiabilityKind.overdraft => tr('رصيد بالسالب', 'Overdrawn balance'),
+  LiabilityKind.debt => tr('دين', 'Debt'),
+  LiabilityKind.installment => tr('أقساط', 'Installments'),
 };
 
 String _liabilityDetail(Liability item) {
@@ -100,9 +101,17 @@ String _liabilityDetail(Liability item) {
     if (item.last4 != null) '*** ${item.last4}',
     if (item.personName != null) item.personName!,
     if (item.paidCount != null && item.totalCount != null)
-      'دفعت ${item.paidCount} من ${item.totalCount}',
-    if (remaining != null) 'فاضل ${installmentCount(remaining)}',
-    if (item.dueDate != null) 'ميعاده ${dayMonth(item.dueDate!)}',
+      tr(
+        'دفعت ${item.paidCount} من ${item.totalCount}',
+        'Paid ${item.paidCount} of ${item.totalCount}',
+      ),
+    if (remaining != null)
+      tr(
+        'فاضل ${installmentCount(remaining)}',
+        '${installmentCount(remaining)} left',
+      ),
+    if (item.dueDate != null)
+      tr('ميعاده ${dayMonth(item.dueDate!)}', 'due ${dayMonth(item.dueDate!)}'),
   ].join(' · ');
 }
 
@@ -124,7 +133,10 @@ class _LiabilitiesSheet extends StatelessWidget {
       children: [
         SheetHeader(
           title: 'عليك',
-          subtitle: 'الإجمالي ${formatMoney(total, currency: currency)}',
+          subtitle: tr(
+            'الإجمالي ${formatMoney(total, currency: currency)}',
+            'Total ${formatMoney(total, currency: currency)}',
+          ),
           onClose: () => Navigator.pop(context),
         ),
         Flexible(

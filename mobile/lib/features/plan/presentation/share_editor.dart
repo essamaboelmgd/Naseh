@@ -8,6 +8,7 @@ import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../application/plan_form.dart';
+import '../../../core/localization/app_language.dart';
 
 const _step = 5;
 
@@ -94,7 +95,10 @@ class _ShareEditorRowState extends State<ShareEditorRow> {
           ),
         ),
         PlanStepButton(
-          label: 'قلّل ${widget.title}',
+          label: tr(
+            'قلّل ${widget.title}',
+            'Decrease ${nasehTranslate(context, widget.title)}',
+          ),
           onTap: widget.value == 0 ? null : () => _nudge(-_step),
         ),
         SizedBox(
@@ -121,7 +125,10 @@ class _ShareEditorRowState extends State<ShareEditorRow> {
         ),
         PlanStepButton(
           icon: Lucide.plus,
-          label: 'زوّد ${widget.title}',
+          label: tr(
+            'زوّد ${widget.title}',
+            'Increase ${nasehTranslate(context, widget.title)}',
+          ),
           onTap: widget.value >= fullShare ? null : () => _nudge(_step),
         ),
       ],
@@ -191,17 +198,26 @@ class ShareTotal extends StatelessWidget {
       ShareState.complete => (
         context.tone(NasehColors.brand600),
         NasehPalette.of(context).brandSoft,
-        'المجموع ${formatPercent(draft.total)}، تمام كده',
+        tr(
+          'المجموع ${formatPercent(draft.total)}، تمام كده',
+          'Total ${formatPercent(draft.total)}, all set',
+        ),
       ),
       ShareState.short => (
         context.tone(NasehColors.warning700),
         context.tone(NasehColors.warning50),
-        'المجموع ${formatPercent(draft.total)}: فاضل ${formatPercent(draft.gap)} توزّعهم',
+        tr(
+          'المجموع ${formatPercent(draft.total)}: فاضل ${formatPercent(draft.gap)} توزّعهم',
+          'Total ${formatPercent(draft.total)}: ${formatPercent(draft.gap)} left to share out',
+        ),
       ),
       ShareState.over => (
         context.tone(NasehColors.danger600),
         context.tone(NasehColors.danger50),
-        'المجموع ${formatPercent(draft.total)}: زيادة ${formatPercent(draft.gap)}، قلّل حاجة',
+        tr(
+          'المجموع ${formatPercent(draft.total)}: زيادة ${formatPercent(draft.gap)}، قلّل حاجة',
+          'Total ${formatPercent(draft.total)}: ${formatPercent(draft.gap)} too much, lower one',
+        ),
       ),
     };
     final brightText =
@@ -238,7 +254,7 @@ class ShareTotal extends StatelessWidget {
                   foregroundColor: color,
                   visualDensity: VisualDensity.compact,
                 ),
-                child: NasehText(fillLabel ?? 'كمّل'),
+                child: NasehText(fillLabel ?? tr('كمّل', 'Fill')),
               ),
           ],
         ),

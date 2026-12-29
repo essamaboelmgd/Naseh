@@ -1,6 +1,7 @@
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
 import '../../finance/data/finance_models.dart';
+import '../../../core/localization/app_language.dart';
 
 enum RecordType {
   expense(TransactionType.expense),
@@ -127,25 +128,40 @@ class RecordForm {
 RecordErrors validateRecord(RecordForm form, {required bool needsToAmount}) {
   final errors = <RecordField, String>{};
   if (parsePiastres(form.amount) == null) {
-    errors[RecordField.amount] = 'اكتب مبلغ أكبر من صفر.';
+    errors[RecordField.amount] = tr(
+      'اكتب مبلغ أكبر من صفر.',
+      'Enter an amount greater than zero.',
+    );
   }
   if (form.accountId.isEmpty) {
-    errors[RecordField.account] = 'اختار الحساب.';
+    errors[RecordField.account] = tr('اختار الحساب.', 'Select an account.');
   }
   if (form.isTransfer) {
     if (form.toAccountId.isEmpty) {
-      errors[RecordField.toAccount] = 'اختار الحساب اللي هتحوّل له.';
+      errors[RecordField.toAccount] = tr(
+        'اختار الحساب اللي هتحوّل له.',
+        'Choose the account to transfer to.',
+      );
     } else if (form.toAccountId == form.accountId) {
-      errors[RecordField.toAccount] = 'اختار حسابين مختلفين.';
+      errors[RecordField.toAccount] = tr(
+        'اختار حسابين مختلفين.',
+        'Choose two different accounts.',
+      );
     }
     if (needsToAmount && parsePiastres(form.toAmount) == null) {
-      errors[RecordField.toAmount] = 'اكتب المبلغ اللي وصل بالعملة التانية.';
+      errors[RecordField.toAmount] = tr(
+        'اكتب المبلغ اللي وصل بالعملة التانية.',
+        'Enter the amount received in the other currency.',
+      );
     }
     if (form.feePiastres == null) {
-      errors[RecordField.fee] = 'الرسوم لازم تكون رقم.';
+      errors[RecordField.fee] = tr(
+        'الرسوم لازم تكون رقم.',
+        'The fee must be a number.',
+      );
     }
   } else if (form.categoryId.isEmpty) {
-    errors[RecordField.category] = 'اختار فئة.';
+    errors[RecordField.category] = tr('اختار فئة.', 'Choose a category.');
   }
   return errors;
 }

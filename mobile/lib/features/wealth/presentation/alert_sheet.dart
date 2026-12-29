@@ -12,18 +12,26 @@ import '../../record/presentation/record_fields.dart';
 import '../application/holding_form.dart';
 import 'form_sheet.dart';
 import 'wealth_style.dart';
+import '../../../core/localization/app_language.dart';
 
 /// "عيار 21" or "جنيه دهب" for a gold alert, the symbol for anything else.
 String alertSymbolLabel(PriceKind kind, String symbol) {
   if (kind != PriceKind.gold) return symbol;
-  return symbol == 'POUND' ? 'جنيه دهب' : karatName(int.parse(symbol));
+  return symbol == 'POUND'
+      ? tr('جنيه دهب', 'Gold pound')
+      : karatName(int.parse(symbol));
 }
 
 /// "نبهني لو عيار 21 نزل تحت 3,900", the line the design gives an alert.
 String alertSentence(PriceAlert alert) {
   final subject = alertSymbolLabel(alert.kind, alert.symbol);
-  final move = alert.direction == AlertDirection.below ? 'نزل تحت' : 'طلع فوق';
-  return 'نبهني لو $subject $move ${formatAmount(alert.target)}';
+  final move = alert.direction == AlertDirection.below
+      ? tr('نزل تحت', 'falls below')
+      : tr('طلع فوق', 'rises above');
+  return tr(
+    'نبهني لو $subject $move ${formatAmount(alert.target)}',
+    'Alert me if $subject $move ${formatAmount(alert.target)}',
+  );
 }
 
 /// Adds a price alert, or changes [editing]. [kind] and [symbol] start a new
@@ -124,7 +132,7 @@ class _AlertSheetState extends ConsumerState<AlertSheet> {
       setState(() {
         _saving = false;
         _serverError = error.code == 'CONFLICT'
-            ? 'وصلت للحد الأقصى: ${alertCount(error.details['limit'] as int? ?? 20)}.'
+            ? '${tr('وصلت للحد الأقصى', 'You reached the limit')}: ${alertCount(error.details['limit'] as int? ?? 20)}.'
             : error.message;
       });
     }
@@ -134,9 +142,13 @@ class _AlertSheetState extends ConsumerState<AlertSheet> {
   Widget build(BuildContext context) {
     final gold = _form.kind == PriceKind.gold;
     return FormSheet(
-      title: _editing ? 'تعديل التنبيه' : 'تنبيه سعر',
+      title: _editing
+          ? tr('تعديل التنبيه', 'Edit alert')
+          : tr('تنبيه سعر', 'Price alert'),
       subtitle: 'هننبهك لما السعر يوصل للرقم ده.',
-      submitLabel: _editing ? 'احفظ' : 'ضيف التنبيه',
+      submitLabel: _editing
+          ? tr('احفظ', 'Save')
+          : tr('ضيف التنبيه', 'Add alert'),
       saving: _saving,
       error: _serverError,
       fullHeight: false,
@@ -160,7 +172,9 @@ class _AlertSheetState extends ConsumerState<AlertSheet> {
           )
         else
           LabeledField(
-            label: _form.kind == PriceKind.stock ? 'رمز السهم' : 'رمز العملة',
+            label: _form.kind == PriceKind.stock
+                ? tr('رمز السهم', 'Stock symbol')
+                : tr('رمز العملة', 'Currency symbol'),
             controller: _symbol,
             hint: _form.kind == PriceKind.stock ? 'COMI' : 'BTC',
             maxLength: 12,
@@ -180,7 +194,9 @@ class _AlertSheetState extends ConsumerState<AlertSheet> {
         ),
         const SizedBox(height: 16),
         LabeledField(
-          label: gold ? 'سعر الجرام' : 'السعر',
+          label: gold
+              ? tr('سعر الجرام', 'Price per gram')
+              : tr('السعر', 'Price'),
           controller: _target,
           number: true,
           hint: '0',

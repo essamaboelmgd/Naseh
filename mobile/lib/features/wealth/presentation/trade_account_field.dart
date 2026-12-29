@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../auth/application/session_controller.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../record/presentation/record_fields.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Optional account movement for an asset purchase or sale in EGP.
 class TradeAccountField extends ConsumerWidget {
@@ -35,12 +36,16 @@ class TradeAccountField extends ConsumerWidget {
             ? () => ref.invalidate(accountsProvider)
             : null,
         child: Text(
-          accounts.hasError ? 'أعد تحميل الحسابات' : 'بنحمّل الحسابات…',
+          accounts.hasError
+              ? tr('أعد تحميل الحسابات', 'Reload accounts')
+              : tr('بنحمّل الحسابات…', 'Loading accounts…'),
         ),
       );
     }
     return AccountDropdown(
-      label: buying ? 'اتدفع من حساب' : 'اتقبض على حساب',
+      label: buying
+          ? tr('اتدفع من حساب', 'Paid from account')
+          : tr('اتقبض على حساب', 'Received in account'),
       choices: [
         const AccountChoice(id: '', name: 'سجّل الأصل بس', currency: 'EGP'),
         for (final account in data.accounts)

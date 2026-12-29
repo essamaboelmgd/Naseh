@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../../../core/localization/app_language.dart';
 import '../../finance/data/finance_models.dart';
 
 class DayGroup {
@@ -39,7 +40,7 @@ String dayLabel(DateTime day, {DateTime? now}) {
     today.month,
     today.day,
   ).difference(DateTime.utc(day.year, day.month, day.day)).inDays;
-  if (days == 1) return 'أمس';
-  final date = DateFormat('EEEE d MMMM', 'ar_EG').format(day);
-  return days == 0 ? 'النهارده · $date' : date;
+  if (days == 1) return tr('أمس', 'Yesterday');
+  final date = formatPattern('EEEE d MMMM', day);
+  return days == 0 ? tr('النهارده · $date', 'Today · $date') : date;
 }

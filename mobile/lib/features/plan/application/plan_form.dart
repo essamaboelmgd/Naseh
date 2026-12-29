@@ -1,6 +1,7 @@
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
 import '../../finance/data/plan_models.dart';
+import '../../../core/localization/app_language.dart';
 
 const minSavingsPercent = 1;
 const maxSavingsPercent = 90;
@@ -36,7 +37,10 @@ class PlanForm {
 String? validatePlan(PlanForm form) {
   final income = form.expectedIncome.trim();
   if (income.isNotEmpty && parsePiastres(income) == null) {
-    return 'اكتب دخل صح، أو سيبه فاضي.';
+    return tr(
+      'اكتب دخل صح، أو سيبه فاضي.',
+      'Enter a valid income, or leave it empty.',
+    );
   }
   return null;
 }

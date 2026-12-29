@@ -30,6 +30,7 @@ import '../../subscription/data/subscription_models.dart';
 import '../application/balance_visibility.dart';
 import '../data/settings_export.dart';
 import 'settings_widgets.dart';
+import '../../../core/localization/app_language.dart';
 
 final _biometricStateProvider =
     FutureProvider.autoDispose<(bool available, bool enabled)>((ref) async {
@@ -308,7 +309,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (user.salaryDay != null)
         english
             ? 'Month starts on day ${user.salaryDay}'
-            : 'بداية الشهر يوم ${user.salaryDay}',
+            : tr(
+                'بداية الشهر يوم ${user.salaryDay}',
+                'Month starts on day ${user.salaryDay}',
+              ),
       currency,
     ].join(' · ');
     final themes = {
@@ -565,7 +569,11 @@ class _DeleteConfirmationState extends State<_DeleteConfirmation> {
   String _input = '';
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.english ? 'Delete account?' : 'تمسح حسابك؟'),
+    title: Text(
+      widget.english
+          ? 'Delete account?'
+          : tr('تمسح حسابك؟', 'Delete your account?'),
+    ),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -585,14 +593,14 @@ class _DeleteConfirmationState extends State<_DeleteConfirmation> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context, false),
-        child: Text(widget.english ? 'Cancel' : 'إلغاء'),
+        child: Text(widget.english ? 'Cancel' : tr('إلغاء', 'Cancel')),
       ),
       TextButton(
         onPressed: _input == 'DELETE'
             ? () => Navigator.pop(context, true)
             : null,
         child: Text(
-          widget.english ? 'Delete' : 'امسح',
+          widget.english ? 'Delete' : tr('امسح', 'Delete'),
           style: TextStyle(color: context.tone(NasehColors.danger600)),
         ),
       ),

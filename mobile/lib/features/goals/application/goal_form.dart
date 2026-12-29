@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
 import '../../finance/data/goal_models.dart';
+import '../../../core/localization/app_language.dart';
 
 enum GoalField { name, target, monthly }
 
@@ -74,13 +75,19 @@ class GoalForm {
 GoalErrors validateGoal(GoalForm form) {
   final errors = <GoalField, String>{};
   if (form.name.trim().length < 2) {
-    errors[GoalField.name] = 'اكتب اسم للهدف.';
+    errors[GoalField.name] = tr('اكتب اسم للهدف.', 'Enter a goal name.');
   }
   if (parsePiastres(form.target) == null) {
-    errors[GoalField.target] = 'اكتب مبلغ أكبر من صفر.';
+    errors[GoalField.target] = tr(
+      'اكتب مبلغ أكبر من صفر.',
+      'Enter an amount greater than zero.',
+    );
   }
   if (form.monthly.trim().isNotEmpty && parsePiastres(form.monthly) == null) {
-    errors[GoalField.monthly] = 'اكتب مبلغ صح، أو سيبه فاضي.';
+    errors[GoalField.monthly] = tr(
+      'اكتب مبلغ صح، أو سيبه فاضي.',
+      'Enter a valid amount or leave it blank.',
+    );
   }
   return errors;
 }
@@ -135,7 +142,9 @@ class ContributionForm {
 }
 
 String? validateContribution(ContributionForm form) =>
-    parsePiastres(form.amount) == null ? 'اكتب مبلغ أكبر من صفر.' : null;
+    parsePiastres(form.amount) == null
+    ? tr('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.')
+    : null;
 
 Json toContributionBody(ContributionForm form) => {
   'type': form.type.api,

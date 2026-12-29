@@ -1,4 +1,5 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,8 +103,12 @@ class _Summary extends StatelessWidget {
                   spacing: 2,
                   children: [
                     Text(
-                      '${budget.isOver ? 'عديت الحد بـ' : 'فاضلك'}'
-                      '${budget.archived ? ' · مؤرشفة' : ''}',
+                      tr(
+                        '${budget.isOver ? tr('عديت الحد بـ', 'Over the limit by') : tr('فاضلك', 'Remaining')}'
+                            '${budget.archived ? tr(' · مؤرشفة', ' · Archived') : ''}',
+                        '${budget.isOver ? 'Over budget by' : 'Remaining'}'
+                            '${budget.archived ? ' · Archived' : ''}',
+                      ),
                       style: muted,
                     ),
                     Row(
@@ -142,8 +147,12 @@ class _Summary extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'صرفت ${formatAmount(budget.spent)} من '
-                  '${formatAmount(budget.amount)}',
+                  tr(
+                    'صرفت ${formatAmount(budget.spent)} من '
+                        '${formatAmount(budget.amount)}',
+                    'Spent ${formatAmount(budget.spent)} of '
+                        '${formatAmount(budget.amount)}',
+                  ),
                   style: NasehType.captionMedium.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),
@@ -176,7 +185,9 @@ class _History extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          SectionHeader(title: weekly ? 'بالأسبوع' : 'بالشهر'),
+          SectionHeader(
+            title: weekly ? tr('بالأسبوع', 'Weekly') : tr('بالشهر', 'Monthly'),
+          ),
           BudgetHistoryChart(
             history: detail.history,
             limit: budget.amount,
@@ -192,8 +203,15 @@ class _History extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  'الخط الأحمر = ${formatMoney(budget.amount)} حد كل '
-                  '${weekly ? 'أسبوع' : 'شهر'}',
+                  weekly
+                      ? tr(
+                          'الخط الأحمر = ${formatMoney(budget.amount)} حد كل أسبوع',
+                          'Red line = weekly limit of ${formatMoney(budget.amount)}',
+                        )
+                      : tr(
+                          'الخط الأحمر = ${formatMoney(budget.amount)} حد كل شهر',
+                          'Red line = monthly limit of ${formatMoney(budget.amount)}',
+                        ),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),

@@ -7,6 +7,7 @@ import '../../finance/data/finance_models.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/due_label.dart';
 import '../application/recurring_form.dart';
+import '../../../core/localization/app_language.dart';
 
 const _remindChoices = [0, 1, 2, 3, 5, 7, 14];
 
@@ -60,8 +61,11 @@ Future<int?> showReminderSheet(BuildContext context, {required int selected}) =>
                 })
                   NasehChip(
                     label: days == 0
-                        ? 'يوم الدفع'
-                        : 'قبلها بـ${dayCount(days)}',
+                        ? tr('يوم الدفع', 'Payment day')
+                        : tr(
+                            'قبلها بـ${dayCount(days)}',
+                            '${dayCount(days)} before',
+                          ),
                     selected: days == selected,
                     onTap: () => Navigator.pop(context, days),
                   ),

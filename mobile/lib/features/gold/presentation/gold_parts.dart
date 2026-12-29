@@ -1,4 +1,5 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -35,7 +36,9 @@ class GoldHero extends StatelessWidget {
         spacing: 8,
         children: [
           Text(
-            gold.hasPrice ? 'قيمة دهبك النهارده' : 'قيمة دهبك',
+            gold.hasPrice
+                ? tr('قيمة دهبك النهارده', 'Your gold value today')
+                : tr('قيمة دهبك', 'Gold value'),
             style: NasehType.body.copyWith(color: NasehColors.ink900),
           ),
           Row(
@@ -74,7 +77,10 @@ class GoldHero extends StatelessWidget {
                           color: NasehColors.ink900,
                         ),
                       Text(
-                        '${signedBp(week)} الأسبوع ده',
+                        tr(
+                          '${signedBp(week)} الأسبوع ده',
+                          '${signedBp(week)} this week',
+                        ),
                         textDirection: TextDirection.ltr,
                         style: _pillText,
                       ),
@@ -169,7 +175,10 @@ class GoldPricesPanel extends StatelessWidget {
         if (pound.pricePerPound != null)
           _PriceRow(
             title: 'جنيه دهب',
-            holds: '${plainQuantity(pound.pieces)} جنيه',
+            holds: tr(
+              '${plainQuantity(pound.pieces)} جنيه',
+              '${plainQuantity(pound.pieces)} pounds',
+            ),
             price: pound.pricePerPound,
             change: pound.dayChange,
           ),
@@ -210,9 +219,9 @@ class _PriceRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 1,
               children: [
-                Text(title, style: NasehType.bodyStrong),
+                NasehText(title, style: NasehType.bodyStrong),
                 Text(
-                  'معاك $holds',
+                  tr('معاك $holds', 'You have $holds'),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),
@@ -225,13 +234,18 @@ class _PriceRow extends StatelessWidget {
             spacing: 1,
             children: [
               Text(
-                price == null ? '—' : '${formatAmount(price!)} ج.م',
+                price == null
+                    ? '—'
+                    : tr(
+                        '${formatAmount(price!)} ج.م',
+                        '${formatAmount(price!)} EGP',
+                      ),
                 textDirection: TextDirection.ltr,
                 style: NasehType.bodyStrong,
               ),
               if (move != null && move != 0)
                 Text(
-                  '${move > 0 ? '+' : '−'} ${formatAmount(move.abs())} النهارده',
+                  '${move > 0 ? '+' : '−'} ${formatAmount(move.abs())} ${tr('النهارده', 'today')}',
                   textDirection: TextDirection.ltr,
                   style: NasehType.captionMedium.copyWith(
                     color: move > 0

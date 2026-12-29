@@ -11,6 +11,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'debt_style.dart';
+import '../../../core/localization/app_language.dart';
 
 /// One debt in a list: what it is for, when it is due and what is left.
 class DebtTile extends StatelessWidget {
@@ -80,7 +81,10 @@ class DebtTile extends StatelessWidget {
                 ),
                 if (debt.status == DebtStatus.partial)
                   Text(
-                    'من ${formatAmount(debt.amount)}',
+                    tr(
+                      'من ${formatAmount(debt.amount)}',
+                      'of ${formatAmount(debt.amount)}',
+                    ),
                     style: NasehTextStyles.micro.copyWith(
                       color: NasehPalette.of(context).muted,
                     ),
@@ -217,7 +221,10 @@ class StatementRow extends StatelessWidget {
                     : context.tone(NasehColors.brand600),
               ),
               Text(
-                'الرصيد ${formatAmount(entry.runningBalance)}',
+                tr(
+                  'الرصيد ${formatAmount(entry.runningBalance)}',
+                  'Balance ${formatAmount(entry.runningBalance)}',
+                ),
                 style: NasehType.caption.copyWith(
                   color: NasehPalette.of(context).muted,
                 ),

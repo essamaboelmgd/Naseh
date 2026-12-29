@@ -15,6 +15,7 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/account_form.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Opens the sheet to add an account, or to edit [editing].
 Future<void> showAccountSheet(BuildContext context, {Account? editing}) =>
@@ -171,7 +172,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         child: Column(
           children: [
             SheetHeader(
-              title: editing ? 'تعديل الحساب' : 'حساب جديد',
+              title: editing
+                  ? tr('تعديل الحساب', 'Edit account')
+                  : tr('حساب جديد', 'New account'),
               onClose: () => Navigator.pop(context),
             ),
             Expanded(
@@ -190,12 +193,17 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                   ),
                   const SizedBox(height: 16),
                   LabeledField(
-                    label: editing ? 'الرصيد الافتتاحي' : 'الرصيد دلوقتي',
+                    label: editing
+                        ? tr('الرصيد الافتتاحي', 'Opening balance')
+                        : tr('الرصيد دلوقتي', 'Current balance'),
                     controller: _balance,
                     number: true,
                     hint: '0',
                     helper: _form.isCard
-                        ? 'لو عليك فلوس اكتبها بالسالب.'
+                        ? tr(
+                            'لو عليك فلوس اكتبها بالسالب.',
+                            'Enter a negative amount if you owe money.',
+                          )
                         : null,
                     error: _errors[AccountField.openingBalance],
                   ),
@@ -212,7 +220,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
               child: SubmitButton(
-                label: editing ? 'احفظ' : 'ضيف الحساب',
+                label: editing
+                    ? tr('احفظ', 'Save')
+                    : tr('ضيف الحساب', 'Add account'),
                 loading: _saving,
                 onPressed: _submit,
               ),
@@ -234,7 +244,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         if (choices.isNotEmpty) ...[
           const SizedBox(height: 8),
           _InstitutionDropdown(
-            label: _form.kind == AccountKind.wallet ? 'المحفظة' : 'البنك',
+            label: _form.kind == AccountKind.wallet
+                ? tr('المحفظة', 'Wallet')
+                : tr('البنك', 'Bank'),
             choices: choices,
             selected: _form.institution,
             onChanged: (code) => _pickInstitution(code, choices),

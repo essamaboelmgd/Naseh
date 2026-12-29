@@ -1,10 +1,10 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 
 import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -83,7 +83,12 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       _toBottom();
     } catch (error) {
       if (mounted) {
-        setState(() => _error = 'تعذّر تحميل السجل. ${errorMessage(error)}');
+        setState(
+          () => _error = tr(
+            'تعذّر تحميل السجل. ${errorMessage(error)}',
+            'Could not load the history. ${errorMessage(error)}',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -113,7 +118,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     } catch (error) {
       if (mounted) {
         setState(
-          () => _error = 'تعذّرت معاينة البيانات. ${errorMessage(error)}',
+          () => _error = tr(
+            'تعذّرت معاينة البيانات. ${errorMessage(error)}',
+            'Could not preview the data. ${errorMessage(error)}',
+          ),
         );
       }
       return false;
@@ -135,19 +143,34 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   'هنرسل سؤالك والمحادثة المفتوحة وأسماء الحسابات والفئات وملخصك المالي لمزوّد الذكاء الاصطناعي. البيانات بتتحدث مع كل سؤال.',
                 ),
                 Text(
-                  'الفترة: ${DateFormat('yyyy/MM/dd').format(preview.start.toLocal())} – ${DateFormat('yyyy/MM/dd').format(preview.end.toLocal().subtract(const Duration(days: 1)))}',
+                  tr(
+                    'الفترة: ${formatPattern('yyyy/MM/dd', preview.start.toLocal())} – ${formatPattern('yyyy/MM/dd', preview.end.toLocal().subtract(const Duration(days: 1)))}',
+                    'Period: ${formatPattern('yyyy/MM/dd', preview.start.toLocal())} – ${formatPattern('yyyy/MM/dd', preview.end.toLocal().subtract(const Duration(days: 1)))}',
+                  ),
                 ),
                 Text(
-                  'الدخل: ${formatMoney(preview.income, currency: preview.currency)}',
+                  tr(
+                    'الدخل: ${formatMoney(preview.income, currency: preview.currency)}',
+                    'Income: ${formatMoney(preview.income, currency: preview.currency)}',
+                  ),
                 ),
                 Text(
-                  'المصاريف: ${formatMoney(preview.spending, currency: preview.currency)}',
+                  tr(
+                    'المصاريف: ${formatMoney(preview.spending, currency: preview.currency)}',
+                    'Spending: ${formatMoney(preview.spending, currency: preview.currency)}',
+                  ),
                 ),
                 Text(
-                  'المتاح النهارده: ${formatMoney(preview.availableToday, currency: preview.currency)}',
+                  tr(
+                    'المتاح النهارده: ${formatMoney(preview.availableToday, currency: preview.currency)}',
+                    'Safe to spend today: ${formatMoney(preview.availableToday, currency: preview.currency)}',
+                  ),
                 ),
                 Text(
-                  'المخصص اليومي: ${formatWholeMoney(preview.dailyAllowance, currency: preview.currency)}',
+                  tr(
+                    'المخصص اليومي: ${formatWholeMoney(preview.dailyAllowance, currency: preview.currency)}',
+                    'Daily allowance: ${formatWholeMoney(preview.dailyAllowance, currency: preview.currency)}',
+                  ),
                 ),
                 Text(_safeStatus(preview.status)),
                 CheckboxListTile(
@@ -173,7 +196,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 _remember = remember;
                 Navigator.pop(context, true);
               },
-              child: Text(settings ? 'احفظ الاختيارات' : 'وافق وابعت'),
+              child: Text(
+                settings
+                    ? tr('احفظ الاختيارات', 'Save choices')
+                    : tr('وافق وابعت', 'Consent and send'),
+              ),
             ),
           ],
         ),
@@ -185,10 +212,19 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   }
 
   String _safeStatus(String status) => switch (status) {
-    'OK' => 'حالة المتاح للصرف: تمام',
-    'TODAY_USED' => 'استخدمت المتاح النهارده',
-    'OVER' => 'تجاوزت المتاح للصرف',
-    'NO_INCOME' => 'مفيش دخل مسجل للفترة',
+    'OK' => tr('حالة المتاح للصرف: تمام', 'Safe to spend: on track'),
+    'TODAY_USED' => tr(
+      'استخدمت المتاح النهارده',
+      'You used today’s safe-to-spend amount',
+    ),
+    'OVER' => tr(
+      'تجاوزت المتاح للصرف',
+      'You went over your safe-to-spend amount',
+    ),
+    'NO_INCOME' => tr(
+      'مفيش دخل مسجل للفترة',
+      'No income recorded for this period',
+    ),
     _ => status,
   };
 
@@ -198,7 +234,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     if (ref.read(assistantNeedsPremiumProvider)) {
       setState(() {
         _planLimited = true;
-        _error = 'اسأل ناصح متاح مع بريميوم.';
+        _error = tr(
+          'اسأل ناصح متاح مع بريميوم.',
+          'Ask Naseh is available with Premium.',
+        );
       });
       return;
     }
@@ -233,9 +272,15 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       setState(() {
         _planLimited = error is ApiException && error.isPlanLimit;
         _error = _planLimited
-            ? 'اسأل ناصح متاح مع بريميوم.'
+            ? tr(
+                'اسأل ناصح متاح مع بريميوم.',
+                'Ask Naseh is available with Premium.',
+              )
             : error is ApiException && error.code == 'PROVIDER_DISABLED'
-            ? 'ناصح مش متاح دلوقتي. جرّب تاني بعدين.'
+            ? tr(
+                'ناصح مش متاح دلوقتي. جرّب تاني بعدين.',
+                'Naseh is unavailable right now. Try again later.',
+              )
             : errorMessage(error);
       });
     } finally {

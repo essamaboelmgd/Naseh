@@ -15,6 +15,7 @@ import '../../../core/widgets/naseh_select_field.dart';
 import '../../auth/presentation/phone_sign_in.dart';
 import '../data/governorates.dart';
 import '../data/waitlist_repository.dart';
+import '../../../core/localization/app_language.dart';
 
 const _minNameLength = 2;
 const _inviteLink =
@@ -89,7 +90,10 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
           () => _error =
               error.code == 'VALIDATION_FAILED' &&
                   error.details['field'] == 'phone'
-              ? 'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678'
+              ? tr(
+                  'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678',
+                  'Enter a valid Egyptian mobile number, like 010 1234 5678',
+                )
               : error.message,
         );
       }
@@ -179,8 +183,12 @@ class WaitlistJoined extends StatelessWidget {
   final WaitlistPlace place;
 
   String get _title {
-    if (place.alreadyJoined) return 'إنت مسجل قبل كده';
-    return place.founder ? 'إنت عضو مؤسس' : 'اتسجلت في القايمة';
+    if (place.alreadyJoined) {
+      return tr('إنت مسجل قبل كده', 'You are already on the list');
+    }
+    return place.founder
+        ? tr('إنت عضو مؤسس', 'You are a founding member')
+        : tr('اتسجلت في القايمة', 'You are on the list');
   }
 
   Future<void> _copyInvite(BuildContext context) async {

@@ -1,4 +1,5 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -269,7 +270,10 @@ class _TotalCard extends StatelessWidget {
               if (change != 0)
                 _Glass(
                   icon: change > 0 ? Lucide.arrowUp : Lucide.arrowDown,
-                  label: '${formatSigned(change)} الشهر ده',
+                  label: tr(
+                    '${formatSigned(change)} الشهر ده',
+                    '${formatSigned(change)} this month',
+                  ),
                 ),
             ],
           ),
@@ -281,10 +285,10 @@ class _TotalCard extends StatelessWidget {
 
 /// "4 حسابات", following Arabic number agreement.
 String accountCount(int count) => switch (count) {
-  1 => 'حساب واحد',
-  2 => 'حسابين',
-  >= 3 && <= 10 => '$count حسابات',
-  _ => '$count حساب',
+  1 => tr('حساب واحد', '1 account'),
+  2 => tr('حسابين', '2 accounts'),
+  >= 3 && <= 10 => tr('$count حسابات', '$count accounts'),
+  _ => tr('$count حساب', '$count accounts'),
 };
 
 class _Glass extends StatelessWidget {

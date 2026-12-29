@@ -5,6 +5,7 @@ import '../../../core/network/api_client.dart';
 import '../../finance/data/investment_type_models.dart';
 import '../../finance/data/wealth_models.dart';
 import 'yield_rules.dart';
+import '../../../core/localization/app_language.dart';
 
 enum HoldingField {
   name,
@@ -243,19 +244,31 @@ HoldingErrors validateHolding(HoldingForm form, {bool editing = false}) {
   if (kind == HoldingKind.stock || kind == HoldingKind.crypto) {
     if (!_symbolPattern[kind]!.hasMatch(normalizedSymbol(form.symbol))) {
       errors[HoldingField.symbol] = kind == HoldingKind.stock
-          ? 'اكتب رمز السهم بحروف إنجليزي، زي COMI.'
-          : 'اكتب رمز العملة بحروف إنجليزي، زي BTC.';
+          ? tr(
+              'اكتب رمز السهم بحروف إنجليزي، زي COMI.',
+              'Enter the stock symbol in English letters, like COMI.',
+            )
+          : tr(
+              'اكتب رمز العملة بحروف إنجليزي، زي BTC.',
+              'Enter the coin symbol in English letters, like BTC.',
+            );
     }
   }
   if ((kind.earnsRate || kind.isManual) && form.name.trim().isEmpty) {
-    errors[HoldingField.name] = 'اكتب اسم.';
+    errors[HoldingField.name] = tr('اكتب اسم.', 'Enter a name.');
   }
   if (kind.isTraded) {
     final decimals = quantityDecimals(kind, pound: form.pound);
     if (parseQuantity(form.quantity, decimals: decimals) == null) {
       errors[HoldingField.quantity] = decimals == 0
-          ? 'اكتب عدد صحيح أكبر من صفر.'
-          : 'اكتب كمية أكبر من صفر وأقصاها $decimals ${decimals == 1 ? 'رقم' : 'أرقام'} بعد العلامة.';
+          ? tr(
+              'اكتب عدد صحيح أكبر من صفر.',
+              'Enter a whole number greater than zero.',
+            )
+          : tr(
+              'اكتب كمية أكبر من صفر وأقصاها $decimals ${decimals == 1 ? 'رقم' : 'أرقام'} بعد العلامة.',
+              'Enter a quantity above zero with at most $decimals ${decimals == 1 ? 'digit' : 'digits'} after the point.',
+            );
     }
     final cost = form.cost.trim();
     final costOk = form.costMode == CostMode.total
@@ -263,42 +276,69 @@ HoldingErrors validateHolding(HoldingForm form, {bool editing = false}) {
         : parsePiastres(cost) != null;
     if (!(editing && cost.isEmpty) && !costOk) {
       errors[HoldingField.cost] = form.costMode == CostMode.total
-          ? 'اكتب التكلفة، ممكن تكون صفر.'
-          : 'اكتب سعر الوحدة أكبر من صفر.';
+          ? tr(
+              'اكتب التكلفة، ممكن تكون صفر.',
+              'Enter the cost. It can be zero.',
+            )
+          : tr(
+              'اكتب سعر الوحدة أكبر من صفر.',
+              'Enter a unit price greater than zero.',
+            );
     }
   }
   if (kind.earnsRate) {
     if (parsePiastres(form.principal) == null) {
       errors[HoldingField.principal] = kind == HoldingKind.certificate
-          ? 'اكتب مبلغ الشهادة.'
-          : 'اكتب المبلغ اللي حطيته.';
+          ? tr('اكتب مبلغ الشهادة.', 'Enter the certificate amount.')
+          : tr('اكتب المبلغ اللي حطيته.', 'Enter the amount you put in.');
     }
     if (parseRateBp(form.rate) == null) {
-      errors[HoldingField.rate] = 'اكتب العائد السنوي، زي 27.';
+      errors[HoldingField.rate] = tr(
+        'اكتب العائد السنوي، زي 27.',
+        'Enter the annual rate, for example 27.',
+      );
     }
     if (form.paysToAccount && form.payoutAccountId == null) {
-      errors[HoldingField.payoutAccount] = 'اختار الحساب اللي هيستلم العائد.';
+      errors[HoldingField.payoutAccount] = tr(
+        'اختار الحساب اللي هيستلم العائد.',
+        'Choose the account that receives the return.',
+      );
     }
   }
   if (kind == HoldingKind.yieldProduct && form.startDate == null) {
-    errors[HoldingField.dates] = 'اختار تاريخ البداية.';
+    errors[HoldingField.dates] = tr(
+      'اختار تاريخ البداية.',
+      'Choose the start date.',
+    );
   }
   if (kind == HoldingKind.certificate) {
     final start = form.startDate;
     final end = form.endDate;
     if (start == null || end == null) {
-      errors[HoldingField.dates] = 'اختار تاريخ البداية والنهاية.';
+      errors[HoldingField.dates] = tr(
+        'اختار تاريخ البداية والنهاية.',
+        'Choose the start and end dates.',
+      );
     } else if (!end.isAfter(start)) {
-      errors[HoldingField.dates] = 'النهاية لازم تكون بعد البداية.';
+      errors[HoldingField.dates] = tr(
+        'النهاية لازم تكون بعد البداية.',
+        'The end must be after the start.',
+      );
     }
   }
   if (kind.isManual) {
     if (parsePiastres(form.manualValue) == null) {
-      errors[HoldingField.manualValue] = 'اكتب قيمته دلوقتي.';
+      errors[HoldingField.manualValue] = tr(
+        'اكتب قيمته دلوقتي.',
+        'Enter its current value.',
+      );
     }
     final cost = form.cost.trim();
     if (cost.isNotEmpty && parseCost(cost) == null) {
-      errors[HoldingField.cost] = 'اكتب مبلغ صح، أو سيبه فاضي.';
+      errors[HoldingField.cost] = tr(
+        'اكتب مبلغ صح، أو سيبه فاضي.',
+        'Enter a valid amount or leave it blank.',
+      );
     }
   }
   return errors;
@@ -436,13 +476,16 @@ TradeErrors validateTrade(TradeForm form) {
   final errors = <TradeField, String>{};
   if (parseQuantity(form.quantity, decimals: form.decimals) == null) {
     errors[TradeField.quantity] = form.decimals == 0
-        ? 'اكتب عدد صحيح أكبر من صفر.'
-        : 'اكتب كمية أكبر من صفر.';
+        ? tr(
+            'اكتب عدد صحيح أكبر من صفر.',
+            'Enter a whole number greater than zero.',
+          )
+        : tr('اكتب كمية أكبر من صفر.', 'Enter a quantity greater than zero.');
   }
   if (parsePiastres(form.amount) == null) {
     errors[TradeField.amount] = form.amountMode == CostMode.total
-        ? 'اكتب إجمالي المبلغ.'
-        : 'اكتب سعر الوحدة.';
+        ? tr('اكتب إجمالي المبلغ.', 'Enter the total amount.')
+        : tr('اكتب سعر الوحدة.', 'Enter the unit price.');
   }
   return errors;
 }
@@ -504,9 +547,17 @@ AlertErrors validateAlert(AlertForm form) {
     PriceKind.stock => RegExp(r'^[A-Z0-9.]{1,12}$').hasMatch(symbol),
     PriceKind.crypto => RegExp(r'^[A-Z0-9]{2,10}$').hasMatch(symbol),
   };
-  if (!valid) errors[AlertField.symbol] = 'اكتب رمز صح، زي COMI.';
+  if (!valid) {
+    errors[AlertField.symbol] = tr(
+      'اكتب رمز صح، زي COMI.',
+      'Enter a valid symbol, like COMI.',
+    );
+  }
   if (parsePiastres(form.target) == null) {
-    errors[AlertField.target] = 'اكتب السعر اللي عايز تتنبه عنده.';
+    errors[AlertField.target] = tr(
+      'اكتب السعر اللي عايز تتنبه عنده.',
+      'Enter the price to be alerted at.',
+    );
   }
   return errors;
 }

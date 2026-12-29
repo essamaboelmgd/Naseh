@@ -1,24 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/network/api_client.dart';
 
 enum OrganizerKind {
   task('TASK', 'مهام', 'مهمة'),
   appointment('APPOINTMENT', 'مواعيد', 'موعد');
 
-  const OrganizerKind(this.wire, this.plural, this.singular);
+  const OrganizerKind(this.wire, this._plural, this._singular);
   final String wire;
-  final String plural;
-  final String singular;
+  final String _plural;
+  final String _singular;
+  String get plural => this == OrganizerKind.task
+      ? tr(_plural, 'tasks')
+      : tr(_plural, 'appointments');
+  String get singular => this == OrganizerKind.task
+      ? tr(_singular, 'task')
+      : tr(_singular, 'appointment');
 }
 
 enum OrganizerPriority {
   normal('NORMAL', 'عادي'),
   important('IMPORTANT', 'مهم');
 
-  const OrganizerPriority(this.wire, this.label);
+  const OrganizerPriority(this.wire, this._label);
   final String wire;
-  final String label;
+  final String _label;
+  String get label =>
+      tr(_label, this == OrganizerPriority.normal ? 'Normal' : 'Important');
 }
 
 class OrganizerItem {

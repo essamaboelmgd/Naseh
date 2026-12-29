@@ -15,6 +15,7 @@ import '../../goals/presentation/goal_sheet.dart';
 import '../../goals/presentation/goal_style.dart';
 import '../application/plan_form.dart';
 import 'share_editor.dart';
+import '../../../core/localization/app_language.dart';
 
 /// The emergency fund: saved so far, months covered, or a way to start one,
 /// then how the suggested target is worked out and the months it aims for.
@@ -84,9 +85,12 @@ class _FundProgress extends StatelessWidget {
                       NasehText('صندوق الطوارئ', style: NasehType.bodyStrong),
                       Text(
                         months == null
-                            ? 'مفيش مصاريف نقيس عليها'
-                            : 'بيغطي ${months.toStringAsFixed(months % 1 == 0 ? 0 : 1)} '
-                                  'من ${monthCount(fund.targetMonths)}',
+                            ? tr(
+                                'مفيش مصاريف نقيس عليها',
+                                'There is no spending history to use',
+                              )
+                            : '${tr('بيغطي', 'Covers')} ${months.toStringAsFixed(months % 1 == 0 ? 0 : 1)} '
+                                  '${tr('من ${monthCount(fund.targetMonths)}', 'of ${monthCount(fund.targetMonths)}')}',
                         style: NasehType.caption.copyWith(
                           color: NasehPalette.of(context).muted,
                         ),
@@ -104,7 +108,10 @@ class _FundProgress extends StatelessWidget {
             ),
             if (eta != null)
               Text(
-                'هتكمّله ${monthYear(eta)}',
+                tr(
+                  'هتكمّله ${monthYear(eta)}',
+                  'Complete by ${monthYear(eta)}',
+                ),
                 style: NasehType.caption.copyWith(
                   color: NasehPalette.of(context).muted,
                 ),
@@ -175,9 +182,12 @@ class _EmergencyTarget extends StatelessWidget {
   final ValueChanged<int>? onMonthsChanged;
 
   String get _basis => switch (fund.spendingMonths) {
-    0 => 'مصروفك الشهر ده لحد دلوقتي',
-    1 => 'مصروفك الشهر اللي فات',
-    final months => 'متوسط مصروفك آخر ${monthCount(months)}',
+    0 => tr('مصروفك الشهر ده لحد دلوقتي', 'Your spending so far this month'),
+    1 => tr('مصروفك الشهر اللي فات', 'Your spending last month'),
+    final months => tr(
+      'متوسط مصروفك آخر ${monthCount(months)}',
+      'Your average spending over the last ${monthCount(months)}',
+    ),
   };
 
   @override
@@ -203,12 +213,15 @@ class _EmergencyTarget extends StatelessWidget {
               spacing: 2,
               children: [
                 Text(
-                  'الهدف المقترح: ${formatMoney(fund.recommendedTarget)}',
+                  tr(
+                    'الهدف المقترح: ${formatMoney(fund.recommendedTarget)}',
+                    'Suggested target: ${formatMoney(fund.recommendedTarget)}',
+                  ),
                   style: NasehType.bodyStrong.copyWith(color: palette.ink),
                 ),
                 Text(
-                  '$_basis ${formatMoney(fund.monthlySpending)}، '
-                  'مضروب في ${monthCount(months)}.',
+                  '${tr('$_basis ${formatMoney(fund.monthlySpending)}، ', '$_basis ${formatMoney(fund.monthlySpending)}, ')}'
+                  '${tr('مضروب في ${monthCount(months)}.', 'times ${monthCount(months)}.')}',
                   key: const ValueKey('emergency-formula'),
                   style: NasehType.caption.copyWith(color: palette.muted),
                 ),
@@ -287,27 +300,40 @@ class _TimelineRow extends StatelessWidget {
   final List<String> goalNames;
 
   String get _title => switch (entry.type) {
-    TimelineType.income when entry.status == TimelineStatus.expected =>
+    TimelineType.income when entry.status == TimelineStatus.expected => tr(
       'دخل لسه ما وصلش',
-    TimelineType.income => entry.title ?? 'دخل وصلك',
-    TimelineType.goals => 'تحويش لأهدافك',
-    TimelineType.obligation => entry.title ?? 'فاتورة أو قسط',
-    TimelineType.leftover => 'يفضل لمصاريفك اليومية',
+      'Income not received yet',
+    ),
+    TimelineType.income => entry.title ?? tr('دخل وصلك', 'Income received'),
+    TimelineType.goals => tr('تحويش لأهدافك', 'Saving for your goals'),
+    TimelineType.obligation =>
+      entry.title ?? tr('فاتورة أو قسط', 'Bill or instalment'),
+    TimelineType.leftover => tr(
+      'يفضل لمصاريفك اليومية',
+      'Left for everyday spending',
+    ),
   };
 
   /// One plain line under the title saying what the row means.
   String? get _note => switch (entry.type) {
-    TimelineType.income when entry.status == TimelineStatus.expected =>
+    TimelineType.income when entry.status == TimelineStatus.expected => tr(
       'الجزء اللي مستنيه من دخلك الشهر ده',
+      'The part of your income due this month',
+    ),
     TimelineType.income => null,
     TimelineType.goals =>
-      goalNames.isEmpty ? 'بيتحط على جنب كل شهر' : goalNames.join('، '),
+      goalNames.isEmpty
+          ? tr('بيتحط على جنب كل شهر', 'Set aside each month')
+          : goalNames.join(tr('، ', ', ')),
     TimelineType.obligation => switch (entry.kind) {
-      'SUBSCRIPTION' => 'اشتراك',
-      'INSTALLMENT' => 'قسط',
-      _ => 'فاتورة',
+      'SUBSCRIPTION' => tr('اشتراك', 'Subscription'),
+      'INSTALLMENT' => tr('قسط', 'Installment'),
+      _ => tr('فاتورة', 'Bill'),
     },
-    TimelineType.leftover => 'بعد الفواتير والأهداف، ده اللي تصرف منه',
+    TimelineType.leftover => tr(
+      'بعد الفواتير والأهداف، ده اللي تصرف منه',
+      'After bills and goals, this is what you can spend',
+    ),
   };
 
   LucideIconData get _icon => switch (entry.type) {
@@ -326,7 +352,9 @@ class _TimelineRow extends StatelessWidget {
 
   (String, Color, Color)? get _pill => switch (entry.status) {
     TimelineStatus.done => (
-      entry.type == TimelineType.income ? 'وصل' : 'اتدفع',
+      entry.type == TimelineType.income
+          ? tr('وصل', 'Received')
+          : tr('اتدفع', 'Paid'),
       NasehColors.brand600,
       NasehColors.brand50,
     ),
@@ -462,7 +490,9 @@ class PlanShortcuts extends StatelessWidget {
                   spacing: 12,
                   children: [
                     LucideIcon(icon, size: 20),
-                    Expanded(child: Text(label, style: NasehType.bodyStrong)),
+                    Expanded(
+                      child: NasehText(label, style: NasehType.bodyStrong),
+                    ),
                     LucideIcon(
                       Lucide.chevronLeft,
                       size: 18,

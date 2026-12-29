@@ -11,6 +11,7 @@ import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/recurring_form.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Opens the sheet that pays [item] from an account. True once it was paid.
 Future<bool?> showPaySheet(BuildContext context, Recurring item) =>
@@ -62,8 +63,12 @@ class _PaySheetState extends ConsumerState<PaySheet> {
   Future<void> _submit() async {
     final amount = parsePiastres(_amount.text);
     setState(() {
-      _amountError = amount == null ? 'اكتب مبلغ أكبر من صفر.' : null;
-      _accountError = _accountId.isEmpty ? 'اختار الحساب.' : null;
+      _amountError = amount == null
+          ? tr('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.')
+          : null;
+      _accountError = _accountId.isEmpty
+          ? tr('اختار الحساب.', 'Select an account.')
+          : null;
       _serverError = null;
     });
     if (amount == null || _accountId.isEmpty) return;
@@ -118,7 +123,7 @@ class _PaySheetState extends ConsumerState<PaySheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SheetHeader(
-              title: 'ادفع ${widget.item.name}',
+              title: tr('ادفع ${widget.item.name}', 'Pay ${widget.item.name}'),
               padding: const EdgeInsets.only(bottom: 16),
               onClose: () => Navigator.pop(context),
             ),

@@ -30,6 +30,7 @@ import 'debt_widgets.dart';
 import 'person_picker.dart';
 import 'person_sheet.dart';
 import 'settle_sheet.dart';
+import '../../../core/localization/app_language.dart';
 
 class PersonScreen extends ConsumerStatefulWidget {
   const PersonScreen({super.key, required this.id});
@@ -70,12 +71,18 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
     final amount = lent ? person.balance.lent : person.balance.borrowed;
     final choice = await showSettleSheet(
       context,
-      title: lent ? 'استلم كل اللي ليك' : 'سدد كل اللي عليك',
+      title: lent
+          ? tr('استلم كل اللي ليك', 'Collect everything owed to you')
+          : tr('سدد كل اللي عليك', 'Settle everything you owe'),
       message:
           '${formatMoney(amount, currency: person.balance.currency)} '
-          '${lent ? 'من' : 'لـ'} ${person.name}.',
-      confirmLabel: lent ? 'سجّل الاستلام' : 'سجّل السداد',
-      accountLabel: lent ? 'هيدخل في حساب' : 'هيتسحب من حساب',
+          '${lent ? tr('من', 'from') : tr('لـ', 'to')} ${person.name}.',
+      confirmLabel: lent
+          ? tr('سجّل الاستلام', 'Record payment received')
+          : tr('سجّل السداد', 'Record payment'),
+      accountLabel: lent
+          ? tr('هيدخل في حساب', 'Add to account')
+          : tr('هيتسحب من حساب', 'Will come from account'),
     );
     if (choice == null || !mounted) return;
     await _run((actions) async {
@@ -91,14 +98,20 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
   Future<void> _merge(Person person) async {
     final target = await showPersonPicker(
       context,
-      title: 'ضم ${person.name} لمين؟',
+      title: tr('ضم ${person.name} لمين؟', 'Merge ${person.name} with whom?'),
       allowNew: false,
       excludeIds: {person.id},
     );
     if (target == null || target.personId == null || !mounted) return;
     final confirmed = await _confirm(
-      title: 'تضم ${person.name} جوّه ${target.name}؟',
-      message: 'كل ديونه هتتنقل لـ${target.name}، والاسم ده هيتمسح.',
+      title: tr(
+        'تضم ${person.name} جوّه ${target.name}؟',
+        'Merge ${person.name} into ${target.name}?',
+      ),
+      message: tr(
+        'كل ديونه هتتنقل لـ${target.name}، والاسم ده هيتمسح.',
+        'All their debts move to ${target.name}, and this name is deleted.',
+      ),
       action: 'اضمهم',
     );
     if (confirmed != true || !mounted) return;
@@ -111,7 +124,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
 
   Future<void> _delete(Person person) async {
     final confirmed = await _confirm(
-      title: 'تمسح ${person.name}؟',
+      title: tr('تمسح ${person.name}؟', 'Delete ${person.name}?'),
       message: 'الشخص ده هيتمسح من القائمة.',
       action: 'امسحه',
     );
@@ -287,10 +300,10 @@ class _Header extends StatelessWidget {
         ? context.tone(NasehColors.brand600)
         : context.tone(NasehColors.danger500);
     final caption = net == 0
-        ? 'خلصتوا حسابكم'
+        ? tr('خلصتوا حسابكم', 'Settled')
         : net > 0
-        ? '${person.name} عليه ليك'
-        : 'عليك لـ${person.name}';
+        ? tr('${person.name} عليه ليك', '${person.name} owes you')
+        : tr('عليك لـ${person.name}', 'You owe ${person.name}');
     return Column(
       spacing: 14,
       children: [
@@ -322,8 +335,8 @@ class _Header extends StatelessWidget {
         ),
         for (final other in balance.otherCurrencies)
           Text(
-            'وبعملة ${currencyLabel(other.currency)}: '
-            'ليك ${formatAmount(other.lent)} · عليك ${formatAmount(other.borrowed)}',
+            '${tr('وبعملة ${currencyLabel(other.currency)}: ', 'In ${currencyLabel(other.currency)}: ')}'
+            '${tr('ليك ${formatAmount(other.lent)} · عليك ${formatAmount(other.borrowed)}', 'owed to you ${formatAmount(other.lent)} · you owe ${formatAmount(other.borrowed)}')}',
             style: NasehType.caption.copyWith(
               color: NasehPalette.of(context).muted,
             ),
@@ -403,7 +416,7 @@ class _Action extends StatelessWidget {
             size: 48,
             onPressed: onTap,
           ),
-          Text(label, style: NasehType.captionMedium),
+          NasehText(label, style: NasehType.captionMedium),
         ],
       ),
     );
@@ -427,7 +440,9 @@ class _History extends StatelessWidget {
             ? Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(
-                  statement == null ? '...' : 'مفيش حركات لسه.',
+                  statement == null
+                      ? '...'
+                      : tr('مفيش حركات لسه.', 'No activity yet.'),
                   style: NasehType.body.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),

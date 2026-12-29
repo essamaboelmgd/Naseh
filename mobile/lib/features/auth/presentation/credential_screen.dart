@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../application/session_controller.dart';
+import '../../../core/localization/app_language.dart';
 
 bool _validFactor(String text) =>
     RegExp(r'^(?:[0-9]{6}|[a-fA-F0-9]{16})$').hasMatch(text);
@@ -122,12 +123,22 @@ class _CredentialScreenState extends ConsumerState<CredentialScreen> {
             ? (!_requested || RegExp(r'^[0-9]{6}$').hasMatch(_code.text))
             : _password.text.isNotEmpty);
     return FormPage(
-      title: widget.email ? 'ادخل بالإيميل' : 'ادخل بكلمة مرور',
+      title: widget.email
+          ? tr('ادخل بالإيميل', 'Sign in with email')
+          : tr('ادخل بكلمة مرور', 'Sign in with password'),
       subtitle: widget.email
-          ? 'هنبعتلك رمز دخول على بريدك الإلكتروني.'
-          : 'اكتب رقم الموبايل أو البريد وكلمة المرور.',
+          ? tr(
+              'هنبعتلك رمز دخول على بريدك الإلكتروني.',
+              'We will send a sign-in code to your email.',
+            )
+          : tr(
+              'اكتب رقم الموبايل أو البريد وكلمة المرور.',
+              'Enter your phone or email and password.',
+            ),
       action: NasehButton(
-        label: widget.email && !_requested ? 'ابعت الكود' : 'ادخل',
+        label: widget.email && !_requested
+            ? tr('ابعت الكود', 'Send code')
+            : tr('ادخل', 'Sign in'),
         loading: _busy,
         onPressed: valid ? _submit : null,
       ),
@@ -142,7 +153,9 @@ class _CredentialScreenState extends ConsumerState<CredentialScreen> {
           decoration: pageFieldDecoration(context).copyWith(
             labelText: nasehTranslate(
               context,
-              widget.email ? 'البريد الإلكتروني' : 'البريد أو رقم الموبايل',
+              widget.email
+                  ? tr('البريد الإلكتروني', 'Email')
+                  : tr('البريد أو رقم الموبايل', 'Email or phone number'),
             ),
           ),
         ),

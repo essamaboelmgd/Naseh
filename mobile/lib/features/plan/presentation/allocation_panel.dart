@@ -11,6 +11,7 @@ import '../../finance/data/plan_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'plan_donut.dart';
 import 'plan_style.dart';
+import '../../../core/localization/app_language.dart';
 
 /// «توزيع دخلك»: how the income is split, as a donut with the amounts and how
 /// much of each part is used so far.
@@ -40,12 +41,17 @@ class AllocationPanel extends StatelessWidget {
             spacing: 2,
             children: [
               NasehText(
-                custom ? 'تقسيمة بإيدك' : strategyTitles[strategy]!,
+                custom
+                    ? tr('تقسيمة بإيدك', 'Your own split')
+                    : strategyTitles[strategy]!,
                 style: NasehType.h3,
               ),
               NasehText(
                 custom
-                    ? 'إنت اللي حددت نسبة كل جزء من دخلك.'
+                    ? tr(
+                        'إنت اللي حددت نسبة كل جزء من دخلك.',
+                        'You set the share of each part of your income.',
+                      )
                     : strategyLines[strategy]!,
                 style: NasehType.caption.copyWith(color: palette.muted),
               ),
@@ -98,10 +104,10 @@ class _BucketLine extends StatelessWidget {
   final String currency;
 
   String get _used => switch (bucket.key) {
-    BucketKey.essentials || BucketKey.wants => 'صرفت',
-    BucketKey.savings => 'حوّشت',
-    BucketKey.investments => 'استثمرت',
-    BucketKey.debts => 'سددت',
+    BucketKey.essentials || BucketKey.wants => tr('صرفت', 'Spent'),
+    BucketKey.savings => tr('حوّشت', 'Saved'),
+    BucketKey.investments => tr('استثمرت', 'Invested'),
+    BucketKey.debts => tr('سددت', 'Paid'),
   };
 
   @override
@@ -131,7 +137,7 @@ class _BucketLine extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             '$_used ${formatMoney(bucket.spent, currency: currency)}'
-            '${over ? ' · عديت الحد' : ''}',
+            '${over ? ' · ${tr('عديت الحد', 'over the limit')}' : ''}',
             style: NasehType.caption.copyWith(
               color: over ? context.tone(NasehColors.danger500) : palette.muted,
             ),

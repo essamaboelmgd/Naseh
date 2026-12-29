@@ -9,6 +9,8 @@ import '../theme/tokens.g.dart';
 import '../widgets/brand_gradient.dart';
 import '../widgets/logo.dart';
 import '../widgets/naseh_button.dart';
+import '../localization/app_language.dart';
+import '../localization/naseh_localizations.dart';
 
 /// Shown while the stored session is restored, or when the server can't be reached.
 class SplashScreen extends ConsumerWidget {
@@ -34,7 +36,7 @@ class SplashScreen extends ConsumerWidget {
                       children: [
                         const LogoMark(size: 112, onBrand: true),
                         const SizedBox(height: 18),
-                        const Text(
+                        const NasehText(
                           'ناصح',
                           style: TextStyle(
                             fontFamily: NasehFonts.wordmark,
@@ -48,7 +50,10 @@ class SplashScreen extends ConsumerWidget {
                         Text(
                           failed
                               ? errorMessage(session.error!)
-                              : 'فلوسك بتتسجل لوحدها، وانت مطمن.',
+                              : tr(
+                                  'فلوسك بتتسجل لوحدها، وانت مطمن.',
+                                  'Your money is tracked automatically, so you can feel at ease.',
+                                ),
                           textAlign: TextAlign.center,
                           style: NasehType.body.copyWith(color: Colors.white),
                         ),

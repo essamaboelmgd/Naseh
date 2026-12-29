@@ -11,6 +11,7 @@ import '../../waitlist/application/launch_provider.dart';
 import '../application/session_controller.dart';
 import 'credential_screen.dart';
 import 'phone_sign_in.dart';
+import '../../../core/localization/app_language.dart';
 
 const minPasswordLength = 10;
 const _minIdentifierLength = 6;
@@ -113,7 +114,10 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
 
   String _messageFor(ApiException error) =>
       error.code == 'VALIDATION_FAILED' && error.details['field'] == 'phone'
-      ? 'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678'
+      ? tr(
+          'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678',
+          'Enter a valid Egyptian mobile number, like 010 1234 5678',
+        )
       : error.message;
 
   void _mode(bool creating) => setState(() {
@@ -203,7 +207,9 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
         ErrorText(_error),
         const SizedBox(height: 16),
         NasehButton(
-          label: creating ? 'اعمل الحساب' : 'ادخل',
+          label: creating
+              ? tr('اعمل الحساب', 'Create account')
+              : tr('ادخل', 'Sign in'),
           variant: NasehButtonVariant.brand,
           loading: _busy,
           onPressed: _ready && widget.enabled ? _submit : null,

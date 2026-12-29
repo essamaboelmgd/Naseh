@@ -8,6 +8,7 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../data/transaction_drafts.dart';
 import 'outbox_text.dart';
+import '../../../core/localization/app_language.dart';
 
 /// One transaction still on the phone, named from the lists already loaded.
 class PendingTile extends ConsumerWidget {
@@ -38,9 +39,9 @@ class PendingTile extends ConsumerWidget {
         ? typed
         : category?.ref.name ??
               nasehTranslate(context, switch (type) {
-                'INCOME' => 'دخل',
-                'TRANSFER' => 'تحويل',
-                _ => 'مصروف',
+                'INCOME' => tr('دخل', 'Income'),
+                'TRANSFER' => tr('تحويل', 'Transfer'),
+                _ => tr('مصروف', 'Expense'),
               });
     final occurredAt = DateTime.tryParse(body['occurredAt'] as String? ?? '');
     final arrow = Directionality.of(context) == TextDirection.rtl ? '←' : '→';

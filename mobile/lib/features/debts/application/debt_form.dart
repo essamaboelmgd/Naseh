@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart' show DateFormat;
+import '../../../core/localization/app_language.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
@@ -78,12 +79,20 @@ class DebtForm {
 
 DebtErrors validateDebt(DebtForm form) {
   final errors = <DebtField, String>{};
-  if (form.personId.isEmpty) errors[DebtField.person] = 'اختار الشخص.';
+  if (form.personId.isEmpty) {
+    errors[DebtField.person] = tr('اختار الشخص.', 'Choose a person.');
+  }
   if (parsePiastres(form.amount) == null) {
-    errors[DebtField.amount] = 'اكتب مبلغ أكبر من صفر.';
+    errors[DebtField.amount] = tr(
+      'اكتب مبلغ أكبر من صفر.',
+      'Enter an amount greater than zero.',
+    );
   }
   if (form.title.trim().isEmpty) {
-    errors[DebtField.title] = 'اكتب الدين ده على إيه.';
+    errors[DebtField.title] = tr(
+      'اكتب الدين ده على إيه.',
+      'Add a description for this debt.',
+    );
   }
   return errors;
 }
@@ -195,7 +204,9 @@ class PersonForm {
 }
 
 Map<PersonField, String> validatePerson(PersonForm form) =>
-    form.name.trim().isEmpty ? {PersonField.name: 'اكتب اسم الشخص.'} : const {};
+    form.name.trim().isEmpty
+    ? {PersonField.name: tr('اكتب اسم الشخص.', 'Enter the person’s name.')}
+    : const {};
 
 List<String> parseAliases(String text) => [
   for (final alias in text.split(RegExp('[,،\n]')))

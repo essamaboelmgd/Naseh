@@ -23,6 +23,7 @@ import 'debt_payment_sheet.dart';
 import 'debt_sheet.dart';
 import 'debt_style.dart';
 import 'debt_widgets.dart';
+import '../../../core/localization/app_language.dart';
 
 final _day = DateFormat('EEEE d MMMM y', 'ar_EG');
 final _shortDay = DateFormat('d MMM y', 'ar_EG');
@@ -216,8 +217,8 @@ class _Summary extends StatelessWidget {
             ShareBar(share: debt.paidPercent.toDouble(), color: color),
             const SizedBox(height: 8),
             QuietText(
-              'اتدفع ${formatMoney(debt.paid, currency: debt.currency)} '
-              'من ${formatMoney(debt.amount, currency: debt.currency)}',
+              '${tr('اتدفع ${formatMoney(debt.paid, currency: debt.currency)} ', 'Paid ${formatMoney(debt.paid, currency: debt.currency)} ')}'
+              '${tr('من ${formatMoney(debt.amount, currency: debt.currency)}', 'of ${formatMoney(debt.amount, currency: debt.currency)}')}',
             ),
             const SizedBox(height: 16),
             FactRow(
@@ -227,7 +228,7 @@ class _Summary extends StatelessWidget {
             FactRow(
               label: 'الميعاد',
               value: debt.dueAt == null
-                  ? 'من غير ميعاد'
+                  ? tr('من غير ميعاد', 'No due date')
                   : '${_day.format(debt.dueAt!.toLocal())} · ${debtDueText(debt)}',
             ),
             if (debt.account != null)
@@ -238,7 +239,9 @@ class _Summary extends StatelessWidget {
               FactRow(label: 'ملاحظة', value: debt.note!),
             FactRow(
               label: 'صافي الثروة',
-              value: debt.includeInNetWorth ? 'محسوب' : 'مش محسوب',
+              value: debt.includeInNetWorth
+                  ? tr('محسوب', 'Included')
+                  : tr('مش محسوب', 'Not included'),
             ),
           ],
         ),
@@ -331,7 +334,9 @@ class _PaymentRow extends StatelessWidget {
                       _shortDay.format(payment.occurredAt.toLocal()),
                       style: NasehTextStyles.bodyStrong,
                     ),
-                    QuietText(payment.account?.name ?? 'من غير حساب'),
+                    QuietText(
+                      payment.account?.name ?? tr('من غير حساب', 'No account'),
+                    ),
                   ],
                 ),
               ),

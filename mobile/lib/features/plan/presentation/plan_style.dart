@@ -5,6 +5,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/plan_models.dart';
 import '../../goals/presentation/goal_style.dart';
+import '../../../core/localization/app_language.dart';
 
 Color healthColor(HealthStatus status) => switch (status) {
   HealthStatus.good => NasehColors.brand600,
@@ -21,12 +22,12 @@ Color healthLabelColor(String? label) => switch (label) {
   _ => NasehColors.ink400,
 };
 
-const healthTitles = {
-  HealthKey.savingsRate: 'الادخار',
-  HealthKey.emergencyFund: 'الطوارئ',
-  HealthKey.debtLoad: 'الديون',
-  HealthKey.fixedCosts: 'الالتزامات',
-  HealthKey.budgetAdherence: 'الميزانيات',
+Map<HealthKey, String> get healthTitles => {
+  HealthKey.savingsRate: tr('الادخار', 'Savings'),
+  HealthKey.emergencyFund: tr('الطوارئ', 'Emergency fund'),
+  HealthKey.debtLoad: tr('الديون', 'Debts'),
+  HealthKey.fixedCosts: tr('الالتزامات', 'Bills'),
+  HealthKey.budgetAdherence: tr('الميزانيات', 'Budgets'),
 };
 
 const healthIcons = {
@@ -61,35 +62,51 @@ String _number(double value) {
 String healthValue(HealthComponent component) {
   final value = component.value;
   if (value == null) return '—';
-  return component.inMonths ? '${_number(value)} شهر' : '${_number(value)}%';
+  return component.inMonths
+      ? tr('${_number(value)} شهر', '${_number(value)} months')
+      : '${_number(value)}%';
 }
 
 /// "الهدف 20%" or "أقل من 35%": what the pillar aims for.
 String healthGoal(HealthComponent component) {
   final target = _number(component.target);
   final unit = component.inMonths
-      ? (component.target == 1 ? 'شهر' : 'شهور')
+      ? (component.target == 1 ? tr('شهر', 'month') : tr('شهور', 'months'))
       : '%';
   final figure = component.inMonths ? '$target $unit' : '$target%';
-  final head = lowerIsBetter(component.key) ? 'أقل من' : 'الهدف';
+  final head = lowerIsBetter(component.key)
+      ? tr('أقل من', 'Less than')
+      : tr('الهدف', 'Goal');
   return '$head $figure';
 }
 
-const bucketTitles = {
-  BucketKey.essentials: 'ضروريات',
-  BucketKey.wants: 'رغبات',
-  BucketKey.savings: 'ادخار',
-  BucketKey.investments: 'استثمار',
-  BucketKey.debts: 'سداد ديون',
+Map<BucketKey, String> get bucketTitles => {
+  BucketKey.essentials: tr('ضروريات', 'Needs'),
+  BucketKey.wants: tr('رغبات', 'Wants'),
+  BucketKey.savings: tr('ادخار', 'Savings'),
+  BucketKey.investments: tr('استثمار', 'Investing'),
+  BucketKey.debts: tr('سداد ديون', 'Paying debts'),
 };
 
 /// One plain line on what goes in each part of the split.
-const bucketNotes = {
-  BucketKey.essentials: 'أكل، إيجار، فواتير، مواصلات',
-  BucketKey.wants: 'خروج، لبس، طلبات، اشتراكات',
-  BucketKey.savings: 'فلوس على جنب للطوارئ وأهدافك',
-  BucketKey.investments: 'دهب، صناديق، شهادات، أسهم',
-  BucketKey.debts: 'أقساط وسلف عليك',
+Map<BucketKey, String> get bucketNotes => {
+  BucketKey.essentials: tr(
+    'أكل، إيجار، فواتير، مواصلات',
+    'Food, rent, bills, transport',
+  ),
+  BucketKey.wants: tr(
+    'خروج، لبس، طلبات، اشتراكات',
+    'Outings, clothes, delivery, subscriptions',
+  ),
+  BucketKey.savings: tr(
+    'فلوس على جنب للطوارئ وأهدافك',
+    'Money set aside for emergencies and goals',
+  ),
+  BucketKey.investments: tr(
+    'دهب، صناديق، شهادات، أسهم',
+    'Gold, funds, certificates, stocks',
+  ),
+  BucketKey.debts: tr('أقساط وسلف عليك', 'Instalments and loans you owe'),
 };
 
 /// Each part of the split keeps one colour in charts and legends.
@@ -101,28 +118,32 @@ const bucketColors = {
   BucketKey.debts: NasehColors.orange500,
 };
 
-const strategyTitles = {
-  PlanStrategy.rule503020: 'قاعدة 50 / 30 / 20',
-  PlanStrategy.payYourselfFirst: 'ادخر الأول',
+Map<PlanStrategy, String> get strategyTitles => {
+  PlanStrategy.rule503020: tr('قاعدة 50 / 30 / 20', 'The 50 / 30 / 20 rule'),
+  PlanStrategy.payYourselfFirst: tr('ادخر الأول', 'Save first'),
 };
 
 /// The one sentence that tells the strategies apart.
-const strategyLines = {
-  PlanStrategy.rule503020:
-      'نص دخلك للضروريات، 30% لنفسك، و20% تتحوش. تقسيمة ثابتة وسهلة.',
-  PlanStrategy.payYourselfFirst:
-      'أول ما تقبض تشيل نسبة الادخار اللي تختارها، والباقي يتقسم على الضروريات والرغبات.',
+Map<PlanStrategy, String> get strategyLines => {
+  PlanStrategy.rule503020: tr(
+    'نص دخلك للضروريات، 30% لنفسك، و20% تتحوش. تقسيمة ثابتة وسهلة.',
+    'Half your income for needs, 30% for yourself and 20% saved. A fixed, simple split.',
+  ),
+  PlanStrategy.payYourselfFirst: tr(
+    'أول ما تقبض تشيل نسبة الادخار اللي تختارها، والباقي يتقسم على الضروريات والرغبات.',
+    'As soon as you are paid, set aside the savings share you choose; the rest is shared between needs and wants.',
+  ),
 };
 
-const investmentTitles = {
-  InvestmentKind.gold: 'دهب',
-  InvestmentKind.fund: 'صناديق استثمار',
-  InvestmentKind.certificate: 'شهادات وودايع',
-  InvestmentKind.stock: 'أسهم',
-  InvestmentKind.yieldProduct: 'منتجات بعائد',
-  InvestmentKind.realEstate: 'عقارات',
-  InvestmentKind.crypto: 'كريبتو',
-  InvestmentKind.other: 'حاجة تانية',
+Map<InvestmentKind, String> get investmentTitles => {
+  InvestmentKind.gold: tr('دهب', 'Gold'),
+  InvestmentKind.fund: tr('صناديق استثمار', 'Investment funds'),
+  InvestmentKind.certificate: tr('شهادات وودايع', 'Certificates and deposits'),
+  InvestmentKind.stock: tr('أسهم', 'Stocks'),
+  InvestmentKind.yieldProduct: tr('منتجات بعائد', 'Yield products'),
+  InvestmentKind.realEstate: tr('عقارات', 'Real estate'),
+  InvestmentKind.crypto: tr('كريبتو', 'Crypto'),
+  InvestmentKind.other: tr('حاجة تانية', 'Other'),
 };
 
 const investmentColors = {
@@ -153,10 +174,10 @@ Color bucketColor(BucketStatus status) => switch (status) {
   BucketStatus.behind => NasehColors.warning500,
 };
 
-const bucketStatusLabels = {
-  BucketStatus.onTrack: 'ماشي كويس',
-  BucketStatus.over: 'عديت الحد',
-  BucketStatus.behind: 'متأخر',
+Map<BucketStatus, String> get bucketStatusLabels => {
+  BucketStatus.onTrack: tr('ماشي كويس', 'On track'),
+  BucketStatus.over: tr('عديت الحد', 'Over budget'),
+  BucketStatus.behind: tr('متأخر', 'Overdue'),
 };
 
 String planDate(DateTime date) => dayMonth(date);

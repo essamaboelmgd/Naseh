@@ -15,6 +15,7 @@ import '../../finance/data/goal_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/goal_form.dart';
+import '../../../core/localization/app_language.dart';
 
 const _noAccount = AccountChoice(id: '', name: 'من غير حساب', currency: '');
 
@@ -137,10 +138,15 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SheetHeader(
-              title: _deposit ? 'ضيف فلوس' : 'اسحب من الهدف',
+              title: _deposit
+                  ? tr('ضيف فلوس', 'Add money')
+                  : tr('اسحب من الهدف', 'Withdraw from goal'),
               subtitle: _deposit
                   ? goal.name
-                  : '${goal.name} · فيه ${formatMoney(goal.savedAmount)}',
+                  : tr(
+                      '${goal.name} · فيه ${formatMoney(goal.savedAmount)}',
+                      '${goal.name} · has ${formatMoney(goal.savedAmount)}',
+                    ),
               padding: const EdgeInsets.only(bottom: 16),
               onClose: () => Navigator.pop(context),
             ),
@@ -160,8 +166,8 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
             else
               AccountDropdown(
                 label: _deposit
-                    ? 'جاية من حساب (اختياري)'
-                    : 'راجعة لحساب (اختياري)',
+                    ? tr('جاية من حساب (اختياري)', 'From account (optional)')
+                    : tr('راجعة لحساب (اختياري)', 'To account (optional)'),
                 hint: _noAccount.name,
                 selectedId: _form.accountId,
                 error: null,
@@ -201,7 +207,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
             ErrorText(_serverError),
             const SizedBox(height: 20),
             SubmitButton(
-              label: _deposit ? 'ضيف' : 'اسحب',
+              label: _deposit ? tr('ضيف', 'Add') : tr('اسحب', 'Withdraw'),
               loading: _saving,
               onPressed: _submit,
             ),

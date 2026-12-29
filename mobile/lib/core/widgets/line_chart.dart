@@ -13,6 +13,7 @@ class LineChart extends StatelessWidget {
     this.semanticLabel,
     this.hole = Colors.white,
     this.reverse = false,
+    this.projectedFrom,
     this.selectedIndex,
     this.onSelected,
     this.onSelectionEnd,
@@ -28,6 +29,9 @@ class LineChart extends StatelessWidget {
   final bool fromZero;
   final double height;
   final bool reverse;
+
+  /// Values from this index on are expected, not real: they are dashed and unfilled.
+  final int? projectedFrom;
   final int? selectedIndex;
   final ValueChanged<int>? onSelected;
   final VoidCallback? onSelectionEnd;
@@ -69,6 +73,7 @@ class LineChart extends StatelessWidget {
               fromZero: fromZero,
               hole: hole,
               reverse: reverse,
+              projectedFrom: projectedFrom,
               selectedIndex: selectedIndex,
             );
             final index = selectedIndex;
@@ -151,6 +156,7 @@ class LineChartPainter extends CustomPainter {
     required this.fromZero,
     required this.hole,
     this.reverse = false,
+    this.projectedFrom,
     this.selectedIndex,
   });
 
@@ -161,29 +167,30 @@ class LineChartPainter extends CustomPainter {
   final bool fromZero;
 
   final bool reverse;
+  final int? projectedFrom;
   final int? selectedIndex;
 
   static const _inset = 4.0;
+  static const _dash = 5.0;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty) return;
     final points = _points(size);
+    final realCount = (projectedFrom ?? points.length).clamp(1, points.length);
+    final real = points.sublist(0, realCount);
     final marker = selectedIndex == null
-        ? points.last
+        ? real.last
         : points[selectedIndex!.clamp(0, points.length - 1)];
 
-    final line = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 1; i < points.length; i++) {
-      final from = points[i - 1];
-      final to = points[i];
-      final middle = (from.dx + to.dx) / 2;
-      line.cubicTo(middle, from.dy, middle, to.dy, to.dx, to.dy);
-    }
+    final line = _curve(real);
     final area = Path.from(line)
-      ..lineTo(points.last.dx, size.height)
-      ..lineTo(points.first.dx, size.height)
+      ..lineTo(real.last.dx, size.height)
+      ..lineTo(real.first.dx, size.height)
       ..close();
+    if (realCount < points.length) {
+      _drawDashed(canvas, _curve(points.sublist(realCount - 1)));
+    }
 
     canvas
       ..drawPath(
@@ -215,6 +222,30 @@ class LineChartPainter extends CustomPainter {
       );
   }
 
+  Path _curve(List<Offset> points) {
+    final line = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final from = points[i - 1];
+      final to = points[i];
+      final middle = (from.dx + to.dx) / 2;
+      line.cubicTo(middle, from.dy, middle, to.dy, to.dx, to.dy);
+    }
+    return line;
+  }
+
+  void _drawDashed(Canvas canvas, Path path) {
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (final metric in path.computeMetrics()) {
+      for (var at = 0.0; at < metric.length; at += _dash * 2) {
+        canvas.drawPath(metric.extractPath(at, at + _dash), paint);
+      }
+    }
+  }
+
   /// Where the point for [index] sits in a chart of [size].
   Offset pointAt(Size size, int index) =>
       _points(size)[index.clamp(0, values.length - 1)];
@@ -244,6 +275,7 @@ class LineChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(LineChartPainter old) =>
       old.reverse != reverse ||
+      old.projectedFrom != projectedFrom ||
       old.selectedIndex != selectedIndex ||
       old.color != color ||
       old.hole != hole ||

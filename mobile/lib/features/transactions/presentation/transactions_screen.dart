@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
@@ -140,8 +141,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 children: [
                   PageHeader(
                     title: widget.accountId == null
-                        ? 'العمليات'
-                        : 'عمليات الحساب',
+                        ? tr('العمليات', 'Transactions')
+                        : tr('عمليات الحساب', 'Account transactions'),
                     actions: [
                       NasehIconButton(
                         key: widget.accountId == null
@@ -192,6 +193,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: [
+                          if (transactions.hasError && !_filter.isActive)
+                            const _WaitingAlone(),
                           AsyncBody(
                             error: transactions.hasError
                                 ? errorMessage(transactions.error!)
@@ -232,13 +235,7 @@ class _List extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = groupByDay(list.items);
-    final waiting = [
-      if (!filtered)
-        for (final item
-            in ref.watch(outboxItemsProvider).value ??
-                const <TransactionDraft>[])
-          if (item.isWaiting) item,
-    ];
+    final waiting = filtered ? const <TransactionDraft>[] : _waitingItems(ref);
     final totals = {for (final day in list.days) day.date: day};
     final banner = list.history.hiddenCount > 0;
 
@@ -287,6 +284,27 @@ class _List extends ConsumerWidget {
 
   static Widget _spaced(Widget child) =>
       Padding(padding: const EdgeInsets.only(bottom: 14), child: child);
+}
+
+List<TransactionDraft> _waitingItems(WidgetRef ref) => [
+  for (final item
+      in ref.watch(outboxItemsProvider).value ?? const <TransactionDraft>[])
+    if (item.isWaiting) item,
+];
+
+/// What is waiting to be sent, shown even when the list itself cannot load.
+class _WaitingAlone extends ConsumerWidget {
+  const _WaitingAlone();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final waiting = _waitingItems(ref);
+    if (waiting.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: _WaitingSection(items: waiting),
+    );
+  }
 }
 
 class _WaitingSection extends StatelessWidget {
@@ -390,11 +408,8 @@ class _HistoryBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = formatCount(history.hiddenCount);
     final since = history.limitedFrom == null
-        ? '90 يوم'
-        : DateFormat(
-            'd MMMM y',
-            'ar_EG',
-          ).format(history.limitedFrom!.toLocal());
+        ? tr('90 يوم', '90 days')
+        : formatPattern('d MMMM y', history.limitedFrom!.toLocal());
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -406,7 +421,10 @@ class _HistoryBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'فيه $count عملية أقدم من $since. الخطة المجانية بتعرض آخر 90 يوم.',
+            tr(
+              'فيه $count عملية أقدم من $since. الخطة المجانية بتعرض آخر 90 يوم.',
+              'There are $count older transactions than $since. The free plan shows the last 90 days.',
+            ),
             style: NasehType.captionMedium,
           ),
           TextButton(
@@ -433,10 +451,21 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: filtered ? Lucide.search : Lucide.receipt,
-      title: filtered ? 'مفيش عمليات بالشروط دي' : 'لسه مسجلتش ولا عملية',
+      title: filtered
+          ? tr('مفيش عمليات بالشروط دي', 'No transactions match these filters')
+          : tr(
+              'لسه مسجلتش ولا عملية',
+              'You have not recorded any transactions yet',
+            ),
       body: filtered
-          ? 'جرّب تشيل فلتر أو تدوّر بكلمة تانية.'
-          : 'سجّل أول مصروف أو دخل، وهيظهر هنا بالتاريخ.',
+          ? tr(
+              'جرّب تشيل فلتر أو تدوّر بكلمة تانية.',
+              'Try removing a filter or searching for something else.',
+            )
+          : tr(
+              'سجّل أول مصروف أو دخل، وهيظهر هنا بالتاريخ.',
+              'Record your first expense or income and it will appear here by date.',
+            ),
     );
   }
 }

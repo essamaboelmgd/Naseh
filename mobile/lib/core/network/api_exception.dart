@@ -1,3 +1,5 @@
+import '../localization/app_language.dart';
+
 class ApiException implements Exception {
   const ApiException(this.status, this.code, [this.details = const {}]);
 
@@ -22,87 +24,207 @@ class ApiException implements Exception {
 
   String get message {
     if (code == 'RATE_LIMITED' && retryAfterSeconds != null) {
-      return 'استنى $retryAfterSeconds ثانية وجرّب تاني.';
+      return tr(
+        'استنى $retryAfterSeconds ثانية وجرّب تاني.',
+        'Wait $retryAfterSeconds seconds and try again.',
+      );
     }
     if (code == 'SIGN_IN_LOCKED') return _lockedMessage(retryAfterSeconds);
     if (code == 'OTP_INVALID' && details['remainingAttempts'] is int) {
-      return 'الكود غلط. فاضلك ${details['remainingAttempts']} محاولات.';
+      return tr(
+        'الكود غلط. فاضلك ${details['remainingAttempts']} محاولات.',
+        'That code is incorrect. You have ${details['remainingAttempts']} tries left.',
+      );
     }
     final reason = details['reason'];
     if (reason is String && _reasons.containsKey(reason)) {
       return _reasons[reason]!;
     }
-    return _messages[code] ?? 'حصلت مشكلة. جرّب تاني.';
+    return _messages[code] ??
+        tr('حصلت مشكلة. جرّب تاني.', 'Something went wrong. Try again.');
   }
 
   static String _lockedMessage(int? seconds) {
-    if (seconds == null) return 'جرّبت كتير. استنى شوية وجرّب تاني.';
+    if (seconds == null) {
+      return tr(
+        'جرّبت كتير. استنى شوية وجرّب تاني.',
+        'Too many tries. Wait a bit and try again.',
+      );
+    }
     final minutes = (seconds / 60).ceil().clamp(1, 1 << 20);
-    final wait = minutes == 1 ? 'دقيقة' : '$minutes دقيقة';
-    return 'جرّبت كتير. استنى $wait وجرّب تاني.';
+    final wait = minutes == 1
+        ? tr('دقيقة', 'minute')
+        : tr('$minutes دقيقة', '$minutes minutes');
+    return tr(
+      'جرّبت كتير. استنى $wait وجرّب تاني.',
+      'Too many tries. Wait $wait and try again.',
+    );
   }
 
   @override
   String toString() => 'ApiException($status, $code)';
 
-  static const _messages = {
-    'NETWORK': 'مفيش اتصال. اتأكد من النت وجرّب تاني.',
-    'RATE_LIMITED': 'استنى شوية وجرّب تاني.',
-    'SIGN_IN_LOCKED': 'جرّبت كتير. استنى شوية وجرّب تاني.',
-    'OTP_INVALID': 'الكود غلط.',
-    'TOTP_REQUIRED': 'اكتب رمز تطبيق المصادقة أو رمز الاسترداد.',
-    'TOTP_INVALID': 'رمز تطبيق المصادقة أو الاسترداد غير صحيح.',
-    'INVALID_CREDENTIALS': 'بيانات الدخول غير صحيحة.',
-    'UNAUTHENTICATED': 'بيانات الدخول غير صحيحة أو محتاج تسجّل الدخول تاني.',
-    'OTP_EXPIRED': 'الكود خلص وقته. اطلب كود جديد.',
-    'OTP_LOCKED': 'جرّبت كتير. اطلب كود جديد.',
-    'ACCOUNT_SUSPENDED': 'الحساب ده موقوف. كلّمنا لو فيه حاجة غلط.',
-    'VALIDATION_FAILED': 'راجع البيانات اللي كتبتها.',
-    'TRIAL_UNAVAILABLE': 'الفترة التجريبية متاحة مرة واحدة بس.',
+  static Map<String, String> get _messages => {
+    'NETWORK': tr(
+      'مفيش اتصال. اتأكد من النت وجرّب تاني.',
+      'No connection. Check your internet and try again.',
+    ),
+    'RATE_LIMITED': tr('استنى شوية وجرّب تاني.', 'Wait a bit and try again.'),
+    'SIGN_IN_LOCKED': tr(
+      'جرّبت كتير. استنى شوية وجرّب تاني.',
+      'Too many tries. Wait a bit and try again.',
+    ),
+    'OTP_INVALID': tr('الكود غلط.', 'That code is incorrect.'),
+    'TOTP_REQUIRED': tr(
+      'اكتب رمز تطبيق المصادقة أو رمز الاسترداد.',
+      'Enter an authenticator app code or a recovery code.',
+    ),
+    'TOTP_INVALID': tr(
+      'رمز تطبيق المصادقة أو الاسترداد غير صحيح.',
+      'That authenticator or recovery code is incorrect.',
+    ),
+    'INVALID_CREDENTIALS': tr(
+      'بيانات الدخول غير صحيحة.',
+      'Those sign-in details are incorrect.',
+    ),
+    'UNAUTHENTICATED': tr(
+      'بيانات الدخول غير صحيحة أو محتاج تسجّل الدخول تاني.',
+      'Those sign-in details are incorrect or you need to sign in again.',
+    ),
+    'OTP_EXPIRED': tr(
+      'الكود خلص وقته. اطلب كود جديد.',
+      'That code expired. Request a new one.',
+    ),
+    'OTP_LOCKED': tr(
+      'جرّبت كتير. اطلب كود جديد.',
+      'Too many tries. Request a new code.',
+    ),
+    'ACCOUNT_SUSPENDED': tr(
+      'الحساب ده موقوف. كلّمنا لو فيه حاجة غلط.',
+      'This account is suspended. Contact us if you think this is a mistake.',
+    ),
+    'VALIDATION_FAILED': tr(
+      'راجع البيانات اللي كتبتها.',
+      'Check the details you entered.',
+    ),
+    'TRIAL_UNAVAILABLE': tr(
+      'الفترة التجريبية متاحة مرة واحدة بس.',
+      'The trial is only available once.',
+    ),
     'GOOGLE_CONFIGURATION': 'Google مش متظبط على النسخة دي من التطبيق.',
     'GOOGLE_SIGN_IN_FAILED': 'تعذّر الدخول بحساب Google. جرّب تاني.',
     'IDENTITY_LINK_REFRESH_FAILED':
         'تم الربط لكن تعذّر تحديث بيانات الحساب. افتح التطبيق تاني.',
-    'PROVIDER_DISABLED': 'الطريقة دي مش متاحة دلوقتي.',
+    'PROVIDER_DISABLED': tr(
+      'الطريقة دي مش متاحة دلوقتي.',
+      'This option is unavailable right now.',
+    ),
     'WAITLIST_ONLY':
         'ناصح لسه في مرحلة قايمة الانتظار. سجّل في القايمة وهنبعتلك أول ما نفتح.',
-    'MEDIA_UNAVAILABLE': 'القراءة الذكية مش متاحة دلوقتي. جرّب بعد شوية.',
-    'FORBIDDEN': 'مش مسموح لك تعمل كده.',
-    'NOT_FOUND': 'ملقيناش اللي بتدوّر عليه.',
-    'PLAN_LIMIT_REACHED': 'وصلت للحد الأقصى في باقتك.',
-    'CONFLICT': 'العملية دي مش متاحة دلوقتي.',
+    'MEDIA_UNAVAILABLE': tr(
+      'القراءة الذكية مش متاحة دلوقتي. جرّب بعد شوية.',
+      'Smart reading is unavailable right now. Try again later.',
+    ),
+    'FORBIDDEN': tr('مش مسموح لك تعمل كده.', 'You cannot do that.'),
+    'NOT_FOUND': tr(
+      'ملقيناش اللي بتدوّر عليه.',
+      'We could not find what you were looking for.',
+    ),
+    'PLAN_LIMIT_REACHED': tr(
+      'وصلت للحد الأقصى في باقتك.',
+      'You reached your plan limit.',
+    ),
+    'CONFLICT': tr(
+      'العملية دي مش متاحة دلوقتي.',
+      'This action is unavailable right now.',
+    ),
   };
 
-  static const _reasons = {
-    'STALE_CURRENCY':
-        'عملة الحساب الأساسية اتغيرت. اقفل التطبيق وافتحه وراجع العملية.',
-    'CURRENCY_REVISION_REQUIRED': 'اقفل التطبيق وافتحه قبل تسجيل العملية.',
-    'AMOUNT_OUT_OF_RANGE': 'الإجمالي أكبر من الحد اللي نقدر نحسبه بدقة.',
-    'NOTE_REQUIRED': 'اكتب الفلوس دي راحت في إيه.',
-    'FUTURE_DATE': 'التاريخ ده لسه مجاش.',
-    'SAME_ACCOUNT': 'اختار حسابين مختلفين.',
-    'ARCHIVED': 'الحساب أو الفئة دي مؤرشفة.',
-    'CURRENCY_MISMATCH': 'الحساب ده بعملة تانية.',
-    'BELOW_PAID': 'العدد أقل من اللي اتدفع.',
-    'NOT_ALLOWED': 'الحقل ده مش للنوع ده.',
-    'ABOVE_REMAINING': 'المبلغ أكبر من الباقي.',
-    'HAS_DEBTS': 'الشخص ده عليه ديون، امسحها الأول.',
-    'SAME_PERSON': 'اختار شخص تاني.',
-    'MANAGED_BY_DEBT': 'العملية دي تبع دين، عدّلها من الديون.',
-    'ALREADY_MET': 'السعر وصل للرقم ده بالفعل. اختار رقم تاني.',
-    'EXCEEDS_HELD': 'مش معاك الكمية دي.',
-    'IN_FUTURE': 'التاريخ ده لسه مجاش.',
-    'BEFORE_START': 'النهاية لازم تكون بعد البداية.',
-    'TOO_LONG': 'الشهادة مدتها أقصاها 20 سنة.',
-    'PHONE_OTP_REQUIRED': 'اطلب كود على رقمك الأول عشان تعمل الحساب.',
-    'ACCOUNT_EXISTS':
-        'الرقم أو الإيميل ده عليه حساب قبل كده. ادخل بكلمة المرور.',
-    'EMAIL_NOT_CONFIRMED':
-        'الإيميل ده على حساب بكلمة مرور. ادخل بيها الأول، وبعدين اربط جوجل أو الإيميل من الإعدادات.',
-    'INVALID': 'راجع الكمية اللي كتبتها.',
+  static Map<String, String> get _reasons => {
+    'STALE_CURRENCY': tr(
+      'عملة الحساب الأساسية اتغيرت. اقفل التطبيق وافتحه وراجع العملية.',
+      'The account currency changed. Restart the app and review the transaction.',
+    ),
+    'CURRENCY_REVISION_REQUIRED': tr(
+      'اقفل التطبيق وافتحه قبل تسجيل العملية.',
+      'Restart the app before recording the transaction.',
+    ),
+    'AMOUNT_OUT_OF_RANGE': tr(
+      'الإجمالي أكبر من الحد اللي نقدر نحسبه بدقة.',
+      'The total is too large to calculate accurately.',
+    ),
+    'NOTE_REQUIRED': tr(
+      'اكتب الفلوس دي راحت في إيه.',
+      'Tell us what you spent this money on.',
+    ),
+    'FUTURE_DATE': tr(
+      'التاريخ ده لسه مجاش.',
+      'That date has not happened yet.',
+    ),
+    'SAME_ACCOUNT': tr(
+      'اختار حسابين مختلفين.',
+      'Choose two different accounts.',
+    ),
+    'ARCHIVED': tr(
+      'الحساب أو الفئة دي مؤرشفة.',
+      'This account or category is archived.',
+    ),
+    'CURRENCY_MISMATCH': tr(
+      'الحساب ده بعملة تانية.',
+      'This account uses a different currency.',
+    ),
+    'BELOW_PAID': tr(
+      'العدد أقل من اللي اتدفع.',
+      'The amount is less than what was paid.',
+    ),
+    'NOT_ALLOWED': tr(
+      'الحقل ده مش للنوع ده.',
+      'This field is not available for this type.',
+    ),
+    'ABOVE_REMAINING': tr(
+      'المبلغ أكبر من الباقي.',
+      'The amount is more than what remains.',
+    ),
+    'HAS_DEBTS': tr(
+      'الشخص ده عليه ديون، امسحها الأول.',
+      'This person has debts. Clear them first.',
+    ),
+    'SAME_PERSON': tr('اختار شخص تاني.', 'Choose another person.'),
+    'MANAGED_BY_DEBT': tr(
+      'العملية دي تبع دين، عدّلها من الديون.',
+      'This transaction belongs to a debt. Edit it from Debts.',
+    ),
+    'ALREADY_MET': tr(
+      'السعر وصل للرقم ده بالفعل. اختار رقم تاني.',
+      'The price has already reached this amount. Choose another amount.',
+    ),
+    'EXCEEDS_HELD': tr('مش معاك الكمية دي.', 'You do not have that amount.'),
+    'IN_FUTURE': tr('التاريخ ده لسه مجاش.', 'That date has not happened yet.'),
+    'BEFORE_START': tr(
+      'النهاية لازم تكون بعد البداية.',
+      'The end date must be after the start date.',
+    ),
+    'TOO_LONG': tr(
+      'الشهادة مدتها أقصاها 20 سنة.',
+      'A certificate can last up to 20 years.',
+    ),
+    'PHONE_OTP_REQUIRED': tr(
+      'اطلب كود على رقمك الأول عشان تعمل الحساب.',
+      'Request a code for your phone number before creating an account.',
+    ),
+    'ACCOUNT_EXISTS': tr(
+      'الرقم أو الإيميل ده عليه حساب قبل كده. ادخل بكلمة المرور.',
+      'This phone number or email already has an account. Sign in with your password.',
+    ),
+    'EMAIL_NOT_CONFIRMED': tr(
+      'الإيميل ده على حساب بكلمة مرور. ادخل بيها الأول، وبعدين اربط جوجل أو الإيميل من الإعدادات.',
+      'This email belongs to an account with a password. Sign in first, then link Google or email in Settings.',
+    ),
+    'INVALID': tr('راجع الكمية اللي كتبتها.', 'Check the amount you entered.'),
   };
 }
 
 /// User-facing Arabic text for any error a screen may catch.
-String errorMessage(Object error) =>
-    error is ApiException ? error.message : 'حصلت مشكلة. جرّب تاني.';
+String errorMessage(Object error) => error is ApiException
+    ? error.message
+    : tr('حصلت مشكلة. جرّب تاني.', 'Something went wrong. Try again.');

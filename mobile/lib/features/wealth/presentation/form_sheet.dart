@@ -6,6 +6,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/sheet_parts.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Opens [builder] as the tall sheet every form of this feature uses.
 Future<T?> showFormSheet<T>(BuildContext context, WidgetBuilder builder) =>
@@ -108,7 +109,7 @@ class DateField extends StatelessWidget {
               errorText: error,
             ),
             child: Text(
-              text ?? 'اختار التاريخ',
+              text ?? tr('اختار التاريخ', 'Select date'),
               style: NasehTextStyles.body.copyWith(
                 color: text == null
                     ? NasehPalette.of(context).subtle

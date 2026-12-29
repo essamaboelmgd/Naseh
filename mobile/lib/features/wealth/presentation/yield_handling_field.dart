@@ -9,19 +9,27 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/wealth_models.dart';
 import '../../finance/presentation/localized_field_label.dart';
 import '../../record/presentation/record_fields.dart';
+import '../../../core/localization/app_language.dart';
 
-const yieldHandlingTitles = {
-  YieldHandling.payout: 'يتصرف في حساب',
-  YieldHandling.compound: 'يتضاف على الاستثمار',
-  YieldHandling.manual: 'أسجله بنفسي',
+Map<YieldHandling, String> get yieldHandlingTitles => {
+  YieldHandling.payout: tr('يتصرف في حساب', 'Paid to an account'),
+  YieldHandling.compound: tr('يتضاف على الاستثمار', 'Added to the investment'),
+  YieldHandling.manual: tr('أسجله بنفسي', 'I’ll record it myself'),
 };
 
-const _explanations = {
-  YieldHandling.payout:
-      'العائد بيتحوّل لحسابك في ميعاده، وقيمة الاستثمار تفضل زي ما هي.',
-  YieldHandling.compound:
-      'العائد بيتجمّع على المبلغ، فالفترة الجاية بتكسب أكتر.',
-  YieldHandling.manual: 'مش هنسجّل حاجة لوحدنا، وإنت تسجّل العائد لما يوصلك.',
+Map<YieldHandling, String> get _explanations => {
+  YieldHandling.payout: tr(
+    'العائد بيتحوّل لحسابك في ميعاده، وقيمة الاستثمار تفضل زي ما هي.',
+    'The return is paid to your account on schedule; the investment stays the same.',
+  ),
+  YieldHandling.compound: tr(
+    'العائد بيتجمّع على المبلغ، فالفترة الجاية بتكسب أكتر.',
+    'The return is added to the amount, so the next period earns more.',
+  ),
+  YieldHandling.manual: tr(
+    'مش هنسجّل حاجة لوحدنا، وإنت تسجّل العائد لما يوصلك.',
+    'Nothing is recorded automatically; you record the return when it arrives.',
+  ),
 };
 
 /// The three ways the interest of a certificate or product can be kept, each
@@ -172,7 +180,9 @@ class PayoutAccountField extends ConsumerWidget {
             ? () => ref.invalidate(accountsProvider)
             : null,
         child: NasehText(
-          accounts.hasError ? 'أعد تحميل الحسابات' : 'بنحمّل الحسابات…',
+          accounts.hasError
+              ? tr('أعد تحميل الحسابات', 'Reload accounts')
+              : tr('بنحمّل الحسابات…', 'Loading accounts…'),
         ),
       );
     }

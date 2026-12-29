@@ -16,6 +16,7 @@ import '../../finance/presentation/finance_style.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/goal_form.dart';
 import 'goal_style.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Opens the sheet to add a goal, or to edit [editing]. [prefill] starts a new
 /// goal from the figures of another. [canBeEmergency] offers the emergency
@@ -157,7 +158,9 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
         child: Column(
           children: [
             SheetHeader(
-              title: editing ? 'تعديل الهدف' : 'هدف جديد',
+              title: editing
+                  ? tr('تعديل الهدف', 'Edit goal')
+                  : tr('هدف جديد', 'New goal'),
               onClose: () => Navigator.pop(context),
             ),
             Expanded(
@@ -241,7 +244,9 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
               child: SubmitButton(
-                label: editing ? 'احفظ' : 'ضيف الهدف',
+                label: editing
+                    ? tr('احفظ', 'Save')
+                    : tr('ضيف الهدف', 'Add goal'),
                 loading: _saving,
                 onPressed: _submit,
               ),
@@ -281,7 +286,7 @@ class _DeadlineField extends StatelessWidget {
                 ),
         ),
         child: Text(
-          date == null ? 'من غير ميعاد' : monthYear(date),
+          date == null ? tr('من غير ميعاد', 'No due date') : monthYear(date),
           style: NasehTextStyles.body.copyWith(
             color: date == null
                 ? NasehPalette.of(context).subtle

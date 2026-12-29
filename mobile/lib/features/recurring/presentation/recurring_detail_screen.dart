@@ -23,6 +23,7 @@ import '../application/due_label.dart';
 import 'pay_sheet.dart';
 import 'recurring_form_screen.dart';
 import 'recurring_style.dart';
+import '../../../core/localization/app_language.dart';
 
 final _day = DateFormat('EEEE d MMMM y', 'ar_EG');
 final _shortDay = DateFormat('d MMM y', 'ar_EG');
@@ -75,7 +76,7 @@ class _RecurringDetailScreenState extends ConsumerState<RecurringDetailScreen> {
   Future<void> _delete(Recurring item) async {
     final confirmed = await showNasehConfirm(
       context,
-      title: 'تمسح ${item.name}؟',
+      title: tr('تمسح ${item.name}؟', 'Delete ${item.name}?'),
       message: 'العمليات اللي اتسجلت قبل كده هتفضل زي ما هي.',
       confirmLabel: 'امسحها',
     );
@@ -110,15 +111,18 @@ class _RecurringDetailScreenState extends ConsumerState<RecurringDetailScreen> {
                   onPay: () => _pay(detail.recurring),
                   onPaidOutside: () => _run(
                     (a) => a.markRecurringPaidOutside(widget.id),
-                    done: 'اتسجّلت إنها اتدفعت.',
+                    done: tr('اتسجّلت إنها اتدفعت.', 'Marked as paid.'),
                   ),
                   onSkip: () => _run(
                     (a) => a.skipRecurring(widget.id),
-                    done: 'اتخطّينا الميعاد ده.',
+                    done: tr('اتخطّينا الميعاد ده.', 'This date was skipped.'),
                   ),
                   onUndo: () => _run(
                     (a) => a.undoRecurring(widget.id),
-                    done: 'اتراجعت آخر حركة.',
+                    done: tr(
+                      'اتراجعت آخر حركة.',
+                      'The last action was undone.',
+                    ),
                   ),
                 ),
                 ErrorText(_error),
@@ -191,8 +195,8 @@ class _Summary extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'اتدفع ${installmentProgressText(item)!} · '
-                'فاضل ${formatMoney(progress.remainingAmount, currency: item.currency)}',
+                '${tr('اتدفع ${installmentProgressText(item)!} · ', 'Paid ${installmentProgressText(item)!} · ')}'
+                '${tr('فاضل ${formatMoney(progress.remainingAmount, currency: item.currency)}', '${formatMoney(progress.remainingAmount, currency: item.currency)} left')}',
                 style: NasehTextStyles.caption.copyWith(
                   color: NasehPalette.of(context).muted,
                 ),
@@ -203,14 +207,20 @@ class _Summary extends StatelessWidget {
               label: 'الاستحقاق الجاي',
               value: _day.format(item.nextDueDate),
             ),
-            _Fact(label: 'بتتدفع من', value: item.account?.name ?? 'مش محدد'),
+            _Fact(
+              label: 'بتتدفع من',
+              value: item.account?.name ?? tr('مش محدد', 'Not specified'),
+            ),
             if (item.category != null)
               _Fact(label: 'الفئة', value: item.category!.name),
             _Fact(
               label: 'التذكير',
               value: item.remindDaysBefore == 0
-                  ? 'يوم الاستحقاق'
-                  : 'قبلها بـ${dayCount(item.remindDaysBefore)}',
+                  ? tr('يوم الاستحقاق', 'Due date')
+                  : tr(
+                      'قبلها بـ${dayCount(item.remindDaysBefore)}',
+                      '${dayCount(item.remindDaysBefore)} before',
+                    ),
             ),
           ],
         ),

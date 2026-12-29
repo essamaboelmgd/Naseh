@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.g.dart';
 import '../../../../core/widgets/naseh_button.dart';
 import 'setup_widgets.dart';
+import '../../../../core/localization/app_language.dart';
 
 const lastDayOfMonth = 31;
 const _days = [1, 5, 10, 15, 20, 25, 27, lastDayOfMonth];
@@ -123,7 +124,7 @@ class _DayChip extends StatelessWidget {
             height: 44,
             child: Center(
               child: NasehText(
-                last ? 'آخر يوم' : '$day',
+                last ? tr('آخر يوم', 'Last day') : '$day',
                 style: NasehType.bodyStrong.copyWith(
                   color: selected
                       ? NasehPalette.of(context).onInk
@@ -145,7 +146,9 @@ class _MonthNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final start = day == lastDayOfMonth ? 'آخر يوم في الشهر' : 'يوم $day';
+    final start = day == lastDayOfMonth
+        ? tr('آخر يوم في الشهر', 'Last day of the month')
+        : tr('يوم $day', 'day $day');
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -162,7 +165,10 @@ class _MonthNote extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'شهرك المالي بيبدأ $start من كل شهر',
+              tr(
+                'شهرك المالي بيبدأ $start من كل شهر',
+                'Your financial month starts on $start of every month',
+              ),
               style: NasehType.bodyStrong.copyWith(
                 color: context.tone(NasehColors.brand600),
               ),

@@ -1,4 +1,5 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,10 +86,18 @@ class SafeToSpendCard extends StatelessWidget {
             ),
             Text(
               safe.status == SafeToSpendStatus.over
-                  ? 'صرفت ${formatMoney(safe.inputs.overspent, currency: safe.currency)} '
-                        'زيادة عن خطة الشهر.'
-                  : 'من ${formatWholeMoney(safe.dailyAllowance, currency: safe.currency)} '
-                        'النهارده · فاضل ${dayCount(safe.daysLeft)} على المرتب',
+                  ? tr(
+                      'صرفت ${formatMoney(safe.inputs.overspent, currency: safe.currency)} '
+                          'زيادة عن خطة الشهر.',
+                      'You spent ${formatMoney(safe.inputs.overspent, currency: safe.currency)} '
+                          'over this month’s budget.',
+                    )
+                  : tr(
+                      'من ${formatWholeMoney(safe.dailyAllowance, currency: safe.currency)} '
+                          'النهارده · فاضل ${dayCount(safe.daysLeft)} على المرتب',
+                      'Of ${formatWholeMoney(safe.dailyAllowance, currency: safe.currency)} '
+                          'today · ${dayCount(safe.daysLeft)} days until payday',
+                    ),
               style: NasehType.caption.copyWith(
                 color: NasehPalette.of(context).muted,
               ),

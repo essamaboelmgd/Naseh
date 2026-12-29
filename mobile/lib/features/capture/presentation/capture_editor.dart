@@ -1,11 +1,11 @@
 import '../../../core/widgets/naseh_select_field.dart';
 import '../../../core/localization/naseh_localizations.dart';
 
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -106,8 +106,14 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
   String? _hint(Suggested<Object>? suggestion, bool unchanged) {
     if (suggestion == null || !unchanged) return null;
     return suggestion.uncertain
-        ? 'اقتراح غير مؤكد — راجعه قبل الإرسال'
-        : 'اقتراح — راجعه قبل الإرسال';
+        ? tr(
+            'اقتراح غير مؤكد — راجعه قبل الإرسال',
+            'Uncertain suggestion — review before sending',
+          )
+        : tr(
+            'اقتراح — راجعه قبل الإرسال',
+            'Suggestion — review before sending',
+          );
   }
 
   Future<void> _pickDate() async {
@@ -138,7 +144,12 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
         (widget.source == CaptureSource.sms && _sender.text.trim().isEmpty) ||
         (widget.draft == null && !_consent) ||
         (widget.draft != null && _categoryId == null)) {
-      setState(() => _error = 'كمّل البيانات المطلوبة وراجعها الأول.');
+      setState(
+        () => _error = tr(
+          'كمّل البيانات المطلوبة وراجعها الأول.',
+          'Complete the required details and review them first.',
+        ),
+      );
       return;
     }
     setState(() {
@@ -165,7 +176,10 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
         if (saved == null && mounted) {
           setState(() {
             _busy = false;
-            _error = 'العملية دي مضافة قبل كده.';
+            _error = tr(
+              'العملية دي مضافة قبل كده.',
+              'This transaction was already added.',
+            );
           });
           return;
         }
@@ -286,9 +300,13 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
         ? _categoryId
         : null;
     return CapturePage(
-      title: draft == null ? 'إدخال البيانات' : 'راجع العملية',
+      title: draft == null
+          ? tr('إدخال البيانات', 'Enter details')
+          : tr('راجع العملية', 'Review transaction'),
       footer: NasehButton(
-        label: draft == null ? 'أرسل للمراجعة' : 'سجّل العملية',
+        label: draft == null
+            ? tr('أرسل للمراجعة', 'Send for review')
+            : tr('سجّل العملية', 'Record transaction'),
         icon: Lucide.check,
         loading: _busy,
         onPressed: () => _save(available),
@@ -296,10 +314,19 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
       children: [
         CaptureNotice(
           widget.smsPreview != null
-              ? 'راجع اقتراح المعاينة وعدّل البيانات قبل إرسالها للمراجعة.'
+              ? tr(
+                  'راجع اقتراح المعاينة وعدّل البيانات قبل إرسالها للمراجعة.',
+                  'Review the suggested details and edit them before sending for review.',
+                )
               : draft == null
-              ? 'اكتب البيانات بنفسك. بموافقتك هنرسلها لناصر للمراجعة من غير تسجيل عملية مالية.'
-              : 'راجع البيانات واختر الفئة والحساب قبل تسجيل العملية.',
+              ? tr(
+                  'اكتب البيانات بنفسك. بموافقتك هنرسلها لناصر للمراجعة من غير تسجيل عملية مالية.',
+                  'Enter the details yourself. With your consent, we will send them for review without recording a transaction.',
+                )
+              : tr(
+                  'راجع البيانات واختر الفئة والحساب قبل تسجيل العملية.',
+                  'Review the details and choose a category and account before recording the transaction.',
+                ),
         ),
         if (widget.rawText != null)
           TextField(
@@ -397,7 +424,7 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
           ),
         OutlinedButton(
           onPressed: _pickDate,
-          child: Text(DateFormat('d MMMM y', 'ar_EG').format(_date)),
+          child: Text(formatPattern('d MMMM y', _date)),
         ),
         if (_hint(widget.receiptSuggestion?.date, _date == _suggestedDate)
             case final hint?)

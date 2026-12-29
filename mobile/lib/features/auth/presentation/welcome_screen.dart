@@ -20,6 +20,7 @@ import 'phone_password_form.dart';
 import 'phone_sign_in.dart';
 import '../../waitlist/application/launch_provider.dart';
 import 'onboarding/onboarding_screen.dart';
+import '../../../core/localization/app_language.dart';
 
 /// The first screen of a signed-out user: the intro slides once, then sign-in.
 class WelcomeScreen extends ConsumerWidget {
@@ -246,8 +247,14 @@ class _PhoneSection extends StatelessWidget {
         const SizedBox(height: 10),
         NasehText(
           onWaitlist == null
-              ? 'لو أول مرة، هنعملّك حساب تلقائي.'
-              : 'لو معندكش حساب، انضم لقايمة الانتظار.',
+              ? tr(
+                  'لو أول مرة، هنعملّك حساب تلقائي.',
+                  'First time here? We will create your account automatically.',
+                )
+              : tr(
+                  'لو معندكش حساب، انضم لقايمة الانتظار.',
+                  'No account yet? Join the waitlist.',
+                ),
           textAlign: TextAlign.center,
           style: NasehType.caption.copyWith(color: palette.muted),
         ),

@@ -1,5 +1,6 @@
 import '../../../core/widgets/naseh_select_field.dart';
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -98,14 +99,20 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
           file.bytes.length > maxStatementFileBytes ||
           !const {'CSV', 'PDF', 'XLSX'}.contains(file.format)) {
         setState(
-          () => _error = 'اختار ملف CSV أو PDF أو XLSX حجمه 4 ميجابايت أو أقل.',
+          () => _error = tr(
+            'اختار ملف CSV أو PDF أو XLSX حجمه 4 ميجابايت أو أقل.',
+            'Choose a CSV, PDF, or XLSX file up to 4 MB.',
+          ),
         );
         return;
       }
       final csv = file.format == 'CSV' ? utf8.decode(file.bytes) : '';
       if (csv.length > 60000) {
         setState(
-          () => _error = 'بيانات CSV أكبر من الحد المسموح وهو 60000 حرف.',
+          () => _error = tr(
+            'بيانات CSV أكبر من الحد المسموح وهو 60000 حرف.',
+            'The CSV data exceeds the 60,000-character limit.',
+          ),
         );
         return;
       }
@@ -123,11 +130,21 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
     } on PlatformException {
       if (mounted) {
         setState(
-          () => _error = 'تعذر اختيار الملف. اختار ملفًا مدعومًا أو الصق CSV.',
+          () => _error = tr(
+            'تعذر اختيار الملف. اختار ملفًا مدعومًا أو الصق CSV.',
+            'Could not choose the file. Choose a supported file or paste CSV.',
+          ),
         );
       }
     } on FormatException {
-      if (mounted) setState(() => _error = 'ملف CSV لازم يكون بترميز UTF-8.');
+      if (mounted) {
+        setState(
+          () => _error = tr(
+            'ملف CSV لازم يكون بترميز UTF-8.',
+            'The CSV file must use UTF-8 encoding.',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _picking = false);
     }
@@ -143,7 +160,12 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
     final file = _file;
     if (file == null || !_needsExtraction || _busy) return;
     if (!_extractConsent) {
-      setState(() => _error = 'وافق على إرسال الملف للاستخراج الأول.');
+      setState(
+        () => _error = tr(
+          'وافق على إرسال الملف للاستخراج الأول.',
+          'Agree to send the file for extraction first.',
+        ),
+      );
       return;
     }
     setState(() {
@@ -162,8 +184,10 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
       if (csv.length > 60000 ||
           (csv.isEmpty && (result.text?.trim().isEmpty ?? true))) {
         setState(
-          () => _error =
-              'مفيش بيانات قابلة للمراجعة أو النص أكبر من الحد المسموح.',
+          () => _error = tr(
+            'مفيش بيانات قابلة للمراجعة أو النص أكبر من الحد المسموح.',
+            'There’s no reviewable data, or the text exceeds the allowed limit.',
+          ),
         );
         return;
       }
@@ -201,7 +225,10 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
         !_consent ||
         _csv.text.length > 60000) {
       setState(
-        () => _error = 'اختار الحساب والأعمدة المختلفة ووافق على الإرسال.',
+        () => _error = tr(
+          'اختار الحساب والأعمدة المختلفة ووافق على الإرسال.',
+          'Choose the account and columns, then agree to send.',
+        ),
       );
       return;
     }
@@ -248,16 +275,24 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
     return CapturePage(
       title: 'استيراد كشف الحساب',
       footer: NasehButton(
-        label: _needsExtraction ? 'استخرج بيانات الملف' : 'تحقق من الكشف',
+        label: _needsExtraction
+            ? tr('استخرج بيانات الملف', 'Extract file data')
+            : tr('تحقق من الكشف', 'Review statement'),
         loading: _busy,
         onPressed: _needsExtraction ? _extract : _submit,
       ),
       children: [
-        const CaptureNotice(
-          'اختار ملفًا حتى 4 ميبيبايت أو الصق CSV. الإرسال للخادم بعد موافقتك.',
+        CaptureNotice(
+          tr(
+            'اختار ملفًا حتى 4 ميبيبايت أو الصق CSV. الإرسال للخادم بعد موافقتك.',
+            'Choose a file up to 4 MB or paste CSV. It will be sent to the server after you agree.',
+          ),
         ),
         if (widget.bank != null)
-          Text('البنك · ${widget.bank}', style: NasehType.bodyStrong),
+          Text(
+            tr('البنك · ${widget.bank}', 'Bank · ${widget.bank}'),
+            style: NasehType.bodyStrong,
+          ),
         OutlinedButton(
           onPressed: _picking || _busy ? null : _pickFile,
           child: const NasehText('اختار ملف كشف الحساب'),
@@ -302,8 +337,11 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
               child: SingleChildScrollView(child: SelectableText(_pdfText!)),
             ),
           ),
-          const CaptureNotice(
-            'راجع النص واكتب بيانات CSV بعناوين الأعمدة أدناه.',
+          CaptureNotice(
+            tr(
+              'راجع النص واكتب بيانات CSV بعناوين الأعمدة أدناه.',
+              'Review the text and enter CSV data using the column headers below.',
+            ),
           ),
         ],
         if (!_needsExtraction) ...[

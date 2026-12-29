@@ -12,6 +12,7 @@ import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../data/notifications_repository.dart';
+import '../../../core/localization/app_language.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({
@@ -237,9 +238,9 @@ List<MapEntry<String, List<NasehNotification>>> _groups(
       item.createdAt.day,
     );
     final label = date == today
-        ? 'النهارده'
+        ? tr('النهارده', 'Today')
         : date == yesterday
-        ? 'امبارح'
+        ? tr('امبارح', 'Yesterday')
         : '${date.day}/${date.month}/${date.year}';
     (groups[label] ??= []).add(item);
   }

@@ -1,4 +1,5 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,11 +22,11 @@ import 'statement_entry.dart';
 import 'receipt_camera_screen.dart';
 import 'voice_recorder_sheet.dart';
 
-const captureLabels = {
-  CaptureSource.voice: 'سجّل بصوتك',
-  CaptureSource.receipt: 'تصوير الإيصال',
-  CaptureSource.sms: 'مراجعة رسايل البنك',
-  CaptureSource.statement: 'استيراد كشف حساب',
+Map<CaptureSource, String> get captureLabels => {
+  CaptureSource.voice: tr('سجّل بصوتك', 'Record with voice'),
+  CaptureSource.receipt: tr('تصوير الإيصال', 'Scan receipt'),
+  CaptureSource.sms: tr('مراجعة رسايل البنك', 'Review bank messages'),
+  CaptureSource.statement: tr('استيراد كشف حساب', 'Import a statement'),
 };
 
 const captureIcons = {
@@ -69,7 +70,12 @@ class CaptureHub extends StatelessWidget {
   Widget build(BuildContext context) => CapturePage(
     title: 'التسجيل الذكي',
     children: [
-      const CaptureNotice('راجع كل عملية بنفسك قبل ما تتسجل في حسابك.'),
+      CaptureNotice(
+        tr(
+          'راجع كل عملية بنفسك قبل ما تتسجل في حسابك.',
+          'Review each transaction yourself before it’s added to your account.',
+        ),
+      ),
       for (final source in CaptureSource.values)
         NasehCard(
           onTap: () => openCapture(context, source),
@@ -161,7 +167,12 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       case VoiceOutcomeKind.reading:
         final reading = outcome.reading!;
         if (reading.transcript.trim().isEmpty) {
-          _notice('مسمعناش كلام واضح. جرّب تاني.');
+          _notice(
+            tr(
+              'مسمعناش كلام واضح. جرّب تاني.',
+              'We couldn’t hear that clearly. Try again.',
+            ),
+          );
           return;
         }
         setState(() {
@@ -169,7 +180,12 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
           _voiceSuggestion = reading.suggestion;
         });
       case VoiceOutcomeKind.denied:
-        _notice('الإذن مرفوض. تقدر تدخل البيانات يدويًا.');
+        _notice(
+          tr(
+            'الإذن مرفوض. تقدر تدخل البيانات يدويًا.',
+            'Permission denied. You can enter the details manually.',
+          ),
+        );
       case VoiceOutcomeKind.failed:
         _notice(outcome.message!);
     }
@@ -198,13 +214,26 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
         reading.suggestion,
       );
     } on PlatformException {
-      if (mounted) _notice('مقدرناش نفتح الكاميرا أو المعرض. جرّب تاني.');
+      if (mounted) {
+        _notice(
+          tr(
+            'مقدرناش نفتح الكاميرا أو المعرض. جرّب تاني.',
+            'We couldn’t open the camera or gallery. Try again.',
+          ),
+        );
+      }
     } on Object catch (error) {
       if (!mounted) return;
       _notice(
         error is ApiException && error.code == 'PLAN_LIMIT_REACHED'
-            ? 'قراءة الإيصال متاحة مع بريميوم. تقدر تسجّل بإيدك.'
-            : 'خدمة قراءة الإيصال مش متاحة دلوقتي، جرّب بعد شوية أو سجّل بإيدك',
+            ? tr(
+                'قراءة الإيصال متاحة مع بريميوم. تقدر تسجّل بإيدك.',
+                'Receipt reading is available with Premium. You can enter it manually.',
+              )
+            : tr(
+                'خدمة قراءة الإيصال مش متاحة دلوقتي، جرّب بعد شوية أو سجّل بإيدك',
+                'Receipt reading is unavailable right now. Try later or enter it manually.',
+              ),
       );
     } finally {
       if (mounted) setState(() => _nativeBusy = false);
@@ -358,8 +387,8 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
           ),
           NasehButton(
             label: source == CaptureSource.statement
-                ? 'إدخال CSV'
-                : 'إدخال البيانات',
+                ? tr('إدخال CSV', 'Import CSV')
+                : tr('إدخال البيانات', 'Enter details'),
             onPressed: source == CaptureSource.statement ? _statement : _enter,
           ),
         ],

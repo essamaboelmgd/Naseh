@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../icons/lucide_icon.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
+import '../localization/naseh_localizations.dart';
 
 /// The design's badge: a small coloured label for a status.
 class StatusPill extends StatelessWidget {
@@ -38,7 +39,10 @@ class StatusPill extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Flexible(
-            child: Text(label, style: NasehType.micro.copyWith(color: color)),
+            child: NasehText(
+              label,
+              style: NasehType.micro.copyWith(color: color),
+            ),
           ),
           if (trailingIcon != null) ...[
             const SizedBox(width: 3),

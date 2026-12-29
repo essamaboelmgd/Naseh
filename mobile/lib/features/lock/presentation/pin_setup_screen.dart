@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/icons/lucide_icon.dart';
@@ -124,19 +125,28 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final title = _checkingCurrent
-        ? 'اكتب رمزك الحالي'
+        ? tr('اكتب رمزك الحالي', 'Enter your current PIN')
         : _confirming
-        ? 'اكتبه تاني للتأكيد'
+        ? tr('اكتبه تاني للتأكيد', 'Enter it again to confirm')
         : widget.changing
-        ? 'اختار رمز سري جديد'
-        : 'اعمل رمز سري';
+        ? tr('اختار رمز سري جديد', 'Choose a new PIN')
+        : tr('اعمل رمز سري', 'Create a PIN');
     final subtitle = _checkingCurrent
         ? (_remaining == null
-              ? 'أكد رمزك الحالي قبل تغييره.'
-              : 'الرمز غلط. حاول مرة تانية.')
+              ? tr(
+                  'أكد رمزك الحالي قبل تغييره.',
+                  'Confirm your current PIN before changing it.',
+                )
+              : tr('الرمز غلط. حاول مرة تانية.', 'Incorrect PIN. Try again.'))
         : _mismatch
-        ? 'الرقمين مش زي بعض. ابدأ من الأول.'
-        : '6 أرقام هتفتح بيهم ناصح. محدش يقدر يشوفه ولا احنا.';
+        ? tr(
+            'الرقمين مش زي بعض. ابدأ من الأول.',
+            'The numbers don’t match. Start again.',
+          )
+        : tr(
+            '6 أرقام هتفتح بيهم ناصح. محدش يقدر يشوفه ولا احنا.',
+            'Use this 6-digit PIN to unlock Naseh. No one else can see it, including us.',
+          );
 
     return Scaffold(
       appBar: NasehAppBar(onBack: _back),

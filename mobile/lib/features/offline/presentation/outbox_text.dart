@@ -1,6 +1,6 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 
 const savedOfflineNotice = 'اتحفظت على موبايلك وهتترفع أول ما النت يرجع.';
@@ -46,8 +46,7 @@ String savedAtLabel(BuildContext context, DateTime moment) {
   if (DateUtils.isSameDay(local, DateTime.now())) {
     return _isEnglish(context) ? 'today $time' : 'النهارده $time';
   }
-  final locale = _isEnglish(context) ? 'en' : 'ar_EG';
-  return '${DateFormat('d MMMM', locale).format(local)} $time';
+  return '${formatPattern('d MMMM', local)} $time';
 }
 
 String signOutWarning(BuildContext context, int count) {

@@ -6,6 +6,7 @@ import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_language.dart';
 
 /// One slice of a donut: its share in percent and its colour.
 typedef DonutSlice = ({int percent, Color color});
@@ -30,7 +31,9 @@ class PlanDonut extends StatelessWidget {
     final shown = slices.where((slice) => slice.percent > 0).toList();
     return Semantics(
       image: true,
-      label: shown.map((slice) => formatPercent(slice.percent)).join('، '),
+      label: shown
+          .map((slice) => formatPercent(slice.percent))
+          .join(tr('، ', ', ')),
       child: SizedBox.square(
         dimension: size,
         child: CustomPaint(

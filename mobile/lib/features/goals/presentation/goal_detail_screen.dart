@@ -1,9 +1,9 @@
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
@@ -30,8 +30,6 @@ import 'goal_style.dart';
 const _contributionsShown = 5;
 
 enum _GoalAction { edit, archive, delete }
-
-final _monthName = DateFormat('MMMM', 'ar_EG');
 
 /// C5: one goal, how far it is, and the money that went in and out.
 class GoalDetailScreen extends ConsumerStatefulWidget {
@@ -89,8 +87,13 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
   Future<void> _deleteContribution(GoalContribution entry) async {
     final confirmed = await showNasehConfirm(
       context,
-      title: entry.isDeposit ? 'تمسح الإيداع؟' : 'تمسح السحب؟',
-      message: '${formatMoney(entry.amount)} هتتشال من حساب الهدف.',
+      title: entry.isDeposit
+          ? tr('تمسح الإيداع؟', 'Delete this deposit?')
+          : tr('تمسح السحب؟', 'Delete this withdrawal?'),
+      message: tr(
+        '${formatMoney(entry.amount)} هتتشال من حساب الهدف.',
+        '${formatMoney(entry.amount)} will be removed from the goal.',
+      ),
       confirmLabel: 'امسح',
     );
     if (!confirmed) return;
@@ -238,7 +241,9 @@ class _GoalMenu extends StatelessWidget {
             item(
               _GoalAction.archive,
               goal.archived ? Lucide.archiveRestore : Lucide.archive,
-              goal.archived ? 'رجّعه من الأرشيف' : 'أرشف الهدف',
+              goal.archived
+                  ? tr('رجّعه من الأرشيف', 'Restore from archive')
+                  : tr('أرشف الهدف', 'Archive goal'),
             ),
             item(
               _GoalAction.delete,
@@ -260,10 +265,18 @@ class _Summary extends StatelessWidget {
   final Goal goal;
 
   String get _footer {
-    if (goal.isDone) return 'الهدف اتحقق';
-    final left = 'فاضل ${formatAmount(goal.remainingAmount)}';
+    if (goal.isDone) return tr('الهدف اتحقق', 'Goal reached');
+    final left = tr(
+      'فاضل ${formatAmount(goal.remainingAmount)}',
+      '${formatAmount(goal.remainingAmount)} left',
+    );
     final deadline = goal.deadline;
-    return deadline == null ? left : '$left · الميعاد ${monthYear(deadline)}';
+    return deadline == null
+        ? left
+        : tr(
+            '$left · الميعاد ${monthYear(deadline)}',
+            '$left · due ${monthYear(deadline)}',
+          );
   }
 
   @override
@@ -288,7 +301,10 @@ class _Summary extends StatelessWidget {
                 style: NasehType.display.copyWith(color: Colors.white),
               ),
               Text(
-                'من ${formatAmount(goal.targetAmount)}',
+                tr(
+                  'من ${formatAmount(goal.targetAmount)}',
+                  'of ${formatAmount(goal.targetAmount)}',
+                ),
                 style: NasehType.h3.copyWith(color: soft),
               ),
             ],
@@ -318,7 +334,7 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) {
     final eta = goal.etaDate;
     final facts = [
-      ('متوقع', eta == null ? '—' : _monthName.format(eta)),
+      ('متوقع', eta == null ? '—' : formatPattern('MMMM', eta)),
       ('بقالك', goalAge(goal, now: now)),
       (
         'شهريًا',
@@ -382,7 +398,7 @@ class _History extends StatelessWidget {
       children: [
         SectionHeader(
           title: 'الإيداعات',
-          action: entries.isEmpty ? null : 'الكل',
+          action: entries.isEmpty ? null : tr('الكل', 'All'),
           onTap: onAll,
         ),
         NasehCard(

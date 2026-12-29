@@ -21,14 +21,15 @@ import 'limit_sheet.dart';
 import 'trade_account_field.dart';
 import 'wealth_style.dart';
 import 'yield_handling_field.dart';
+import '../../../core/localization/app_language.dart';
 
-const payoutLabels = {
-  PayoutFrequency.daily: 'كل يوم',
-  PayoutFrequency.monthly: 'كل شهر',
-  PayoutFrequency.quarterly: 'كل 3 شهور',
-  PayoutFrequency.semiAnnual: 'كل 6 شهور',
-  PayoutFrequency.annual: 'كل سنة',
-  PayoutFrequency.atMaturity: 'في الآخر',
+Map<PayoutFrequency, String> get payoutLabels => {
+  PayoutFrequency.daily: tr('كل يوم', 'Daily'),
+  PayoutFrequency.monthly: tr('كل شهر', 'Every month'),
+  PayoutFrequency.quarterly: tr('كل 3 شهور', 'Every 3 months'),
+  PayoutFrequency.semiAnnual: tr('كل 6 شهور', 'Every 6 months'),
+  PayoutFrequency.annual: tr('كل سنة', 'Every year'),
+  PayoutFrequency.atMaturity: tr('في الآخر', 'At maturity'),
 };
 
 const _termYears = [1, 3, 5];
@@ -217,11 +218,16 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
   Widget build(BuildContext context) {
     final kind = _form.kind;
     final typeName = _form.name.isEmpty || widget.type == null
-        ? holdingKindLabels[kind]
+        ? holdingKindLabels[kind]!
         : _form.name;
     return FormSheet(
-      title: _editing ? 'تعديل الأصل' : 'أصل جديد · $typeName',
-      submitLabel: _editing ? 'احفظ' : 'ضيف الأصل',
+      title: _editing
+          ? tr('تعديل الأصل', 'Edit holding')
+          : tr(
+              'أصل جديد · $typeName',
+              'New asset · ${nasehTranslate(context, typeName)}',
+            ),
+      submitLabel: _editing ? tr('احفظ', 'Save') : tr('ضيف الأصل', 'Add asset'),
       saving: _saving,
       error: _serverError,
       onSubmit: _submit,
@@ -293,7 +299,9 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
         _gap(),
       ],
     ],
-    _quantityField(suffix: _form.pound ? 'جنيه' : 'جرام'),
+    _quantityField(
+      suffix: _form.pound ? tr('جنيه', 'gold pounds') : tr('جرام', 'g'),
+    ),
     _gap(),
     ..._costFields(),
   ];
@@ -332,7 +340,9 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
         _gap(),
       ],
       LabeledField(
-        label: stock ? 'رمز السهم' : 'رمز العملة',
+        label: stock
+            ? tr('رمز السهم', 'Stock symbol')
+            : tr('رمز العملة', 'Currency symbol'),
         controller: _symbol,
         hint: stock ? 'COMI' : 'BTC',
         maxLength: 12,
@@ -342,31 +352,43 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
       LabeledField(
         label: 'الاسم (اختياري)',
         controller: _name,
-        hint: stock ? 'البنك التجاري الدولي' : 'Bitcoin',
+        hint: stock
+            ? tr('البنك التجاري الدولي', 'Commercial International Bank')
+            : 'Bitcoin',
         maxLength: 60,
       ),
       _gap(),
-      _quantityField(suffix: stock ? 'سهم' : null),
+      _quantityField(suffix: stock ? tr('سهم', 'shares') : null),
       _gap(),
       ..._costFields(),
     ];
   }
 
   Widget _quantityField({String? suffix}) => LabeledField(
-    label: _editing ? 'الكمية دلوقتي' : 'الكمية',
+    label: _editing
+        ? tr('الكمية دلوقتي', 'Current quantity')
+        : tr('الكمية', 'Quantity'),
     controller: _quantity,
     number: true,
     hint: '0',
     suffix: suffix,
-    helper: _editing ? 'تصحيح للكمية من غير ما يتسجل شراء أو بيع.' : null,
+    helper: _editing
+        ? tr(
+            'تصحيح للكمية من غير ما يتسجل شراء أو بيع.',
+            'Adjust the quantity without recording a purchase or sale.',
+          )
+        : null,
     error: _errors[HoldingField.quantity],
   );
 
   List<Widget> _costFields() => [
     LocalizedFieldLabel(
       _form.costMode == CostMode.total
-          ? 'إجمالي اللي دفعته'
-          : 'سعر الوحدة اللي اشتريت بيه',
+          ? tr('إجمالي اللي دفعته', 'Total amount paid')
+          : tr(
+              'سعر الوحدة اللي اشتريت بيه',
+              'Price per unit when you bought it',
+            ),
     ),
     NasehSegments<CostMode>(
       options: const {
@@ -383,7 +405,12 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
       decoration: InputDecoration(
         hintText: '0',
         suffixText: 'ج.م',
-        helperText: _editing ? 'سيبه فاضي لو مش عايز تغيّر التكلفة.' : null,
+        helperText: _editing
+            ? tr(
+                'سيبه فاضي لو مش عايز تغيّر التكلفة.',
+                'Leave this blank if you don’t want to change the cost.',
+              )
+            : null,
         errorText: _errors[HoldingField.cost],
       ),
     ),
@@ -466,8 +493,8 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
   ];
 
   static String _termLabel(int years) => switch (years) {
-    1 => 'سنة',
-    _ => '$years سنين',
+    1 => tr('سنة', '1 year'),
+    _ => tr('$years سنين', '$years years'),
   };
 
   List<Widget> _productFields() => [
@@ -562,10 +589,10 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
 }
 
 String kindHint(HoldingKind kind) => kind == HoldingKind.realEstate
-    ? 'شقة التجمع'
+    ? tr('شقة التجمع', 'Apartment in New Cairo')
     : kind == HoldingKind.fund
-    ? 'اسم صندوق الاستثمار'
-    : 'عربية';
+    ? tr('اسم صندوق الاستثمار', 'Fund name')
+    : tr('عربية', 'Car');
 
 /// "15 مارس 2027", or the month alone when there is no room.
 String formatFullDate(DateTime date) => '${date.day} ${monthYear(date)}';

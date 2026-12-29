@@ -25,6 +25,7 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
 import 'debt_sheet.dart';
 import 'debt_style.dart';
+import '../../../core/localization/app_language.dart';
 
 enum _PeopleFilter {
   all('الكل'),
@@ -216,7 +217,9 @@ class _Totals extends StatelessWidget {
             value: summary.lent,
             currency: summary.currency,
             color: context.tone(NasehColors.brand600),
-            footer: owedTo == 0 ? 'مفيش حد' : 'عند ${_people(owedTo)}',
+            footer: owedTo == 0
+                ? tr('مفيش حد', 'No one')
+                : tr('عند ${_people(owedTo)}', 'From ${_people(owedTo)}'),
           ),
         ),
         Expanded(
@@ -225,15 +228,18 @@ class _Totals extends StatelessWidget {
             value: summary.borrowed,
             currency: summary.currency,
             color: context.tone(NasehColors.danger500),
-            footer: owing == 0 ? 'مفيش حد' : 'لـ${_people(owing)}',
+            footer: owing == 0
+                ? tr('مفيش حد', 'No one')
+                : tr('لـ${_people(owing)}', 'To ${_people(owing)}'),
           ),
         ),
       ],
     );
   }
 
-  static String _people(int count) =>
-      count == 1 ? 'شخص واحد' : '${formatCount(count)} أشخاص';
+  static String _people(int count) => count == 1
+      ? tr('شخص واحد', '1 person')
+      : tr('${formatCount(count)} أشخاص', '${formatCount(count)} people');
 }
 
 class _TotalCard extends StatelessWidget {
@@ -265,7 +271,7 @@ class _TotalCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 2,
           children: [
-            Text(label, style: muted),
+            NasehText(label, style: muted),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               spacing: 6,
@@ -329,7 +335,7 @@ class _PersonRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           settled && person.debtCount > 0
-                              ? 'خلصتوا حسابكم'
+                              ? tr('خلصتوا حسابكم', 'Settled')
                               : _count(person.debtCount),
                           style: muted,
                         ),
@@ -355,10 +361,10 @@ class _PersonRow extends StatelessWidget {
                 ),
                 Text(
                   settled
-                      ? 'خلصان'
+                      ? tr('خلصان', 'Settled')
                       : net > 0
-                      ? 'ليك'
-                      : 'عليك',
+                      ? tr('ليك', 'Owed to you')
+                      : tr('عليك', 'You owe'),
                   style: muted,
                 ),
               ],
@@ -370,10 +376,10 @@ class _PersonRow extends StatelessWidget {
   }
 
   static String _count(int count) => count == 0
-      ? 'من غير ديون'
+      ? tr('من غير ديون', 'No debts')
       : count == 1
-      ? 'دين واحد'
-      : '${debtCount(count)} مفتوحين';
+      ? tr('دين واحد', '1 debt')
+      : tr('${debtCount(count)} مفتوحين', '${debtCount(count)} open');
 }
 
 class _HighDebtWarning extends StatelessWidget {

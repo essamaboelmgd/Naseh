@@ -22,6 +22,7 @@ import '../application/goal_form.dart';
 import 'contribution_tile.dart';
 import 'goal_cards.dart';
 import 'goal_sheet.dart';
+import '../../../core/localization/app_language.dart';
 
 /// The goal to put first: the one marked as a priority, else the one closest
 /// to its target.
@@ -179,7 +180,7 @@ class GoalsOverview extends StatelessWidget {
               MoneyText(summary.totalSaved, style: NasehType.numberL),
               Expanded(
                 child: Text(
-                  'من ${formatAmount(summary.totalTarget)} '
+                  '${tr('من ${formatAmount(summary.totalTarget)} ', 'of ${formatAmount(summary.totalTarget)} ')}'
                   '· ${formatPercent(summary.percent)}',
                   style: muted,
                 ),
@@ -190,13 +191,16 @@ class GoalsOverview extends StatelessWidget {
             LineChart(
               values: [for (final point in summary.series) point.saved],
               color: NasehColors.brand500,
-              fromZero: false,
+              projectedFrom: _firstProjected(summary.series),
               height: 64,
               semanticLabel: 'المدخرات آخر 6 شهور والجاية',
             ),
           if (summary.plannedMonthly > 0)
             Text(
-              'مخطط تحوّش ${formatMoney(summary.plannedMonthly)} كل شهر',
+              tr(
+                'المتقطع متوقع: مخطط تحوّش ${formatMoney(summary.plannedMonthly)} كل شهر',
+                'The dashed part is expected: you plan to save ${formatMoney(summary.plannedMonthly)} a month',
+              ),
               style: muted,
             ),
         ],
@@ -235,4 +239,9 @@ class RecentContributions extends StatelessWidget {
       ],
     );
   }
+}
+
+int? _firstProjected(List<GoalSeriesPoint> series) {
+  final index = series.indexWhere((point) => point.projected);
+  return index < 0 ? null : index;
 }

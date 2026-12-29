@@ -10,6 +10,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../debts/presentation/debt_style.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../../core/localization/app_language.dart';
 
 /// What the user is owed and owes, shown on the home screen.
 class DebtsCard extends StatelessWidget {
@@ -30,7 +31,10 @@ class DebtsCard extends StatelessWidget {
               Expanded(child: NasehText('الديون', style: NasehType.h3)),
               if (debts.overdueCount > 0)
                 StatusPill(
-                  label: 'متأخر ${debtCount(debts.overdueCount)}',
+                  label: tr(
+                    'متأخر ${debtCount(debts.overdueCount)}',
+                    'Overdue: ${debtCount(debts.overdueCount)}',
+                  ),
                   color: context.tone(NasehColors.danger500),
                   background: context.tone(NasehColors.danger50),
                 ),

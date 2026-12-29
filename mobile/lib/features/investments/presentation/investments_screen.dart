@@ -21,13 +21,14 @@ import '../../wealth/presentation/add_asset_sheet.dart';
 import '../../wealth/presentation/holding_sheet.dart';
 import '../../wealth/presentation/wealth_style.dart';
 import '../../wealth/presentation/wealth_widgets.dart';
+import '../../../core/localization/app_language.dart';
 
-const _tabLabels = {
-  InvestmentTab.all: 'الكل',
-  InvestmentTab.stocks: 'أسهم',
-  InvestmentTab.certificates: 'شهادات',
-  InvestmentTab.crypto: 'كريبتو',
-  InvestmentTab.funds: 'صناديق',
+Map<InvestmentTab, String> get _tabLabels => {
+  InvestmentTab.all: tr('الكل', 'All'),
+  InvestmentTab.stocks: tr('أسهم', 'Stocks'),
+  InvestmentTab.certificates: tr('شهادات', 'Certificates'),
+  InvestmentTab.crypto: tr('كريبتو', 'Crypto'),
+  InvestmentTab.funds: tr('صناديق', 'Funds'),
 };
 
 /// D6: stocks, certificates and crypto, what they are worth and earned.
@@ -118,14 +119,14 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
       ...list.ofKind(HoldingKind.yieldProduct),
     ];
     final othersTitle = switch (_tabKind) {
-      HoldingKind.certificate => 'شهادات',
-      HoldingKind.crypto => 'كريبتو',
-      HoldingKind.fund => 'صناديق',
+      HoldingKind.certificate => tr('شهادات', 'Certificates'),
+      HoldingKind.crypto => tr('كريبتو', 'Crypto'),
+      HoldingKind.fund => tr('صناديق', 'Funds'),
       _ =>
         list.ofKind(HoldingKind.fund).isNotEmpty ||
                 list.ofKind(HoldingKind.yieldProduct).isNotEmpty
-            ? 'استثمارات أخرى'
-            : 'شهادات وكريبتو',
+            ? tr('استثمارات أخرى', 'Other investments')
+            : tr('شهادات وكريبتو', 'Certificates and crypto'),
     };
     void open(Holding holding) => showHoldingSheet(context, holding.id);
 
@@ -236,7 +237,7 @@ class _FigureCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 2,
         children: [
-          Text(label, style: muted),
+          NasehText(label, style: muted),
           Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -289,7 +290,7 @@ class _FixedIncome extends StatelessWidget {
             child: NasehText('عائد شهري ثابت', style: NasehType.bodyStrong),
           ),
           Text(
-            '${formatAmount(amount)} ج.م',
+            tr('${formatAmount(amount)} ج.م', '${formatAmount(amount)} EGP'),
             textDirection: TextDirection.ltr,
             style: NasehType.bodyStrong.copyWith(
               color: context.tone(NasehColors.brand600),

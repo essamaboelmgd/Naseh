@@ -16,6 +16,7 @@ import '../data/capture_repository.dart';
 import 'capture_editor.dart';
 import 'capture_views.dart';
 import 'sms_permission_help.dart';
+import '../../../core/localization/app_language.dart';
 
 bool get bankSmsScanAvailable =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -49,7 +50,12 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
   Future<void> _scan() async {
     final sender = _sender.text.trim();
     if (sender.isEmpty) {
-      setState(() => _error = 'اكتب اسم مرسل البنك بالضبط.');
+      setState(
+        () => _error = tr(
+          'اكتب اسم مرسل البنك بالضبط.',
+          'Enter the bank sender name exactly.',
+        ),
+      );
       return;
     }
     final consent = await showDialog<bool>(
@@ -60,7 +66,10 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
           child: NasehText('فحص رسايل مرسل محدد', textAlign: TextAlign.center),
         ),
         content: Text(
-          'هنطلب إذن قراءة الرسائل لعرض أحدث 50 رسالة مطابقة لـ $sender على الجهاز. اختار الرسائل بنفسك للمراجعة.',
+          tr(
+            'هنطلب إذن قراءة الرسائل لعرض أحدث 50 رسالة مطابقة لـ $sender على الجهاز. اختار الرسائل بنفسك للمراجعة.',
+            'We ask to read messages to show the latest 50 from $sender on this phone. You choose which ones to review.',
+          ),
         ),
         actions: [
           TextButton(
@@ -93,13 +102,26 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
       setState(() {
         _permissionDenied = error.code == 'permission_denied';
         _error = switch (error.code) {
-          'permission_denied' =>
+          'permission_denied' => tr(
             'إذن قراءة الرسائل مرفوض. تقدر تدخل البيانات يدويًا.',
-          'unavailable' =>
+            'SMS access was denied. You can enter the details manually.',
+          ),
+          'unavailable' => tr(
             'فحص الرسائل غير متاح على الجهاز. استخدم المشاركة أو الإدخال اليدوي.',
-          'busy' => 'الفحص مشغول. جرّب تاني.',
-          'invalid_sender' => 'اسم المرسل غير صالح. راجعه وجرّب تاني.',
-          _ => 'تعذر فحص الرسائل. جرّب تاني.',
+            'SMS scanning is not available on this device. Share a message or enter the details manually.',
+          ),
+          'busy' => tr(
+            'الفحص مشغول. جرّب تاني.',
+            'A scan is already running. Try again.',
+          ),
+          'invalid_sender' => tr(
+            'اسم المرسل غير صالح. راجعه وجرّب تاني.',
+            'The sender name is invalid. Check it and try again.',
+          ),
+          _ => tr(
+            'تعذر فحص الرسائل. جرّب تاني.',
+            'Could not scan messages. Try again.',
+          ),
         };
       });
     } finally {
@@ -214,7 +236,10 @@ class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
     if (_busy) return;
     if (widget.message.body.trim().length > 4000) {
       setState(
-        () => _notice = 'الرسالة أطول من حد المعاينة. أدخل البيانات يدويًا.',
+        () => _notice = tr(
+          'الرسالة أطول من حد المعاينة. أدخل البيانات يدويًا.',
+          'This message is too long to preview. Enter the details manually.',
+        ),
       );
       return;
     }
@@ -264,8 +289,14 @@ class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
       } else {
         setState(
           () => _notice = preview.reason == SmsPreviewReason.ambiguous
-              ? 'الرسالة فيها بيانات محتملة لأكتر من عملية. أدخل البيانات يدويًا.'
-              : 'مقدرناش نحدد عملية من الرسالة. أدخل البيانات يدويًا.',
+              ? tr(
+                  'الرسالة فيها بيانات محتملة لأكتر من عملية. أدخل البيانات يدويًا.',
+                  'This message may contain details for more than one transaction. Enter the details manually.',
+                )
+              : tr(
+                  'مقدرناش نحدد عملية من الرسالة. أدخل البيانات يدويًا.',
+                  'We could not identify a transaction in this message. Enter the details manually.',
+                ),
         );
       }
     } on ApiException catch (error) {

@@ -6,12 +6,19 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
+import '../../../core/localization/app_language.dart';
 
-const smsPermissionSteps = [
-  'افتح معلومات التطبيق.',
-  'اضغط على القائمة (⋮) فوق.',
-  'اختار «السماح بالإعدادات المقيدة».',
-  'ارجع هنا وفعّل صلاحية الرسايل.',
+List<String> get smsPermissionSteps => [
+  tr('افتح معلومات التطبيق.', 'Open the app info page.'),
+  tr('اضغط على القائمة (⋮) فوق.', 'Tap the menu (⋮) at the top.'),
+  tr(
+    'اختار «السماح بالإعدادات المقيدة».',
+    'Choose "Allow restricted settings".',
+  ),
+  tr(
+    'ارجع هنا وفعّل صلاحية الرسايل.',
+    'Come back here and turn on the messages permission.',
+  ),
 ];
 
 /// Plain steps for when Android refuses the SMS permission, which a sideloaded

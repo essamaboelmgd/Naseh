@@ -132,7 +132,7 @@ class SwitchRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: NasehType.body),
+                NasehText(title, style: NasehType.body),
                 if (subtitle != null)
                   Text(
                     subtitle!,
@@ -195,7 +195,7 @@ Future<bool> showNasehConfirm(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: NasehType.h2),
+            NasehText(title, style: NasehType.h2),
             const SizedBox(height: 8),
             Text(
               message,

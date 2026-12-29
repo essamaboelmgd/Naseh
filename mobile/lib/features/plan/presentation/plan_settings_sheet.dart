@@ -12,6 +12,7 @@ import '../../finance/presentation/localized_field_label.dart';
 import '../../goals/presentation/goal_style.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/plan_form.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Opens the sheet with the figures the plan is worked out from.
 Future<bool?> showPlanSettingsSheet(
@@ -102,7 +103,10 @@ class _PlanSettingsSheetState extends ConsumerState<PlanSettingsSheet> {
             ),
             const SizedBox(height: 16),
             LocalizedFieldLabel(
-              'صندوق الطوارئ يغطي ${monthCount(_form.emergencyMonths)}',
+              tr(
+                'صندوق الطوارئ يغطي ${monthCount(_form.emergencyMonths)}',
+                'Emergency fund covers ${monthCount(_form.emergencyMonths)}',
+              ),
             ),
             Slider(
               value: _form.emergencyMonths.toDouble(),

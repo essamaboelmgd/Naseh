@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_language.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
@@ -18,10 +19,20 @@ class SplitTotalCard extends StatelessWidget {
   /// «شامل 12% خدمة», naming whichever of tax and service were added.
   String? get _included {
     final parts = [
-      if (split.taxPercent > 0) 'ضريبة ${_percent(split.taxPercent)}%',
-      if (split.servicePercent > 0) 'خدمة ${_percent(split.servicePercent)}%',
+      if (split.taxPercent > 0)
+        tr(
+          'ضريبة ${_percent(split.taxPercent)}%',
+          'Tax ${_percent(split.taxPercent)}%',
+        ),
+      if (split.servicePercent > 0)
+        tr(
+          'خدمة ${_percent(split.servicePercent)}%',
+          'Service ${_percent(split.servicePercent)}%',
+        ),
     ];
-    return parts.isEmpty ? null : 'شامل ${parts.join(' و')}';
+    return parts.isEmpty
+        ? null
+        : tr('شامل ${parts.join(' و')}', 'Includes ${parts.join(' and ')}');
   }
 
   static String _percent(double value) =>
@@ -133,7 +144,7 @@ class _ParticipantRow extends StatelessWidget {
     return InkWell(
       onTap: canMarkPaid ? onSettle : null,
       child: Semantics(
-        hint: canMarkPaid ? 'سجّل إنه دفع' : null,
+        hint: canMarkPaid ? tr('سجّل إنه دفع', 'Mark as paid') : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 11),
           child: Row(
@@ -148,7 +159,7 @@ class _ParticipantRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      me ? 'انت' : participant.name,
+                      me ? tr('انت', 'You') : participant.name,
                       style: NasehType.bodyStrong.copyWith(
                         color: NasehPalette.of(context).ink,
                       ),
@@ -188,14 +199,18 @@ class _ParticipantRow extends StatelessWidget {
   (String, Color) _state(BuildContext context) {
     if (participant.isMe) {
       return (
-        split.paidByMe ? 'دفعت الفاتورة' : 'نصيبك',
+        split.paidByMe
+            ? tr('دفعت الفاتورة', 'You paid the bill')
+            : tr('نصيبك', 'Your share'),
         NasehPalette.of(context).muted,
       );
     }
     if (participant.isSettled) {
       return ('دفعت', context.tone(NasehColors.brand600));
     }
-    if (participant.isClaimed) return ('بيقول إنه دفع', NasehColors.warning500);
+    if (participant.isClaimed) {
+      return (tr('بيقول إنه دفع', 'Says they paid'), NasehColors.warning500);
+    }
     return ('لسه', NasehPalette.of(context).muted);
   }
 }

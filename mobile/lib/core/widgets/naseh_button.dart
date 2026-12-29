@@ -4,6 +4,7 @@ import '../icons/lucide_icon.dart';
 import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
+import '../localization/app_language.dart';
 
 enum NasehButtonVariant { primary, brand, secondary, soft, danger }
 
@@ -127,7 +128,7 @@ class NasehButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: loading ? '$label، جاري التحميل' : null,
+      label: loading ? tr('$label، جاري التحميل', '$label, loading') : null,
       child: expand ? SizedBox(width: double.infinity, child: button) : button,
     );
   }

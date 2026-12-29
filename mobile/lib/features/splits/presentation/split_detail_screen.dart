@@ -25,6 +25,7 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../auth/application/session_controller.dart';
 import '../../soon/coming_soon_screen.dart';
 import 'split_detail_parts.dart';
+import '../../../core/localization/app_language.dart';
 
 /// The link a split is shared at, on the public web page.
 String splitShareUrl(SplitDetail split) =>
@@ -92,7 +93,10 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
   Future<void> _settle(SplitDetail split, SplitParticipant participant) async {
     final choice = await showSettleSheet(
       context,
-      title: 'سجّل إن ${participant.name} دفع',
+      title: tr(
+        'سجّل إن ${participant.name} دفع',
+        'Record that ${participant.name} paid',
+      ),
       message: formatMoney(participant.share, currency: split.currency),
       confirmLabel: 'سجّل',
       accountLabel: 'هيدخل في حساب',
@@ -219,7 +223,7 @@ class _Items extends StatelessWidget {
   String _names(SplitItem item) => [
     for (final participant in split.participants)
       if (item.assignees.contains(participant.id)) participant.name,
-  ].join('، ');
+  ].join(tr('، ', ', '));
 
   @override
   Widget build(BuildContext context) {

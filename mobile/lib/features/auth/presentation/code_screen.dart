@@ -15,6 +15,7 @@ import '../../../core/widgets/naseh_button.dart';
 import '../application/session_controller.dart';
 import '../data/auth_models.dart';
 import 'credential_screen.dart';
+import '../../../core/localization/app_language.dart';
 
 class CodeScreen extends ConsumerStatefulWidget {
   const CodeScreen({super.key, required this.sent});
@@ -108,7 +109,10 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   Widget build(BuildContext context) {
     return FormPage(
       title: 'اكتب الكود',
-      subtitle: 'بعتنا كود من 6 أرقام على ${formatPhone(widget.sent.phone)}',
+      subtitle: tr(
+        'بعتنا كود من 6 أرقام على ${formatPhone(widget.sent.phone)}',
+        'We sent a 6-digit code to ${formatPhone(widget.sent.phone)}',
+      ),
       action: NasehButton(
         label: 'ادخل',
         loading: _verifying,
@@ -132,7 +136,10 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
             ),
             if (_resendIn > 0)
               Text(
-                'تقدر تطلب كود تاني بعد $_resendIn ثانية',
+                tr(
+                  'تقدر تطلب كود تاني بعد $_resendIn ثانية',
+                  'You can ask for another code in $_resendIn s',
+                ),
                 style: NasehTextStyles.caption.copyWith(
                   color: NasehPalette.of(context).muted,
                 ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/localization/app_language.dart';
 
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/format.dart';
@@ -7,39 +8,47 @@ import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../application/due_label.dart';
 
-const recurringKindLabels = {
-  RecurringKind.bill: 'فاتورة',
-  RecurringKind.subscription: 'اشتراك',
-  RecurringKind.installment: 'قسط',
+Map<RecurringKind, String> get recurringKindLabels => {
+  RecurringKind.bill: tr('فاتورة', 'Bill'),
+  RecurringKind.subscription: tr('اشتراك', 'Subscription'),
+  RecurringKind.installment: tr('قسط', 'Installment'),
 };
 
-const recurringKindPlurals = {
-  RecurringKind.bill: 'فواتير',
-  RecurringKind.subscription: 'اشتراكات',
-  RecurringKind.installment: 'أقساط',
+Map<RecurringKind, String> get recurringKindPlurals => {
+  RecurringKind.bill: tr('فواتير', 'Bills'),
+  RecurringKind.subscription: tr('اشتراكات', 'Subscriptions'),
+  RecurringKind.installment: tr('أقساط', 'Installments'),
 };
 
-const frequencyLabels = {
-  RecurringFrequency.weekly: 'كل أسبوع',
-  RecurringFrequency.monthly: 'كل شهر',
-  RecurringFrequency.quarterly: 'كل 3 شهور',
-  RecurringFrequency.yearly: 'كل سنة',
+Map<RecurringFrequency, String> get frequencyLabels => {
+  RecurringFrequency.weekly: tr('كل أسبوع', 'Weekly'),
+  RecurringFrequency.monthly: tr('كل شهر', 'Every month'),
+  RecurringFrequency.quarterly: tr('كل 3 شهور', 'Every 3 months'),
+  RecurringFrequency.yearly: tr('كل سنة', 'Every year'),
 };
 
-const frequencyAdjectives = {
-  RecurringFrequency.weekly: 'أسبوعي',
-  RecurringFrequency.monthly: 'شهري',
-  RecurringFrequency.quarterly: 'ربع سنوي',
-  RecurringFrequency.yearly: 'سنوي',
+Map<RecurringFrequency, String> get frequencyAdjectives => {
+  RecurringFrequency.weekly: tr('أسبوعي', 'Weekly'),
+  RecurringFrequency.monthly: tr('شهري', 'Monthly'),
+  RecurringFrequency.quarterly: tr('ربع سنوي', 'Quarterly'),
+  RecurringFrequency.yearly: tr('سنوي', 'Yearly'),
 };
 
 /// Indexed by [DateTime.weekday] - 1.
-const weekdayNames = ['اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت', 'أحد'];
+List<String> get weekdayNames => [
+  tr('اتنين', 'Monday'),
+  tr('تلات', 'Tuesday'),
+  tr('أربع', 'Wednesday'),
+  tr('خميس', 'Thursday'),
+  tr('جمعة', 'Friday'),
+  tr('سبت', 'Saturday'),
+  tr('أحد', 'Sunday'),
+];
 
-const occurrenceLabels = {
-  OccurrenceStatus.paid: 'اتدفعت',
-  OccurrenceStatus.paidOutside: 'اتدفعت برّه',
-  OccurrenceStatus.skipped: 'اتخطّت',
+Map<OccurrenceStatus, String> get occurrenceLabels => {
+  OccurrenceStatus.paid: tr('اتدفعت', 'Paid'),
+  OccurrenceStatus.paidOutside: tr('اتدفعت برّه', 'Paid outside Naseh'),
+  OccurrenceStatus.skipped: tr('اتخطّت', 'Skipped'),
 };
 
 const _kindIcons = {
@@ -73,11 +82,14 @@ Color recurringTint(RecurringStatus status) => switch (status) {
 
 /// "النهارده", "متأخر يومين", or "خلص" once every installment is paid.
 String recurringDueText(Recurring item) =>
-    item.finished ? 'خلص' : dueLabel(item.daysUntilDue);
+    item.finished ? tr('خلص', 'Finished') : dueLabel(item.daysUntilDue);
 
 /// "3 من 12", or null when this is not an installment plan.
 String? installmentProgressText(Recurring item) {
   final progress = item.installment;
   if (progress == null) return null;
-  return '${formatCount(progress.paidCount)} من ${formatCount(progress.total)}';
+  return tr(
+    '${formatCount(progress.paidCount)} من ${formatCount(progress.total)}',
+    '${formatCount(progress.paidCount)} of ${formatCount(progress.total)}',
+  );
 }

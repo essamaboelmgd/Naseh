@@ -19,17 +19,24 @@ import '../application/sms_auto_sync.dart';
 import '../data/sms_sync_repository.dart';
 import 'capture_views.dart';
 import 'sms_permission_help.dart';
+import '../../../core/localization/app_language.dart';
 
-const smsAutoRecordLabel = 'سجّل العمليات من رسايل البنك تلقائيًا';
-const smsAutoRecordExplanation =
-    'لما تشغّلها، ناصح بيقرا على موبايلك رسايل البنوك اللي انت ضايفها هنا بس. '
-    'بيبعت للخادم اسم المرسل ونص الرسالة ووقتها، والخادم بيطلع منها المبلغ ونوع العملية '
-    'ويسجلها في الحساب اللي اخترته للبنك. الرسايل اللي مش واضحة بتستناك تراجعها.';
-const smsAutoRecordStorage =
-    'مش بنحتفظ بنص الرسالة: بنحتفظ بالعملية نفسها (المبلغ والوقت والمرسل والرصيد لو مكتوب) '
-    'وبصمة للرسالة عشان متتسجلش مرتين. رسايلك التانية مش بتتقري.';
-const smsAutoRecordStop =
-    'توقفها في أي وقت من نفس المفتاح ده، وساعتها مفيش رسايل هتتبعت.';
+String get smsAutoRecordLabel => tr(
+  'سجّل العمليات من رسايل البنك تلقائيًا',
+  'Record bank messages automatically',
+);
+String get smsAutoRecordExplanation => tr(
+  'لما تشغّلها، ناصح بيقرا على موبايلك رسايل البنوك اللي انت ضايفها هنا بس. بيبعت للخادم اسم المرسل ونص الرسالة ووقتها، والخادم بيطلع منها المبلغ ونوع العملية ويسجلها في الحساب اللي اخترته للبنك. الرسايل اللي مش واضحة بتستناك تراجعها.',
+  'When on, Naseh reads on your phone only the messages from the banks you add here. It sends the server the sender name, the message text and its time; the server reads the amount and type and records it in the account you chose for that bank. Unclear messages wait for your review.',
+);
+String get smsAutoRecordStorage => tr(
+  'مش بنحتفظ بنص الرسالة: بنحتفظ بالعملية نفسها (المبلغ والوقت والمرسل والرصيد لو مكتوب) وبصمة للرسالة عشان متتسجلش مرتين. رسايلك التانية مش بتتقري.',
+  'We do not keep the message text: we keep the transaction itself (amount, time, sender and balance when stated) and a fingerprint of the message so it is never recorded twice. Your other messages are never read.',
+);
+String get smsAutoRecordStop => tr(
+  'توقفها في أي وقت من نفس المفتاح ده، وساعتها مفيش رسايل هتتبعت.',
+  'Turn it off any time with the same switch, and then no messages are sent.',
+);
 
 /// Consent toggle, bank senders and their accounts for automatic recording.
 class SmsAutoRecordPanel extends ConsumerStatefulWidget {
@@ -74,7 +81,12 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
       if (mounted) setState(() => _notice = error.message);
     } on PlatformException {
       if (mounted) {
-        setState(() => _notice = 'تعذر الوصول للرسايل على الجهاز. جرّب تاني.');
+        setState(
+          () => _notice = tr(
+            'تعذر الوصول للرسايل على الجهاز. جرّب تاني.',
+            'Could not reach messages on this device. Try again.',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -85,11 +97,11 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const SizedBox(
+          title: SizedBox(
             width: double.infinity,
             child: NasehText(smsAutoRecordLabel, textAlign: TextAlign.center),
           ),
-          content: const SingleChildScrollView(
+          content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               spacing: 10,
@@ -133,7 +145,12 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
   Future<void> _add() => _guard(() async {
     final sender = _sender.text.trim();
     if (sender.isEmpty) {
-      setState(() => _notice = 'اكتب اسم مرسل البنك بالضبط.');
+      setState(
+        () => _notice = tr(
+          'اكتب اسم مرسل البنك بالضبط.',
+          'Enter the bank sender name exactly.',
+        ),
+      );
       return;
     }
     await _repository.addSender(sender);
@@ -158,8 +175,10 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
       if (!mounted) return;
       if (options.isEmpty) {
         setState(
-          () => _notice =
-              'ملقيناش مرسلين بنوك في رسايل آخر 30 يوم. تقدر تكتب الاسم بإيدك.',
+          () => _notice = tr(
+            'ملقيناش مرسلين بنوك في رسايل آخر 30 يوم. تقدر تكتب الاسم بإيدك.',
+            'No bank senders found in the last 30 days. You can enter one manually.',
+          ),
         );
         return;
       }
@@ -176,7 +195,7 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
                   subtitle: Text(
                     Localizations.localeOf(context).languageCode == 'en'
                         ? '$count messages'
-                        : '$count رسالة',
+                        : tr('$count رسالة', 'Messages: $count'),
                   ),
                   onTap: () => Navigator.pop(sheet, sender),
                 ),
@@ -187,7 +206,12 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
       if (chosen != null) _sender.text = chosen;
     } on PlatformException {
       if (mounted) {
-        setState(() => _notice = 'تعذر قراءة مرسلين الرسايل. جرّب تاني.');
+        setState(
+          () => _notice = tr(
+            'تعذر قراءة مرسلين الرسايل. جرّب تاني.',
+            'Could not read message senders. Try again.',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -219,8 +243,12 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
       ref.read(financeActionsProvider).refreshFinance();
     }
     final message = result == null
-        ? 'مفيش رسايل اتقريت. اتأكد إن إذن الرسايل شغال وإنك ضايف بنك.'
-        : smsSyncNotice(result) ?? 'مفيش رسايل جديدة من البنوك.';
+        ? tr(
+            'مفيش رسايل اتقريت. اتأكد إن إذن الرسايل شغال وإنك ضايف بنك.',
+            'No messages were read. Check that the SMS permission is on and that you added a bank.',
+          )
+        : smsSyncNotice(result) ??
+              tr('مفيش رسايل جديدة من البنوك.', 'No new bank messages.');
     setState(() => _notice = message);
     ScaffoldMessenger.of(
       context,

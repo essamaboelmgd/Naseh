@@ -17,6 +17,7 @@ import '../../transactions/presentation/transaction_detail_screen.dart';
 import '../data/daily_review_repository.dart';
 import '../data/daily_review_provider.dart';
 import 'quick_expense_dialog.dart';
+import '../../../core/localization/app_language.dart';
 
 class DailyReviewScreen extends ConsumerStatefulWidget {
   const DailyReviewScreen({super.key});
@@ -113,7 +114,10 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                               const SizedBox(height: 14),
                               SectionHeader(
                                 title: 'صح ولا محتاج تعديل؟',
-                                action: '${review.transactions.length} عمليات',
+                                action: tr(
+                                  '${review.transactions.length} عمليات',
+                                  'Transactions: ${review.transactions.length}',
+                                ),
                               ),
                               const SizedBox(height: 14),
                               if (review.transactions.isEmpty)
@@ -152,8 +156,8 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                         const SizedBox(height: 12),
                         NasehButton(
                           label: review.reviewed
-                              ? 'تمت المراجعة'
-                              : 'تمام، خلّصت المراجعة',
+                              ? tr('تمت المراجعة', 'Reviewed')
+                              : tr('تمام، خلّصت المراجعة', 'Complete review'),
                           icon: Lucide.check,
                           loading: _busy,
                           onPressed: review.reviewed ? null : _complete,
@@ -172,7 +176,15 @@ class _StreakCard extends StatelessWidget {
   const _StreakCard({required this.review});
 
   final DailyReview review;
-  static const _weekdays = ['ن', 'ت', 'أر', 'خ', 'ج', 'س', 'ح'];
+  static List<String> get _weekdays => [
+    tr('ن', 'M'),
+    tr('ت', 'T'),
+    tr('أر', 'W'),
+    tr('خ', 'T'),
+    tr('ج', 'F'),
+    tr('س', 'S'),
+    tr('ح', 'S'),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -197,8 +209,11 @@ class _StreakCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   review.streak == 0
-                      ? 'ابدأ سلسلتك النهارده'
-                      : '${dayCount(review.streak)} ورا بعض!',
+                      ? tr('ابدأ سلسلتك النهارده', 'Start your streak today')
+                      : tr(
+                          '${dayCount(review.streak)} ورا بعض!',
+                          '${dayCount(review.streak)} in a row!',
+                        ),
                   style: NasehType.h2.copyWith(color: Colors.white),
                 ),
               ),
@@ -244,8 +259,14 @@ class _StreakCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             review.transactions.isEmpty
-                ? 'دقيقة كل يوم بتخلي أرقامك صح.'
-                : 'دقيقة كل يوم بتخلي أرقامك صح. راجع عملياتك وخلّص.',
+                ? tr(
+                    'دقيقة كل يوم بتخلي أرقامك صح.',
+                    'A minute a day keeps your numbers right.',
+                  )
+                : tr(
+                    'دقيقة كل يوم بتخلي أرقامك صح. راجع عملياتك وخلّص.',
+                    'A minute a day keeps your numbers right. Review your transactions and you’re done.',
+                  ),
             style: NasehType.caption.copyWith(color: const Color(0xD9FFFFFF)),
           ),
         ],
@@ -273,11 +294,11 @@ class _ReviewRow extends StatelessWidget {
       _ => Lucide.food,
     };
     final typeLabel = switch (item.type) {
-      'INCOME' => 'دخل',
-      'REFUND' => 'استرداد',
-      'TRANSFER' => 'تحويل',
-      'EXPENSE' => 'مصروف',
-      _ => 'عملية',
+      'INCOME' => tr('دخل', 'Income'),
+      'REFUND' => tr('استرداد', 'Refund'),
+      'TRANSFER' => tr('تحويل', 'Transfer'),
+      'EXPENSE' => tr('مصروف', 'Expense'),
+      _ => tr('عملية', 'Transaction'),
     };
     final category = item.categoryName?.trim() ?? '';
     final name = title == null || title.isEmpty
@@ -388,7 +409,7 @@ class _ForgotCard extends StatelessWidget {
                         children: [
                           LucideIcon(icon, size: 16),
                           const SizedBox(width: 6),
-                          Text(label, style: NasehType.captionMedium),
+                          NasehText(label, style: NasehType.captionMedium),
                         ],
                       ),
                     ),

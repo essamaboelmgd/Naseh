@@ -7,6 +7,7 @@ import '../../../core/format/money.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/theme/naseh_palette.dart';
 import '../data/organizer_repository.dart';
+import '../../../core/localization/app_language.dart';
 
 class ReminderChoice {
   const ReminderChoice(this.time);
@@ -53,7 +54,12 @@ class _ReminderDialogState extends State<_ReminderDialog> {
   Future<void> _pickDate() async {
     final now = widget.clock();
     if (!_due.isAfter(now)) {
-      setState(() => _error = 'ميعاد الموعد فات.');
+      setState(
+        () => _error = tr(
+          'ميعاد الموعد فات.',
+          'The appointment time has passed.',
+        ),
+      );
       return;
     }
     final first = DateTime(now.year, now.month, now.day);
@@ -108,7 +114,10 @@ class _ReminderDialogState extends State<_ReminderDialog> {
   void _save() {
     if (!_selected.isAfter(widget.clock()) || _selected.isAfter(_due)) {
       setState(
-        () => _error = 'اختار وقت في المستقبل قبل الميعاد أو وقت الميعاد نفسه.',
+        () => _error = tr(
+          'اختار وقت في المستقبل قبل الميعاد أو وقت الميعاد نفسه.',
+          'Choose a future time no later than the appointment.',
+        ),
       );
       return;
     }
@@ -126,8 +135,14 @@ class _ReminderDialogState extends State<_ReminderDialog> {
         children: [
           Text(
             canSet
-                ? 'اختار وقت للتذكير قبل الميعاد أو وقت الميعاد نفسه.'
-                : 'ميعاد الموعد فات، ومفيش وقت متاح لتذكير جديد.',
+                ? tr(
+                    'اختار وقت للتذكير قبل الميعاد أو وقت الميعاد نفسه.',
+                    'Choose a reminder time no later than the appointment.',
+                  )
+                : tr(
+                    'ميعاد الموعد فات، ومفيش وقت متاح لتذكير جديد.',
+                    'The appointment time has passed, so there is no time for a new reminder.',
+                  ),
           ),
           if (canSet) ...[
             const SizedBox(height: 12),

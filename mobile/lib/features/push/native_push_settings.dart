@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import 'native_push_service.dart';
+import '../../core/localization/app_language.dart';
 
 /// Place in the authenticated settings page. No permission is requested on mount.
 class NativePushSettings extends ConsumerStatefulWidget {
@@ -43,13 +44,30 @@ class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
     builder: (context, snapshot) {
       final state = snapshot.data ?? _service.state;
       final description = switch (state.phase) {
-        NativePushPhase.loading => 'جاري التحقق من الإشعارات…',
-        NativePushPhase.unavailable => 'الإشعارات على الجهاز غير متاحة حاليًا.',
-        NativePushPhase.off => 'إشعارات الجهاز متوقفة. فعّلها لو حابب.',
-        NativePushPhase.on => 'إشعارات الجهاز مفعّلة.',
-        NativePushPhase.denied =>
+        NativePushPhase.loading => tr(
+          'جاري التحقق من الإشعارات…',
+          'Checking notifications…',
+        ),
+        NativePushPhase.unavailable => tr(
+          'الإشعارات على الجهاز غير متاحة حاليًا.',
+          'Notifications aren’t available on this device right now.',
+        ),
+        NativePushPhase.off => tr(
+          'إشعارات الجهاز متوقفة. فعّلها لو حابب.',
+          'Device notifications are off. Enable them if you want.',
+        ),
+        NativePushPhase.on => tr(
+          'إشعارات الجهاز مفعّلة.',
+          'Device notifications are enabled.',
+        ),
+        NativePushPhase.denied => tr(
           'اسمح بالإشعارات من إعدادات الجهاز وجرّب تاني.',
-        NativePushPhase.error => 'تعذّر تحديث الإشعارات. جرّب تاني.',
+          'Allow notifications in your device settings and try again.',
+        ),
+        NativePushPhase.error => tr(
+          'تعذّر تحديث الإشعارات. جرّب تاني.',
+          'Could not update notifications. Try again.',
+        ),
       };
       final interactive =
           state.phase == NativePushPhase.off ||

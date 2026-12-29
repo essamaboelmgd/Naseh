@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import '../../../core/localization/app_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -40,12 +40,20 @@ class AssistantActionCard extends ConsumerWidget {
     final expired = !action.expiresAt.isAfter(DateTime.now());
     final pending = action.status == AssistantActionStatus.pending;
     final title = discarded
-        ? 'المقترح اتلغى'
+        ? tr('المقترح اتلغى', 'Suggestion cancelled')
         : switch (action.status) {
             AssistantActionStatus.pending =>
-              expired ? 'المقترح انتهى وقته' : 'هسجل دي، تمام؟',
-            AssistantActionStatus.confirmed => 'اتسجلت العملية',
-            AssistantActionStatus.undone => 'اتلغى تسجيل العملية',
+              expired
+                  ? tr('المقترح انتهى وقته', 'This suggestion has expired')
+                  : tr('هسجل دي، تمام؟', 'Record this transaction?'),
+            AssistantActionStatus.confirmed => tr(
+              'اتسجلت العملية',
+              'Transaction recorded',
+            ),
+            AssistantActionStatus.undone => tr(
+              'اتلغى تسجيل العملية',
+              'Transaction recording undone',
+            ),
           };
     return Container(
       padding: const EdgeInsets.all(14),
@@ -93,17 +101,17 @@ class AssistantActionCard extends ConsumerWidget {
               children: [
                 Text(tx.title, style: NasehType.bodyStrong),
                 Text(
-                  '${tx.type == 'EXPENSE' ? 'مصروف' : 'دخل'} · ${formatMoney(tx.amount, currency: tx.currency)}',
+                  '${tx.type == 'EXPENSE' ? tr('مصروف', 'Expense') : tr('دخل', 'Income')} · ${formatMoney(tx.amount, currency: tx.currency)}',
                   style: NasehType.body,
                 ),
                 Text(
-                  '${category?.ref.name ?? 'الفئة غير متاحة'} · ${account?.name ?? 'الحساب غير متاح'}',
+                  '${category?.ref.name ?? tr('الفئة غير متاحة', 'Category unavailable')} · ${account?.name ?? tr('الحساب غير متاح', 'Account unavailable')}',
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),
                 ),
                 Text(
-                  DateFormat('yyyy/MM/dd').format(tx.occurredAt.toLocal()),
+                  formatPattern('yyyy/MM/dd', tx.occurredAt.toLocal()),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),

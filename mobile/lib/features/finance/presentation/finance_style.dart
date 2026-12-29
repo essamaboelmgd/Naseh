@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -74,20 +75,20 @@ const accountKindTones = {
   AccountKind.savings: 'amber',
 };
 
-const accountKindLabels = {
-  AccountKind.bank: 'حساب بنكي',
-  AccountKind.wallet: 'محفظة إلكترونية',
-  AccountKind.cash: 'كاش',
-  AccountKind.creditCard: 'كارت ائتمان',
-  AccountKind.savings: 'توفير وشهادات',
+Map<AccountKind, String> get accountKindLabels => {
+  AccountKind.bank: tr('حساب بنكي', 'Bank account'),
+  AccountKind.wallet: tr('محفظة إلكترونية', 'Digital wallet'),
+  AccountKind.cash: tr('كاش', 'Cash'),
+  AccountKind.creditCard: tr('كارت ائتمان', 'Credit card'),
+  AccountKind.savings: tr('توفير وشهادات', 'Savings and certificates'),
 };
 
-const accountGroupLabels = {
-  AccountKind.bank: 'بنوك',
-  AccountKind.wallet: 'محافظ إلكترونية',
-  AccountKind.cash: 'كاش',
-  AccountKind.creditCard: 'ائتمان',
-  AccountKind.savings: 'توفير',
+Map<AccountKind, String> get accountGroupLabels => {
+  AccountKind.bank: tr('بنوك', 'Banks'),
+  AccountKind.wallet: tr('محافظ إلكترونية', 'Digital wallets'),
+  AccountKind.cash: tr('كاش', 'Cash'),
+  AccountKind.creditCard: tr('ائتمان', 'Credit'),
+  AccountKind.savings: tr('توفير', 'Savings'),
 };
 
 /// Order the accounts screen lists its groups in.
@@ -107,19 +108,19 @@ const accountGroupColors = {
   AccountKind.savings: NasehColors.violet500,
 };
 
-const transactionTypeLabels = {
-  TransactionType.expense: 'مصروف',
-  TransactionType.income: 'دخل',
-  TransactionType.transfer: 'تحويل',
-  TransactionType.refund: 'استرجاع',
-  TransactionType.adjustment: 'تعديل رصيد',
-  TransactionType.debtOut: 'دين طالع',
-  TransactionType.debtIn: 'دين داخل',
+Map<TransactionType, String> get transactionTypeLabels => {
+  TransactionType.expense: tr('مصروف', 'Expense'),
+  TransactionType.income: tr('دخل', 'Income'),
+  TransactionType.transfer: tr('تحويل', 'Transfer'),
+  TransactionType.refund: tr('استرجاع', 'Refund'),
+  TransactionType.adjustment: tr('تعديل رصيد', 'Balance adjustment'),
+  TransactionType.debtOut: tr('دين طالع', 'Outgoing debt'),
+  TransactionType.debtIn: tr('دين داخل', 'Incoming debt'),
 };
 
-const debtDirectionLabels = {
-  DebtDirection.lent: 'ليك',
-  DebtDirection.borrowed: 'عليك',
+Map<DebtDirection, String> get debtDirectionLabels => {
+  DebtDirection.lent: tr('ليك', 'Owed to you'),
+  DebtDirection.borrowed: tr('عليك', 'You owe'),
 };
 
 /// What a debt transaction did: lent money, repaid it, borrowed or got repaid.
@@ -128,8 +129,9 @@ String transactionTypeLabel(Transaction transaction) {
   if (direction == null) return transactionTypeLabels[transaction.type]!;
   final out = transaction.type == TransactionType.debtOut;
   return switch (direction) {
-    DebtDirection.lent => out ? 'سلّفت' : 'استلمت',
-    DebtDirection.borrowed => out ? 'سدّدت' : 'استلفت',
+    DebtDirection.lent => out ? tr('سلّفت', 'Lent') : tr('استلمت', 'Received'),
+    DebtDirection.borrowed =>
+      out ? tr('سدّدت', 'Paid') : tr('استلفت', 'Borrowed'),
   };
 }
 
@@ -139,8 +141,11 @@ String transactionTitle(Transaction transaction) {
   final title = transaction.title;
   if (title != null && title.isNotEmpty) return title;
   return switch (transaction.type) {
-    TransactionType.transfer => 'تحويل لـ${transaction.toAccount?.name ?? ''}',
-    TransactionType.adjustment => 'تعديل الرصيد',
+    TransactionType.transfer => tr(
+      'تحويل لـ${transaction.toAccount?.name ?? ''}',
+      'Transfer to ${transaction.toAccount?.name ?? ''}',
+    ),
+    TransactionType.adjustment => tr('تعديل الرصيد', 'Balance adjustment'),
     TransactionType.debtOut || TransactionType.debtIn =>
       '${transactionTypeLabel(transaction)} ${transaction.debt?.personName ?? ''}'
           .trim(),

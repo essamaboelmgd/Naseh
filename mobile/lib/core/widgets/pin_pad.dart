@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../icons/lucide_icon.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
+import '../localization/app_language.dart';
 
 /// Dots showing how many PIN digits were entered.
 class PinDots extends StatelessWidget {
@@ -22,7 +23,7 @@ class PinDots extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = NasehPalette.of(context);
     return Semantics(
-      label: 'اتكتب $filled من $length',
+      label: tr('اتكتب $filled من $length', '$filled of $length entered'),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -131,11 +132,7 @@ class PinPad extends StatelessWidget {
               label: 'امسح',
               enabled: enabled,
               onTap: onBackspace,
-              child: LucideIcon(
-                Lucide.chevronLeft,
-                size: 24,
-                color: palette.ink,
-              ),
+              child: LucideIcon(Lucide.backspace, size: 24, color: palette.ink),
             ),
           ]),
         ],

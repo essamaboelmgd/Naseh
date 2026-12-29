@@ -1,5 +1,6 @@
 import '../../../core/theme/naseh_palette.dart';
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -118,9 +119,10 @@ class _SplitCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 QuietText(
-                  'سدّد ${formatCount(split.settledCount)} من '
-                  '${formatCount(split.participantCount)}'
-                  '${split.claimedCount > 0 ? ' · ${formatCount(split.claimedCount)} بيقولوا إنهم دفعوا' : ''}',
+                  tr(
+                    'سدّد ${formatCount(split.settledCount)} من ${formatCount(split.participantCount)}${split.claimedCount > 0 ? ' · ${formatCount(split.claimedCount)} بيقولوا إنهم دفعوا' : ''}',
+                    '${formatCount(split.settledCount)} of ${formatCount(split.participantCount)}${split.claimedCount > 0 ? ' · ${formatCount(split.claimedCount)} say they paid' : ''}',
+                  ),
                 ),
               ],
             ),

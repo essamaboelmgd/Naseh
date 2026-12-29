@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
@@ -96,7 +97,10 @@ class GoalHeroCard extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    'من ${formatAmount(goal.targetAmount)}',
+                    tr(
+                      'من ${formatAmount(goal.targetAmount)}',
+                      'of ${formatAmount(goal.targetAmount)}',
+                    ),
                     style: NasehType.body.copyWith(
                       color: NasehPalette.of(context).subtle,
                     ),
@@ -242,7 +246,10 @@ class GoalDoneCard extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      'خلّصت هدف «${goal.name}»',
+                      tr(
+                        'خلّصت هدف «${goal.name}»',
+                        'You reached your goal “${goal.name}”',
+                      ),
                       style: NasehType.bodyStrong,
                     ),
                   ),
@@ -252,11 +259,14 @@ class GoalDoneCard extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   monthly > 0
-                      ? 'جمعت ${formatAmount(goal.savedAmount)} في '
-                            '${monthCount(months)}. نحوّل الـ '
-                            '${formatAmount(monthly)} الشهرية لهدف تاني؟'
-                      : 'جمعت ${formatAmount(goal.savedAmount)} في '
-                            '${monthCount(months)}. تبدأ هدف تاني؟',
+                      ? tr(
+                          'جمعت ${formatAmount(goal.savedAmount)} في ${monthCount(months)}. نحوّل الـ ${formatAmount(monthly)} الشهرية لهدف تاني؟',
+                          'You saved ${formatAmount(goal.savedAmount)} in ${monthCount(months)}. Move the monthly ${formatAmount(monthly)} to another goal?',
+                        )
+                      : tr(
+                          'جمعت ${formatAmount(goal.savedAmount)} في ${monthCount(months)}. تبدأ هدف تاني؟',
+                          'You saved ${formatAmount(goal.savedAmount)} in ${monthCount(months)}. Start another goal?',
+                        ),
                   style: NasehType.caption.copyWith(
                     color: context.tone(NasehColors.ink900),
                   ),

@@ -10,6 +10,8 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../settings/application/balance_visibility.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/naseh_localizations.dart';
 
 /// One side of a transfer: the account and what it holds.
 class TransferAccountCard extends ConsumerWidget {
@@ -46,16 +48,16 @@ class TransferAccountCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
               children: [
-                Text(label, style: muted),
+                NasehText(label, style: muted),
                 Text(
-                  account?.name ?? 'اختار حساب',
+                  account?.name ?? tr('اختار حساب', 'Choose an account'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: NasehType.bodyStrong,
                 ),
                 if (account != null)
                   Text(
-                    'الرصيد ${(ref.watch(balanceVisibilityProvider).value ?? true) ? '••••' : formatMoney(account.balance, currency: account.currency)}',
+                    '${tr('الرصيد', 'Balance')} ${(ref.watch(balanceVisibilityProvider).value ?? true) ? '••••' : formatMoney(account.balance, currency: account.currency)}',
                     style: muted,
                   ),
               ],
@@ -103,7 +105,7 @@ class TransferField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Text(label, style: NasehType.captionMedium),
+        NasehText(label, style: NasehType.captionMedium),
         TextField(
           controller: controller,
           onChanged: onChanged,
@@ -157,15 +159,21 @@ class TransferField extends StatelessWidget {
 
 /// The line under the fee field: the rule the server applied, in its numbers.
 String transferFeeNote(TransferFee quote) {
-  if (!quote.isInstapay) return 'مفيش رسوم على التحويل ده.';
+  if (!quote.isInstapay) {
+    return tr('مفيش رسوم على التحويل ده.', 'This transfer has no fee.');
+  }
   final rate = quote.rateBasisPoints;
   final cap = quote.maxFee;
   final parts = [
     'إنستاباي',
     if (rate != null) '${_percent(rate)}%',
-    if (cap != null) 'بحد أقصى ${formatAmount(cap)} ج.م',
+    if (cap != null)
+      tr('بحد أقصى ${formatAmount(cap)} ج.م', 'up to ${formatAmount(cap)} EGP'),
   ];
-  return '${parts.join(' ')}. حسبناها لوحدنا';
+  return tr(
+    '${parts.join(' ')}. حسبناها لوحدنا',
+    '${parts.join(' ')}. Calculated for you',
+  );
 }
 
 String _percent(int basisPoints) {

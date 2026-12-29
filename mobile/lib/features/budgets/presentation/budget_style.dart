@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/planning_models.dart';
@@ -17,24 +18,32 @@ Color budgetTint(BudgetStatus status) => switch (status) {
   BudgetStatus.over => NasehColors.danger50,
 };
 
-const budgetStatusLabels = {
-  BudgetStatus.onTrack: 'ماشي كويس',
-  BudgetStatus.near: 'قربت',
-  BudgetStatus.over: 'عديت الحد',
+Map<BudgetStatus, String> get budgetStatusLabels => {
+  BudgetStatus.onTrack: tr('ماشي كويس', 'On track'),
+  BudgetStatus.near: tr('قربت', 'Close to the limit'),
+  BudgetStatus.over: tr('عديت الحد', 'Over budget'),
 };
 
-const budgetPeriodLabels = {
-  BudgetPeriod.weekly: 'أسبوعي',
-  BudgetPeriod.monthly: 'شهري',
+Map<BudgetPeriod, String> get budgetPeriodLabels => {
+  BudgetPeriod.weekly: tr('أسبوعي', 'Weekly'),
+  BudgetPeriod.monthly: tr('شهري', 'Monthly'),
 };
 
 /// "باقي 300 ج.م · 50 ج.م في اليوم", or how far over the limit it is.
 String budgetRemainingLine(Budget budget) {
   if (budget.isOver) {
-    return 'عديت الحد بـ ${formatMoney(-budget.remaining)}';
+    return tr(
+      'عديت الحد بـ ${formatMoney(-budget.remaining)}',
+      'Over budget by ${formatMoney(-budget.remaining)}',
+    );
   }
-  return 'باقي ${formatMoney(budget.remaining)} · '
-      '${formatWholeMoney(budget.dailyAllowance)} في اليوم';
+  return tr(
+    'باقي ${formatMoney(budget.remaining)} · ${formatWholeMoney(budget.dailyAllowance)} في اليوم',
+    '${formatMoney(budget.remaining)} left · ${formatWholeMoney(budget.dailyAllowance)} per day',
+  );
 }
 
-String budgetDaysLeft(Budget budget) => 'فاضل ${dayCount(budget.daysLeft)}';
+String budgetDaysLeft(Budget budget) => tr(
+  'فاضل ${dayCount(budget.daysLeft)}',
+  '${dayCount(budget.daysLeft)} left',
+);

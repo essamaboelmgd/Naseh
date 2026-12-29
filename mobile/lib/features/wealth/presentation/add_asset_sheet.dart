@@ -11,27 +11,46 @@ import '../application/investment_types_provider.dart';
 import 'holding_form_sheet.dart';
 import 'wealth_style.dart';
 import 'wealth_widgets.dart';
+import '../../../core/localization/app_language.dart';
 
-const _kindHelp = {
-  HoldingKind.gold: 'جرامات أو جنيهات دهب بالعيار',
-  HoldingKind.stock: 'أسهم البورصة المصرية',
-  HoldingKind.certificate: 'شهادة بنك بعائد ثابت',
-  HoldingKind.crypto: 'بيتكوين وغيرها',
-  HoldingKind.realEstate: 'شقة أو أرض أو محل',
-  HoldingKind.other: 'عربية أو أي حاجة تملكها',
-  HoldingKind.fund: 'صندوق استثمار بقيمة محدثة يدويًا',
-  HoldingKind.yieldProduct: 'فلوس على منصة بعائد يومي أو شهري',
+Map<HoldingKind, String> get _kindHelp => {
+  HoldingKind.gold: tr(
+    'جرامات أو جنيهات دهب بالعيار',
+    'Grams or gold pounds by karat',
+  ),
+  HoldingKind.stock: tr('أسهم البورصة المصرية', 'Egyptian Exchange stocks'),
+  HoldingKind.certificate: tr(
+    'شهادة بنك بعائد ثابت',
+    'Bank certificate with a fixed return',
+  ),
+  HoldingKind.crypto: tr('بيتكوين وغيرها', 'Bitcoin and others'),
+  HoldingKind.realEstate: tr(
+    'شقة أو أرض أو محل',
+    'An apartment, land or a shop',
+  ),
+  HoldingKind.other: tr('عربية أو أي حاجة تملكها', 'A car or anything you own'),
+  HoldingKind.fund: tr(
+    'صندوق استثمار بقيمة محدثة يدويًا',
+    'Investment fund valued by hand',
+  ),
+  HoldingKind.yieldProduct: tr(
+    'فلوس على منصة بعائد يومي أو شهري',
+    'Money on a platform earning daily or monthly',
+  ),
 };
 
-const _groupTitles = {
-  HoldingKind.gold: 'دهب',
-  HoldingKind.stock: 'أسهم',
-  HoldingKind.fund: 'صناديق',
-  HoldingKind.certificate: 'شهادات وودايع',
-  HoldingKind.yieldProduct: 'منتجات بعائد من المنصات',
-  HoldingKind.crypto: 'كريبتو',
-  HoldingKind.realEstate: 'عقار',
-  HoldingKind.other: 'أصول تانية',
+Map<HoldingKind, String> get _groupTitles => {
+  HoldingKind.gold: tr('دهب', 'Gold'),
+  HoldingKind.stock: tr('أسهم', 'Stocks'),
+  HoldingKind.fund: tr('صناديق', 'Funds'),
+  HoldingKind.certificate: tr('شهادات وودايع', 'Certificates and deposits'),
+  HoldingKind.yieldProduct: tr(
+    'منتجات بعائد من المنصات',
+    'Platform yield products',
+  ),
+  HoldingKind.crypto: tr('كريبتو', 'Crypto'),
+  HoldingKind.realEstate: tr('عقار', 'Real estate'),
+  HoldingKind.other: tr('أصول تانية', 'Other assets'),
 };
 
 /// What the first step picked: a kind, and the catalogue entry when any.
@@ -186,7 +205,7 @@ class _ChoiceTile extends StatelessWidget {
                 children: [
                   translate
                       ? NasehText(title, style: NasehType.bodyStrong)
-                      : Text(title, style: NasehType.bodyStrong),
+                      : NasehText(title, style: NasehType.bodyStrong),
                   NasehText(
                     subtitle,
                     style: NasehType.caption.copyWith(color: palette.muted),

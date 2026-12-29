@@ -19,6 +19,7 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/budget_form.dart';
 import 'budget_style.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Opens the sheet to add a budget, or to edit [editing]. Completes with true
 /// when the budget was deleted.
@@ -189,7 +190,9 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
     return Column(
       children: [
         SheetHeader(
-          title: editing ? 'تعديل الميزانية' : 'ميزانية جديدة',
+          title: editing
+              ? tr('تعديل الميزانية', 'Edit budget')
+              : tr('ميزانية جديدة', 'New budget'),
           onClose: () => Navigator.pop(context),
         ),
         Expanded(
@@ -228,7 +231,12 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
                 onToggle: (id) => _update((form) => form.toggleCategory(id)),
               ),
               const SizedBox(height: 16),
-              LocalizedFieldLabel('نبّهني لما أوصل ${_alertText()}'),
+              LocalizedFieldLabel(
+                tr(
+                  'نبّهني لما أوصل ${_alertText()}',
+                  'Alert me when I reach ${_alertText()}',
+                ),
+              ),
               Slider(
                 value: _form.alertPercent.toDouble(),
                 min: minAlertPercent.toDouble(),
@@ -248,8 +256,8 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
                     Expanded(
                       child: NasehButton(
                         label: _editing!.archived
-                            ? 'رجّعها من الأرشيف'
-                            : 'أرشف الميزانية',
+                            ? tr('رجّعها من الأرشيف', 'Restore from archive')
+                            : tr('أرشف الميزانية', 'Archive budget'),
                         variant: NasehButtonVariant.secondary,
                         size: NasehButtonSize.medium,
                         onPressed: _saving ? null : _archive,
@@ -272,7 +280,9 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
           child: SubmitButton(
-            label: editing ? 'احفظ' : 'ضيف الميزانية',
+            label: editing
+                ? tr('احفظ', 'Save')
+                : tr('ضيف الميزانية', 'Add budget'),
             loading: _saving,
             onPressed: _submit,
           ),

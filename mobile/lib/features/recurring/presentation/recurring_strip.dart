@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/planning_models.dart';
 import 'recurring_style.dart';
+import '../../../core/localization/app_language.dart';
 
 const _days = 7;
 
@@ -65,7 +66,7 @@ class RecurringStrip extends StatelessWidget {
             ),
           ),
           Semantics(
-            label: due ? 'عليك دفعة' : null,
+            label: due ? tr('عليك دفعة', 'Payment due') : null,
             child: Container(
               width: 5,
               height: 5,

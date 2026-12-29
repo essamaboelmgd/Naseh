@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
@@ -28,12 +29,21 @@ class InvestmentPanel extends StatelessWidget {
   String get _source {
     if (investment.source == InvestmentSource.investmentsBucket) {
       final share = plan.settings.allocation?.investments ?? 0;
-      return 'ده جزء الاستثمار في توزيع دخلك (${formatPercent(share)}).';
+      return tr(
+        'ده جزء الاستثمار في توزيع دخلك (${formatPercent(share)}).',
+        'This is the investment part of your income split (${formatPercent(share)}).',
+      );
     }
     if (investment.percentOfSavings == 0) {
-      return 'لسه ما حددتش تستثمر قد إيه. اختار نسبة من فلوس الادخار.';
+      return tr(
+        'لسه ما حددتش تستثمر قد إيه. اختار نسبة من فلوس الادخار.',
+        'You have not set how much to invest yet. Choose a share of your savings.',
+      );
     }
-    return '${formatPercent(investment.percentOfSavings)} من فلوس الادخار بتروح للاستثمار.';
+    return tr(
+      '${formatPercent(investment.percentOfSavings)} من فلوس الادخار بتروح للاستثمار.',
+      '${formatPercent(investment.percentOfSavings)} of your savings goes to investments.',
+    );
   }
 
   @override
@@ -107,7 +117,9 @@ class InvestmentPanel extends StatelessWidget {
               ],
             ),
           NasehButton(
-            label: split.isEmpty ? 'قسّم الاستثمار' : 'عدّل تقسيم الاستثمار',
+            label: split.isEmpty
+                ? tr('قسّم الاستثمار', 'Split your investing')
+                : tr('عدّل تقسيم الاستثمار', 'Edit the investment split'),
             icon: Lucide.pie,
             variant: NasehButtonVariant.secondary,
             size: NasehButtonSize.medium,

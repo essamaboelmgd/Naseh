@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../core/localization/app_language.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -192,14 +193,28 @@ class SmsAutoSync {
 /// The quiet line shown after a sync, or null when nothing new happened.
 String? smsSyncNotice(SmsSyncResult result) {
   final waiting = result.pendingTotal > 0
-      ? ' · ${result.pendingTotal} مستنية مراجعتك'
+      ? tr(
+          ' · ${result.pendingTotal} مستنية مراجعتك',
+          ' · ${result.pendingTotal} awaiting your review',
+        )
       : '';
-  if (result.recorded == 1) return 'اتسجلت عملية من رسايل البنك$waiting';
+  if (result.recorded == 1) {
+    return tr(
+      'اتسجلت عملية من رسايل البنك$waiting',
+      'A transaction from a bank message was recorded$waiting',
+    );
+  }
   if (result.recorded > 1) {
-    return 'اتسجلت ${result.recorded} عمليات من رسايل البنك$waiting';
+    return tr(
+      'اتسجلت ${result.recorded} عمليات من رسايل البنك$waiting',
+      '${result.recorded} transactions from bank messages were recorded$waiting',
+    );
   }
   if (result.pending > 0) {
-    return 'فيه ${result.pendingTotal} عمليات من رسايل البنك مستنية مراجعتك';
+    return tr(
+      'فيه ${result.pendingTotal} عمليات من رسايل البنك مستنية مراجعتك',
+      '${result.pendingTotal} transactions from bank messages are awaiting your review',
+    );
   }
   return null;
 }

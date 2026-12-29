@@ -11,6 +11,7 @@ import '../application/lock_controller.dart';
 import '../data/biometrics.dart';
 import '../data/pin_store.dart';
 import 'pin_setup_screen.dart';
+import '../../../core/localization/app_language.dart';
 
 class UnlockScreen extends ConsumerStatefulWidget {
   const UnlockScreen({super.key});
@@ -75,9 +76,15 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
     final session = ref.watch(sessionProvider).value;
     final name = session is SignedIn ? session.me.user.name : null;
     final hint = switch (_remaining) {
-      null => 'اكتب رقمك السري',
-      1 => 'الرقم غلط. فاضلك محاولة واحدة وبعدها هتدخل من الأول.',
-      final left => 'الرقم غلط. فاضلك $left محاولات.',
+      null => tr('اكتب رقمك السري', 'Enter your PIN'),
+      1 => tr(
+        'الرقم غلط. فاضلك محاولة واحدة وبعدها هتدخل من الأول.',
+        'Wrong PIN. One attempt left, then you sign in again.',
+      ),
+      final left => tr(
+        'الرقم غلط. فاضلك $left محاولات.',
+        'Wrong PIN. $left attempts left.',
+      ),
     };
 
     return Scaffold(
@@ -90,7 +97,9 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
               const LogoMark(size: 56),
               const SizedBox(height: 20),
               Text(
-                name == null ? 'أهلاً بيك' : 'أهلاً يا $name',
+                name == null
+                    ? tr('أهلاً بيك', 'Welcome')
+                    : tr('أهلاً يا $name', 'Hello, $name'),
                 style: NasehTextStyles.h1,
               ),
               const SizedBox(height: 8),

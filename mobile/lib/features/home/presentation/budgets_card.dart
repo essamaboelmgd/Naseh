@@ -1,4 +1,5 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,10 @@ class BudgetsCard extends StatelessWidget {
               InkWell(
                 onTap: () => context.push('/planning/budgets'),
                 child: Text(
-                  '${dayCount(budgets.first.daysLeft)} فاضلين',
+                  tr(
+                    '${dayCount(budgets.first.daysLeft)} فاضلين',
+                    '${dayCount(budgets.first.daysLeft)} ${budgets.first.daysLeft == 1 ? 'day' : 'days'} left',
+                  ),
                   style: NasehType.captionMedium.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),

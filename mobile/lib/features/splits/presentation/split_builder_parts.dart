@@ -14,6 +14,7 @@ import '../../finance/data/split_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/split_form.dart';
+import '../../../core/localization/app_language.dart';
 
 /// A text field that reports each edit; the builder keeps the value.
 class DraftField extends StatelessWidget {
@@ -96,7 +97,7 @@ class SectionCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(title, style: NasehTextStyles.h3)),
+                  Expanded(child: NasehText(title, style: NasehTextStyles.h3)),
                   ?trailing,
                 ],
               ),
@@ -141,7 +142,10 @@ class ParticipantsSection extends StatelessWidget {
                 avatar: PersonAvatar(name: p.name, size: 24),
                 label: Text(p.name),
                 onDeleted: p.isMe ? null : () => onRemove(p.key),
-                deleteButtonTooltipMessage: 'شيل ${p.name}',
+                deleteButtonTooltipMessage: tr(
+                  'شيل ${p.name}',
+                  'Remove ${p.name}',
+                ),
                 backgroundColor: p.isMe
                     ? context.tone(NasehColors.brand50)
                     : NasehPalette.of(context).soft,

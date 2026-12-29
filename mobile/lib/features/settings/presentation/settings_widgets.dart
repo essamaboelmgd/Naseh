@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/localization/app_language.dart';
 
 class _Panel extends StatelessWidget {
   const _Panel({required this.child, required this.padding});
@@ -172,7 +173,9 @@ class ProfileCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Text(
-              trimmed.isEmpty ? '؟' : String.fromCharCode(trimmed.runes.first),
+              trimmed.isEmpty
+                  ? tr('؟', '?')
+                  : String.fromCharCode(trimmed.runes.first),
               style: NasehType.h2.copyWith(color: Colors.white, fontSize: 22),
             ),
           ),
@@ -231,7 +234,7 @@ class _PremiumBadge extends StatelessWidget {
           Text(
             Localizations.localeOf(context).languageCode == 'en'
                 ? 'Premium'
-                : 'بريميوم',
+                : tr('بريميوم', 'Premium'),
             style: NasehType.micro.copyWith(
               color: context.tone(NasehColors.ink900),
             ),

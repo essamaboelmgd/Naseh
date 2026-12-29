@@ -16,6 +16,7 @@ import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_chip.dart';
 import '../../finance/application/finance_providers.dart';
 import '../data/organizer_repository.dart';
+import '../../../core/localization/app_language.dart';
 
 Future<void> showOrganizerForm(
   BuildContext context, {
@@ -101,7 +102,12 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
   Future<void> _save() async {
     if (_saving || !_form.currentState!.validate()) return;
     if (_kind == OrganizerKind.appointment && _due == null) {
-      setState(() => _error = 'اختار ميعاد للموعد الأول.');
+      setState(
+        () => _error = tr(
+          'اختار ميعاد للموعد الأول.',
+          'Choose a time for the first appointment.',
+        ),
+      );
       return;
     }
     final amount = _amount.text.trim().isEmpty
@@ -193,7 +199,9 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: NasehAppBar(
-      title: widget.editing == null ? 'إضافة جديدة' : 'تعديل',
+      title: widget.editing == null
+          ? tr('إضافة جديدة', 'Add new')
+          : tr('تعديل', 'Edit'),
       balanced: false,
     ),
     body: SafeArea(
@@ -222,7 +230,10 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                     labelText: nasehTranslate(context, 'العنوان'),
                   ),
                   validator: (value) => value == null || value.trim().length < 2
-                      ? 'اكتب عنوان من حرفين على الأقل.'
+                      ? tr(
+                          'اكتب عنوان من حرفين على الأقل.',
+                          'Enter a title with at least two characters.',
+                        )
                       : null,
                 ),
                 const SizedBox(height: 16),
@@ -246,8 +257,11 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                   label: Text(
                     _due == null
                         ? _kind == OrganizerKind.appointment
-                              ? 'اختار ميعاد'
-                              : 'اختار ميعاد (اختياري)'
+                              ? tr('اختار ميعاد', 'Choose a date and time')
+                              : tr(
+                                  'اختار ميعاد (اختياري)',
+                                  'Choose a date and time (optional)',
+                                )
                         : '${formatDate(_due!)} · ${formatTime(_due!)}',
                   ),
                 ),
@@ -274,7 +288,10 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                       value != null &&
                           value.trim().isNotEmpty &&
                           parsePiastres(value) == null
-                      ? 'اكتب مبلغ صحيح بأقل من 3 أرقام عشرية.'
+                      ? tr(
+                          'اكتب مبلغ صحيح بأقل من 3 أرقام عشرية.',
+                          'Enter a valid amount with up to two decimal places.',
+                        )
                       : null,
                 ),
                 const SizedBox(height: 8),
@@ -311,8 +328,8 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                   const SizedBox(height: 12),
                   NasehButton(
                     label: widget.editing!.completed
-                        ? 'رجّع لسه مخلصش'
-                        : 'علّم كمكتمل',
+                        ? tr('رجّع لسه مخلصش', 'Mark as not done')
+                        : tr('علّم كمكتمل', 'Mark as done'),
                     variant: NasehButtonVariant.secondary,
                     onPressed: _saving
                         ? null

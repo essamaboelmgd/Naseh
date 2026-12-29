@@ -6,7 +6,10 @@ const _maxPiastres = 1000000000000;
 const _currencyLabels = {'EGP': 'ج.م', 'USD': r'$', 'EUR': '€', 'SAR': 'ر.س'};
 final _number = NumberFormat.decimalPattern('en')..maximumFractionDigits = 2;
 
-String currencyLabel(String code) => _currencyLabels[code] ?? code;
+String currencyLabel(String code) =>
+    inEnglish && (code == 'EGP' || code == 'SAR')
+    ? code
+    : _currencyLabels[code] ?? code;
 
 /// Integer piastres to "1,200.5" with no currency.
 String formatAmount(int piastres) => _number.format(piastres / 100);

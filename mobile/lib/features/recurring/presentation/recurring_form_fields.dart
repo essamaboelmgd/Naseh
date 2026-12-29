@@ -1,9 +1,9 @@
 import '../../../core/localization/naseh_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/detail_row.dart';
@@ -28,11 +28,11 @@ import 'recurring_style.dart';
 const _dateRange = Duration(days: 365 * 10);
 const _noAccount = AccountChoice(id: '', name: 'مش محدد', currency: '');
 
-const _periodLabels = {
-  RecurringFrequency.weekly: 'أسبوع',
-  RecurringFrequency.monthly: 'شهر',
-  RecurringFrequency.quarterly: '3 شهور',
-  RecurringFrequency.yearly: 'سنة',
+Map<RecurringFrequency, String> get _periodLabels => {
+  RecurringFrequency.weekly: tr('أسبوع', 'Week'),
+  RecurringFrequency.monthly: tr('شهر', 'Month'),
+  RecurringFrequency.quarterly: tr('3 شهور', '3 months'),
+  RecurringFrequency.yearly: tr('سنة', 'Year'),
 };
 
 /// The layout of the add and edit page; the screen owns the state.
@@ -90,23 +90,33 @@ class RecurringFormFields extends ConsumerWidget {
           .firstOrNull
           ?.ref
           .name ??
-      'من غير فئة';
+      tr('من غير فئة', 'No category');
 
   String get _dueValue {
     final date = form.nextDueDate;
     return switch (form.frequency) {
-      RecurringFrequency.weekly =>
-        'كل ${DateFormat('EEEE', 'ar_EG').format(date)}',
-      RecurringFrequency.monthly => '${date.day} من كل شهر',
+      RecurringFrequency.weekly => tr(
+        'كل ${formatPattern('EEEE', date)}',
+        'Every ${formatPattern('EEEE', date)}',
+      ),
+      RecurringFrequency.monthly => tr(
+        '${date.day} من كل شهر',
+        'Day ${date.day} of each month',
+      ),
       RecurringFrequency.quarterly ||
-      RecurringFrequency.yearly => DateFormat('d MMMM y', 'ar_EG').format(date),
+      RecurringFrequency.yearly => formatPattern('d MMMM y', date),
     };
   }
 
   String get _reminderLabel {
     final days = form.remindDaysBefore;
-    if (days == 0) return 'فكّرني يوم الدفع';
-    return 'فكّرني قبلها ${days <= 2 ? 'ب' : 'بـ'}${dayCount(days)}';
+    if (days == 0) {
+      return tr('فكّرني يوم الدفع', 'Remind me on the payment day');
+    }
+    return tr(
+      'فكّرني قبلها ${days <= 2 ? 'ب' : 'بـ'}${dayCount(days)}',
+      'Remind me ${dayCount(days)} before',
+    );
   }
 
   Future<void> _pickDate(BuildContext context) async {
@@ -226,7 +236,9 @@ class RecurringFormFields extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: NasehButton(
-              label: editing == null ? 'احفظ الالتزام' : 'احفظ',
+              label: editing == null
+                  ? tr('احفظ الالتزام', 'Save recurring bill')
+                  : tr('احفظ', 'Save'),
               icon: Lucide.check,
               loading: saving,
               onPressed: onSubmit,
@@ -258,7 +270,9 @@ class RecurringFormFields extends ConsumerWidget {
       ),
       const SizedBox(height: 14),
       TransferField(
-        label: form.isInstallment ? 'قيمة القسط' : 'المبلغ',
+        label: form.isInstallment
+            ? tr('قيمة القسط', 'Installment amount')
+            : tr('المبلغ', 'Amount'),
         controller: amount,
         currency: 'EGP',
         error: errors[RecurringField.amount],
@@ -343,7 +357,7 @@ class _SwitchRow extends StatelessWidget {
           Expanded(
             child: InkWell(
               onTap: onTap,
-              child: Text(label, style: NasehType.body),
+              child: NasehText(label, style: NasehType.body),
             ),
           ),
           NasehToggle(value: value, onChanged: onChanged),

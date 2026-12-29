@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'english_0.dart';
+import 'english_1.dart';
+import 'english_2.dart';
+
 /// Translates application labels while leaving account names and notes untouched.
 String nasehTranslate(BuildContext context, String label) =>
     Localizations.localeOf(context).languageCode == 'en'
@@ -50,6 +54,21 @@ class NasehText extends StatelessWidget {
 }
 
 const _english = <String, String>{
+  ...english0,
+  'ضيف دهب أو شهادة أو أسهم، وضيف حساباتك، وهنحسبلك صافي ثروتك ونتابعها كل يوم.':
+      'Add gold, a certificate or stocks and your accounts, and we work out your net worth and follow it every day.',
+  ...english1,
+  ...english2,
+  'متاحلي أصرف كام النهارده؟': 'How much can I spend today?',
+  'افتح بالبصمة': 'Unlock with fingerprint',
+  'غيّر المدة': 'Change the period',
+  'بعض الأسعار قديمة، فالقيمة ممكن تكون مختلفة شوية.':
+      'Some prices are old, so the value may differ slightly.',
+  'تعديل العملية': 'Edit transaction',
+  'ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.':
+      'Add an account first from the accounts page, then record to it.',
+  'نزل تحت': 'falls below',
+  'طلع فوق': 'rises above',
   'سعر الدولار من exchangerate-api.com': 'Dollar rate by exchangerate-api.com',
   'السعر من coingecko.com': 'Price by coingecko.com',
   'الصفحة مش موجودة': 'Page not found',

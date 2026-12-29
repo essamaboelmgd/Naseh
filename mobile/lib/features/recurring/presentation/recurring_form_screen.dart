@@ -12,6 +12,7 @@ import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../application/recurring_form.dart';
 import 'recurring_form_fields.dart';
+import '../../../core/localization/app_language.dart';
 
 /// Opens the page to add a payment, to edit [editing], or to start from
 /// [prefill].
@@ -41,7 +42,9 @@ class RecurringFormScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: NasehAppBar(
-        title: editing == null ? 'التزام جديد' : 'تعديل الالتزام',
+        title: editing == null
+            ? tr('التزام جديد', 'New commitment')
+            : tr('تعديل الالتزام', 'Edit recurring bill'),
         balanced: false,
       ),
       body: loadedAccounts == null || loadedCategories == null

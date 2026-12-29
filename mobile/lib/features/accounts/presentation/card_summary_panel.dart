@@ -1,9 +1,9 @@
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/naseh_design.dart';
@@ -17,7 +17,6 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../record/application/record_form.dart';
 import '../../record/presentation/record_sheet.dart';
 
-final _day = DateFormat('d MMMM', 'ar_EG');
 const _cardHighlight = Color(0xFF1F2937);
 
 /// The dark credit card with what is used, the limit and how full it is, and
@@ -156,7 +155,7 @@ class _Figure extends StatelessWidget {
           : CrossAxisAlignment.start,
       spacing: 2,
       children: [
-        Text(label, style: labelStyle),
+        NasehText(label, style: labelStyle),
         Text(value, style: valueStyle),
       ],
     );
@@ -191,8 +190,14 @@ class _DuePanel extends StatelessWidget {
               Expanded(
                 child: Text(
                   dueDate == null
-                      ? 'ضيف يوم السداد من تعديل البيانات عشان نفكّرك.'
-                      : 'آخر ميعاد للسداد: ${_day.format(dueDate)}',
+                      ? tr(
+                          'ضيف يوم السداد من تعديل البيانات عشان نفكّرك.',
+                          'Add a payment day in Edit details so we can remind you.',
+                        )
+                      : tr(
+                          'آخر ميعاد للسداد: ${formatPattern('d MMMM', dueDate)}',
+                          'Payment due: ${formatPattern('d MMMM', dueDate)}',
+                        ),
                   style: NasehType.bodyStrong,
                 ),
               ),

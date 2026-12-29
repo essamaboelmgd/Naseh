@@ -1,6 +1,7 @@
 import '../../../core/format/money.dart';
 import '../../../core/network/api_client.dart';
 import '../../finance/data/split_models.dart';
+import '../../../core/localization/app_language.dart';
 
 const maxParticipants = 30;
 const maxItems = 100;
@@ -220,17 +221,23 @@ typedef SplitErrors = Map<SplitField, String>;
 SplitErrors validateSplit(SplitDraft draft) {
   final errors = <SplitField, String>{};
   if (draft.title.trim().isEmpty) {
-    errors[SplitField.title] = 'اكتب اسم الفاتورة.';
+    errors[SplitField.title] = tr('اكتب اسم الفاتورة.', 'Enter a bill name.');
   }
   if (draft.participants.length < 2) {
-    errors[SplitField.participants] = 'ضيف شخص واحد على الأقل معاك.';
+    errors[SplitField.participants] = tr(
+      'ضيف شخص واحد على الأقل معاك.',
+      'Add at least one person.',
+    );
   }
   if (draft.isByItems) {
     final keys = {for (final p in draft.participants) p.key};
     final problem = _itemsProblem(draft.items, keys);
     if (problem != null) errors[SplitField.items] = problem;
   } else if (parsePiastres(draft.subtotal) == null) {
-    errors[SplitField.subtotal] = 'اكتب إجمالي الفاتورة.';
+    errors[SplitField.subtotal] = tr(
+      'اكتب إجمالي الفاتورة.',
+      'Enter the bill total.',
+    );
   }
   const percentError = 'اكتب نسبة من 0 لـ 30.';
   if (parseBasisPoints(draft.taxPercent) == null) {
@@ -243,12 +250,18 @@ SplitErrors validateSplit(SplitDraft draft) {
 }
 
 String? _itemsProblem(List<ItemDraft> items, Set<String> keys) {
-  if (items.isEmpty) return 'ضيف صنف واحد على الأقل.';
+  if (items.isEmpty) {
+    return tr('ضيف صنف واحد على الأقل.', 'Add at least one item.');
+  }
   for (final item in items) {
-    if (item.name.trim().isEmpty) return 'اكتب اسم كل صنف.';
-    if (_itemPrice(item) == null) return 'اكتب سعر كل صنف.';
+    if (item.name.trim().isEmpty) {
+      return tr('اكتب اسم كل صنف.', 'Enter a name for each item.');
+    }
+    if (_itemPrice(item) == null) {
+      return tr('اكتب سعر كل صنف.', 'Enter a price for each item.');
+    }
     if (!item.assignees.any(keys.contains)) {
-      return 'اختار مين هيدفع في كل صنف.';
+      return tr('اختار مين هيدفع في كل صنف.', 'Choose who pays for each item.');
     }
   }
   return null;

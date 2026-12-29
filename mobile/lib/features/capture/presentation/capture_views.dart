@@ -1,4 +1,5 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +18,7 @@ import '../../finance/presentation/finance_style.dart';
 import '../data/capture_models.dart';
 
 String captureMoney(int? amount, String currency) => amount == null
-    ? 'المبلغ غير محدد'
+    ? tr('المبلغ غير محدد', 'Amount not set')
     : formatMoney(amount, currency: currency);
 
 class CaptureRow extends StatelessWidget {
@@ -41,7 +42,8 @@ class CaptureRow extends StatelessWidget {
               children: [
                 Text(
                   draft.title.isEmpty
-                      ? (draft.sender ?? 'عملية للمراجعة')
+                      ? (draft.sender ??
+                            tr('عملية للمراجعة', 'Transaction to review'))
                       : draft.title,
                   style: NasehType.bodyStrong,
                 ),
@@ -236,11 +238,18 @@ class VoiceCaptureView extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'عمليات للمراجعة · ${drafts.length}',
+                tr(
+                  'عمليات للمراجعة · ${drafts.length}',
+                  '${drafts.length} transactions to review',
+                ),
                 style: NasehType.h3,
               ),
             ),
-            _StatusPill(transcript == null ? 'إدخال صوتي' : 'نص جاهز'),
+            _StatusPill(
+              transcript == null
+                  ? tr('إدخال صوتي', 'Voice input')
+                  : tr('نص جاهز', 'Text ready'),
+            ),
           ],
         ),
         NasehCard(
@@ -542,7 +551,10 @@ class ReceiptReviewView extends StatelessWidget {
   Widget build(BuildContext context) => CapturePage(
     title: 'راجع الإيصال',
     footer: NasehButton(
-      label: 'سجّل ${captureMoney(draft.amount, draft.currency)}',
+      label: tr(
+        'سجّل ${captureMoney(draft.amount, draft.currency)}',
+        'Record ${captureMoney(draft.amount, draft.currency)}',
+      ),
       icon: Lucide.check,
       loading: busy,
       onPressed: onConfirm,
@@ -559,7 +571,7 @@ class ReceiptReviewView extends StatelessWidget {
                 const _BadgeIcon(Lucide.bag),
                 Expanded(
                   child: Text(
-                    draft.title.isEmpty ? 'إيصال' : draft.title,
+                    draft.title.isEmpty ? tr('إيصال', 'Receipt') : draft.title,
                     style: NasehType.bodyStrong,
                   ),
                 ),
@@ -637,7 +649,9 @@ class _ReceiptTextDetailsState extends State<_ReceiptTextDetails> {
         SectionHeader(
           title: 'نص الإيصال المقروء',
           action: lines.length > 3
-              ? (_all ? 'أقل' : 'الكل (${lines.length})')
+              ? (_all
+                    ? tr('أقل', 'Less')
+                    : tr('الكل (${lines.length})', 'All (${lines.length})'))
               : null,
           onTap: () => setState(() => _all = !_all),
         ),
@@ -679,7 +693,12 @@ class SmsReviewView extends StatelessWidget {
       const CaptureNotice(
         'الفحص اختياري. راجع كل رسالة ووافق على العملية قبل تسجيلها.',
       ),
-      SectionHeader(title: 'محتاجة مراجعة · ${summary.pending.length}'),
+      SectionHeader(
+        title: tr(
+          'محتاجة مراجعة · ${summary.pending.length}',
+          '${summary.pending.length} to review',
+        ),
+      ),
       if (summary.pending.isEmpty)
         NasehText('مفيش عمليات محتاجة مراجعة.', style: NasehType.body),
       for (final draft in summary.pending)
@@ -697,7 +716,7 @@ class SmsReviewView extends StatelessWidget {
               children: [
                 CaptureRow(draft: draft, onTap: () => onReview(draft)),
                 Text(
-                  draft.income ? 'دخل' : 'مصروف',
+                  draft.income ? tr('دخل', 'Income') : tr('مصروف', 'Expense'),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),
@@ -737,7 +756,12 @@ class SmsReviewView extends StatelessWidget {
             ),
           ),
         ),
-      SectionHeader(title: 'اتسجلت · ${summary.recorded.length}'),
+      SectionHeader(
+        title: tr(
+          'اتسجلت · ${summary.recorded.length}',
+          '${summary.recorded.length} recorded',
+        ),
+      ),
       if (summary.recorded.isNotEmpty)
         NasehCard(
           child: Column(
@@ -831,8 +855,11 @@ class StatementCaptureView extends StatelessWidget {
           NasehCard(
             child: Text(
               importBank == null
-                  ? 'نتيجة استيراد الكشف'
-                  : 'نتيجة استيراد الكشف · $importBank',
+                  ? tr('نتيجة استيراد الكشف', 'Statement import result')
+                  : tr(
+                      'نتيجة استيراد الكشف · $importBank',
+                      'Statement import result · $importBank',
+                    ),
               style: NasehType.bodyStrong,
             ),
           ),
@@ -848,7 +875,7 @@ class StatementCaptureView extends StatelessWidget {
                   child: NasehCard(
                     child: Column(
                       children: [
-                        Text(label, style: NasehType.caption),
+                        NasehText(label, style: NasehType.caption),
                         Text('$count', style: NasehType.h3),
                       ],
                     ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
@@ -142,7 +143,14 @@ class _TopRow extends StatelessWidget {
           onTap: () => context.push('/daily-review'),
           children: [
             const LucideIcon(Lucide.fire, size: 14, color: Colors.white),
-            GlassLabel(streak == null ? '—' : '$streak يوم'),
+            GlassLabel(
+              streak == null
+                  ? '—'
+                  : tr(
+                      '$streak يوم',
+                      '$streak ${streak == 1 ? 'day' : 'days'}',
+                    ),
+            ),
           ],
         ),
         const SizedBox(width: 8),
@@ -178,10 +186,10 @@ class _MonthState extends State<_Month> {
     final spending = widget.figure == _Figure.spending;
     final comparison = spending ? dashboard.spending : dashboard.income;
     final title = overview
-        ? 'صافي الشهر ده'
+        ? tr('صافي الشهر ده', 'Net this month')
         : spending
-        ? 'صرفك الشهر ده'
-        : 'دخلك الشهر ده';
+        ? tr('صرفك الشهر ده', 'Your spending this month')
+        : tr('دخلك الشهر ده', 'Your income this month');
     final locale = Localizations.localeOf(context).languageCode;
     final axisDate = DateFormat('d MMMM', locale);
     final daily = dashboard.daily;
@@ -306,11 +314,15 @@ class _DayTooltip extends StatelessWidget {
     String money(int value) => formatMoney(value, currency: currency);
     final rows = [
       (
-        day.dayIncome == null ? 'الدخل حتى اليوم' : 'دخل اليوم',
+        day.dayIncome == null
+            ? tr('الدخل حتى اليوم', 'Income to date')
+            : tr('دخل اليوم', 'Daily income'),
         money(day.dayIncome ?? day.income),
       ),
       (
-        day.daySpending == null ? 'الصرف حتى اليوم' : 'صرف اليوم',
+        day.daySpending == null
+            ? tr('الصرف حتى اليوم', 'Spending to date')
+            : tr('صرف اليوم', 'Daily spending'),
         money(day.daySpending ?? day.spending),
       ),
       if (day.dayNet case final net?) ('صافي اليوم', money(net)),
@@ -430,10 +442,12 @@ class _Change extends StatelessWidget {
               '${value.abs()}% ${value > 0 ? 'more' : 'less'} than $previous',
           }
         : switch (value) {
-            null => 'أول شهر بنقارنه',
-            0 => 'زي $previous بالظبط',
-            _ =>
+            null => tr('أول شهر بنقارنه', 'First month to compare'),
+            0 => tr('زي $previous بالظبط', 'Same as $previous'),
+            _ => tr(
               '${formatCount(value.abs())}% ${value > 0 ? 'أكتر' : 'أقل'} من $previous',
+              '${formatCount(value.abs())}% ${value > 0 ? 'more' : 'less'} than $previous',
+            ),
           };
     return GlassPill(
       children: [

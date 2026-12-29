@@ -15,10 +15,12 @@ import 'form_sheet.dart';
 import 'trade_account_field.dart';
 import 'wealth_style.dart';
 import 'wealth_widgets.dart';
+import '../../../core/localization/app_language.dart';
 
 String _unitOf(Holding holding) => switch (holding.kind) {
-  HoldingKind.gold => holding.isPound ? 'جنيه' : 'جرام',
-  HoldingKind.stock => 'سهم',
+  HoldingKind.gold =>
+    holding.isPound ? tr('جنيه', 'gold pounds') : tr('جرام', 'g'),
+  HoldingKind.stock => tr('سهم', 'shares'),
   _ => holding.symbol ?? '',
 };
 
@@ -119,7 +121,9 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            widget.type == TradeType.buy ? 'اتسجل الشراء' : 'اتسجل البيع',
+            widget.type == TradeType.buy
+                ? tr('اتسجل الشراء', 'Purchase recorded')
+                : tr('اتسجل البيع', 'Sale recorded'),
           ),
         ),
       );
@@ -139,11 +143,17 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
     final holding = widget.holding;
     final held = holding.quantity;
     return FormSheet(
-      title: '${buy ? 'شراء' : 'بيع'} ${holdingTitle(holding)}',
+      title:
+          '${buy ? tr('شراء', 'Buy') : tr('بيع', 'Sell')} ${holdingTitle(holding)}',
       subtitle: !buy && held != null
-          ? 'معاك ${plainQuantity(held)} ${_unitOf(holding)}'
+          ? tr(
+              'معاك ${plainQuantity(held)} ${_unitOf(holding)}',
+              'You have ${plainQuantity(held)} ${_unitOf(holding)}',
+            )
           : null,
-      submitLabel: buy ? 'سجّل الشراء' : 'سجّل البيع',
+      submitLabel: buy
+          ? tr('سجّل الشراء', 'Record purchase')
+          : tr('سجّل البيع', 'Record sale'),
       saving: _saving,
       error: _serverError,
       fullHeight: false,
@@ -158,7 +168,11 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
           error: _errors[TradeField.quantity],
         ),
         const SizedBox(height: 16),
-        LocalizedFieldLabel(buy ? 'دفعت كام' : 'استلمت كام'),
+        LocalizedFieldLabel(
+          buy
+              ? tr('دفعت كام', 'Amount paid')
+              : tr('استلمت كام', 'Amount received'),
+        ),
         NasehSegments<CostMode>(
           options: const {
             CostMode.total: 'الإجمالي',

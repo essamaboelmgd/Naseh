@@ -1,6 +1,9 @@
 import '../../../core/localization/naseh_localizations.dart';
+import '../../../core/localization/app_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format/money.dart';
 
 import '../../../core/format/format.dart';
 import '../../../core/icons/lucide_icon.dart';
@@ -130,7 +133,7 @@ class PriceOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final whole = formatPiastres(price).replaceAll(' ج.م', '');
+    final whole = formatAmount(price);
     final titleInk = selected
         ? context.tone(NasehColors.ink900)
         : NasehPalette.of(context).ink;
@@ -258,11 +261,19 @@ class _PremiumActionState extends ConsumerState<PremiumAction> {
     }
 
     final status = switch ((end, subscription.cancelAtPeriodEnd)) {
-      (null, _) => 'انت على بريميوم.',
-      (final date?, true) => 'هترجع للمجاني في ${formatDate(date)}',
-      (final date?, false) when subscription.isTrial =>
+      (null, _) => tr('انت على بريميوم.', 'You’re on Premium.'),
+      (final date?, true) => tr(
+        'هترجع للمجاني في ${formatDate(date)}',
+        'Your plan returns to Free on ${formatDate(date)}',
+      ),
+      (final date?, false) when subscription.isTrial => tr(
         'التجربة بتخلص في ${formatDate(date)}',
-      (final date?, false) => 'بيتجدد في ${formatDate(date)}',
+        'Your trial ends on ${formatDate(date)}',
+      ),
+      (final date?, false) => tr(
+        'بيتجدد في ${formatDate(date)}',
+        'Renews on ${formatDate(date)}',
+      ),
     };
     return Column(
       children: [

@@ -26,6 +26,7 @@ import 'trade_sheet.dart';
 import 'wealth_style.dart';
 import 'wealth_widgets.dart';
 import 'yield_facts.dart';
+import '../../../core/localization/app_language.dart';
 
 /// The details of one holding, its trades, and what can be done with it.
 Future<void> showHoldingSheet(BuildContext context, String id) =>
@@ -129,8 +130,8 @@ class HoldingSheet extends ConsumerWidget {
                       title: Text(formatMoney(distribution.amount)),
                       subtitle: NasehText(
                         distribution.reinvested
-                            ? 'إعادة الاستثمار'
-                            : 'عائد نقدي',
+                            ? tr('إعادة الاستثمار', 'Reinvest')
+                            : tr('عائد نقدي', 'Cash distribution'),
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -205,7 +206,7 @@ class _Figures extends StatelessWidget {
             icon: Lucide.trend,
             label: 'الربح',
             value:
-                '${formatSigned(profit)} ج.م'
+                '${tr('${formatSigned(profit)} ج.م', '${formatSigned(profit)} EGP')}'
                 '${holding.profitBp == null ? '' : ' (${signedBp(holding.profitBp!)})'}',
             valueColor: profit < 0
                 ? context.tone(NasehColors.danger500)
@@ -215,7 +216,10 @@ class _Figures extends StatelessWidget {
           DetailRow(
             icon: Lucide.check,
             label: 'ربح اتحقق من البيع',
-            value: '${formatSigned(holding.realizedProfit)} ج.م',
+            value: tr(
+              '${formatSigned(holding.realizedProfit)} ج.م',
+              '${formatSigned(holding.realizedProfit)} EGP',
+            ),
             valueColor: holding.realizedProfit < 0
                 ? context.tone(NasehColors.danger500)
                 : context.tone(NasehColors.brand600),
@@ -294,9 +298,9 @@ class _TradeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final buy = trade.type == TradeType.buy;
     final unit = holding.kind == HoldingKind.gold
-        ? (holding.isPound ? 'جنيه' : 'جرام')
+        ? (holding.isPound ? tr('جنيه', 'gold pounds') : tr('جرام', 'g'))
         : holding.kind == HoldingKind.stock
-        ? 'سهم'
+        ? tr('سهم', 'shares')
         : holding.symbol ?? '';
     final realized = trade.realizedProfit;
     return Padding(
@@ -309,13 +313,17 @@ class _TradeRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${buy ? 'شراء' : 'بيع'} ${plainQuantity(trade.quantity)} $unit',
+                  '${buy ? tr('شراء', 'Buy') : tr('بيع', 'Sell')} ${plainQuantity(trade.quantity)} $unit',
                   style: NasehType.bodyStrong,
                 ),
                 Text(
                   [
                     formatDate(trade.occurredAt),
-                    if (realized != null) 'ربح ${formatSigned(realized)}',
+                    if (realized != null)
+                      tr(
+                        'ربح ${formatSigned(realized)}',
+                        'Profit ${formatSigned(realized)}',
+                      ),
                   ].join(' · '),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
@@ -416,7 +424,7 @@ class _Actions extends ConsumerWidget {
           ),
         if (canClose)
           _action(
-            holding.closed ? 'افتحه تاني' : 'اقفله',
+            holding.closed ? tr('افتحه تاني', 'Reopen') : tr('اقفله', 'Close'),
             holding.closed ? Lucide.archiveRestore : Lucide.archive,
             () => _toggleClosed(context, ref),
           ),

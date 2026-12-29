@@ -19,6 +19,7 @@ import '../application/plan_form.dart';
 import 'plan_donut.dart';
 import 'plan_style.dart';
 import 'share_editor.dart';
+import '../../../core/localization/app_language.dart';
 
 const _previewDelay = Duration(milliseconds: 350);
 
@@ -113,7 +114,12 @@ class _SplitSheetState extends ConsumerState<SplitSheet> {
 
   Future<void> _save() async {
     if (_choice == SplitChoice.custom && _draft.state != ShareState.complete) {
-      setState(() => _error = 'لازم مجموع النسب يبقى 100%.');
+      setState(
+        () => _error = tr(
+          'لازم مجموع النسب يبقى 100%.',
+          'The shares must add up to 100%.',
+        ),
+      );
       return;
     }
     final body = switch (_choice) {
@@ -383,7 +389,10 @@ class _SavingsSlider extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'هتشيل ${formatPercent(value)} من دخلك أول ما تقبض',
+        tr(
+          'هتشيل ${formatPercent(value)} من دخلك أول ما تقبض',
+          'You set aside ${formatPercent(value)} of your income as soon as you are paid',
+        ),
         style: NasehType.captionMedium,
       ),
       Slider(

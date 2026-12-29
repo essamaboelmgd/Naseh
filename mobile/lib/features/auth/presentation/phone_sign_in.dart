@@ -6,6 +6,7 @@ import '../../../core/theme/naseh_palette.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../data/auth_models.dart';
+import '../../../core/localization/app_language.dart';
 
 const _phoneDigits = 11;
 final _egyptianMobile = RegExp(r'^0?1[0125]\d{8}$');
@@ -52,7 +53,10 @@ class PhoneSignInController extends ChangeNotifier {
         return;
       }
       _error = error.code == 'VALIDATION_FAILED'
-          ? 'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678'
+          ? tr(
+              'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678',
+              'Enter a valid Egyptian mobile number, like 010 1234 5678',
+            )
           : error.message;
     } finally {
       _sending = false;

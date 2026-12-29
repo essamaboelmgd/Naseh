@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../icons/lucide_icon.dart';
 import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
+import '../localization/app_language.dart';
 
 /// A form field whose choices live in a compact, searchable sheet.
 class NasehSelectField<T> extends FormField<T> {
@@ -31,7 +32,7 @@ class NasehSelectField<T> extends FormField<T> {
                (hintLabel.isEmpty
                    ? (Localizations.localeOf(context).languageCode == 'en'
                          ? 'Select'
-                         : 'اختار')
+                         : tr('اختار', 'Choose'))
                    : hintLabel);
            return Semantics(
              button: true,
@@ -131,7 +132,7 @@ Future<int?> _openSelectSheet<T>(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(title, style: NasehType.h3),
+                    child: NasehText(title, style: NasehType.h3),
                   ),
                 ),
                 if (items.length > 8)
@@ -143,7 +144,7 @@ Future<int?> _openSelectSheet<T>(
                         hintText:
                             Localizations.localeOf(context).languageCode == 'en'
                             ? 'Search'
-                            : 'ابحث',
+                            : tr('ابحث', 'Search'),
                         prefixIcon: const Icon(Icons.search),
                       ),
                       onChanged: (value) => setSheetState(() => query = value),
