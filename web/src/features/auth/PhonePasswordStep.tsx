@@ -11,7 +11,7 @@ import { useCompleteSignIn } from './use-complete-sign-in';
 const MIN_PASSWORD_LENGTH = 10;
 
 /** Phone sign-in while SMS codes are off: the number and a password, to sign in or to create the account. */
-export function PhonePasswordStep() {
+export function PhonePasswordStep({ newAccounts = true }: { newAccounts?: boolean }) {
   const { t } = useTranslation();
   const complete = useCompleteSignIn();
   const [creating, setCreating] = useState(false);
@@ -36,22 +36,24 @@ export function PhonePasswordStep() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      <div role="group" className="grid grid-cols-2 gap-1 rounded-field bg-bg-soft p-1">
-        {[false, true].map((mode) => (
-          <button
-            key={String(mode)}
-            type="button"
-            aria-pressed={creating === mode}
-            onClick={() => {
-              setCreating(mode);
-              submit.reset();
-            }}
-            className={`h-10 rounded-field text-body-strong ${creating === mode ? 'bg-bg-surface text-ink-900' : 'text-ink-600'}`}
-          >
-            {t(mode ? 'حساب جديد' : 'عندي حساب')}
-          </button>
-        ))}
-      </div>
+      {newAccounts && (
+        <div role="group" className="grid grid-cols-2 gap-1 rounded-field bg-bg-soft p-1">
+          {[false, true].map((mode) => (
+            <button
+              key={String(mode)}
+              type="button"
+              aria-pressed={creating === mode}
+              onClick={() => {
+                setCreating(mode);
+                submit.reset();
+              }}
+              className={`h-10 rounded-field text-body-strong ${creating === mode ? 'bg-bg-surface text-ink-900' : 'text-ink-600'}`}
+            >
+              {t(mode ? 'حساب جديد' : 'عندي حساب')}
+            </button>
+          ))}
+        </div>
+      )}
       <Input
         label={t('رقم الموبايل')}
         type="tel"
@@ -59,7 +61,11 @@ export function PhonePasswordStep() {
         dir="ltr"
         autoComplete="username"
         placeholder="010 1234 5678"
-        icon={<span dir="ltr" className="text-caption-medium text-ink-600">+20</span>}
+        icon={
+          <span dir="ltr" className="text-caption-medium text-ink-600">
+            +20
+          </span>
+        }
         value={phone}
         onChange={(event) => setPhone(event.target.value)}
         required

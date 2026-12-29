@@ -27,7 +27,20 @@ function Welcome() {
   );
 }
 
-export function SignInPage() {
+function JoinWaitlistNote() {
+  const { t } = useTranslation();
+  return (
+    <p className="rounded-field bg-bg-soft px-4 py-3 text-body text-ink-600">
+      {t('معندكش حساب؟')}{' '}
+      <Link to="/waitlist" className="text-body-strong text-brand-600 hover:underline">
+        {t('انضم لقايمة الانتظار')}
+      </Link>
+    </p>
+  );
+}
+
+/** `newAccounts` is false in waitlist mode: only people who already have an account can get in. */
+export function SignInPage({ newAccounts = true }: { newAccounts?: boolean }) {
   const { t: tr } = useTranslation();
   const [step, setStep] = useState<Step>({ name: 'phone' });
   const [useCode, setUseCode] = useState(false);
@@ -55,7 +68,7 @@ export function SignInPage() {
             <div>
               {passwordOnly ? (
                 <div className="flex flex-col gap-3">
-                  <PhonePasswordStep />
+                  <PhonePasswordStep newAccounts={newAccounts} />
                   {methods.data?.phone && (
                     <button
                       type="button"
@@ -74,6 +87,7 @@ export function SignInPage() {
                 />
               )}
             </div>
+            {!newAccounts && <JoinWaitlistNote />}
             <div>
               <SignInOptions onMethod={(method) => setStep({ name: 'credentials', method })} />
             </div>

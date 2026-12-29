@@ -29,13 +29,13 @@ function show(waitlist: boolean) {
 }
 
 describe('waitlist page', () => {
-  it('shows the form and no way to sign in while waitlist mode is on', async () => {
+  it('shows the form and a way in for people with an account while waitlist mode is on', async () => {
     show(true);
     expect(
       await screen.findByRole('heading', { name: 'احجز مكانك في ناصح قبل ما نفتح.' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('الاسم')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'ادخل' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /عندك حساب/ })).toHaveAttribute('href', '/signin');
   });
 
   it('sends visitors to sign-in once waitlist mode is off', async () => {

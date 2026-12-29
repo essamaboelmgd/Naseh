@@ -34,6 +34,7 @@ void main() {
     WidgetTester tester, {
     required bool waitlistMode,
     List<String>? visitedWaitlist,
+    SignInMethods methods = SignInMethods.all,
   }) async {
     usePhoneScreen(tester);
     final router = GoRouter(
@@ -54,7 +55,7 @@ void main() {
         overrides: <Override>[
           authRepositoryProvider.overrideWithValue(auth),
           waitlistRepositoryProvider.overrideWithValue(waitlist),
-          signInMethodsProvider.overrideWith((_) async => SignInMethods.all),
+          signInMethodsProvider.overrideWith((_) async => methods),
           waitlistModeProvider.overrideWith((_) async => waitlistMode),
         ],
         child: MaterialApp.router(
@@ -222,6 +223,23 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => auth.requestCode('01012345678')).called(1);
       expect(find.byKey(const Key('waitlist-name')), findsNothing);
+    });
+
+    testWidgets('password sign-in stays open without a new account option', (
+      tester,
+    ) async {
+      final visited = <String>[];
+      await showLogin(
+        tester,
+        waitlistMode: true,
+        visitedWaitlist: visited,
+        methods: const SignInMethods(phone: false, phonePasswordOnly: true),
+      );
+      expect(find.text('ادخل'), findsOneWidget);
+      expect(find.text('حساب جديد'), findsNothing);
+      await tester.tap(find.text(joinButton));
+      await tester.pumpAndSettle();
+      expect(visited, ['']);
     });
 
     testWidgets('shows no waitlist button when the mode is off', (

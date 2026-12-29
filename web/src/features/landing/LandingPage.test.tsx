@@ -73,14 +73,14 @@ describe('landing page', () => {
     expect(screen.getByRole('main')).toHaveAttribute('dir', 'rtl');
   });
 
-  it('sends every call to action to the waitlist page and hides sign-in in waitlist mode', async () => {
+  it('sends every call to action to the waitlist page and keeps sign-in in waitlist mode', async () => {
     show(true);
     const joins = await screen.findAllByRole('link', { name: 'انضم لقايمة الانتظار' });
     expect(joins.length).toBeGreaterThan(0);
     for (const link of joins) expect(link).toHaveAttribute('href', '/waitlist');
     expect(screen.queryByRole('link', { name: /App Store/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /ابدأ على الويب/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'دخول' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'دخول' })[0]).toHaveAttribute('href', '/signin');
     expect(screen.queryByRole('link', { name: 'ناصح للويب' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('رقم الموبايل')).not.toBeInTheDocument();
   });

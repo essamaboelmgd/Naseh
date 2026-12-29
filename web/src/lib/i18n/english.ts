@@ -1277,6 +1277,7 @@ const copy = `
 ناصح هيفتح قريب|Naseh opens soon
 سجّل بياناتك في قايمة الانتظار وهنبعتلك أول ما نفتح.|Leave your details on the waitlist and we will message you as soon as we open.
 عندك حساب؟|Already have an account?
+معندكش حساب؟|No account yet?
 في القايمة|on the list
 تصدير CSV|Export CSV
 القايمة فاضية لسه.|The waitlist is empty so far.

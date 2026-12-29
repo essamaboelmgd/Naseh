@@ -124,15 +124,13 @@ function LandingNav({
             {t('انضم لقايمة الانتظار')}
           </Link>
         ) : (
-          <>
-            <Link className="landing-dark-button" to="/download?platform=android">
-              <Download size={16} /> {t('حمّل التطبيق')}
-            </Link>
-            <Link className="landing-outline-button" to="/signin">
-              {t('دخول')}
-            </Link>
-          </>
+          <Link className="landing-dark-button" to="/download?platform=android">
+            <Download size={16} /> {t('حمّل التطبيق')}
+          </Link>
         )}
+        <Link className="landing-outline-button" to="/signin">
+          {t('دخول')}
+        </Link>
         <button type="button" className="landing-language" onClick={changeLocale}>
           {locale === 'ar' ? 'English' : 'العربية'}
         </button>
@@ -146,6 +144,7 @@ function LandingNav({
                 {t(label)}
               </a>
             ))}
+            <Link to="/signin">{t('دخول')}</Link>
             <button type="button" onClick={changeLocale}>
               {locale === 'ar' ? 'English' : 'العربية'}
             </button>

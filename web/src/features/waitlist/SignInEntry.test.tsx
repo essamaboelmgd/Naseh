@@ -13,12 +13,12 @@ vi.mock('@/lib/api/client', async (importOriginal) => ({
 
 const reply = (data: unknown) => Promise.resolve({ data, response: new Response() }) as never;
 
-function show(waitlist: boolean, url = '/signin') {
+function show(waitlist: boolean, phoneSignUp: 'otp' | 'password' = 'otp') {
   vi.mocked(api.getPublicLaunch).mockReturnValue(reply({ waitlist }));
   vi.mocked(api.getAuthProviders).mockReturnValue(
     reply({
       phone: true,
-      phoneSignUp: 'otp',
+      phoneSignUp,
       email: false,
       password: false,
       google: false,
@@ -29,7 +29,7 @@ function show(waitlist: boolean, url = '/signin') {
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <MemoryRouter initialEntries={[url]}>
+      <MemoryRouter initialEntries={['/signin']}>
         <Routes>
           <Route path="/signin" element={<SignInEntry />} />
           <Route path="/waitlist" element={<p>waitlist page</p>} />
@@ -40,18 +40,25 @@ function show(waitlist: boolean, url = '/signin') {
 }
 
 describe('sign-in route', () => {
-  it('sends visitors to the waitlist page in waitlist mode', async () => {
+  it('keeps sign-in open in waitlist mode and points new people to the waitlist', async () => {
     show(true);
-    expect(await screen.findByText('waitlist page')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'ابعتلي الكود' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'ابعتلي الكود' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'انضم لقايمة الانتظار' })).toHaveAttribute(
+      'href',
+      '/waitlist',
+    );
   });
 
-  it('shows normal sign-in to people who say they have an account', async () => {
-    show(true, '/signin?existing=1');
-    expect(await screen.findByRole('button', { name: 'ابعتلي الكود' })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'احجز مكانك في ناصح قبل ما نفتح.' }),
-    ).not.toBeInTheDocument();
+  it('hides creating an account in waitlist mode when numbers sign up with a password', async () => {
+    show(true, 'password');
+    expect(await screen.findByRole('button', { name: 'ادخل' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'حساب جديد' })).not.toBeInTheDocument();
+  });
+
+  it('offers a new account when waitlist mode is off', async () => {
+    show(false, 'password');
+    expect(await screen.findByRole('button', { name: 'حساب جديد' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'انضم لقايمة الانتظار' })).not.toBeInTheDocument();
   });
 
   it('shows normal sign-in when waitlist mode is off', async () => {

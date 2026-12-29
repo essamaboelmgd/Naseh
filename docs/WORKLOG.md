@@ -1,5 +1,14 @@
 # Naseh work log
 
+## 2026-12-29 · Claude · Sign-in stays open in waitlist mode, app 0.1.11
+
+Owner request: with waitlist mode on, people with an account sign in as usual; only creating an account goes to the waitlist. This replaces the 2026-12-23 decision to hide sign-in. The owner also sent a 21-item list for the waitlist before the first video; it was reviewed against the code and nothing in it was changed.
+
+- **Web.** `/signin` no longer redirects to `/waitlist`. In waitlist mode it hides "new account" and links to the waitlist. `/waitlist` links back to sign-in, and the landing nav (and its phone menu) shows "دخول" again. `?existing=1` is no longer needed; old links still work.
+- **App.** The number-and-password form hides "new account" in waitlist mode and offers the waitlist instead. Version 0.1.11+11.
+- **Server.** Unchanged: it already refuses new accounts with `WAITLIST_ONLY` on every sign-up path.
+- **Verification.** Web tsc, ESLint, Vitest 83 files / 272 tests; Playwright landing and onboarding 15/15 at 390/768/1440; screenshots reviewed. Flutter analyze clean and the full suite 623 passed. Not tried on a real phone.
+
 ## 2026-12-23 · Claude · Android release 0.1.10
 
 The v0.1.9 Android release and the last two CI runs failed in `:camera_android_camerax:lintVitalAnalyzeRelease`: AGP's release lint crashes (`NoSuchMethodError` in `JavaDocParser`) on the plugin's `AnalyzerProxyApi.java`. No APK was published for 0.1.9.

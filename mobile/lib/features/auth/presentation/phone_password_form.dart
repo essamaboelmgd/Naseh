@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../waitlist/application/launch_provider.dart';
 import '../application/session_controller.dart';
 import 'credential_screen.dart';
 import 'phone_sign_in.dart';
@@ -12,7 +14,8 @@ import 'phone_sign_in.dart';
 const minPasswordLength = 10;
 
 /// Phone sign-in while SMS codes are off: the number and a password, either to
-/// sign in or to create the account.
+/// sign in or to create the account. In waitlist mode it only signs in, and
+/// people without an account are offered the waitlist.
 class PhonePasswordForm extends ConsumerStatefulWidget {
   const PhonePasswordForm({super.key, this.enabled = true, this.onBusy});
 
@@ -98,19 +101,23 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.enabled && !_busy;
+    final waitlist = ref.watch(waitlistModeProvider).value ?? false;
+    final creating = _creating && !waitlist;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: NasehText('عندي حساب')),
-            ButtonSegment(value: true, label: NasehText('حساب جديد')),
-          ],
-          selected: {_creating},
-          onSelectionChanged: enabled ? (value) => _mode(value.first) : null,
-        ),
-        const SizedBox(height: 20),
+        if (!waitlist) ...[
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: false, label: NasehText('عندي حساب')),
+              ButtonSegment(value: true, label: NasehText('حساب جديد')),
+            ],
+            selected: {_creating},
+            onSelectionChanged: enabled ? (value) => _mode(value.first) : null,
+          ),
+          const SizedBox(height: 20),
+        ],
         const FieldLabel('رقم الموبايل'),
         PhoneNumberField(
           controller: _phone,
@@ -130,12 +137,12 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.done,
           autofillHints: [
-            _creating ? AutofillHints.newPassword : AutofillHints.password,
+            creating ? AutofillHints.newPassword : AutofillHints.password,
           ],
           onSubmitted: (_) => _submit(),
           decoration: InputDecoration(
             counterText: '',
-            helperText: _creating
+            helperText: creating
                 ? nasehTranslate(context, '10 حروف أو أرقام على الأقل.')
                 : null,
           ),
@@ -143,11 +150,26 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
         ErrorText(_error),
         const SizedBox(height: 16),
         NasehButton(
-          label: _creating ? 'اعمل الحساب' : 'ادخل',
+          label: creating ? 'اعمل الحساب' : 'ادخل',
           variant: NasehButtonVariant.brand,
           loading: _busy,
           onPressed: _ready && widget.enabled ? _submit : null,
         ),
+        if (waitlist) ...[
+          const SizedBox(height: 16),
+          const NasehText(
+            'لو معندكش حساب، انضم لقايمة الانتظار.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          NasehButton(
+            label: 'انضم لقايمة الانتظار',
+            variant: NasehButtonVariant.soft,
+            onPressed: enabled
+                ? () => context.push('/waitlist', extra: _phone.text.trim())
+                : null,
+          ),
+        ],
       ],
     );
   }

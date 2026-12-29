@@ -1,5 +1,5 @@
 import { MessageSquareText, Shield, Sparkles, Wallet } from 'lucide-react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { BrandPanel } from '@/features/auth/BrandPanel';
@@ -26,8 +26,11 @@ export function WaitlistPage() {
     <div className="min-h-dvh bg-bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-8 px-4 py-6 sm:px-5 lg:max-w-none lg:items-center lg:px-6 lg:py-10">
         <div className="flex w-full max-w-[420px] flex-1 flex-col gap-8">
-          <header className="py-3">
+          <header className="flex items-center justify-between gap-4 py-3">
             <Logo lockup />
+            <Link to="/signin" className="py-2 text-caption-medium text-ink-600 hover:text-ink-900">
+              {t('عندك حساب؟')} <span className="text-brand-600">{t('ادخل')}</span>
+            </Link>
           </header>
 
           <section aria-labelledby="waitlist-title" className="flex flex-col items-start gap-4">
