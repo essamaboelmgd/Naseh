@@ -34,6 +34,12 @@ Map<RecurringFrequency, String> get frequencyAdjectives => {
   RecurringFrequency.yearly: tr('سنوي', 'Yearly'),
 };
 
+/// The Arabic names are short already; English keeps three letters.
+String shortWeekdayName(DateTime day) {
+  final name = weekdayNames[day.weekday - 1];
+  return inEnglish ? name.substring(0, 3) : name;
+}
+
 /// Indexed by [DateTime.weekday] - 1.
 List<String> get weekdayNames => [
   tr('اتنين', 'Monday'),

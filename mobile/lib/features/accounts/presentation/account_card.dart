@@ -67,12 +67,16 @@ class AccountCard extends StatelessWidget {
                         Row(
                           spacing: 4,
                           children: [
-                            Text(
-                              _detail,
-                              textDirection: account.last4 == null
-                                  ? null
-                                  : TextDirection.ltr,
-                              style: muted,
+                            Flexible(
+                              child: Text(
+                                _detail,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textDirection: account.last4 == null
+                                    ? null
+                                    : TextDirection.ltr,
+                                style: muted,
+                              ),
                             ),
                             if (account.archived)
                               NasehText('· مؤرشف', style: muted),

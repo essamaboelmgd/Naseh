@@ -1,3 +1,4 @@
+import 'chrome_text_scale.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/lucide_icon.dart';
@@ -113,13 +114,19 @@ class NasehSegments<T> extends StatelessWidget {
           child: Container(
             height: 33,
             alignment: Alignment.center,
-            child: NasehText(
-              label,
-              style: active
-                  ? NasehType.bodyStrong
-                  : NasehType.captionMedium.copyWith(
-                      color: NasehPalette.of(context).muted,
-                    ),
+            child: ChromeTextScale(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: NasehText(
+                  label,
+                  maxLines: 1,
+                  style: active
+                      ? NasehType.bodyStrong
+                      : NasehType.captionMedium.copyWith(
+                          color: NasehPalette.of(context).muted,
+                        ),
+                ),
+              ),
             ),
           ),
         ),

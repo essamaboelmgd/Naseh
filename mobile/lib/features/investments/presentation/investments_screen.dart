@@ -238,24 +238,28 @@ class _FigureCard extends StatelessWidget {
         spacing: 2,
         children: [
           NasehText(label, style: muted),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            spacing: 6,
-            children: [
-              Text(
-                amount,
-                textDirection: TextDirection.ltr,
-                style: NasehType.numberM.copyWith(
-                  color: color ?? NasehPalette.of(context).ink,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: 6,
+              children: [
+                Text(
+                  amount,
+                  textDirection: TextDirection.ltr,
+                  style: NasehType.numberM.copyWith(
+                    color: color ?? NasehPalette.of(context).ink,
+                  ),
                 ),
-              ),
-              NasehText(
-                'ج.م',
-                style: muted.copyWith(fontWeight: FontWeight.w500),
-              ),
-            ],
+                NasehText(
+                  'ج.م',
+                  style: muted.copyWith(fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
           ),
           if (footer != null)
             Text(footer!, textDirection: TextDirection.ltr, style: muted),

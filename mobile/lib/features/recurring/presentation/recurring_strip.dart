@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/chrome_text_scale.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/planning_models.dart';
@@ -25,7 +26,7 @@ class RecurringStrip extends StatelessWidget {
       spacing: 8,
       children: [
         for (var offset = 0; offset < _days; offset++)
-          Expanded(child: _day(context, offset)),
+          Expanded(child: ChromeTextScale(child: _day(context, offset))),
       ],
     );
   }
@@ -50,7 +51,7 @@ class RecurringStrip extends StatelessWidget {
         spacing: 2,
         children: [
           Text(
-            weekdayNames[day.weekday - 1],
+            shortWeekdayName(day),
             style: NasehType.micro.copyWith(
               color: current
                   ? NasehPalette.of(context).onInk

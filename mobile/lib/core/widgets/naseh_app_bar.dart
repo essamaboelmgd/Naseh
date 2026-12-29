@@ -3,6 +3,7 @@ import '../localization/naseh_localizations.dart';
 
 import '../icons/lucide_icon.dart';
 import '../theme/app_theme.dart';
+import 'chrome_text_scale.dart';
 import 'naseh_icon_button.dart';
 
 /// Back button, centred title and one optional action, as in the design.
@@ -55,13 +56,15 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _side + 12),
-                child: Text(
-                  verbatim ? title : nasehTranslate(context, title),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: NasehType.h2.copyWith(
-                    color: NasehPalette.of(context).ink,
+                child: ChromeTextScale(
+                  child: Text(
+                    verbatim ? title : nasehTranslate(context, title),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: NasehType.h2.copyWith(
+                      color: NasehPalette.of(context).ink,
+                    ),
                   ),
                 ),
               ),

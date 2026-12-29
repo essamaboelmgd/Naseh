@@ -5,6 +5,7 @@ import '../localization/naseh_localizations.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 import '../localization/app_language.dart';
+import 'chrome_text_scale.dart';
 
 enum NasehButtonVariant { primary, brand, secondary, soft, danger }
 
@@ -119,7 +120,10 @@ class NasehButton extends StatelessWidget {
                   const SizedBox(width: 8),
                 ],
                 Flexible(
-                  child: NasehText(label, overflow: TextOverflow.ellipsis),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: NasehText(label, maxLines: 1),
+                  ),
                 ),
               ],
             ),
@@ -129,7 +133,11 @@ class NasehButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: loading ? tr('$label، جاري التحميل', '$label, loading') : null,
-      child: expand ? SizedBox(width: double.infinity, child: button) : button,
+      child: ChromeTextScale(
+        child: expand
+            ? SizedBox(width: double.infinity, child: button)
+            : button,
+      ),
     );
   }
 }
