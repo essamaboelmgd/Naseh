@@ -27,7 +27,7 @@ html[data-theme='dark'] {
   --color-ink-900: #f0f4f2;
   --color-ink-800: #d7e0dc;
   --color-ink-600: #a9b5b0;
-  --color-ink-400: #86948e;
+  --color-ink-400: #91a097;
   --color-brand-50: #153b2d;
   --color-brand-600: #42d99a;
   --color-brand-700: #69e5ae;
@@ -68,6 +68,7 @@ html[data-theme='dark'] .bg-ink-900 {
   background-color: #253036;
 }
 
+html[data-theme='dark'] .bg-brand-600.text-white,
 html[data-theme='dark'] .bg-brand-500.text-white {
   color: #10251c;
 }

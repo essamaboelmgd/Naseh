@@ -141,8 +141,8 @@ function Change({ percent, previous }: { percent: number | null; previous: strin
       ) : (
         <>
           <Icon className="size-3.5" aria-hidden />
-          {formatCount(Math.abs(percent))}% {percent > 0 ? tr('أكتر') : tr('أقل')} {tr('من')}{' '}
-          {previous}
+          {formatCount(Math.abs(percent))}% {percent > 0 ? tr('أكتر') : tr('أقل')}{' '}
+          {say('من', 'than')} {previous}
         </>
       )}
     </span>

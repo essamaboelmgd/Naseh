@@ -1,3 +1,4 @@
+import { say } from '@/lib/i18n/ui-text';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowLeftRight } from 'lucide-react';
 import { Link } from 'react-router';
@@ -36,7 +37,11 @@ function Row({ transfer }: { transfer: Transaction }) {
       <IconBadge icon={ArrowLeftRight} tone="gray" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-body-strong">
-          {transfer.title ?? `${tr('من')} ${transfer.account.name} ${tr('إلى')} ${transfer.toAccount?.name ?? ''}`}
+          {transfer.title ??
+            say(
+              `من ${transfer.account.name} إلى ${transfer.toAccount?.name ?? ''}`,
+              `From ${transfer.account.name} to ${transfer.toAccount?.name ?? ''}`,
+            )}
         </span>
         <span className="truncate text-caption text-ink-600">
           {dates.dayMonth(transfer.occurredAt)} · {tr('رسوم')} {formatAmount(transfer.fee)}

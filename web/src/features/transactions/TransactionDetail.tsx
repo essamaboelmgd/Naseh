@@ -1,3 +1,4 @@
+import { say } from '@/lib/i18n/ui-text';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { X } from 'lucide-react';
 import { TransactionIcon } from '@/features/finance/icons';
@@ -66,9 +67,7 @@ function Summary({ transaction }: { transaction: Transaction }) {
         <span dir="ltr" className="text-number-xl">
           {formatSigned(signedAmount(transaction))}
         </span>
-        <span className="text-caption-medium text-ink-600">
-          {currency(transaction.currency)}
-        </span>
+        <span className="text-caption-medium text-ink-600">{currency(transaction.currency)}</span>
       </p>
     </div>
   );
@@ -93,7 +92,7 @@ function Facts({ transaction }: { transaction: Transaction }) {
   const money = (value: number) => `${formatAmount(value)} ${currency(transaction.currency)}`;
   return (
     <dl className="flex flex-col">
-      <Fact label={transaction.type === 'TRANSFER' ? translateCopy('من') : translateCopy('الحساب')}>
+      <Fact label={transaction.type === 'TRANSFER' ? say('من', 'From') : translateCopy('الحساب')}>
         <AccountName account={transaction.account} />
       </Fact>
       {transaction.toAccount && (

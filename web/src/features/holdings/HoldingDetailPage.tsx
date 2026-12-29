@@ -86,7 +86,7 @@ function Facts({ holding }: { holding: Holding }) {
         <>
           <Fact label={tr('العائد السنوي')} value={formatBp(terms.annualRateBp)} />
           <Fact label={tr('بيصرف العائد')} value={tr(PAYOUT_LABEL[terms.payoutFrequency])} />
-          <Fact label={tr('من')} value={formatDate(terms.startDate)} />
+          <Fact label={say('من', 'From')} value={formatDate(terms.startDate)} />
           <Fact label={tr('لحد')} value={formatDate(terms.endDate)} />
           <Fact
             label={tr('فايدة اتكسبت لحد دلوقتي')}
