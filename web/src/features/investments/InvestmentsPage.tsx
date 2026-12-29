@@ -188,7 +188,7 @@ export function InvestmentsPage() {
               />
             </Card>
           ) : desktop ? (
-            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_420px]">
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
               <HoldingsTable
                 holdings={list}
                 selectedId={selected?.id ?? null}
