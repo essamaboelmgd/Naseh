@@ -83,6 +83,10 @@ class _ReceiptCameraScreenState extends ConsumerState<ReceiptCameraScreen>
   bool _flashAvailable = true;
   String? _error;
   bool _permissionDenied = false;
+
+  /// Whether the user went out of the app, such as to its settings. The
+  /// permission dialog only makes the app inactive, and must not ask again.
+  bool _left = false;
   int _generation = 0;
   Future<void>? _disposing;
 
@@ -149,15 +153,17 @@ class _ReceiptCameraScreenState extends ConsumerState<ReceiptCameraScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.paused) {
+    final left = state == AppLifecycleState.paused;
+    if (left) _left = true;
+    if (left || (state == AppLifecycleState.inactive && _ready)) {
       ++_generation;
       final camera = _camera;
       _camera = null;
       if (mounted) setState(() => _ready = false);
       _disposing = camera?.dispose();
-    } else if (state == AppLifecycleState.resumed && _camera == null) {
-      _initialize();
+    } else if (state == AppLifecycleState.resumed) {
+      if (_camera == null && (_error == null || _left)) _initialize();
+      _left = false;
     }
   }
 
@@ -225,6 +231,7 @@ class _ReceiptCameraScreenState extends ConsumerState<ReceiptCameraScreen>
   @override
   Widget build(BuildContext context) {
     final palette = NasehPalette.of(context);
+    final overPhoto = IconButton.styleFrom(backgroundColor: palette.surface);
     return Scaffold(
       backgroundColor: palette.canvas,
       body: SafeArea(
@@ -276,6 +283,7 @@ class _ReceiptCameraScreenState extends ConsumerState<ReceiptCameraScreen>
               top: 8,
               start: 16,
               child: IconButton(
+                style: overPhoto,
                 tooltip: _text(context, 'اقفل', 'Close'),
                 onPressed: () => Navigator.pop(context),
                 icon: const LucideIcon(Lucide.close),
@@ -286,6 +294,7 @@ class _ReceiptCameraScreenState extends ConsumerState<ReceiptCameraScreen>
                 top: 8,
                 end: 16,
                 child: IconButton(
+                  style: overPhoto,
                   tooltip: _text(context, 'الفلاش', 'Flash'),
                   onPressed: _toggleFlash,
                   icon: Icon(
@@ -302,6 +311,7 @@ class _ReceiptCameraScreenState extends ConsumerState<ReceiptCameraScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   IconButton(
+                    style: overPhoto,
                     tooltip: _text(
                       context,
                       'اختار من المعرض',

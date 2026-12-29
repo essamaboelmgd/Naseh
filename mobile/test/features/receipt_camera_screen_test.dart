@@ -80,4 +80,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(gallery.picks, 1);
   });
+
+  testWidgets('a refusal is not asked again until the user leaves the app', (
+    tester,
+  ) async {
+    var asked = 0;
+    void become(List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpWidget(
+      testApp(
+        const ReceiptCameraScreen(),
+        overrides: [
+          receiptCameraFactoryProvider.overrideWithValue(() {
+            asked++;
+            return _Camera(denied: true);
+          }),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    become([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await tester.pumpAndSettle();
+    expect(asked, 1);
+
+    become([
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]);
+    await tester.pumpAndSettle();
+    expect(asked, 2);
+  });
 }
