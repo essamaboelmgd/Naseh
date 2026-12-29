@@ -139,8 +139,8 @@ class ParticipantsSection extends StatelessWidget {
             for (final p in participants)
               Chip(
                 key: ValueKey('participant-${p.key}'),
-                avatar: PersonAvatar(name: p.name, size: 24),
-                label: Text(p.name),
+                avatar: PersonAvatar(name: p.label, size: 24),
+                label: Text(p.label),
                 onDeleted: p.isMe ? null : () => onRemove(p.key),
                 deleteButtonTooltipMessage: tr(
                   'شيل ${p.name}',
@@ -302,7 +302,7 @@ class ItemEditor extends StatelessWidget {
               for (final p in participants)
                 NasehChip(
                   key: ValueKey('assign-${item.key}-${p.key}'),
-                  label: p.name,
+                  label: p.label,
                   selected: item.assignees.contains(p.key),
                   onTap: () => _toggle(p.key),
                 ),
@@ -375,11 +375,11 @@ class PreviewCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
-                  PersonAvatar(name: participants[i].name, size: 32),
+                  PersonAvatar(name: participants[i].label, size: 32),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      participants[i].name,
+                      participants[i].label,
                       style: NasehTextStyles.bodyStrong,
                     ),
                   ),

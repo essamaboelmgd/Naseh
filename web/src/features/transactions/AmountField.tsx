@@ -34,7 +34,7 @@ export function AmountField({ value, currency, error, hint, onChange }: AmountFi
           style={{ width: `${Math.max(1, value.length) + 0.2}ch` }}
           className={cn(
             'tabular max-w-64 rounded-sm bg-transparent text-center text-number-xl outline-none placeholder:text-ink-600 focus-visible:outline-2 focus-visible:outline-brand-600',
-            error && 'text-danger-500',
+            error && 'text-danger-600',
           )}
           onChange={(event) => {
             onChange(event.target.value);
@@ -44,7 +44,7 @@ export function AmountField({ value, currency, error, hint, onChange }: AmountFi
       </div>
       <div
         id={`${id}-hint`}
-        className={cn('text-caption', error ? 'text-danger-500' : 'text-ink-600')}
+        className={cn('text-caption', error ? 'text-danger-600' : 'text-ink-600')}
       >
         {error ?? hint}
       </div>

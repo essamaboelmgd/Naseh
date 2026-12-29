@@ -71,7 +71,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
                     }}
                     className={chipClass(on)}
                   >
-                    {participant.name}
+                    {participant.isMe ? say('أنا', 'Me') : participant.name}
                   </button>
                 );
               })}
@@ -85,7 +85,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
                   onClick={() => {
                     onChange(items.filter((entry) => entry.key !== item.key));
                   }}
-                  className="ms-auto grid size-8 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-danger-500"
+                  className="ms-auto grid size-8 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-danger-600"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -95,7 +95,7 @@ export function ItemsEditor({ items, participants, error, onChange }: ItemsEdito
         ))}
       </ul>
       {error && (
-        <p role="alert" className="text-caption text-danger-500">
+        <p role="alert" className="text-caption text-danger-600">
           {error}
         </p>
       )}

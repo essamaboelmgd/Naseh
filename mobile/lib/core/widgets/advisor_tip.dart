@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 import 'naseh_card.dart';
 import '../localization/app_language.dart';
+import '../localization/naseh_localizations.dart';
 
 /// Where the design has ناصح speak up.
 class AdvisorTip extends StatelessWidget {
@@ -45,7 +46,7 @@ class AdvisorTip extends StatelessWidget {
                 Text(tr('ناصح بيقولك', 'Naseh says'), style: NasehType.h3),
               ],
             ),
-            Text(body, style: NasehType.body),
+            NasehText(body, style: NasehType.body),
           ],
         ),
       ),

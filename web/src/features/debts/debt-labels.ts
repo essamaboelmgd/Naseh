@@ -33,7 +33,7 @@ export const STATUS_TONE: Record<DebtStatus, 'neutral' | 'info' | 'brand' | 'dan
 
 export const DIRECTION_TONE: Record<DebtDirection, string> = {
   LENT: 'text-brand-600',
-  BORROWED: 'text-danger-500',
+  BORROWED: 'text-danger-600',
 };
 
 type DueFields = Pick<Debt, 'status' | 'daysUntilDue'>;

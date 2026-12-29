@@ -57,9 +57,7 @@ export function lastMovement(person: Person, latest: Debt | undefined, locale: L
 
 /** «عند 2» for the people who owe the user. */
 export const owedByLabel = (count: number, locale: Locale = 'ar') =>
-  locale === 'en'
-    ? `Owed by ${formatCount(count)}`
-    : say(`عند ${formatCount(count)}`, `Owed by ${formatCount(count)}`);
+  locale === 'en' ? `Owed by ${formatCount(count)}` : `عند ${formatCount(count)}`;
 
 /** «لشخص واحد», «لشخصين», «لـ 5 أشخاص». */
 export function owedToLabel(count: number, locale: Locale = 'ar') {
@@ -67,11 +65,8 @@ export function owedToLabel(count: number, locale: Locale = 'ar') {
     return count === 0
       ? 'Nobody'
       : `Owed to ${formatCount(count)} ${count === 1 ? 'person' : 'people'}`;
-  if (count === 0) return say('مفيش حد', 'Nobody');
-  if (count === 1) return say('لشخص واحد', 'Owed to 1 person');
-  if (count === 2) return say('لشخصين', 'Owed to 2 people');
-  return say(
-    `لـ ${formatCount(count)} ${count <= 10 ? 'أشخاص' : 'شخص'}`,
-    `Owed to ${formatCount(count)} people`,
-  );
+  if (count === 0) return 'مفيش حد';
+  if (count === 1) return 'لشخص واحد';
+  if (count === 2) return 'لشخصين';
+  return `لـ ${formatCount(count)} ${count <= 10 ? 'أشخاص' : 'شخص'}`;
 }

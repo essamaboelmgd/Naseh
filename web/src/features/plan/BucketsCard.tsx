@@ -36,7 +36,7 @@ export function BucketsCard({ plan }: { plan: FinancialPlan }) {
                   dir="ltr"
                   className={cn(
                     'tabular text-caption-medium',
-                    bucket.status === 'OVER' ? 'text-danger-500' : 'text-ink-600',
+                    bucket.status === 'OVER' ? 'text-danger-600' : 'text-ink-600',
                   )}
                 >
                   {formatAmount(bucket.spent)} / {formatAmount(bucket.planned)} {tr('ج.م')}

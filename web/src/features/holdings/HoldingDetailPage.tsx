@@ -191,7 +191,7 @@ export function HoldingDetailPage() {
             )}
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
-              className="text-danger-500"
+              className="text-danger-600"
               icon={<Trash2 />}
               loading={remove.isPending}
               onClick={() => {

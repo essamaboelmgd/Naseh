@@ -21,7 +21,7 @@ export function BudgetFact({ transaction }: { transaction: Transaction }) {
   const over = budget.remaining < 0;
   return (
     <Fact label={translateCopy('الميزانية')}>
-      <span className={cn(over && 'text-danger-500')}>
+      <span className={cn(over && 'text-danger-600')}>
         {over ? translateCopy('عدّت بـ') : translateCopy('فاضل فيها')}{' '}
         {formatAmount(Math.abs(budget.remaining))} {currencyLabel('EGP')}
       </span>

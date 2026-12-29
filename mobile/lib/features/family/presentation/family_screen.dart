@@ -1,6 +1,5 @@
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -159,7 +158,7 @@ class _BudgetCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  DateFormat('MMMM', 'ar_EG').format(now),
+                  formatPattern('MMMM', now),
                   style: NasehType.captionMedium.copyWith(color: Colors.white),
                 ),
               ),

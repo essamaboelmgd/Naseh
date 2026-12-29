@@ -1,9 +1,9 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/planning_models.dart';
+import '../../../core/localization/app_language.dart';
 
 const _height = 120.0;
 const _barWidth = 45.0;
@@ -11,9 +11,6 @@ const _emptyBar = 4.0;
 
 /// Room left above the limit line, as a multiple of the limit.
 const _headroom = 1.5;
-
-final _month = DateFormat('MMMM', 'ar_EG');
-final _day = DateFormat('d/M', 'ar_EG');
 
 /// One bar per period, oldest first, against a dashed line at the limit.
 class BudgetHistoryChart extends StatelessWidget {
@@ -29,8 +26,8 @@ class BudgetHistoryChart extends StatelessWidget {
   final BudgetPeriod period;
 
   String _label(BudgetPeriodPoint point) => period == BudgetPeriod.weekly
-      ? _day.format(point.start)
-      : _month.format(point.end.subtract(const Duration(days: 1)));
+      ? formatPattern('d/M', point.start)
+      : formatPattern('MMMM', point.end.subtract(const Duration(days: 1)));
 
   @override
   Widget build(BuildContext context) {

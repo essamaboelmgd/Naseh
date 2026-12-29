@@ -341,7 +341,10 @@ export function CapturePage() {
               <h2 className="text-h3">
                 {tab === 'recorded'
                   ? tr('العمليات المسجلة')
-                  : say(`المسجلة · ${sourceLabel(source)}`, `Recorded · ${sourceLabel(source)}`)}
+                  : say(
+                      `المسجلة · ${sourceLabel(source)}`,
+                      `Recorded · ${tr(sourceLabel(source))}`,
+                    )}
               </h2>
               {tab === 'statement' && (
                 <CsvImport

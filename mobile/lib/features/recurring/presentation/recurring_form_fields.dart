@@ -81,7 +81,7 @@ class RecurringFormFields extends ConsumerWidget {
     final current = editing?.account;
     return current != null && current.id == form.accountId
         ? current.name
-        : _noAccount.name;
+        : storedName(_noAccount.name);
   }
 
   String get _categoryValue =>

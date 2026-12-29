@@ -3,7 +3,6 @@ import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/capture/native_capture_bridge.dart';
@@ -184,10 +183,10 @@ class _BankSmsScanScreenState extends State<BankSmsScanScreen> {
               children: [
                 Text(message.sender, style: NasehType.bodyStrong),
                 Text(
-                  DateFormat(
+                  formatPattern(
                     'd MMMM y · HH:mm',
-                    'ar_EG',
-                  ).format(message.receivedAt.toLocal()),
+                    message.receivedAt.toLocal(),
+                  ),
                   style: NasehType.caption,
                 ),
               ],
@@ -331,10 +330,10 @@ class _BankMessageReviewState extends ConsumerState<_BankMessageReview> {
           children: [
             Text(widget.message.sender, style: NasehType.bodyStrong),
             Text(
-              DateFormat(
+              formatPattern(
                 'd MMMM y · HH:mm',
-                'ar_EG',
-              ).format(widget.message.receivedAt.toLocal()),
+                widget.message.receivedAt.toLocal(),
+              ),
               style: NasehType.caption,
             ),
             SelectableText(widget.message.body),

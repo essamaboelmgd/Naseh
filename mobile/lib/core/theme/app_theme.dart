@@ -119,7 +119,7 @@ abstract final class AppTheme {
           primary: NasehColors.brand500,
           onPrimary: Colors.white,
           secondary: NasehColors.accent500,
-          error: NasehColors.danger500,
+          error: NasehColors.danger600,
           surface: NasehColors.bgSurface,
           onSurface: NasehColors.ink900,
         ).copyWith(
@@ -365,7 +365,9 @@ abstract final class AppTheme {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       hintStyle: NasehType.body.copyWith(color: palette.subtle),
       helperStyle: NasehType.caption.copyWith(color: palette.muted),
-      errorStyle: NasehType.caption.copyWith(color: NasehColors.danger500),
+      errorStyle: NasehType.caption.copyWith(
+        color: palette.tone(NasehColors.danger500),
+      ),
       suffixStyle: NasehType.captionMedium.copyWith(color: palette.muted),
       labelStyle: NasehType.body.copyWith(color: palette.muted),
       prefixIconColor: palette.subtle,

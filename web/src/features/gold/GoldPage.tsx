@@ -92,7 +92,7 @@ function PriceRow({
           <span
             className={
               dayChange.amount < 0
-                ? 'text-caption-medium text-danger-500'
+                ? 'text-caption-medium text-danger-600'
                 : 'text-caption-medium text-brand-600'
             }
           >

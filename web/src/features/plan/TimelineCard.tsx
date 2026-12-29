@@ -45,9 +45,9 @@ function Dot({ item }: { item: Timeline }) {
     item.type === 'LEFTOVER'
       ? 'bg-brand-50 text-brand-600'
       : item.status === 'DONE'
-        ? 'bg-brand-50 text-brand-500'
+        ? 'bg-brand-50 text-brand-600'
         : item.status === 'OVERDUE'
-          ? 'bg-danger-50 text-danger-500'
+          ? 'bg-danger-50 text-danger-600'
           : 'bg-bg-soft text-ink-900';
   return (
     <span className={cn('grid size-10 place-items-center rounded-full', tone)}>

@@ -70,7 +70,7 @@ export function BudgetDetailPage() {
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
-              className="text-danger-500"
+              className="text-danger-600"
               loading={remove.isPending}
               icon={<Trash2 className="size-5" />}
               onClick={() => {
@@ -96,7 +96,8 @@ export function BudgetDetailPage() {
                 <div className="flex flex-col gap-1">
                   <h1 className="text-h2">{budget.name}</h1>
                   <span className="text-caption text-ink-600">
-                    {tr(PERIOD_LABEL[budget.period])} · {tr('من')} {dates.shortDate(budget.range.start)} ·{' '}
+                    {tr(PERIOD_LABEL[budget.period])} · {tr('من')}{' '}
+                    {dates.shortDate(budget.range.start)} ·{' '}
                     {daysLeftLabel(budget.daysLeft, uiLocale)}
                   </span>
                 </div>
@@ -111,7 +112,7 @@ export function BudgetDetailPage() {
               <BudgetBar budget={budget} size="lg" />
               <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-600">
                 {over ? (
-                  <span className="inline-flex items-baseline gap-1 text-danger-500">
+                  <span className="inline-flex items-baseline gap-1 text-danger-600">
                     {tr('عديت الحد بـ')} <Money value={-budget.remaining} size="s" />
                   </span>
                 ) : (

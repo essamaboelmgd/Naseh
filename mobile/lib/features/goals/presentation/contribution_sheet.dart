@@ -1,8 +1,8 @@
 import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
@@ -168,7 +168,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
                 label: _deposit
                     ? tr('جاية من حساب (اختياري)', 'From account (optional)')
                     : tr('راجعة لحساب (اختياري)', 'To account (optional)'),
-                hint: _noAccount.name,
+                hint: storedName(_noAccount.name),
                 selectedId: _form.accountId,
                 error: null,
                 choices: [
@@ -193,7 +193,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
                   suffixIcon: FieldIcon(Lucide.calendar),
                 ),
                 child: Text(
-                  DateFormat('EEEE d MMMM y', 'ar_EG').format(_form.date),
+                  formatPattern('EEEE d MMMM y', _form.date),
                   style: NasehTextStyles.body,
                 ),
               ),

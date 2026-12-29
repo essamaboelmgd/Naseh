@@ -46,7 +46,7 @@ function BalanceRow({
           value={balance.borrowed}
           currency={balance.currency}
           size={primary ? 'm' : 's'}
-          className="text-danger-500"
+          className="text-danger-600"
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -112,7 +112,7 @@ export function PersonDetailPage() {
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
-              className="text-danger-500"
+              className="text-danger-600"
               loading={remove.isPending}
               icon={<Trash2 className="size-5" />}
               onClick={() => {

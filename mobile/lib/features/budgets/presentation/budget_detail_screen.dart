@@ -80,7 +80,7 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = budgetColor(budget.status);
+    final color = context.tone(budgetColor(budget.status));
     final category = budget.categories.firstOrNull;
     final muted = NasehType.caption.copyWith(
       color: NasehPalette.of(context).muted,
@@ -104,8 +104,8 @@ class _Summary extends StatelessWidget {
                   children: [
                     Text(
                       tr(
-                        '${budget.isOver ? tr('عديت الحد بـ', 'Over the limit by') : tr('فاضلك', 'Remaining')}'
-                            '${budget.archived ? tr(' · مؤرشفة', ' · Archived') : ''}',
+                        '${budget.isOver ? 'عديت الحد بـ' : 'فاضلك'}'
+                            '${budget.archived ? ' · مؤرشفة' : ''}',
                         '${budget.isOver ? 'Over budget by' : 'Remaining'}'
                             '${budget.archived ? ' · Archived' : ''}',
                       ),

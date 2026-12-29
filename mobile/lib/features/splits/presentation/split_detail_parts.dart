@@ -206,12 +206,15 @@ class _ParticipantRow extends StatelessWidget {
       );
     }
     if (participant.isSettled) {
-      return ('دفعت', context.tone(NasehColors.brand600));
+      return (tr('دفعت', 'Paid'), context.tone(NasehColors.brand600));
     }
     if (participant.isClaimed) {
-      return (tr('بيقول إنه دفع', 'Says they paid'), NasehColors.warning500);
+      return (
+        tr('بيقول إنه دفع', 'Says they paid'),
+        context.textTone(NasehColors.warning500),
+      );
     }
-    return ('لسه', NasehPalette.of(context).muted);
+    return (tr('لسه', 'Not yet'), NasehPalette.of(context).muted);
   }
 }
 

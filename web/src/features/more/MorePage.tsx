@@ -40,7 +40,7 @@ export function MorePage() {
         <button
           type="button"
           onClick={() => void signOut()}
-          className="flex h-16 items-center gap-3 px-5 text-start text-danger-500 hover:bg-danger-50"
+          className="flex h-16 items-center gap-3 px-5 text-start text-danger-600 hover:bg-danger-50"
         >
           <span className="grid size-10 place-items-center rounded-full bg-danger-50">
             <LogOut className="size-5" aria-hidden />

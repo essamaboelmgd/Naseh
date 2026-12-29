@@ -90,7 +90,7 @@ export function AccountDetailPage() {
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
-              className="text-danger-500"
+              className="text-danger-600"
               loading={remove.isPending}
               icon={<Trash2 className="size-5" />}
               onClick={() => {

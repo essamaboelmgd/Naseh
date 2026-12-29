@@ -61,7 +61,7 @@ export function DebtDetailPage() {
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
-              className="text-danger-500"
+              className="text-danger-600"
               loading={remove.isPending}
               icon={<Trash2 className="size-5" />}
               onClick={() => {
@@ -193,7 +193,7 @@ export function DebtDetailPage() {
                           onClick={() => {
                             setConfirmPayment(payment.id);
                           }}
-                          className="grid size-9 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-danger-500"
+                          className="grid size-9 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-danger-600"
                         >
                           <X className="size-4" />
                         </button>

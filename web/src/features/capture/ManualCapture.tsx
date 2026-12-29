@@ -169,7 +169,7 @@ export function ManualCapture({
             {tr('الحساب:')} {account?.name ?? tr('هتختاره وقت التسجيل')}
           </p>
           {error && (
-            <p role="alert" className="text-danger-500">
+            <p role="alert" className="text-danger-600">
               {error}
             </p>
           )}
@@ -295,7 +295,7 @@ export function ManualCapture({
             </select>
           </label>
           {error && (
-            <p role="alert" className="text-caption text-danger-500">
+            <p role="alert" className="text-caption text-danger-600">
               {error}
             </p>
           )}

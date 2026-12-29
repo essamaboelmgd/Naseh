@@ -3,7 +3,6 @@ import '../../../core/localization/naseh_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/naseh_app_bar.dart';
@@ -24,9 +23,6 @@ import 'pay_sheet.dart';
 import 'recurring_form_screen.dart';
 import 'recurring_style.dart';
 import '../../../core/localization/app_language.dart';
-
-final _day = DateFormat('EEEE d MMMM y', 'ar_EG');
-final _shortDay = DateFormat('d MMM y', 'ar_EG');
 
 class RecurringDetailScreen extends ConsumerStatefulWidget {
   const RecurringDetailScreen({super.key, required this.id});
@@ -147,7 +143,7 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = recurringColor(item.status);
+    final color = context.textTone(recurringColor(item.status));
     final progress = item.installment;
     return Card(
       child: Padding(
@@ -205,7 +201,7 @@ class _Summary extends StatelessWidget {
             const SizedBox(height: 16),
             _Fact(
               label: 'الاستحقاق الجاي',
-              value: _day.format(item.nextDueDate),
+              value: formatPattern('EEEE d MMMM y', item.nextDueDate),
             ),
             _Fact(
               label: 'بتتدفع من',
@@ -241,7 +237,7 @@ class _Fact extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Text(
+          NasehText(
             label,
             style: NasehTextStyles.caption.copyWith(
               color: NasehPalette.of(context).muted,
@@ -392,7 +388,7 @@ class _OccurrenceRow extends StatelessWidget {
                     style: NasehTextStyles.bodyStrong,
                   ),
                   Text(
-                    _shortDay.format(occurrence.dueDate),
+                    formatPattern('d MMM y', occurrence.dueDate),
                     style: NasehTextStyles.caption.copyWith(
                       color: NasehPalette.of(context).muted,
                     ),

@@ -69,7 +69,7 @@ function PhoneStats({
     <div className="grid grid-cols-2 gap-3.5">
       <Card className="flex flex-col items-start gap-1 p-4">
         <span className="text-caption text-ink-600">{tr('العائد الكلي')}</span>
-        <Money value={profit} size="m" signed className={profit < 0 ? 'text-danger-500' : ''} />
+        <Money value={profit} size="m" signed className={profit < 0 ? 'text-danger-600' : ''} />
         {profitBp !== null && (
           <span dir="ltr" className="text-caption text-ink-600">
             {formatSignedBp(profitBp)}

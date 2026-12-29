@@ -217,7 +217,7 @@ export function CsvImport({
           {tr('اختار PDF أو XLSX')}
         </Button>
         {error && !preview && (
-          <p role="alert" className="text-caption text-danger-500">
+          <p role="alert" className="text-caption text-danger-600">
             {error}
           </p>
         )}
@@ -248,7 +248,7 @@ export function CsvImport({
             )}
           </p>
           {error && (
-            <p role="alert" className="text-caption text-danger-500">
+            <p role="alert" className="text-caption text-danger-600">
               {error}
             </p>
           )}
@@ -376,7 +376,7 @@ export function CsvImport({
               </p>
             )}
             {error && (
-              <p role="alert" className="text-caption text-danger-500">
+              <p role="alert" className="text-caption text-danger-600">
                 {error}
               </p>
             )}

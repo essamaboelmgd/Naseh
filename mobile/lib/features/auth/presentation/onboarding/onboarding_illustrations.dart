@@ -539,7 +539,7 @@ class _ChatChip extends StatelessWidget {
         children: [
           LucideIcon(icon, size: 16, color: NasehColors.ink900),
           const SizedBox(width: 6),
-          Text(
+          NasehText(
             label,
             style: NasehType.captionMedium.copyWith(color: NasehColors.ink900),
           ),

@@ -25,7 +25,7 @@ export function FieldShell({ label, hint, error, roomy = false, children }: Fiel
       {message && (
         <p
           id={describedBy}
-          className={cn('text-caption', error ? 'text-danger-500' : 'text-ink-600')}
+          className={cn('text-caption', error ? 'text-danger-600' : 'text-ink-600')}
         >
           {message}
         </p>

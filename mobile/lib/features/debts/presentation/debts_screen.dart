@@ -206,8 +206,8 @@ class _Totals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final owedTo = people.where((p) => p.balance.net > 0).length;
-    final owing = people.where((p) => p.balance.net < 0).length;
+    final owedTo = people.where((p) => p.balance.lent > 0).length;
+    final owing = people.where((p) => p.balance.borrowed > 0).length;
     return Row(
       spacing: 10,
       children: [
@@ -237,9 +237,12 @@ class _Totals extends StatelessWidget {
     );
   }
 
-  static String _people(int count) => count == 1
-      ? tr('شخص واحد', '1 person')
-      : tr('${formatCount(count)} أشخاص', '${formatCount(count)} people');
+  static String _people(int count) => switch (count) {
+    1 => tr('شخص واحد', '1 person'),
+    2 => tr('شخصين', '2 people'),
+    <= 10 => tr('${formatCount(count)} أشخاص', '${formatCount(count)} people'),
+    _ => tr('${formatCount(count)} شخص', '${formatCount(count)} people'),
+  };
 }
 
 class _TotalCard extends StatelessWidget {

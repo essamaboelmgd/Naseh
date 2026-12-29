@@ -9,7 +9,13 @@ import { Money } from '@/features/finance/Money';
 import { ApiError, messageFor } from '@/lib/api/client';
 import { assistantApi, type AssistantAction, type AssistantContext } from './assistant-api';
 
-type Exchange = { id: string; question: string; reply: string; action: AssistantAction | null; planLimited?: boolean };
+type Exchange = {
+  id: string;
+  question: string;
+  reply: string;
+  action: AssistantAction | null;
+  planLimited?: boolean;
+};
 type Conversation = { id: string; createdAt: string; exchanges: Exchange[] };
 
 const suggestions = ['مصروفي الفترة دي كام؟', 'دخلي الفترة دي كام؟', 'متاحلي أصرف كام النهارده؟'];
@@ -172,7 +178,7 @@ function ActionCard({
         <p className="text-caption text-ink-600">{tr('تم التراجع عن التسجيل.')}</p>
       )}
       {error && (
-        <p role="alert" className="text-caption text-danger-500">
+        <p role="alert" className="text-caption text-danger-600">
           {error}
         </p>
       )}
@@ -267,10 +273,14 @@ export function AssistantPage() {
     setReview(false);
     setConsent(false);
     const updateExchange = (changes: Partial<Exchange>) => {
-      setConversations((old) => old.map((item) => ({
-        ...item,
-        exchanges: item.exchanges.map((entry) => entry.id === exchangeId ? { ...entry, ...changes } : entry),
-      })));
+      setConversations((old) =>
+        old.map((item) => ({
+          ...item,
+          exchanges: item.exchanges.map((entry) =>
+            entry.id === exchangeId ? { ...entry, ...changes } : entry,
+          ),
+        })),
+      );
     };
     try {
       const answer = await assistantApi.ask(question, remember, history);
@@ -438,29 +448,36 @@ export function AssistantPage() {
                 <p className="max-w-[90%] self-start rounded-md bg-ink-900 px-4 py-3 text-body break-words text-white">
                   {exchange.question}
                 </p>
-                {(exchange.reply || exchange.action) && <article
-                  className="flex w-full min-w-0 flex-col gap-3 rounded-md bg-bg-soft p-4"
-                >
-                  <p className="text-body whitespace-pre-wrap break-words">{exchange.reply}</p>
-                  {exchange.planLimited && <Link to="/subscription" className="self-start text-caption-medium text-brand-600 underline">{tr('شوف بريميوم')}</Link>}
-                  {exchange.action && (
-                    <ActionCard
-                      action={exchange.action}
-                      busy={busy}
-                      accountName={
-                        accounts.data?.accounts.find(
-                          (account) => account.id === exchange.action?.transaction.accountId,
-                        )?.name
-                      }
-                      categoryName={
-                        categories.data?.categories.find(
-                          (category) => category.id === exchange.action?.transaction.categoryId,
-                        )?.name
-                      }
-                      onChange={updateAction}
-                    />
-                  )}
-                </article>}
+                {(exchange.reply || exchange.action) && (
+                  <article className="flex w-full min-w-0 flex-col gap-3 rounded-md bg-bg-soft p-4">
+                    <p className="text-body whitespace-pre-wrap break-words">{exchange.reply}</p>
+                    {exchange.planLimited && (
+                      <Link
+                        to="/subscription"
+                        className="self-start text-caption-medium text-brand-600 underline"
+                      >
+                        {tr('شوف بريميوم')}
+                      </Link>
+                    )}
+                    {exchange.action && (
+                      <ActionCard
+                        action={exchange.action}
+                        busy={busy}
+                        accountName={
+                          accounts.data?.accounts.find(
+                            (account) => account.id === exchange.action?.transaction.accountId,
+                          )?.name
+                        }
+                        categoryName={
+                          categories.data?.categories.find(
+                            (category) => category.id === exchange.action?.transaction.categoryId,
+                          )?.name
+                        }
+                        onChange={updateAction}
+                      />
+                    )}
+                  </article>
+                )}
               </div>
             ))}
           </div>
@@ -503,7 +520,9 @@ export function AssistantPage() {
               <h2 className="text-body-strong">{tr('الموافقة على إرسال السؤال')}</h2>
               <p className="text-body whitespace-pre-wrap break-words">{draft}</p>
               <p className="text-caption text-ink-600">
-                {tr('هيتبعت سؤالك وتاريخ اليوم وملخص الدخل والصرف والمتاح اليوم ومعرّفات وأسماء الحسابات والفئات والعملات وأنواع الفئات إلى مزوّد الذكاء الاصطناعي. راجع سؤالك قبل الإرسال.')}
+                {tr(
+                  'هيتبعت سؤالك وتاريخ اليوم وملخص الدخل والصرف والمتاح اليوم ومعرّفات وأسماء الحسابات والفئات والعملات وأنواع الفئات إلى مزوّد الذكاء الاصطناعي. راجع سؤالك قبل الإرسال.',
+                )}
               </p>
               {context.data ? (
                 <details className="rounded-field bg-bg-soft p-3">
@@ -515,7 +534,9 @@ export function AssistantPage() {
                   </div>
                 </details>
               ) : (
-                <p className="text-caption text-ink-600">{tr('الملخص المالي غير متاح للمعاينة دلوقتي.')}</p>
+                <p className="text-caption text-ink-600">
+                  {tr('الملخص المالي غير متاح للمعاينة دلوقتي.')}
+                </p>
               )}
               <label className="flex items-start gap-2 text-caption">
                 <input
@@ -581,12 +602,14 @@ export function AssistantPage() {
             </form>
           )}
           {error && (
-            <p role="alert" className="text-caption text-danger-500">
+            <p role="alert" className="text-caption text-danger-600">
               {error}
             </p>
           )}
           <p className="text-center text-micro text-ink-400">
-            {tr('ناصح بيرد على أسئلة الفلوس واستخدام التطبيق بس، وبيفتكر المحادثة اللي مفتوحة كلها.')}
+            {tr(
+              'ناصح بيرد على أسئلة الفلوس واستخدام التطبيق بس، وبيفتكر المحادثة اللي مفتوحة كلها.',
+            )}
           </p>
         </div>
         <details className={`${surface} p-3 lg:order-3 lg:col-span-2`}>

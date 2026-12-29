@@ -144,7 +144,7 @@ export function WaitlistAdminPage() {
                       type="button"
                       aria-label={`${t('حذف')} ${entry.name}`}
                       onClick={() => setRemoving(entry)}
-                      className="grid size-11 place-items-center rounded-sm text-danger-500 hover:bg-danger-50"
+                      className="grid size-11 place-items-center rounded-sm text-danger-600 hover:bg-danger-50"
                     >
                       <Trash2 className="size-[18px]" aria-hidden />
                     </button>

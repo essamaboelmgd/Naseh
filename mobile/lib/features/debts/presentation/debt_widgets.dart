@@ -1,6 +1,5 @@
 import '../../../core/theme/naseh_palette.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -12,6 +11,7 @@ import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'debt_style.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/localization/naseh_localizations.dart';
 
 /// One debt in a list: what it is for, when it is due and what is left.
 class DebtTile extends StatelessWidget {
@@ -77,7 +77,7 @@ class DebtTile extends StatelessWidget {
                   currency: debt.currency,
                   color: debt.isSettled
                       ? NasehPalette.of(context).subtle
-                      : debtDirectionColor(debt.direction),
+                      : context.tone(debtDirectionColor(debt.direction)),
                 ),
                 if (debt.status == DebtStatus.partial)
                   Text(
@@ -122,7 +122,7 @@ class QuietText extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => NasehText(
     text,
     style: NasehTextStyles.caption.copyWith(
       color: NasehPalette.of(context).muted,
@@ -157,8 +157,6 @@ class FactRow extends StatelessWidget {
     );
   }
 }
-
-final _lineDay = DateFormat('d MMM', 'ar_EG');
 
 /// One line of an account statement: what happened, the change and the balance after it.
 class StatementRow extends StatelessWidget {
@@ -200,7 +198,7 @@ class StatementRow extends StatelessWidget {
               children: [
                 Text(statementEntryLabel(entry), style: NasehType.bodyStrong),
                 Text(
-                  _lineDay.format(entry.date.toLocal()),
+                  formatPattern('d MMM', entry.date.toLocal()),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),

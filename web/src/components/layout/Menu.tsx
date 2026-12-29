@@ -81,7 +81,7 @@ export function Menu({
                 {t(item.label)}
               </>
             );
-            const className = cn(itemClass, item.danger && 'text-danger-500');
+            const className = cn(itemClass, item.danger && 'text-danger-600');
             const select = () => {
               setOpen(false);
               item.onSelect?.();

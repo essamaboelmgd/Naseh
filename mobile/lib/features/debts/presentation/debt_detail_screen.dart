@@ -3,7 +3,6 @@ import '../../../core/localization/naseh_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/naseh_app_bar.dart';
@@ -24,9 +23,6 @@ import 'debt_sheet.dart';
 import 'debt_style.dart';
 import 'debt_widgets.dart';
 import '../../../core/localization/app_language.dart';
-
-final _day = DateFormat('EEEE d MMMM y', 'ar_EG');
-final _shortDay = DateFormat('d MMM y', 'ar_EG');
 
 class DebtDetailScreen extends ConsumerStatefulWidget {
   const DebtDetailScreen({super.key, required this.id});
@@ -175,7 +171,7 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = debtDirectionColor(debt.direction);
+    final color = context.tone(debtDirectionColor(debt.direction));
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -223,13 +219,13 @@ class _Summary extends StatelessWidget {
             const SizedBox(height: 16),
             FactRow(
               label: 'التاريخ',
-              value: _day.format(debt.occurredAt.toLocal()),
+              value: formatPattern('EEEE d MMMM y', debt.occurredAt.toLocal()),
             ),
             FactRow(
               label: 'الميعاد',
               value: debt.dueAt == null
                   ? tr('من غير ميعاد', 'No due date')
-                  : '${_day.format(debt.dueAt!.toLocal())} · ${debtDueText(debt)}',
+                  : '${formatPattern('EEEE d MMMM y', debt.dueAt!.toLocal())} · ${debtDueText(debt)}',
             ),
             if (debt.account != null)
               FactRow(label: 'الحساب', value: debt.account!.name),
@@ -331,7 +327,7 @@ class _PaymentRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _shortDay.format(payment.occurredAt.toLocal()),
+                      formatPattern('d MMM y', payment.occurredAt.toLocal()),
                       style: NasehTextStyles.bodyStrong,
                     ),
                     QuietText(
@@ -342,7 +338,7 @@ class _PaymentRow extends StatelessWidget {
               ),
               MoneyText(payment.amount, currency: currency),
               IconButton(
-                tooltip: 'امسح السداد',
+                tooltip: nasehTranslate(context, 'امسح السداد'),
                 visualDensity: VisualDensity.compact,
                 onPressed: onDelete,
                 icon: LucideIcon(

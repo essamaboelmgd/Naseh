@@ -1,3 +1,4 @@
+import { categoryName } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Archive, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -82,7 +83,7 @@ export function RecurringDetailPage() {
             </Button>
             <Button
               variant={confirmDelete ? 'danger' : 'secondary'}
-              className="text-danger-500"
+              className="text-danger-600"
               loading={remove.isPending}
               icon={<Trash2 className="size-5" />}
               onClick={() => {
@@ -112,7 +113,7 @@ export function RecurringDetailPage() {
                     <span className="text-caption text-ink-600">
                       {tr(KIND_LABEL[item.kind])} · {tr(FREQUENCY_LABEL[item.frequency])}
                       {item.account && ` · ${item.account.name}`}
-                      {item.category && ` · ${item.category.name}`}
+                      {item.category && ` · ${categoryName(item.category)}`}
                     </span>
                   </div>
                 </div>

@@ -1,3 +1,4 @@
+import { currencyLabel, categoryName } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, CircleHelp, X } from 'lucide-react';
 import { useState } from 'react';
@@ -69,7 +70,7 @@ export function ReviewCard({
             >
               <bdi>
                 {item.type === 'INCOME' ? '+' : '−'}{' '}
-                {formatPiastres(item.amount, item.currency === 'EGP' ? 'ج.م' : item.currency)}
+                {formatPiastres(item.amount, currencyLabel(item.currency))}
               </bdi>
             </strong>
           </div>
@@ -94,7 +95,7 @@ export function ReviewCard({
                     }}
                   >
                     <Icon aria-hidden />
-                    {category.name}
+                    {categoryName(category)}
                   </button>
                 );
               })}
@@ -171,7 +172,7 @@ export function ReviewCard({
             </div>
           )}
           {eligible.length === 0 && (
-            <p className="text-caption text-danger-500">{tr('محتاج حساب نشط بنفس العملة.')}</p>
+            <p className="text-caption text-danger-600">{tr('محتاج حساب نشط بنفس العملة.')}</p>
           )}
         </div>
         <div className="min-w-0 rounded-field bg-bg-soft p-3.5">

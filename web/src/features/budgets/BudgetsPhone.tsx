@@ -56,7 +56,8 @@ export function BudgetsHero({
       </div>
       {totals.perDay > 0 && (
         <p className={cn('text-caption-medium', WHITE_FAINT)}>
-          {tr('يومي: تقدر تصرف')} {formatWholeAmount(totals.perDay)} {tr('ج.م')} {tr('لحد آخر الشهر')}
+          {tr('يومي: تقدر تصرف')} {formatWholeAmount(totals.perDay)} {tr('ج.م')}{' '}
+          {tr('لحد آخر الشهر')}
         </p>
       )}
     </section>
@@ -79,7 +80,7 @@ export function BudgetRows({ budgets }: { budgets: Budget[] }) {
                   <span
                     className={cn(
                       'tabular text-caption-medium',
-                      budget.status === 'OVER' ? 'text-danger-500' : 'text-ink-600',
+                      budget.status === 'OVER' ? 'text-danger-600' : 'text-ink-600',
                     )}
                   >
                     <bdi dir="ltr">

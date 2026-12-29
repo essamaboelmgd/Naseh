@@ -9,7 +9,7 @@ const variants: Record<ButtonVariant, string> = {
   secondary: 'border border-line-default bg-bg-surface text-ink-900 hover:bg-bg-soft',
   soft: 'bg-brand-50 text-brand-600 hover:bg-brand-50/70',
   ghost: 'text-ink-900 hover:bg-ink-900/5',
-  danger: 'bg-danger-50 text-danger-500 hover:bg-danger-500 hover:text-white',
+  danger: 'bg-danger-50 text-danger-600 hover:bg-danger-500 hover:text-white',
 };
 
 const sizes: Record<ButtonSize, string> = {

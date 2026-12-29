@@ -1,3 +1,4 @@
+import { currencyLabel } from '@/features/finance/labels';
 import { Check } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Badge } from '@/components/ui/Badge';
@@ -67,7 +68,7 @@ function OrganizerRow({
           {[
             item.dueAt ? dueLabel(item.dueAt, now, item.kind === 'APPOINTMENT') : tr('بدون ميعاد'),
             item.amount !== null && item.currency
-              ? formatPiastres(item.amount, item.currency === 'EGP' ? 'ج.م' : item.currency)
+              ? formatPiastres(item.amount, currencyLabel(item.currency))
               : null,
           ]
             .filter(Boolean)

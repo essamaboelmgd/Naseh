@@ -1,8 +1,8 @@
 import '../../finance/presentation/localized_field_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/format/money.dart';
 import '../../../core/network/api_exception.dart';
@@ -163,7 +163,7 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
             else
               AccountDropdown(
                 label: 'الحساب (اختياري)',
-                hint: _noAccount.name,
+                hint: storedName(_noAccount.name),
                 selectedId: _form.accountId,
                 error: null,
                 choices: [
@@ -197,7 +197,7 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
                   suffixIcon: FieldIcon(Lucide.calendar),
                 ),
                 child: Text(
-                  DateFormat('EEEE d MMMM y', 'ar_EG').format(_form.date),
+                  formatPattern('EEEE d MMMM y', _form.date),
                   style: NasehTextStyles.body,
                 ),
               ),

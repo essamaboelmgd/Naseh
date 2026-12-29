@@ -165,7 +165,7 @@ String transferFeeNote(TransferFee quote) {
   final rate = quote.rateBasisPoints;
   final cap = quote.maxFee;
   final parts = [
-    'إنستاباي',
+    tr('إنستاباي', 'InstaPay'),
     if (rate != null) '${_percent(rate)}%',
     if (cap != null)
       tr('بحد أقصى ${formatAmount(cap)} ج.م', 'up to ${formatAmount(cap)} EGP'),

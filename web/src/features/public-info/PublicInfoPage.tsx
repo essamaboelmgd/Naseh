@@ -6,6 +6,8 @@ import { buttonClass } from '@/components/ui/button-style';
 import { CONTACT_EMAIL } from '@/features/marketing/page-meta';
 import { pixelsConfigured } from '@/features/marketing/pixels';
 import { usePublicPage } from '@/features/marketing/use-page-meta';
+import { setGuestLocale } from '@/lib/i18n/guest-locale';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { publicInfoCopy, type PublicInfoKind, type PublicInfoLocale } from './public-info-copy';
 
 const pageKinds = ['privacy', 'terms', 'help', 'download'] as const;
@@ -14,7 +16,9 @@ const pageIcons = { privacy: FileText, terms: BookOpen, help: LifeBuoy, download
 export type PublicInfoPageProps = { kind: PublicInfoKind };
 
 export function PublicInfoPage({ kind }: PublicInfoPageProps) {
-  const [locale, setLocale] = useState<PublicInfoLocale>('ar');
+  const { locale: appLocale } = useTranslation();
+  const [picked, setPicked] = useState<PublicInfoLocale | null>(null);
+  const locale = picked ?? appLocale;
   const copy = publicInfoCopy[locale];
   const page = copy.pages[kind];
   const sections =
@@ -42,7 +46,10 @@ export function PublicInfoPage({ kind }: PublicInfoPageProps) {
                   type="button"
                   lang={language}
                   aria-pressed={locale === language}
-                  onClick={() => setLocale(language)}
+                  onClick={() => {
+                    setPicked(language);
+                    setGuestLocale(language);
+                  }}
                   className={`rounded-xs px-2 py-1 text-caption-medium ${locale === language ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-bg-soft'}`}
                 >
                   {language === 'ar' ? 'العربية' : 'English'}

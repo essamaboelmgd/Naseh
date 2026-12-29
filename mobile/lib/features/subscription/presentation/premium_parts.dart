@@ -104,7 +104,7 @@ class FeatureRow extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
+          child: NasehText(
             text,
             style: NasehType.body.copyWith(color: NasehPalette.of(context).ink),
           ),
@@ -160,7 +160,7 @@ class PriceOption extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              NasehText(
                 title,
                 style: NasehType.bodyStrong.copyWith(color: titleInk),
               ),
@@ -186,7 +186,7 @@ class PriceOption extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Text(
+              NasehText(
                 note,
                 style: NasehType.caption.copyWith(
                   color: NasehPalette.of(context).muted,

@@ -324,7 +324,7 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               NasehText(title, style: NasehType.bodyStrong),
-              Text(
+              NasehText(
                 subtitle,
                 textDirection: subtitle.startsWith('@')
                     ? TextDirection.ltr

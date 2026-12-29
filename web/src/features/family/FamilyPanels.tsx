@@ -167,7 +167,7 @@ export function FamilyRecent({ family }: { family: Family }) {
                       ? 'bg-[#fbe4ef] text-[#d92674]'
                       : index % 3 === 1
                         ? 'bg-info-50 text-info-500'
-                        : 'bg-danger-50 text-danger-500',
+                        : 'bg-danger-50 text-danger-600',
                   )}
                 >
                   <ReceiptText className="size-5" aria-hidden />

@@ -5,6 +5,7 @@ import '../icons/lucide_icon.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.g.dart';
 import '../localization/app_language.dart';
+import '../localization/naseh_localizations.dart';
 
 /// Dots showing how many PIN digits were entered.
 class PinDots extends StatelessWidget {
@@ -160,7 +161,7 @@ class _Key extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: label,
+      label: nasehTranslate(context, label),
       excludeSemantics: true,
       child: Material(
         color: filled ? NasehPalette.of(context).surface : Colors.transparent,

@@ -61,7 +61,7 @@ export const componentTarget = (component: HealthComponent, locale: Locale = 'ar
 export const STATUS_TEXT: Record<HealthComponent['status'], string> = {
   GOOD: 'text-brand-600',
   FAIR: 'text-warning-700',
-  POOR: 'text-danger-500',
+  POOR: 'text-danger-600',
   UNKNOWN: 'text-ink-600',
 };
 
@@ -69,7 +69,7 @@ export const LABEL_TEXT = {
   EXCELLENT: 'text-brand-400',
   GOOD: 'text-brand-400',
   FAIR: 'text-accent-500',
-  POOR: 'text-danger-500',
+  POOR: 'text-danger-600',
 } as const;
 
 export const BAND_COLORS = [

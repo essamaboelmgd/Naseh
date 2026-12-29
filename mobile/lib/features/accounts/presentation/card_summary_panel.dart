@@ -57,7 +57,7 @@ class _CardFace extends StatelessWidget {
     final last4 = account.last4;
     final limit = summary.creditLimit;
     final muted = NasehType.caption.copyWith(
-      color: context.tone(NasehColors.ink400),
+      color: NasehPalette.of(context).onDeep,
     );
     final value = NasehType.h3.copyWith(color: Colors.white);
     return Container(
@@ -207,8 +207,8 @@ class _DuePanel extends StatelessWidget {
             spacing: 8,
             children: [
               Expanded(
-                child: NasehText(
-                  'الحد الأدنى '
+                child: Text(
+                  '${tr('الحد الأدنى', 'Minimum')} '
                   '${formatMoney(summary.minimumPayment, currency: account.currency)}',
                   style: NasehType.caption,
                 ),

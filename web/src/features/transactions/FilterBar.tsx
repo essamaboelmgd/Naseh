@@ -1,3 +1,4 @@
+import { categoryName } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Tag, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -94,7 +95,7 @@ export function FilterBar({ filters, onChange, showMore, autoFocus, menu }: Filt
             { value: '', label: translateCopy('كل الفئات') },
             ...(categories.data?.categories ?? [])
               .filter((category) => !category.parentId)
-              .map((category) => ({ value: category.id, label: category.name })),
+              .map((category) => ({ value: category.id, label: categoryName(category) })),
           ]}
           onChange={(categoryId) => {
             onChange({ categoryId });

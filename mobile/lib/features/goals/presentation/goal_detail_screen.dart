@@ -136,6 +136,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
 
     return Scaffold(
       appBar: NasehAppBar(
+        verbatim: true,
         title: goal?.name ?? '',
         action: goal == null
             ? null
@@ -357,7 +358,7 @@ class _Facts extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text(
+                    NasehText(
                       label,
                       style: NasehType.caption.copyWith(
                         color: NasehPalette.of(context).muted,

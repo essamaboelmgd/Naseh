@@ -30,12 +30,12 @@ function maskedPhone(phone: string | null) {
   return `${local.slice(0, 4)} *** ${local.slice(-4)}`;
 }
 
-function whatsAppLink(person: Person) {
+function whatsAppLink(person: Person, currencyName: (code: string) => string) {
   if (!person.phone || person.balance.net <= 0) return null;
   const first = person.name.trim().split(/\s+/)[0] ?? person.name;
   const text = say(
-    `أهلًا ${first}، فكّرك بـ ${formatAmount(person.balance.net)} ج.م اللي ليا عندك. شكرًا!`,
-    `Hi ${first}, a reminder about the ${formatAmount(person.balance.net)} EGP you owe me. Thank you.`,
+    `أهلًا ${first}، فكّرك بـ ${formatAmount(person.balance.net)} ${currencyName(person.balance.currency)} اللي ليا عندك. شكرًا!`,
+    `Hi ${first}, a reminder about the ${formatAmount(person.balance.net)} ${currencyName(person.balance.currency)} you owe me. Thank you.`,
   );
   return `https://wa.me/${person.phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 }
@@ -72,7 +72,7 @@ function Tiles({ person, block }: { person: Person; block: Block }) {
           value={Math.abs(net)}
           currency={currency}
           size="l"
-          className={cn('gap-1.5', net > 0 && 'text-brand-600', net < 0 && 'text-danger-500')}
+          className={cn('gap-1.5', net > 0 && 'text-brand-600', net < 0 && 'text-danger-600')}
         />
       </Tile>
       <Tile label={tr(asked ? 'إجمالي اللي رجّعه' : 'إجمالي اللي سدّدته')}>
@@ -164,14 +164,14 @@ const oldestOpen = (debts: readonly Debt[]) =>
     .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))[0];
 
 export function PersonPanel({ person, slot }: { person: Person; slot: number }) {
-  const { t: tr, locale } = useTranslation();
+  const { t: tr, locale, currency: currencyName } = useTranslation();
   const statement = usePersonStatement(person.id);
   const debts = useDebts({ personId: person.id });
   const [paying, setPaying] = useState(false);
   const block =
     statement.data?.currencies.find((entry) => entry.currency === person.balance.currency) ??
     statement.data?.currencies[0];
-  const whatsapp = whatsAppLink(person);
+  const whatsapp = whatsAppLink(person, currencyName);
   const target = oldestOpen(debts.data?.items ?? []);
   const subtitle = [maskedPhone(person.phone), person.note].filter(Boolean).join(' · ');
 

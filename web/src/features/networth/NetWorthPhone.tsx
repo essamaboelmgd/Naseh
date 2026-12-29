@@ -93,12 +93,12 @@ export function LiabilitiesStrip({
         className="flex h-[60px] w-full items-center gap-3 text-start"
       >
         <span className="flex-1 text-body-strong">{tr('التزامات وديون عليك')}</span>
-        <span className="tabular text-body-strong text-danger-500">
+        <span className="tabular text-body-strong text-danger-600">
           − {balance(liabilities.total)} {currencyLabel(currency)}
         </span>
         {hasItems && (
           <ChevronDown
-            className={cn('size-4 text-danger-500 transition-transform', open && 'rotate-180')}
+            className={cn('size-4 text-danger-600 transition-transform', open && 'rotate-180')}
             aria-hidden
           />
         )}

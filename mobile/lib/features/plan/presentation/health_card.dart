@@ -31,7 +31,7 @@ class HealthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = NasehType.caption.copyWith(
-      color: NasehPalette.of(context).subtle,
+      color: NasehPalette.of(context).onDeep,
     );
     final score = health.score;
     final step = health.nextStep?.message;
@@ -51,7 +51,7 @@ class HealthCard extends StatelessWidget {
                 child: NasehText(
                   'صحتك المالية',
                   style: NasehType.body.copyWith(
-                    color: NasehPalette.of(context).subtle,
+                    color: NasehPalette.of(context).onDeep,
                   ),
                 ),
               ),
@@ -63,7 +63,7 @@ class HealthCard extends StatelessWidget {
             NasehText(
               'لسه مفيش بيانات كفاية نحسب بيها صحتك المالية.',
               style: NasehType.body.copyWith(
-                color: NasehPalette.of(context).subtle,
+                color: NasehPalette.of(context).onDeep,
               ),
             )
           else
@@ -82,7 +82,7 @@ class HealthCard extends StatelessWidget {
                 Text(
                   '/ 100 · ${health.labelText ?? ''}',
                   style: NasehType.h3.copyWith(
-                    color: healthLabelColor(health.label),
+                    color: context.tone(healthLabelColor(health.label)),
                   ),
                 ),
               ],
@@ -140,7 +140,7 @@ class PillarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = healthColor(component.status);
+    final color = context.textTone(healthColor(component.status));
     return NasehCard(
       radius: 20,
       padding: const EdgeInsets.all(14),

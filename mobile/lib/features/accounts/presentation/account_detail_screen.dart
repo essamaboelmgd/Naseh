@@ -120,6 +120,7 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
 
     return Scaffold(
       appBar: NasehAppBar(
+        verbatim: true,
         title: detail == null
             ? ''
             : detail.account.isCreditCard

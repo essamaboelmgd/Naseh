@@ -41,7 +41,7 @@ class FormPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                 children: [
                   if (eyebrow != null) ...[
-                    Text(
+                    NasehText(
                       eyebrow!,
                       style: NasehTextStyles.captionMedium.copyWith(
                         color: context.tone(NasehColors.brand600),

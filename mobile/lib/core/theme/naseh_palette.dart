@@ -14,6 +14,7 @@ class NasehPalette {
     required this.subtle,
     required this.onInk,
     required this.deep,
+    required this.onDeep,
     required this.brandSoft,
     required this.brandInk,
   });
@@ -31,6 +32,9 @@ class NasehPalette {
   /// themes but never sinks into the page behind it.
   final Color deep;
 
+  /// Quiet text on [deep], where [subtle] is too dark to read.
+  final Color onDeep;
+
   /// Tinted brand surface and the brand-coloured text and icons drawn on it.
   final Color brandSoft;
   final Color brandInk;
@@ -45,6 +49,7 @@ class NasehPalette {
     subtle: NasehColors.ink400,
     onInk: Colors.white,
     deep: NasehColors.ink900,
+    onDeep: Color(0xFF9AA1AC),
     brandSoft: NasehColors.brand50,
     brandInk: NasehColors.brand600,
   );
@@ -59,6 +64,7 @@ class NasehPalette {
     subtle: Color(0xFF91A097),
     onInk: Color(0xFF101513),
     deep: Color(0xFF1B2320),
+    onDeep: Color(0xFF9AA1AC),
     brandSoft: Color(0xFF1A3A2D),
     brandInk: NasehColors.brand400,
   );
@@ -67,7 +73,8 @@ class NasehPalette {
   /// for a white page; on the dark one a tint becomes a deep shade and an
   /// accent a bright one, each pair at 4.5:1 or more.
   Color tone(Color light) =>
-      identical(this, dark) ? _darkTones[light.toARGB32()] ?? light : light;
+      (identical(this, dark) ? _darkTones : _lightTones)[light.toARGB32()] ??
+      light;
 
   static NasehPalette of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? dark : light;
@@ -75,7 +82,30 @@ class NasehPalette {
 
 extension NasehTones on BuildContext {
   Color tone(Color light) => NasehPalette.of(this).tone(light);
+
+  /// [light] for words rather than bars and icons: the ambers, oranges and the
+  /// bright green are too pale to read as small text on a light page.
+  Color textTone(Color light) {
+    final palette = NasehPalette.of(this);
+    final readable = identical(palette, NasehPalette.dark)
+        ? light
+        : _lightTextTones[light.toARGB32()] ?? light;
+    return palette.tone(readable);
+  }
 }
+
+/// The bright red reads at 3.9:1 on white, below the 4.5:1 small text needs.
+final _lightTones = <int, Color>{
+  NasehColors.danger500.toARGB32(): NasehColors.danger600,
+};
+
+final _lightTextTones = <int, Color>{
+  NasehColors.brand500.toARGB32(): NasehColors.brand600,
+  NasehColors.accent500.toARGB32(): NasehColors.warning700,
+  NasehColors.warning500.toARGB32(): NasehColors.warning700,
+  NasehColors.orange400.toARGB32(): const Color(0xFFB25315),
+  NasehColors.orange500.toARGB32(): const Color(0xFFB25315),
+};
 
 final _darkTones = <int, Color>{
   NasehColors.bgSoft.toARGB32(): const Color(0xFF26312B),

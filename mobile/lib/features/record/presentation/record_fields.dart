@@ -158,7 +158,10 @@ class AccountDropdown extends StatelessWidget {
             for (final choice in choices)
               DropdownMenuItem(
                 value: choice.id,
-                child: Text(choice.name, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  storedName(choice.name),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (id) {

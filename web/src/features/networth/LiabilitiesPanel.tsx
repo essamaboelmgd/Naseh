@@ -78,7 +78,7 @@ export function LiabilityRows({
               {liabilitySubtitle(item, locale)}
             </span>
           </span>
-          <span className="tabular text-body-strong whitespace-nowrap text-danger-500">
+          <span className="tabular text-body-strong whitespace-nowrap text-danger-600">
             − {balance(item.amount)} {currencyLabel(currency)}
           </span>
         </Link>

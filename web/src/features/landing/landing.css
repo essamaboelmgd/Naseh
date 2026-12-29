@@ -2,7 +2,7 @@
   --land-bg: #eff1f0;
   --land-card: #fafbfa;
   --land-ink: #101419;
-  --land-muted: #687381;
+  --land-muted: #5f6976;
   --land-line: #e1e6e3;
   --land-green: #0ba566;
   background: var(--land-bg);
@@ -212,7 +212,7 @@
   flex-wrap: wrap;
   gap: 16px 38px;
   margin-top: 20px;
-  color: #999f9d;
+  color: #636b69;
   font-size: 22px;
 }
 .landing-section {
@@ -306,7 +306,7 @@
 .landing-chat {
   border-radius: 14px;
   padding: 12px;
-  background: #0b9762;
+  background: #067a47;
   color: white;
   width: fit-content;
 }

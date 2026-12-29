@@ -28,7 +28,7 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
       </StatPanel>
       <StatPanel
         label={exceeded ? tr('زيادة') : tr('فاضل')}
-        noteClassName={exceeded ? 'text-danger-500' : 'text-brand-600'}
+        noteClassName={exceeded ? 'text-danger-600' : 'text-brand-600'}
         note={
           exceeded
             ? undefined
@@ -39,18 +39,18 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
         <Money
           value={Math.abs(totals.remaining)}
           size="l"
-          className={cn('gap-1.5', exceeded ? 'text-danger-500' : 'text-brand-600')}
+          className={cn('gap-1.5', exceeded ? 'text-danger-600' : 'text-brand-600')}
         />
       </StatPanel>
       <StatPanel
         label={tr('عدّى الحد')}
-        noteClassName={totals.over.length > 0 ? 'text-danger-500' : 'text-brand-600'}
+        noteClassName={totals.over.length > 0 ? 'text-danger-600' : 'text-brand-600'}
         note={overNote(totals.over, tr, currency('EGP'))}
       >
         <p
           className={cn(
             'tabular flex items-baseline gap-1.5 text-number-l',
-            totals.over.length > 0 && 'text-danger-500',
+            totals.over.length > 0 && 'text-danger-600',
           )}
         >
           {formatCount(totals.over.length)} {tr('فئة')}

@@ -74,10 +74,10 @@ export function DailyReviewPage() {
                 <Check className="size-5 text-brand-600" aria-hidden />
                 <span className="flex-1">
                   <strong className="block text-body-strong">
-                    {item.title ?? item.categoryName ?? tr('عملية')}
+                    {item.title ?? tr(item.categoryName ?? 'عملية')}
                   </strong>
                   <span className="text-caption text-ink-600">
-                    {item.categoryName ?? tr('عملية')} · {item.accountName}
+                    {tr(item.categoryName ?? 'عملية')} · {item.accountName}
                   </span>
                 </span>
                 <Money value={item.amount} currency={item.currency} />

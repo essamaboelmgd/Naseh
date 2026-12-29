@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_providers.dart';
@@ -87,7 +88,7 @@ class _SettleSheetState extends ConsumerState<SettleSheet> {
             else ...[
               AccountDropdown(
                 label: widget.accountLabel,
-                hint: _noAccount.name,
+                hint: storedName(_noAccount.name),
                 selectedId: _accountId,
                 error: null,
                 choices: [

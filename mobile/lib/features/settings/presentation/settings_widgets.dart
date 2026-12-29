@@ -1,3 +1,4 @@
+import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
@@ -34,7 +35,7 @@ class SettingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (title != null) ...[
-          Text(
+          NasehText(
             title!,
             style: NasehType.captionMedium.copyWith(
               color: NasehPalette.of(context).muted,
@@ -99,7 +100,7 @@ class SettingsRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: NasehText(
                 label,
                 style: NasehType.body.copyWith(
                   color: danger
@@ -194,7 +195,7 @@ class ProfileCard extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
+                  child: NasehText(
                     subtitle,
                     style: NasehType.caption.copyWith(
                       color: NasehPalette.of(context).muted,

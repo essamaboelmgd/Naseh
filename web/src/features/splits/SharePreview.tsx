@@ -1,7 +1,9 @@
+import { say } from '@/lib/i18n/ui-text';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { Money } from '@/features/finance/Money';
 import type { SplitPreview } from '@/lib/api/client';
+import { ME_KEY } from './split-form';
 
 interface SharePreviewProps {
   /** The server's answer; nothing until the bill can be priced. */
@@ -24,7 +26,7 @@ export function SharePreview({ preview, participants, pending = false }: SharePr
       <ul className="flex flex-col divide-y divide-line-default">
         {participants.map(({ key, name }) => (
           <li key={key} className="flex items-center justify-between py-2.5">
-            <span className="text-body">{name}</span>
+            <span className="text-body">{key === ME_KEY ? say('أنا', 'Me') : name}</span>
             <Money value={shares.get(key) ?? 0} />
           </li>
         ))}

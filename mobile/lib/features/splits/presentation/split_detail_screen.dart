@@ -233,7 +233,8 @@ class _Items extends StatelessWidget {
 
   String _names(SplitItem item) => [
     for (final participant in split.participants)
-      if (item.assignees.contains(participant.id)) participant.name,
+      if (item.assignees.contains(participant.id))
+        participant.isMe ? tr('أنا', 'Me') : participant.name,
   ].join(tr('، ', ', '));
 
   @override

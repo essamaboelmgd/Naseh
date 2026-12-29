@@ -21,7 +21,7 @@ export function InvestmentStats({
       : certificates === 1
         ? say('من شهادة واحدة', 'From 1 certificate')
         : say(`من ${certificateCount(certificates)}`, `From ${certificates} certificates`);
-  const profitTone = summary.profit < 0 ? 'text-danger-500' : 'text-brand-600';
+  const profitTone = summary.profit < 0 ? 'text-danger-600' : 'text-brand-600';
   return (
     <div className="grid grid-cols-2 items-start gap-5 lg:grid-cols-4">
       <StatPanel label={tr('قيمة استثماراتك')}>
@@ -43,7 +43,7 @@ export function InvestmentStats({
           value={summary.profit}
           size="l"
           signed
-          className={summary.profit < 0 ? 'text-danger-500' : ''}
+          className={summary.profit < 0 ? 'text-danger-600' : ''}
         />
       </StatPanel>
       <StatPanel label={tr('عائد شهري ثابت')} note={certNote}>

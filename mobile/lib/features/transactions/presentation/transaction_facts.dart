@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -8,8 +7,6 @@ import '../../../core/widgets/naseh_card.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../../core/localization/app_language.dart';
-
-final _date = DateFormat('EEEE d MMMM', 'ar_EG');
 
 /// "إنستاباي *** 1937", or just the name when the account has no number.
 String _accountText(AccountRef account) => account.numberLast4 == null
@@ -55,7 +52,7 @@ class TransactionFacts extends StatelessWidget {
       (
         Lucide.calendar,
         'التاريخ',
-        '${_date.format(moment)} · ${formatTime(moment)}',
+        '${formatPattern('EEEE d MMMM', moment)} · ${formatTime(moment)}',
       ),
       (Lucide.tag, 'النوع', transactionTypeLabel(t)),
       if (t.fee > 0)

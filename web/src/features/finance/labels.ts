@@ -2,7 +2,7 @@ import type { Account, Transaction } from '@/lib/api/client';
 import { debtMovementTitle } from '@/features/debts/debt-labels';
 import { formatAmount } from '@/lib/format';
 import { translate, type Locale } from '@/lib/i18n/translations';
-import { say } from '@/lib/i18n/ui-text';
+import { say, uiLocale } from '@/lib/i18n/ui-text';
 
 export const ACCOUNT_KIND_LABEL: Record<Account['kind'], string> = {
   BANK: 'حساب بنكي',
@@ -33,7 +33,9 @@ export const TYPE_LABEL: Record<Transaction['type'], string> = {
 };
 
 const CURRENCY_LABEL: Record<string, string> = { EGP: 'ج.م', USD: '$', EUR: '€', SAR: 'ر.س' };
-export const currencyLabel = (code: string) => CURRENCY_LABEL[code] ?? code;
+const ARABIC_ONLY = new Set(['EGP', 'SAR']);
+export const currencyLabel = (code: string) =>
+  ARABIC_ONLY.has(code) && uiLocale() === 'en' ? code : (CURRENCY_LABEL[code] ?? code);
 
 const DEFAULT_CATEGORY_NAMES = new Set([
   'أكل وطلبات',
@@ -61,6 +63,9 @@ export const categoryLabel = (category: { key: string | null; name: string }, lo
     ? translate(locale, category.name)
     : category.name;
 
+export const categoryName = (category: { key: string | null; name: string }) =>
+  categoryLabel(category, uiLocale());
+
 export const maskedNumber = (last4: string | null) => (last4 ? `*** ${last4}` : null);
 
 export function transactionTitle(transaction: Transaction) {
@@ -73,8 +78,10 @@ export function transactionTitle(transaction: Transaction) {
       `تحويل لـ${transaction.toAccount?.name ?? ''}`,
       `Transfer to ${transaction.toAccount?.name ?? ''}`,
     );
-  if (transaction.type === 'ADJUSTMENT') return 'تعديل الرصيد';
-  return transaction.category?.name ?? TYPE_LABEL[transaction.type];
+  if (transaction.type === 'ADJUSTMENT') return say('تعديل الرصيد', 'Balance adjustment');
+  return transaction.category
+    ? categoryName(transaction.category)
+    : translate(uiLocale(), TYPE_LABEL[transaction.type]);
 }
 
 /** Money in is positive, money out is negative, from the user's point of view. */

@@ -216,6 +216,7 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
 
     return Scaffold(
       appBar: NasehAppBar(
+        verbatim: true,
         title: person?.name ?? '',
         action: person == null
             ? null

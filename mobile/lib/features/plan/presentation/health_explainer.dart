@@ -56,7 +56,7 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = healthColor(component.status);
+    final color = context.textTone(healthColor(component.status));
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,

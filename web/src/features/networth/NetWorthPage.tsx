@@ -97,7 +97,7 @@ export function NetWorthPage() {
             ))}
             {data.otherCurrencyLiabilities.map((group) => (
               <div key={group.currency} className="flex flex-col">
-                <p className="text-body-strong text-danger-500">
+                <p className="text-body-strong text-danger-600">
                   {tr('عليك')}{' '}
                   <span dir="ltr">
                     {balance(group.total)} {currency(group.currency)}

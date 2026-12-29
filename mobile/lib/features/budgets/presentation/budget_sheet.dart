@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/money.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_page.dart';
@@ -212,7 +213,7 @@ class _BudgetBodyState extends ConsumerState<_BudgetBody> {
                 controller: _amount,
                 number: true,
                 hint: '0',
-                suffix: 'ج.م',
+                suffix: currencyLabel('EGP'),
                 error: _errors[BudgetField.amount],
               ),
               const SizedBox(height: 16),

@@ -23,7 +23,7 @@ class NotFoundScreen extends StatelessWidget {
           action: NasehButton(
             label: 'ارجع للرئيسية',
             expand: false,
-            onPressed: () => context.go('/home'),
+            onPressed: () => context.go('/'),
           ),
         ),
       ],

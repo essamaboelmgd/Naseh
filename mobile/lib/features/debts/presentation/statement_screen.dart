@@ -81,7 +81,9 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
     final async = ref.watch(personStatementProvider(widget.id));
     final statement = async.value;
     return Scaffold(
-      backgroundColor: NasehExtraColors.paperBackdrop,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? null
+          : NasehExtraColors.paperBackdrop,
       appBar: const NasehAppBar(title: 'كشف حساب'),
       body: statement == null
           ? AsyncBody(
@@ -214,8 +216,8 @@ class _Document extends StatelessWidget {
                 balance.abs(),
                 currency: currency.currency,
                 color: balance < 0
-                    ? NasehColors.danger500
-                    : NasehColors.brand600,
+                    ? context.tone(NasehColors.danger500)
+                    : context.tone(NasehColors.brand600),
               ),
             ],
           ),
@@ -256,11 +258,13 @@ class _Line extends StatelessWidget {
         ),
         Expanded(child: Text(change, style: cell)),
         Expanded(
-          child: Text(
-            formatAmount(entry.runningBalance),
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.start,
-            style: cell,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              formatAmount(entry.runningBalance),
+              textDirection: TextDirection.ltr,
+              style: cell,
+            ),
           ),
         ),
       ],

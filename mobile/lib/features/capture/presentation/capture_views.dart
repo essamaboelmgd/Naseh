@@ -1,7 +1,6 @@
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/localization/app_language.dart';
 
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -48,7 +47,7 @@ class CaptureRow extends StatelessWidget {
                   style: NasehType.bodyStrong,
                 ),
                 Text(
-                  '${draft.sender == null ? '' : '${draft.sender} · '}${DateFormat('d MMMM · HH:mm', 'ar_EG').format(draft.occurredAt)}',
+                  '${draft.sender == null ? '' : '${draft.sender} · '}${formatPattern('d MMMM · HH:mm', draft.occurredAt)}',
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),
@@ -141,7 +140,7 @@ class CaptureNotice extends StatelessWidget {
       children: [
         LucideIcon(Lucide.chat, color: NasehPalette.of(context).brandInk),
         Expanded(
-          child: Text(
+          child: NasehText(
             message,
             style: NasehType.body.copyWith(color: NasehPalette.of(context).ink),
           ),
@@ -352,7 +351,7 @@ class _StatusPill extends StatelessWidget {
       color: NasehPalette.of(context).brandSoft,
       borderRadius: BorderRadius.circular(20),
     ),
-    child: Text(
+    child: NasehText(
       label,
       style: NasehType.captionMedium.copyWith(
         color: NasehPalette.of(context).brandInk,
@@ -591,7 +590,7 @@ class ReceiptReviewView extends StatelessWidget {
               ],
             ),
             Text(
-              DateFormat('d MMMM y · HH:mm', 'ar_EG').format(draft.occurredAt),
+              formatPattern('d MMMM y · HH:mm', draft.occurredAt),
               style: NasehType.caption.copyWith(
                 color: NasehPalette.of(context).muted,
               ),

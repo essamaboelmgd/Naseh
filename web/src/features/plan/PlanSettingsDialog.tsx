@@ -131,7 +131,7 @@ export function PlanSettingsDialog({
               ))}
             </div>
             {errors.allocation && (
-              <p role="alert" className="text-caption text-danger-500">
+              <p role="alert" className="text-caption text-danger-600">
                 {tr(errors.allocation)}
               </p>
             )}

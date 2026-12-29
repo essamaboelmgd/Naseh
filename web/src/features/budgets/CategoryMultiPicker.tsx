@@ -1,3 +1,4 @@
+import { categoryName } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import type { Category } from '@/lib/api/client';
 import { chipClass } from '@/components/ui/chip-style';
@@ -45,12 +46,12 @@ export function CategoryMultiPicker({ categories, value, onToggle, error }: Prop
               >
                 <Icon />
               </span>
-              {category.name}
+              {categoryName(category)}
             </button>
           );
         })}
       </div>
-      {error && <p className="text-caption text-danger-500">{error}</p>}
+      {error && <p className="text-caption text-danger-600">{error}</p>}
     </fieldset>
   );
 }

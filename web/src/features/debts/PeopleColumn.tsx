@@ -24,8 +24,8 @@ export function DebtTotals({
   people: readonly Person[];
 }) {
   const { t: tr, locale } = useTranslation();
-  const owing = people.filter((person) => person.balance.net > 0).length;
-  const owed = people.filter((person) => person.balance.net < 0).length;
+  const owing = people.filter((person) => person.balance.lent > 0).length;
+  const owed = people.filter((person) => person.balance.borrowed > 0).length;
   return (
     <div className="grid grid-cols-2 gap-3">
       <StatPanel label={tr('ليك عند الناس')} note={owedByLabel(owing, locale)}>
@@ -41,7 +41,7 @@ export function DebtTotals({
           value={summary.borrowed}
           currency={summary.currency}
           size="l"
-          className="gap-1.5 text-danger-500"
+          className="gap-1.5 text-danger-600"
         />
       </StatPanel>
     </div>
@@ -64,12 +64,14 @@ function PersonRowBody({
       <PersonAvatar person={person} slot={slot} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-body-strong">{person.name}</span>
-        <span className="truncate text-caption text-ink-600">{lastMovement(person, latest, locale)}</span>
+        <span className="truncate text-caption text-ink-600">
+          {lastMovement(person, latest, locale)}
+        </span>
       </span>
       <span
         className={cn(
           'tabular text-body-strong whitespace-nowrap',
-          net > 0 ? 'text-brand-600' : net < 0 ? 'text-danger-500' : 'text-ink-600',
+          net > 0 ? 'text-brand-600' : net < 0 ? 'text-danger-600' : 'text-ink-600',
         )}
       >
         {signedBalance(net, locale)}
@@ -155,7 +157,7 @@ export function PeopleLinks({
                     value={Math.abs(net)}
                     currency={person.balance.currency}
                     className={cn(
-                      net > 0 ? 'text-brand-600' : net < 0 ? 'text-danger-500' : 'text-ink-600',
+                      net > 0 ? 'text-brand-600' : net < 0 ? 'text-danger-600' : 'text-ink-600',
                     )}
                   />
                   <span className="text-micro text-ink-600">{tr(DIRECTION_NOTE(net))}</span>

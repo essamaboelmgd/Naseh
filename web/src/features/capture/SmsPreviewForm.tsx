@@ -127,7 +127,7 @@ export function SmsPreviewForm({
         {tr('أوافق على إرسال نص الرسالة للخادم للمعاينة.')}
       </label>
       {error && (
-        <p role="alert" className="text-caption text-danger-500">
+        <p role="alert" className="text-caption text-danger-600">
           {error}
         </p>
       )}

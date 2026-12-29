@@ -1,9 +1,9 @@
 import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/format/money.dart';
 import '../../../core/theme/naseh_palette.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
@@ -269,7 +269,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         controller: _amount,
         number: true,
         hint: '0',
-        suffix: 'ج.م',
+        suffix: currencyLabel('EGP'),
         error: _errors[DebtField.amount],
       ),
       const SizedBox(height: 16),
@@ -373,7 +373,7 @@ class _DueDateField extends StatelessWidget {
             child: Text(
               picked == null
                   ? tr('من غير ميعاد', 'No due date')
-                  : DateFormat('EEEE d MMMM y', 'ar_EG').format(picked),
+                  : formatPattern('EEEE d MMMM y', picked),
               style: NasehTextStyles.body.copyWith(
                 color: picked == null ? NasehPalette.of(context).subtle : null,
               ),

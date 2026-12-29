@@ -54,9 +54,14 @@ html[data-theme='dark'] .theme-light {
   --color-bg-soft: #f1f4f3;
   --color-ink-900: #0e1116;
   --color-ink-800: #2a2f37;
-  --color-ink-600: #6b7380;
-  --color-brand-600: #08854f;
+  --color-ink-600: #5b626e;
+  --color-brand-600: #087f4b;
   --color-brand-700: #067a47;
+}
+
+/* Quiet text turns lighter again on the dark cards. */
+.bg-ink-900 {
+  --color-ink-400: #9aa1ac;
 }
 
 html[data-theme='dark'] .bg-ink-900 {

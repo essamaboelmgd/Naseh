@@ -175,7 +175,7 @@ export function RecurringPage() {
                   <section key={group.key} className="flex flex-col gap-3">
                     <h3 className="flex items-center gap-2 text-h3">
                       {group.key === 'overdue' ? (
-                        <CalendarDays className="size-5 text-danger-500" aria-hidden />
+                        <CalendarDays className="size-5 text-danger-600" aria-hidden />
                       ) : (
                         <List className="size-5 text-ink-400" aria-hidden />
                       )}

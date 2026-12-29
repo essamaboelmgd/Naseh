@@ -33,7 +33,7 @@ class BalanceCard extends ConsumerWidget {
     final last4 = account.last4;
     final (icon, tone) = accountBadge(account);
     final muted = NasehType.caption.copyWith(
-      color: context.tone(NasehColors.ink400),
+      color: NasehPalette.of(context).onDeep,
     );
 
     return Container(
@@ -126,7 +126,7 @@ class AccountShortcuts extends StatelessWidget {
       if (!account.archived) ...[
         (
           Lucide.plus,
-          'سجل',
+          'سجّل',
           () => showRecordSheet(context, accountId: account.id),
         ),
         (
@@ -193,7 +193,7 @@ Future<AccountAction?> showAccountMenu(
           ? true
           : !busy,
       leading: LucideIcon(icon, color: color ?? NasehPalette.of(context).ink),
-      title: Text(
+      title: NasehText(
         label,
         style: NasehType.bodyStrong.copyWith(
           color: color ?? NasehPalette.of(context).ink,
@@ -210,7 +210,7 @@ Future<AccountAction?> showAccountMenu(
           children: [
             if (withShortcuts) ...[
               if (!account.archived) ...[
-                item(AccountAction.record, Lucide.plus, 'سجل'),
+                item(AccountAction.record, Lucide.plus, 'سجّل'),
                 item(AccountAction.transfer, Lucide.swap, 'تحويل'),
               ],
               item(AccountAction.adjust, Lucide.edit, 'تعديل الرصيد'),

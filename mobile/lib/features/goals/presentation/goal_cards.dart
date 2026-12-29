@@ -28,7 +28,7 @@ class GoalHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = NasehType.caption.copyWith(
-      color: NasehPalette.of(context).subtle,
+      color: NasehPalette.of(context).onDeep,
     );
     final colors = toneColors(goal.tone);
     return Material(
@@ -91,7 +91,7 @@ class GoalHeroCard extends StatelessWidget {
                       Text(
                         currencyLabel('EGP'),
                         style: NasehType.captionMedium.copyWith(
-                          color: NasehPalette.of(context).subtle,
+                          color: NasehPalette.of(context).onDeep,
                         ),
                       ),
                     ],
@@ -102,7 +102,7 @@ class GoalHeroCard extends StatelessWidget {
                       'of ${formatAmount(goal.targetAmount)}',
                     ),
                     style: NasehType.body.copyWith(
-                      color: NasehPalette.of(context).subtle,
+                      color: NasehPalette.of(context).onDeep,
                     ),
                   ),
                 ],

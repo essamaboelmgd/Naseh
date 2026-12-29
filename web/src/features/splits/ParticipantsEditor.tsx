@@ -51,7 +51,7 @@ export function ParticipantsEditor({
               participant.isMe ? 'bg-ink-900 text-white' : 'bg-bg-soft',
             )}
           >
-            {participant.name}
+            {participant.isMe ? say('أنا', 'Me') : participant.name}
             {participant.key === ME_KEY ? (
               <span className="size-6" aria-hidden />
             ) : (
@@ -98,7 +98,7 @@ export function ParticipantsEditor({
         </Button>
       </form>
       {error && (
-        <p role="alert" className="text-caption text-danger-500">
+        <p role="alert" className="text-caption text-danger-600">
           {error}
         </p>
       )}

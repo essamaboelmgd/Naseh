@@ -68,7 +68,7 @@ export function NotFound() {
   return (
     <div className="grid min-h-dvh place-items-center p-6 text-center">
       <div className="flex flex-col items-center gap-3">
-        <p className="tabular text-number-xl text-brand-500">404</p>
+        <p className="tabular text-number-xl text-brand-600">404</p>
         <h1 className="text-h2">{t('الصفحة دي مش موجودة')}</h1>
         <Link to="/" className="text-body-strong text-brand-600 hover:underline">
           {t('ارجع للرئيسية')}

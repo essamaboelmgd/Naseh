@@ -1,3 +1,4 @@
+import { categoryName } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
@@ -223,7 +224,10 @@ export function SplitBuilderPage() {
                   value={state.categoryId}
                   options={[
                     { value: '', label: tr('من غير فئة') },
-                    ...expenseCategories.map((entry) => ({ value: entry.id, label: entry.name })),
+                    ...expenseCategories.map((entry) => ({
+                      value: entry.id,
+                      label: categoryName(entry),
+                    })),
                   ]}
                   onChange={(event) => {
                     set('categoryId', event.target.value);

@@ -1,3 +1,4 @@
+import { categoryName } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -40,7 +41,7 @@ export function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) 
             .filter((category) => !category.archived)
             .map((category) => (
               <option key={category.id} value={category.id} className="text-ink-900">
-                {category.name}
+                {categoryName(category)}
               </option>
             ))}
         </select>

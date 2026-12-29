@@ -36,7 +36,7 @@ export function UpcomingCard({ items }: { items: Dashboard['upcoming'] }) {
                 <span
                   className={cn(
                     'text-caption',
-                    item.status === 'OVERDUE' ? 'text-danger-500' : 'text-ink-600',
+                    item.status === 'OVERDUE' ? 'text-danger-600' : 'text-ink-600',
                   )}
                 >
                   {dueLabel(item.daysUntilDue, uiLocale)}

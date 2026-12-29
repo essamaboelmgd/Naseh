@@ -61,7 +61,7 @@ export function ShareLink({ path, regenerating, error, onRegenerate }: ShareLink
             onRegenerate();
             setConfirming(false);
           }}
-          className="self-start px-1 text-caption-medium text-danger-500"
+          className="self-start px-1 text-caption-medium text-danger-600"
         >
           {say('أكيد؟ اللينك القديم هيقف', 'Are you sure? The old link will stop working.')}
         </button>

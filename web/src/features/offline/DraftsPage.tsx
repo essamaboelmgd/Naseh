@@ -115,7 +115,7 @@ export function DraftsPage() {
                 {english ? draft.labels.currency : currencyLabel(draft.labels.currency)} ·{' '}
                 {draftDate(draft.transaction.occurredAt, english)}
               </p>
-              {draft.conflict && <p className="text-caption text-danger-500">{copy.conflict}</p>}
+              {draft.conflict && <p className="text-caption text-danger-600">{copy.conflict}</p>}
             </div>
             <Button size="sm" variant="secondary" onClick={() => open(draft, 'review')}>
               {copy.review}

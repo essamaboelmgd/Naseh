@@ -13,6 +13,7 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.action,
     this.showBack,
     this.balanced = true,
+    this.verbatim = false,
     this.onBack,
   });
 
@@ -24,6 +25,9 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Kept for existing callers. The title is always centred on the page.
   final bool balanced;
+
+  /// Whether [title] is a name the user typed, shown as it is.
+  final bool verbatim;
 
   /// Replaces going back one page. Shows the back button on its own.
   final VoidCallback? onBack;
@@ -51,8 +55,8 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _side + 12),
-                child: NasehText(
-                  title,
+                child: Text(
+                  verbatim ? title : nasehTranslate(context, title),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,

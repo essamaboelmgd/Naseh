@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -180,7 +181,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
                     controller: _target,
                     number: true,
                     hint: '0',
-                    suffix: 'ج.م',
+                    suffix: currencyLabel('EGP'),
                     error: _errors[GoalField.target],
                   ),
                   const SizedBox(height: 16),
@@ -189,7 +190,7 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
                     controller: _monthly,
                     number: true,
                     hint: '0',
-                    suffix: 'ج.م',
+                    suffix: currencyLabel('EGP'),
                     error: _errors[GoalField.monthly],
                   ),
                   const SizedBox(height: 16),

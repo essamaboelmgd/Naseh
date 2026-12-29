@@ -42,7 +42,7 @@ export function DebtRow({ debt, selecting, selected, onToggle, showPerson }: Deb
             </Link>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-600">
               {showPerson && <span>{debt.person.name}</span>}
-              <span className={cn(overdue && 'text-danger-500')}>
+              <span className={cn(overdue && 'text-danger-600')}>
                 {debtDueLabel(debt, uiLocale)}
               </span>
               {debt.groupName && <span>· {debt.groupName}</span>}

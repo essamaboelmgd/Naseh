@@ -1,5 +1,4 @@
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -10,8 +9,6 @@ import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../../core/localization/app_language.dart';
 
-final _date = DateFormat('d MMMM', 'ar_EG');
-
 String _shortDay(DateTime moment, DateTime now) {
   final day = DateUtils.dateOnly(moment.toLocal());
   final today = DateUtils.dateOnly(now);
@@ -19,7 +16,7 @@ String _shortDay(DateTime moment, DateTime now) {
   if (day == DateTime(today.year, today.month, today.day - 1)) {
     return tr('أمس', 'Yesterday');
   }
-  return _date.format(day);
+  return formatPattern('d MMMM', day);
 }
 
 class TransactionTile extends StatelessWidget {

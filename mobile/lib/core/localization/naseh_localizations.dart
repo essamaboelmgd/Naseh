@@ -864,7 +864,7 @@ const _english = <String, String>{
   'بتستحق': 'Matures',
   'بتستحق إمتى': 'Maturity date',
   'بتقبض يوم كام؟': 'What day do you get paid?',
-  'بقالك': 'For',
+  'بقالك': 'Saving for',
   'بكرة': 'Tomorrow',
   'بنوك ومحافظ': 'Banks and wallets',
   'بيانات CSV': 'CSV data',
@@ -958,6 +958,8 @@ const _english = <String, String>{
       'Record your salary or expected income to calculate a daily amount.',
   'سجّل مع ناصح على تليجرام': 'Record with Naseh on Telegram',
   'رسايل البنك': 'Bank messages',
+  'الموبايل رفض يحفظ التغيير. جرّب تاني.':
+      'Your phone refused to save the change. Try again.',
   'راجعها وسجّل منها': 'Review and record from them',
   'سداد': 'Payment',
   'سدد كل اللي عليك': 'Settle everything you owe',
@@ -1065,7 +1067,7 @@ const _english = <String, String>{
   'كل العمليات للمراجعة': 'All transactions to review',
   'كل دفعة': 'Each payout',
   'كود الدعوة': 'Invitation code',
-  'لسه': 'Remaining',
+  'لسه': 'Not yet',
   'لسه ما اتدفعش حاجة.': 'Nothing paid yet.',
   'لسه مفيش إيداعات على الهدف ده.': 'No contributions to this goal yet.',
   'لسه مفيش بيانات كفاية نحسب بيها صحتك المالية.':

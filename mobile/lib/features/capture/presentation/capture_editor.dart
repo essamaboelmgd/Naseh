@@ -428,7 +428,7 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
         ),
         if (_hint(widget.receiptSuggestion?.date, _date == _suggestedDate)
             case final hint?)
-          Text(
+          NasehText(
             hint,
             style: NasehType.body.copyWith(
               color: NasehPalette.of(context).muted,

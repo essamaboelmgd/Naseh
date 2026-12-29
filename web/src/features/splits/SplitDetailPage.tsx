@@ -67,7 +67,7 @@ export function SplitDetailPage() {
               loading={remove.isPending}
               icon={<X />}
               onClick={confirmRemove}
-              className={confirmDelete ? 'text-danger-500' : undefined}
+              className={confirmDelete ? 'text-danger-600' : undefined}
             >
               {confirmDelete ? tr('أكيد؟ هيتمسح هو وديونه') : tr('الغي')}
             </Button>

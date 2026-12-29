@@ -1,3 +1,4 @@
+import { currencyLabel } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Bell, CalendarDays, Check, Clock, ListTodo, Wallet } from 'lucide-react';
 import { useState } from 'react';
@@ -90,8 +91,7 @@ export function OrganizerPage() {
             {next.amount !== null && next.currency && (
               <>
                 <p className="mt-1 text-body text-ink-400">
-                  {tr('مبلغ متوقع')}{' '}
-                  {formatPiastres(next.amount, next.currency === 'EGP' ? 'ج.م' : next.currency)}
+                  {tr('مبلغ متوقع')} {formatPiastres(next.amount, currencyLabel(next.currency))}
                 </p>
                 <p className="mt-1 text-caption text-ink-400">
                   {next.reserved ? `${tr('المبلغ محجوز في خطة الصرف.')} ` : ''}

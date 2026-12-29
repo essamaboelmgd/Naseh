@@ -310,7 +310,7 @@ class _Glass extends StatelessWidget {
         spacing: 4,
         children: [
           if (icon != null) LucideIcon(icon!, size: 14, color: Colors.white),
-          Text(
+          NasehText(
             label,
             style: NasehType.captionMedium.copyWith(color: Colors.white),
           ),

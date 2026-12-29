@@ -1,7 +1,7 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { SectionHeader } from '@/features/home/SectionHeader';
-import { categoryLabel } from '@/features/finance/labels';
+import { categoryName, categoryLabel } from '@/features/finance/labels';
 import type { Dashboard } from '@/lib/api/client';
 import { formatAmount, formatCount } from '@/lib/format';
 
@@ -35,7 +35,7 @@ function slicesOf(dashboard: Dashboard): Slice[] {
     .slice(0, NAMED_SLICES)
     .map(({ category, total, share }) => ({
       key: category.id,
-      name: category.name,
+      name: categoryName(category),
       categoryKey: category.key,
       total,
       percent: share,
@@ -91,7 +91,11 @@ export function SpendDonut({ dashboard, month }: { dashboard: Dashboard; month: 
                   className="size-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: SLICE_COLORS[index] }}
                 />
-                <span className="min-w-0 flex-1 truncate text-body">{slice.key === 'rest' ? tr(slice.name) : categoryLabel({ key: slice.categoryKey ?? null, name: slice.name }, locale)}</span>
+                <span className="min-w-0 flex-1 truncate text-body">
+                  {slice.key === 'rest'
+                    ? tr(slice.name)
+                    : categoryLabel({ key: slice.categoryKey ?? null, name: slice.name }, locale)}
+                </span>
                 <span dir="ltr" className="tabular text-body-strong">
                   {formatAmount(slice.total)} · {formatCount(Math.round(slice.percent))}%
                 </span>

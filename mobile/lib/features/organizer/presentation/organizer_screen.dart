@@ -385,7 +385,11 @@ class _PriorityBadge extends StatelessWidget {
             context.tone(NasehColors.brand600),
           )
         : item.priority == OrganizerPriority.important
-        ? ('مهم', context.tone(NasehColors.warning50), NasehColors.warning500)
+        ? (
+            'مهم',
+            context.tone(NasehColors.warning50),
+            context.textTone(NasehColors.warning500),
+          )
         : (
             'عادي',
             NasehPalette.of(context).soft,
@@ -462,7 +466,7 @@ class _AppointmentCard extends StatelessWidget {
               'Expected cost ${formatMoney(item.amount!, currency: item.currency ?? 'EGP')}',
             ),
             style: NasehType.caption.copyWith(
-              color: NasehPalette.of(context).subtle,
+              color: NasehPalette.of(context).onDeep,
             ),
           ),
         ],
@@ -474,7 +478,7 @@ class _AppointmentCard extends StatelessWidget {
               'Reminder · ${organizerDate(item.remindAt!, now, withTime: true)}',
             ),
             style: NasehType.caption.copyWith(
-              color: NasehPalette.of(context).subtle,
+              color: NasehPalette.of(context).onDeep,
             ),
           ),
         ],

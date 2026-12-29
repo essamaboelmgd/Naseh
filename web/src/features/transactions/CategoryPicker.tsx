@@ -95,7 +95,7 @@ export function CategoryPicker({ categories, kind, value, error, onChange }: Cat
           }}
         />
       )}
-      {error && <p className="text-caption text-danger-500">{error}</p>}
+      {error && <p className="text-caption text-danger-600">{error}</p>}
     </div>
   );
 }

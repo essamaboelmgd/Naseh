@@ -286,7 +286,7 @@ export function ExtractedReview({
                       <td>
                         <button
                           type="button"
-                          className="text-caption text-danger-500"
+                          className="text-caption text-danger-600"
                           onClick={() => {
                             setRows((current) => current.filter((_, index) => index !== rowIndex));
                           }}
@@ -367,14 +367,14 @@ export function ExtractedReview({
               </select>
             </label>
             {tooLarge && (
-              <p className="text-caption text-danger-500">
+              <p className="text-caption text-danger-600">
                 {tr('الحد الأقصى 100 صف و50 عمود. احذف الصفوف غير المطلوبة.')}
               </p>
             )}
           </>
         )}
         {error && (
-          <p role="alert" className="text-caption text-danger-500">
+          <p role="alert" className="text-caption text-danger-600">
             {error}
           </p>
         )}

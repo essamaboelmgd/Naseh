@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_language.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
@@ -110,7 +111,10 @@ class HoldingRow extends StatelessWidget {
     final note = priceNote(holding);
     final certificate = holding.certificate;
     final badge = certificate != null
-        ? ChangeBadge(bp: certificate.annualRateBp, suffix: 'سنوي')
+        ? ChangeBadge(
+            bp: certificate.annualRateBp,
+            suffix: tr('سنوي', 'a year'),
+          )
         : holding.dayChangeBp == null
         ? null
         : ChangeBadge(bp: holding.dayChangeBp!);
@@ -135,7 +139,7 @@ class HoldingRow extends StatelessWidget {
                     style: NasehType.bodyStrong,
                   ),
                   if (subtitle.isNotEmpty)
-                    Text(
+                    NasehText(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -144,7 +148,7 @@ class HoldingRow extends StatelessWidget {
                       ),
                     ),
                   if (note != null)
-                    Text(
+                    NasehText(
                       note,
                       style: NasehType.caption.copyWith(
                         color: context.tone(NasehColors.warning700),

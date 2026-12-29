@@ -1,3 +1,4 @@
+import { uiLocale } from './i18n/ui-text';
 import { LOCALE } from './format';
 
 /** Calendar days travel as "YYYY-MM-DD" strings; these helpers never go through UTC. */
@@ -38,15 +39,18 @@ export function addDays(key: string, days: number) {
 export const monthStart = (year: number, month: number) => toDateKey(new Date(year, month, 1));
 export const monthEnd = (year: number, month: number) => toDateKey(new Date(year, month + 1, 0));
 
-const shortDay = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
-const longDay = new Intl.DateTimeFormat(LOCALE, {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-const monthTitle = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
+const formatter = (options: Intl.DateTimeFormatOptions) => {
+  const formats = {
+    ar: new Intl.DateTimeFormat(LOCALE, options),
+    en: new Intl.DateTimeFormat('en-GB', options),
+  };
+  return (date: Date) => formats[uiLocale()].format(date);
+};
 
-export const formatKey = (key: string) => shortDay.format(fromDateKey(key));
-export const formatKeyLong = (key: string) => longDay.format(fromDateKey(key));
-export const formatMonth = (year: number, month: number) =>
-  monthTitle.format(new Date(year, month, 1));
+const shortDay = formatter({ day: 'numeric', month: 'short' });
+const longDay = formatter({ day: 'numeric', month: 'long', year: 'numeric' });
+const monthTitle = formatter({ month: 'long', year: 'numeric' });
+
+export const formatKey = (key: string) => shortDay(fromDateKey(key));
+export const formatKeyLong = (key: string) => longDay(fromDateKey(key));
+export const formatMonth = (year: number, month: number) => monthTitle(new Date(year, month, 1));

@@ -138,7 +138,7 @@ class SwitchRow extends StatelessWidget {
                 children: [
                   NasehText(title, style: NasehType.body),
                   if (subtitle != null)
-                    Text(
+                    NasehText(
                       subtitle!,
                       style: NasehType.caption.copyWith(
                         color: NasehPalette.of(context).muted,

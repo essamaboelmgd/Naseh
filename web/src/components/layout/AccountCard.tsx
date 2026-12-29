@@ -55,7 +55,7 @@ export function AccountCard({ compact = false }: { compact?: boolean }) {
           void signOut().finally(() => setLeaving(false));
         }}
         className={cn(
-          'grid size-11 shrink-0 place-items-center rounded-sm text-danger-500 hover:bg-danger-50 disabled:opacity-50',
+          'grid size-11 shrink-0 place-items-center rounded-sm text-danger-600 hover:bg-danger-50 disabled:opacity-50',
           !compact && 'me-1.5',
         )}
       >

@@ -33,7 +33,7 @@ export function BudgetCard({ budget }: { budget: Budget }) {
           </span>
         </div>
         <BudgetBar budget={budget} size="md" />
-        <p className={cn('tabular text-caption', over ? 'text-danger-500' : 'text-ink-600')}>
+        <p className={cn('tabular text-caption', over ? 'text-danger-600' : 'text-ink-600')}>
           {over
             ? say(
                 `عدّيت بـ ${formatPiastres(-budget.remaining)}`,

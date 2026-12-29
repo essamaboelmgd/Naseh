@@ -72,8 +72,8 @@ function AlertRow({
         onClick={onDelete}
         className={
           confirming
-            ? 'rounded-pill bg-danger-50 px-3 py-1.5 text-caption-medium text-danger-500'
-            : 'grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-danger-500'
+            ? 'rounded-pill bg-danger-50 px-3 py-1.5 text-caption-medium text-danger-600'
+            : 'grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-danger-600'
         }
       >
         {confirming ? tr('أكيد؟') : <Trash2 className="size-4" aria-hidden />}

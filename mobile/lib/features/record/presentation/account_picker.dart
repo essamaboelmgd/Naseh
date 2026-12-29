@@ -31,7 +31,7 @@ Future<String?> showAccountPicker(
       for (final choice in choices)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(choice.name),
+          title: Text(storedName(choice.name)),
           subtitle: choice.balance == null
               ? null
               : Consumer(

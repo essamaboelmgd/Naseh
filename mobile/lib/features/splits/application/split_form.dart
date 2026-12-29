@@ -20,6 +20,8 @@ class ParticipantDraft {
 
   static const me = ParticipantDraft(key: meKey, name: meName, isMe: true);
 
+  String get label => isMe ? tr(meName, 'Me') : name;
+
   final String key;
   final String name;
   final String? personId;

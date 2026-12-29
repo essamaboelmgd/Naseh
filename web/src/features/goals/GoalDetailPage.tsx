@@ -94,7 +94,7 @@ function ContributionRow({
           aria-hidden
           className={cn(
             'grid size-10 shrink-0 place-items-center rounded-sm [&_svg]:size-5',
-            deposit ? 'bg-brand-50 text-brand-500' : 'bg-bg-soft text-ink-900',
+            deposit ? 'bg-brand-50 text-brand-600' : 'bg-bg-soft text-ink-900',
           )}
         >
           {deposit ? <ArrowDownLeft /> : <ArrowUpRight />}
@@ -113,7 +113,7 @@ function ContributionRow({
           aria-label={tr('امسح الحركة')}
           disabled={busy}
           onClick={onDelete}
-          className="grid size-8 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-danger-500"
+          className="grid size-8 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-danger-600"
         >
           <X className="size-4" aria-hidden />
         </button>
@@ -153,7 +153,7 @@ function DesktopActions({
       </Button>
       <Button
         variant={confirmDelete ? 'danger' : 'secondary'}
-        className="text-danger-500"
+        className="text-danger-600"
         loading={deleting}
         icon={<Trash2 className="size-5" />}
         onClick={onDelete}

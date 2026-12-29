@@ -8,14 +8,7 @@ import { useRecurringCalendar } from '@/features/finance/hooks';
 import { formatAmount, formatCount } from '@/lib/format';
 import { messageFor, type RecurringCalendar } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import {
-  addDays,
-  fromDateKey,
-  monthEnd,
-  monthStart,
-  toDateKey,
-  todayKey,
-} from '@/lib/date-key';
+import { addDays, fromDateKey, monthEnd, monthStart, toDateKey, todayKey } from '@/lib/date-key';
 import { KIND_ICON } from './kind-icons';
 
 type Entry = RecurringCalendar['items'][number];
@@ -129,7 +122,9 @@ function DayCell({
     <div
       role="group"
       aria-label={`${dates.keyLong(dayKey)}${
-        entries.length ? ` · ${formatCount(entries.length)} ${tr('دفعة بمجموع')} ${formatAmount(total)}` : ''
+        entries.length
+          ? ` · ${formatCount(entries.length)} ${tr('دفعة بمجموع')} ${formatAmount(total)}`
+          : ''
       }`}
       className={cn(
         'flex min-h-24 min-w-0 flex-col gap-1 rounded-sm border p-2',
@@ -164,7 +159,7 @@ function EntryChip({ entry, overdue }: { entry: Entry; overdue: boolean }) {
       title={`${entry.recurring.name} · ${formatAmount(entry.amount)}`}
       className={cn(
         'flex h-[26px] min-w-0 items-center gap-1 rounded-pill px-2 text-caption-medium [&_svg]:size-3.5 [&_svg]:shrink-0',
-        overdue ? 'bg-danger-50 text-danger-500' : 'bg-warning-50 text-ink-900',
+        overdue ? 'bg-danger-50 text-danger-600' : 'bg-warning-50 text-ink-900',
       )}
     >
       <Icon aria-hidden />

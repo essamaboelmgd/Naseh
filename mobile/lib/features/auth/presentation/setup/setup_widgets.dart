@@ -72,7 +72,7 @@ class SetupStepPage extends StatelessWidget {
       SizedBox(height: gap),
       NasehText(title, style: NasehType.h1),
       SizedBox(height: gap),
-      Text(
+      NasehText(
         subtitle,
         style: NasehType.body.copyWith(color: NasehPalette.of(context).muted),
       ),

@@ -52,7 +52,7 @@ export function BudgetsCard({
                       dir="ltr"
                       className={cn(
                         'tabular text-caption-medium',
-                        budget.status === 'OVER' ? 'text-danger-500' : 'text-ink-600',
+                        budget.status === 'OVER' ? 'text-danger-600' : 'text-ink-600',
                       )}
                     >
                       {formatAmount(budget.spent)} / {formatAmount(budget.amount)}

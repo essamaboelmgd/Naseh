@@ -3,7 +3,6 @@ import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/localization/app_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/naseh_app_bar.dart';
@@ -16,8 +15,6 @@ import '../../debts/presentation/debt_widgets.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/split_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
-
-final _day = DateFormat('d MMMM y', 'ar_EG');
 
 /// Every bill the user split, newest first.
 class SplitsScreen extends ConsumerWidget {
@@ -103,7 +100,12 @@ class _SplitCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: NasehTextStyles.bodyStrong,
                           ),
-                          QuietText(_day.format(split.occurredAt.toLocal())),
+                          QuietText(
+                            formatPattern(
+                              'd MMMM y',
+                              split.occurredAt.toLocal(),
+                            ),
+                          ),
                         ],
                       ),
                     ),

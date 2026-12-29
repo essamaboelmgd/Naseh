@@ -159,7 +159,7 @@ export function DataSettings({ copy, exportAvailable }: { copy: Copy; exportAvai
             <div className="flex flex-col items-start gap-3">
               <p
                 role="alert"
-                className="rounded-field bg-danger-50 px-4 py-3 text-body text-danger-500"
+                className="rounded-field bg-danger-50 px-4 py-3 text-body text-danger-600"
               >
                 {copy.recentSignIn}
               </p>
