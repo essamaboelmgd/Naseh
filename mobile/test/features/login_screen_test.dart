@@ -197,17 +197,18 @@ void main() {
       expect(SignInMethods.fromJson(const {}).google, isFalse);
     });
 
-    testWidgets('an error while loading falls back to every method', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        methods: () => Future.error(const ApiException(0, 'NETWORK')),
-      );
-      expect(find.text('كمّل بـ Google'), findsOneWidget);
-      expect(find.text('كمّل بالإيميل'), findsOneWidget);
-      expect(find.byKey(const Key('phone-field')), findsOneWidget);
-    });
+    testWidgets(
+      'an error while loading falls back to every method but Google',
+      (tester) async {
+        await show(
+          tester,
+          methods: () => Future.error(const ApiException(0, 'NETWORK')),
+        );
+        expect(find.text('كمّل بـ Google'), findsNothing);
+        expect(find.text('كمّل بالإيميل'), findsOneWidget);
+        expect(find.byKey(const Key('phone-field')), findsOneWidget);
+      },
+    );
 
     testWidgets('the phone section does not wait for the answer', (
       tester,

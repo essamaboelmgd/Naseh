@@ -1,9 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PublicInfoPage } from './PublicInfoPage';
 import type { PublicInfoKind } from './public-info-copy';
+
+vi.mock('@/features/marketing/campaign', () => ({ countVisit: () => Promise.resolve() }));
 
 function renderPage(kind: PublicInfoKind) {
   return render(
@@ -53,7 +55,12 @@ describe('PublicInfoPage', () => {
     await user.click(screen.getByRole('button', { name: 'English' }));
     expect(container.firstElementChild).toHaveAttribute('dir', 'ltr');
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
-    expect(screen.getByText(/Official contact details have not been added/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'getnaseh@gmail.com' })).toHaveAttribute(
+      'href',
+      'mailto:getnaseh@gmail.com',
+    );
+    expect(screen.getByRole('heading', { name: 'Waitlist and site visits' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Ad measurement' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Help center' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Help center' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'العربية' }));

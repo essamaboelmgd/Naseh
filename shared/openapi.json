@@ -10925,6 +10925,35 @@
           "safeToSpend"
         ]
       },
+      "LaunchStatus": {
+        "type": "object",
+        "properties": {
+          "waitlist": {
+            "type": "boolean"
+          },
+          "founderOffer": {
+            "type": "boolean",
+            "description": "Whether founding-member places are still open"
+          }
+        },
+        "required": [
+          "waitlist",
+          "founderOffer"
+        ]
+      },
+      "PublicVisit": {
+        "type": "object",
+        "properties": {
+          "utmSource": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "utmCampaign": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
       "PublicSplit": {
         "type": "object",
         "properties": {
@@ -11032,27 +11061,26 @@
           "items"
         ]
       },
-      "LaunchStatus": {
-        "type": "object",
-        "properties": {
-          "waitlist": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "waitlist"
-        ]
-      },
       "WaitlistPosition": {
         "type": "object",
         "properties": {
           "position": {
             "type": "integer",
             "minimum": 1
+          },
+          "founder": {
+            "type": "boolean",
+            "description": "Whether this position gets the founding-member offer"
+          },
+          "alreadyJoined": {
+            "type": "boolean",
+            "description": "The number or email was on the list before this request"
           }
         },
         "required": [
-          "position"
+          "position",
+          "founder",
+          "alreadyJoined"
         ]
       },
       "JoinWaitlist": {
@@ -11069,18 +11097,38 @@
             "maxLength": 20
           },
           "email": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 254,
-                "format": "email"
-              },
-              {
-                "type": "string",
-                "enum": [
-                  ""
-                ]
-              }
+            "type": "string"
+          },
+          "governorate": {
+            "type": "string",
+            "enum": [
+              "cairo",
+              "giza",
+              "alexandria",
+              "qalyubia",
+              "dakahlia",
+              "sharqia",
+              "gharbia",
+              "monufia",
+              "beheira",
+              "kafr_el_sheikh",
+              "damietta",
+              "port_said",
+              "ismailia",
+              "suez",
+              "fayoum",
+              "beni_suef",
+              "minya",
+              "asyut",
+              "sohag",
+              "qena",
+              "luxor",
+              "aswan",
+              "red_sea",
+              "new_valley",
+              "matrouh",
+              "north_sinai",
+              "south_sinai"
             ]
           },
           "source": {
@@ -11089,11 +11137,34 @@
               "web",
               "mobile"
             ]
+          },
+          "utmSource": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "utmMedium": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "utmCampaign": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "utmContent": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Hidden from people on the form; anything here marks an automated sign-up"
           }
         },
         "required": [
           "name",
           "phone",
+          "email",
+          "governorate",
           "source"
         ]
       },
@@ -11872,6 +11943,12 @@
             "type": "string",
             "format": "uuid"
           },
+          "position": {
+            "type": "integer"
+          },
+          "founder": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           },
@@ -11884,11 +11961,71 @@
               "null"
             ]
           },
+          "governorate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "cairo",
+              "giza",
+              "alexandria",
+              "qalyubia",
+              "dakahlia",
+              "sharqia",
+              "gharbia",
+              "monufia",
+              "beheira",
+              "kafr_el_sheikh",
+              "damietta",
+              "port_said",
+              "ismailia",
+              "suez",
+              "fayoum",
+              "beni_suef",
+              "minya",
+              "asyut",
+              "sohag",
+              "qena",
+              "luxor",
+              "aswan",
+              "red_sea",
+              "new_valley",
+              "matrouh",
+              "north_sinai",
+              "south_sinai",
+              null
+            ]
+          },
           "source": {
             "type": "string",
             "enum": [
               "web",
               "mobile"
+            ]
+          },
+          "utmSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "utmMedium": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "utmCampaign": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "utmContent": {
+            "type": [
+              "string",
+              "null"
             ]
           },
           "createdAt": {
@@ -11898,11 +12035,75 @@
         },
         "required": [
           "id",
+          "position",
+          "founder",
           "name",
           "phone",
           "email",
+          "governorate",
           "source",
+          "utmSource",
+          "utmMedium",
+          "utmCampaign",
+          "utmContent",
           "createdAt"
+        ]
+      },
+      "WaitlistSummary": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer"
+          },
+          "joined": {
+            "type": "integer"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "web",
+                    "mobile"
+                  ]
+                },
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Null when the link carried no campaign tags"
+                },
+                "campaign": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "visits": {
+                  "type": "integer"
+                },
+                "joined": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "channel",
+                "source",
+                "campaign",
+                "visits",
+                "joined"
+              ]
+            }
+          }
+        },
+        "required": [
+          "visits",
+          "joined",
+          "sources"
         ]
       }
     },
@@ -12296,7 +12497,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Create an account with a phone number and password while SMS codes are off",
+        "summary": "Create an account with a phone number, email and password while SMS codes are off",
         "security": [],
         "requestBody": {
           "content": {
@@ -12309,6 +12510,9 @@
                     "minLength": 6,
                     "maxLength": 20
                   },
+                  "email": {
+                    "type": "string"
+                  },
                   "password": {
                     "type": "string",
                     "minLength": 10,
@@ -12317,6 +12521,7 @@
                 },
                 "required": [
                   "phone",
+                  "email",
                   "password"
                 ]
               }
@@ -22252,6 +22457,72 @@
         }
       }
     },
+    "/v1/public/launch": {
+      "get": {
+        "operationId": "getPublicLaunch",
+        "tags": [
+          "Waitlist"
+        ],
+        "summary": "Whether the app is in waitlist mode",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/visit": {
+      "post": {
+        "operationId": "postPublicVisit",
+        "tags": [
+          "Waitlist"
+        ],
+        "summary": "Count one visit to the public pages, by campaign only",
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicVisit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/public/splits/{token}": {
       "get": {
         "operationId": "getPublicSplitsByToken",
@@ -22349,45 +22620,13 @@
         }
       }
     },
-    "/v1/public/launch": {
-      "get": {
-        "operationId": "getPublicLaunch",
-        "tags": [
-          "Waitlist"
-        ],
-        "summary": "Whether the app is in waitlist mode",
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LaunchStatus"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/waitlist/": {
       "post": {
         "operationId": "postWaitlist",
         "tags": [
           "Waitlist"
         ],
-        "summary": "Join the waitlist; joining again with the same number returns the same position",
+        "summary": "Join the waitlist; the same number or email again returns the first position",
         "security": [],
         "requestBody": {
           "content": {
@@ -23137,6 +23376,82 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/waitlist/summary": {
+      "get": {
+        "operationId": "getAdminWaitlistSummary",
+        "tags": [
+          "Waitlist"
+        ],
+        "summary": "Visits and sign-ups by campaign",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/waitlist/{id}": {
+      "delete": {
+        "operationId": "deleteAdminWaitlistById",
+        "tags": [
+          "Waitlist"
+        ],
+        "summary": "Delete one person from the waitlist",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
           },
           "default": {
             "description": "Error",

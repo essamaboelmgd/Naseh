@@ -81,6 +81,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> fillDetails(WidgetTester tester) async {
+    await tester.enterText(find.byKey(const Key('waitlist-name')), ' منى ');
+    await tester.enterText(
+      find.byKey(const Key('waitlist-email')),
+      'mona@example.com',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('waitlist-governorate')));
+    await tester.tap(find.byKey(const Key('waitlist-governorate')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الجيزة').last);
+    await tester.pumpAndSettle();
+  }
+
   const joinButton = 'انضم لقايمة الانتظار';
   bool enabled(WidgetTester tester) =>
       tester
@@ -94,32 +108,49 @@ void main() {
       null;
 
   group('waitlist screen', () {
-    testWidgets('needs a name and a valid number, and prefills the number', (
-      tester,
-    ) async {
+    testWidgets('needs every detail, and prefills the number', (tester) async {
       await showScreen(tester, phone: '01012345678');
       expect(find.text('01012345678'), findsOneWidget);
       expect(enabled(tester), isFalse);
-      await tester.enterText(find.byKey(const Key('waitlist-name')), 'منى');
-      await tester.pump();
+      await fillDetails(tester);
       expect(enabled(tester), isTrue);
-      await tester.enterText(find.byKey(const Key('phone-field')), '0101');
+      await tester.enterText(
+        find.byKey(const Key('phone-field')),
+        '01312345678',
+      );
       await tester.pump();
       expect(enabled(tester), isFalse);
     });
 
-    testWidgets('a malformed email blocks sending, an empty one does not', (
-      tester,
-    ) async {
+    testWidgets('a malformed or missing email blocks sending', (tester) async {
       await showScreen(tester, phone: '01012345678');
-      await tester.enterText(find.byKey(const Key('waitlist-name')), 'منى');
+      await fillDetails(tester);
       await tester.enterText(find.byKey(const Key('waitlist-email')), 'nope');
       await tester.pump();
-      expect(find.text('اكتب إيميل صحيح أو سيبه فاضي.'), findsOneWidget);
+      expect(find.text('اكتب إيميل صحيح، زي name@gmail.com.'), findsOneWidget);
       expect(enabled(tester), isFalse);
       await tester.enterText(find.byKey(const Key('waitlist-email')), '');
       await tester.pump();
-      expect(enabled(tester), isTrue);
+      expect(enabled(tester), isFalse);
+    });
+
+    testWidgets('someone who joined before is told so', (tester) async {
+      when(
+        () => waitlist.join(
+          name: any(named: 'name'),
+          phone: any(named: 'phone'),
+          email: any(named: 'email'),
+          governorate: any(named: 'governorate'),
+        ),
+      ).thenAnswer(
+        (_) async => const WaitlistPlace(position: 501, alreadyJoined: true),
+      );
+      await showScreen(tester, phone: '01012345678');
+      await fillDetails(tester);
+      await tester.tap(find.text(joinButton).last);
+      await tester.pumpAndSettle();
+      expect(find.text('إنت مسجل قبل كده'), findsOneWidget);
+      expect(find.textContaining('بريميوم'), findsNothing);
     });
 
     testWidgets('joining shows the position and what happens next', (
@@ -130,25 +161,26 @@ void main() {
           name: any(named: 'name'),
           phone: any(named: 'phone'),
           email: any(named: 'email'),
+          governorate: any(named: 'governorate'),
         ),
-      ).thenAnswer((_) async => 42);
-      await showScreen(tester, phone: '01012345678');
-      await tester.enterText(find.byKey(const Key('waitlist-name')), ' منى ');
-      await tester.enterText(
-        find.byKey(const Key('waitlist-email')),
-        'mona@example.com',
+      ).thenAnswer(
+        (_) async => const WaitlistPlace(position: 42, founder: true),
       );
-      await tester.pump();
+      await showScreen(tester, phone: '01012345678');
+      await fillDetails(tester);
       await tester.tap(find.text(joinButton).last);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('waitlist-position')), findsOneWidget);
       expect(find.text('42'), findsOneWidget);
+      expect(find.text('إنت عضو مؤسس'), findsOneWidget);
+      expect(find.textContaining('3 شهور بريميوم'), findsOneWidget);
       expect(find.text('هنبعتلك أول ما نفتح.'), findsOneWidget);
       verify(
         () => waitlist.join(
           name: 'منى',
           phone: '01012345678',
           email: 'mona@example.com',
+          governorate: 'giza',
         ),
       ).called(1);
     });
@@ -161,11 +193,13 @@ void main() {
           name: any(named: 'name'),
           phone: any(named: 'phone'),
           email: any(named: 'email'),
+          governorate: any(named: 'governorate'),
         ),
-      ).thenThrow(const ApiException(400, 'VALIDATION_FAILED'));
+      ).thenThrow(
+        const ApiException(400, 'VALIDATION_FAILED', {'field': 'phone'}),
+      );
       await showScreen(tester, phone: '01012345678');
-      await tester.enterText(find.byKey(const Key('waitlist-name')), 'منى');
-      await tester.pump();
+      await fillDetails(tester);
       await tester.tap(find.text(joinButton).last);
       await tester.pumpAndSettle();
       expect(find.textContaining('اكتب رقم موبايل مصري صحيح'), findsOneWidget);

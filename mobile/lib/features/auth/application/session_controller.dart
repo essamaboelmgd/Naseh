@@ -80,8 +80,16 @@ class SessionController extends AsyncNotifier<Session> {
     state = AsyncData(SignedIn(await _auth.me()));
   }
 
-  Future<void> registerWithPassword(String phone, String password) async {
-    await _auth.registerWithPassword(phone, password);
+  Future<void> registerWithPassword({
+    required String phone,
+    required String email,
+    required String password,
+  }) async {
+    await _auth.registerWithPassword(
+      phone: phone,
+      email: email,
+      password: password,
+    );
     state = AsyncData(SignedIn(await _auth.me()));
   }
 

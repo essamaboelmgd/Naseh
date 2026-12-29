@@ -109,9 +109,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final methods = ref.watch(signInMethodsProvider).value ?? SignInMethods.all;
-    final hasAlternatives = methods.google || methods.email || methods.password;
+    final methods =
+        ref.watch(signInMethodsProvider).value ?? SignInMethods.unknown;
     final passwordOnly = methods.phonePasswordOnly && !_useCode;
+    final offerPassword = methods.password && !passwordOnly;
+    final hasAlternatives = methods.google || methods.email || offerPassword;
     final waitlist = ref.watch(waitlistModeProvider).value ?? false;
     return Scaffold(
       body: SafeArea(
@@ -160,9 +162,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const _PhoneUnavailable(),
                       _Alternatives(
                         methods: methods,
+                        offerPassword: offerPassword,
                         busy: _busy,
                         googleLoading: _googleBusy,
-                        leadPrimary: !methods.phone,
+                        leadPrimary: !methods.phone && !passwordOnly,
                         onGoogle: _signInGoogle,
                       ),
                     ],
@@ -301,6 +304,7 @@ class _OrDivider extends StatelessWidget {
 class _Alternatives extends StatelessWidget {
   const _Alternatives({
     required this.methods,
+    required this.offerPassword,
     required this.busy,
     required this.googleLoading,
     required this.leadPrimary,
@@ -308,6 +312,9 @@ class _Alternatives extends StatelessWidget {
   });
 
   final SignInMethods methods;
+
+  /// False when the main form already asks for a password.
+  final bool offerPassword;
   final bool busy;
   final bool googleLoading;
 
@@ -354,7 +361,7 @@ class _Alternatives extends StatelessWidget {
           if (index > 0) const SizedBox(height: 12),
           button,
         ],
-        if (methods.password)
+        if (offerPassword)
           Padding(
             padding: EdgeInsets.only(top: buttons.isEmpty ? 0 : 8),
             child: TextButton(

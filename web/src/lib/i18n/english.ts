@@ -22,10 +22,66 @@ const copy = `
 خطة تناسب يومك|A plan that fits your day
 ناصح يساعدك تفهم فلوسك|Naseh helps you understand your money
 احجز مكاني|Reserve my spot
-مصاريفك بتتسجل لوحدها من رسايل البنك|Spending recorded from your bank messages
+مصاريفك بتتسجل لوحدها من رسايل البنك على أندرويد|Spending recorded from your bank messages on Android
+أول 500 يسجلوا: 3 شهور بريميوم مجانًا + خصم 50% بعدها|First 500 to join: 3 months of Premium free + 50% off after
+إنت عضو مؤسس|You are a founding member
+عضو مؤسس|Founding member
+إنت مسجل قبل كده|You are already on the list
+ليك 3 شهور بريميوم مجانًا وخصم 50% بعدها.|You get 3 months of Premium free, then 50% off.
+ابعت لصاحبك على واتساب|Send to a friend on WhatsApp
+سجّلت في ناصح، تطبيق مصري بيرتّب مصاريفك ويقولك كل يوم تقدر تصرف كام. احجز مكانك:|I joined Naseh, an Egyptian app that organizes your spending and tells you what you can spend each day. Reserve your spot:
+المحافظة|Governorate
+اختار محافظتك|Choose your governorate
+اختار محافظتك.|Choose your governorate.
+اكتب اسمك.|Enter your name.
+اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.|Enter a valid Egyptian mobile number: 11 digits starting with 010, 011, 012 or 015.
+اكتب إيميل صحيح، زي name@gmail.com.|Enter a valid email, such as name@gmail.com.
+هنستخدم بياناتك عشان نبلغك بالافتتاح وعرضك بس.|We use your details only to tell you about the opening and your offer.
+سياسة الخصوصية|Privacy policy
+رقم الموبايل أو الإيميل|Phone number or email
+ادخل برقم موبايلك أو إيميلك وكلمة المرور.|Sign in with your phone number or email and your password.
+تسجيل الدخول|Sign in
+الرقم أو الإيميل ده عليه حساب قبل كده. ادخل بكلمة المرور.|This number or email already has an account. Sign in with your password.
+الإيميل ده على حساب بكلمة مرور. ادخل بيها الأول، وبعدين اربط جوجل أو الإيميل من الإعدادات.|This email is on an account with a password. Sign in with it first, then link Google or email in Settings.
+الناس جاية منين|Where people come from
+زيارات الموقع|Site visits
+الزيارات|Visits
+سجّلوا|Joined
+الحملة|Campaign
+مباشر|Direct
+تطبيق الموبايل|Mobile app
+الترتيب|Position
+حذف من قايمة الانتظار|Remove from the waitlist
+بياناته هتتمسح نهائيًا ومكانه مش هيرجع. ترتيب الباقيين زي ما هو.|Their details are deleted for good and the place is not given back. Everyone else keeps their position.
+القاهرة|Cairo
+الجيزة|Giza
+الإسكندرية|Alexandria
+القليوبية|Qalyubia
+الدقهلية|Dakahlia
+الشرقية|Sharqia
+الغربية|Gharbia
+المنوفية|Monufia
+البحيرة|Beheira
+كفر الشيخ|Kafr El Sheikh
+دمياط|Damietta
+بورسعيد|Port Said
+الإسماعيلية|Ismailia
+السويس|Suez
+الفيوم|Fayoum
+بني سويف|Beni Suef
+المنيا|Minya
+أسيوط|Asyut
+سوهاج|Sohag
+قنا|Qena
+الأقصر|Luxor
+أسوان|Aswan
+البحر الأحمر|Red Sea
+الوادي الجديد|New Valley
+مطروح|Matrouh
+شمال سيناء|North Sinai
+جنوب سيناء|South Sinai
 خطة تقولك كل يوم تقدر تصرف كام|A plan that tells you what you can spend each day
 عمرنا ما هنطلب باسورد البنك. ناصح بيقرا الرسايل بس ومش بيحرّك فلوس.|We will never ask for your bank password. Naseh only reads messages and never moves money.
-بياناتك خاصة ومش هنشاركها مع حد.|Your details stay private and will not be shared.
 ناصح بيرد على أسئلة الفلوس واستخدام التطبيق بس، وبيفتكر المحادثة اللي مفتوحة كلها.|Naseh answers money and app questions and remembers the open conversation.
 افتح القائمة|Open menu
 اقفل القائمة|Close menu
@@ -336,8 +392,6 @@ const copy = `
 ثانية|seconds
 ابعت كود جديد|Send a new code
 ابعت الكود|Send code
-كمّل بـ|Continue with
-أو كمّل بـ|Or continue with
 تفاصيل يوم بيوم|Daily details
 الإجمالي المتراكم حتى اليوم المختار|Running totals through the selected day
 اختار اليوم|Choose a day
@@ -598,7 +652,7 @@ const copy = `
 الأعمدة الأربعة|The four pillars
 مصاريفك بتتسجل لوحدها،|Your expenses are recorded automatically,
 وانت مطمّن.|with peace of mind.
-ناصح بيقرا رسايل البنك والمحفظة، وبيقولك كل يوم تقدر تصرف كام من غير ما تكتب حاجة.|Naseh reads bank and wallet messages and helps you see what you can spend each day.
+على أندرويد، ناصح بيقرا رسايل البنك والمحفظة، وبيقولك كل يوم تقدر تصرف كام من غير ما تكتب حاجة.|On Android, Naseh reads bank and wallet messages and helps you see what you can spend each day.
 بدخولك انت موافق على الشروط وسياسة الخصوصية.|By signing in, you agree to the terms and privacy policy.
 إشعارات المتصفح|Browser notifications
 إضافة إلى Google Calendar|Add to Google Calendar
@@ -1149,7 +1203,6 @@ const copy = `
 كمّل بالإيميل|Continue with email
 أهلاً، أنا ناصح|Hi, I’m Naseh
 أهلاً بيك|Welcome
-سجّل بالإيميل بدل كده|Use email instead
 جرّب تاني|Try again
 رجوع للتعديل|Back to edit
 مفيش نتايج.|No results.
@@ -1270,7 +1323,6 @@ const copy = `
 ر.س|SAR
 قايمة الانتظار|Waitlist
 انضم لقايمة الانتظار|Join the waitlist
-الإيميل (اختياري)|Email (optional)
 اتسجلت في القايمة|You are on the list
 ترتيبك|Your position
 هنبعتلك أول ما نفتح.|We will message you as soon as we open.

@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
+import { PageSpinner } from '@/components/ui/Spinner';
+import { usePrivatePage } from '@/features/marketing/use-page-meta';
 import { BrandPanel } from './BrandPanel';
 import { CodeStep } from './CodeStep';
 import { CredentialsStep, type CredentialMethod } from './CredentialsStep';
@@ -17,12 +19,18 @@ type Step =
   | { name: 'code'; phone: string; resendAt: number }
   | { name: 'credentials'; method: CredentialMethod };
 
-function Welcome() {
+function Welcome({ withPassword }: { withPassword: boolean }) {
   const { t: tr } = useTranslation();
   return (
     <div className="flex flex-col items-start gap-3 text-start">
       <h1 className="text-h1 font-bold">{tr('أهلاً بيك في ناصح')}</h1>
-      <p className="text-body text-ink-600">{tr('سجّل برقم موبايلك وكمّل من مكان ما وقفت على التليفون.')}</p>
+      <p className="text-body text-ink-600">
+        {tr(
+          withPassword
+            ? 'ادخل برقم موبايلك أو إيميلك وكلمة المرور.'
+            : 'سجّل برقم موبايلك وكمّل من مكان ما وقفت على التليفون.',
+        )}
+      </p>
     </div>
   );
 }
@@ -42,77 +50,85 @@ function JoinWaitlistNote() {
 /** `newAccounts` is false in waitlist mode: only people who already have an account can get in. */
 export function SignInPage({ newAccounts = true }: { newAccounts?: boolean }) {
   const { t: tr } = useTranslation();
+  usePrivatePage(tr('تسجيل الدخول'));
   const [step, setStep] = useState<Step>({ name: 'phone' });
   const [useCode, setUseCode] = useState(false);
   const methods = useQuery({ queryKey: ['auth-providers'], queryFn: loadSignInMethods });
   const passwordOnly = methods.data?.phoneSignUp === 'password' && !useCode;
 
+  if (methods.isPending) return <PageSpinner />;
+
   return (
     <div className="min-h-dvh bg-bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-between gap-8 px-4 py-6 sm:px-5 lg:max-w-none lg:items-center lg:px-6 lg:py-10">
         <div className="flex w-full max-w-[400px] flex-col gap-10">
-        <header className="flex items-center justify-between gap-6 py-3">
-          <Logo lockup />
-          <Link
-            to="/soon/english"
-            className="flex items-center gap-1.5 text-caption-medium text-ink-600 hover:text-ink-900"
-          >
-            <Globe className="size-4" aria-hidden />
-            <span lang="en">English</span>
-          </Link>
-        </header>
+          <header className="flex items-center justify-between gap-6 py-3">
+            <Logo lockup />
+            <Link
+              to="/soon/english"
+              className="flex items-center gap-1.5 text-caption-medium text-ink-600 hover:text-ink-900"
+            >
+              <Globe className="size-4" aria-hidden />
+              <span lang="en">English</span>
+            </Link>
+          </header>
 
-        {step.name === 'phone' ? (
-          <div className="flex flex-col gap-6">
-            <Welcome />
-            <div>
-              {passwordOnly ? (
-                <div className="flex flex-col gap-3">
-                  <PhonePasswordStep newAccounts={newAccounts} />
-                  {methods.data?.phone && (
-                    <button
-                      type="button"
-                      onClick={() => setUseCode(true)}
-                      className="self-start text-caption-medium text-brand-600 hover:underline"
-                    >
-                      {tr('عندي كود دخول')}
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <PhoneStep
-                  onSent={(phone, resendInSeconds) => {
-                    setStep({ name: 'code', phone, resendAt: Date.now() + resendInSeconds * 1000 });
-                  }}
-                />
-              )}
+          {step.name === 'phone' ? (
+            <div className="flex flex-col gap-6">
+              <Welcome withPassword={passwordOnly} />
+              <div>
+                {passwordOnly ? (
+                  <div className="flex flex-col gap-3">
+                    <PhonePasswordStep newAccounts={newAccounts} />
+                    {methods.data?.phone && (
+                      <button
+                        type="button"
+                        onClick={() => setUseCode(true)}
+                        className="self-start text-caption-medium text-brand-600 hover:underline"
+                      >
+                        {tr('عندي كود دخول')}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <PhoneStep
+                    onSent={(phone, resendInSeconds) => {
+                      setStep({
+                        name: 'code',
+                        phone,
+                        resendAt: Date.now() + resendInSeconds * 1000,
+                      });
+                    }}
+                  />
+                )}
+              </div>
+              {!newAccounts && <JoinWaitlistNote />}
+              <SignInOptions
+                methods={methods.data}
+                passwordShown={passwordOnly}
+                onMethod={(method) => setStep({ name: 'credentials', method })}
+              />
             </div>
-            {!newAccounts && <JoinWaitlistNote />}
-            <div>
-              <SignInOptions onMethod={(method) => setStep({ name: 'credentials', method })} />
-            </div>
-          </div>
-        ) : step.name === 'credentials' ? (
-          <CredentialsStep
-            key={step.method}
-            method={step.method}
-            onBack={() => setStep({ name: 'phone' })}
-          />
-        ) : (
-          <div className="flex flex-col gap-8">
-            <CodeStep
-              phone={step.phone}
-              resendAt={step.resendAt}
-              onBack={() => {
-                setStep({ name: 'phone' });
-              }}
-              onResent={(resendInSeconds) => {
-                setStep({ ...step, resendAt: Date.now() + resendInSeconds * 1000 });
-              }}
+          ) : step.name === 'credentials' ? (
+            <CredentialsStep
+              key={step.method}
+              method={step.method}
+              onBack={() => setStep({ name: 'phone' })}
             />
-          </div>
-        )}
-
+          ) : (
+            <div className="flex flex-col gap-8">
+              <CodeStep
+                phone={step.phone}
+                resendAt={step.resendAt}
+                onBack={() => {
+                  setStep({ name: 'phone' });
+                }}
+                onResent={(resendInSeconds) => {
+                  setStep({ ...step, resendAt: Date.now() + resendInSeconds * 1000 });
+                }}
+              />
+            </div>
+          )}
         </div>
         <footer className="flex w-full max-w-[400px] flex-col gap-3.5">
           <p className="hidden items-center gap-2.5 rounded-[16px] bg-bg-soft px-4 py-3.5 text-caption lg:flex">

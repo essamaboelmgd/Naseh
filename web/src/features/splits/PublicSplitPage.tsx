@@ -1,3 +1,4 @@
+import { usePrivatePage } from '@/features/marketing/use-page-meta';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, Clock } from 'lucide-react';
 import { useParams } from 'react-router';
@@ -37,6 +38,7 @@ function ShareStatus({ participant }: { participant: Participant }) {
 
 /** The page a friend opens from a shared link: no account, no sign-in. */
 export function PublicSplitPage() {
+  usePrivatePage('تقسيم فاتورة');
   const { token = '' } = useParams();
   const split = usePublicSplit(token);
   const claim = useClaimShare(token);

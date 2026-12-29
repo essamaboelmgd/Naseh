@@ -65,7 +65,7 @@ void main() {
   }
 
   Future<void> fill(WidgetTester tester, String password) async {
-    await tester.enterText(find.byKey(const Key('phone-field')), _phone);
+    await tester.enterText(find.byKey(const Key('identifier-field')), _phone);
     await tester.enterText(find.byKey(const Key('password-field')), password);
     await tester.pump();
   }
@@ -89,6 +89,26 @@ void main() {
       expect(find.byKey(const Key('password-field')), findsOneWidget);
       expect(find.text('ابعتلي كود'), findsNothing);
       expect(find.text('عندي كود دخول'), findsNothing);
+      expect(find.text('عندك كلمة مرور؟ ادخل بيها'), findsNothing);
+    });
+
+    testWidgets('signs in with an email as well', (tester) async {
+      when(
+        () => auth.passwordLogin('mona@example.com', _password),
+      ).thenAnswer((_) async {});
+      await pumpApp(tester, const LoginScreen(), methods: _passwordOnly);
+      await tester.enterText(
+        find.byKey(const Key('identifier-field')),
+        'mona@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('password-field')),
+        _password,
+      );
+      await tester.pump();
+      await tester.tap(find.text('ادخل'));
+      await tester.pumpAndSettle();
+      verify(() => auth.passwordLogin('mona@example.com', _password)).called(1);
     });
 
     testWidgets('signs in with the number and password', (tester) async {
@@ -102,23 +122,43 @@ void main() {
       verify(() => auth.passwordLogin(_phone, _password)).called(1);
     });
 
-    testWidgets('creates an account only with a long enough password', (
-      tester,
-    ) async {
-      when(
-        () => auth.registerWithPassword(_phone, _password),
-      ).thenAnswer((_) async {});
-      await pumpApp(tester, const LoginScreen(), methods: _passwordOnly);
-      await tester.tap(find.text('حساب جديد'));
-      await tester.pump();
-      await fill(tester, 'short');
-      expect(enabled(tester, 'اعمل الحساب'), isFalse);
-      await fill(tester, _password);
-      expect(enabled(tester, 'اعمل الحساب'), isTrue);
-      await tester.tap(find.text('اعمل الحساب'));
-      await tester.pumpAndSettle();
-      verify(() => auth.registerWithPassword(_phone, _password)).called(1);
-    });
+    testWidgets(
+      'creates an account only with a number, email and long password',
+      (tester) async {
+        when(
+          () => auth.registerWithPassword(
+            phone: _phone,
+            email: 'mona@example.com',
+            password: _password,
+          ),
+        ).thenAnswer((_) async {});
+        await pumpApp(tester, const LoginScreen(), methods: _passwordOnly);
+        await tester.tap(find.text('حساب جديد'));
+        await tester.pump();
+        Future<void> type(String field, String text) async {
+          await tester.enterText(find.byKey(Key(field)), text);
+          await tester.pump();
+        }
+
+        await type('phone-field', _phone);
+        await type('password-field', _password);
+        expect(enabled(tester, 'اعمل الحساب'), isFalse);
+        await type('email-field', 'mona@example.com');
+        await type('password-field', 'short');
+        expect(enabled(tester, 'اعمل الحساب'), isFalse);
+        await type('password-field', _password);
+        expect(enabled(tester, 'اعمل الحساب'), isTrue);
+        await tester.tap(find.text('اعمل الحساب'));
+        await tester.pumpAndSettle();
+        verify(
+          () => auth.registerWithPassword(
+            phone: _phone,
+            email: 'mona@example.com',
+            password: _password,
+          ),
+        ).called(1);
+      },
+    );
 
     testWidgets('a lock-out shows how many minutes to wait', (tester) async {
       when(() => auth.passwordLogin(any(), any())).thenThrow(

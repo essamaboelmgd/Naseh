@@ -2,7 +2,7 @@ import type { Database } from '../../lib/prisma.js';
 import type { User } from '../../generated/prisma/client.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
-import { normalizeMobile } from '../../lib/phone.js';
+import { normalizeEgyptianMobile, normalizeMobile } from '../../lib/phone.js';
 import { presentUser } from '../users/users.presenter.js';
 import type { IdTokenVerifier } from './google.js';
 import type { OtpService } from './otp.js';
@@ -11,7 +11,7 @@ import { defaultCategoriesCreate } from '../categories/defaults.js';
 import type { TokenService } from './tokens.js';
 import { assertDemoAccess } from './demo-access.js';
 import { checkPassword, hashPassword, type createCredentialsService } from './credentials.js';
-import type { createAuthMail } from './mail.js';
+import type { AuthMail } from './mail.js';
 import { createSignInLockout, lockoutKey } from './lockout.js';
 
 class InvalidCredentialsError extends AppError {
@@ -31,7 +31,7 @@ interface AuthServiceDeps {
   tokens: TokenService;
   google: IdTokenVerifier;
   credentials: ReturnType<typeof createCredentialsService>;
-  mail: ReturnType<typeof createAuthMail>;
+  mail: AuthMail;
   demoEnabled: boolean;
   waitlistMode: boolean;
 }
@@ -176,8 +176,39 @@ export function createAuthService({
     });
   }
 
-  async function registerWithPassword(phoneInput: string, password: string, userAgent?: string) {
-    const phone = requirePhone(phoneInput);
+  /**
+   * The email of a password account is only typed, never proven. Whoever proves it later must not
+   * land in that account: it may hold someone else's money, or have been made to trap them.
+   */
+  function assertEmailConfirmed(user: User) {
+    if (!user.emailVerifiedAt)
+      throw new AppError('CONFLICT', 'This email is on an account that signs in with a password', {
+        reason: 'EMAIL_NOT_CONFIRMED',
+      });
+  }
+
+  /** Frees a proven email from an account that only typed it; true owners always win. */
+  async function releaseUnconfirmedEmail(
+    tx: Pick<Database, 'user'>,
+    email: string,
+    userId: string,
+  ) {
+    const owner = await tx.user.findUnique({ where: { email } });
+    if (!owner || owner.id === userId) return;
+    if (owner.emailVerifiedAt) throw new AppError('CONFLICT', 'Email belongs to another account');
+    await tx.user.update({ where: { id: owner.id }, data: { email: null } });
+  }
+
+  async function registerWithPassword(
+    input: { phone: string; email: string; password: string },
+    userAgent?: string,
+  ) {
+    const { email, password } = input;
+    const phone = normalizeEgyptianMobile(input.phone);
+    if (!phone)
+      throw new AppError('VALIDATION_FAILED', 'Enter an Egyptian mobile number', {
+        field: 'phone',
+      });
     assertOpenToNewAccounts();
     if (otp.smsEnabled)
       throw new AppError('FORBIDDEN', 'Verify your number with a code to create an account', {
@@ -188,14 +219,18 @@ export function createAuthService({
     const passwordHash = await hashPassword(password);
     const taken = async () => {
       await lockout.recordFailure(key);
-      return new AppError('CONFLICT', 'This number cannot be used to create an account');
+      return new AppError('CONFLICT', 'These details cannot be used to create an account', {
+        reason: 'ACCOUNT_EXISTS',
+      });
     };
     try {
       return await runInTransaction(async () => {
-        if (await db.user.findUnique({ where: { phone }, select: { id: true } }))
+        if (
+          await db.user.findFirst({ where: { OR: [{ phone }, { email }] }, select: { id: true } })
+        )
           throw new AppError('CONFLICT', 'taken');
         const user = await db.user.create({
-          data: { phone, passwordHash, categories: defaultCategoriesCreate() },
+          data: { phone, email, passwordHash, categories: defaultCategoriesCreate() },
         });
         return issue(user, userAgent, true);
       });
@@ -236,11 +271,17 @@ export function createAuthService({
       const email = identity.emailVerified ? identity.email : null;
       let byEmail = email ? await db.user.findUnique({ where: { email } }) : null;
       if (byEmail) byEmail = await lockSignInUser(byEmail.id);
-      if (!byEmail) assertOpenToNewAccounts();
+      if (byEmail) assertEmailConfirmed(byEmail);
+      else assertOpenToNewAccounts();
       const user =
         byEmail ??
         (await db.user.create({
-          data: { email, name: identity.name, categories: defaultCategoriesCreate() },
+          data: {
+            email,
+            emailVerifiedAt: email ? new Date() : null,
+            name: identity.name,
+            categories: defaultCategoriesCreate(),
+          },
         }));
 
       const session = await issue(user, userAgent, !byEmail, totp);
@@ -281,10 +322,11 @@ export function createAuthService({
         code,
         existing?.totpEnabledAt ? () => credentials.consume(existing.id, totp) : undefined,
       );
+      if (existing) assertEmailConfirmed(existing);
       const user =
         existing ??
         (await db.user.create({
-          data: { email, categories: defaultCategoriesCreate() },
+          data: { email, emailVerifiedAt: new Date(), categories: defaultCategoriesCreate() },
         }));
       return issue(user, userAgent, !existing, totp, Boolean(existing?.totpEnabledAt));
     });
@@ -364,24 +406,27 @@ export function createAuthService({
     if (linked?.userId === userId) return;
     if (linked) throw new AppError('CONFLICT', 'Google identity belongs to another account');
     const email = identity.emailVerified && identity.email ? normalizeEmail(identity.email) : null;
-    if (email) {
-      const owner = await db.user.findUnique({ where: { email } });
-      if (owner && owner.id !== userId)
-        throw new AppError('CONFLICT', 'Email belongs to another account');
-    }
     await db.$transaction(async (tx) => {
+      if (email) await releaseUnconfirmedEmail(tx, email, userId);
       await tx.identity.create({ data: { userId, provider: 'GOOGLE', subject: identity.subject } });
-      if (email && !user.email) await tx.user.update({ where: { id: userId }, data: { email } });
+      if (email && (!user.email || user.email === email))
+        await tx.user.update({
+          where: { id: userId },
+          data: { email, emailVerifiedAt: new Date() },
+        });
     });
   }
   async function linkEmail(userId: string, authTime: number, input: string, code: string) {
     await requirePrivateAccount(userId, authTime);
     const email = normalizeEmail(input);
     await otp.verify(`email:${email}`, code);
-    const owner = await db.user.findUnique({ where: { email } });
-    if (owner && owner.id !== userId)
-      throw new AppError('CONFLICT', 'Email belongs to another account');
-    await db.user.update({ where: { id: userId }, data: { email } });
+    await db.$transaction(async (tx) => {
+      await releaseUnconfirmedEmail(tx, email, userId);
+      await tx.user.update({
+        where: { id: userId },
+        data: { email, emailVerifiedAt: new Date() },
+      });
+    });
   }
   async function linkPhone(userId: string, authTime: number, input: string, code: string) {
     await requirePrivateAccount(userId, authTime);

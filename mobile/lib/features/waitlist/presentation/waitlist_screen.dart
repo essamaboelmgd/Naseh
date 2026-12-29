@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,16 +7,20 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/validation/email.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
+import '../../../core/widgets/naseh_select_field.dart';
 import '../../auth/presentation/phone_sign_in.dart';
+import '../data/governorates.dart';
 import '../data/waitlist_repository.dart';
 
 const _minNameLength = 2;
-final _emailShape = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+const _inviteLink =
+    'https://naseh.shift-agency.net/waitlist/?utm_source=app&utm_campaign=invite';
 
-/// Asks for a name, number and optional email, then shows the person's place
+/// Asks for a name, number, email and governorate, then shows the person's place
 /// in line. [initialPhone] is the number they already typed on sign-in.
 class WaitlistScreen extends ConsumerStatefulWidget {
   const WaitlistScreen({super.key, this.initialPhone});
@@ -32,7 +37,8 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
   late final _phone = TextEditingController(text: widget.initialPhone);
   bool _busy = false;
   String? _error;
-  int? _position;
+  String? _governorate;
+  WaitlistPlace? _place;
 
   @override
   void initState() {
@@ -52,33 +58,37 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
 
   void _refresh() => setState(() {});
 
-  bool get _emailOk =>
-      _email.text.trim().isEmpty || _emailShape.hasMatch(_email.text.trim());
+  bool get _emailOk => isValidEmailInput(_email.text);
 
   bool get _ready =>
       _name.text.trim().length >= _minNameLength &&
       isValidPhoneInput(_phone.text) &&
-      _emailOk;
+      _emailOk &&
+      _governorate != null;
 
   Future<void> _submit() async {
-    if (_busy || !_ready) return;
+    final governorate = _governorate;
+    if (_busy || !_ready || governorate == null) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final position = await ref
+      final place = await ref
           .read(waitlistRepositoryProvider)
           .join(
             name: _name.text.trim(),
             phone: _phone.text.trim(),
             email: _email.text.trim(),
+            governorate: governorate,
           );
-      if (mounted) setState(() => _position = position);
+      if (mounted) setState(() => _place = place);
     } on ApiException catch (error) {
       if (mounted) {
         setState(
-          () => _error = error.code == 'VALIDATION_FAILED'
+          () => _error =
+              error.code == 'VALIDATION_FAILED' &&
+                  error.details['field'] == 'phone'
               ? 'اكتب رقم موبايل مصري صحيح، زي 010 1234 5678'
               : error.message,
         );
@@ -90,8 +100,8 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final position = _position;
-    if (position != null) return WaitlistJoined(position: position);
+    final place = _place;
+    if (place != null) return WaitlistJoined(place: place);
     return FormPage(
       title: 'انضم لقايمة الانتظار',
       subtitle:
@@ -111,7 +121,7 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
           maxLength: 80,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.name],
-          decoration: const InputDecoration(counterText: ''),
+          decoration: pageFieldDecoration(context).copyWith(counterText: ''),
         ),
         const SizedBox(height: 16),
         const FieldLabel('رقم الموبايل'),
@@ -121,7 +131,7 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
           onSubmitted: () {},
         ),
         const SizedBox(height: 16),
-        const FieldLabel('الإيميل (اختياري)'),
+        const FieldLabel('الإيميل'),
         TextField(
           key: const Key('waitlist-email'),
           controller: _email,
@@ -129,14 +139,32 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
           keyboardType: TextInputType.emailAddress,
           textDirection: TextDirection.ltr,
           autocorrect: false,
-          textInputAction: TextInputAction.done,
+          textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.email],
-          onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            errorText: _emailOk
+          decoration: pageFieldDecoration(context).copyWith(
+            errorText: _email.text.trim().isEmpty || _emailOk
                 ? null
-                : nasehTranslate(context, 'اكتب إيميل صحيح أو سيبه فاضي.'),
+                : nasehTranslate(
+                    context,
+                    'اكتب إيميل صحيح، زي name@gmail.com.',
+                  ),
           ),
+        ),
+        const SizedBox(height: 16),
+        const FieldLabel('المحافظة'),
+        NasehSelectField<String>(
+          key: const Key('waitlist-governorate'),
+          title: 'المحافظة',
+          hint: const NasehText('اختار محافظتك'),
+          initialValue: _governorate,
+          decoration: pageFieldDecoration(context),
+          items: [
+            for (final MapEntry(:key, :value) in governorates.entries)
+              DropdownMenuItem(value: key, child: NasehText(value)),
+          ],
+          onChanged: _busy
+              ? null
+              : (value) => setState(() => _governorate = value),
         ),
         ErrorText(_error),
       ],
@@ -146,15 +174,33 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
 
 /// The confirmation: the person's place in line and what happens next.
 class WaitlistJoined extends StatelessWidget {
-  const WaitlistJoined({super.key, required this.position});
+  const WaitlistJoined({super.key, required this.place});
 
-  final int position;
+  final WaitlistPlace place;
+
+  String get _title {
+    if (place.alreadyJoined) return 'إنت مسجل قبل كده';
+    return place.founder ? 'إنت عضو مؤسس' : 'اتسجلت في القايمة';
+  }
+
+  Future<void> _copyInvite(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(
+      ClipboardData(
+        text:
+            '${nasehTranslate(context, 'سجّلت في ناصح، تطبيق مصري بيرتّب مصاريفك ويقولك كل يوم تقدر تصرف كام. احجز مكانك:')} $_inviteLink',
+      ),
+    );
+    messenger.showSnackBar(
+      const SnackBar(content: NasehText('الدعوة اتنسخت. ابعتها لصاحبك.')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final palette = NasehPalette.of(context);
     return FormPage(
-      title: 'اتسجلت في القايمة',
+      title: _title,
       subtitle: 'شكرًا إنك مهتم بناصح.',
       action: NasehButton(
         label: 'تمام',
@@ -172,11 +218,19 @@ class WaitlistJoined extends StatelessWidget {
               NasehText('ترتيبك', style: NasehType.caption),
               const SizedBox(height: 4),
               Text(
-                '$position',
+                '${place.position}',
                 key: const Key('waitlist-position'),
                 style: NasehType.h1.copyWith(color: palette.brandInk),
               ),
               const SizedBox(height: 12),
+              if (place.founder) ...[
+                NasehText(
+                  'ليك 3 شهور بريميوم مجانًا وخصم 50% بعدها.',
+                  textAlign: TextAlign.center,
+                  style: NasehType.bodyStrong,
+                ),
+                const SizedBox(height: 8),
+              ],
               NasehText(
                 'هنبعتلك أول ما نفتح.',
                 textAlign: TextAlign.center,
@@ -184,6 +238,12 @@ class WaitlistJoined extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 16),
+        NasehButton(
+          label: 'انسخ دعوة لصاحبك',
+          variant: NasehButtonVariant.soft,
+          onPressed: () => _copyInvite(context),
         ),
       ],
     );

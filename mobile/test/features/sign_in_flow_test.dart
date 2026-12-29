@@ -158,21 +158,16 @@ void main() {
   });
 
   testWidgets(
-    'Google checks local and server configuration before native sign-in',
+    'Google is hidden when this build has no client ID, even if the server offers it',
     (tester) async {
       usePhoneScreen(tester);
       storage.values['naseh.onboardingSeen'] = '1';
-      final google = FakeGoogleIdentity(configured: false);
-      await tester.pumpWidget(app(google: google));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('كمّل بـ Google'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Google مش متظبط على النسخة دي من التطبيق.'),
-        findsOneWidget,
+      await tester.pumpWidget(
+        app(google: FakeGoogleIdentity(configured: false)),
       );
-      expect(google.calls, 0);
-      verifyNever(() => auth.googleEnabled());
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('phone-field')), findsOneWidget);
+      expect(find.text('كمّل بـ Google'), findsNothing);
     },
   );
 

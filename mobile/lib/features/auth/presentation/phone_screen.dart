@@ -38,11 +38,12 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final methods = ref.watch(signInMethodsProvider).value ?? SignInMethods.all;
+    final methods =
+        ref.watch(signInMethodsProvider).value ?? SignInMethods.unknown;
     if (methods.phonePasswordOnly) {
       return const FormPage(
         title: 'أهلاً بيك',
-        subtitle: 'الدخول والحساب الجديد برقم الموبايل وكلمة المرور دلوقتي.',
+        subtitle: 'ادخل برقم موبايلك أو إيميلك وكلمة المرور.',
         action: SizedBox.shrink(),
         children: [PhonePasswordForm()],
       );

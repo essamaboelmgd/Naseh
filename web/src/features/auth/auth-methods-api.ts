@@ -55,12 +55,9 @@ export const linkEmail = (email: string, code: string) =>
 export const linkPhone = (phone: string, code: string) =>
   unwrap(postAuthLinkPhone({ body: { phone, code } }));
 
-export const registerWithPhone = (phone: string, password: string) =>
-  unwrap(
-    client.post<{ 200: AuthSession }>({
-      url: '/v1/auth/password/register',
-      body: { phone, password },
-    }),
-  );
+export const registerWithPassword = (body: { phone: string; email: string; password: string }) =>
+  unwrap(client.post<{ 200: AuthSession }>({ url: '/v1/auth/password/register', body }));
 
 export const loadSignInMethods = () => unwrap(getAuthProviders());
+
+export type SignInMethods = Awaited<ReturnType<typeof loadSignInMethods>>;

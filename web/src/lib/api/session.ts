@@ -12,7 +12,8 @@ interface SessionState {
 
 type Listener = () => void;
 
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined) || window.location.origin;
+const PAGE_ORIGIN = typeof window === 'undefined' ? '' : window.location.origin;
+const API_URL = (import.meta.env.VITE_API_URL as string | undefined) || PAGE_ORIGIN;
 
 let state: SessionState = { status: 'unknown', accessToken: null };
 const listeners = new Set<Listener>();
@@ -137,6 +138,8 @@ export const session = {
   },
 };
 
-window.addEventListener('storage', (event) => {
-  if (event.key === DRAFT_LOGOUT_KEY && event.newValue) session.clear();
-});
+// The public pages are also rendered to HTML at build time, where there is no window.
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (event) => {
+    if (event.key === DRAFT_LOGOUT_KEY && event.newValue) session.clear();
+  });

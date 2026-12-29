@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:naseh/features/waitlist/data/waitlist_repository.dart';
 import 'package:naseh/features/waitlist/presentation/waitlist_screen.dart';
 
 import '../helpers.dart';
@@ -43,7 +44,13 @@ void main() {
     testWidgets('waitlist joined${dark ? ' in dark mode' : ''}', (
       tester,
     ) async {
-      await show(tester, const WaitlistJoined(position: 128), dark: dark);
+      await show(
+        tester,
+        const WaitlistJoined(
+          place: WaitlistPlace(position: 128, founder: true),
+        ),
+        dark: dark,
+      );
       await expectGolden('waitlist_joined$suffix');
     });
   }

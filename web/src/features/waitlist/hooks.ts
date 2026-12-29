@@ -4,7 +4,9 @@ import { fetchLaunch } from './launch';
 
 const ONE_MINUTE = 60_000;
 
-/** True only when the server says the app is in waitlist mode; a failed check never blocks the app. */
+/**
+ * `waitlist` is true and `open` is true only on the server's word; a failed check claims neither.
+ */
 export function useWaitlistMode() {
   const launch = useQuery({
     queryKey: ['launch'],
@@ -12,7 +14,12 @@ export function useWaitlistMode() {
     staleTime: ONE_MINUTE,
     retry: 1,
   });
-  return { pending: launch.isPending, waitlist: launch.data?.waitlist === true };
+  return {
+    pending: launch.isPending,
+    waitlist: launch.data?.waitlist === true,
+    open: launch.data?.waitlist === false,
+    founderOffer: launch.data?.founderOffer === true,
+  };
 }
 
 export const useJoinWaitlist = () =>

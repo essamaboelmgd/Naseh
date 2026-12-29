@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  completeSetup,
   expectNoHorizontalOverflow,
   openSecondary,
   signIn,
@@ -70,5 +71,31 @@ test('a wrong code is rejected with the attempts left', async ({ page }, info) =
 
 test('signed-out visitors are sent to sign in', async ({ page }) => {
   await page.goto('/subscription');
+  await expect(page).toHaveURL(/\/signin$/);
+});
+
+test('the menu holds every account page and signs out beside the name', async ({ page }, info) => {
+  await signIn(page, uniquePhone(info.project.name));
+  await completeSetup(page, 'منى');
+  const menu = page.getByRole('button', { name: 'القائمة', exact: true });
+  if (await menu.isVisible()) await menu.click();
+  const nav = page.getByRole('navigation', { name: 'القائمة الرئيسية' });
+  for (const name of [
+    'الحسابات',
+    'البطاقات',
+    'الالتزامات والاشتراكات',
+    'تقسيم فاتورة',
+    'الناس',
+    'المهام والمواعيد',
+    'المراجعة اليومية',
+    'العيلة',
+    'الاشتراك',
+    'الإعدادات',
+  ])
+    await expect(nav.getByRole('link', { name, exact: true })).toHaveCount(1);
+  await page.screenshot({ path: `test-results/screens/${info.project.name}-sidebar.png` });
+  await page.getByRole('button', { name: 'خروج', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('فلوسك بتتسجل');
+  await page.goto('/settings');
   await expect(page).toHaveURL(/\/signin$/);
 });

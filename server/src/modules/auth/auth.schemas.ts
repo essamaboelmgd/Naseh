@@ -20,7 +20,10 @@ export const passwordLoginBody = z.object({
   password: z.string().min(1).max(128),
   totp: factorCode.optional(),
 });
-export const passwordRegisterBody = phoneBody.extend({ password: z.string().min(10).max(128) });
+export const passwordRegisterBody = phoneBody.extend({
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  password: z.string().min(10).max(128),
+});
 export const passwordSetBody = z.object({ password: z.string().min(10).max(128) });
 export const factorBody = z.object({ code: factorCode });
 export const emailRequested = z.object({

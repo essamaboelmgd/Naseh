@@ -17,6 +17,9 @@ import {
   Send,
 } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
+import { AdConsent } from '@/features/marketing/AdConsent';
+import { CONTACT_EMAIL } from '@/features/marketing/page-meta';
+import { usePublicPage } from '@/features/marketing/use-page-meta';
 import type { Locale } from '@/lib/i18n/translations';
 import { LandingLocale, useLandingText } from './landing-copy';
 import { LandingPlans } from './LandingPlans';
@@ -36,7 +39,10 @@ const questions = [
     'هل ناصح بيعرف باسورد البنك بتاعي؟',
     'لأ. ناصح مش بيتربط بحسابك في البنك. قراءة رسائل البنك اختيارية وبتحتاج إذنك على أندرويد.',
   ],
-  ['بيشتغل على آيفون؟', 'تقدر تستخدم الويب. توفر نسخة آيفون بيعتمد على نشرها في متجر التطبيقات.'],
+  [
+    'بيشتغل على آيفون؟',
+    'تقدر تستخدم ناصح من المتصفح على آيفون وتسجّل بإيدك. التسجيل لوحده من رسايل البنك على أندرويد بس.',
+  ],
   [
     'هل بياناتي بتتباع لحد؟',
     'بياناتك المالية بتستخدم لتشغيل الميزات اللي بتختارها. راجع صفحة الخصوصية للتفاصيل.',
@@ -53,7 +59,11 @@ const questions = [
 
 const security = [
   [LockKeyhole, 'مفيش باسورد بنك', 'عمرنا ما هنطلبه، ولا أي حد من طرفنا.'],
-  [Smartphone, 'القراية على موبايلك', 'قراءة رسائل البنك بتبدأ بإذنك على الجهاز.'],
+  [
+    Smartphone,
+    'إنت بتختار البنوك',
+    'على أندرويد وبإذنك، بنقرا رسايل البنوك اللي تختارها بس، ومش بنحتفظ بنص الرسالة.',
+  ],
   [Fingerprint, 'رمز وبصمة', 'اقفل التطبيق برمز أو ببصمة جهازك.'],
   [Trash2, 'امسح كل حاجة', 'تقدر تطلب حذف حسابك وبياناتك من الإعدادات.'],
 ] as const;
@@ -167,7 +177,7 @@ function Hero({ waitlist }: { waitlist: boolean }) {
         </h1>
         <p>
           {t(
-            'ادفع زي ما انت متعود. ناصح بيقرا رسايل البنك، يسجّل ويصنّف، ويقولك كل يوم تقدر تصرف كام لحد المرتب الجاي.',
+            'ادفع زي ما انت متعود. على أندرويد، ناصح بيقرا رسايل البنوك اللي تختارها، يسجّل ويصنّف، ويقولك كل يوم تقدر تصرف كام لحد المرتب الجاي.',
           )}
         </p>
         {waitlist ? (
@@ -181,12 +191,18 @@ function Hero({ waitlist }: { waitlist: boolean }) {
           </>
         )}
         <p className="landing-rating">
-          <span>★★★★★</span> <b>{t('ناصح للمصريين')}</b>
+          <b>{t('ناصح للمصريين')}</b>
         </p>
       </div>
       <picture className="landing-hero-art">
         <source media="(max-width: 700px)" srcSet="/landing/hero-mobile.png" />
-        <img src="/landing/hero-desktop.png" alt="" width="600" height="640" />
+        <img
+          src="/landing/hero-desktop.png"
+          alt={t('شاشة ناصح على الموبايل: المتاح للصرف النهارده وعملية اتسجلت من رسالة البنك')}
+          width="600"
+          height="640"
+          fetchPriority="high"
+        />
       </picture>
     </section>
   );
@@ -202,7 +218,7 @@ function HowItWorks() {
     ],
     [
       'ناصح يسجّل ويصنّف',
-      'يقرا الرسالة على موبايلك بعد إذنك، ويسجّلها في ثانية.',
+      'على أندرويد وبعد إذنك، بيقرا رسالة البنك ويسجّلها في ثانية.',
       'بنزين · مواصلات · −350 ج.م',
     ],
     ['اعرف تقدر تصرف كام', 'كل يوم رقم واحد واضح لحد المرتب.', 'تقدر تصرف النهارده · 420 ج.م'],
@@ -338,44 +354,6 @@ function Security() {
   );
 }
 
-function Reviews() {
-  const t = useLandingText();
-  const [selected, setSelected] = useState(0);
-  const reviews = [
-    ['أول مرة أعرف فلوسي بتروح فين من غير ما أقعد أكتب كل حاجة.', 'منى خ.'],
-    ['موضوع تقدر تصرف كام النهارده غيّر طريقتي في الصرف.', 'أحمد س.'],
-    ['الجمعية والسلف مع صحابي كانت دايمًا لخبطة.', 'كريم م.'],
-  ] as const;
-  return (
-    <section className="landing-section landing-wrap">
-      <div className="landing-heading">
-        <h2>{t('الناس بتقول إيه')}</h2>
-        <p>{t('أمثلة توضيحية لتجربة الاستخدام.')}</p>
-      </div>
-      <div className="landing-grid-three landing-reviews">
-        {reviews.map(([quote, name], i) => (
-          <article className="landing-tile" data-selected={i === selected} key={name}>
-            <span className="landing-stars">★★★★★</span>
-            <p>«{t(quote)}»</p>
-            <b>{name}</b>
-          </article>
-        ))}
-      </div>
-      <div className="landing-review-dots">
-        {reviews.map(([, name], i) => (
-          <button
-            key={name}
-            type="button"
-            aria-label={`عرض المثال ${i + 1}`}
-            aria-pressed={i === selected}
-            onClick={() => setSelected(i)}
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function FAQ() {
   const t = useLandingText();
   const [open, setOpen] = useState<number | null>(0);
@@ -411,6 +389,7 @@ function FAQ() {
 
 export function LandingPage() {
   const [locale, setLocale] = useState<Locale>('ar');
+  usePublicPage('welcome');
   return (
     <LandingLocale.Provider value={locale}>
       <LandingContent
@@ -429,7 +408,7 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
       <LandingNav locale={locale} changeLocale={changeLocale} waitlist={waitlist} />
       <Hero waitlist={waitlist} />
       <section className="landing-banks landing-wrap">
-        <p>{t('بيقرأ رسايل البنوك والمحافظ المصرية')}</p>
+        <p>{t('على أندرويد، بيقرا رسايل البنوك والمحافظ المصرية')}</p>
         <div>
           {['CIB', 'البنك الأهلي', 'بنك مصر', 'QNB', 'إنستاباي', 'فودافون كاش'].map((bank) => (
             <b key={bank}>{t(bank)}</b>
@@ -439,7 +418,6 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
       <HowItWorks />
       <Features />
       <Security />
-      <Reviews />
       <LandingPlans waitlist={waitlist} />
       <FAQ />
       <section className="landing-wrap landing-final-wrap">
@@ -462,7 +440,7 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
               </>
             )}
           </div>
-          <img src="/landing/cta-phone.png" alt="" width="386" height="565" />
+          <img src="/landing/cta-phone.png" alt="" width="386" height="565" loading="lazy" />
         </div>
       </section>
       <footer className="landing-footer">
@@ -478,6 +456,7 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
               {!waitlist && <Link to="/signin">{t('ناصح للويب')}</Link>}
               <Link to="/help">{t('مركز المساعدة')}</Link>
               <Link to="/privacy">{t('الخصوصية')}</Link>
+              <a href={`mailto:${CONTACT_EMAIL}`}>{t('كلّمنا')}</a>
             </nav>
           </div>
           <div className="landing-footer-bottom">
@@ -485,6 +464,7 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
           </div>
         </div>
       </footer>
+      <AdConsent locale={locale} />
     </main>
   );
 }

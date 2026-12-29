@@ -162,17 +162,12 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
       method: 'post',
       path: '/password/register',
       tag,
-      summary: 'Create an account with a phone number and password while SMS codes are off',
+      summary: 'Create an account with a phone number, email and password while SMS codes are off',
       access: 'public',
       body: passwordRegisterBody,
       response: authSession,
       handler: async ({ req, res, body }) =>
-        deliver(
-          req,
-          res,
-          await auth.registerWithPassword(body.phone, body.password, req.get('user-agent')),
-          cookie,
-        ),
+        deliver(req, res, await auth.registerWithPassword(body, req.get('user-agent')), cookie),
     }),
     endpoint({
       method: 'post',

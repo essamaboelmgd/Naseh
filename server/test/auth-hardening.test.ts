@@ -9,6 +9,7 @@ const { http, db, sms, google, signIn } = useTestApp(
   {
     mail: {
       enabled: true,
+      sendWaitlistConfirmation: () => Promise.resolve(),
       sendCode(email, code) {
         mailCodes.set(email, code);
         return Promise.resolve();

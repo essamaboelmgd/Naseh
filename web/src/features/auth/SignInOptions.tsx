@@ -1,35 +1,19 @@
-import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useMutation } from '@tanstack/react-query';
 import { Mail } from 'lucide-react';
-import { Link } from 'react-router';
 import { useState } from 'react';
-import { Dialog } from '@/components/ui/Dialog';
 import { ErrorNote } from '@/components/ui/Alert';
+import { Dialog } from '@/components/ui/Dialog';
 import { ApiError, messageFor } from '@/lib/api/client';
-import { AppleLogo, GoogleLogo } from './brand-icons';
+import { useTranslation } from '@/lib/i18n/useTranslation';
+import { googleLogin, type SignInMethods } from './auth-methods-api';
+import type { CredentialMethod } from './CredentialsStep';
+import { FactorPrompt } from './FactorPrompt';
 import { googleSignInEnabled } from './google-config';
 import { GoogleButton } from './GoogleButton';
-import type { CredentialMethod } from './CredentialsStep';
 import { useCompleteSignIn } from './use-complete-sign-in';
-import { googleLogin } from './auth-methods-api';
-import { FactorPrompt } from './FactorPrompt';
 
-const provider =
-  'flex h-[52px] items-center justify-center gap-2.5 rounded-field px-4 text-body-strong transition-colors lg:h-14 lg:rounded-[16px]';
-
-function Continue({ name }: { name: string }) {
+function GoogleSignIn() {
   const { t } = useTranslation();
-  return (
-    <span>
-      <span className="lg:hidden">{t('كمّل بـ')} </span>
-      {name}
-    </span>
-  );
-}
-
-/** The ways in besides a text message. Those not built yet lead to a «قريبًا» page. */
-export function SignInOptions({ onMethod }: { onMethod: (method: CredentialMethod) => void }) {
-  const { t: tr } = useTranslation();
   const complete = useCompleteSignIn();
   const [factorToken, setFactorToken] = useState<string | null>(null);
   const google = useMutation({
@@ -38,72 +22,69 @@ export function SignInOptions({ onMethod }: { onMethod: (method: CredentialMetho
       if (error instanceof ApiError && error.code === 'TOTP_REQUIRED') setFactorToken(idToken);
     },
   });
-
+  const close = () => {
+    setFactorToken(null);
+    google.reset();
+  };
   return (
-    <div className="flex flex-col gap-3 lg:gap-4">
-      <div className="flex items-center gap-3.5 text-caption-medium text-ink-400">
-        <span className="h-px flex-1 bg-line-default" />
-        {tr('أو')}
-        <span className="h-px flex-1 bg-line-default" />
-      </div>
-
-      <div className="grid gap-2.5">
-        <Link to="/soon/apple" className={`${provider} bg-ink-900 text-white hover:bg-ink-900/90`}>
-          <AppleLogo />
-          <Continue name="Apple" />
-        </Link>
-        {googleSignInEnabled ? (
-          <GoogleButton
-            onCredential={(idToken) => {
-              google.mutate(idToken);
-            }}
-          />
-        ) : (
-          <Link
-            to="/soon/google"
-            className={`${provider} border border-line-default bg-bg-surface text-ink-900 hover:bg-bg-soft`}
-          >
-            <GoogleLogo />
-            <Continue name="Google" />
-          </Link>
-        )}
-      </div>
-      <ErrorNote message={google.error && !factorToken ? tr(messageFor(google.error)) : null} />
+    <>
+      <GoogleButton onCredential={(idToken) => google.mutate(idToken)} />
+      <ErrorNote message={google.error && !factorToken ? t(messageFor(google.error)) : null} />
       {factorToken && (
-        <Dialog
-          open
-          title={tr('كود التحقق بخطوتين')}
-          onClose={() => {
-            setFactorToken(null);
-            google.reset();
-          }}
-        >
+        <Dialog open title={t('كود التحقق بخطوتين')} onClose={close}>
           <FactorPrompt
-            onBack={() => {
-              setFactorToken(null);
-              google.reset();
-            }}
+            onBack={close}
             onSubmit={async (totp) => complete(await googleLogin({ idToken: factorToken, totp }))}
           />
         </Dialog>
       )}
+    </>
+  );
+}
 
-      <button
-        type="button"
-        onClick={() => onMethod('email')}
-        className="flex h-[52px] items-center justify-center gap-2 rounded-field bg-brand-50 text-body-strong text-brand-600 lg:h-auto lg:justify-start lg:gap-1.5 lg:self-start lg:bg-transparent lg:text-ink-900 lg:hover:underline"
-      >
-        <Mail className="size-[18px] lg:size-4" aria-hidden />
-        <span className="lg:hidden">{tr('كمّل بالإيميل')}</span>
-        <span className="hidden lg:inline">{tr('سجّل بالإيميل بدل كده')}</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => onMethod('password')}
-        className="self-start text-body-strong text-brand-600 hover:underline"
-      >
-        {tr('الدخول بكلمة المرور')}
-      </button>
+/** The quick ways in. One that is not set up on the server or in this build is not shown at all. */
+export function SignInOptions({
+  methods,
+  passwordShown,
+  onMethod,
+}: {
+  methods: SignInMethods | undefined;
+  /** The main form already asks for a password, so a second way to it would only confuse. */
+  passwordShown: boolean;
+  onMethod: (method: CredentialMethod) => void;
+}) {
+  const { t } = useTranslation();
+  const google = googleSignInEnabled && methods?.google === true;
+  const email = methods?.email === true;
+  if (!google && !email && passwordShown) return null;
+
+  return (
+    <div className="flex flex-col gap-3 lg:gap-4">
+      <div className="flex items-center gap-3.5 text-caption-medium text-ink-600">
+        <span className="h-px flex-1 bg-line-default" />
+        {t('أو')}
+        <span className="h-px flex-1 bg-line-default" />
+      </div>
+      {google && <GoogleSignIn />}
+      {email && (
+        <button
+          type="button"
+          onClick={() => onMethod('email')}
+          className="flex h-[52px] items-center justify-center gap-2 rounded-field bg-brand-50 text-body-strong text-brand-600 hover:bg-brand-50/70"
+        >
+          <Mail className="size-[18px]" aria-hidden />
+          {t('كمّل بالإيميل')}
+        </button>
+      )}
+      {!passwordShown && (
+        <button
+          type="button"
+          onClick={() => onMethod('password')}
+          className="self-start text-body-strong text-brand-600 hover:underline"
+        >
+          {t('الدخول بكلمة المرور')}
+        </button>
+      )}
     </div>
   );
 }

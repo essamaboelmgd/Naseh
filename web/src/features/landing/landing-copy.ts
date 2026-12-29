@@ -13,11 +13,7 @@ const english: Record<string, string> = {
   'تقدر تصرف النهارده': 'Available to spend today',
   'خطة ديسمبر': 'December plan',
   'من 600 ج.م': 'of 600 EGP',
-  'عرض المثال': 'Show example',
   'روابط ناصح': 'Naseh links',
-  'منى خ.': 'Mona K.',
-  'أحمد س.': 'Ahmed S.',
-  'كريم م.': 'Karim M.',
   'كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.':
     'All Naseh features are free. Premium is for AI only.',
   'كل مميزات ناصح مجانًا': 'All Naseh features for free',
@@ -42,8 +38,8 @@ const english: Record<string, string> = {
   'افتح القائمة': 'Open menu',
   'فلوسك بتتسجل': 'Your money gets tracked',
   'لوحدها.': 'automatically.',
-  'ادفع زي ما انت متعود. ناصح بيقرا رسايل البنك، يسجّل ويصنّف، ويقولك كل يوم تقدر تصرف كام لحد المرتب الجاي.':
-    'Pay as usual. Naseh reads bank messages with your permission, records and categorizes expenses, and shows your daily spending allowance.',
+  'ادفع زي ما انت متعود. على أندرويد، ناصح بيقرا رسايل البنوك اللي تختارها، يسجّل ويصنّف، ويقولك كل يوم تقدر تصرف كام لحد المرتب الجاي.':
+    'Pay as usual. On Android, Naseh reads messages from the banks you choose, records and categorizes expenses, and shows your daily spending allowance.',
   'أو جرّبه على الويب': 'Or try the web app',
   'ناصح للمصريين': 'Made for Egyptians',
   '3 خطوات، وبعدها خلاص': 'Three simple steps',
@@ -52,8 +48,8 @@ const english: Record<string, string> = {
   'ادفع زي ما انت متعود': 'Pay as usual',
   'بالكارت، إنستاباي، فودافون كاش أو كاش.': 'By card, InstaPay, Vodafone Cash or cash.',
   'ناصح يسجّل ويصنّف': 'Naseh records and categorizes',
-  'يقرا الرسالة على موبايلك بعد إذنك، ويسجّلها في ثانية.':
-    'With your permission, read the message on your phone and record it.',
+  'على أندرويد وبعد إذنك، بيقرا رسالة البنك ويسجّلها في ثانية.':
+    'On Android and with your permission, it reads the bank message and records it.',
   'بنزين · مواصلات · −350 ج.م': 'Fuel · Transport · −350 EGP',
   'اعرف تقدر تصرف كام': 'Know what you can spend',
   'كل يوم رقم واحد واضح لحد المرتب.': 'One clear daily figure until payday.',
@@ -96,15 +92,13 @@ const english: Record<string, string> = {
     'No bank account connection or bank password is needed. You choose what to record.',
   'مفيش باسورد بنك': 'No bank password',
   'عمرنا ما هنطلبه، ولا أي حد من طرفنا.': 'We will never ask for it.',
-  'القراية على موبايلك': 'Read on your phone',
-  'قراءة رسائل البنك بتبدأ بإذنك على الجهاز.':
-    'Bank message reading starts with permission on your device.',
+  'إنت بتختار البنوك': 'You choose the banks',
+  'على أندرويد وبإذنك، بنقرا رسايل البنوك اللي تختارها بس، ومش بنحتفظ بنص الرسالة.':
+    'On Android and with your permission, we read only the banks you choose and do not keep the message text.',
   'رمز وبصمة': 'PIN and biometrics',
   'اقفل التطبيق برمز أو ببصمة جهازك.': 'Lock the app with a PIN or device biometrics.',
   'امسح كل حاجة': 'Delete your account',
   'تقدر تطلب حذف حسابك وبياناتك من الإعدادات.': 'Request account and data deletion in settings.',
-  'الناس بتقول إيه': 'What people say',
-  'أمثلة توضيحية لتجربة الاستخدام.': 'Illustrative examples of the experience.',
   'ابدأ ببلاش': 'Start for free',
   'كل الميزات المتاحة حاليًا مجانية.': 'All currently available features are free.',
   مجاني: 'Free',
@@ -122,8 +116,8 @@ const english: Record<string, string> = {
   'لأ. ناصح مش بيتربط بحسابك في البنك. قراءة رسائل البنك اختيارية وبتحتاج إذنك على أندرويد.':
     'No. Naseh does not connect to your bank account. Reading bank messages is optional and requires permission on Android.',
   'بيشتغل على آيفون؟': 'Does it work on iPhone?',
-  'تقدر تستخدم الويب. توفر نسخة آيفون بيعتمد على نشرها في متجر التطبيقات.':
-    'You can use the web app. iPhone availability depends on App Store publication.',
+  'تقدر تستخدم ناصح من المتصفح على آيفون وتسجّل بإيدك. التسجيل لوحده من رسايل البنك على أندرويد بس.':
+    'You can use Naseh in the iPhone browser and record by hand. Automatic recording from bank messages is on Android only.',
   'هل بياناتي بتتباع لحد؟': 'Is my data sold?',
   'بياناتك المالية بتستخدم لتشغيل الميزات اللي بتختارها. راجع صفحة الخصوصية للتفاصيل.':
     'Your financial data is used to provide the features you choose. See the privacy page for details.',
@@ -140,22 +134,20 @@ const english: Record<string, string> = {
   'الأسعار والخطط': 'Plans',
   'ناصح للويب': 'Naseh on the web',
   الخصوصية: 'Privacy',
+  كلّمنا: 'Contact us',
+  'شاشة ناصح على الموبايل: المتاح للصرف النهارده وعملية اتسجلت من رسالة البنك':
+    'Naseh on a phone: what you can spend today and a transaction recorded from a bank message',
   الشروط: 'Terms',
   '© 2026 ناصح. كل الحقوق محفوظة.': '© 2026 Naseh. All rights reserved.',
   ناصح: 'Naseh',
-  'بيقرأ رسايل البنوك والمحافظ المصرية': 'Reads messages from Egyptian banks and wallets',
+  'على أندرويد، بيقرا رسايل البنوك والمحافظ المصرية':
+    'On Android, reads messages from Egyptian banks and wallets',
   'البنك الأهلي': 'NBE',
   'بنك مصر': 'Banque Misr',
   إنستاباي: 'InstaPay',
   'فودافون كاش': 'Vodafone Cash',
   'أحمد سامي': 'Ahmed Sami',
   'كريم · الجمعية': 'Karim · savings group',
-  'أول مرة أعرف فلوسي بتروح فين من غير ما أقعد أكتب كل حاجة.':
-    'For the first time I can see where my money goes without writing everything down.',
-  'موضوع تقدر تصرف كام النهارده غيّر طريقتي في الصرف.':
-    'The daily spending figure changed how I spend.',
-  'الجمعية والسلف مع صحابي كانت دايمًا لخبطة.':
-    'Tracking loans and savings groups with friends used to be confusing.',
   'طريقة الدفع': 'Billing period',
   شهري: 'Monthly',
   سنوي: 'Yearly',
@@ -176,7 +168,8 @@ const english: Record<string, string> = {
   'كل مميزات المجاني': 'Everything in Free',
   'مش موجود في الخطة دي:': 'Not in this plan:',
   'حسابات وعمليات بلا حدود': 'Unlimited accounts and transactions',
-  'قراءة رسايل البنك والمحفظة تلقائي': 'Automatic bank and wallet message reading',
+  'قراءة رسايل البنك والمحفظة تلقائي على أندرويد':
+    'Automatic bank and wallet message reading on Android',
   'ميزانيات وأهداف وخطة يومية': 'Budgets, goals and a daily plan',
   'العيلة والديون والجمعيات': 'Family, debts and savings groups',
   'دهب وأسهم وشهادات في مكان واحد': 'Gold, stocks and certificates in one place',

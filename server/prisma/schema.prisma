@@ -59,6 +59,8 @@ model User {
   email       String?    @unique
   passwordHash       String?
   phoneVerifiedAt   DateTime?
+  /// Null when the email was typed at sign-up and never proven; it then only names the account for password sign-in.
+  emailVerifiedAt   DateTime?
   totpSecret         String?
   totpEnabledAt      DateTime?
   totpLastStep       BigInt?
@@ -1232,12 +1234,29 @@ model FinancialRequest {
 
 /// People who asked to be told when Naseh opens. Used while WAITLIST_MODE is on.
 model WaitlistEntry {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String   @db.VarChar(80)
-  phone     String   @unique
-  email     String?  @db.VarChar(254)
-  source    String   @db.VarChar(10)
-  createdAt DateTime @default(now())
+  id          String   @id @default(uuid()) @db.Uuid
+  /// Given once at joining and never reused by a later deletion in the middle of the list.
+  position    Int      @unique
+  name        String   @db.VarChar(80)
+  phone       String   @unique
+  email       String?  @unique @db.VarChar(254)
+  governorate String?  @db.VarChar(20)
+  source      String   @db.VarChar(10)
+  utmSource   String?  @db.VarChar(100)
+  utmMedium   String?  @db.VarChar(100)
+  utmCampaign String?  @db.VarChar(100)
+  utmContent  String?  @db.VarChar(100)
+  createdAt   DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// Visits to the public pages, counted per day and campaign. Nothing about the visitor is kept.
+model VisitCount {
+  day      DateTime @db.Date
+  source   String   @db.VarChar(100)
+  campaign String   @db.VarChar(100)
+  count    Int      @default(0)
+
+  @@id([day, source, campaign])
 }

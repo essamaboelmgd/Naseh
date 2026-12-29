@@ -3193,6 +3193,19 @@ export type Dashboard = {
     safeToSpend: SafeToSpend;
 };
 
+export type LaunchStatus = {
+    waitlist: boolean;
+    /**
+     * Whether founding-member places are still open
+     */
+    founderOffer: boolean;
+};
+
+export type PublicVisit = {
+    utmSource?: string;
+    utmCampaign?: string;
+};
+
 export type PublicSplit = {
     title: string;
     occurredAt: string;
@@ -3217,19 +3230,32 @@ export type PublicSplit = {
     }>;
 };
 
-export type LaunchStatus = {
-    waitlist: boolean;
-};
-
 export type WaitlistPosition = {
     position: number;
+    /**
+     * Whether this position gets the founding-member offer
+     */
+    founder: boolean;
+    /**
+     * The number or email was on the list before this request
+     */
+    alreadyJoined: boolean;
 };
 
 export type JoinWaitlist = {
     name: string;
     phone: string;
-    email?: string | '';
+    email: string;
+    governorate: 'cairo' | 'giza' | 'alexandria' | 'qalyubia' | 'dakahlia' | 'sharqia' | 'gharbia' | 'monufia' | 'beheira' | 'kafr_el_sheikh' | 'damietta' | 'port_said' | 'ismailia' | 'suez' | 'fayoum' | 'beni_suef' | 'minya' | 'asyut' | 'sohag' | 'qena' | 'luxor' | 'aswan' | 'red_sea' | 'new_valley' | 'matrouh' | 'north_sinai' | 'south_sinai';
     source: 'web' | 'mobile';
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    utmContent?: string;
+    /**
+     * Hidden from people on the form; anything here marks an automated sign-up
+     */
+    website?: string;
 };
 
 export type AdminOverview = {
@@ -3414,11 +3440,33 @@ export type WaitlistList = {
 
 export type WaitlistEntry = {
     id: string;
+    position: number;
+    founder: boolean;
     name: string;
     phone: string;
     email: string | null;
+    governorate: 'cairo' | 'giza' | 'alexandria' | 'qalyubia' | 'dakahlia' | 'sharqia' | 'gharbia' | 'monufia' | 'beheira' | 'kafr_el_sheikh' | 'damietta' | 'port_said' | 'ismailia' | 'suez' | 'fayoum' | 'beni_suef' | 'minya' | 'asyut' | 'sohag' | 'qena' | 'luxor' | 'aswan' | 'red_sea' | 'new_valley' | 'matrouh' | 'north_sinai' | 'south_sinai' | null;
     source: 'web' | 'mobile';
+    utmSource: string | null;
+    utmMedium: string | null;
+    utmCampaign: string | null;
+    utmContent: string | null;
     createdAt: string;
+};
+
+export type WaitlistSummary = {
+    visits: number;
+    joined: number;
+    sources: Array<{
+        channel: 'web' | 'mobile';
+        /**
+         * Null when the link carried no campaign tags
+         */
+        source: string | null;
+        campaign: string | null;
+        visits: number;
+        joined: number;
+    }>;
 };
 
 export type GetAuthProvidersData = {
@@ -3621,6 +3669,7 @@ export type PostAuthPasswordLoginResponse = PostAuthPasswordLoginResponses[keyof
 export type PostAuthPasswordRegisterData = {
     body?: {
         phone: string;
+        email: string;
         password: string;
     };
     path?: never;
@@ -8838,6 +8887,56 @@ export type GetDashboardResponses = {
 
 export type GetDashboardResponse = GetDashboardResponses[keyof GetDashboardResponses];
 
+export type GetPublicLaunchData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/public/launch';
+};
+
+export type GetPublicLaunchErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetPublicLaunchError = GetPublicLaunchErrors[keyof GetPublicLaunchErrors];
+
+export type GetPublicLaunchResponses = {
+    /**
+     * Success
+     */
+    200: LaunchStatus;
+};
+
+export type GetPublicLaunchResponse = GetPublicLaunchResponses[keyof GetPublicLaunchResponses];
+
+export type PostPublicVisitData = {
+    body?: PublicVisit;
+    path?: never;
+    query?: never;
+    url: '/v1/public/visit';
+};
+
+export type PostPublicVisitErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostPublicVisitError = PostPublicVisitErrors[keyof PostPublicVisitErrors];
+
+export type PostPublicVisitResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type PostPublicVisitResponse = PostPublicVisitResponses[keyof PostPublicVisitResponses];
+
 export type GetPublicSplitsByTokenData = {
     body?: never;
     path: {
@@ -8892,31 +8991,6 @@ export type PostPublicSplitsByTokenParticipantsByIdClaimResponses = {
 };
 
 export type PostPublicSplitsByTokenParticipantsByIdClaimResponse = PostPublicSplitsByTokenParticipantsByIdClaimResponses[keyof PostPublicSplitsByTokenParticipantsByIdClaimResponses];
-
-export type GetPublicLaunchData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/v1/public/launch';
-};
-
-export type GetPublicLaunchErrors = {
-    /**
-     * Error
-     */
-    default: ErrorResponse;
-};
-
-export type GetPublicLaunchError = GetPublicLaunchErrors[keyof GetPublicLaunchErrors];
-
-export type GetPublicLaunchResponses = {
-    /**
-     * Success
-     */
-    200: LaunchStatus;
-};
-
-export type GetPublicLaunchResponse = GetPublicLaunchResponses[keyof GetPublicLaunchResponses];
 
 export type PostWaitlistData = {
     body?: JoinWaitlist;
@@ -9300,3 +9374,55 @@ export type GetAdminWaitlistResponses = {
 };
 
 export type GetAdminWaitlistResponse = GetAdminWaitlistResponses[keyof GetAdminWaitlistResponses];
+
+export type GetAdminWaitlistSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/waitlist/summary';
+};
+
+export type GetAdminWaitlistSummaryErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminWaitlistSummaryError = GetAdminWaitlistSummaryErrors[keyof GetAdminWaitlistSummaryErrors];
+
+export type GetAdminWaitlistSummaryResponses = {
+    /**
+     * Success
+     */
+    200: WaitlistSummary;
+};
+
+export type GetAdminWaitlistSummaryResponse = GetAdminWaitlistSummaryResponses[keyof GetAdminWaitlistSummaryResponses];
+
+export type DeleteAdminWaitlistByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/waitlist/{id}';
+};
+
+export type DeleteAdminWaitlistByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAdminWaitlistByIdError = DeleteAdminWaitlistByIdErrors[keyof DeleteAdminWaitlistByIdErrors];
+
+export type DeleteAdminWaitlistByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteAdminWaitlistByIdResponse = DeleteAdminWaitlistByIdResponses[keyof DeleteAdminWaitlistByIdResponses];

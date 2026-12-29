@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/naseh_palette.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/form_page.dart';
 import '../data/auth_models.dart';
 
 const _phoneDigits = 11;
@@ -102,21 +103,8 @@ class PhoneNumberField extends StatelessWidget {
           LengthLimitingTextInputFormatter(_phoneDigits),
         ],
         style: NasehTextStyles.h3.copyWith(letterSpacing: 1),
-        decoration: InputDecoration(
+        decoration: pageFieldDecoration(context).copyWith(
           hintText: '010 1234 5678',
-          filled: true,
-          fillColor: palette.surface,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: palette.line),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(
-              color: NasehColors.brand500,
-              width: 1.5,
-            ),
-          ),
           prefixIcon: Container(
             margin: const EdgeInsets.all(8),
             padding: const EdgeInsets.symmetric(horizontal: 10),

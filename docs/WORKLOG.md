@@ -1,5 +1,19 @@
 # Naseh work log
 
+## 2026-12-29 · Claude · Waitlist for the ads, sign-in with phone and email, sidebar, SEO, app 0.1.12
+
+Owner request: the 21-item waitlist list except the new domain, the daily backup and the share image; sign-in and sign-up with phone, email and password; quick sign-in hidden until it is set up; everything from the account menu in the sidebar with sign-out beside the name; contact email `getnaseh@gmail.com`; full page metadata and a sitemap.
+
+- **Waitlist.** Name, Egyptian mobile (010/011/012/015), email and one of the 27 governorates are required. The same number or the same email returns the first position with `alreadyJoined`. Positions are stored and assigned under an advisory lock. The first 500 are founding members; the offer above the form disappears when they are gone. A hidden field and the rate limit stop simple bots. A confirmation email is sent when SMTP is configured.
+- **Campaigns.** `utm_source`, `utm_medium`, `utm_campaign` and `utm_content` are kept in the browser for 30 days and saved with the entry. Visits are counted per day, source and campaign with no visitor identity. The admin page shows visits and sign-ups per campaign, the new columns, CSV export of all of it and a delete action (audited without personal data).
+- **Pixels.** Meta and TikTok load on the public pages only, only when `VITE_META_PIXEL_ID` / `VITE_TIKTOK_PIXEL_ID` is set and the visitor agrees. The privacy page gains a section when one is set.
+- **Sign-in.** Phone or email with a password; a new account needs all three. The typed email is unconfirmed (`User.emailVerifiedAt`): Google or an email code for that address does not open the account, and whoever proves the address can take it. Google shows only when the server and the build both have client IDs; Apple is hidden because the server has no support for it.
+- **Web.** The account menu is gone: its links are a sidebar group and sign-out sits beside the name. The invented reviews and stars are removed. Every mention of recording from bank messages says Android.
+- **SEO.** Title, description, canonical link, Open Graph and JSON-LD per public page, written into the prerendered HTML (now also `/waitlist`), plus `sitemap.xml` and `robots.txt`. Private pages are `noindex`. The share image is the app icon for now.
+- **App 0.1.12+12.** The same waitlist and sign-in rules. Apps up to 0.1.11 cannot join the waitlist after this server release because they do not send a governorate.
+- **Migration** `20261229000000_waitlist_sources`: adds columns and `VisitCount`, numbers existing entries by date. Existing user emails are marked confirmed, since all came from a code or Google.
+- **Verification.** Server: 706 tests ran, 705 passed; the failing one gave an account an unconfirmed email in its setup, was corrected, and its file then passed (8). Web: 311 component tests, type check and lint clean. Playwright, 66 tests at 390 / 768 / 1440: 63 passed; the other three were one new sidebar test expecting the wrong page after sign-out, corrected and passed at all three sizes. Flutter: analyzer clean, 625 tests passed. Not checked: real phones and in-app browsers, real confirmation emails (SMTP is not configured), pixels (no IDs yet) and Google sign-in (no client IDs).
+
 ## 2026-12-29 · Claude · Sign-in stays open in waitlist mode, app 0.1.11
 
 Owner request: with waitlist mode on, people with an account sign in as usual; only creating an account goes to the waitlist. This replaces the 2026-12-23 decision to hide sign-in. The owner also sent a 21-item list for the waitlist before the first video; it was reviewed against the code and nothing in it was changed.

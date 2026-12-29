@@ -11,6 +11,7 @@ type Copy = {
   language: string;
   contactTitle: string;
   contactNotice: string;
+  adSection: Section;
   pages: Record<PublicInfoKind, PageCopy>;
 };
 
@@ -21,9 +22,15 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
     signIn: 'تسجيل الدخول',
     navigation: 'صفحات المعلومات',
     language: 'اللغة',
-    contactTitle: 'التواصل مع صاحب الخدمة',
-    contactNotice:
-      'بيانات التواصل الرسمية لم تُضف بعد. يحدد صاحب الخدمة وسيلة التواصل هنا قبل النشر.',
+    contactTitle: 'التواصل معنا',
+    contactNotice: 'لأي سؤال أو طلب يخص بياناتك، راسلنا على:',
+    adSection: {
+      title: 'قياس الإعلانات',
+      paragraphs: [
+        'إذا وافقت، نستخدم أداتي القياس من ميتا وتيك توك في صفحات الموقع العامة لمعرفة الإعلان الذي جاء بالزوار. يصلهما أنك فتحت الصفحة أو سجلت في قائمة الانتظار، ومعلومات متصفحك المعتادة مثل عنوان الإنترنت ونوع الجهاز. لا نرسل اسمك أو رقمك أو بريدك أو أي بيانات مالية إليهما.',
+        'لا تُحمّل أي أداة منهما قبل موافقتك، ويمكنك تغيير اختيارك بمسح بيانات الموقع من متصفحك.',
+      ],
+    },
     pages: {
       privacy: {
         title: 'سياسة الخصوصية',
@@ -58,6 +65,14 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
             ],
           },
           {
+            title: 'قائمة الانتظار وزيارات الموقع',
+            paragraphs: [
+              'عند التسجيل في قائمة الانتظار نحفظ اسمك ورقم موبايلك وبريدك ومحافظتك ووقت التسجيل وترتيبك، والمصدر المكتوب في الرابط الذي جئت منه مثل اسم الإعلان. نستخدمها لإبلاغك بالافتتاح وتفعيل عرض الأعضاء المؤسسين ومعرفة الإعلانات المفيدة، ولا نبيعها.',
+              'نعدّ زيارات الموقع كأرقام مجمعة لكل يوم ومصدر، دون تسجيل هوية الزائر. ويحفظ متصفحك مصدر الرابط حتى 30 يومًا ليُرسل مع تسجيلك إن سجلت.',
+              'لحذف بياناتك من قائمة الانتظار، راسلنا على getnaseh@gmail.com من البريد الذي سجلت به واذكر رقمك.',
+            ],
+          },
+          {
             title: 'التصدير وحذف الحساب',
             paragraphs: [
               'من الإعدادات يمكنك تصدير عملياتك بصيغة CSV أو Excel وفق حدود الخطة. يتطلب حذف الحساب تسجيل دخول حديثًا ويزيل بيانات الحساب المرتبطة به. قد تبقى سجلات تدقيق بعد إزالة هوية صاحب الإجراء منها.',
@@ -83,6 +98,12 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
             ],
           },
           {
+            title: 'عرض الأعضاء المؤسسين',
+            paragraphs: [
+              'أول 500 شخص يسجلون في قائمة الانتظار يحصلون على 3 شهور من خطة بريميوم مجانًا، ثم خصم 50% على سعرها. العرض لشخص واحد لكل رقم موبايل وبريد، ويُفعّل بعد الافتتاح على الحساب المنشأ بنفس الرقم أو البريد.',
+            ],
+          },
+          {
             title: 'الاستخدام المسؤول',
             paragraphs: [
               'لا تستخدم الخدمة للوصول إلى حسابات الآخرين دون إذن أو لإرسال محتوى يضر بالخدمة أو بمستخدميها. راجع سياسة الخصوصية لمعرفة كيفية معالجة بياناتك.',
@@ -97,7 +118,7 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
           {
             title: 'تسجيل الدخول',
             paragraphs: [
-              'افتح صفحة تسجيل الدخول وأدخل رقم موبايلك، ثم استخدم رمز التحقق الذي يصلك. لو احتجت رمزًا جديدًا، انتظر وقت إعادة الإرسال الظاهر في الصفحة.',
+              'افتح صفحة تسجيل الدخول وأدخل رقم موبايلك أو بريدك مع كلمة المرور. لإنشاء حساب جديد تحتاج رقم موبايل مصريًا وبريدًا وكلمة مرور من 10 أحرف على الأقل.',
             ],
           },
           {
@@ -142,9 +163,15 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
     signIn: 'Sign in',
     navigation: 'Information pages',
     language: 'Language',
-    contactTitle: 'Contact the service owner',
-    contactNotice:
-      'Official contact details have not been added yet. The service owner must provide a contact method here before publication.',
+    contactTitle: 'Contact us',
+    contactNotice: 'For any question or request about your data, email us at:',
+    adSection: {
+      title: 'Ad measurement',
+      paragraphs: [
+        'If you agree, we use measurement tools from Meta and TikTok on the public pages to learn which ad brought visitors. They receive that you opened the page or joined the waitlist, and the usual browser information such as IP address and device type. We do not send them your name, number, email or any financial data.',
+        'Neither tool loads before you agree. You can change your choice by clearing the site data in your browser.',
+      ],
+    },
     pages: {
       privacy: {
         title: 'Privacy policy',
@@ -180,6 +207,14 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
             ],
           },
           {
+            title: 'Waitlist and site visits',
+            paragraphs: [
+              'When you join the waitlist we keep your name, mobile number, email, governorate, the time you joined and your position, plus the source written in the link that brought you, such as the ad name. We use them to tell you about the opening, apply the founding-member offer and learn which ads help. We do not sell them.',
+              'We count site visits as daily totals per source, without recording who visited. Your browser keeps the link source for up to 30 days so it can be sent if you join.',
+              'To delete your waitlist details, email getnaseh@gmail.com from the address you joined with and mention your number.',
+            ],
+          },
+          {
             title: 'Export and account deletion',
             paragraphs: [
               'In settings you can export transactions as CSV or Excel within your plan limits. Account deletion requires a recent sign-in and removes associated account data. Audit records may remain with the actor removed.',
@@ -205,6 +240,12 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
             ],
           },
           {
+            title: 'Founding-member offer',
+            paragraphs: [
+              'The first 500 people to join the waitlist get 3 months of the Premium plan free, then 50% off its price. The offer is for one person per mobile number and email, and is applied after opening to the account created with the same number or email.',
+            ],
+          },
+          {
             title: 'Responsible use',
             paragraphs: [
               'Do not access other people’s accounts without permission or send content that harms the service or its users. See the privacy policy for information about data processing.',
@@ -219,7 +260,7 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
           {
             title: 'Signing in',
             paragraphs: [
-              'Open the sign-in page, enter your mobile number and use the verification code you receive. If you need a new code, wait for the resend timer shown on the page.',
+              'Open the sign-in page and enter your mobile number or email with your password. A new account needs an Egyptian mobile number, an email and a password of at least 10 characters.',
             ],
           },
           {

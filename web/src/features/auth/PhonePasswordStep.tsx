@@ -3,39 +3,159 @@ import { useState, type SubmitEvent } from 'react';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
-import { messageFor } from '@/lib/api/client';
+import { isEgyptianMobile, isEmail } from '@/lib/contact-validation';
+import { ApiError, messageFor } from '@/lib/api/client';
 import { useTranslation } from '@/lib/i18n/useTranslation';
-import { passwordLogin, registerWithPhone } from './auth-methods-api';
+import { passwordLogin, registerWithPassword } from './auth-methods-api';
+import { FactorPrompt } from './FactorPrompt';
 import { useCompleteSignIn } from './use-complete-sign-in';
 
 const MIN_PASSWORD_LENGTH = 10;
 
-/** Phone sign-in while SMS codes are off: the number and a password, to sign in or to create the account. */
-export function PhonePasswordStep({ newAccounts = true }: { newAccounts?: boolean }) {
+const needsFactor = (error: unknown) => error instanceof ApiError && error.code === 'TOTP_REQUIRED';
+
+function SignInForm() {
   const { t } = useTranslation();
   const complete = useCompleteSignIn();
-  const [creating, setCreating] = useState(false);
-  const [phone, setPhone] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const submit = useMutation({
-    mutationFn: async () =>
-      complete(
-        creating
-          ? await registerWithPhone(phone.trim(), password)
-          : await passwordLogin({ identifier: phone.trim(), password }),
-      ),
+  const credentials = { identifier: identifier.trim(), password };
+  const login = useMutation({
+    mutationFn: async () => complete(await passwordLogin(credentials)),
   });
-  const ready =
-    phone.trim().length >= 10 &&
-    (creating ? password.length >= MIN_PASSWORD_LENGTH : password.length > 0);
 
-  const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    submit.mutate();
-  };
+  if (needsFactor(login.error))
+    return (
+      <FactorPrompt
+        onBack={() => login.reset()}
+        onSubmit={async (totp) => complete(await passwordLogin({ ...credentials, totp }))}
+      />
+    );
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+    <form
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        login.mutate();
+      }}
+      className="flex flex-col gap-4"
+      noValidate
+    >
+      <Input
+        label={t('رقم الموبايل أو الإيميل')}
+        name="username"
+        dir="ltr"
+        autoComplete="username"
+        autoCapitalize="none"
+        spellCheck={false}
+        value={identifier}
+        onChange={(event) => setIdentifier(event.target.value)}
+        required
+      />
+      <Input
+        label={t('كلمة المرور')}
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        required
+      />
+      <ErrorNote message={login.error ? t(messageFor(login.error)) : null} />
+      <Button
+        type="submit"
+        variant="brand"
+        size="lg"
+        block
+        loading={login.isPending}
+        disabled={!credentials.identifier || !password || login.isPending}
+      >
+        {t('ادخل')}
+      </Button>
+    </form>
+  );
+}
+
+function CreateAccountForm() {
+  const { t } = useTranslation();
+  const complete = useCompleteSignIn();
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [checked, setChecked] = useState(false);
+  const register = useMutation({
+    mutationFn: async () =>
+      complete(await registerWithPassword({ phone: phone.trim(), email: email.trim(), password })),
+  });
+  const phoneOk = isEgyptianMobile(phone);
+  const emailOk = isEmail(email);
+  const passwordOk = password.length >= MIN_PASSWORD_LENGTH;
+  const problem = (ok: boolean, message: string) => (checked && !ok ? t(message) : undefined);
+
+  return (
+    <form
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setChecked(true);
+        if (phoneOk && emailOk && passwordOk) register.mutate();
+      }}
+      className="flex flex-col gap-4"
+      noValidate
+    >
+      <Input
+        label={t('رقم الموبايل')}
+        name="phone"
+        type="tel"
+        inputMode="tel"
+        dir="ltr"
+        autoComplete="tel-national"
+        placeholder="010 1234 5678"
+        value={phone}
+        onChange={(event) => setPhone(event.target.value)}
+        error={problem(
+          phoneOk,
+          'اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.',
+        )}
+        required
+      />
+      <Input
+        label={t('الإيميل')}
+        name="email"
+        type="email"
+        inputMode="email"
+        dir="ltr"
+        autoComplete="email"
+        placeholder="name@gmail.com"
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        error={problem(emailOk, 'اكتب إيميل صحيح، زي name@gmail.com.')}
+        required
+      />
+      <Input
+        label={t('كلمة المرور')}
+        name="new-password"
+        type="password"
+        autoComplete="new-password"
+        hint={t('10 حروف أو أرقام على الأقل.')}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        error={problem(passwordOk, '10 حروف أو أرقام على الأقل.')}
+        required
+      />
+      <ErrorNote message={register.error ? t(messageFor(register.error)) : null} />
+      <Button type="submit" variant="brand" size="lg" block loading={register.isPending}>
+        {t('اعمل الحساب')}
+      </Button>
+    </form>
+  );
+}
+
+/** Sign-in by phone or email with a password, and sign-up with all three while SMS codes are off. */
+export function PhonePasswordStep({ newAccounts = true }: { newAccounts?: boolean }) {
+  const { t } = useTranslation();
+  const [creating, setCreating] = useState(false);
+  return (
+    <div className="flex flex-col gap-4">
       {newAccounts && (
         <div role="group" className="grid grid-cols-2 gap-1 rounded-field bg-bg-soft p-1">
           {[false, true].map((mode) => (
@@ -43,10 +163,7 @@ export function PhonePasswordStep({ newAccounts = true }: { newAccounts?: boolea
               key={String(mode)}
               type="button"
               aria-pressed={creating === mode}
-              onClick={() => {
-                setCreating(mode);
-                submit.reset();
-              }}
+              onClick={() => setCreating(mode)}
               className={`h-10 rounded-field text-body-strong ${creating === mode ? 'bg-bg-surface text-ink-900' : 'text-ink-600'}`}
             >
               {t(mode ? 'حساب جديد' : 'عندي حساب')}
@@ -54,42 +171,7 @@ export function PhonePasswordStep({ newAccounts = true }: { newAccounts?: boolea
           ))}
         </div>
       )}
-      <Input
-        label={t('رقم الموبايل')}
-        type="tel"
-        inputMode="tel"
-        dir="ltr"
-        autoComplete="username"
-        placeholder="010 1234 5678"
-        icon={
-          <span dir="ltr" className="text-caption-medium text-ink-600">
-            +20
-          </span>
-        }
-        value={phone}
-        onChange={(event) => setPhone(event.target.value)}
-        required
-      />
-      <Input
-        label={t('كلمة المرور')}
-        type="password"
-        autoComplete={creating ? 'new-password' : 'current-password'}
-        hint={creating ? t('10 حروف أو أرقام على الأقل.') : undefined}
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        required
-      />
-      <ErrorNote message={submit.error ? t(messageFor(submit.error)) : null} />
-      <Button
-        type="submit"
-        variant="brand"
-        size="lg"
-        block
-        loading={submit.isPending}
-        disabled={!ready || submit.isPending}
-      >
-        {t(creating ? 'اعمل الحساب' : 'ادخل')}
-      </Button>
-    </form>
+      {creating ? <CreateAccountForm /> : <SignInForm />}
+    </div>
   );
 }

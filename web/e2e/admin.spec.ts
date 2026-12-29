@@ -56,6 +56,11 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
   await page.getByRole('link', { name: 'السجل' }).first().click();
   await expect(page.getByText('تعديل مستخدم').first()).toBeVisible();
 
+  await page.goto('/admin/waitlist');
+  await expect(page.getByRole('heading', { name: 'الناس جاية منين' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await snapshot(page, 'admin-waitlist', info.project.name);
+
   await page.goto('/admin/prices');
   await expect(page.getByRole('heading', { name: 'أسعار الأصول', level: 1 })).toBeVisible();
   await page.getByLabel('نوع الأصل').selectOption('STOCK');
@@ -73,4 +78,3 @@ test('regular users cannot open the admin console', async ({ page }, info) => {
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/$/);
 });
-

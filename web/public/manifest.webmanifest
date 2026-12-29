@@ -1,6 +1,8 @@
 {
   "name": "ناصح",
   "short_name": "ناصح",
+  "description": "مصاريفك وميزانياتك وأهدافك في مكان واحد، وكل يوم تعرف تقدر تصرف كام.",
+  "categories": ["finance"],
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",

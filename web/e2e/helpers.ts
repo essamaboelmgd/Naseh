@@ -67,20 +67,16 @@ export async function snapshot(page: Page, name: string, projectName: string) {
 export async function openSecondary(page: Page, name: string) {
   const menu = page.getByRole('button', { name: 'القائمة', exact: true });
   if (await menu.isVisible()) await menu.click();
-  const scope = await menu.isVisible() ? page.getByRole('dialog', { name: 'القائمة الرئيسية' }) : page;
+  const scope = (await menu.isVisible())
+    ? page.getByRole('dialog', { name: 'القائمة الرئيسية' })
+    : page;
   const nav = scope.getByRole('navigation', { name: 'القائمة الرئيسية' });
   const link = nav.getByRole('link', { name, exact: true });
   if (await link.count()) {
     await link.click();
     return;
   }
-  const footerLink = scope.getByRole('link', { name, exact: true });
-  if (await footerLink.count()) {
-    await footerLink.first().click();
-    return;
-  }
-  await scope.getByRole('button', { name: 'حسابك' }).click();
-  await scope.getByRole('link', { name, exact: true }).click();
+  await scope.getByRole('link', { name, exact: true }).first().click();
 }
 
 /** Walks the three setup steps, skipping the accounts and the salary day. */

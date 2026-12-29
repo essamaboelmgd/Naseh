@@ -9,6 +9,7 @@ vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/client')>()),
   getPublicLaunch: vi.fn(),
   postWaitlist: vi.fn(),
+  postPublicVisit: vi.fn(() => Promise.resolve({})),
   getPlans: vi.fn(),
 }));
 
@@ -62,6 +63,17 @@ describe('landing page', () => {
     expect(screen.getAllByRole('link', { name: /Google Play/ }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: 'انضم لقايمة الانتظار' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('رقم الموبايل')).not.toBeInTheDocument();
+  });
+
+  it('makes no invented claims and limits message reading to Android', () => {
+    show(false);
+    expect(screen.queryByText(/★/)).not.toBeInTheDocument();
+    expect(screen.queryByText('الناس بتقول إيه')).not.toBeInTheDocument();
+    expect(screen.getAllByText(/على أندرويد/).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getByRole('link', { name: 'كلّمنا' })).toHaveAttribute(
+      'href',
+      'mailto:getnaseh@gmail.com',
+    );
   });
 
   it('switches the landing page to English and back', () => {

@@ -8,12 +8,13 @@ import { WaitlistRoute } from './WaitlistPage';
 vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/client')>()),
   getPublicLaunch: vi.fn(),
+  postPublicVisit: vi.fn(() => Promise.resolve({})),
 }));
 
 const reply = (data: unknown) => Promise.resolve({ data, response: new Response() }) as never;
 
-function show(waitlist: boolean) {
-  vi.mocked(api.getPublicLaunch).mockReturnValue(reply({ waitlist }));
+function show(waitlist: boolean, founderOffer = true) {
+  vi.mocked(api.getPublicLaunch).mockReturnValue(reply({ waitlist, founderOffer }));
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -36,6 +37,29 @@ describe('waitlist page', () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText('الاسم')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /عندك حساب/ })).toHaveAttribute('href', '/signin');
+    expect(
+      await screen.findByText('أول 500 يسجلوا: 3 شهور بريميوم مجانًا + خصم 50% بعدها'),
+    ).toBeInTheDocument();
+  });
+
+  it('drops the offer once the 500 places are gone', async () => {
+    show(true, false);
+    await vi.waitFor(() => expect(api.getPublicLaunch).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByLabelText('الاسم')).toBeInTheDocument();
+    expect(screen.queryByText(/أول 500 يسجلوا/)).not.toBeInTheDocument();
+  });
+
+  it('still takes sign-ups when the launch check fails', async () => {
+    vi.mocked(api.getPublicLaunch).mockRejectedValue(new Error('offline'));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/waitlist']}>
+          <WaitlistRoute />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByLabelText('الاسم')).toBeInTheDocument();
   });
 
   it('sends visitors to sign-in once waitlist mode is off', async () => {

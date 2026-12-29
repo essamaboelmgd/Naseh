@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/validation/email.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../waitlist/application/launch_provider.dart';
@@ -13,9 +14,9 @@ import 'phone_sign_in.dart';
 
 const minPasswordLength = 10;
 
-/// Phone sign-in while SMS codes are off: the number and a password, either to
-/// sign in or to create the account. In waitlist mode it only signs in, and
-/// people without an account are offered the waitlist.
+/// Sign-in while SMS codes are off: the number or email with a password. A new
+/// account needs all three. In waitlist mode it only signs in, and people
+/// without an account are offered the waitlist.
 class PhonePasswordForm extends ConsumerStatefulWidget {
   const PhonePasswordForm({super.key, this.enabled = true, this.onBusy});
 
@@ -27,33 +28,48 @@ class PhonePasswordForm extends ConsumerStatefulWidget {
 }
 
 class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
+  final _identifier = TextEditingController();
   final _phone = TextEditingController();
+  final _email = TextEditingController();
   final _password = TextEditingController();
   bool _creating = false;
   bool _busy = false;
   String? _error;
 
+  List<TextEditingController> get _fields => [
+    _identifier,
+    _phone,
+    _email,
+    _password,
+  ];
+
   @override
   void initState() {
     super.initState();
-    _phone.addListener(_refresh);
-    _password.addListener(_refresh);
+    for (final field in _fields) {
+      field.addListener(_refresh);
+    }
   }
 
   @override
   void dispose() {
-    _phone.dispose();
-    _password.dispose();
+    for (final field in _fields) {
+      field.dispose();
+    }
     super.dispose();
   }
 
   void _refresh() => setState(() {});
 
-  bool get _ready =>
-      isValidPhoneInput(_phone.text) &&
-      (_creating
-          ? _password.text.length >= minPasswordLength
-          : _password.text.isNotEmpty);
+  bool get _ready => _creating
+      ? isValidPhoneInput(_phone.text) &&
+            isValidEmailInput(_email.text) &&
+            _password.text.length >= minPasswordLength
+      : _identifier.text.trim().isNotEmpty && _password.text.isNotEmpty;
+
+  /// The number for the waitlist form, when that is what was typed here.
+  String get _typedPhone =>
+      isValidPhoneInput(_identifier.text) ? _identifier.text.trim() : '';
 
   void _setBusy(bool busy) {
     if (mounted) setState(() => _busy = busy);
@@ -65,20 +81,24 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
     _setBusy(true);
     setState(() => _error = null);
     final session = ref.read(sessionProvider.notifier);
-    final phone = _phone.text.trim();
+    final identifier = _identifier.text.trim();
     final password = _password.text;
     try {
       if (_creating) {
-        await session.registerWithPassword(phone, password);
+        await session.registerWithPassword(
+          phone: _phone.text.trim(),
+          email: _email.text.trim(),
+          password: password,
+        );
         return;
       }
       try {
-        await session.passwordLogin(phone, password);
+        await session.passwordLogin(identifier, password);
       } on ApiException catch (error) {
         if (error.code != 'TOTP_REQUIRED' || !mounted) rethrow;
         final factor = await showAuthenticatorCode(context);
         if (factor != null && mounted) {
-          await session.passwordLogin(phone, password, totp: factor);
+          await session.passwordLogin(identifier, password, totp: factor);
         }
       }
     } on ApiException catch (error) {
@@ -118,12 +138,40 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
           ),
           const SizedBox(height: 20),
         ],
-        const FieldLabel('رقم الموبايل'),
-        PhoneNumberField(
-          controller: _phone,
-          enabled: enabled,
-          onSubmitted: () {},
-        ),
+        if (creating) ...[
+          const FieldLabel('رقم الموبايل'),
+          PhoneNumberField(
+            controller: _phone,
+            enabled: enabled,
+            onSubmitted: () {},
+          ),
+          const SizedBox(height: 16),
+          const FieldLabel('الإيميل'),
+          TextField(
+            key: const Key('email-field'),
+            controller: _email,
+            enabled: enabled,
+            keyboardType: TextInputType.emailAddress,
+            textDirection: TextDirection.ltr,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
+            decoration: pageFieldDecoration(context),
+          ),
+        ] else ...[
+          const FieldLabel('رقم الموبايل أو الإيميل'),
+          TextField(
+            key: const Key('identifier-field'),
+            controller: _identifier,
+            enabled: enabled,
+            keyboardType: TextInputType.emailAddress,
+            textDirection: TextDirection.ltr,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.username],
+            decoration: pageFieldDecoration(context),
+          ),
+        ],
         const SizedBox(height: 16),
         const FieldLabel('كلمة السر'),
         TextField(
@@ -140,7 +188,7 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
             creating ? AutofillHints.newPassword : AutofillHints.password,
           ],
           onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
+          decoration: pageFieldDecoration(context).copyWith(
             counterText: '',
             helperText: creating
                 ? nasehTranslate(context, '10 حروف أو أرقام على الأقل.')
@@ -166,7 +214,7 @@ class _PhonePasswordFormState extends ConsumerState<PhonePasswordForm> {
             label: 'انضم لقايمة الانتظار',
             variant: NasehButtonVariant.soft,
             onPressed: enabled
-                ? () => context.push('/waitlist', extra: _phone.text.trim())
+                ? () => context.push('/waitlist', extra: _typedPhone)
                 : null,
           ),
         ],

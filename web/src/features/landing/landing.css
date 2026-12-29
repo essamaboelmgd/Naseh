@@ -412,13 +412,6 @@
 .landing-security-grid p {
   font-size: 14px;
 }
-.landing-stars {
-  color: #f5a623;
-  letter-spacing: 2px;
-}
-.landing-review-dots {
-  display: none;
-}
 .landing-faq {
   background: var(--land-card);
   padding-block: 90px;
@@ -631,24 +624,6 @@
   }
   .landing-grid-three > .landing-tile:first-child .landing-example {
     display: none;
-  }
-  .landing-reviews > article:not([data-selected='true']) {
-    display: none;
-  }
-  .landing-review-dots {
-    display: flex;
-    gap: 8px;
-    margin-top: 20px;
-  }
-  .landing-review-dots button {
-    width: 9px;
-    height: 9px;
-    background: #dce2df;
-    border-radius: 20px;
-  }
-  .landing-review-dots button[aria-pressed='true'] {
-    width: 23px;
-    background: var(--land-ink);
   }
   .landing-final-wrap {
     padding-block: 35px;

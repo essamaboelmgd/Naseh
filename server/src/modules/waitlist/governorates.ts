@@ -1,0 +1,32 @@
+/** Codes for Egypt's 27 governorates. Clients own the Arabic and English names. */
+export const GOVERNORATES = [
+  'cairo',
+  'giza',
+  'alexandria',
+  'qalyubia',
+  'dakahlia',
+  'sharqia',
+  'gharbia',
+  'monufia',
+  'beheira',
+  'kafr_el_sheikh',
+  'damietta',
+  'port_said',
+  'ismailia',
+  'suez',
+  'fayoum',
+  'beni_suef',
+  'minya',
+  'asyut',
+  'sohag',
+  'qena',
+  'luxor',
+  'aswan',
+  'red_sea',
+  'new_valley',
+  'matrouh',
+  'north_sinai',
+  'south_sinai',
+] as const;
+
+export type Governorate = (typeof GOVERNORATES)[number];

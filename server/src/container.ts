@@ -1,6 +1,7 @@
 import { transactionScope } from './lib/transaction-scope.js';
 import { financialRequests } from './lib/financial-requests.js';
 import { currencyWriteGuard } from './lib/currency-write-guard.js';
+import { createVisitsService } from './modules/waitlist/visits.service.js';
 import { createWaitlistService } from './modules/waitlist/waitlist.service.js';
 import { createCaptureService } from './modules/capture/capture.service.js';
 import { createAssistantService } from './modules/assistant/assistant.service.js';
@@ -24,7 +25,7 @@ import { createAdminService } from './modules/admin/admin.service.js';
 import { createBudgetService } from './modules/budgets/budgets.service.js';
 import { createAuthService } from './modules/auth/auth.service.js';
 import { createCredentialsService } from './modules/auth/credentials.js';
-import { createAuthMail } from './modules/auth/mail.js';
+import { createAuthMail, type AuthMail } from './modules/auth/mail.js';
 import { createGoogleVerifier, type IdTokenVerifier } from './modules/auth/google.js';
 import { createOtpService } from './modules/auth/otp.js';
 import { createSessionStore } from './modules/auth/sessions.js';
@@ -53,7 +54,7 @@ import { createUserService } from './modules/users/users.service.js';
 
 export interface Overrides {
   sms?: SmsSender;
-  mail?: ReturnType<typeof createAuthMail>;
+  mail?: AuthMail;
   google?: IdTokenVerifier;
   assistant?: AssistantProvider;
   media?: MediaReader;
@@ -122,6 +123,8 @@ export function createContainer(
 
   const notifications = createNotificationService(db, budgets);
   const organizer = createOrganizerService(db, plan);
+  const mail = overrides.mail ?? createAuthMail(env);
+
   return {
     organizer,
     dailyReview: createDailyReviewService(db),
@@ -142,11 +145,12 @@ export function createContainer(
       tokens,
       google,
       credentials: createCredentialsService(db, env.TOTP_ENCRYPTION_KEY),
-      mail: overrides.mail ?? createAuthMail(env),
+      mail,
       demoEnabled: Boolean(env.DEMO_OTP_CODE),
       waitlistMode: env.WAITLIST_MODE,
     }),
-    waitlist: createWaitlistService(db, env.WAITLIST_MODE),
+    waitlist: createWaitlistService({ db, mail, logger, waitlistMode: env.WAITLIST_MODE }),
+    visits: createVisitsService(db),
     users: createUserService(db, subscriptions),
     subscriptions,
     accounts,

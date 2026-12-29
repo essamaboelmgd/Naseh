@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Download } from 'lucide-react';
+import { Crown, Download, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote, PageError } from '@/components/ui/Alert';
@@ -9,7 +9,10 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { getAdminWaitlist, messageFor, unwrap, type WaitlistEntry } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { GOVERNORATES } from '@/features/waitlist/governorates';
+import { RemoveWaitlistEntry } from './RemoveWaitlistEntry';
 import { waitlistCsv } from './waitlist-csv';
+import { WaitlistSummaryCard } from './WaitlistSummaryCard';
 
 const PAGE_SIZE = 25;
 const EXPORT_PAGE_SIZE = 100;
@@ -40,8 +43,9 @@ export function WaitlistAdminPage() {
   const [page, setPage] = useState(1);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [removing, setRemoving] = useState<WaitlistEntry | null>(null);
   const list = useQuery({
-    queryKey: ['admin', 'waitlist', page],
+    queryKey: ['admin', 'waitlist', 'page', page],
     queryFn: () => fetchPage(page, PAGE_SIZE),
     placeholderData: keepPreviousData,
   });
@@ -82,23 +86,40 @@ export function WaitlistAdminPage() {
         }
       />
       <ErrorNote message={exportError} />
+      <WaitlistSummaryCard />
       <Card className="overflow-x-auto">
         {items.length === 0 ? (
           <p className="p-10 text-center text-body text-ink-600">{t('القايمة فاضية لسه.')}</p>
         ) : (
-          <table className="w-full min-w-[640px] text-start text-body">
+          <table className="w-full min-w-[980px] text-start text-body">
             <thead className="text-caption-medium text-ink-600">
               <tr className="border-b border-line-default">
+                <th className="px-5 py-3 text-start font-medium">{t('الترتيب')}</th>
                 <th className="px-5 py-3 text-start font-medium">{t('الاسم')}</th>
                 <th className="px-5 py-3 text-start font-medium">{t('رقم الموبايل')}</th>
                 <th className="px-5 py-3 text-start font-medium">{t('الإيميل')}</th>
+                <th className="px-5 py-3 text-start font-medium">{t('المحافظة')}</th>
                 <th className="px-5 py-3 text-start font-medium">{t('المصدر')}</th>
+                <th className="px-5 py-3 text-start font-medium">{t('الحملة')}</th>
                 <th className="px-5 py-3 text-start font-medium">{t('التاريخ')}</th>
+                <th className="px-5 py-3" aria-label={t('حذف')} />
               </tr>
             </thead>
             <tbody className="divide-y divide-line-default">
               {items.map((entry) => (
                 <tr key={entry.id}>
+                  <td className="tabular px-5 py-3.5">
+                    <span className="inline-flex items-center gap-1.5">
+                      {entry.position}
+                      {entry.founder && (
+                        <Crown
+                          role="img"
+                          aria-label={t('عضو مؤسس')}
+                          className="size-4 text-brand-600"
+                        />
+                      )}
+                    </span>
+                  </td>
                   <td className="px-5 py-3.5 font-semibold">{entry.name}</td>
                   <td className="px-5 py-3.5" dir="ltr">
                     {entry.phone}
@@ -106,14 +127,35 @@ export function WaitlistAdminPage() {
                   <td className="px-5 py-3.5" dir="ltr">
                     {entry.email ?? '—'}
                   </td>
-                  <td className="px-5 py-3.5">{entry.source === 'web' ? t('ويب') : t('موبايل')}</td>
+                  <td className="px-5 py-3.5">
+                    {entry.governorate ? t(GOVERNORATES[entry.governorate]) : '—'}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <bdi>
+                      {entry.utmSource ?? t(entry.source === 'web' ? 'مباشر' : 'تطبيق الموبايل')}
+                    </bdi>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <bdi>{entry.utmCampaign ?? '—'}</bdi>
+                  </td>
                   <td className="px-5 py-3.5 text-ink-600">{dates.date(entry.createdAt)}</td>
+                  <td className="px-3 py-1.5">
+                    <button
+                      type="button"
+                      aria-label={`${t('حذف')} ${entry.name}`}
+                      onClick={() => setRemoving(entry)}
+                      className="grid size-11 place-items-center rounded-sm text-danger-500 hover:bg-danger-50"
+                    >
+                      <Trash2 className="size-[18px]" aria-hidden />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </Card>
+      {removing && <RemoveWaitlistEntry entry={removing} onClose={() => setRemoving(null)} />}
       {pages > 1 && (
         <div className="mt-5 flex items-center justify-center gap-3">
           <Button

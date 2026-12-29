@@ -3,11 +3,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api/client';
 import { PhonePasswordStep } from './PhonePasswordStep';
-import { passwordLogin, registerWithPhone } from './auth-methods-api';
+import { passwordLogin, registerWithPassword } from './auth-methods-api';
 
 const complete = vi.hoisted(() => vi.fn());
 vi.mock('./use-complete-sign-in', () => ({ useCompleteSignIn: () => complete }));
-vi.mock('./auth-methods-api', () => ({ passwordLogin: vi.fn(), registerWithPhone: vi.fn() }));
+vi.mock('./auth-methods-api', () => ({ passwordLogin: vi.fn(), registerWithPassword: vi.fn() }));
 
 function renderStep() {
   return render(
@@ -19,9 +19,11 @@ function renderStep() {
   );
 }
 
-const fill = (phone: string, password: string) => {
-  fireEvent.change(screen.getByLabelText('رقم الموبايل'), { target: { value: phone } });
-  fireEvent.change(screen.getByLabelText('كلمة المرور'), { target: { value: password } });
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const fill = (identifier: string, password: string) => {
+  type('رقم الموبايل أو الإيميل', identifier);
+  type('كلمة المرور', password);
 };
 
 beforeEach(() => vi.clearAllMocks());
@@ -40,17 +42,57 @@ describe('phone and password sign-in', () => {
   });
 
   it('creates an account and checks the password length first', async () => {
-    vi.mocked(registerWithPhone).mockResolvedValueOnce(
-      {} as Awaited<ReturnType<typeof registerWithPhone>>,
+    vi.mocked(registerWithPassword).mockResolvedValueOnce(
+      {} as Awaited<ReturnType<typeof registerWithPassword>>,
     );
     renderStep();
     fireEvent.click(screen.getByRole('button', { name: 'حساب جديد' }));
-    fill('01012345678', 'short');
-    expect(screen.getByRole('button', { name: 'اعمل الحساب' })).toBeDisabled();
-    fill('01012345678', 'a long test password');
+    type('رقم الموبايل', '01012345678');
+    type('الإيميل', 'mona@example.com');
+    type('كلمة المرور', 'short');
+    fireEvent.click(screen.getByRole('button', { name: 'اعمل الحساب' }));
+    expect(screen.getByLabelText('كلمة المرور')).toBeInvalid();
+    expect(registerWithPassword).not.toHaveBeenCalled();
+    type('كلمة المرور', 'a long test password');
     fireEvent.click(screen.getByRole('button', { name: 'اعمل الحساب' }));
     await waitFor(() => expect(complete).toHaveBeenCalled());
-    expect(registerWithPhone).toHaveBeenCalledWith('01012345678', 'a long test password');
+    expect(registerWithPassword).toHaveBeenCalledWith({
+      phone: '01012345678',
+      email: 'mona@example.com',
+      password: 'a long test password',
+    });
+  });
+
+  it('says so when the number or email already has an account', async () => {
+    vi.mocked(registerWithPassword).mockRejectedValueOnce(
+      new ApiError(409, 'CONFLICT', '', { reason: 'ACCOUNT_EXISTS' }),
+    );
+    renderStep();
+    fireEvent.click(screen.getByRole('button', { name: 'حساب جديد' }));
+    type('رقم الموبايل', '01012345678');
+    type('الإيميل', 'mona@example.com');
+    type('كلمة المرور', 'a long test password');
+    fireEvent.click(screen.getByRole('button', { name: 'اعمل الحساب' }));
+    expect(await screen.findByText(/عليه حساب قبل كده/)).toBeInTheDocument();
+  });
+
+  it('signs in with an email and asks for the second step when it is on', async () => {
+    vi.mocked(passwordLogin)
+      .mockRejectedValueOnce(new ApiError(401, 'TOTP_REQUIRED', ''))
+      .mockResolvedValueOnce({} as Awaited<ReturnType<typeof passwordLogin>>);
+    renderStep();
+    fill('mona@example.com', 'a long test password');
+    fireEvent.click(screen.getByRole('button', { name: 'ادخل' }));
+    fireEvent.change(await screen.findByLabelText('كود التحقق أو الاسترداد'), {
+      target: { value: '123456' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'ادخل' }));
+    await waitFor(() => expect(complete).toHaveBeenCalled());
+    expect(passwordLogin).toHaveBeenLastCalledWith({
+      identifier: 'mona@example.com',
+      password: 'a long test password',
+      totp: '123456',
+    });
   });
 
   it('tells a locked-out user how long to wait', async () => {

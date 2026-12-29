@@ -28,5 +28,23 @@ export function createAuthMail(env: Env) {
         throw new AppError('PROVIDER_DISABLED', 'Email delivery is unavailable');
       }
     },
+    /** Never includes what the person typed: the address is unproven and may belong to someone else. */
+    async sendWaitlistConfirmation(
+      email: string,
+      { position, founder }: { position: number; founder: boolean },
+    ) {
+      if (!transport) return;
+      const offer = founder
+        ? '\n\nإنت عضو مؤسس: 3 شهور بريميوم مجانًا، وبعدها خصم 50%. سجّل حسابك بنفس الرقم أو الإيميل لما نفتح.'
+        : '';
+      await transport.sendMail({
+        from: env.SMTP_FROM,
+        to: email,
+        subject: 'مكانك محجوز في ناصح',
+        text: `اتسجلت في قايمة الانتظار، وترتيبك ${String(position)}.${offer}\n\nهنبعتلك أول ما نفتح.\nلو مش إنت اللي سجّلت، ابعتلنا على getnaseh@gmail.com وهنمسح البيانات.`,
+      });
+    },
   };
 }
+
+export type AuthMail = ReturnType<typeof createAuthMail>;

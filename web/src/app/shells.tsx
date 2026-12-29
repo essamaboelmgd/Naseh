@@ -11,6 +11,7 @@ import { Link } from 'react-router';
 import { AppShell, type BottomItem } from '@/components/layout/AppShell';
 import { Badge } from '@/components/ui/Badge';
 import { useMe } from '@/features/auth/session-hooks';
+import { usePrivatePage } from '@/features/marketing/use-page-meta';
 import { RecordProvider } from '@/features/transactions/RecordProvider';
 import { useRecord } from '@/features/transactions/record-context';
 import { APP_BOTTOM_NAV, APP_NAV } from './nav';
@@ -62,6 +63,7 @@ export function AdminShell() {
 }
 
 export function NotFound() {
+  usePrivatePage('الصفحة دي مش موجودة');
   return (
     <div className="grid min-h-dvh place-items-center p-6 text-center">
       <div className="flex flex-col items-center gap-3">

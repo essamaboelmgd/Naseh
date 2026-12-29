@@ -88,8 +88,11 @@ class SignInMethods {
     phonePasswordOnly: json['phoneSignUp'] == 'password',
   );
 
-  /// Shown while the answer is unknown or could not be fetched.
   static const all = SignInMethods();
+
+  /// Shown while the answer is unknown or could not be fetched. Google stays
+  /// hidden until the server says it is set up.
+  static const unknown = SignInMethods(google: false);
 
   final bool phone;
   final bool email;
@@ -99,4 +102,12 @@ class SignInMethods {
   /// SMS codes are off, so a phone account is made with the number and a
   /// password. An older server that does not say counts as code sign-up.
   final bool phonePasswordOnly;
+
+  SignInMethods withoutGoogle() => SignInMethods(
+    phone: phone,
+    email: email,
+    password: password,
+    google: false,
+    phonePasswordOnly: phonePasswordOnly,
+  );
 }

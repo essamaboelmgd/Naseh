@@ -1,27 +1,28 @@
-import { MessageSquareText, Shield, Sparkles, Wallet } from 'lucide-react';
+import { Gift, MessageSquareText, Shield, Sparkles, Wallet } from 'lucide-react';
 import { Link, Navigate } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
-import { PageSpinner } from '@/components/ui/Spinner';
 import { BrandPanel } from '@/features/auth/BrandPanel';
+import { AdConsent } from '@/features/marketing/AdConsent';
+import { usePublicPage } from '@/features/marketing/use-page-meta';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useWaitlistMode } from './hooks';
 import { WaitlistForm } from './WaitlistForm';
 
 const PERKS = [
-  { icon: MessageSquareText, text: 'مصاريفك بتتسجل لوحدها من رسايل البنك' },
+  { icon: MessageSquareText, text: 'مصاريفك بتتسجل لوحدها من رسايل البنك على أندرويد' },
   { icon: Wallet, text: 'فلوسك كلها في مكان واحد' },
   { icon: Sparkles, text: 'خطة تقولك كل يوم تقدر تصرف كام' },
 ];
 
-/** The waitlist has its own page; when waitlist mode is off it sends visitors to sign-in. */
+/** Sends visitors to sign-in once the app is open to everyone; until then, or if unsure, shows the list. */
 export function WaitlistRoute() {
-  const { pending, waitlist } = useWaitlistMode();
-  if (pending) return <PageSpinner />;
-  return waitlist ? <WaitlistPage /> : <Navigate to="/signin" replace />;
+  const { open, founderOffer } = useWaitlistMode();
+  return open ? <Navigate to="/signin" replace /> : <WaitlistPage founderOffer={founderOffer} />;
 }
 
-export function WaitlistPage() {
+export function WaitlistPage({ founderOffer = false }: { founderOffer?: boolean }) {
   const { t } = useTranslation();
+  usePublicPage('waitlist');
   return (
     <div className="min-h-dvh bg-bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-8 px-4 py-6 sm:px-5 lg:max-w-none lg:items-center lg:px-6 lg:py-10">
@@ -64,7 +65,13 @@ export function WaitlistPage() {
           </ul>
 
           <div className="rounded-[24px] border border-line-default bg-bg-canvas p-5 shadow-float sm:p-6">
-            <WaitlistForm t={t} standalone />
+            {founderOffer && (
+              <p className="mb-5 flex items-center gap-3 rounded-field bg-brand-50 px-4 py-3 text-body-strong text-brand-700">
+                <Gift className="size-5 shrink-0" aria-hidden />
+                {t('أول 500 يسجلوا: 3 شهور بريميوم مجانًا + خصم 50% بعدها')}
+              </p>
+            )}
+            <WaitlistForm />
           </div>
         </div>
 
@@ -74,6 +81,7 @@ export function WaitlistPage() {
         </footer>
       </main>
       <BrandPanel />
+      <AdConsent />
     </div>
   );
 }

@@ -91,6 +91,24 @@ class FieldLabel extends StatelessWidget {
   );
 }
 
+/// White, outlined boxes for fields that sit straight on the page background,
+/// where the theme's soft fill would not be visible.
+InputDecoration pageFieldDecoration(BuildContext context) {
+  final palette = NasehPalette.of(context);
+  return InputDecoration(
+    filled: true,
+    fillColor: palette.surface,
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: palette.line),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: NasehColors.brand500, width: 1.5),
+    ),
+  );
+}
+
 class ErrorText extends StatelessWidget {
   const ErrorText(this.message, {super.key});
 

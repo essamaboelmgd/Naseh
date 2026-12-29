@@ -13,6 +13,7 @@ const { http, db, sms, google, signIn } = useTestApp(
   {
     mail: {
       enabled: true,
+      sendWaitlistConfirmation: () => Promise.resolve(),
       sendCode(email, code) {
         mailCodes.set(email, code);
         return Promise.resolve();
@@ -167,7 +168,7 @@ describe('password, email and authenticator', () => {
   it('does not link Google before an existing account passes TOTP', async () => {
     const session = await signIn();
     const email = 'google-totp@example.test';
-    await db.user.update({ where: { id: session.user.id }, data: { email } });
+    await db.user.update({ where: { id: session.user.id }, data: { email, emailVerifiedAt: new Date() } });
     const setup = await http
       .post('/v1/auth/totp/setup')
       .set('Authorization', session.bearer)
@@ -189,10 +190,7 @@ describe('password, email and authenticator', () => {
 
     const missing = await http.post('/v1/auth/google').send({ idToken }).expect(401);
     expect(missing.body.error.code).toBe('TOTP_REQUIRED');
-    const wrong = await http
-      .post('/v1/auth/google')
-      .send({ idToken, totp: '000000' })
-      .expect(400);
+    const wrong = await http.post('/v1/auth/google').send({ idToken, totp: '000000' }).expect(400);
     expect(wrong.body.error.code).toBe('OTP_INVALID');
     expect(await db.identity.count()).toBe(0);
     expect(await db.user.count()).toBe(1);

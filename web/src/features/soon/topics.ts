@@ -26,8 +26,5 @@ export const SOON_TOPICS = {
   export: { title: 'تصدير Excel', body: 'هتنزّل عملياتك في ملف Excel.' },
   import: { title: 'استيراد كشف', body: 'هترفع كشف حساب البنك وناصح يسجّله.' },
   capture: { title: 'التسجيل الذكي', body: 'التسجيل بالصوت أو الإيصال أو رسالة البنك جاي.' },
-  apple: { title: 'الدخول بـ Apple', body: 'لحد ما يشتغل، ادخل برقم موبايلك.' },
-  google: { title: 'الدخول بـ Google', body: 'لحد ما يشتغل، ادخل برقم موبايلك.' },
-  email: { title: 'الدخول بالإيميل', body: 'لحد ما يشتغل، ادخل برقم موبايلك.' },
   english: { title: 'English', body: 'النسخة الإنجليزي جاية. لحد وقتها ناصح بالعربي.' },
 } satisfies Record<string, SoonTopic>;

@@ -3,6 +3,9 @@ import { BookOpen, Download, FileText, Globe, LifeBuoy, Mail } from 'lucide-reac
 import { Link } from 'react-router';
 import { Logo } from '@/components/ui/Logo';
 import { buttonClass } from '@/components/ui/button-style';
+import { CONTACT_EMAIL } from '@/features/marketing/page-meta';
+import { pixelsConfigured } from '@/features/marketing/pixels';
+import { usePublicPage } from '@/features/marketing/use-page-meta';
 import { publicInfoCopy, type PublicInfoKind, type PublicInfoLocale } from './public-info-copy';
 
 const pageKinds = ['privacy', 'terms', 'help', 'download'] as const;
@@ -14,6 +17,9 @@ export function PublicInfoPage({ kind }: PublicInfoPageProps) {
   const [locale, setLocale] = useState<PublicInfoLocale>('ar');
   const copy = publicInfoCopy[locale];
   const page = copy.pages[kind];
+  const sections =
+    kind === 'privacy' && pixelsConfigured ? [...page.sections, copy.adSection] : page.sections;
+  usePublicPage(kind);
   const Icon = pageIcons[kind];
 
   return (
@@ -80,7 +86,7 @@ export function PublicInfoPage({ kind }: PublicInfoPageProps) {
           <p className="mt-3 text-body text-ink-600">{page.intro}</p>
 
           <div className="mt-8 grid gap-6">
-            {page.sections.map((section) => (
+            {sections.map((section) => (
               <section key={section.title} className="border-t border-line-default pt-6">
                 <h2 className="text-h2 text-ink-900">{section.title}</h2>
                 {section.paragraphs.map((paragraph) => (
@@ -97,7 +103,16 @@ export function PublicInfoPage({ kind }: PublicInfoPageProps) {
               <Mail className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
               <div>
                 <h2 className="text-body-strong text-ink-900">{copy.contactTitle}</h2>
-                <p className="mt-1 text-body text-ink-600">{copy.contactNotice}</p>
+                <p className="mt-1 text-body text-ink-600">
+                  {copy.contactNotice}{' '}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    dir="ltr"
+                    className="text-body-strong text-brand-600 hover:underline"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                </p>
               </div>
             </aside>
           )}

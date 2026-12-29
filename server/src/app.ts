@@ -161,9 +161,20 @@ export function createApp(container: Container) {
     },
   });
 
+  // Mobile networks put many people behind one address, so these limits only stop scripts.
+  const launchLimiter = rateLimit({
+    windowMs: 10 * 60_000,
+    limit: env.NODE_ENV === 'test' ? 10_000 : 1500,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many requests. Try again later');
+    },
+  });
+
   const waitlistLimiter = rateLimit({
     windowMs: 10 * 60_000,
-    limit: env.NODE_ENV === 'test' ? 1000 : 10,
+    limit: env.NODE_ENV === 'test' ? 1000 : 100,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: () => {
@@ -247,15 +258,20 @@ export function createApp(container: Container) {
       guards,
     ),
   );
+  app.use(['/v1/public/launch', '/v1/public/visit'], launchLimiter);
   app.use(
     '/v1/public',
-    publicLimiter,
     mountEndpoints(
       registry,
       '/v1/public',
-      [...publicSplitEndpoints(container.splits), ...launchEndpoints(container.waitlist)],
+      launchEndpoints(container.waitlist, container.visits),
       guards,
     ),
+  );
+  app.use(
+    '/v1/public',
+    publicLimiter,
+    mountEndpoints(registry, '/v1/public', publicSplitEndpoints(container.splits), guards),
   );
   app.use(
     '/v1/waitlist',
@@ -267,7 +283,10 @@ export function createApp(container: Container) {
     mountEndpoints(
       registry,
       '/v1/admin',
-      [...adminEndpoints(container.admin), ...adminWaitlistEndpoints(container.waitlist)],
+      [
+        ...adminEndpoints(container.admin),
+        ...adminWaitlistEndpoints(container.waitlist, container.visits),
+      ],
       guards,
     ),
   );

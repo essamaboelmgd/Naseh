@@ -9,6 +9,7 @@ import { Logo } from '@/components/ui/Logo';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { CURRENCIES, SALARY_DAYS } from '@/features/settings/options';
 import { messageFor } from '@/lib/api/client';
+import { usePrivatePage } from '@/features/marketing/use-page-meta';
 import { AccountPicker } from './AccountPicker';
 import { draftError, draftOf, selectedChoices, type Drafts } from './onboarding-accounts';
 import { useMe } from './session-hooks';
@@ -16,6 +17,7 @@ import { SetupCard } from './SetupCard';
 import { useFinishSetup } from './use-finish-setup';
 
 export function OnboardingPage() {
+  usePrivatePage('ناصح');
   const me = useMe();
   if (me.isPending) return <PageSpinner />;
   if (me.data?.user.onboarded) return <Navigate to="/" replace />;

@@ -70,6 +70,9 @@ const REASONS: Record<string, string> = {
   EXCEEDS_HELD: 'مش معاك كمية بالحجم ده تبيعها.',
   PHONE_OTP_REQUIRED: 'اطلب كود على رقمك الأول عشان تعمل الحساب.',
   INVALID: 'الكمية مش مظبوطة للنوع ده.',
+  ACCOUNT_EXISTS: 'الرقم أو الإيميل ده عليه حساب قبل كده. ادخل بكلمة المرور.',
+  EMAIL_NOT_CONFIRMED:
+    'الإيميل ده على حساب بكلمة مرور. ادخل بيها الأول، وبعدين اربط جوجل أو الإيميل من الإعدادات.',
 };
 
 const MESSAGES: Record<string, string> = {
