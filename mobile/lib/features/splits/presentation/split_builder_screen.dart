@@ -162,6 +162,7 @@ class _SplitBuilderScreenState extends ConsumerState<SplitBuilderScreen> {
                 const SizedBox(height: 16),
                 DraftField(
                   label: 'اسم الفاتورة',
+                  onPage: true,
                   initialValue: _draft.title,
                   hint: 'مثلاً: عشا الجمعة',
                   maxLength: 60,

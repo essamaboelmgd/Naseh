@@ -34,8 +34,8 @@ class EmptyState extends StatelessWidget {
               width: 72,
               height: 72,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: NasehColors.brand50,
+              decoration: BoxDecoration(
+                color: context.tone(NasehColors.brand50),
                 shape: BoxShape.circle,
               ),
               child: LucideIcon(icon, size: 32, color: NasehColors.brand500),

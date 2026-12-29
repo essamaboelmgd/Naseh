@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart' show NumberFormat;
 
+import '../localization/app_language.dart';
+
 const _maxPiastres = 1000000000000;
 const _currencyLabels = {'EGP': 'ج.م', 'USD': r'$', 'EUR': '€', 'SAR': 'ر.س'};
 final _number = NumberFormat.decimalPattern('en')..maximumFractionDigits = 2;
@@ -9,12 +11,16 @@ String currencyLabel(String code) => _currencyLabels[code] ?? code;
 /// Integer piastres to "1,200.5" with no currency.
 String formatAmount(int piastres) => _number.format(piastres / 100);
 
-/// "2:40م", the design's way of writing a time.
+/// "2:40م", the design's way of writing a time, or "2:40 PM".
 String formatTime(DateTime moment) {
   final local = moment.toLocal();
   final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
   final minute = local.minute.toString().padLeft(2, '0');
-  return '$hour:$minute${local.hour < 12 ? 'ص' : 'م'}';
+  final morning = local.hour < 12;
+  return tr(
+    '$hour:$minute${morning ? 'ص' : 'م'}',
+    '$hour:$minute ${morning ? 'AM' : 'PM'}',
+  );
 }
 
 String formatMoney(int piastres, {String currency = 'EGP'}) =>

@@ -158,7 +158,7 @@ class _LiabilitiesSheet extends StatelessWidget {
                             '− ${formatAmount(item.amount)}',
                             textDirection: TextDirection.ltr,
                             style: NasehType.bodyStrong.copyWith(
-                              color: NasehColors.danger500,
+                              color: context.tone(NasehColors.danger500),
                             ),
                           ),
                         ],

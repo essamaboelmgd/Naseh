@@ -83,7 +83,6 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
       initialDate: _form.date,
       firstDate: today.subtract(const Duration(days: 365 * 10)),
       lastDate: today,
-      locale: const Locale('ar', 'EG'),
     );
     if (picked == null || !mounted) return;
     final now = widget.clock();

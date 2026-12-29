@@ -115,7 +115,7 @@ class _Summary extends StatelessWidget {
                           textDirection: TextDirection.ltr,
                           style: NasehType.numberL.copyWith(
                             color: budget.isOver
-                                ? NasehColors.danger500
+                                ? context.tone(NasehColors.danger500)
                                 : NasehPalette.of(context).ink,
                           ),
                         ),

@@ -122,7 +122,9 @@ class _BucketLine extends StatelessWidget {
         ShareBar(
           key: ValueKey('bucket-${bucket.key.api}'),
           share: bucket.planned == 0 ? 0 : bucket.spent * 100 / bucket.planned,
-          color: over ? NasehColors.danger500 : bucketColors[bucket.key]!,
+          color: over
+              ? context.tone(NasehColors.danger500)
+              : bucketColors[bucket.key]!,
           height: 6,
         ),
         Align(
@@ -131,7 +133,7 @@ class _BucketLine extends StatelessWidget {
             '$_used ${formatMoney(bucket.spent, currency: currency)}'
             '${over ? ' · عديت الحد' : ''}',
             style: NasehType.caption.copyWith(
-              color: over ? NasehColors.danger500 : palette.muted,
+              color: over ? context.tone(NasehColors.danger500) : palette.muted,
             ),
           ),
         ),

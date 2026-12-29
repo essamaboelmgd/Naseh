@@ -101,7 +101,11 @@ class _DuePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color, background) = _paid
-        ? ('اتدفع', NasehColors.brand600, NasehColors.brand50)
+        ? (
+            'اتدفع',
+            context.tone(NasehColors.brand600),
+            context.tone(NasehColors.brand50),
+          )
         : (
             item.finished ? 'خلص' : dueLabel(item.daysUntilDue),
             recurringColor(item.status),

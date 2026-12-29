@@ -189,7 +189,10 @@ class _FamilyEditorState extends ConsumerState<_FamilyEditor> {
           ],
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: NasehColors.danger500)),
+            Text(
+              _error!,
+              style: TextStyle(color: context.tone(NasehColors.danger600)),
+            ),
           ],
           const SizedBox(height: 20),
           NasehButton(
@@ -341,7 +344,10 @@ class _FamilyManagementState extends ConsumerState<_FamilyManagement> {
           ),
         ],
         if (_error != null)
-          Text(_error!, style: const TextStyle(color: NasehColors.danger500)),
+          Text(
+            _error!,
+            style: TextStyle(color: context.tone(NasehColors.danger600)),
+          ),
         NasehButton(
           label: family.owner ? 'امسح العيلة' : 'سيب العيلة',
           variant: NasehButtonVariant.danger,
@@ -414,7 +420,10 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
         NasehButton(label: _copied ? 'اتنسخ' : 'انسخ الكود', onPressed: _copy),
       ],
       if (_error != null)
-        Text(_error!, style: const TextStyle(color: NasehColors.danger500)),
+        Text(
+          _error!,
+          style: TextStyle(color: context.tone(NasehColors.danger600)),
+        ),
       const SizedBox(height: 12),
       NasehButton(
         label: _invite == null ? 'اعمل كود دعوة' : 'اعمل كود جديد',

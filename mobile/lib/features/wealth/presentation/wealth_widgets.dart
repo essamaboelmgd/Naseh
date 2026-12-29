@@ -2,10 +2,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/wealth_models.dart';
 import 'wealth_style.dart';
+
+/// The credit line the free price providers ask for beside their numbers.
+class PriceSourceNote extends StatelessWidget {
+  const PriceSourceNote.gold({super.key})
+    : _label = 'سعر الدولار من exchangerate-api.com';
+  const PriceSourceNote.crypto({super.key}) : _label = 'السعر من coingecko.com';
+
+  final String _label;
+
+  @override
+  Widget build(BuildContext context) => NasehText(
+    _label,
+    style: NasehType.micro.copyWith(color: NasehPalette.of(context).muted),
+  );
+}
 
 /// The 40px rounded square with an asset's icon.
 class AssetBadge extends StatelessWidget {
@@ -19,11 +35,15 @@ class AssetBadge extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: style.background,
+      color: context.tone(style.background),
       borderRadius: BorderRadius.circular(size * 0.3),
     ),
     alignment: Alignment.center,
-    child: LucideIcon(style.icon, size: size / 2, color: style.foreground),
+    child: LucideIcon(
+      style.icon,
+      size: size / 2,
+      color: context.tone(style.foreground),
+    ),
   );
 }
 
@@ -39,8 +59,16 @@ class ChangeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, color, icon) = switch (bp) {
-      > 0 => (NasehColors.brand50, NasehColors.brand600, Lucide.arrowUp),
-      < 0 => (NasehColors.danger50, NasehColors.danger500, Lucide.arrowDown),
+      > 0 => (
+        context.tone(NasehColors.brand50),
+        context.tone(NasehColors.brand600),
+        Lucide.arrowUp,
+      ),
+      < 0 => (
+        context.tone(NasehColors.danger50),
+        context.tone(NasehColors.danger500),
+        Lucide.arrowDown,
+      ),
       _ => (
         NasehPalette.of(context).soft,
         NasehPalette.of(context).muted,
@@ -119,7 +147,7 @@ class HoldingRow extends StatelessWidget {
                     Text(
                       note,
                       style: NasehType.caption.copyWith(
-                        color: NasehColors.warning700,
+                        color: context.tone(NasehColors.warning700),
                       ),
                     ),
                 ],

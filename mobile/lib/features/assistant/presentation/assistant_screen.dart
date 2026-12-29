@@ -541,7 +541,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                                 style: NasehType.body.copyWith(
                                   color: _planLimited
                                       ? NasehPalette.of(context).ink
-                                      : NasehColors.danger500,
+                                      : context.tone(NasehColors.danger500),
                                 ),
                               ),
                               if (_planLimited)

@@ -50,6 +50,38 @@ class NasehText extends StatelessWidget {
 }
 
 const _english = <String, String>{
+  'سعر الدولار من exchangerate-api.com': 'Dollar rate by exchangerate-api.com',
+  'السعر من coingecko.com': 'Price by coingecko.com',
+  'الصفحة مش موجودة': 'Page not found',
+  'الصفحة دي مش موجودة': 'This page does not exist',
+  'ممكن الرابط قديم أو اتغيّر. ارجع للرئيسية وكمّل من هناك.':
+      'The link may be old or changed. Go back home and continue from there.',
+  'ارجع للرئيسية': 'Back to home',
+  'اتحفظت على موبايلك وهتترفع أول ما النت يرجع.':
+      'Saved on your phone. It will upload when you are back online.',
+  'اتحفظ التعديل.': 'Changes saved.',
+  'عمليات في انتظار الرفع': 'Waiting to upload',
+  'في انتظار الرفع': 'Waiting to upload',
+  'كل عملياتك اترفعت': 'Everything is uploaded',
+  'لو سجّلت عملية والنت مقطوع هتستنى هنا، وهتترفع لوحدها أول ما يرجع.':
+      'Transactions you record without a connection wait here and upload by themselves once it returns.',
+  'بتترفع لوحدها أول ما النت يرجع، ومش محسوبة في أرصدتك لحد ما تترفع.':
+      'They upload by themselves once the connection returns, and count in your balances only after that.',
+  'لسه مفيش نت. هتترفع لوحدها أول ما يرجع.':
+      'Still no connection. They will upload by themselves once it returns.',
+  'مش هتتسجل في حساباتك ومش هتقدر ترجّعها.':
+      'It will not be recorded in your accounts, and you cannot get it back.',
+  'محفوظة من نسخة قديمة. راجعها وابعتها.':
+      'Saved by an older version. Check it, then send it.',
+  'العملية دي وصلت قبل كده أو اتمسحت. امسحها من هنا.':
+      'This transaction already arrived or was deleted. Delete it here.',
+  'مش هنقدر نحسب الرسوم من غير نت. لو فيه رسوم اكتبها.':
+      'Fees cannot be worked out without a connection. Type them if there are any.',
+  'اتسجّلت العملية.': 'Transaction recorded.',
+  'ارفع دلوقتي': 'Upload now',
+  'حاول تاني': 'Try again',
+  'لو كانت وصلت قبل ما النت يقطع هتلاقيها في العمليات.':
+      'If it arrived before the connection dropped, you will find it in transactions.',
   'اسأل ناصح متاح مع بريميوم.': 'Ask Naseh is available with Premium.',
   'شوف بريميوم': 'See Premium',
   'أسئلة غير محدودة لـ «اسأل ناصح»': 'Unlimited Ask Naseh questions',

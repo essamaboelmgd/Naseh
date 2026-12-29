@@ -37,7 +37,7 @@ class MoneyText extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = color ?? NasehPalette.of(context).ink;
     final toneColor = signed && piastres > 0 && color == null
-        ? NasehColors.brand600
+        ? context.tone(NasehColors.brand600)
         : resolved;
     final large = (style.fontSize ?? 14) >= 28;
     final label = Text(
@@ -97,11 +97,15 @@ class IconBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: colors.background,
+        color: context.tone(colors.background),
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
       alignment: Alignment.center,
-      child: LucideIcon(icon, color: colors.foreground, size: size * 0.5),
+      child: LucideIcon(
+        icon,
+        color: context.tone(colors.foreground),
+        size: size * 0.5,
+      ),
     );
   }
 }
@@ -170,7 +174,7 @@ class ShareBar extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: color,
+                color: context.tone(color),
                 borderRadius: BorderRadius.circular(NasehRadius.pill),
               ),
               child: SizedBox(height: height),
@@ -211,14 +215,14 @@ class AsyncBody extends StatelessWidget {
             width: 56,
             height: 56,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: NasehColors.danger50,
+            decoration: BoxDecoration(
+              color: context.tone(NasehColors.danger50),
               shape: BoxShape.circle,
             ),
-            child: const LucideIcon(
+            child: LucideIcon(
               Lucide.alert,
               size: 26,
-              color: NasehColors.danger500,
+              color: context.tone(NasehColors.danger500),
             ),
           ),
           const SizedBox(height: 12),

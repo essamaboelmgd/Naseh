@@ -222,7 +222,7 @@ class GoalDoneCard extends StatelessWidget {
     final months = goal.monthsToComplete ?? 1;
     final monthly = goal.monthlyContribution;
     return Material(
-      color: NasehColors.accent50,
+      color: context.tone(NasehColors.accent50),
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -235,10 +235,10 @@ class GoalDoneCard extends StatelessWidget {
               Row(
                 spacing: 8,
                 children: [
-                  const LucideIcon(
+                  LucideIcon(
                     Lucide.gift,
                     size: 18,
-                    color: NasehColors.ink900,
+                    color: context.tone(NasehColors.ink900),
                   ),
                   Expanded(
                     child: Text(
@@ -257,7 +257,9 @@ class GoalDoneCard extends StatelessWidget {
                             '${formatAmount(monthly)} الشهرية لهدف تاني؟'
                       : 'جمعت ${formatAmount(goal.savedAmount)} في '
                             '${monthCount(months)}. تبدأ هدف تاني؟',
-                  style: NasehType.caption.copyWith(color: NasehColors.ink900),
+                  style: NasehType.caption.copyWith(
+                    color: context.tone(NasehColors.ink900),
+                  ),
                 ),
               ),
             ],

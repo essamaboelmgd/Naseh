@@ -104,7 +104,6 @@ class _GoalSheetState extends ConsumerState<GoalSheet> {
       initialDate: _form.deadline ?? today.add(const Duration(days: 180)),
       firstDate: today,
       lastDate: today.add(const Duration(days: 365 * 30)),
-      locale: const Locale('ar', 'EG'),
     );
     if (picked != null && mounted) {
       _update((form) => form.copyWith(deadline: () => picked));
@@ -325,12 +324,12 @@ class _IconPicker extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: entry.key == selected
-                      ? colors.background
+                      ? context.tone(colors.background)
                       : NasehPalette.of(context).surface,
                   borderRadius: BorderRadius.circular(NasehShape.tile),
                   border: Border.all(
                     color: entry.key == selected
-                        ? colors.foreground
+                        ? context.tone(colors.foreground)
                         : NasehPalette.of(context).line,
                   ),
                 ),
@@ -339,7 +338,7 @@ class _IconPicker extends StatelessWidget {
                   entry.value,
                   size: 20,
                   color: entry.key == selected
-                      ? colors.foreground
+                      ? context.tone(colors.foreground)
                       : NasehPalette.of(context).muted,
                 ),
               ),
@@ -374,7 +373,7 @@ class _TonePicker extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: toneColors(tone).foreground,
+                  color: context.tone(toneColors(tone).foreground),
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: tone == selected

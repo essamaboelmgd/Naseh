@@ -300,7 +300,9 @@ class _OrganizerFormState extends ConsumerState<OrganizerFormScreen> {
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: const TextStyle(color: NasehColors.danger500),
+                    style: TextStyle(
+                      color: context.tone(NasehColors.danger600),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 24),

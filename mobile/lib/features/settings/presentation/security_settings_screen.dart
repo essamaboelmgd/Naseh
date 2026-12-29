@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../auth/application/session_controller.dart';
+import '../../../core/widgets/form_page.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
@@ -62,6 +66,15 @@ class _SecuritySettingsScreenState
     setState(() => _message = 'تم حفظ كلمة المرور.');
   });
 
+  /// The change is already saved, so a failed refresh is not worth an error.
+  Future<void> _refreshAccount() async {
+    try {
+      await ref.read(sessionProvider.notifier).reload();
+    } on ApiException {
+      return;
+    }
+  }
+
   Future<void> _enable() => _run((auth) async {
     final secret = await auth.setupTotp();
     if (!mounted) return;
@@ -73,6 +86,7 @@ class _SecuritySettingsScreenState
     if (!mounted || code == null) return;
     final recovery = await auth.enableTotp(code);
     if (!mounted) return;
+    unawaited(_refreshAccount());
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -108,6 +122,7 @@ class _SecuritySettingsScreenState
     final code = await showAuthenticatorCode(context);
     if (code == null || !mounted) return;
     await auth.disableTotp(code);
+    await _refreshAccount();
     if (mounted) setState(() => _message = 'تم إيقاف المصادقة الثنائية.');
   });
 
@@ -133,9 +148,9 @@ class _SecuritySettingsScreenState
           enableSuggestions: false,
           maxLength: 128,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: nasehTranslate(context, 'كلمة مرور جديدة'),
-          ),
+          decoration: pageFieldDecoration(
+            context,
+          ).copyWith(labelText: nasehTranslate(context, 'كلمة مرور جديدة')),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -145,9 +160,9 @@ class _SecuritySettingsScreenState
           autocorrect: false,
           enableSuggestions: false,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: nasehTranslate(context, 'أكد كلمة المرور'),
-          ),
+          decoration: pageFieldDecoration(
+            context,
+          ).copyWith(labelText: nasehTranslate(context, 'أكد كلمة المرور')),
         ),
         const SizedBox(height: 12),
         NasehButton(
@@ -160,16 +175,17 @@ class _SecuritySettingsScreenState
               : null,
         ),
         const SizedBox(height: 24),
-        NasehButton(
-          label: 'تفعيل المصادقة الثنائية',
-          onPressed: _busy ? null : _enable,
-        ),
-        const SizedBox(height: 12),
-        NasehButton(
-          label: 'إيقاف المصادقة الثنائية',
-          variant: NasehButtonVariant.secondary,
-          onPressed: _busy ? null : _disable,
-        ),
+        if (ref.watch(meProvider).user.twoFactor)
+          NasehButton(
+            label: 'إيقاف المصادقة الثنائية',
+            variant: NasehButtonVariant.secondary,
+            onPressed: _busy ? null : _disable,
+          )
+        else
+          NasehButton(
+            label: 'تفعيل المصادقة الثنائية',
+            onPressed: _busy ? null : _enable,
+          ),
         if (_busy) const LinearProgressIndicator(),
         if (_message != null) ...[
           const SizedBox(height: 16),

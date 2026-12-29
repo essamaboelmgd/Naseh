@@ -4,39 +4,53 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../storage/secure_store.dart';
+import 'financial_keys.dart';
 
 /// Access token in memory only; the refresh token lives in the keystore.
 class TokenStore {
   TokenStore(this._store);
 
   static const _refreshKey = 'naseh.refreshToken';
+  static const _ownerKey = 'naseh.refreshOwner';
 
   final SecureStore _store;
-  final _expired = StreamController<void>.broadcast();
+  final _expired = StreamController<String?>.broadcast();
 
   String? accessToken;
+
+  /// Whose session this is, also known before the first refresh of a start
+  /// without a connection.
+  String? ownerId;
   int? currencyRevision;
 
-  /// Fires when a refresh fails and the user has to sign in again.
-  Stream<void> get expired => _expired.stream;
+  /// Fires with the user's id when the server ends the session.
+  Stream<String?> get expired => _expired.stream;
 
   Future<String?> readRefreshToken() => _store.read(_refreshKey);
 
+  Future<String?> readOwnerId() async =>
+      ownerId ??= await _store.read(_ownerKey);
+
   Future<void> save({required String accessToken, String? refreshToken}) async {
     this.accessToken = accessToken;
+    ownerId = financialOwner(accessToken);
     currencyRevision ??= _revisionFromToken(accessToken);
+    if (ownerId != null) await _store.write(_ownerKey, ownerId!);
     if (refreshToken != null) await _store.write(_refreshKey, refreshToken);
   }
 
   Future<void> clear() async {
     accessToken = null;
+    ownerId = null;
     currencyRevision = null;
     await _store.delete(_refreshKey);
+    await _store.delete(_ownerKey);
   }
 
   Future<void> expire() async {
+    final owner = await readOwnerId();
     await clear();
-    _expired.add(null);
+    _expired.add(owner);
   }
 }
 

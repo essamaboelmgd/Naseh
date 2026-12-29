@@ -57,7 +57,9 @@ class _CardFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final last4 = account.last4;
     final limit = summary.creditLimit;
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink400);
+    final muted = NasehType.caption.copyWith(
+      color: context.tone(NasehColors.ink400),
+    );
     final value = NasehType.h3.copyWith(color: Colors.white);
     return Container(
       width: double.infinity,
@@ -175,7 +177,7 @@ class _DuePanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: NasehColors.warning50,
+        color: context.tone(NasehColors.warning50),
         borderRadius: BorderRadius.circular(NasehShape.card),
       ),
       child: Column(

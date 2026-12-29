@@ -2,6 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/core/network/api_exception.dart';
 
 void main() {
+  test('classifies temporary API failures', () {
+    for (final status in [0, 408, 429, 500, 502, 503, 504]) {
+      expect(ApiException(status, 'UNKNOWN').isTemporary, isTrue);
+    }
+    for (final status in [400, 401, 403, 422]) {
+      expect(ApiException(status, 'UNKNOWN').isTemporary, isFalse);
+    }
+  });
   test('tells the user how long to wait when rate limited', () {
     expect(
       const ApiException(429, 'RATE_LIMITED', {

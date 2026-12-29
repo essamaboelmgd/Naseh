@@ -136,7 +136,6 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
       initialDate: current,
       firstDate: current.isBefore(today) ? current : today,
       lastDate: today.add(_dateRange),
-      locale: const Locale('ar', 'EG'),
     );
     if (picked != null) _update((form) => form.copyWith(dueDate: picked));
   }

@@ -139,7 +139,7 @@ class _CredentialScreenState extends ConsumerState<CredentialScreen> {
           keyboardType: TextInputType.emailAddress,
           textDirection: TextDirection.ltr,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
+          decoration: pageFieldDecoration(context).copyWith(
             labelText: nasehTranslate(
               context,
               widget.email ? 'البريد الإلكتروني' : 'البريد أو رقم الموبايل',
@@ -155,9 +155,9 @@ class _CredentialScreenState extends ConsumerState<CredentialScreen> {
             textDirection: TextDirection.ltr,
             maxLength: 6,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: nasehTranslate(context, 'اكتب الكود'),
-            ),
+            decoration: pageFieldDecoration(
+              context,
+            ).copyWith(labelText: nasehTranslate(context, 'اكتب الكود')),
           ),
           TextButton(
             onPressed: _busy
@@ -177,9 +177,9 @@ class _CredentialScreenState extends ConsumerState<CredentialScreen> {
             enableSuggestions: false,
             maxLength: 128,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: nasehTranslate(context, 'كلمة المرور'),
-            ),
+            decoration: pageFieldDecoration(
+              context,
+            ).copyWith(labelText: nasehTranslate(context, 'كلمة المرور')),
           ),
         ErrorText(_error),
       ],

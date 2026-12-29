@@ -179,7 +179,9 @@ class InvestmentSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profit = summary.profit;
-    final tone = profit < 0 ? NasehColors.danger500 : NasehColors.brand600;
+    final tone = profit < 0
+        ? context.tone(NasehColors.danger500)
+        : context.tone(NasehColors.brand600);
     return Row(
       spacing: 10,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -272,20 +274,26 @@ class _FixedIncome extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: NasehColors.brand50,
+        color: context.tone(NasehColors.brand50),
         borderRadius: BorderRadius.circular(NasehRadius.md),
       ),
       child: Row(
         spacing: 10,
         children: [
-          const LucideIcon(Lucide.cash, size: 18, color: NasehColors.brand600),
+          LucideIcon(
+            Lucide.cash,
+            size: 18,
+            color: context.tone(NasehColors.brand600),
+          ),
           Expanded(
             child: NasehText('عائد شهري ثابت', style: NasehType.bodyStrong),
           ),
           Text(
             '${formatAmount(amount)} ج.م',
             textDirection: TextDirection.ltr,
-            style: NasehType.bodyStrong.copyWith(color: NasehColors.brand600),
+            style: NasehType.bodyStrong.copyWith(
+              color: context.tone(NasehColors.brand600),
+            ),
           ),
         ],
       ),

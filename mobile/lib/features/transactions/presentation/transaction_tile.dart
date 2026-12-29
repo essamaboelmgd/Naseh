@@ -52,7 +52,8 @@ class TransactionTile extends StatelessWidget {
     final flag = switch (transaction.type) {
       TransactionType.refund => 'استرجاع',
       _ when transaction.isDebt => 'دين',
-      _ when transaction.refundedAmount > 0 => 'اترجع جزء',
+      _ when transaction.refundedAmount > 0 =>
+        transaction.refundable > 0 ? 'اترجع جزء' : 'اترجع كله',
       _ => null,
     };
 
@@ -102,7 +103,7 @@ class TransactionTile extends StatelessWidget {
                   Text(
                     flag,
                     style: NasehType.micro.copyWith(
-                      color: NasehColors.brand600,
+                      color: context.tone(NasehColors.brand600),
                     ),
                   ),
               ],

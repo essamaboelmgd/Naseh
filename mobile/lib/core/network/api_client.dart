@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
 import '../storage/secure_store.dart';
 import 'api_exception.dart';
+import 'connection_state.dart';
 import 'financial_keys.dart';
+import 'response_cache.dart';
 import 'token_store.dart';
 
 typedef Json = Map<String, Object?>;
@@ -14,16 +18,46 @@ final _keysByClient = Expando<FinancialKeys>();
 
 /// Thin JSON client for the Naseh API. Every failure surfaces as [ApiException].
 class ApiClient {
-  ApiClient(this._dio, {SecureStore? store, String? Function()? owner})
-    : _financialKeys = FinancialKeys(store: store, owner: owner) {
+  ApiClient(
+    this._dio, {
+    SecureStore? store,
+    String? Function()? owner,
+    ResponseCache? cache,
+    ConnectionController? connection,
+  }) : _financialKeys = FinancialKeys(store: store, owner: owner),
+       _cache = cache,
+       _connection = connection,
+       _owner = owner {
     _keysByClient[this] = _financialKeys;
   }
 
   final Dio _dio;
   final FinancialKeys _financialKeys;
+  final ResponseCache? _cache;
+  final ConnectionController? _connection;
+  final String? Function()? _owner;
 
-  Future<Json> get(String path, {Map<String, Object?>? query}) =>
-      _send(() => _dio.get<Object?>(path, queryParameters: query));
+  /// Falls back to the last saved answer while the server cannot be reached.
+  Future<Json> get(String path, {Map<String, Object?>? query}) async {
+    final cache = _cache;
+    try {
+      final body = await _send(
+        () => _dio.get<Object?>(path, queryParameters: query),
+      );
+      final owner = _owner?.call();
+      if (cache != null && owner != null) {
+        unawaited(cache.save(owner, path, query, body));
+      }
+      return body;
+    } on ApiException catch (error) {
+      final owner = _owner?.call();
+      if (!error.isUnreachable || cache == null || owner == null) rethrow;
+      final saved = await cache.read(owner, path, query);
+      if (saved == null) rethrow;
+      _connection?.showCached(saved.savedAt);
+      return saved.body;
+    }
+  }
 
   Future<Json> post(String path, [Object? body]) async {
     if (!isFinancialAction(path)) {
@@ -68,10 +102,17 @@ class ApiClient {
   Future<Json> _send(Future<Response<Object?>> Function() request) async {
     try {
       final response = await request();
+      _connection?.online();
       final data = response.data;
       return data is Map<String, Object?> ? data : const {};
     } on DioException catch (error) {
-      throw toApiException(error);
+      final failure = toApiException(error);
+      if (failure.isUnreachable) {
+        _connection?.offline();
+      } else {
+        _connection?.online();
+      }
+      throw failure;
     }
   }
 }
@@ -211,7 +252,9 @@ class AuthInterceptor extends QueuedInterceptor {
       );
       return true;
     } on DioException catch (error) {
-      if (error.response != null) await _tokens.expire();
+      if (const [400, 401, 403].contains(error.response?.statusCode)) {
+        await _tokens.expire();
+      }
       return false;
     }
   }
@@ -231,6 +274,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(
     ref.watch(dioProvider),
     store: ref.watch(secureStoreProvider),
-    owner: () => financialOwner(tokens.accessToken),
+    owner: () => tokens.ownerId,
+    cache: ref.watch(responseCacheProvider),
+    connection: ref.read(connectionProvider.notifier),
   );
 });

@@ -165,7 +165,6 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
       initialDate: current ?? today,
       firstDate: DateTime(today.year - 20),
       lastDate: DateTime(today.year + 21),
-      locale: const Locale('ar', 'EG'),
     );
     if (picked == null || !mounted) return;
     _update(

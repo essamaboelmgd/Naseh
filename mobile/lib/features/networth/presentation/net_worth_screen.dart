@@ -8,6 +8,7 @@ import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/system_bars.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/brand_gradient.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -36,7 +37,7 @@ class NetWorthScreen extends ConsumerWidget {
 
     return Scaffold(
       body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
+        value: systemBars(context, onBrand: true),
         child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(netWorthProvider);

@@ -87,8 +87,8 @@ class FeatureRow extends StatelessWidget {
         Container(
           width: 24,
           height: 24,
-          decoration: const BoxDecoration(
-            color: NasehColors.brand50,
+          decoration: BoxDecoration(
+            color: context.tone(NasehColors.brand50),
             shape: BoxShape.circle,
           ),
           child: const Center(
@@ -132,7 +132,7 @@ class PriceOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final whole = formatPiastres(price).replaceAll(' ج.م', '');
     final titleInk = selected
-        ? NasehColors.ink900
+        ? context.tone(NasehColors.ink900)
         : NasehPalette.of(context).ink;
     return Semantics(
       button: true,
@@ -143,7 +143,7 @@ class PriceOption extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: selected
-                ? NasehColors.brand50
+                ? context.tone(NasehColors.brand50)
                 : NasehPalette.of(context).surface,
             borderRadius: BorderRadius.circular(NasehRadius.md),
             border: Border.all(

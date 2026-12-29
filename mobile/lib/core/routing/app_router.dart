@@ -47,6 +47,7 @@ import '../../features/splits/presentation/splits_screen.dart';
 import '../../features/subscription/presentation/subscription_screen.dart';
 import '../../features/transactions/presentation/transaction_detail_screen.dart';
 import '../../features/transactions/presentation/transactions_screen.dart';
+import 'not_found_screen.dart';
 import 'splash_screen.dart';
 
 const _signedOutRoutes = {
@@ -107,6 +108,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/splash',
     refreshListenable: refresh,
+    errorBuilder: (_, _) => const NotFoundScreen(),
     redirect: (context, state) => resolveRedirect(
       location: state.matchedLocation,
       session: ref.read(sessionProvider),

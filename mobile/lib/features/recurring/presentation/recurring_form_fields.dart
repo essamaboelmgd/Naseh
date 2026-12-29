@@ -118,7 +118,6 @@ class RecurringFormFields extends ConsumerWidget {
       initialDate: current,
       firstDate: current.isBefore(today) ? current : today,
       lastDate: today.add(_dateRange),
-      locale: const Locale('ar', 'EG'),
     );
     if (picked != null) {
       onChange((form) => form.copyWith(nextDueDate: picked));

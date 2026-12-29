@@ -311,7 +311,7 @@ class _ProfileStep extends StatelessWidget {
           textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.words,
           maxLength: 60,
-          decoration: const InputDecoration(counterText: ''),
+          decoration: pageFieldDecoration(context).copyWith(counterText: ''),
         ),
         const SizedBox(height: 20),
         const LocalizedFieldLabel('العملة الأساسية'),

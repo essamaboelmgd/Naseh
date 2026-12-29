@@ -11,6 +11,8 @@ import '../data/split_models.dart';
 import 'finance_providers.dart';
 import 'wealth_providers.dart';
 import '../../daily_review/data/daily_review_provider.dart';
+import '../../offline/application/transaction_outbox.dart';
+import '../../offline/data/transaction_drafts.dart';
 
 /// Every change to the user's money goes through here, so each screen
 /// reads fresh numbers right after.
@@ -57,8 +59,11 @@ class FinanceActions {
     _ref.invalidate(dailyReviewProvider);
   }
 
-  Future<Transaction> createTransaction(Json body) =>
-      _write((repo) => repo.createTransaction(body));
+  /// Saves a new transaction on the phone, then sends it when it can.
+  Future<RecordResult> recordTransaction(
+    Json body, {
+    TransactionDraft? replaces,
+  }) => _ref.read(transactionOutboxProvider).record(body, replaces: replaces);
 
   Future<Transaction> updateTransaction(String id, Json body) =>
       _write((repo) => repo.updateTransaction(id, body));

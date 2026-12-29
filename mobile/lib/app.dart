@@ -7,15 +7,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/capture/native_capture_bridge.dart';
 import 'core/config/app_config.dart';
 import 'core/routing/app_router.dart';
+import 'core/localization/app_language.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/system_bars.dart';
 import 'features/auth/application/session_controller.dart';
 import 'features/capture/application/sms_auto_sync.dart';
 import 'features/capture/presentation/bank_sms_scan.dart';
 import 'features/capture/presentation/capture_flow.dart';
 import 'features/lock/application/lock_controller.dart';
-import 'features/offline/data/draft_catalog.dart';
-import 'features/offline/data/transaction_drafts.dart';
-import 'features/finance/data/finance_repository.dart';
+import 'features/finance/application/finance_providers.dart';
+import 'features/offline/application/outbox_runner.dart';
+import 'features/offline/presentation/outbox_text.dart';
 import 'features/push/native_push_service.dart';
 
 class NasehApp extends ConsumerStatefulWidget {
@@ -47,7 +49,10 @@ class _NasehAppState extends ConsumerState<NasehApp> {
         .notificationOpens
         .listen((_) => _scheduleNotification());
     _lifecycle = AppLifecycleListener(
-      onHide: () => _hiddenAt = DateTime.now(),
+      onHide: () {
+        _hiddenAt = DateTime.now();
+        ref.read(outboxRunnerProvider).stop();
+      },
       onShow: () {
         final hiddenAt = _hiddenAt;
         _hiddenAt = null;
@@ -56,6 +61,10 @@ class _NasehAppState extends ConsumerState<NasehApp> {
           ref.read(lockProvider.notifier).lock();
         }
         _syncBankMessages();
+        final session = ref.read(sessionProvider).value;
+        if (session is SignedIn && session.me.user.onboarded) {
+          ref.read(outboxRunnerProvider).start();
+        }
       },
     );
   }
@@ -78,7 +87,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       if (after is SignedIn &&
           (before is! SignedIn || before.me.user.id != after.me.user.id)) {
         if (after.me.user.onboarded) {
-          unawaited(_cacheDraftCatalog(after.me.user.id));
+          _startOutbox();
           _syncBankMessages();
         }
         unawaited(
@@ -91,10 +100,11 @@ class _NasehAppState extends ConsumerState<NasehApp> {
           after is SignedIn &&
           !before.me.user.onboarded &&
           after.me.user.onboarded) {
-        unawaited(_cacheDraftCatalog(after.me.user.id));
+        _startOutbox();
         _syncBankMessages();
       }
       if (previous?.value is SignedIn && next.value is SignedOut) {
+        ref.read(outboxRunnerProvider).stop();
         final signedOut = previous!.value as SignedIn;
         unawaited(
           ref.read(smsAutoSyncProvider).clearForSignOut(signedOut.me.user.id),
@@ -108,6 +118,7 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       _scheduleNotification();
     });
     _scheduleShared();
+    _useLanguage(user?.locale ?? 'ar');
     return MaterialApp.router(
       title: 'ناصح',
       debugShowCheckedModeBanner: false,
@@ -119,6 +130,10 @@ class _NasehAppState extends ConsumerState<NasehApp> {
         'dark' => ThemeMode.dark,
         _ => ThemeMode.system,
       },
+      builder: (context, page) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBars(context),
+        child: page!,
+      ),
       routerConfig: ref.watch(routerProvider),
       locale: user?.locale == 'en'
           ? const Locale('en')
@@ -128,21 +143,49 @@ class _NasehAppState extends ConsumerState<NasehApp> {
     );
   }
 
-  Future<void> _cacheDraftCatalog(String userId) async {
+  /// Text built outside widgets reads the language directly, so the pages
+  /// already on screen are rebuilt when it changes.
+  void _useLanguage(String languageCode) {
+    final before = inEnglish;
+    useAppLanguage(languageCode);
+    if (before == inEnglish) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.visitChildElements(_rebuild);
+    });
+  }
+
+  void _rebuild(Element element) {
+    element
+      ..markNeedsBuild()
+      ..visitChildren(_rebuild);
+  }
+
+  /// Keeps the lists a new transaction needs on the phone, so one can be
+  /// recorded without a connection even before the form was ever opened.
+  Future<void> _prefetchCatalog() async {
     try {
-      await refreshDraftCatalog(
-        userId: userId,
-        finance: ref.read(financeRepositoryProvider),
-        store: ref.read(transactionDraftStoreProvider),
-        isCurrent: () {
-          if (!mounted) return false;
-          final session = ref.read(sessionProvider).value;
-          return session is SignedIn && session.me.user.id == userId;
-        },
-      );
+      await Future.wait([
+        ref.read(accountsProvider.future),
+        ref.read(categoriesProvider.future),
+      ]);
     } on Object {
-      // Offline startup keeps the last saved catalog.
+      return;
     }
+  }
+
+  void _startOutbox() {
+    unawaited(_prefetchCatalog());
+    ref.read(outboxRunnerProvider)
+      ..onUploaded = _announceUploads
+      ..start();
+  }
+
+  void _announceUploads(int count) {
+    final session = ref.read(sessionProvider).value;
+    final english = session is SignedIn && session.me.user.locale == 'en';
+    _messenger.currentState?.showSnackBar(
+      SnackBar(content: Text(uploadedNotice(count, english: english))),
+    );
   }
 
   /// Sends new bank messages on start, sign-in and resume when auto-record is on.

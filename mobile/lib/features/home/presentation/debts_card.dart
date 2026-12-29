@@ -31,8 +31,8 @@ class DebtsCard extends StatelessWidget {
               if (debts.overdueCount > 0)
                 StatusPill(
                   label: 'متأخر ${debtCount(debts.overdueCount)}',
-                  color: NasehColors.danger500,
-                  background: NasehColors.danger50,
+                  color: context.tone(NasehColors.danger500),
+                  background: context.tone(NasehColors.danger50),
                 ),
             ],
           ),
@@ -44,7 +44,7 @@ class DebtsCard extends StatelessWidget {
                   label: 'ليك',
                   value: debts.lent,
                   currency: currency,
-                  color: NasehColors.brand600,
+                  color: context.tone(NasehColors.brand600),
                 ),
               ),
               Expanded(
@@ -52,7 +52,7 @@ class DebtsCard extends StatelessWidget {
                   label: 'عليك',
                   value: debts.borrowed,
                   currency: currency,
-                  color: NasehColors.danger500,
+                  color: context.tone(NasehColors.danger500),
                 ),
               ),
             ],

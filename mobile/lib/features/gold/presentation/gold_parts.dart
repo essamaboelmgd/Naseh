@@ -144,7 +144,9 @@ class GoldPricesPanel extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: NasehText(
               'لسه مفيش سعر للدهب، فالقيمة بسعر الشراء.',
-              style: NasehType.caption.copyWith(color: NasehColors.warning700),
+              style: NasehType.caption.copyWith(
+                color: context.tone(NasehColors.warning700),
+              ),
             ),
           )
         else if (gold.stale)
@@ -152,7 +154,9 @@ class GoldPricesPanel extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 6),
             child: NasehText(
               'السعر قديم، هيتحدّث أول ما يتسجل سعر جديد.',
-              style: NasehType.caption.copyWith(color: NasehColors.warning700),
+              style: NasehType.caption.copyWith(
+                color: context.tone(NasehColors.warning700),
+              ),
             ),
           ),
         for (final karat in gold.karats)
@@ -168,6 +172,11 @@ class GoldPricesPanel extends StatelessWidget {
             holds: '${plainQuantity(pound.pieces)} جنيه',
             price: pound.pricePerPound,
             change: pound.dayChange,
+          ),
+        if (gold.hasPrice)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: PriceSourceNote.gold(),
           ),
       ],
     );
@@ -226,8 +235,8 @@ class _PriceRow extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: NasehType.captionMedium.copyWith(
                     color: move > 0
-                        ? NasehColors.brand600
-                        : NasehColors.danger500,
+                        ? context.tone(NasehColors.brand600)
+                        : context.tone(NasehColors.danger500),
                   ),
                 ),
             ],
@@ -273,10 +282,10 @@ class GoldAlertsPanel extends StatelessWidget {
                 style: NasehType.body,
               ),
             ),
-            const LucideIcon(
+            LucideIcon(
               Lucide.plus,
               size: 18,
-              color: NasehColors.brand600,
+              color: context.tone(NasehColors.brand600),
             ),
           ],
         ),
@@ -328,7 +337,7 @@ class _AlertRow extends StatelessWidget {
                     NasehText(
                       'السعر وصل للرقم ده، شغّل التنبيه تاني لو عايزه.',
                       style: NasehType.caption.copyWith(
-                        color: NasehColors.warning700,
+                        color: context.tone(NasehColors.warning700),
                       ),
                     ),
                 ],

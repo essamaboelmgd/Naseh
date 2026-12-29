@@ -80,7 +80,7 @@ class _CategoryRow extends StatelessWidget {
                   const SizedBox(height: 8),
                   ShareBar(
                     share: entry.share,
-                    color: toneColors(category.tone).foreground,
+                    color: context.tone(toneColors(category.tone).foreground),
                   ),
                 ],
               ),

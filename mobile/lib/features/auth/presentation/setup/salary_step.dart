@@ -149,21 +149,23 @@ class _MonthNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: NasehColors.brand50,
+        color: context.tone(NasehColors.brand50),
         borderRadius: BorderRadius.circular(NasehShape.tile),
       ),
       child: Row(
         children: [
-          const LucideIcon(
+          LucideIcon(
             Lucide.calendar,
             size: 20,
-            color: NasehColors.brand600,
+            color: context.tone(NasehColors.brand600),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'شهرك المالي بيبدأ $start من كل شهر',
-              style: NasehType.bodyStrong.copyWith(color: NasehColors.brand600),
+              style: NasehType.bodyStrong.copyWith(
+                color: context.tone(NasehColors.brand600),
+              ),
             ),
           ),
         ],

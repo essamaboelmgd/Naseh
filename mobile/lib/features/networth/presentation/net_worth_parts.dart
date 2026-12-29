@@ -118,7 +118,7 @@ class LiabilitiesBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: NasehColors.danger50,
+      color: context.tone(NasehColors.danger50),
       borderRadius: BorderRadius.circular(NasehRadius.md),
       child: InkWell(
         onTap: onTap,
@@ -128,10 +128,10 @@ class LiabilitiesBar extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              const LucideIcon(
+              LucideIcon(
                 Lucide.card,
                 size: 20,
-                color: NasehColors.danger500,
+                color: context.tone(NasehColors.danger500),
               ),
               Expanded(
                 child: NasehText(
@@ -143,7 +143,7 @@ class LiabilitiesBar extends StatelessWidget {
                 '− ${formatAmount(total)}',
                 textDirection: TextDirection.ltr,
                 style: NasehType.bodyStrong.copyWith(
-                  color: NasehColors.danger500,
+                  color: context.tone(NasehColors.danger500),
                 ),
               ),
             ],

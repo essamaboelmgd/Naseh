@@ -187,7 +187,9 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
                             TextButton(
                               onPressed: _busy ? null : _delete,
                               style: TextButton.styleFrom(
-                                foregroundColor: NasehColors.danger500,
+                                foregroundColor: context.tone(
+                                  NasehColors.danger600,
+                                ),
                               ),
                               child: const NasehText('امسح الفاتورة'),
                             ),

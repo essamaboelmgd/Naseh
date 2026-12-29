@@ -65,10 +65,10 @@ class AssistantActionCard extends ConsumerWidget {
           Row(
             spacing: 6,
             children: [
-              const LucideIcon(
+              LucideIcon(
                 Lucide.check,
                 size: 16,
-                color: NasehColors.brand600,
+                color: context.tone(NasehColors.brand600),
               ),
               Expanded(
                 child: Text(

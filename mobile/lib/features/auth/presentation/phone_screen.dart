@@ -89,23 +89,23 @@ class _PrivacyNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: NasehColors.brand50,
+        color: context.tone(NasehColors.brand50),
         borderRadius: BorderRadius.circular(NasehRadius.sm),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const LucideIcon(
+          LucideIcon(
             Lucide.shield,
             size: 18,
-            color: NasehColors.brand600,
+            color: context.tone(NasehColors.brand600),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: NasehText(
               'عمرنا ما هنطلب منك باسورد البنك أو رقم الكارت. ناصح بيقرا رسايلك بس، ومش بيحرّك فلوسك.',
               style: NasehTextStyles.caption.copyWith(
-                color: NasehColors.brand700,
+                color: context.tone(NasehColors.brand700),
               ),
             ),
           ),

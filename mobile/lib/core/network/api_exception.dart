@@ -7,6 +7,15 @@ class ApiException implements Exception {
   final String code;
   final Map<String, Object?> details;
 
+  /// No answer from the server itself: no connection, or a gateway in front
+  /// of it answering while it restarts.
+  bool get isUnreachable =>
+      status == 0 || status == 502 || status == 503 || status == 504;
+
+  /// The same request may well succeed later.
+  bool get isTemporary =>
+      isUnreachable || status == 408 || status == 429 || status >= 500;
+
   bool get isPlanLimit => code == 'PLAN_LIMIT_REACHED';
 
   int? get retryAfterSeconds => details['retryAfterSeconds'] as int?;

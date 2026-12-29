@@ -244,7 +244,7 @@ class _GoalMenu extends StatelessWidget {
               _GoalAction.delete,
               Lucide.trash,
               'امسح الهدف',
-              color: NasehColors.danger500,
+              color: context.tone(NasehColors.danger500),
             ),
           ],
         ),

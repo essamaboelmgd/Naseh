@@ -12,8 +12,8 @@ import '../../finance/data/finance_models.dart';
 
 const _quickTypes = <(TransactionType?, String, LucideIconData?)>[
   (null, 'الكل', null),
-  (TransactionType.expense, 'مصروف', Lucide.arrowDown),
-  (TransactionType.income, 'دخل', Lucide.arrowUp),
+  (TransactionType.expense, 'مصروف', Lucide.arrowUp),
+  (TransactionType.income, 'دخل', Lucide.arrowDown),
   (TransactionType.transfer, 'تحويل', Lucide.swap),
 ];
 
@@ -157,7 +157,7 @@ class TotalsTiles extends StatelessWidget {
           'صافي',
           formatSigned(totals.net),
           color: totals.net > 0
-              ? NasehColors.brand600
+              ? context.tone(NasehColors.brand600)
               : NasehPalette.of(context).ink,
         ),
       ],

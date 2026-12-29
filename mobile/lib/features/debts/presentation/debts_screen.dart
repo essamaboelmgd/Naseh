@@ -215,7 +215,7 @@ class _Totals extends StatelessWidget {
             label: 'ليك عند الناس',
             value: summary.lent,
             currency: summary.currency,
-            color: NasehColors.brand600,
+            color: context.tone(NasehColors.brand600),
             footer: owedTo == 0 ? 'مفيش حد' : 'عند ${_people(owedTo)}',
           ),
         ),
@@ -224,7 +224,7 @@ class _Totals extends StatelessWidget {
             label: 'عليك للناس',
             value: summary.borrowed,
             currency: summary.currency,
-            color: NasehColors.danger500,
+            color: context.tone(NasehColors.danger500),
             footer: owing == 0 ? 'مفيش حد' : 'لـ${_people(owing)}',
           ),
         ),
@@ -303,8 +303,8 @@ class _PersonRow extends StatelessWidget {
     final color = settled
         ? NasehPalette.of(context).muted
         : net > 0
-        ? NasehColors.brand600
-        : NasehColors.danger500;
+        ? context.tone(NasehColors.brand600)
+        : context.tone(NasehColors.danger500);
     final muted = NasehType.caption.copyWith(
       color: NasehPalette.of(context).muted,
     );
@@ -384,7 +384,7 @@ class _HighDebtWarning extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: NasehCard(
-        color: NasehColors.warning50,
+        color: context.tone(NasehColors.warning50),
         bordered: false,
         child: Row(
           spacing: 12,

@@ -52,6 +52,33 @@ class RecordForm {
     excludeFromStats: transaction.excludeFromStats,
   );
 
+  /// From the body [toCreateBody] made, for an item still on the phone.
+  factory RecordForm.pending(Json body) {
+    String money(String key) {
+      final value = body[key];
+      return value is int && value != 0 ? toInputText(value) : '';
+    }
+
+    return RecordForm(
+      type: RecordType.values.firstWhere(
+        (type) => type.transaction.api == body['type'],
+        orElse: () => RecordType.expense,
+      ),
+      occurredAt:
+          DateTime.tryParse(body['occurredAt'] as String? ?? '')?.toLocal() ??
+          DateTime.now(),
+      amount: money('amount'),
+      accountId: body['accountId'] as String? ?? '',
+      toAccountId: body['toAccountId'] as String? ?? '',
+      toAmount: money('toAmount'),
+      fee: money('fee'),
+      categoryId: body['categoryId'] as String? ?? '',
+      title: body['title'] as String? ?? '',
+      note: body['note'] as String? ?? '',
+      excludeFromStats: body['excludeFromStats'] == true,
+    );
+  }
+
   final RecordType type;
   final DateTime occurredAt;
   final String amount;

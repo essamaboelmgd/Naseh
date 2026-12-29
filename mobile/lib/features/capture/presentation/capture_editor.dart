@@ -424,7 +424,9 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
         if (_error != null)
           Text(
             _error!,
-            style: NasehType.body.copyWith(color: NasehColors.danger500),
+            style: NasehType.body.copyWith(
+              color: context.tone(NasehColors.danger600),
+            ),
           ),
       ],
     );

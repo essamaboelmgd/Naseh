@@ -44,7 +44,7 @@ class FormPage extends StatelessWidget {
                     Text(
                       eyebrow!,
                       style: NasehTextStyles.captionMedium.copyWith(
-                        color: NasehColors.brand600,
+                        color: context.tone(NasehColors.brand600),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -123,22 +123,22 @@ class ErrorText extends StatelessWidget {
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: NasehColors.danger50,
+          color: context.tone(NasehColors.danger50),
           borderRadius: BorderRadius.circular(NasehRadius.sm),
         ),
         child: Row(
           children: [
-            const LucideIcon(
+            LucideIcon(
               Lucide.alert,
               size: 18,
-              color: NasehColors.danger500,
+              color: context.tone(NasehColors.danger500),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message!,
                 style: NasehTextStyles.caption.copyWith(
-                  color: NasehColors.danger500,
+                  color: context.tone(NasehColors.danger500),
                 ),
               ),
             ),

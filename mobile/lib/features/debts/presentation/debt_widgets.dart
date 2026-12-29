@@ -60,7 +60,7 @@ class DebtTile extends StatelessWidget {
                     debtDueText(debt),
                     style: NasehTextStyles.caption.copyWith(
                       color: debt.status == DebtStatus.overdue
-                          ? NasehColors.danger500
+                          ? context.tone(NasehColors.danger500)
                           : NasehPalette.of(context).muted,
                     ),
                   ),
@@ -102,7 +102,7 @@ class DebtStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = debtStatusColor(status);
+    final color = context.tone(debtStatusColor(status));
     return StatusPill(
       label: debtStatusLabels[status]!,
       color: color,
@@ -178,7 +178,7 @@ class StatementRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: isDebt
                   ? NasehPalette.of(context).soft
-                  : NasehColors.brand50,
+                  : context.tone(NasehColors.brand50),
               borderRadius: BorderRadius.circular(NasehRadius.sm),
             ),
             child: LucideIcon(
@@ -186,7 +186,7 @@ class StatementRow extends StatelessWidget {
               size: 20,
               color: isDebt
                   ? NasehPalette.of(context).muted
-                  : NasehColors.brand600,
+                  : context.tone(NasehColors.brand600),
             ),
           ),
           Expanded(
@@ -214,7 +214,7 @@ class StatementRow extends StatelessWidget {
                 signed: true,
                 color: isDebt
                     ? NasehPalette.of(context).ink
-                    : NasehColors.brand600,
+                    : context.tone(NasehColors.brand600),
               ),
               Text(
                 'الرصيد ${formatAmount(entry.runningBalance)}',

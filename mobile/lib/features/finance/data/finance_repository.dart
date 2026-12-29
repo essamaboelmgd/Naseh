@@ -92,9 +92,6 @@ class FinanceRepository {
   Future<Transaction> transaction(String id) async =>
       Transaction.fromJson(await _api.get('/transactions/$id'));
 
-  Future<Transaction> createTransaction(Json body) async =>
-      Transaction.fromJson(await _api.post('/transactions', body));
-
   Future<Transaction> updateTransaction(String id, Json body) async =>
       Transaction.fromJson(await _api.patch('/transactions/$id', body));
 

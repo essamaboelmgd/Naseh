@@ -8,6 +8,8 @@ import 'package:naseh/features/daily_review/presentation/daily_review_screen.dar
 import 'package:naseh/features/finance/application/finance_actions.dart';
 import 'package:naseh/features/finance/application/finance_providers.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
+import 'package:naseh/features/offline/application/transaction_outbox.dart';
+import 'package:naseh/features/offline/data/transaction_drafts.dart';
 import 'package:naseh/features/notifications/data/notifications_repository.dart';
 import 'package:naseh/features/notifications/presentation/notifications_screen.dart';
 
@@ -16,15 +18,16 @@ import 'phase10_fixture.dart';
 
 DateTime _clock() => DateTime(2026, 12, 18, 12);
 
-class _Transaction extends Fake implements Transaction {}
-
 class _FinanceActions extends Fake implements FinanceActions {
   Json? body;
 
   @override
-  Future<Transaction> createTransaction(Json body) async {
+  Future<RecordResult> recordTransaction(
+    Json body, {
+    TransactionDraft? replaces,
+  }) async {
     this.body = body;
-    return _Transaction();
+    return RecordResult.sent;
   }
 }
 

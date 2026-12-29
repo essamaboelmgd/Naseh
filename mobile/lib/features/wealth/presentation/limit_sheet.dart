@@ -32,14 +32,14 @@ Future<void> showHoldingsLimitSheet(BuildContext context) {
                 width: 72,
                 height: 72,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: NasehColors.accent50,
+                decoration: BoxDecoration(
+                  color: context.tone(NasehColors.accent50),
                   shape: BoxShape.circle,
                 ),
-                child: const LucideIcon(
+                child: LucideIcon(
                   Lucide.crown,
                   size: 32,
-                  color: NasehColors.warning700,
+                  color: context.tone(NasehColors.warning700),
                 ),
               ),
               NasehText(

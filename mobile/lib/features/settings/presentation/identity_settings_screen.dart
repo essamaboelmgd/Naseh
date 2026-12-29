@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../auth/data/google_identity.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_page.dart';
@@ -98,12 +99,14 @@ class _IdentitySettingsScreenState
             variant: NasehButtonVariant.secondary,
             onPressed: _busy ? null : () => _openContact(false),
           ),
-          const SizedBox(height: 20),
-          NasehButton(
-            label: 'اربط حساب Google',
-            loading: _busy,
-            onPressed: _linkGoogle,
-          ),
+          if (ref.watch(googleIdentityProvider).configured) ...[
+            const SizedBox(height: 20),
+            NasehButton(
+              label: 'اربط حساب Google',
+              loading: _busy,
+              onPressed: _linkGoogle,
+            ),
+          ],
           if (_message != null) ...[
             const SizedBox(height: 12),
             Semantics(liveRegion: true, child: NasehText(_message!)),
@@ -197,7 +200,7 @@ class _LinkContactScreenState extends ConsumerState<LinkContactScreen> {
               : TextInputType.phone,
           textDirection: TextDirection.ltr,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
+          decoration: pageFieldDecoration(context).copyWith(
             labelText: nasehTranslate(
               context,
               widget.email ? 'البريد الإلكتروني' : 'رقم الموبايل',
@@ -214,9 +217,9 @@ class _LinkContactScreenState extends ConsumerState<LinkContactScreen> {
             textDirection: TextDirection.ltr,
             maxLength: 6,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: nasehTranslate(context, 'اكتب الكود'),
-            ),
+            decoration: pageFieldDecoration(
+              context,
+            ).copyWith(labelText: nasehTranslate(context, 'اكتب الكود')),
           ),
           TextButton(
             onPressed: _busy

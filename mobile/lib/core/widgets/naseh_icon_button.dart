@@ -32,7 +32,10 @@ class NasehIconButton extends StatelessWidget {
       NasehIconStyle.soft => (palette.soft, palette.ink),
       NasehIconStyle.ink => (palette.ink, palette.onInk),
       NasehIconStyle.brand => (NasehColors.brand500, Colors.white),
-      NasehIconStyle.brandSoft => (NasehColors.brand50, NasehColors.brand600),
+      NasehIconStyle.brandSoft => (
+        context.tone(NasehColors.brand50),
+        context.tone(NasehColors.brand600),
+      ),
       NasehIconStyle.onBrand => (const Color(0x33FFFFFF), Colors.white),
     };
     return Tooltip(

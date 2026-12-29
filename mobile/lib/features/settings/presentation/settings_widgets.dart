@@ -72,14 +72,14 @@ class SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tile = danger
-        ? NasehColors.danger50
+        ? context.tone(NasehColors.danger50)
         : accentTile
-        ? NasehColors.brand50
+        ? context.tone(NasehColors.brand50)
         : NasehPalette.of(context).soft;
     final tint = danger
-        ? NasehColors.danger500
+        ? context.tone(NasehColors.danger500)
         : accentTile
-        ? NasehColors.brand600
+        ? context.tone(NasehColors.brand600)
         : NasehPalette.of(context).ink;
     return InkWell(
       onTap: onTap,
@@ -102,7 +102,7 @@ class SettingsRow extends StatelessWidget {
                 label,
                 style: NasehType.body.copyWith(
                   color: danger
-                      ? NasehColors.danger500
+                      ? context.tone(NasehColors.danger500)
                       : NasehPalette.of(context).ink,
                 ),
               ),
@@ -139,7 +139,7 @@ class SettingsChevron extends StatelessWidget {
   Widget build(BuildContext context) => LucideIcon(
     Lucide.chevronLeft,
     size: 16,
-    color: color ?? NasehColors.ink400,
+    color: color ?? context.tone(NasehColors.ink400),
   );
 }
 
@@ -216,19 +216,25 @@ class _PremiumBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: NasehColors.accent50,
+        color: context.tone(NasehColors.accent50),
         borderRadius: BorderRadius.circular(NasehRadius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const LucideIcon(Lucide.crown, size: 12, color: NasehColors.ink900),
+          LucideIcon(
+            Lucide.crown,
+            size: 12,
+            color: context.tone(NasehColors.ink900),
+          ),
           const SizedBox(width: 4),
           Text(
             Localizations.localeOf(context).languageCode == 'en'
                 ? 'Premium'
                 : 'بريميوم',
-            style: NasehType.micro.copyWith(color: NasehColors.ink900),
+            style: NasehType.micro.copyWith(
+              color: context.tone(NasehColors.ink900),
+            ),
           ),
         ],
       ),

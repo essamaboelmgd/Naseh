@@ -2,6 +2,7 @@ import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../recurring/application/due_label.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -195,7 +196,9 @@ class _StreakCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${review.streak} يوم ورا بعض!',
+                  review.streak == 0
+                      ? 'ابدأ سلسلتك النهارده'
+                      : '${dayCount(review.streak)} ورا بعض!',
                   style: NasehType.h2.copyWith(color: Colors.white),
                 ),
               ),
@@ -213,12 +216,12 @@ class _StreakCard extends StatelessWidget {
                         height: 34,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: day.reviewed
+                          color: day.active
                               ? Colors.white
                               : const Color(0x33FFFFFF),
                         ),
                         alignment: Alignment.center,
-                        child: day.reviewed
+                        child: day.active
                             ? const LucideIcon(
                                 Lucide.check,
                                 size: 16,
@@ -240,7 +243,9 @@ class _StreakCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'دقيقة كل يوم بتخلي أرقامك صح. راجع ${review.transactions.length} عمليات وخلّص.',
+            review.transactions.isEmpty
+                ? 'دقيقة كل يوم بتخلي أرقامك صح.'
+                : 'دقيقة كل يوم بتخلي أرقامك صح. راجع عملياتك وخلّص.',
             style: NasehType.caption.copyWith(color: const Color(0xD9FFFFFF)),
           ),
         ],
@@ -274,8 +279,12 @@ class _ReviewRow extends StatelessWidget {
       'EXPENSE' => 'مصروف',
       _ => 'عملية',
     };
+    final category = item.categoryName?.trim() ?? '';
+    final name = title == null || title.isEmpty
+        ? (category.isEmpty ? typeLabel : category)
+        : title;
     final details = [
-      if (item.categoryName?.trim() case final name? when name.isNotEmpty) name,
+      if (category.isNotEmpty && category != name) category,
       if (item.accountName?.trim() case final name? when name.isNotEmpty) name,
     ];
     return InkWell(
@@ -294,7 +303,7 @@ class _ReviewRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title == null || title.isEmpty ? 'عملية' : title,
+                    name,
                     style: NasehType.bodyStrong,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

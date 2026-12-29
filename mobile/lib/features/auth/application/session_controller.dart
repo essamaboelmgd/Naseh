@@ -30,14 +30,10 @@ class SessionController extends AsyncNotifier<Session> {
 
   @override
   Future<Session> build() async {
-    final expired = _auth.sessionExpired.listen((_) {
-      final current = state.value;
-      final drafts = ref.read(transactionDraftStoreProvider);
+    final expired = _auth.sessionExpired.listen((owner) {
       state = const AsyncData(SignedOut());
-      if (current is SignedIn) {
-        unawaited(drafts.clear(current.me.user.id).catchError((Object _) {}));
-      }
       unawaited(_auth.clearCachedMe().catchError((Object _) {}));
+      unawaited(_auth.clearSavedResponses(owner));
     });
     ref.onDispose(expired.cancel);
 
@@ -45,7 +41,7 @@ class SessionController extends AsyncNotifier<Session> {
       if (!await _auth.restore()) return const SignedOut();
       return SignedIn(await _auth.me());
     } on ApiException catch (error) {
-      if (error.code != 'NETWORK') rethrow;
+      if (!error.isTemporary) rethrow;
       final cached = await _auth.cachedMe();
       if (cached == null) rethrow;
       return SignedIn(cached);
@@ -194,7 +190,6 @@ class SessionController extends AsyncNotifier<Session> {
 
   Future<void> signOut({bool everywhere = false}) async {
     final current = state.value;
-    final drafts = ref.read(transactionDraftStoreProvider);
     if (current is SignedIn) {
       await cleanupNativePushBeforeSignOut(ref, current.me.user.id);
     }
@@ -205,7 +200,6 @@ class SessionController extends AsyncNotifier<Session> {
     }
     ref.read(passwordOfferProvider.notifier).dismiss();
     state = const AsyncData(SignedOut());
-    if (current is SignedIn) await drafts.clear(current.me.user.id);
   }
 
   /// Retry after a failed start (no connection).

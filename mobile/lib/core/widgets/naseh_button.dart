@@ -57,10 +57,13 @@ class NasehButton extends StatelessWidget {
       NasehButtonVariant.primary => (palette.ink, palette.onInk),
       NasehButtonVariant.brand => (NasehColors.brand500, Colors.white),
       NasehButtonVariant.secondary => (palette.surface, palette.ink),
-      NasehButtonVariant.soft => (NasehColors.brand50, NasehColors.brand600),
+      NasehButtonVariant.soft => (
+        context.tone(NasehColors.brand50),
+        context.tone(NasehColors.brand600),
+      ),
       NasehButtonVariant.danger => (
-        NasehColors.danger50,
-        NasehColors.danger500,
+        context.tone(NasehColors.danger50),
+        context.tone(NasehColors.danger500),
       ),
     };
     final enabled = onPressed != null && !loading;

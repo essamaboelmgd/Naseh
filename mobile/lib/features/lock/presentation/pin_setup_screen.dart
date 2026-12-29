@@ -147,8 +147,8 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(
-                color: NasehColors.brand50,
+              decoration: BoxDecoration(
+                color: context.tone(NasehColors.brand50),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -168,7 +168,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                 textAlign: TextAlign.center,
                 style: NasehType.body.copyWith(
                   color: _mismatch
-                      ? NasehColors.danger500
+                      ? context.tone(NasehColors.danger500)
                       : NasehPalette.of(context).muted,
                 ),
               ),

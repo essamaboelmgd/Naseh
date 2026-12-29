@@ -124,6 +124,8 @@ class _SummaryCard extends StatelessWidget {
         spacing: 10,
         children: [
           Row(
+            spacing: 12,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
                 child: Text(
@@ -259,7 +261,7 @@ class BudgetRow extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       style: NasehType.captionMedium.copyWith(
                         color: budget.isOver
-                            ? NasehColors.danger500
+                            ? context.tone(NasehColors.danger500)
                             : NasehPalette.of(context).muted,
                       ),
                     ),

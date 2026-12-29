@@ -104,7 +104,9 @@ class AccountsStep extends ConsumerWidget {
         if (error != null) ...[
           Text(
             error!,
-            style: NasehType.caption.copyWith(color: NasehColors.danger500),
+            style: NasehType.caption.copyWith(
+              color: context.tone(NasehColors.danger600),
+            ),
           ),
           const SizedBox(height: 8),
         ],

@@ -146,8 +146,8 @@ class _SummaryCard extends StatelessWidget {
               if (summary.overdueCount > 0)
                 StatusPill(
                   label: 'متأخر ${formatCount(summary.overdueCount)}',
-                  color: NasehColors.danger500,
-                  background: NasehColors.danger50,
+                  color: context.tone(NasehColors.danger500),
+                  background: context.tone(NasehColors.danger50),
                 ),
               if (summary.dueThisWeek > 0)
                 StatusPill(
@@ -155,7 +155,7 @@ class _SummaryCard extends StatelessWidget {
                       ? 'واحد قرّب'
                       : '${formatCount(summary.dueThisWeek)} قربوا',
                   color: NasehColors.warning500,
-                  background: NasehColors.warning50,
+                  background: context.tone(NasehColors.warning50),
                   icon: Lucide.clock,
                 ),
             ],

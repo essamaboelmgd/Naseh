@@ -35,13 +35,13 @@ class PinDots extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: hasError
-                    ? NasehColors.danger500
+                    ? context.tone(NasehColors.danger500)
                     : i < filled
                     ? NasehColors.brand500
                     : palette.surface,
                 border: Border.all(
                   color: hasError
-                      ? NasehColors.danger500
+                      ? context.tone(NasehColors.danger500)
                       : i < filled
                       ? NasehColors.brand500
                       : palette.line,

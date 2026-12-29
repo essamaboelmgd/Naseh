@@ -421,14 +421,14 @@ class _ManageActions extends StatelessWidget {
           ),
           ListTile(
             enabled: !busy,
-            leading: const LucideIcon(
+            leading: LucideIcon(
               Lucide.trash,
-              color: NasehColors.danger500,
+              color: context.tone(NasehColors.danger500),
             ),
             title: NasehText(
               'امسح',
               style: NasehTextStyles.body.copyWith(
-                color: NasehColors.danger500,
+                color: context.tone(NasehColors.danger500),
               ),
             ),
             onTap: onDelete,

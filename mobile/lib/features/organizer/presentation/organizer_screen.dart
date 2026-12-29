@@ -355,9 +355,13 @@ class _PriorityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, background, color) = item.completed
-        ? ('خلصت', NasehColors.brand50, NasehColors.brand600)
+        ? (
+            'خلصت',
+            context.tone(NasehColors.brand50),
+            context.tone(NasehColors.brand600),
+          )
         : item.priority == OrganizerPriority.important
-        ? ('مهم', NasehColors.warning50, NasehColors.warning500)
+        ? ('مهم', context.tone(NasehColors.warning50), NasehColors.warning500)
         : (
             'عادي',
             NasehPalette.of(context).soft,

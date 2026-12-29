@@ -17,7 +17,7 @@ class AdvisorTip extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: NasehCard(
-        color: NasehColors.brand50,
+        color: context.tone(NasehColors.brand50),
         bordered: false,
         onTap: onTap,
         child: Column(

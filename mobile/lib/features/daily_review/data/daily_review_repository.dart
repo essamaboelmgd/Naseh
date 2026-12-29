@@ -3,15 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 
 class ReviewDay {
-  const ReviewDay({required this.date, required this.reviewed});
+  const ReviewDay({required this.date, required this.reviewed, bool? active})
+    : active = active ?? reviewed;
 
   factory ReviewDay.fromJson(Json json) => ReviewDay(
     date: DateTime.parse(json['date']! as String),
     reviewed: json['reviewed']! as bool,
+    active: json['active'] as bool?,
   );
 
   final DateTime date;
   final bool reviewed;
+
+  /// The day counts towards the streak: reviewed, or something was recorded.
+  final bool active;
 }
 
 class ReviewTransaction {

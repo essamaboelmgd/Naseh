@@ -8,6 +8,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/sheet_parts.dart';
+import '../../../core/theme/naseh_palette.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
@@ -112,9 +113,9 @@ class _PersonPickerState extends ConsumerState<PersonPicker> {
                 children: [
                   if (widget.allowNew && typed.isNotEmpty && !exact)
                     ListTile(
-                      leading: const LucideIcon(
+                      leading: LucideIcon(
                         Lucide.user,
-                        color: NasehColors.brand600,
+                        color: context.tone(NasehColors.brand600),
                       ),
                       title: Text('ضيف "$typed"'),
                       onTap: () =>

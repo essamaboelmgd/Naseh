@@ -83,7 +83,7 @@ class _PasswordStepState extends ConsumerState<PasswordStep> {
           maxLength: 128,
           textDirection: TextDirection.ltr,
           autofillHints: const [AutofillHints.newPassword],
-          decoration: InputDecoration(
+          decoration: pageFieldDecoration(context).copyWith(
             counterText: '',
             helperText: nasehTranslate(context, '10 حروف أو أرقام على الأقل.'),
           ),

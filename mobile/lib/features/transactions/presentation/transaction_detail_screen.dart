@@ -11,10 +11,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
-import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
-import '../../capture/data/capture_models.dart';
-import '../../capture/presentation/capture_flow.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
@@ -52,7 +49,9 @@ class _TransactionDetailScreenState
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: NasehColors.danger500),
+            style: TextButton.styleFrom(
+              foregroundColor: context.tone(NasehColors.danger600),
+            ),
             child: const NasehText('أكيد، امسحها'),
           ),
         ],
@@ -106,8 +105,6 @@ class _TransactionDetailScreenState
                       _Header(transaction: transaction),
                       const SizedBox(height: 16),
                       TransactionFacts(transaction: transaction),
-                      const SizedBox(height: 16),
-                      const _OriginalMessage(),
                       ErrorText(_error),
                     ],
                   ),
@@ -140,7 +137,7 @@ class _Header extends StatelessWidget {
     final amount = transaction.signedAmount();
     final color = switch (transaction.type) {
       TransactionType.transfer => NasehPalette.of(context).muted,
-      _ when amount > 0 => NasehColors.brand600,
+      _ when amount > 0 => context.tone(NasehColors.brand600),
       _ => NasehPalette.of(context).ink,
     };
     return Column(
@@ -174,51 +171,6 @@ class _Header extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Holds the place of the bank message until capture arrives.
-class _OriginalMessage extends StatelessWidget {
-  const _OriginalMessage();
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = NasehType.caption.copyWith(
-      color: NasehPalette.of(context).muted,
-    );
-    return NasehCard(
-      radius: NasehShape.tile,
-      color: NasehPalette.of(context).soft,
-      bordered: false,
-      padding: const EdgeInsets.all(14),
-      onTap: () => openCapture(context, CaptureSource.sms),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
-        children: [
-          Row(
-            spacing: 6,
-            children: [
-              LucideIcon(
-                Lucide.sms,
-                size: 16,
-                color: NasehPalette.of(context).muted,
-              ),
-              NasehText(
-                'الرسالة الأصلية',
-                style: NasehType.captionMedium.copyWith(
-                  color: NasehPalette.of(context).muted,
-                ),
-              ),
-            ],
-          ),
-          NasehText(
-            'نص الرسالة مش بيتحفظ مع العملية. تقدر تراجع رسايل البنك وتسجّل منها.',
-            style: muted,
-          ),
-        ],
-      ),
     );
   }
 }

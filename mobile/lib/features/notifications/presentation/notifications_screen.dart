@@ -290,7 +290,6 @@ class _NotificationRow extends StatelessWidget {
               children: [
                 Text(
                   formatTime(item.createdAt),
-                  textDirection: TextDirection.ltr,
                   style: NasehType.micro.copyWith(
                     color: NasehPalette.of(context).subtle,
                   ),

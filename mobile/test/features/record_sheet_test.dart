@@ -10,6 +10,7 @@ import 'package:naseh/features/record/presentation/transfer_screen.dart';
 
 import '../finance_fixtures.dart';
 import '../helpers.dart';
+import '../outbox_fixtures.dart';
 
 class _SlowFinance extends FakeFinance {
   final ready = Completer<void>();
@@ -72,9 +73,13 @@ void main() {
             ),
           ),
         ),
-        overrides: [financeRepositoryProvider.overrideWithValue(fake)],
+        overrides: [
+          financeRepositoryProvider.overrideWithValue(fake),
+          ...outboxOverrides(sync: FakeDraftSync(fake.created)),
+        ],
       ),
     );
+    await restoreSession(tester);
     await tester.tap(find.text('افتح'));
     await tester.pumpAndSettle();
   }

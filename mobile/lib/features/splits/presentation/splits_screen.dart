@@ -112,7 +112,9 @@ class _SplitCard extends StatelessWidget {
                 const SizedBox(height: 12),
                 ShareBar(
                   share: share,
-                  color: done ? NasehColors.brand500 : NasehColors.violet500,
+                  color: done
+                      ? NasehColors.brand500
+                      : context.tone(NasehColors.violet500),
                 ),
                 const SizedBox(height: 6),
                 QuietText(
@@ -142,12 +144,12 @@ class _EmptySplits extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: NasehColors.violet50,
+                color: context.tone(NasehColors.violet50),
                 borderRadius: BorderRadius.circular(NasehRadius.md),
               ),
-              child: const LucideIcon(
+              child: LucideIcon(
                 Lucide.split,
-                color: NasehColors.violet500,
+                color: context.tone(NasehColors.violet500),
               ),
             ),
             const SizedBox(height: 14),

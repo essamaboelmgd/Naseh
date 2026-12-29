@@ -68,6 +68,10 @@ class HoldingSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
             children: [
               _Figures(holding: holding),
+              if (holding.kind == HoldingKind.crypto) ...[
+                const SizedBox(height: 8),
+                const PriceSourceNote.crypto(),
+              ],
               if (holding.yieldProduct case final product?) ...[
                 const SizedBox(height: 14),
                 YieldProductFacts(product: product, holding: holding),
@@ -204,8 +208,8 @@ class _Figures extends StatelessWidget {
                 '${formatSigned(profit)} ج.م'
                 '${holding.profitBp == null ? '' : ' (${signedBp(holding.profitBp!)})'}',
             valueColor: profit < 0
-                ? NasehColors.danger500
-                : NasehColors.brand600,
+                ? context.tone(NasehColors.danger500)
+                : context.tone(NasehColors.brand600),
           ),
         if (holding.realizedProfit != 0)
           DetailRow(
@@ -213,15 +217,15 @@ class _Figures extends StatelessWidget {
             label: 'ربح اتحقق من البيع',
             value: '${formatSigned(holding.realizedProfit)} ج.م',
             valueColor: holding.realizedProfit < 0
-                ? NasehColors.danger500
-                : NasehColors.brand600,
+                ? context.tone(NasehColors.danger500)
+                : context.tone(NasehColors.brand600),
           ),
         if (priceNote(holding) != null)
           DetailRow(
             icon: Lucide.clock,
             label: 'السعر',
             value: priceNote(holding)!,
-            valueColor: NasehColors.warning700,
+            valueColor: context.tone(NasehColors.warning700),
           ),
       ],
     );

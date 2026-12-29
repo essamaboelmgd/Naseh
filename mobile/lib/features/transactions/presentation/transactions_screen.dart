@@ -21,6 +21,10 @@ import '../../finance/data/transaction_filter.dart';
 import '../../../core/tour/app_tour.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
+import '../../offline/application/transaction_outbox.dart';
+import '../../offline/data/transaction_drafts.dart';
+import '../../offline/presentation/pending_screen.dart';
+import '../../offline/presentation/pending_tile.dart';
 
 import '../application/group_by_day.dart';
 import 'transaction_filters.dart';
@@ -212,7 +216,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 }
 
-class _List extends StatelessWidget {
+class _List extends ConsumerWidget {
   const _List({
     required this.list,
     required this.now,
@@ -226,13 +230,21 @@ class _List extends StatelessWidget {
   final ScrollController controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final groups = groupByDay(list.items);
+    final waiting = [
+      if (!filtered)
+        for (final item
+            in ref.watch(outboxItemsProvider).value ??
+                const <TransactionDraft>[])
+          if (item.isWaiting) item,
+    ];
     final totals = {for (final day in list.days) day.date: day};
     final banner = list.history.hiddenCount > 0;
 
     final header = [
       TotalsTiles(totals: list.totals),
+      if (waiting.isNotEmpty) _WaitingSection(items: waiting),
       if (banner) _HistoryBanner(history: list.history),
     ];
     const padding = EdgeInsets.fromLTRB(20, 0, 20, bottomNavClearance);
@@ -275,6 +287,40 @@ class _List extends StatelessWidget {
 
   static Widget _spaced(Widget child) =>
       Padding(padding: const EdgeInsets.only(bottom: 14), child: child);
+}
+
+class _WaitingSection extends StatelessWidget {
+  const _WaitingSection({required this.items});
+
+  final List<TransactionDraft> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+          child: NasehText(
+            'في انتظار الرفع',
+            style: NasehType.captionMedium.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
+          ),
+        ),
+        NasehCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          onTap: () => Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute<void>(builder: (_) => const PendingScreen()),
+          ),
+          child: Column(
+            children: [for (final item in items) PendingTile(draft: item)],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _DaySection extends StatelessWidget {
@@ -353,7 +399,7 @@ class _HistoryBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: NasehColors.accent50,
+        color: context.tone(NasehColors.accent50),
         borderRadius: BorderRadius.circular(NasehShape.tile),
       ),
       child: Column(
@@ -368,7 +414,7 @@ class _HistoryBanner extends StatelessWidget {
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
               minimumSize: const Size(0, 32),
-              foregroundColor: NasehColors.brand600,
+              foregroundColor: context.tone(NasehColors.brand600),
             ),
             child: const NasehText('عرض الكل'),
           ),

@@ -82,6 +82,7 @@ class AccountCard extends StatelessWidget {
                   ),
                   PrivateBalance(
                     balance: account.balance,
+                    currency: account.currency,
                     style: NasehType.bodyStrong,
                   ),
                 ],

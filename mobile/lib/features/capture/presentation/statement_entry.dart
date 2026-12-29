@@ -390,7 +390,9 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
         if (_error != null)
           Text(
             _error!,
-            style: NasehType.body.copyWith(color: NasehColors.danger500),
+            style: NasehType.body.copyWith(
+              color: context.tone(NasehColors.danger600),
+            ),
           ),
       ],
     );

@@ -192,7 +192,9 @@ class _ParticipantRow extends StatelessWidget {
         NasehPalette.of(context).muted,
       );
     }
-    if (participant.isSettled) return ('دفعت', NasehColors.brand600);
+    if (participant.isSettled) {
+      return ('دفعت', context.tone(NasehColors.brand600));
+    }
     if (participant.isClaimed) return ('بيقول إنه دفع', NasehColors.warning500);
     return ('لسه', NasehPalette.of(context).muted);
   }
@@ -234,12 +236,16 @@ class SplitLinkCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: NasehColors.brand50,
+        color: context.tone(NasehColors.brand50),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
-          const LucideIcon(Lucide.link, size: 20, color: NasehColors.brand600),
+          LucideIcon(
+            Lucide.link,
+            size: 20,
+            color: context.tone(NasehColors.brand600),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Align(
@@ -251,7 +257,7 @@ class SplitLinkCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: NasehType.bodyStrong.copyWith(
-                    color: NasehColors.brand600,
+                    color: context.tone(NasehColors.brand600),
                   ),
                 ),
               ),

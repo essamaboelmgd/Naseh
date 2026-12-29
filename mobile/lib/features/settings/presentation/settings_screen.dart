@@ -11,6 +11,7 @@ import '../../../core/tour/tour_scope.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_toggle.dart';
+import '../../../core/theme/naseh_palette.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/presentation/setup_screen.dart';
 import '../../auth/presentation/setup/salary_step.dart';
@@ -21,7 +22,9 @@ import '../../capture/presentation/capture_flow.dart';
 import '../../capture/presentation/sms_auto_record_panel.dart';
 import '../../lock/data/biometrics.dart';
 import '../../lock/data/pin_store.dart';
-import '../../offline/presentation/drafts_screen.dart';
+import '../../offline/presentation/outbox_text.dart';
+import '../../offline/presentation/pending_screen.dart';
+import '../../offline/data/transaction_drafts.dart';
 import '../../push/native_push_settings.dart';
 import '../../subscription/data/subscription_models.dart';
 import '../application/balance_visibility.dart';
@@ -85,6 +88,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _signOut({bool everywhere = false}) async {
+    if (!await _confirmLeavingPending()) return;
+    await _run(
+      () => ref.read(sessionProvider.notifier).signOut(everywhere: everywhere),
+    );
+  }
+
+  /// Items still on the phone only upload once this user signs in again here.
+  Future<bool> _confirmLeavingPending() async {
+    final owner = ref.read(meProvider).user.id;
+    final items = await ref.read(transactionDraftStoreProvider).list(owner);
+    if (!mounted) return false;
+    if (items.isEmpty) return true;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        content: Text(signOutWarning(context, items.length)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(_text('إلغاء', 'Cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(_text('اخرج', 'Sign out')),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true && mounted;
   }
 
   void _message(String message) => ScaffoldMessenger.of(
@@ -254,6 +289,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         );
         if (signOut == true && mounted) {
+          if (!await _confirmLeavingPending()) return;
           await ref.read(sessionProvider.notifier).signOut();
         }
       }
@@ -436,8 +472,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       'Delete my account and all data',
                     ),
                     danger: true,
-                    trailing: const SettingsChevron(
-                      color: NasehColors.danger500,
+                    trailing: SettingsChevron(
+                      color: context.tone(NasehColors.danger500),
                     ),
                     onTap: _delete,
                   ),
@@ -463,11 +499,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   SettingsRow(
                     icon: Lucide.receipt,
-                    label: _text('مسودات العمليات', 'Transaction drafts'),
+                    label: _text('عمليات في انتظار الرفع', 'Waiting to upload'),
                     trailing: const SettingsChevron(),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const DraftsScreen(),
+                        builder: (_) => const PendingScreen(),
                       ),
                     ),
                   ),
@@ -501,18 +537,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 label: _text('اخرج', 'Sign out'),
                 variant: NasehButtonVariant.secondary,
                 icon: Lucide.logout,
-                onPressed: () =>
-                    _run(() => ref.read(sessionProvider.notifier).signOut()),
+                onPressed: () => _signOut(),
               ),
               const SizedBox(height: 10),
               NasehButton(
                 label: _text('اخرج من كل الأجهزة', 'Sign out of all devices'),
                 variant: NasehButtonVariant.danger,
-                onPressed: () => _run(
-                  () => ref
-                      .read(sessionProvider.notifier)
-                      .signOut(everywhere: true),
-                ),
+                onPressed: () => _signOut(everywhere: true),
               ),
             ],
           ),
@@ -562,7 +593,7 @@ class _DeleteConfirmationState extends State<_DeleteConfirmation> {
             : null,
         child: Text(
           widget.english ? 'Delete' : 'امسح',
-          style: const TextStyle(color: NasehColors.danger500),
+          style: TextStyle(color: context.tone(NasehColors.danger600)),
         ),
       ),
     ],

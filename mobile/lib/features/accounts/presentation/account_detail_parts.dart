@@ -31,7 +31,9 @@ class BalanceCard extends ConsumerWidget {
     final history = detail.history;
     final last4 = account.last4;
     final (icon, tone) = accountBadge(account);
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink400);
+    final muted = NasehType.caption.copyWith(
+      color: context.tone(NasehColors.ink400),
+    );
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -219,7 +221,7 @@ Future<AccountAction?> showAccountMenu(
               AccountAction.delete,
               Lucide.trash,
               'امسح الحساب',
-              color: NasehColors.danger500,
+              color: context.tone(NasehColors.danger500),
             ),
           ],
         ),

@@ -17,28 +17,91 @@ String newMutationId() {
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }
 
+enum DraftStatus {
+  /// Uploads by itself.
+  waiting,
+
+  /// The server refused it; only the user can fix it.
+  rejected,
+
+  /// Saved by an older version, which asked the user before sending.
+  review,
+}
+
+/// A transaction kept on the phone until the server confirms it.
 class TransactionDraft {
   const TransactionDraft({
     required this.id,
     required this.transaction,
-    required this.summary,
+    required this.createdAt,
+    this.status = DraftStatus.waiting,
+    this.attempts = 0,
+    this.errorCode,
+    this.errorReason,
   });
-  final String id;
-  final Json transaction;
-  final String summary;
 
   factory TransactionDraft.fromJson(Json json) => TransactionDraft(
     id: json['id']! as String,
     transaction: Map<String, Object?>.from(json['transaction']! as Map),
-    summary: json['summary']! as String,
+    createdAt:
+        DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0),
+    status:
+        DraftStatus.values.asNameMap()[json['status']] ?? DraftStatus.review,
+    attempts: json['attempts'] as int? ?? 0,
+    errorCode: json['errorCode'] as String?,
+    errorReason: json['errorReason'] as String?,
   );
 
-  Json toJson() => {'id': id, 'transaction': transaction, 'summary': summary};
+  /// Also the server's key for the write: sending it twice records it once.
+  final String id;
+  final Json transaction;
+  final DateTime createdAt;
+  final DraftStatus status;
+  final int attempts;
+  final String? errorCode;
+  final String? errorReason;
+
+  bool get isWaiting => status == DraftStatus.waiting;
+
+  TransactionDraft attempted() => _with(status, attempts: attempts + 1);
+
+  TransactionDraft rejected(String code, String? reason) =>
+      _with(DraftStatus.rejected, code: code, reason: reason);
+
+  TransactionDraft queuedAgain() => _with(DraftStatus.waiting);
+
+  TransactionDraft _with(
+    DraftStatus status, {
+    int? attempts,
+    String? code,
+    String? reason,
+  }) => TransactionDraft(
+    id: id,
+    transaction: transaction,
+    createdAt: createdAt,
+    status: status,
+    attempts: attempts ?? this.attempts,
+    errorCode: code,
+    errorReason: reason,
+  );
+
+  Json toJson() => {
+    'id': id,
+    'transaction': transaction,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'status': status.name,
+    'attempts': attempts,
+    'errorCode': errorCode,
+    'errorReason': errorReason,
+  };
 }
 
-/// Serializes secure-store operations so logout cannot race an earlier save.
+/// Encrypted per-user list. Operations run one at a time so a sign-out cannot
+/// race an earlier save.
 class TransactionDraftStore {
   TransactionDraftStore(this._store);
+
   final SecureStore _store;
   Future<void> _tail = Future.value();
 
@@ -48,84 +111,77 @@ class TransactionDraftStore {
     return result;
   }
 
-  String _key(String userId) => 'naseh.transactionDrafts.$userId';
-  String _catalogKey(String userId) => 'naseh.draftCatalog.$userId';
+  static String _key(String userId) => 'naseh.transactionDrafts.$userId';
 
   Future<List<TransactionDraft>> _read(String userId) async {
     final raw = await _store.read(_key(userId));
     if (raw == null) return [];
-    final items = jsonDecode(raw) as List;
-    return items
-        .map(
-          (item) =>
-              TransactionDraft.fromJson(Map<String, Object?>.from(item as Map)),
-        )
-        .toList();
+    return [
+      for (final item in jsonDecode(raw) as List)
+        TransactionDraft.fromJson(Map<String, Object?>.from(item as Map)),
+    ];
   }
 
   Future<void> _write(String userId, List<TransactionDraft> drafts) =>
-      _store.write(
-        _key(userId),
-        jsonEncode(drafts.map((draft) => draft.toJson()).toList()),
-      );
+      drafts.isEmpty
+      ? _store.delete(_key(userId))
+      : _store.write(
+          _key(userId),
+          jsonEncode([for (final draft in drafts) draft.toJson()]),
+        );
 
   Future<List<TransactionDraft>> list(String userId) =>
       _queue(() => _read(userId));
 
+  /// Saves a new item and drops the one it [replaces] in the same write.
   Future<TransactionDraft> add(
     String userId,
-    Json transaction,
-    String summary,
-  ) => _queue(() async {
+    Json transaction, {
+    TransactionDraft? replaces,
+  }) => _queue(() async {
     final draft = TransactionDraft(
       id: newMutationId(),
       transaction: Map.of(transaction),
-      summary: summary,
+      createdAt: DateTime.now(),
     );
-    final drafts = await _read(userId);
-    await _write(userId, [...drafts, draft]);
+    await _write(userId, [
+      for (final item in await _read(userId))
+        if (item.id != replaces?.id) item,
+      draft,
+    ]);
     return draft;
   });
 
+  /// Puts [draft] in place of the item with [id], or of its own older copy.
+  Future<void> replace(String userId, TransactionDraft draft, {String? id}) =>
+      _queue(() async {
+        final target = id ?? draft.id;
+        await _write(userId, [
+          for (final item in await _read(userId))
+            item.id == target ? draft : item,
+        ]);
+      });
+
   Future<void> remove(String userId, String id) => _queue(() async {
-    final drafts = await _read(userId);
-    final remaining = drafts.where((draft) => draft.id != id).toList();
-    if (remaining.isEmpty) {
-      await _store.delete(_key(userId));
-    } else {
-      await _write(userId, remaining);
-    }
+    await _write(userId, [
+      for (final item in await _read(userId))
+        if (item.id != id) item,
+    ]);
   });
 
-  Future<void> saveCatalog(String userId, Json catalog) =>
-      _queue(() => _store.write(_catalogKey(userId), jsonEncode(catalog)));
-
-  Future<Json?> catalog(String userId) => _queue(() async {
-    final raw = await _store.read(_catalogKey(userId));
-    return raw == null
-        ? null
-        : Map<String, Object?>.from(jsonDecode(raw) as Map);
-  });
-
-  Future<void> clear(String userId) => _queue(() async {
-    try {
-      await _store.delete(_key(userId));
-    } finally {
-      await _store.delete(_catalogKey(userId));
-    }
-  });
+  Future<void> clear(String userId) =>
+      _queue(() => _store.delete(_key(userId)));
 }
 
 class TransactionDraftSync {
   TransactionDraftSync(this._api);
+
   final ApiClient _api;
 
-  Future<void> send(TransactionDraft draft) async {
-    await _api.post('/sync/transactions', {
-      'mutationId': draft.id,
-      'transaction': draft.transaction,
-    });
-  }
+  Future<Json> send(TransactionDraft draft) => _api.post('/sync/transactions', {
+    'mutationId': draft.id,
+    'transaction': draft.transaction,
+  });
 }
 
 final transactionDraftStoreProvider = Provider<TransactionDraftStore>(

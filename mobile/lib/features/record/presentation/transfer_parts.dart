@@ -27,7 +27,9 @@ class TransferAccountCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final account = this.account;
-    final muted = NasehType.caption.copyWith(color: NasehColors.ink600);
+    final muted = NasehType.caption.copyWith(
+      color: context.tone(NasehColors.ink600),
+    );
     return NasehCard(
       onTap: onTap,
       child: Row(
@@ -59,10 +61,10 @@ class TransferAccountCard extends ConsumerWidget {
               ],
             ),
           ),
-          const LucideIcon(
+          LucideIcon(
             Lucide.chevronDown,
             size: 18,
-            color: NasehColors.ink400,
+            color: context.tone(NasehColors.ink400),
           ),
         ],
       ),
@@ -108,7 +110,9 @@ class TransferField extends StatelessWidget {
           autofocus: autofocus,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: muted
-              ? NasehType.bodyStrong.copyWith(color: NasehColors.ink400)
+              ? NasehType.bodyStrong.copyWith(
+                  color: context.tone(NasehColors.ink400),
+                )
               : NasehType.bodyStrong,
           decoration: InputDecoration(
             hintText: '0',
@@ -123,14 +127,14 @@ class TransferField extends StatelessWidget {
             prefixIconColor: WidgetStateColor.resolveWith(
               (states) => states.contains(WidgetState.focused)
                   ? NasehColors.brand500
-                  : NasehColors.ink400,
+                  : context.tone(NasehColors.ink400),
             ),
             suffixIcon: Padding(
               padding: const EdgeInsetsDirectional.only(start: 8, end: 16),
               child: Text(
                 currencyLabel(currency),
                 style: NasehType.captionMedium.copyWith(
-                  color: NasehColors.ink600,
+                  color: context.tone(NasehColors.ink600),
                 ),
               ),
             ),
@@ -141,7 +145,9 @@ class TransferField extends StatelessWidget {
           Text(
             message,
             style: NasehType.caption.copyWith(
-              color: error == null ? NasehColors.ink600 : NasehColors.danger500,
+              color: error == null
+                  ? context.tone(NasehColors.ink600)
+                  : context.tone(NasehColors.danger500),
             ),
           ),
       ],

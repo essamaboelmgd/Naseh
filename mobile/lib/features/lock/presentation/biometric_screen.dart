@@ -36,8 +36,8 @@ class _BiometricScreenState extends State<BiometricScreen> {
                 child: Container(
                   width: 120,
                   height: 120,
-                  decoration: const BoxDecoration(
-                    color: NasehColors.brand50,
+                  decoration: BoxDecoration(
+                    color: context.tone(NasehColors.brand50),
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,

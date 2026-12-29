@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/theme/naseh_palette.dart';
 import '../data/organizer_repository.dart';
 
 class ReminderChoice {
@@ -140,7 +141,10 @@ class _ReminderDialogState extends State<_ReminderDialog> {
             ),
           ],
           if (_error != null)
-            Text(_error!, style: const TextStyle(color: NasehColors.danger500)),
+            Text(
+              _error!,
+              style: TextStyle(color: context.tone(NasehColors.danger600)),
+            ),
         ],
       ),
       actions: [

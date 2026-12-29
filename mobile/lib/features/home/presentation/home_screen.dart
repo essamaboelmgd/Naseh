@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/system_bars.dart';
 import '../../../core/tour/app_tour.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/naseh_button.dart';
@@ -20,6 +21,7 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../subscription/presentation/plan_card.dart';
 import '../../transactions/presentation/transaction_tile.dart';
+import '../../offline/presentation/outbox_strip.dart';
 import 'budgets_card.dart';
 import 'debts_card.dart';
 import 'flow_summary.dart';
@@ -53,7 +55,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
+        value: systemBars(context, onBrand: true),
         child: RefreshIndicator(
           onRefresh: () => _refresh(ref),
           child: SingleChildScrollView(
@@ -69,6 +71,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 _Sheet(
                   children: [
+                    if (ref.watch(outboxNoticeProvider))
+                      _inset(const OutboxStrip()),
                     if (data == null)
                       _inset(
                         AsyncBody(

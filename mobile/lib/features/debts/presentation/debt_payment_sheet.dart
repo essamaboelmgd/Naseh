@@ -83,7 +83,6 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
       initialDate: _form.date,
       firstDate: today.subtract(const Duration(days: 365 * 10)),
       lastDate: today,
-      locale: const Locale('ar', 'EG'),
     );
     if (picked != null && mounted) {
       final form = _snapshot();

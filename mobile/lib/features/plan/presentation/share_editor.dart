@@ -189,18 +189,18 @@ class ShareTotal extends StatelessWidget {
   Widget build(BuildContext context) {
     final (color, background, text) = switch (draft.state) {
       ShareState.complete => (
-        NasehColors.brand600,
+        context.tone(NasehColors.brand600),
         NasehPalette.of(context).brandSoft,
         'المجموع ${formatPercent(draft.total)}، تمام كده',
       ),
       ShareState.short => (
-        NasehColors.warning700,
-        NasehColors.warning50,
+        context.tone(NasehColors.warning700),
+        context.tone(NasehColors.warning50),
         'المجموع ${formatPercent(draft.total)}: فاضل ${formatPercent(draft.gap)} توزّعهم',
       ),
       ShareState.over => (
-        NasehColors.danger600,
-        NasehColors.danger50,
+        context.tone(NasehColors.danger600),
+        context.tone(NasehColors.danger50),
         'المجموع ${formatPercent(draft.total)}: زيادة ${formatPercent(draft.gap)}، قلّل حاجة',
       ),
     };

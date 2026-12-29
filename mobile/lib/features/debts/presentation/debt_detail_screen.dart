@@ -146,14 +146,14 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                       ),
                       ListTile(
                         enabled: !_busy,
-                        leading: const LucideIcon(
+                        leading: LucideIcon(
                           Lucide.trash,
-                          color: NasehColors.danger500,
+                          color: context.tone(NasehColors.danger500),
                         ),
                         title: NasehText(
                           'امسح',
                           style: NasehTextStyles.body.copyWith(
-                            color: NasehColors.danger500,
+                            color: context.tone(NasehColors.danger500),
                           ),
                         ),
                         onTap: () => _deleteDebt(detail.debt),
@@ -361,7 +361,7 @@ class _SwipeBackground extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     alignment: AlignmentDirectional.centerEnd,
     padding: const EdgeInsets.symmetric(horizontal: 16),
-    color: NasehColors.danger50,
-    child: const LucideIcon(Lucide.trash, color: NasehColors.danger500),
+    color: context.tone(NasehColors.danger50),
+    child: LucideIcon(Lucide.trash, color: context.tone(NasehColors.danger500)),
   );
 }

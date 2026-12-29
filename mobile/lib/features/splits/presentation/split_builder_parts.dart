@@ -1,4 +1,5 @@
 import '../../finance/presentation/localized_field_label.dart';
+import '../../../core/widgets/form_page.dart';
 import '../../../core/theme/naseh_palette.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,7 @@ class DraftField extends StatelessWidget {
     this.error,
     this.number = false,
     this.maxLength,
+    this.onPage = false,
   });
 
   final String label;
@@ -36,6 +38,9 @@ class DraftField extends StatelessWidget {
   final String? error;
   final bool number;
   final int? maxLength;
+
+  /// The field sits on the page background instead of a white card.
+  final bool onPage;
 
   @override
   Widget build(BuildContext context) {
@@ -50,12 +55,14 @@ class DraftField extends StatelessWidget {
           keyboardType: number
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text,
-          decoration: InputDecoration(
-            hintText: hint,
-            suffixText: suffix,
-            errorText: error,
-            counterText: '',
-          ),
+          decoration:
+              (onPage ? pageFieldDecoration(context) : const InputDecoration())
+                  .copyWith(
+                    hintText: hint,
+                    suffixText: suffix,
+                    errorText: error,
+                    counterText: '',
+                  ),
         ),
       ],
     );
@@ -136,7 +143,7 @@ class ParticipantsSection extends StatelessWidget {
                 onDeleted: p.isMe ? null : () => onRemove(p.key),
                 deleteButtonTooltipMessage: 'شيل ${p.name}',
                 backgroundColor: p.isMe
-                    ? NasehColors.brand50
+                    ? context.tone(NasehColors.brand50)
                     : NasehPalette.of(context).soft,
                 side: BorderSide.none,
                 shape: const StadiumBorder(),

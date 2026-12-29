@@ -37,7 +37,9 @@ class FieldError extends StatelessWidget {
       padding: const EdgeInsets.only(top: 6),
       child: Text(
         message!,
-        style: NasehTextStyles.caption.copyWith(color: NasehColors.danger500),
+        style: NasehTextStyles.caption.copyWith(
+          color: context.tone(NasehColors.danger600),
+        ),
       ),
     );
   }

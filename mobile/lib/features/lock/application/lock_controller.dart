@@ -12,7 +12,9 @@ class LockController extends AsyncNotifier<LockStatus> {
   @override
   Future<LockStatus> build() async {
     ref.listen(sessionProvider, (previous, next) {
-      if (previous?.value is SignedIn && next.value is SignedOut) {
+      // Also on a cold start whose saved session has ended: the next person to
+      // sign in must not be asked for the last one's PIN.
+      if (previous?.value is! SignedOut && next.value is SignedOut) {
         _pins.clear().then((_) => state = const AsyncData(LockStatus.needsPin));
       }
     });

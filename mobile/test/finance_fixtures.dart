@@ -381,6 +381,8 @@ class FakeFinance extends Fake implements FinanceRepository {
   final createdRecurring = <Json>[];
   final paid = <(String, Json)>[];
   final recurringActions = <String>[];
+
+  /// Bodies of new transactions that reached the server.
   final created = <Json>[];
   final deleted = <String>[];
   final refunds = <(String, int?)>[];
@@ -425,12 +427,6 @@ class FakeFinance extends Fake implements FinanceRepository {
   Future<Transaction> refund(String id, {int? amount}) async {
     refunds.add((id, amount));
     return transaction(id);
-  }
-
-  @override
-  Future<Transaction> createTransaction(Json body) async {
-    created.add(body);
-    return Transaction.fromJson(transactionData.first);
   }
 
   @override

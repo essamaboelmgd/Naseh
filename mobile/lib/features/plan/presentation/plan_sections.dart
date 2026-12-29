@@ -97,7 +97,11 @@ class _FundProgress extends StatelessWidget {
                 MoneyText(fund.saved, style: NasehType.bodyStrong),
               ],
             ),
-            ShareBar(share: percent, color: NasehColors.danger500, height: 8),
+            ShareBar(
+              share: percent,
+              color: context.tone(NasehColors.danger500),
+              height: 8,
+            ),
             if (eta != null)
               Text(
                 'هتكمّله ${monthYear(eta)}',
@@ -393,7 +397,7 @@ class InsightsPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: NasehColors.accent50,
+        color: context.tone(NasehColors.accent50),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -403,21 +407,25 @@ class InsightsPanel extends StatelessWidget {
           Row(
             spacing: 8,
             children: [
-              const LucideIcon(
+              LucideIcon(
                 Lucide.spark,
                 size: 18,
-                color: NasehColors.ink900,
+                color: context.tone(NasehColors.ink900),
               ),
               NasehText(
                 'نصايح للخطة',
-                style: NasehType.bodyStrong.copyWith(color: NasehColors.ink900),
+                style: NasehType.bodyStrong.copyWith(
+                  color: context.tone(NasehColors.ink900),
+                ),
               ),
             ],
           ),
           for (final insight in insights)
             Text(
               insight.text,
-              style: NasehType.caption.copyWith(color: NasehColors.ink900),
+              style: NasehType.caption.copyWith(
+                color: context.tone(NasehColors.ink900),
+              ),
             ),
         ],
       ),

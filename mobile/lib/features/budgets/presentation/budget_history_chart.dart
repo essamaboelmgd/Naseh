@@ -59,7 +59,7 @@ class BudgetHistoryChart extends StatelessWidget {
                         height: (point.spent * unit).clamp(_emptyBar, _height),
                         decoration: BoxDecoration(
                           color: point.spent == 0
-                              ? NasehColors.brand50
+                              ? context.tone(NasehColors.brand50)
                               : point.isOver
                               ? NasehColors.warning500
                               : NasehColors.brand500,

@@ -119,8 +119,12 @@ class _DeltaBadge extends StatelessWidget {
       // The frame sets this label left to right: the figure first.
       label:
           '\u202D${up ? '+' : '−'}${formatCount(delta.abs())}\u202C من الشهر اللي فات',
-      color: up ? NasehColors.brand600 : NasehColors.danger500,
-      background: up ? NasehColors.brand50 : NasehColors.danger50,
+      color: up
+          ? context.tone(NasehColors.brand600)
+          : context.tone(NasehColors.danger500),
+      background: up
+          ? context.tone(NasehColors.brand50)
+          : context.tone(NasehColors.danger50),
       icon: up ? Lucide.arrowUp : Lucide.arrowDown,
     );
   }

@@ -28,7 +28,7 @@ class RecurringSuggestions extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: NasehCard(
-        color: NasehColors.brand50,
+        color: context.tone(NasehColors.brand50),
         bordered: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

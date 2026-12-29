@@ -12,6 +12,8 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/application/record_form.dart';
+import '../../offline/application/transaction_outbox.dart';
+import '../../offline/presentation/outbox_text.dart';
 
 class QuickExpenseDialog extends ConsumerStatefulWidget {
   const QuickExpenseDialog({super.key, required this.title});
@@ -54,11 +56,17 @@ class _QuickExpenseDialogState extends ConsumerState<QuickExpenseDialog> {
       categoryId: _category!,
       title: widget.title,
     );
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final queued = nasehTranslate(context, savedOfflineNotice);
     try {
-      await ref
+      final result = await ref
           .read(financeActionsProvider)
-          .createTransaction(toCreateBody(form, needsToAmount: false));
-      if (mounted) Navigator.of(context).pop();
+          .recordTransaction(toCreateBody(form, needsToAmount: false));
+      navigator.pop();
+      if (result == RecordResult.queued) {
+        messenger.showSnackBar(SnackBar(content: Text(queued)));
+      }
     } on Object catch (error) {
       if (mounted) {
         setState(() {

@@ -51,24 +51,35 @@ class HeroAmountField extends StatelessWidget {
                     decimal: true,
                   ),
                   style: style,
-                  decoration: InputDecoration.collapsed(
+                  decoration: InputDecoration(
                     hintText: '0',
-                    hintStyle: style.copyWith(color: NasehColors.ink400),
+                    hintStyle: style.copyWith(
+                      color: context.tone(NasehColors.ink400),
+                    ),
                     filled: false,
+                    isCollapsed: true,
+                    contentPadding: EdgeInsets.zero,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                   ),
                 ),
               ),
             ),
             Text(
               currencyLabel(currency),
-              style: NasehType.h3.copyWith(color: NasehColors.ink600),
+              style: NasehType.h3.copyWith(
+                color: context.tone(NasehColors.ink600),
+              ),
             ),
           ],
         ),
         if (error != null)
           Text(
             error!,
-            style: NasehType.caption.copyWith(color: NasehColors.danger500),
+            style: NasehType.caption.copyWith(
+              color: context.tone(NasehColors.danger600),
+            ),
           ),
       ],
     );
@@ -90,7 +101,9 @@ class BudgetHint extends StatelessWidget {
           : 'فاضلك ${formatAmount(budget.remaining)} في ميزانية ${budget.name}',
       textAlign: TextAlign.center,
       style: NasehType.captionMedium.copyWith(
-        color: over ? NasehColors.danger500 : NasehColors.brand600,
+        color: over
+            ? context.tone(NasehColors.danger500)
+            : context.tone(NasehColors.brand600),
       ),
     );
   }
@@ -146,7 +159,7 @@ class _CategoryPickerState extends State<CategoryPicker> {
                 child: Text(
                   _all ? 'أقل' : 'كل الفئات',
                   style: NasehType.captionMedium.copyWith(
-                    color: NasehColors.brand600,
+                    color: context.tone(NasehColors.brand600),
                   ),
                 ),
               ),
@@ -168,7 +181,9 @@ class _CategoryPickerState extends State<CategoryPicker> {
         if (widget.error != null)
           Text(
             widget.error!,
-            style: NasehType.caption.copyWith(color: NasehColors.danger500),
+            style: NasehType.caption.copyWith(
+              color: context.tone(NasehColors.danger600),
+            ),
           ),
       ],
     );
@@ -193,7 +208,7 @@ class CaptureShortcuts extends StatelessWidget {
         for (final (icon, label, source) in _options)
           Expanded(
             child: Material(
-              color: NasehColors.brand50,
+              color: context.tone(NasehColors.brand50),
               borderRadius: BorderRadius.circular(NasehShape.field),
               child: InkWell(
                 borderRadius: BorderRadius.circular(NasehShape.field),
@@ -204,11 +219,15 @@ class CaptureShortcuts extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: 6,
                     children: [
-                      LucideIcon(icon, size: 18, color: NasehColors.brand600),
+                      LucideIcon(
+                        icon,
+                        size: 18,
+                        color: context.tone(NasehColors.brand600),
+                      ),
                       Text(
                         label,
                         style: NasehType.captionMedium.copyWith(
-                          color: NasehColors.brand600,
+                          color: context.tone(NasehColors.brand600),
                         ),
                       ),
                     ],
@@ -235,10 +254,16 @@ class NoteRow extends StatelessWidget {
       child: Row(
         spacing: 10,
         children: [
-          const LucideIcon(Lucide.edit, size: 18, color: NasehColors.ink400),
+          LucideIcon(
+            Lucide.edit,
+            size: 18,
+            color: context.tone(NasehColors.ink400),
+          ),
           Text(
             'ملاحظة',
-            style: NasehType.body.copyWith(color: NasehColors.ink600),
+            style: NasehType.body.copyWith(
+              color: context.tone(NasehColors.ink600),
+            ),
           ),
           Expanded(
             child: TextField(
@@ -249,16 +274,16 @@ class NoteRow extends StatelessWidget {
               decoration: InputDecoration.collapsed(
                 hintText: 'اختياري',
                 hintStyle: NasehType.bodyStrong.copyWith(
-                  color: NasehColors.ink400,
+                  color: context.tone(NasehColors.ink400),
                 ),
                 filled: false,
               ).copyWith(counterText: ''),
             ),
           ),
-          const LucideIcon(
+          LucideIcon(
             Lucide.chevronLeft,
             size: 16,
-            color: NasehColors.ink400,
+            color: context.tone(NasehColors.ink400),
           ),
         ],
       ),

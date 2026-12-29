@@ -161,13 +161,15 @@ class _PersonScreenState extends ConsumerState<PersonScreen> {
           ),
           ListTile(
             enabled: !_busy,
-            leading: const LucideIcon(
+            leading: LucideIcon(
               Lucide.trash,
-              color: NasehColors.danger500,
+              color: context.tone(NasehColors.danger500),
             ),
             title: NasehText(
               'امسح',
-              style: NasehType.body.copyWith(color: NasehColors.danger500),
+              style: NasehType.body.copyWith(
+                color: context.tone(NasehColors.danger600),
+              ),
             ),
             onTap: () {
               Navigator.pop(sheet);
@@ -282,8 +284,8 @@ class _Header extends StatelessWidget {
     final color = net == 0
         ? NasehPalette.of(context).muted
         : net > 0
-        ? NasehColors.brand600
-        : NasehColors.danger500;
+        ? context.tone(NasehColors.brand600)
+        : context.tone(NasehColors.danger500);
     final caption = net == 0
         ? 'خلصتوا حسابكم'
         : net > 0

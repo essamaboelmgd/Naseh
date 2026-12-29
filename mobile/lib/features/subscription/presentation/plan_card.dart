@@ -89,7 +89,9 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: paid ? NasehColors.brand500 : NasehColors.accent50,
+                  color: paid
+                      ? NasehColors.brand500
+                      : context.tone(NasehColors.accent50),
                   borderRadius: BorderRadius.circular(NasehRadius.sm),
                 ),
                 child: LucideIcon(
@@ -114,10 +116,10 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
                 ),
               ),
               if (subscription.isTrial)
-                const StatusPill(
+                StatusPill(
                   label: 'تجربة',
-                  color: NasehColors.ink900,
-                  background: NasehColors.accent50,
+                  color: context.tone(NasehColors.ink900),
+                  background: context.tone(NasehColors.accent50),
                 ),
             ],
           ),
@@ -154,7 +156,7 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
               style: TextButton.styleFrom(
                 foregroundColor: paid
                     ? NasehColors.brand400
-                    : NasehColors.brand600,
+                    : context.tone(NasehColors.brand600),
                 padding: EdgeInsets.zero,
               ),
               child: const NasehText('تفاصيل الاشتراك'),

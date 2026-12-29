@@ -24,18 +24,18 @@ class SafeToSpendCard extends StatelessWidget {
     final (label, color, tint) = switch (safe.status) {
       SafeToSpendStatus.ok => (
         'ماشي كويس',
-        NasehColors.brand600,
-        NasehColors.brand50,
+        context.tone(NasehColors.brand600),
+        context.tone(NasehColors.brand50),
       ),
       SafeToSpendStatus.todayUsed => (
         'خلّصت حصة النهارده',
-        NasehColors.warning700,
-        NasehColors.warning50,
+        context.tone(NasehColors.warning700),
+        context.tone(NasehColors.warning50),
       ),
       SafeToSpendStatus.over => (
         'عديت الخطة',
-        NasehColors.danger500,
-        NasehColors.danger50,
+        context.tone(NasehColors.danger500),
+        context.tone(NasehColors.danger50),
       ),
       SafeToSpendStatus.noIncome => (
         'محتاج دخلك',

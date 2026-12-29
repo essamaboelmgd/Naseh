@@ -19,6 +19,9 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/data/finance_repository.dart';
 import '../../finance/data/planning_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../offline/application/transaction_outbox.dart';
+import '../../offline/data/transaction_drafts.dart';
+import '../../offline/presentation/outbox_text.dart';
 import '../../settings/application/balance_visibility.dart';
 import '../application/record_form.dart';
 import 'account_picker.dart';
@@ -35,7 +38,8 @@ const _typeLabels = {
 /// How much of the page stays visible above the sheet.
 const _peek = 56.0;
 
-/// Opens the sheet to record a transaction, or to edit [editing].
+/// Opens the sheet to record a transaction, to edit [editing], or to fix
+/// [pending], which the server refused.
 Future<void> showRecordSheet(
   BuildContext context, {
   String? accountId,
@@ -44,14 +48,18 @@ Future<void> showRecordSheet(
   String? toAccountId,
   int? amount,
   DateTime? now,
+  TransactionDraft? pending,
 }) {
-  if (editing == null && type == RecordType.transfer) {
+  final isTransfer =
+      type == RecordType.transfer || pending?.transaction['type'] == 'TRANSFER';
+  if (editing == null && isTransfer) {
     return showTransferScreen(
       context,
       fromId: accountId,
       toId: toAccountId,
       amount: amount,
       now: now,
+      pending: pending,
     );
   }
   final media = MediaQueryData.fromView(View.of(context));
@@ -69,6 +77,7 @@ Future<void> showRecordSheet(
       toAccountId: toAccountId,
       amount: amount,
       now: now,
+      pending: pending,
     ),
   );
 }
@@ -82,6 +91,7 @@ class RecordSheet extends ConsumerWidget {
     this.toAccountId,
     this.amount,
     this.now,
+    this.pending,
   });
 
   final String? accountId;
@@ -94,6 +104,9 @@ class RecordSheet extends ConsumerWidget {
 
   /// Fixes the date of a new record, so screenshots do not change daily.
   final DateTime? now;
+
+  /// An item still on the phone that this record takes the place of.
+  final TransactionDraft? pending;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -125,6 +138,7 @@ class RecordSheet extends ConsumerWidget {
         toAccountId: toAccountId,
         amount: amount,
         now: now,
+        pending: pending,
       );
     }
 
@@ -179,6 +193,7 @@ class _RecordBody extends ConsumerStatefulWidget {
     required this.toAccountId,
     required this.amount,
     required this.now,
+    required this.pending,
   });
 
   final List<Account> accounts;
@@ -189,6 +204,7 @@ class _RecordBody extends ConsumerStatefulWidget {
   final String? toAccountId;
   final int? amount;
   final DateTime? now;
+  final TransactionDraft? pending;
 
   @override
   ConsumerState<_RecordBody> createState() => _RecordBodyState();
@@ -218,8 +234,11 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     super.initState();
     _choices = _accountChoices();
     final editing = _editing;
+    final pending = widget.pending;
     _form = editing != null
         ? RecordForm.editing(editing)
+        : pending != null
+        ? RecordForm.pending(pending.transaction)
         : RecordForm(
             type: widget.type ?? RecordType.expense,
             occurredAt: widget.now ?? DateTime.now(),
@@ -463,13 +482,20 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final queued = nasehTranslate(context, savedOfflineNotice);
+    var notice = nasehTranslate(
+      context,
+      _editing == null ? 'اتسجّلت العملية.' : 'اتحفظ التعديل.',
+    );
     try {
       final actions = ref.read(financeActionsProvider);
       final editing = _editing;
       if (editing == null) {
-        await actions.createTransaction(
+        final result = await actions.recordTransaction(
           toCreateBody(form, needsToAmount: needsToAmount),
+          replaces: widget.pending,
         );
+        if (result == RecordResult.queued) notice = queued;
       } else {
         await actions.updateTransaction(
           editing.id,
@@ -477,13 +503,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
         );
       }
       navigator.pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            editing == null ? 'اتسجّلت العملية.' : 'اتحفظ التعديل.',
-          ),
-        ),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(notice)));
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {

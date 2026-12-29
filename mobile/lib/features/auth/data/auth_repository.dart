@@ -4,19 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/response_cache.dart';
 import '../../../core/network/token_store.dart';
 import '../../../core/storage/secure_store.dart';
 import 'auth_models.dart';
 
 class AuthRepository {
-  AuthRepository(this._api, this._tokens, this._store);
+  AuthRepository(this._api, this._tokens, this._store, [this._cache]);
 
   final ApiClient _api;
   final TokenStore _tokens;
   final SecureStore _store;
+  final ResponseCache? _cache;
   static const _cachedMeKey = 'naseh.cachedMe';
 
-  Stream<void> get sessionExpired => _tokens.expired;
+  Stream<String?> get sessionExpired => _tokens.expired;
 
   /// Sends a code. If one was sent less than a minute ago, returns that one
   /// instead of failing, so the user can still type it.
@@ -136,13 +138,14 @@ class AuthRepository {
   Future<bool> restore() async {
     final refreshToken = await _tokens.readRefreshToken();
     if (refreshToken == null) return false;
+    await _tokens.readOwnerId();
     try {
       await _saveSession(
         await _api.post('/auth/refresh', {'refreshToken': refreshToken}),
       );
       return true;
     } on ApiException catch (error) {
-      if (error.code == 'NETWORK') rethrow;
+      if (error.isTemporary) rethrow;
       await _clearLocalSession();
       return false;
     }
@@ -175,10 +178,16 @@ class AuthRepository {
 
   Future<void> clearCachedMe() => _store.delete(_cachedMeKey);
 
+  Future<void> clearSavedResponses(String? owner) async {
+    if (owner != null) await _cache?.clear(owner);
+  }
+
   Future<void> _clearLocalSession() async {
+    final owner = await _tokens.readOwnerId();
     try {
       await _api.clearFinancialKeys();
     } finally {
+      await clearSavedResponses(owner);
       await _tokens.clear();
       await clearCachedMe();
     }
@@ -242,5 +251,6 @@ final authRepositoryProvider = Provider<AuthRepository>(
     ref.watch(apiClientProvider),
     ref.watch(tokenStoreProvider),
     ref.watch(secureStoreProvider),
+    ref.watch(responseCacheProvider),
   ),
 );

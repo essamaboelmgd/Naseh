@@ -84,7 +84,7 @@ class _BudgetRow extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       style: NasehType.captionMedium.copyWith(
                         color: budget.isOver
-                            ? NasehColors.danger500
+                            ? context.tone(NasehColors.danger500)
                             : NasehPalette.of(context).muted,
                       ),
                     ),

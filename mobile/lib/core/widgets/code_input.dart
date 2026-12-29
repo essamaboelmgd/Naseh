@@ -102,7 +102,7 @@ class _CodeInputState extends State<CodeInput> {
     final filled = index < value.length;
     final active = index == value.length && _focus.hasFocus;
     final borderColor = widget.hasError
-        ? NasehColors.danger500
+        ? context.tone(NasehColors.danger500)
         : active
         ? NasehColors.brand500
         : NasehPalette.of(context).line;

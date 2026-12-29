@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/detail_row.dart';
 import '../../../core/widgets/form_page.dart';
@@ -15,11 +16,15 @@ import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
+import '../../../core/theme/naseh_palette.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/data/finance_repository.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import '../../offline/application/transaction_outbox.dart';
+import '../../offline/data/transaction_drafts.dart';
+import '../../offline/presentation/outbox_text.dart';
 import '../../settings/application/balance_visibility.dart';
 import '../application/record_form.dart';
 import 'account_picker.dart';
@@ -36,10 +41,16 @@ Future<void> showTransferScreen(
   String? toId,
   int? amount,
   DateTime? now,
+  TransactionDraft? pending,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute<void>(
-    builder: (_) =>
-        TransferScreen(fromId: fromId, toId: toId, amount: amount, now: now),
+    builder: (_) => TransferScreen(
+      fromId: fromId,
+      toId: toId,
+      amount: amount,
+      now: now,
+      pending: pending,
+    ),
   ),
 );
 
@@ -50,6 +61,7 @@ class TransferScreen extends ConsumerWidget {
     this.toId,
     this.amount,
     this.now,
+    this.pending,
   });
 
   final String? fromId;
@@ -58,6 +70,9 @@ class TransferScreen extends ConsumerWidget {
 
   /// Fixes the date, so screenshots do not change daily.
   final DateTime? now;
+
+  /// An item still on the phone that this transfer takes the place of.
+  final TransactionDraft? pending;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,6 +93,7 @@ class TransferScreen extends ConsumerWidget {
       toId: toId,
       amount: amount,
       now: now,
+      pending: pending,
     );
   }
 }
@@ -89,6 +105,7 @@ class _TransferForm extends ConsumerStatefulWidget {
     required this.toId,
     required this.amount,
     required this.now,
+    required this.pending,
   });
 
   final List<Account> accounts;
@@ -96,6 +113,7 @@ class _TransferForm extends ConsumerStatefulWidget {
   final String? toId;
   final int? amount;
   final DateTime? now;
+  final TransactionDraft? pending;
 
   @override
   ConsumerState<_TransferForm> createState() => _TransferFormState();
@@ -123,6 +141,18 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
   @override
   void initState() {
     super.initState();
+    final pending = widget.pending;
+    if (pending != null) {
+      _form = RecordForm.pending(pending.transaction);
+      _amount.text = _form.amount;
+      _toAmount.text = _form.toAmount;
+      _fee.text = _form.fee;
+      _title.text = _form.title;
+      _note.text = _form.note;
+      _feeTyped = _form.fee.isNotEmpty;
+      _scheduleFee();
+      return;
+    }
     final from =
         widget.fromId ??
         widget.accounts.where((a) => a.id != widget.toId).firstOrNull?.id ??
@@ -203,7 +233,12 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
         _feeHint = transferFeeNote(quote);
       });
     } on ApiException catch (error) {
-      if (mounted) setState(() => _feeHint = error.message);
+      if (!mounted) return;
+      setState(
+        () => _feeHint = error.isTemporary
+            ? 'مش هنقدر نحسب الرسوم من غير نت. لو فيه رسوم اكتبها.'
+            : error.message,
+      );
     }
   }
 
@@ -250,7 +285,6 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
       initialDate: _form.occurredAt,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
-      locale: const Locale('ar', 'EG'),
     );
     if (picked == null || !mounted) return;
     final time = _form.occurredAt;
@@ -280,12 +314,21 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
     setState(() => _saving = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final queued = nasehTranslate(context, savedOfflineNotice);
+    final recorded = nasehTranslate(context, 'اتسجّلت العملية.');
     try {
-      await ref
+      final result = await ref
           .read(financeActionsProvider)
-          .createTransaction(toCreateBody(form, needsToAmount: _needsToAmount));
+          .recordTransaction(
+            toCreateBody(form, needsToAmount: _needsToAmount),
+            replaces: widget.pending,
+          );
       navigator.pop();
-      messenger.showSnackBar(const SnackBar(content: Text('اتسجّلت العملية.')));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(result == RecordResult.queued ? queued : recorded),
+        ),
+      );
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
@@ -411,7 +454,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
     }
     return [
       NasehCard(
-        color: NasehColors.bgSoft,
+        color: context.tone(NasehColors.bgSoft),
         bordered: false,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         child: Column(

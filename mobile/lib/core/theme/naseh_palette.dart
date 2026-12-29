@@ -63,6 +63,49 @@ class NasehPalette {
     brandInk: NasehColors.brand400,
   );
 
+  /// [light] as this scheme shows it. The design names its tints and accents
+  /// for a white page; on the dark one a tint becomes a deep shade and an
+  /// accent a bright one, each pair at 4.5:1 or more.
+  Color tone(Color light) =>
+      identical(this, dark) ? _darkTones[light.toARGB32()] ?? light : light;
+
   static NasehPalette of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? dark : light;
 }
+
+extension NasehTones on BuildContext {
+  Color tone(Color light) => NasehPalette.of(this).tone(light);
+}
+
+final _darkTones = <int, Color>{
+  NasehColors.bgSoft.toARGB32(): const Color(0xFF26312B),
+  NasehColors.ink900.toARGB32(): const Color(0xFFE7EEEA),
+  NasehColors.ink600.toARGB32(): const Color(0xFFB1BDB6),
+  NasehColors.ink400.toARGB32(): const Color(0xFF91A097),
+  NasehColors.brand50.toARGB32(): const Color(0xFF1A3A2D),
+  NasehColors.brand600.toARGB32(): const Color(0xFF22D493),
+  NasehColors.brand700.toARGB32(): const Color(0xFF22D493),
+  NasehColors.danger50.toARGB32(): const Color(0xFF41262A),
+  NasehColors.danger500.toARGB32(): const Color(0xFFFF8A8D),
+  NasehColors.danger600.toARGB32(): const Color(0xFFFF8A8D),
+  NasehColors.warning50.toARGB32(): const Color(0xFF3D3117),
+  NasehColors.warning700.toARGB32(): const Color(0xFFFBBF5A),
+  NasehColors.info50.toARGB32(): const Color(0xFF232F52),
+  NasehColors.info500.toARGB32(): const Color(0xFF93ABFF),
+  NasehColors.orange50.toARGB32(): const Color(0xFF43291A),
+  NasehColors.orange400.toARGB32(): const Color(0xFFFF9A56),
+  NasehColors.orange500.toARGB32(): const Color(0xFFFF9A56),
+  NasehColors.accent50.toARGB32(): const Color(0xFF3B3216),
+  NasehColors.teal50.toARGB32(): const Color(0xFF17383E),
+  NasehColors.teal500.toARGB32(): const Color(0xFF4CC7D9),
+  NasehColors.violet50.toARGB32(): const Color(0xFF332A52),
+  NasehColors.violet100.toARGB32(): const Color(0xFF332A52),
+  NasehColors.violet500.toARGB32(): const Color(0xFFB79DFF),
+  NasehColors.violet600.toARGB32(): const Color(0xFFB79DFF),
+  NasehColors.sky100.toARGB32(): const Color(0xFF17364A),
+  NasehColors.sky600.toARGB32(): const Color(0xFF5DBDF5),
+  NasehColors.pink50.toARGB32(): const Color(0xFF43253A),
+  NasehColors.pink100.toARGB32(): const Color(0xFF43253A),
+  NasehColors.pink500.toARGB32(): const Color(0xFFF58BBC),
+  NasehColors.pink600.toARGB32(): const Color(0xFFF58BBC),
+};

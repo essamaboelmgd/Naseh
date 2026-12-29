@@ -102,7 +102,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
                   style: NasehTextStyles.body.copyWith(
                     color: _remaining == null
                         ? NasehPalette.of(context).muted
-                        : NasehColors.danger500,
+                        : context.tone(NasehColors.danger500),
                   ),
                 ),
               ),

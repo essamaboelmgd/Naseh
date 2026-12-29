@@ -12,6 +12,7 @@ class User {
     required this.onboarded,
     this.locale = 'ar',
     this.theme = 'system',
+    this.twoFactor = false,
   });
 
   factory User.fromJson(Map<String, Object?> json) => User(
@@ -29,6 +30,7 @@ class User {
       'dark' => 'dark',
       _ => 'system',
     },
+    twoFactor: json['twoFactor'] == true,
   );
 
   final String id;
@@ -41,6 +43,7 @@ class User {
   final bool onboarded;
   final String locale;
   final String theme;
+  final bool twoFactor;
 }
 
 class Me {

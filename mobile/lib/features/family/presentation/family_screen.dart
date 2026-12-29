@@ -376,7 +376,7 @@ class _FamilyBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NasehCard(
-    color: NasehColors.accent50,
+    color: context.tone(NasehColors.accent50),
     bordered: false,
     padding: const EdgeInsets.all(16),
     child: Row(
