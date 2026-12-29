@@ -105,7 +105,7 @@ class _IdentitySettingsScreenState
             title: const NasehText('رقم الموبايل'),
             subtitle: user.phone == null
                 ? const NasehText('غير مربوط')
-                : Text(user.phone!, textDirection: TextDirection.ltr),
+                : Text('\u2066${user.phone!}\u2069'),
           ),
           NasehButton(
             label: user.phone == null

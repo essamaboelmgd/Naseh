@@ -689,7 +689,7 @@ const _english = <String, String>{
   'ابدأ': 'Start',
   'ابدأ التجربة المجانية': 'Start free trial',
   'ابدأ صندوق طوارئ': 'Start an emergency fund',
-  'ابعت «قهوة 65 كاش» وراجع المصروف قبل التسجيل. فعّل ملخص الصبح بـ /daily on.':
+  'ابعت «قهوة 65 كاش» وراجع المصروف قبل التسجيل. فعّل ملخص الصبح بـ \u2066/daily on\u2069.':
       'Send “coffee 65 cash” and review the expense before recording it. Enable morning summaries with /daily on.',
   'ابعت كود تاني': 'Send another code',
   'ابعت للكل على واتساب': 'Send to everyone on WhatsApp',
@@ -888,8 +888,8 @@ const _english = <String, String>{
   'تعديل الهدف': 'Edit goal',
   'تفاصيل الاشتراك': 'Subscription details',
   'تفاصيل العملية': 'Transaction details',
-  'تفعيل الربط محتاج إعداد البوت على السيرفر.':
-      'Linking requires the bot to be configured on the server.',
+  'الربط بتليجرام مش متاح دلوقتي. جرّب بعدين.':
+      'Telegram linking is not available right now. Try again later.',
   'تقدر توقف المشاركة أو تمسح السجل من القائمة.':
       'You can stop sharing or clear history from the menu.',
   'تم تحويل 500 جنيه إلى 0101xxxx45. رصيدك 3,150 جنيه.':

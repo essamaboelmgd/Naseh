@@ -57,6 +57,9 @@ describe('daily review', () => {
       type: 'EXPENSE',
       amount: 12500,
       currency: 'EGP',
+      toAccountName: null,
+      categoryIcon: expect.any(String),
+      categoryTone: expect.any(String),
     });
     expect(response.body.streak).toBe(2);
     expect(response.body.days.slice(-2)).toMatchObject([

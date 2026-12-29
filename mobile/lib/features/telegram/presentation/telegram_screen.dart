@@ -177,7 +177,7 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
                           ),
                           const SizedBox(height: 8),
                           NasehText(
-                            'ابعت «قهوة 65 كاش» وراجع المصروف قبل التسجيل. فعّل ملخص الصبح بـ /daily on.',
+                            'ابعت «قهوة 65 كاش» وراجع المصروف قبل التسجيل. فعّل ملخص الصبح بـ \u2066/daily on\u2069.',
                             style: NasehType.body.copyWith(color: Colors.white),
                           ),
                         ],
@@ -256,7 +256,7 @@ class _TelegramScreenState extends ConsumerState<TelegramScreen>
                       const Padding(
                         padding: EdgeInsets.all(12),
                         child: NasehText(
-                          'تفعيل الربط محتاج إعداد البوت على السيرفر.',
+                          'الربط بتليجرام مش متاح دلوقتي. جرّب بعدين.',
                         ),
                       ),
                   ],

@@ -27,7 +27,10 @@ class ReviewTransaction {
     required this.amount,
     required this.currency,
     this.accountName,
+    this.toAccountName,
     this.categoryName,
+    this.categoryIcon,
+    this.categoryTone,
   });
 
   factory ReviewTransaction.fromJson(Json json) => ReviewTransaction(
@@ -37,7 +40,10 @@ class ReviewTransaction {
     amount: (json['amount']! as num).toInt(),
     currency: json['currency']! as String,
     accountName: json['accountName'] as String?,
+    toAccountName: json['toAccountName'] as String?,
     categoryName: json['categoryName'] as String?,
+    categoryIcon: json['categoryIcon'] as String?,
+    categoryTone: json['categoryTone'] as String?,
   );
 
   final String id;
@@ -46,7 +52,10 @@ class ReviewTransaction {
   final int amount;
   final String currency;
   final String? accountName;
+  final String? toAccountName;
   final String? categoryName;
+  final String? categoryIcon;
+  final String? categoryTone;
 }
 
 class DailyReview {

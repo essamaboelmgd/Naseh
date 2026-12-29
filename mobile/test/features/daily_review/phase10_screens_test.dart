@@ -1,6 +1,7 @@
 import 'package:naseh/core/widgets/naseh_select_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:naseh/core/icons/lucide_icon.dart';
 import 'package:naseh/core/network/api_client.dart';
 import 'package:naseh/core/network/api_exception.dart';
 import 'package:naseh/features/daily_review/data/daily_review_repository.dart';
@@ -8,6 +9,7 @@ import 'package:naseh/features/daily_review/presentation/daily_review_screen.dar
 import 'package:naseh/features/finance/application/finance_actions.dart';
 import 'package:naseh/features/finance/application/finance_providers.dart';
 import 'package:naseh/features/finance/data/finance_models.dart';
+import 'package:naseh/features/finance/presentation/finance_widgets.dart';
 import 'package:naseh/features/offline/application/transaction_outbox.dart';
 import 'package:naseh/features/offline/data/transaction_drafts.dart';
 import 'package:naseh/features/notifications/data/notifications_repository.dart';
@@ -29,6 +31,38 @@ class _FinanceActions extends Fake implements FinanceActions {
     this.body = body;
     return RecordResult.sent;
   }
+}
+
+class _MixedReview extends Fake implements DailyReviewRepository {
+  @override
+  Future<DailyReview> load() async => DailyReview(
+    date: DateTime(2026, 12, 29),
+    streak: 1,
+    days: const [],
+    reviewed: false,
+    transactions: const [
+      ReviewTransaction(
+        id: 't1',
+        title: null,
+        type: 'TRANSFER',
+        amount: 5000,
+        currency: 'EGP',
+        accountName: 'نقدي',
+        toAccountName: 'CIB',
+      ),
+      ReviewTransaction(
+        id: 't2',
+        title: 'أوبر',
+        type: 'EXPENSE',
+        amount: 7788,
+        currency: 'EGP',
+        accountName: 'نقدي',
+        categoryName: 'مواصلات',
+        categoryIcon: 'car',
+        categoryTone: 'amber',
+      ),
+    ],
+  );
 }
 
 void main() {
@@ -85,6 +119,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تمت المراجعة'), findsOneWidget);
     expect(api.calls.where((call) => call.startsWith('POST')), hasLength(1));
+  });
+
+  testWidgets('a row shows its category icon and where a transfer went', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        const DailyReviewScreen(),
+        overrides: [
+          dailyReviewRepositoryProvider.overrideWithValue(_MixedReview()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final badges = tester
+        .widgetList<IconBadge>(find.byType(IconBadge))
+        .map((badge) => badge.icon);
+    expect(badges, containsAllInOrder([Lucide.swap, Lucide.car]));
+    expect(find.text('تحويل لـCIB'), findsOneWidget);
   });
 
   testWidgets('notifications group by day and mark one or all read', (

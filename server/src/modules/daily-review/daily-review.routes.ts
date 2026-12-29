@@ -17,7 +17,10 @@ const response = z
         amount: z.number().int(),
         currency: z.string(),
         accountName: z.string(),
+        toAccountName: z.string().nullable(),
         categoryName: z.string().nullable(),
+        categoryIcon: z.string().nullable(),
+        categoryTone: z.string().nullable(),
       }),
     ),
   })

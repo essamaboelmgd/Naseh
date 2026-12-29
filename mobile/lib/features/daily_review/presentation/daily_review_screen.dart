@@ -10,6 +10,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
+import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/application/record_form.dart';
 import '../../record/presentation/record_sheet.dart';
@@ -285,22 +286,28 @@ class _ReviewRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final income = item.type == 'INCOME' || item.type == 'REFUND';
     final title = item.title?.trim();
-    final transport =
-        title != null && (title.contains('بنزين') || title.contains('مواصلات'));
-    final icon = switch (item.type) {
-      'INCOME' || 'REFUND' => Lucide.wallet,
-      'TRANSFER' => Lucide.swap,
-      _ when transport => Lucide.car,
-      _ => Lucide.food,
+    final toAccount = item.toAccountName?.trim() ?? '';
+    final (icon, tone) = switch (item.type) {
+      'TRANSFER' => (Lucide.swap, 'gray'),
+      _ when item.categoryIcon != null => (
+        categoryIcon(item.categoryIcon!),
+        item.categoryTone ?? 'gray',
+      ),
+      _ when income => (Lucide.wallet, 'green'),
+      _ => (Lucide.tag, 'gray'),
     };
     final typeLabel = switch (item.type) {
       'INCOME' => tr('دخل', 'Income'),
       'REFUND' => tr('استرداد', 'Refund'),
+      'TRANSFER' when toAccount.isNotEmpty => tr(
+        'تحويل لـ$toAccount',
+        'Transfer to $toAccount',
+      ),
       'TRANSFER' => tr('تحويل', 'Transfer'),
       'EXPENSE' => tr('مصروف', 'Expense'),
       _ => tr('عملية', 'Transaction'),
     };
-    final category = item.categoryName?.trim() ?? '';
+    final category = storedName(item.categoryName?.trim() ?? '');
     final name = title == null || title.isEmpty
         ? (category.isEmpty ? typeLabel : category)
         : title;
@@ -314,10 +321,7 @@ class _ReviewRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            IconBadge(
-              icon: icon,
-              tone: income ? 'green' : (transport ? 'amber' : 'orange'),
-            ),
+            IconBadge(icon: icon, tone: tone),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

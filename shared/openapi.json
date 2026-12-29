@@ -1975,7 +1975,25 @@
                 "accountName": {
                   "type": "string"
                 },
+                "toAccountName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "categoryName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "categoryIcon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "categoryTone": {
                   "type": [
                     "string",
                     "null"
@@ -1989,7 +2007,10 @@
                 "amount",
                 "currency",
                 "accountName",
-                "categoryName"
+                "toAccountName",
+                "categoryName",
+                "categoryIcon",
+                "categoryTone"
               ]
             }
           }

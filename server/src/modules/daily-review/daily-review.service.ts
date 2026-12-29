@@ -21,7 +21,8 @@ export function createDailyReviewService(db: Database) {
           type: true,
           amount: true,
           account: { select: { currency: true, name: true } },
-          category: { select: { name: true } },
+          toAccount: { select: { name: true } },
+          category: { select: { name: true, icon: true, tone: true } },
         },
         orderBy: { occurredAt: 'desc' },
       }),
@@ -61,7 +62,10 @@ export function createDailyReviewService(db: Database) {
         amount: toNumber(row.amount),
         currency: row.account.currency,
         accountName: row.account.name,
+        toAccountName: row.toAccount?.name ?? null,
         categoryName: row.category?.name ?? null,
+        categoryIcon: row.category?.icon ?? null,
+        categoryTone: row.category?.tone ?? null,
       })),
     };
   }

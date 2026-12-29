@@ -25,6 +25,8 @@ class Phase10Api extends ApiClient {
         'amount': 18500,
         'currency': 'EGP',
         'categoryName': 'أكل',
+        'categoryIcon': 'food',
+        'categoryTone': 'orange',
         'accountName': 'إنستاباي',
       },
       {
@@ -34,6 +36,8 @@ class Phase10Api extends ApiClient {
         'amount': 35000,
         'currency': 'EGP',
         'categoryName': 'مواصلات',
+        'categoryIcon': 'car',
+        'categoryTone': 'amber',
         'accountName': 'نقدي',
       },
       {
@@ -43,6 +47,8 @@ class Phase10Api extends ApiClient {
         'amount': 6500,
         'currency': 'EGP',
         'categoryName': 'أكل',
+        'categoryIcon': 'food',
+        'categoryTone': 'orange',
         'accountName': 'نقدي',
       },
     ],
