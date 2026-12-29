@@ -26,15 +26,19 @@ String formatTime(DateTime moment) {
   );
 }
 
+/// Keeps the minus on the left of the number inside Arabic text.
+String _signInPlace(String amount) =>
+    amount.startsWith('-') ? '\u200E$amount' : amount;
+
 String formatMoney(int piastres, {String currency = 'EGP'}) =>
-    '${formatAmount(piastres)} ${currencyLabel(currency)}';
+    '${_signInPlace(formatAmount(piastres))} ${currencyLabel(currency)}';
 
 /// Whole pounds, for a daily allowance where piastres would only be noise.
 String formatWholeAmount(int piastres) =>
     _number.format((piastres / 100).round());
 
 String formatWholeMoney(int piastres, {String currency = 'EGP'}) =>
-    '${formatWholeAmount(piastres)} ${currencyLabel(currency)}';
+    '${_signInPlace(formatWholeAmount(piastres))} ${currencyLabel(currency)}';
 
 /// "+ 50" for money in, "− 50" for money out, "0" for nothing.
 String formatSigned(int piastres) {
