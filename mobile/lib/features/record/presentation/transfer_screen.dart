@@ -371,7 +371,7 @@ class _TransferFormState extends ConsumerState<_TransferForm> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               children: [
                 TransferAccountCard(
-                  label: 'من',
+                  label: tr('من', 'From'),
                   account: from,
                   onTap: () => _pickAccount(destination: false),
                 ),

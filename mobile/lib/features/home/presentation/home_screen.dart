@@ -37,7 +37,9 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(dashboardProvider);
+    ref
+      ..invalidate(dashboardProvider)
+      ..invalidate(accountsProvider);
     await Future.wait([
       ref
           .read(dashboardProvider.future)

@@ -13,10 +13,12 @@ import '../data/transaction_filter.dart';
 /// A failed load shows its error at once; the screen's retry button asks again.
 Duration? noRetry(int retryCount, Object error) => null;
 
-final dashboardProvider = FutureProvider.autoDispose<Dashboard>(
-  (ref) => ref.watch(financeRepositoryProvider).dashboard(),
-  retry: noRetry,
-);
+/// The accounts load beside it, so the record sheet shows the same balances
+/// as the home screen when the connection drops.
+final dashboardProvider = FutureProvider.autoDispose<Dashboard>((ref) {
+  ref.listen(accountsProvider, (_, _) {}, onError: (_, _) {});
+  return ref.watch(financeRepositoryProvider).dashboard();
+}, retry: noRetry);
 
 final accountsProvider = FutureProvider.autoDispose<AccountList>(
   (ref) => ref.watch(financeRepositoryProvider).accounts(),
