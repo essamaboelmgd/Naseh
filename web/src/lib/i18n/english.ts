@@ -184,6 +184,8 @@ const copy = `
 عائد ثابت|Fixed yield
 جرام|grams
 آخر تحديث|Last updated
+سعر الدولار من|Dollar rate by
+السعر من|Price by
 قديم|Outdated
 عيار|Karat
 معاك|You have

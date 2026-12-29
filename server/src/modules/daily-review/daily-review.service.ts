@@ -52,7 +52,7 @@ export function createDailyReviewService(db: Database) {
       reviewed,
       days: Array.from({ length: 7 }, (_, index) => {
         const day = dateKey(addLocalDays(today, index - 6));
-        return { date: day, reviewed: reviewedDays.has(day) };
+        return { date: day, reviewed: reviewedDays.has(day), active: activeDays.has(day) };
       }),
       transactions: transactions.map((row) => ({
         id: row.id,

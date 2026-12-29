@@ -8,7 +8,7 @@ const response = z
     date: z.iso.date(),
     streak: z.number().int().nonnegative(),
     reviewed: z.boolean(),
-    days: z.array(z.object({ date: z.iso.date(), reviewed: z.boolean() })),
+    days: z.array(z.object({ date: z.iso.date(), reviewed: z.boolean(), active: z.boolean() })),
     transactions: z.array(
       z.object({
         id: z.uuid(),

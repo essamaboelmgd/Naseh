@@ -43,9 +43,9 @@ export function DailyReviewPage() {
           {review.days.map((day) => (
             <div key={day.date} className="flex min-w-0 flex-col items-center gap-1">
               <span
-                className={`grid size-8 max-sm:size-7 place-items-center rounded-full sm:size-9 ${day.reviewed ? 'bg-white text-brand-700' : 'bg-white/25'}`}
+                className={`grid size-8 max-sm:size-7 place-items-center rounded-full sm:size-9 ${day.active ? 'bg-white text-brand-700' : 'bg-white/25'}`}
               >
-                {day.reviewed && <Check className="size-5" aria-hidden />}
+                {day.active && <Check className="size-5" aria-hidden />}
               </span>
               <span className="max-w-full truncate text-caption">
                 {dayLabel(day.date, locale === 'en')}

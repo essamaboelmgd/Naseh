@@ -19,6 +19,15 @@ describe('daily review', () => {
     const before = await get().expect(200);
     expect(before.body).toMatchObject({ date: dateKey(today), streak: 2, reviewed: false });
     expect(before.body.days).toHaveLength(7);
+    expect(before.body.days.map((day: { active: boolean }) => day.active)).toEqual([
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+    ]);
     await http
       .post('/v1/daily-review/complete')
       .set('Authorization', bearer)
@@ -50,6 +59,10 @@ describe('daily review', () => {
       currency: 'EGP',
     });
     expect(response.body.streak).toBe(2);
+    expect(response.body.days.slice(-2)).toMatchObject([
+      { reviewed: false, active: true },
+      { reviewed: false, active: true },
+    ]);
     expect(response.body.reviewed).toBe(false);
     const other = await http
       .get('/v1/daily-review')

@@ -4,7 +4,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Input } from '@/components/ui/Field';
 import { disableTotp, enableTotp, setPassword, setupTotp } from '@/features/auth/auth-methods-api';
-import { useSignOut } from '@/features/auth/session-hooks';
+import { useMe, useSignOut } from '@/features/auth/session-hooks';
 import { ApiError, messageFor } from '@/lib/api/client';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 
@@ -12,16 +12,15 @@ type Mode = 'password' | 'setup' | 'disable';
 
 export function AuthenticationSettings() {
   const { t } = useTranslation();
+  const twoFactor = useMe().data?.user.twoFactor ?? false;
   const [mode, setMode] = useState<Mode | null>(null);
+  const actions: [Mode, string][] = [
+    ['password', 'إعداد كلمة المرور'],
+    twoFactor ? ['disable', 'إيقاف تطبيق التحقق'] : ['setup', 'إعداد تطبيق التحقق'],
+  ];
   return (
     <div className="flex flex-wrap gap-2 py-3">
-      {(
-        [
-          ['password', 'إعداد كلمة المرور'],
-          ['setup', 'إعداد تطبيق التحقق'],
-          ['disable', 'إيقاف تطبيق التحقق'],
-        ] as const
-      ).map(([key, label]) => (
+      {actions.map(([key, label]) => (
         <Button key={key} size="sm" variant="secondary" onClick={() => setMode(key)}>
           {t(label)}
         </Button>
@@ -43,6 +42,7 @@ function AuthenticationDialog({ mode, onClose }: { mode: Mode; onClose: () => vo
   const [error, setError] = useState<string | null>(null);
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const signOut = useSignOut();
+  const { refetch: refreshAccount } = useMe();
   const title = t(
     mode === 'password'
       ? 'إعداد كلمة المرور'
@@ -66,11 +66,13 @@ function AuthenticationDialog({ mode, onClose }: { mode: Mode; onClose: () => vo
         setDone(true);
       } else if (mode === 'disable') {
         await disableTotp(code.trim());
+        void refreshAccount();
         setCode('');
         setDone(true);
       } else if (!setup) setSetup(await setupTotp());
       else {
         const result = await enableTotp(code.trim());
+        void refreshAccount();
         setRecovery(result.recoveryCodes);
         setSetup(null);
         setCode('');

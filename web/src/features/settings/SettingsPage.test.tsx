@@ -41,6 +41,7 @@ const me: Me = {
     locale: 'en',
     theme: 'system',
     onboarded: true,
+    twoFactor: false,
     createdAt: '2025-03-01T00:00:00.000Z',
   },
   subscription: {

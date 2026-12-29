@@ -17,6 +17,7 @@ import { HoldingDialog } from './HoldingDialog';
 import { TradeDialog } from './TradeDialog';
 import { KIND_LABEL, holdingSubtitle, holdingTitle, quantityLabel } from './holding-labels';
 import { useDeleteHolding, useHolding, useUpdateHolding } from './hooks';
+import { PriceSource } from './PriceSource';
 
 const PAYOUT_LABEL = {
   MONTHLY: 'كل شهر',
@@ -205,6 +206,7 @@ export function HoldingDetailPage() {
               </div>
             )}
             <Facts holding={holding} />
+            {holding.kind === 'CRYPTO' && <PriceSource of="crypto" />}
             {holding.note && <p className="text-body text-ink-600">{holding.note}</p>}
           </>
         }

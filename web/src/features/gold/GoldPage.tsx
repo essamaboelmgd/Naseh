@@ -22,6 +22,7 @@ import { holdingSubtitle, quantityLabel } from '@/features/holdings/holding-labe
 import { useGold, useUpdateAlert } from '@/features/holdings/hooks';
 import { messageFor, type GoldOverview, type Holding } from '@/lib/api/client';
 import { formatAmount, formatQuantity, formatSignedBp } from '@/lib/format';
+import { PriceSource } from '@/features/holdings/PriceSource';
 
 const GOLD_GRADIENT = 'linear-gradient(160deg, #FFD97A 0%, #F5B83D 100%)';
 
@@ -111,7 +112,9 @@ function PricesCard({ gold }: { gold: GoldOverview }) {
       <CardHeader
         title={tr('سعر الجرام النهارده')}
         description={
-          gold.asOf ? `${tr('آخر تحديث')} ${dates.time(gold.asOf)}${gold.stale ? ` · ${tr('قديم')}` : ''}` : undefined
+          gold.asOf
+            ? `${tr('آخر تحديث')} ${dates.time(gold.asOf)}${gold.stale ? ` · ${tr('قديم')}` : ''}`
+            : undefined
         }
       />
       <ul className="mt-2 divide-y divide-line-default">
@@ -119,7 +122,11 @@ function PricesCard({ gold }: { gold: GoldOverview }) {
           <PriceRow
             key={karat.karat}
             title={`${tr('عيار')} ${karat.karat}`}
-            caption={Number(karat.grams) > 0 ? `${tr('معاك')} ${gramsText(karat.grams, tr('جرام'))}` : tr('مفيش معاك منه')}
+            caption={
+              Number(karat.grams) > 0
+                ? `${tr('معاك')} ${gramsText(karat.grams, tr('جرام'))}`
+                : tr('مفيش معاك منه')
+            }
             price={karat.pricePerGram}
             dayChange={karat.dayChange}
           />
@@ -135,6 +142,7 @@ function PricesCard({ gold }: { gold: GoldOverview }) {
           dayChange={gold.pound.dayChange}
         />
       </ul>
+      <PriceSource of="gold" />
     </Card>
   );
 }

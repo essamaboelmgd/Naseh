@@ -186,6 +186,9 @@
           "onboarded": {
             "type": "boolean"
           },
+          "twoFactor": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -203,6 +206,7 @@
           "locale",
           "theme",
           "onboarded",
+          "twoFactor",
           "createdAt"
         ]
       },
@@ -1923,11 +1927,15 @@
                 },
                 "reviewed": {
                   "type": "boolean"
+                },
+                "active": {
+                  "type": "boolean"
                 }
               },
               "required": [
                 "date",
-                "reviewed"
+                "reviewed",
+                "active"
               ]
             }
           },
@@ -11364,6 +11372,9 @@
           "onboarded": {
             "type": "boolean"
           },
+          "twoFactor": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -11403,6 +11414,7 @@
           "locale",
           "theme",
           "onboarded",
+          "twoFactor",
           "createdAt",
           "status",
           "planCode",

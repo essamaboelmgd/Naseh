@@ -55,6 +55,7 @@ export type User = {
     locale: string;
     theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
+    twoFactor: boolean;
     createdAt: string;
 };
 
@@ -488,6 +489,7 @@ export type DailyReview = {
     days: Array<{
         date: string;
         reviewed: boolean;
+        active: boolean;
     }>;
     transactions: Array<{
         id: string;
@@ -3305,6 +3307,7 @@ export type AdminUserRow = {
     locale: string;
     theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
+    twoFactor: boolean;
     createdAt: string;
     status: 'ACTIVE' | 'SUSPENDED';
     planCode: 'FREE' | 'PREMIUM' | 'FAMILY';
