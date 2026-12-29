@@ -12,7 +12,8 @@ String currencyLabel(String code) =>
     : _currencyLabels[code] ?? code;
 
 /// Integer piastres to "1,200.5" with no currency.
-String formatAmount(int piastres) => _number.format(piastres / 100);
+String formatAmount(int piastres) =>
+    _signInPlace(_number.format(piastres / 100));
 
 /// "2:40م", the design's way of writing a time, or "2:40 PM".
 String formatTime(DateTime moment) {
@@ -31,14 +32,14 @@ String _signInPlace(String amount) =>
     amount.startsWith('-') ? '\u200E$amount' : amount;
 
 String formatMoney(int piastres, {String currency = 'EGP'}) =>
-    '${_signInPlace(formatAmount(piastres))} ${currencyLabel(currency)}';
+    '${formatAmount(piastres)} ${currencyLabel(currency)}';
 
 /// Whole pounds, for a daily allowance where piastres would only be noise.
 String formatWholeAmount(int piastres) =>
-    _number.format((piastres / 100).round());
+    _signInPlace(_number.format((piastres / 100).round()));
 
 String formatWholeMoney(int piastres, {String currency = 'EGP'}) =>
-    '${_signInPlace(formatWholeAmount(piastres))} ${currencyLabel(currency)}';
+    '${formatWholeAmount(piastres)} ${currencyLabel(currency)}';
 
 /// "+ 50" for money in, "− 50" for money out, "0" for nothing.
 String formatSigned(int piastres) {
