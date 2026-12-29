@@ -63,9 +63,9 @@ void main() {
     await Future<void>.delayed(Duration.zero);
   }
 
-  test('an answer that arrives after a user switch is not saved', () async {
+  test('an answer that arrives after a user switch is dropped', () async {
     server.onRequest = () => owner = 'user-2';
-    await loadOnce();
+    await expectLater(client.get('/accounts'), throwsA(isA<ApiException>()));
     server
       ..onRequest = null
       ..status = null;

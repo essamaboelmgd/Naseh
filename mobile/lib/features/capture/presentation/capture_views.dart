@@ -415,7 +415,7 @@ class ReceiptCameraView extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: NasehText(
-                            'صوّر الإيصال أو اختار صورة محفوظة. دعم قراءة العربي حسب الجهاز.',
+                            'صوّر الإيصال أو اختار صورة محفوظة.',
                             textAlign: TextAlign.center,
                             style: NasehType.body.copyWith(
                               color: Colors.white70,
@@ -479,7 +479,7 @@ class _RoundCaptureButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: label,
+    label: nasehTranslate(context, label),
     child: Material(
       color: color,
       shape: const CircleBorder(),

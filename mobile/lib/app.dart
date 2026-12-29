@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'core/capture/native_capture_bridge.dart';
 import 'core/config/app_config.dart';
@@ -171,33 +172,31 @@ class _NasehAppState extends ConsumerState<NasehApp> {
   /// Keeps the lists a new transaction needs on the phone, then the main lists,
   /// so both work without a connection even if they were never opened.
   Future<void> _prefetchCatalog() async {
-    try {
-      await Future.wait([
-        ref.read(accountsProvider.future),
-        ref.read(categoriesProvider.future),
-      ]);
-    } on Object {
-      return;
-    }
-    final lists = <Future<Object?> Function()>[
-      () => ref.read(dashboardProvider.future),
-      () => ref.read(transactionsProvider(const TransactionFilter()).future),
-      () => ref.read(planProvider.future),
-      () => ref.read(budgetsProvider.future),
-      () => ref.read(goalsProvider.future),
-      () => ref.read(recurringListProvider(null).future),
-      () => ref.read(debtsProvider(const DebtFilter()).future),
-      () => ref.read(peopleProvider('').future),
-      () => ref.read(netWorthProvider.future),
-      () => ref.read(investmentsProvider(InvestmentTab.all).future),
-      () => ref.read(goldProvider.future),
+    final lists = <ProviderListenable<Future<Object?>>>[
+      accountsProvider.future,
+      categoriesProvider.future,
+      dashboardProvider.future,
+      transactionsProvider(const TransactionFilter()).future,
+      planProvider.future,
+      budgetsProvider.future,
+      goalsProvider.future,
+      recurringListProvider(null).future,
+      debtsProvider(const DebtFilter()).future,
+      peopleProvider('').future,
+      netWorthProvider.future,
+      investmentsProvider(InvestmentTab.all).future,
+      goldProvider.future,
     ];
-    for (final load in lists) {
+    for (final list in lists) {
       if (!mounted) return;
+      // Listening keeps the list alive until it has arrived.
+      final loading = ref.listenManual(list, (_, _) {});
       try {
-        await load();
+        await loading.read();
       } on Object {
         continue;
+      } finally {
+        loading.close();
       }
     }
   }

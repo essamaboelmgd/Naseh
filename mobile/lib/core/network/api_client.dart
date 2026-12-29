@@ -40,7 +40,7 @@ class ApiClient {
   /// Falls back to the last saved answer while the server cannot be reached.
   ///
   /// The answer belongs to whoever asked: if someone else has signed in since,
-  /// it is neither saved nor read for them.
+  /// it is neither shown nor saved for them.
   Future<Json> get(String path, {Map<String, Object?>? query}) async {
     final cache = _cache;
     final owner = _owner?.call();
@@ -48,7 +48,10 @@ class ApiClient {
       final body = await _send(
         () => _dio.get<Object?>(path, queryParameters: query),
       );
-      if (cache != null && owner != null && owner == _owner?.call()) {
+      if (owner != null && owner != _owner?.call()) {
+        throw const ApiException.network();
+      }
+      if (cache != null && owner != null) {
         unawaited(cache.save(owner, path, query, body));
       }
       return body;

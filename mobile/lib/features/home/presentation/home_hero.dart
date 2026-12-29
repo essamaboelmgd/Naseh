@@ -293,8 +293,11 @@ class _MonthState extends State<_Month> {
     );
   }
 
-  Widget _axisLabel(String text) =>
-      Text(text, style: NasehType.micro.copyWith(color: Colors.white));
+  Widget _axisLabel(String text) => Text(
+    text,
+    textDirection: Directionality.of(context),
+    style: NasehType.micro.copyWith(color: Colors.white),
+  );
 }
 
 /// The popup over a tapped point: the day and what moved on it.

@@ -88,8 +88,7 @@ class ChangeBadge extends StatelessWidget {
         children: [
           if (icon != null) LucideIcon(icon, size: 12, color: color),
           Text(
-            [signedBp(bp), ?suffix].join(' '),
-            textDirection: TextDirection.ltr,
+            ['\u2066${signedBp(bp)}\u2069', ?suffix].join(' '),
             style: NasehType.micro.copyWith(color: color),
           ),
         ],

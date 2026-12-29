@@ -176,10 +176,12 @@ class _DailyFlowCardState extends State<DailyFlowCard> {
                   children: [
                     Text(
                       axis.format(DateTime.parse(daily.first.date)),
+                      textDirection: Directionality.of(context),
                       style: NasehType.micro.copyWith(color: palette.muted),
                     ),
                     Text(
                       axis.format(DateTime.parse(daily.last.date)),
+                      textDirection: Directionality.of(context),
                       style: NasehType.micro.copyWith(color: palette.muted),
                     ),
                   ],

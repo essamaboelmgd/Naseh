@@ -987,8 +987,8 @@ const _english = <String, String>{
   'صرفت على إيه': 'What you spent on',
   'صرفك الشهر ده': 'Your spending this month',
   'صندوق الطوارئ': 'Emergency fund',
-  'صوّر الإيصال أو اختار صورة محفوظة. دعم قراءة العربي حسب الجهاز.':
-      'Photograph a receipt or choose a saved image. Arabic recognition depends on the device.',
+  'صوّر الإيصال أو اختار صورة محفوظة.':
+      'Photograph a receipt or choose a saved image.',
   'ضروريات / رغبات / ادخار': 'Needs / wants / savings',
   'ضريبة': 'Tax',
   'ضمّه لشخص تاني': 'Merge with another person',
