@@ -68,13 +68,13 @@ test('a user adds accounts, records money and finds it again', async ({ page }, 
   await expect(dialog).toBeHidden();
 
   await page.getByRole('link', { name: 'العمليات' }).filter({ visible: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'العمليات' })).toBeVisible();
-  await expect(page.getByText(/(^|\s)2 عملية/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'العمليات', level: 1 })).toBeVisible();
+  await expect(page.getByText(/(^|\s)عمليتين/)).toBeVisible();
   if (info.project.name === 'mobile') {
     await expect(page.getByTestId('day-net').first()).toBeVisible();
   }
   await page.getByPlaceholder('دوّر بالتاجر، الفئة، المبلغ أو الملاحظة').fill('طلبات');
-  await expect(page.getByText(/(^|\s)1 عملية/)).toBeVisible();
+  await expect(page.getByText(/عملية واحدة/)).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'transactions', info.project.name);
 

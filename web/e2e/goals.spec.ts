@@ -22,7 +22,9 @@ test('goals, the plan and safe to spend work end to end', async ({ page }, info)
   await expect(account).toBeHidden();
 
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'تقدر تصرف النهارده' }).getByText('تقدر تصرف النهارده')).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'تقدر تصرف النهارده' }).getByText('تقدر تصرف النهارده'),
+  ).toBeVisible();
   await expect(page.getByRole('link', { name: 'ضيف هدف' })).toBeVisible();
   await snapshot(page, 'home-goals', project);
 
@@ -108,9 +110,7 @@ test('goals, the plan and safe to spend work end to end', async ({ page }, info)
   await expect(settings.getByLabel('نسبة الاستثمار من الادخار')).toHaveValue('35');
 });
 
-test('the free plan adds goals without a limit', async ({
-  page,
-}, info) => {
+test('the free plan adds goals without a limit', async ({ page }, info) => {
   await signIn(page, uniquePhone(info.project.name));
   await completeSetup(page, 'هدى');
   await page.goto('/goals');

@@ -104,9 +104,7 @@ test('capture reviews staged items and maps a CSV before recording', async ({ pa
   await expect(page.getByText('statement.csv')).toBeVisible();
   await expect(page.getByText('1 جديدة · 0 مكررة')).toBeVisible();
   await page.getByRole('button', { name: 'إعدادات القراءة' }).click();
-  await expect(
-    page.getByRole('dialog').getByRole('switch', { name: 'الصوت' }),
-  ).toBeDisabled();
+  await expect(page.getByRole('dialog').getByRole('switch', { name: 'الصوت' })).toBeDisabled();
   await expectNoHorizontalOverflow(page);
   await page.getByRole('dialog').getByRole('button', { name: 'اقفل' }).click();
   const sourceRequest = page.waitForRequest((request) => {

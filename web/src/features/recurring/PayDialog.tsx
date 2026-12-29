@@ -26,7 +26,7 @@ export function PayDialog({ item, onClose }: { item: Recurring; onClose: () => v
     const parsed = parsePounds(amount);
     const found = {
       ...(chosen ? {} : { accountId: tr('اختار الحساب.') }),
-      ...(parsed === null ? {} : { amount: tr('اكتب مبلغ أكبر من صفر.') }),
+      ...(parsed === null ? { amount: tr('اكتب مبلغ أكبر من صفر.') } : {}),
     };
     setErrors(found);
     if (Object.keys(found).length > 0 || parsed === null) return;

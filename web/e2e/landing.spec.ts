@@ -97,7 +97,7 @@ test('password mode asks for phone, email and password only', async ({ page }, i
   await page.getByRole('button', { name: 'حساب جديد' }).click();
   await page.getByLabel('رقم الموبايل').fill(uniquePhone(info.project.name));
   await page.getByLabel('الإيميل').fill('new@example.com');
-  await page.getByLabel('كلمة المرور').fill('a long test password');
+  await page.getByLabel('كلمة المرور', { exact: true }).fill('a long test password');
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'password-signup', info.project.name);
 });

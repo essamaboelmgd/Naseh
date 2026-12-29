@@ -156,7 +156,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await expect(table.getByRole('columnheader', { name: 'دائن' })).toBeVisible();
   await expect(table.getByRole('row')).toHaveCount(4);
   await expect(table.getByText('سداد · سلفة لـسلمى')).toHaveCount(2);
-  await expect(table.getByRole('row').last()).toContainText('متساوي');
+  await expect(table.getByRole('row').last()).toContainText('خلصان');
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'statement', project);
   await page.emulateMedia({ media: 'print' });
