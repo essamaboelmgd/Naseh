@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import type { Goal } from '@/lib/api/client';
-import { formatAmount } from '@/lib/format';
+import { formatAmount, joinDetails } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
 import { GoalBar } from './GoalBar';
 import { GoalIcon } from './GoalIcon';
 import { deadlineLabel } from './goal-text';
@@ -24,7 +25,7 @@ export function GoalHeroPhone({ goal }: { goal: Goal }) {
           <span className="flex flex-col">
             <span className="text-h3">{goal.name}</span>
             <span className="text-caption text-ink-400">
-              {[goal.note, deadlineLabel(goal, uiLocale)].filter(Boolean).join(' · ')}
+              {joinDetails([goal.note, deadlineLabel(goal, uiLocale)])}
             </span>
           </span>
         </span>
@@ -46,8 +47,10 @@ export function GoalHeroPhone({ goal }: { goal: Goal }) {
       <GoalBar goal={goal} size="lg" track="bg-ink-800" fill="bg-brand-400" />
       {monthly > 0 && goal.status !== 'DONE' && (
         <span className="text-caption-medium text-brand-400">
-          {tr('حوّل')} {formatAmount(monthly)}
-          {tr('كل شهر وتوصل في الميعاد')}
+          {say(
+            `حوّل ${formatAmount(monthly)} كل شهر وتوصل في الميعاد`,
+            `Transfer ${formatAmount(monthly)} every month, on time`,
+          )}
         </span>
       )}
     </Link>

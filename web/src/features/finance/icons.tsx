@@ -1,5 +1,5 @@
 import { ArrowLeftRight, Ellipsis, HandCoins, Scale, type LucideIcon } from 'lucide-react';
-import type { Account, Transaction } from '@/lib/api/client';
+import type { Account, Category, Transaction } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { ACCOUNT_ICONS, ACCOUNT_TONES, CATEGORY_ICONS } from './icon-maps';
 import { TONE_CLASSES, type Tone } from './tones';
@@ -36,7 +36,9 @@ export function TransactionIcon({
   transaction,
   size,
 }: {
-  transaction: Transaction;
+  transaction: Pick<Transaction, 'type'> & {
+    category?: Pick<Category, 'icon' | 'tone'> | null;
+  };
   size?: keyof typeof SIZES;
 }) {
   if (transaction.type === 'TRANSFER') {

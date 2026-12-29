@@ -34,7 +34,7 @@ export function PlanPage() {
 
   return (
     <>
-      <div className="relative">
+      <div>
         <PageHeader
           title={tr('خطتك المالية')}
           description={tr('بتتعمل لوحدها من مرتبك والتزاماتك')}
@@ -59,7 +59,7 @@ export function PlanPage() {
             type="button"
             aria-label={tr('عدّل الخطة')}
             onClick={edit}
-            className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-bg-surface"
+            className="mb-4 grid size-10 place-items-center rounded-full bg-bg-surface"
           >
             <Settings className="size-5" aria-hidden />
           </button>

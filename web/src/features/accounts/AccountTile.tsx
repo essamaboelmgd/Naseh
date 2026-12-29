@@ -28,8 +28,10 @@ export function AccountTile({ account, className }: { account: Account; classNam
         {account.excludeFromTotal && ` · ${tr('برا الإجمالي')}`}
         {account.archived && ` · ${tr('مؤرشف')}`}
       </span>
-      <span className="tabular flex items-baseline gap-1 text-number-m">
-        <span dir="ltr">{balance(account.balance)}</span>
+      <span className="tabular flex min-w-0 max-w-full items-baseline gap-1 text-number-m">
+        <span dir="ltr" className="min-w-0 max-w-full truncate">
+          {balance(account.balance)}
+        </span>
         {account.currency !== 'EGP' && (
           <span className="text-caption-medium text-ink-600">{currencyName(account.currency)}</span>
         )}

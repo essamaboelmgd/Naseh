@@ -13,6 +13,8 @@ import { useSplits } from '@/features/debts/hooks';
 import { Money } from '@/features/finance/Money';
 import { messageFor } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
+import { PERSON_NOUN, countNoun } from '@/lib/plural';
+import { say } from '@/lib/i18n/ui-text';
 
 const PAGE_SIZE = 20;
 
@@ -64,13 +66,19 @@ export function SplitsPage() {
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-body-strong">{split.title}</span>
                     <span className="truncate text-caption text-ink-600">
-                      {dates.date(split.occurredAt)} · {formatCount(split.participantCount)}
-                      {tr('أشخاص')}
+                      {dates.date(split.occurredAt)} ·{' '}
+                      {countNoun(split.participantCount, PERSON_NOUN)}
                     </span>
                     <span className="text-caption text-ink-600">
-                      {formatCount(split.settledCount)} {tr('سدّدوا')}
+                      {say(
+                        `${countNoun(split.settledCount, PERSON_NOUN)} ${split.settledCount === 1 ? 'سدّد' : 'سدّدوا'}`,
+                        `${countNoun(split.settledCount, PERSON_NOUN)} settled`,
+                      )}
                       {split.claimedCount > split.settledCount &&
-                        ` · ${formatCount(split.claimedCount - split.settledCount)} ${tr('قالوا إنهم دفعوا')}`}
+                        ` · ${say(
+                          `${countNoun(split.claimedCount - split.settledCount, PERSON_NOUN)} ${split.claimedCount - split.settledCount === 1 ? 'قال إنه دفع' : 'قالوا إنهم دفعوا'}`,
+                          `${countNoun(split.claimedCount - split.settledCount, PERSON_NOUN)} said they paid`,
+                        )}`}
                     </span>
                   </span>
                   <Money value={split.total} currency={split.currency} />
@@ -91,8 +99,10 @@ export function SplitsPage() {
                 {tr('السابق')}
               </Button>
               <span className="text-caption text-ink-600">
-                {formatCount(page)}
-                {tr('من')} {formatCount(pages)}
+                {say(
+                  `${formatCount(page)} من ${formatCount(pages)}`,
+                  `${formatCount(page)} of ${formatCount(pages)}`,
+                )}
               </span>
               <Button
                 variant="secondary"

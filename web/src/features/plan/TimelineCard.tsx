@@ -57,14 +57,15 @@ function Dot({ item }: { item: Timeline }) {
 }
 
 export function TimelineCard({ plan }: { plan: FinancialPlan }) {
-  const { t: tr, dates } = useTranslation();
+  const { t: tr, dates, locale } = useTranslation();
   const items = plan.timeline;
   return (
     <Card className="flex min-w-0 flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-h3">{tr('شهرك من يوم القبض')}</h2>
-        <span className="text-caption-medium text-brand-600">
-          {dates.key(plan.period.start.slice(0, 10))} ← {dates.key(plan.period.end.slice(0, 10))}
+        <span dir={locale === 'en' ? 'ltr' : 'rtl'} className="text-caption-medium text-brand-600">
+          {dates.key(plan.period.start.slice(0, 10))} {locale === 'en' ? '→' : '←'}{' '}
+          {dates.key(plan.period.end.slice(0, 10))}
         </span>
       </div>
       <ol className="flex gap-0 overflow-x-auto pb-1">

@@ -8,6 +8,8 @@ import { Money } from '@/features/finance/Money';
 import type { Recurring, RecurringCalendar } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatAmount, formatCount } from '@/lib/format';
+import { DUE_SOON_NOUN, countNoun } from '@/lib/plural';
+import { say } from '@/lib/i18n/ui-text';
 import { addDays, fromDateKey, todayKey } from '@/lib/date-key';
 import { KIND_ICON, KIND_TONE } from './kind-icons';
 import { dueLabel, installmentText } from './recurring-labels';
@@ -37,8 +39,7 @@ export function RecurringHero({
         {soon > 0 && (
           <Badge tone="warning" className="gap-1">
             <Clock aria-hidden />
-            {formatCount(soon)}
-            {tr('قربوا')}
+            {countNoun(soon, DUE_SOON_NOUN)}
           </Badge>
         )}
       </div>
@@ -57,8 +58,10 @@ export function RecurringHero({
         />
       </div>
       <p className="tabular text-caption text-ink-600">
-        {tr('دفعت')} {formatAmount(paid)}
-        {tr('من')} {formatAmount(monthly)}
+        {say(
+          `دفعت ${formatAmount(paid)} من ${formatAmount(monthly)}`,
+          `Paid ${formatAmount(paid)} of ${formatAmount(monthly)}`,
+        )}
       </p>
     </Card>
   );
@@ -86,7 +89,7 @@ export function DayStrip({ calendar }: { calendar: RecurringCalendar | undefined
           >
             <span className={cn('text-micro', index === 0 ? 'text-white/85' : 'text-ink-600')}>
               {locale === 'en'
-                ? dates.weekday(date.toISOString()).split(',')[0]
+                ? dates.weekdayShort(date.toISOString())
                 : tr(WEEKDAY_NAMES[date.getDay()] ?? '')}
             </span>
             <span className="tabular text-h3">{formatCount(date.getDate())}</span>

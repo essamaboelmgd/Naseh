@@ -41,8 +41,8 @@ export function DebtsCard({ debts, currency }: { debts: Dashboard['debts']; curr
           {debts.overdueCount > 0 && (
             <p className="mt-4 text-caption-medium text-danger-600">
               {say(
-                `${formatCount(debts.overdueCount)} متأخر عن ميعاده`,
-                `${formatCount(debts.overdueCount)} overdue`,
+                `ديون متأخرة: ${formatCount(debts.overdueCount)}`,
+                `Overdue debts: ${formatCount(debts.overdueCount)}`,
               )}
             </p>
           )}

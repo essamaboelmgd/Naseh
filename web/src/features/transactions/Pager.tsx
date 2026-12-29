@@ -22,7 +22,8 @@ export function Pager({ page, pageSize, pages, shown, total, onPage }: PagerProp
       className="flex items-center justify-between gap-3 px-5 py-3.5"
     >
       <span className="tabular text-caption text-ink-600">
-        {translateCopy('عرض')} {formatCount((page - 1) * pageSize + 1)}–{formatCount((page - 1) * pageSize + shown)} {translateCopy('من')} {formatCount(total)}
+        {translateCopy('عرض')} {formatCount((page - 1) * pageSize + 1)}–
+        {formatCount((page - 1) * pageSize + shown)} {translateCopy('من')} {formatCount(total)}
       </span>
       <div className="flex">
         <button
@@ -34,7 +35,7 @@ export function Pager({ page, pageSize, pages, shown, total, onPage }: PagerProp
             onPage(page - 1);
           }}
         >
-          <ChevronRight className="size-5" aria-hidden />
+          <ChevronRight className="size-5 ltr:rotate-180" aria-hidden />
         </button>
         <button
           type="button"
@@ -45,7 +46,7 @@ export function Pager({ page, pageSize, pages, shown, total, onPage }: PagerProp
             onPage(page + 1);
           }}
         >
-          <ChevronLeft className="size-5" aria-hidden />
+          <ChevronLeft className="size-5 ltr:rotate-180" aria-hidden />
         </button>
       </div>
     </nav>

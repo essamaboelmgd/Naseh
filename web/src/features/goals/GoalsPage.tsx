@@ -52,7 +52,7 @@ export function GoalsPage() {
 
   return (
     <>
-      <div className="relative">
+      <div>
         <PageHeader
           title={tr('أهدافك')}
           description={description}
@@ -82,7 +82,7 @@ export function GoalsPage() {
             type="button"
             aria-label={tr('هدف جديد')}
             onClick={add}
-            className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
+            className="mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
             <Plus className="size-5" aria-hidden />
           </button>

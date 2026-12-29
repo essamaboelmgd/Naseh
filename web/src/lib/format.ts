@@ -178,3 +178,13 @@ export function formatQuantity(quantity: string) {
 
 /** "مارس 2027". */
 export const formatMonthYear = (iso: string) => monthTitle().format(new Date(iso));
+
+/**
+ * Joins short details into one line. Each part is isolated, so an Arabic name
+ * inside an English line, or the reverse, never reorders its neighbours.
+ */
+export const joinDetails = (parts: readonly (string | null | undefined | false)[]): string =>
+  parts
+    .filter(Boolean)
+    .map((part) => `\u2068${String(part)}\u2069`)
+    .join(' · ');

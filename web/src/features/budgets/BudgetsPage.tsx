@@ -38,7 +38,7 @@ export function BudgetsPage() {
 
   return (
     <>
-      <div className="relative">
+      <div>
         <PageHeader
           title={tr('الميزانيات')}
           description={list.length > 0 ? period.line : tr('حدّد سقف لكل فئة وشوف فاضل كام.')}
@@ -57,7 +57,7 @@ export function BudgetsPage() {
             type="button"
             aria-label={tr('ميزانية جديدة')}
             onClick={add}
-            className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
+            className="mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
             <Plus className="size-5" aria-hidden />
           </button>

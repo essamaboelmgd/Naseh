@@ -20,8 +20,8 @@ export interface Filters {
 
 const TYPE_CHIPS: { value: TypeFilter; label: string; icon?: ReactNode }[] = [
   { value: 'ALL', label: 'الكل' },
-  { value: 'EXPENSE', label: 'مصروف', icon: <ArrowDownLeft aria-hidden /> },
-  { value: 'INCOME', label: 'دخل', icon: <ArrowUpRight aria-hidden /> },
+  { value: 'EXPENSE', label: 'مصروف', icon: <ArrowUpRight aria-hidden /> },
+  { value: 'INCOME', label: 'دخل', icon: <ArrowDownLeft aria-hidden /> },
   { value: 'TRANSFER', label: 'تحويل', icon: <ArrowLeftRight aria-hidden /> },
 ];
 

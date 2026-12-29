@@ -5,6 +5,7 @@ import { PersonAvatar } from '@/features/debts/PersonAvatar';
 import type { SplitDetail } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatAmount, formatCount } from '@/lib/format';
+import { PERSON_NOUN, countNoun } from '@/lib/plural';
 
 /** «مين أكل إيه؟»: each item with every participant, the ones who had it in full colour. */
 export function SplitItems({ split }: { split: SplitDetail }) {
@@ -15,7 +16,10 @@ export function SplitItems({ split }: { split: SplitDetail }) {
       <CardHeader title={split.items.length > 0 ? tr('مين أكل إيه؟') : tr('التقسيم')} />
       {split.items.length === 0 && (
         <p className="py-4 text-body text-ink-600">
-          {tr('الفاتورة اتقسّمت بالتساوي على')} {formatCount(participants.length)}.
+          {say(
+            `الفاتورة اتقسّمت بالتساوي على ${countNoun(participants.length, PERSON_NOUN)}.`,
+            `The bill was split equally across ${countNoun(participants.length, PERSON_NOUN)}.`,
+          )}
         </p>
       )}
       <ul className="flex flex-col">

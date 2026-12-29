@@ -1,5 +1,6 @@
 import type { RecurringCalendar } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
+import { PAYMENT_NOUN, countNoun } from '@/lib/plural';
 import { say } from '@/lib/i18n/ui-text';
 import type { Locale } from '@/lib/i18n/translations';
 
@@ -24,8 +25,7 @@ export function paidNote(
   unpaidCount: number | undefined,
   locale: Locale = 'ar',
 ) {
-  if (unpaidCount === undefined)
-    return say(`${formatCount(paidCount)} دفعات`, `${formatCount(paidCount)} payments`);
+  if (unpaidCount === undefined) return countNoun(paidCount, PAYMENT_NOUN);
   return locale === 'en'
     ? `${formatCount(paidCount)} of ${formatCount(paidCount + unpaidCount)}`
     : say(

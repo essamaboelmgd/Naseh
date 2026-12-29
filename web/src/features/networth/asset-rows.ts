@@ -87,7 +87,7 @@ function certificateRow(
   }
   return {
     title: translate(locale, CLASS_LABEL.CERTIFICATE),
-    subtitle: `${locale === 'en' ? `${count} certificates` : countNoun(count, CERTIFICATE_NOUN)}${income}`,
+    subtitle: `${countNoun(count, CERTIFICATE_NOUN)}${income}`,
     badge: { kind: 'text', label: translate(locale, 'عائد ثابت') },
   };
 }
@@ -129,23 +129,19 @@ export function buildAssetRows(
         case 'CASH_BANK':
           return {
             title: translate(locale, CLASS_LABEL.CASH_BANK),
-            subtitle:
-              locale === 'en' ? `${item.count} accounts` : countNoun(item.count, ACCOUNT_NOUN),
+            subtitle: countNoun(item.count, ACCOUNT_NOUN),
             badge: null,
           };
         case 'RECEIVABLE':
           return {
             title: translate(locale, CLASS_LABEL.RECEIVABLE),
-            subtitle:
-              locale === 'en'
-                ? `${item.count} ${item.count === 1 ? 'debt' : 'debts'}`
-                : countNoun(item.count, DEBT_NOUN),
+            subtitle: countNoun(item.count, DEBT_NOUN),
             badge: null,
           };
         default:
           return {
             title: translate(locale, CLASS_LABEL[item.class]),
-            subtitle: locale === 'en' ? `${item.count} assets` : countNoun(item.count, ASSET_NOUN),
+            subtitle: countNoun(item.count, ASSET_NOUN),
             badge: null,
           };
       }

@@ -12,7 +12,7 @@ import { useAccounts } from '@/features/finance/hooks';
 import { useRecord } from '@/features/transactions/record-context';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { messageFor } from '@/lib/api/client';
-import { formatCount } from '@/lib/format';
+import { ACCOUNT_NOUN, countNoun } from '@/lib/plural';
 import { AccountDialog } from './AccountDialog';
 import { AccountOrderDialog } from './AccountOrderDialog';
 import { PaymentMethodsPanel } from './PaymentMethodsPanel';
@@ -39,7 +39,7 @@ export function AccountsPage() {
       <div>
         <PageHeader
           title={tr('حساباتك')}
-          description={list.length > 0 ? `${formatCount(list.length)} ${tr('حسابات')}` : undefined}
+          description={list.length > 0 ? countNoun(list.length, ACCOUNT_NOUN) : undefined}
           deskDescription
           action={
             desktop && (

@@ -35,6 +35,8 @@ export function localizedDates(locale: Locale) {
       relativeDay: formatRelativeDay,
       shortDayName: formatShortDayName,
       weekday: formatWeekday,
+      weekdayShort: (iso: string) =>
+        new Intl.DateTimeFormat('ar-EG', { weekday: 'short' }).format(new Date(iso)),
       key: formatKey,
       keyLong: formatKeyLong,
       keyMonth: formatKeyMonth,
@@ -74,6 +76,7 @@ export function localizedDates(locale: Locale) {
         : weekday(iso);
     },
     weekday,
+    weekdayShort: (iso: string) => englishDate(iso, { weekday: 'short' }),
     key: (key: string) => englishDate(fromDateKey(key), { day: 'numeric', month: 'short' }),
     keyLong: (key: string) =>
       englishDate(fromDateKey(key), { day: 'numeric', month: 'long', year: 'numeric' }),

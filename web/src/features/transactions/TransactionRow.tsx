@@ -1,7 +1,13 @@
+import { joinDetails } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Money } from '@/features/finance/Money';
 import { TransactionIcon } from '@/features/finance/icons';
-import { TYPE_LABEL, categoryLabel, signedAmount, transactionTitle } from '@/features/finance/labels';
+import {
+  TYPE_LABEL,
+  categoryLabel,
+  signedAmount,
+  transactionTitle,
+} from '@/features/finance/labels';
 import type { Transaction } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { translate, type Locale } from '@/lib/i18n/translations';
@@ -24,9 +30,13 @@ function subtitle(
 ) {
   const parts =
     transaction.type === 'TRANSFER'
-      ? [`${transaction.account.name} ← ${transaction.toAccount?.name ?? ''}`]
+      ? [
+          `${transaction.account.name} ${locale === 'en' ? '→' : '←'} ${transaction.toAccount?.name ?? ''}`,
+        ]
       : [
-          transaction.category ? categoryLabel(transaction.category, locale) : translate(locale, TYPE_LABEL[transaction.type]),
+          transaction.category
+            ? categoryLabel(transaction.category, locale)
+            : translate(locale, TYPE_LABEL[transaction.type]),
           transaction.account.name,
         ];
   const day = dates.relativeDay(transaction.occurredAt);
@@ -34,7 +44,7 @@ function subtitle(
     when === 'time' || day === translate(locale, 'النهارده')
       ? dates.time(transaction.occurredAt)
       : day;
-  return [...parts, moment].join(' · ');
+  return joinDetails([...parts, moment]);
 }
 
 export function TransactionRow({
@@ -57,7 +67,7 @@ export function TransactionRow({
       <TransactionIcon transaction={transaction} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
         <span className="truncate text-body-strong">{transactionTitle(transaction)}</span>
-        <span className="truncate text-caption text-ink-600">
+        <span dir={locale === 'en' ? 'ltr' : 'rtl'} className="truncate text-caption text-ink-600">
           {subtitle(transaction, when, dates, locale)}
         </span>
       </span>

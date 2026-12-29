@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Toggle } from '@/components/ui/Toggle';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { useAccounts, useCategories } from '@/features/finance/hooks';
 import {
   messageFor,
@@ -19,6 +20,7 @@ import {
   type CaptureStatement,
 } from '@/lib/api/client';
 import { formatDay, formatPiastres } from '@/lib/format';
+import { TRANSACTION_NOUN, countNoun } from '@/lib/plural';
 import { captureApi } from './capture-api';
 import { CsvImport } from './CsvImport';
 import { ManualCapture, type ManualSource } from './ManualCapture';
@@ -121,10 +123,15 @@ function IntegrationSettings() {
     <div className="flex flex-col gap-2">
       <SmsAutoRecordSetting />
       {['الصوت', 'تليجرام'].map((label) => (
-        <div key={label} className="flex items-center gap-3 py-2">
+        <div
+          key={label}
+          className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-3 py-2"
+        >
           <MessageSquare className="size-4 shrink-0 text-ink-600" aria-hidden />
-          <span className="min-w-0 flex-1 text-body">{tr(label)}</span>
-          <span className="text-caption text-ink-600">{tr('غير متاح على الويب')}</span>
+          <span className="flex min-w-0 flex-col gap-1 text-body">
+            <span>{tr(label)}</span>
+            <span className="text-caption text-ink-600">{tr('غير متاح على الويب')}</span>
+          </span>
           <Toggle label={tr(label)} checked={false} disabled onChange={() => undefined} />
         </div>
       ))}
@@ -238,23 +245,22 @@ export function CapturePage() {
 
   return (
     <section dir={dir} className="flex min-w-0 flex-col gap-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-h1">{tr('التسجيل التلقائي')}</p>
-          <p className="text-body text-ink-600">
-            {tr('راجع رسائل البنوك وكشوف الحساب والإيصالات قبل تسجيلها.')}
-          </p>
-        </div>
-        <Button
-          variant="secondary"
-          icon={<Settings2 />}
-          onClick={() => {
-            setSettings(true);
-          }}
-        >
-          {tr('إعدادات القراءة')}
-        </Button>
-      </header>
+      <PageHeader
+        title={tr('التسجيل التلقائي')}
+        description={tr('راجع رسائل البنوك وكشوف الحساب والإيصالات قبل تسجيلها.')}
+        className="mb-0"
+        action={
+          <Button
+            variant="secondary"
+            icon={<Settings2 />}
+            onClick={() => {
+              setSettings(true);
+            }}
+          >
+            {tr('إعدادات القراءة')}
+          </Button>
+        }
+      />
       <nav aria-label={tr('أقسام التسجيل')} className="flex flex-wrap gap-1">
         {TABS.map(({ id, label }) => (
           <button
@@ -305,16 +311,20 @@ export function CapturePage() {
         <div className="flex min-w-0 flex-col gap-3">
           {tab === 'review' && (
             <>
-              <div
-                className="flex items-center gap-3 rounded-field bg-brand-50 px-4 py-3.5 text-caption-medium text-ink-900"
-                role="status"
-              >
-                <MessageSquare className="size-[18px] shrink-0 text-brand-600" aria-hidden />
-                <span>
-                  {tr('عندك')} {pending.data.total}
-                  {tr('عملية محتاجة مراجعة. اختار الفئة وأكّد التسجيل.')}
-                </span>
-              </div>
+              {pending.data.total > 0 && (
+                <div
+                  className="flex items-center gap-3 rounded-field bg-brand-50 px-4 py-3.5 text-caption-medium text-ink-900"
+                  role="status"
+                >
+                  <MessageSquare className="size-[18px] shrink-0 text-brand-600" aria-hidden />
+                  <span>
+                    {say(
+                      `عندك ${countNoun(pending.data.total, TRANSACTION_NOUN)} للمراجعة. اختار الفئة وأكّد التسجيل.`,
+                      `You have ${countNoun(pending.data.total, TRANSACTION_NOUN)} to review. Choose a category and confirm.`,
+                    )}
+                  </span>
+                </div>
+              )}
               {pending.data.items.map((item) => (
                 <ReviewCard
                   key={item.id}

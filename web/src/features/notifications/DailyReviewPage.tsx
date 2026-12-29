@@ -7,10 +7,14 @@ import { Card } from '@/components/ui/Card';
 import { PageError } from '@/components/ui/Alert';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Money } from '@/features/finance/Money';
+import { transactionTitle } from '@/features/finance/labels';
 import { say } from '@/lib/i18n/ui-text';
 import { useRecord } from '@/features/transactions/record-context';
-import { messageFor } from '@/lib/api/client';
-import { useCompleteReview, useDailyReview } from './notifications-api';
+import { TransactionIcon } from '@/features/finance/icons';
+import { messageFor, type Category } from '@/lib/api/client';
+import { joinDetails } from '@/lib/format';
+import { TRANSACTION_NOUN, countNoun } from '@/lib/plural';
+import { useCompleteReview, useDailyReview, type DailyReview } from './notifications-api';
 
 const dayLabel = (date: string, english: boolean) => {
   const day = new Date(`${date}T12:00:00Z`);
@@ -19,6 +23,13 @@ const dayLabel = (date: string, english: boolean) => {
     timeZone: 'UTC',
   }).format(day);
 };
+
+type ReviewItem = DailyReview['transactions'][number];
+
+const reviewCategory = ({ categoryIcon, categoryTone }: ReviewItem) =>
+  categoryIcon && categoryTone
+    ? { icon: categoryIcon as Category['icon'], tone: categoryTone as Category['tone'] }
+    : null;
 
 export function DailyReviewPage() {
   const { t: tr, locale, dir } = useTranslation();
@@ -56,8 +67,8 @@ export function DailyReviewPage() {
         </div>
         <p className="text-caption">
           {say(
-            `راجع ${review.transactions.length} عمليات وخلّص.`,
-            `Review ${review.transactions.length} ${review.transactions.length === 1 ? 'transaction' : 'transactions'}.`,
+            `راجع ${countNoun(review.transactions.length, TRANSACTION_NOUN)} وخلّص.`,
+            `Review ${countNoun(review.transactions.length, TRANSACTION_NOUN)}.`,
           )}
         </p>
       </Card>
@@ -71,13 +82,21 @@ export function DailyReviewPage() {
                 to={`/transactions/${item.id}`}
                 className="flex items-center gap-3 py-4"
               >
-                <Check className="size-5 text-brand-600" aria-hidden />
-                <span className="flex-1">
+                <TransactionIcon
+                  transaction={{ type: item.type, category: reviewCategory(item) }}
+                />
+                <span className="min-w-0 flex-1">
                   <strong className="block text-body-strong">
-                    {item.title ?? tr(item.categoryName ?? 'عملية')}
+                    {transactionTitle({
+                      ...item,
+                      toAccount: item.toAccountName ? { name: item.toAccountName } : null,
+                    })}
                   </strong>
                   <span className="text-caption text-ink-600">
-                    {tr(item.categoryName ?? 'عملية')} · {item.accountName}
+                    {joinDetails([
+                      tr(item.categoryName ?? (item.type === 'TRANSFER' ? 'تحويل' : 'عملية')),
+                      item.accountName,
+                    ])}
                   </span>
                 </span>
                 <Money value={item.amount} currency={item.currency} />

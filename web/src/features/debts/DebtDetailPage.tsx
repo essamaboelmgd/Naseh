@@ -11,7 +11,7 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { Money } from '@/features/finance/Money';
 import { MutationError } from '@/features/finance/MutationError';
 import { messageFor } from '@/lib/api/client';
-import { formatDate } from '@/lib/format';
+import { formatDate, joinDetails } from '@/lib/format';
 import { formatKeyLong, toDateKey } from '@/lib/date-key';
 import { say } from '@/lib/i18n/ui-text';
 import { DebtDialog } from './DebtDialog';
@@ -160,8 +160,7 @@ export function DebtDetailPage() {
                       <div className="flex min-w-0 flex-1 flex-col">
                         <span className="text-body-strong">{formatDate(payment.occurredAt)}</span>
                         <span className="truncate text-caption text-ink-600">
-                          {[payment.account?.name, payment.note].filter(Boolean).join(' · ') ||
-                            tr('من غير حساب')}
+                          {joinDetails([payment.account?.name, payment.note]) || tr('من غير حساب')}
                         </span>
                       </div>
                       <Money value={payment.amount} currency={debt.currency} />

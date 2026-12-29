@@ -5,6 +5,7 @@ import type { Budget } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatCount, formatPiastres, formatWholeAmount } from '@/lib/format';
 import { say } from '@/lib/i18n/ui-text';
+import { CATEGORY_NOUN, countNoun } from '@/lib/plural';
 import type { Totals } from './budget-totals';
 
 function overNote(over: Budget[], tr: (text: string) => string, currency: string) {
@@ -53,7 +54,7 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
             totals.over.length > 0 && 'text-danger-600',
           )}
         >
-          {formatCount(totals.over.length)} {tr('فئة')}
+          {countNoun(totals.over.length, CATEGORY_NOUN)}
         </p>
       </StatPanel>
     </StatGrid>

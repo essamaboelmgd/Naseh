@@ -17,8 +17,7 @@ import { ACTION_LABELS } from './labels';
 import { PlanBadge, StatusBadge } from './UsersPage';
 
 export function UserDetailPage() {
-  const { dates } = useTranslation();
-  const { t: translateCopy } = useTranslation();
+  const { dates, locale, t: translateCopy } = useTranslation();
   const { id = '' } = useParams();
   const detail = useAdminUser(id);
   const me = useMe();
@@ -35,7 +34,7 @@ export function UserDetailPage() {
         to="/admin/users"
         className="mb-4 inline-flex items-center gap-1 text-caption-medium text-ink-600 hover:text-ink-900"
       >
-        <ArrowRight className="size-4" aria-hidden />
+        <ArrowRight className="size-4 ltr:rotate-180" aria-hidden />
         {translateCopy('المستخدمين')}
       </Link>
       <div className="mb-8 flex flex-wrap items-center gap-4">
@@ -106,7 +105,10 @@ export function UserDetailPage() {
                     </span>
                   </span>
                   <span className="text-caption text-ink-600">
-                    {dates.date(row.createdAt)} ← {dates.date(row.currentPeriodEnd)}
+                    <bdi dir={locale === 'en' ? 'ltr' : 'rtl'}>
+                      {dates.date(row.createdAt)} {locale === 'en' ? '→' : '←'}{' '}
+                      {dates.date(row.currentPeriodEnd)}
+                    </bdi>
                   </span>
                 </li>
               ))}

@@ -13,7 +13,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { usePeople } from '@/features/debts/hooks';
 import { useDebounced } from '@/hooks/useDebounced';
 import { messageFor } from '@/lib/api/client';
-import { formatCount } from '@/lib/format';
+import { DEBT_NOUN, countNoun } from '@/lib/plural';
 import { BalanceLines } from './BalanceLine';
 import { PersonDialog } from './PersonDialog';
 
@@ -90,10 +90,7 @@ export function PeoplePage() {
                   <span className="truncate text-caption text-ink-600">
                     {person.aliases.length > 0
                       ? person.aliases.join(say('، ', ', '))
-                      : say(
-                          `${formatCount(person.debtCount)} دين`,
-                          `${formatCount(person.debtCount)} debts`,
-                        )}
+                      : countNoun(person.debtCount, DEBT_NOUN)}
                   </span>
                 </span>
                 <BalanceLines balance={person.balance} />

@@ -2,6 +2,7 @@ import type { FinancialPlan, HealthComponent } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/translations';
 import { say } from '@/lib/i18n/ui-text';
+import { monthsLabel } from '@/features/goals/goal-text';
 
 export type Strategy = FinancialPlan['settings']['strategy'];
 export type BucketKey = FinancialPlan['buckets'][number]['key'];
@@ -48,15 +49,15 @@ export const splitLabel = (split: { essentials: number; wants: number; savings: 
 export function componentValue(component: HealthComponent, locale: Locale = 'ar') {
   if (component.value === null) return '—';
   const rounded = Math.round(component.value * 10) / 10;
-  return component.unit === 'PERCENT'
-    ? `${formatCount(rounded)}%`
-    : `${formatCount(rounded)} ${locale === 'en' ? 'months' : 'شهر'}`;
+  if (component.unit === 'PERCENT') return `${formatCount(rounded)}%`;
+  if (locale === 'ar' && !Number.isInteger(rounded)) return `${formatCount(rounded)} شهر`;
+  return monthsLabel(rounded, locale);
 }
 
 export const componentTarget = (component: HealthComponent, locale: Locale = 'ar') =>
   component.unit === 'PERCENT'
     ? `${formatCount(component.target)}%`
-    : `${formatCount(component.target)} ${locale === 'en' ? 'months' : 'شهور'}`;
+    : monthsLabel(component.target, locale);
 
 export const STATUS_TEXT: Record<HealthComponent['status'], string> = {
   GOOD: 'text-brand-600',

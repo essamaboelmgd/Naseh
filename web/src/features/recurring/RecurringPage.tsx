@@ -73,7 +73,7 @@ export function RecurringPage() {
 
   return (
     <>
-      <div className="relative">
+      <div>
         <PageHeader
           title={tr('التزاماتك')}
           description={tr('الفواتير والاشتراكات اللي بتتكرر · بتتسجل لوحدها لما تدفع')}
@@ -97,7 +97,7 @@ export function RecurringPage() {
             type="button"
             aria-label={tr('التزام جديد')}
             onClick={add}
-            className="absolute end-0 top-0 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
+            className="mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
           >
             <Plus className="size-5" aria-hidden />
           </button>

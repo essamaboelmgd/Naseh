@@ -17,7 +17,7 @@ import { formatAmount, formatUnitPrice } from '@/lib/format';
 import { CERTIFICATE_NOUN, countNoun } from '@/lib/plural';
 
 const COLUMNS =
-  'grid grid-cols-[minmax(0,1fr)_repeat(5,minmax(0,104px))] items-center gap-2 px-3.5 xl:grid-cols-[minmax(0,1fr)_repeat(5,minmax(0,124px))]';
+  'grid min-w-[680px] grid-cols-[minmax(180px,1.8fr)_minmax(74px,.75fr)_minmax(90px,1fr)_minmax(84px,.9fr)_minmax(90px,1fr)_minmax(74px,.8fr)] items-center gap-2 px-3.5';
 
 const quantityText = (holding: Holding) =>
   holding.kind === 'CERTIFICATE' ? countNoun(1, CERTIFICATE_NOUN) : quantityLabel(holding);
@@ -98,30 +98,32 @@ export function HoldingsTable({
 }) {
   const { t: tr } = useTranslation();
   return (
-    <Card className="min-w-0 px-4 pt-4 pb-2">
-      <div
-        className={cn(COLUMNS, 'rounded-sm bg-bg-soft py-2.5 text-caption-medium text-ink-600')}
-        aria-hidden
-      >
-        <span>{tr('الأصل')}</span>
-        <span>{tr('الكمية')}</span>
-        <span>{tr('متوسط الشراء')}</span>
-        <span>{tr('السعر الحالي')}</span>
-        <span className="text-end">{tr('القيمة')}</span>
-        <span className="text-end">{tr('الربح')}</span>
+    <Card className="min-w-0 overflow-x-auto px-4 pt-4 pb-2">
+      <div className="min-w-[680px]">
+        <div
+          className={cn(COLUMNS, 'rounded-sm bg-bg-soft py-2.5 text-caption-medium text-ink-600')}
+          aria-hidden
+        >
+          <span>{tr('الأصل')}</span>
+          <span>{tr('الكمية')}</span>
+          <span>{tr('متوسط الشراء')}</span>
+          <span>{tr('السعر الحالي')}</span>
+          <span className="text-end">{tr('القيمة')}</span>
+          <span className="text-end">{tr('الربح')}</span>
+        </div>
+        <ul>
+          {holdings.map((holding) => (
+            <Row
+              key={holding.id}
+              holding={holding}
+              selected={holding.id === selectedId}
+              onSelect={() => {
+                onSelect(holding.id);
+              }}
+            />
+          ))}
+        </ul>
       </div>
-      <ul>
-        {holdings.map((holding) => (
-          <Row
-            key={holding.id}
-            holding={holding}
-            selected={holding.id === selectedId}
-            onSelect={() => {
-              onSelect(holding.id);
-            }}
-          />
-        ))}
-      </ul>
     </Card>
   );
 }

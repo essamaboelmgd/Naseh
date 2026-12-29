@@ -7,6 +7,8 @@ import { StatGrid, StatPanel } from '@/components/ui/StatPanel';
 import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
+import { say } from '@/lib/i18n/ui-text';
+import { USER_NOUN, countNoun } from '@/lib/plural';
 import { useOverview } from './hooks';
 import { SignupChart } from './SignupChart';
 
@@ -61,7 +63,10 @@ export function OverviewPage() {
           <Card className="flex flex-col gap-6 p-6">
             <CardHeader
               title={translateCopy('الخطط')}
-              description={`${formatCount(totals.onboarded)} ${translateCopy('كمّلوا الإعداد')} · ${formatCount(totals.suspended)} ${translateCopy('موقوفين')}`}
+              description={say(
+                `${countNoun(totals.onboarded, USER_NOUN)} ${totals.onboarded === 1 ? 'كمّل الإعداد' : 'كمّلوا الإعداد'} · ${countNoun(totals.suspended, USER_NOUN)} ${totals.suspended === 1 ? 'موقوف' : 'موقوفين'}`,
+                `${countNoun(totals.onboarded, USER_NOUN)} completed setup · ${countNoun(totals.suspended, USER_NOUN)} suspended`,
+              )}
             />
             <div dir="ltr" className="flex h-3 overflow-hidden rounded-pill bg-bg-soft">
               {planEntries.map(({ code, count }) => (

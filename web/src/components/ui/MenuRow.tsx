@@ -17,7 +17,7 @@ export function MenuRow({
         <Icon className="size-5" aria-hidden />
       </span>
       <span className="flex-1 text-body-strong">{label}</span>
-      <ChevronLeft className="size-4 text-ink-400" aria-hidden />
+      <ChevronLeft className="size-4 text-ink-400 ltr:rotate-180" aria-hidden />
     </Link>
   );
 }

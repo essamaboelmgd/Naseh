@@ -28,10 +28,14 @@ export function useNotificationActions() {
   };
 }
 
+export type DailyReview = Awaited<ReturnType<typeof fetchDailyReview>>;
+
+const fetchDailyReview = () => unwrap(getDailyReview());
+
 export const useDailyReview = () =>
   useQuery({
     queryKey: ['daily-review'],
-    queryFn: () => unwrap(getDailyReview()),
+    queryFn: fetchDailyReview,
   });
 
 export function useCompleteReview() {

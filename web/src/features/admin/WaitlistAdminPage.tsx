@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { getAdminWaitlist, messageFor, unwrap, type WaitlistEntry } from '@/lib/api/client';
-import { formatCount } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
+import { PERSON_NOUN, countNoun } from '@/lib/plural';
 import { GOVERNORATES } from '@/features/waitlist/governorates';
 import { RemoveWaitlistEntry } from './RemoveWaitlistEntry';
 import { waitlistCsv } from './waitlist-csv';
@@ -71,7 +72,10 @@ export function WaitlistAdminPage() {
     <>
       <PageHeader
         title={t('قايمة الانتظار')}
-        description={`${formatCount(meta.total)} ${t('في القايمة')}`}
+        description={say(
+          `${countNoun(meta.total, PERSON_NOUN)} في قائمة الانتظار`,
+          `${countNoun(meta.total, PERSON_NOUN)} on the waitlist`,
+        )}
         action={
           <Button
             variant="secondary"

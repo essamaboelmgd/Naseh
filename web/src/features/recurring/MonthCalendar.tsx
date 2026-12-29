@@ -8,6 +8,8 @@ import { useRecurringCalendar } from '@/features/finance/hooks';
 import { formatAmount, formatCount } from '@/lib/format';
 import { messageFor, type RecurringCalendar } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
+import { PAYMENT_NOUN, countNoun } from '@/lib/plural';
+import { say } from '@/lib/i18n/ui-text';
 import { addDays, fromDateKey, monthEnd, monthStart, toDateKey, todayKey } from '@/lib/date-key';
 import { KIND_ICON } from './kind-icons';
 
@@ -56,9 +58,13 @@ export function MonthCalendar() {
           <NavButton
             label={tr('الشهر اللي فات')}
             onClick={() => shift(-1)}
-            icon={<ChevronRight />}
+            icon={<ChevronRight className="ltr:rotate-180" />}
           />
-          <NavButton label={tr('الشهر الجاي')} onClick={() => shift(1)} icon={<ChevronLeft />} />
+          <NavButton
+            label={tr('الشهر الجاي')}
+            onClick={() => shift(1)}
+            icon={<ChevronLeft className="ltr:rotate-180" />}
+          />
         </div>
       </div>
       <ErrorNote message={calendar.isError ? messageFor(calendar.error) : null} />
@@ -114,7 +120,7 @@ function DayCell({
   isToday: boolean;
   entries: Entry[];
 }) {
-  const { dates, t: tr } = useTranslation();
+  const { dates } = useTranslation();
   const day = fromDateKey(dayKey).getDate();
   const hidden = entries.length - CHIPS_PER_DAY;
   const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
@@ -123,7 +129,10 @@ function DayCell({
       role="group"
       aria-label={`${dates.keyLong(dayKey)}${
         entries.length
-          ? ` · ${formatCount(entries.length)} ${tr('دفعة بمجموع')} ${formatAmount(total)}`
+          ? ` · ${say(
+              `${countNoun(entries.length, PAYMENT_NOUN)} بمجموع ${formatAmount(total)}`,
+              `${countNoun(entries.length, PAYMENT_NOUN)} totaling ${formatAmount(total)}`,
+            )}`
           : ''
       }`}
       className={cn(

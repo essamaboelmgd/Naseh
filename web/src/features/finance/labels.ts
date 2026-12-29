@@ -32,6 +32,12 @@ export const TYPE_LABEL: Record<Transaction['type'], string> = {
   DEBT_IN: 'دين',
 };
 
+type TransactionTitleInput = Pick<Transaction, 'type' | 'title'> &
+  Partial<Pick<Transaction, 'category' | 'debt'>> & {
+    toAccount?: { name: string } | null;
+    categoryName?: string | null;
+  };
+
 const CURRENCY_LABEL: Record<string, string> = { EGP: 'ج.م', USD: '$', EUR: '€', SAR: 'ر.س' };
 const ARABIC_ONLY = new Set(['EGP', 'SAR']);
 export const currencyLabel = (code: string) =>
@@ -68,20 +74,23 @@ export const categoryName = (category: { key: string | null; name: string }) =>
 
 export const maskedNumber = (last4: string | null) => (last4 ? `*** ${last4}` : null);
 
-export function transactionTitle(transaction: Transaction) {
+export function transactionTitle(transaction: TransactionTitleInput) {
   if ((transaction.type === 'DEBT_OUT' || transaction.type === 'DEBT_IN') && transaction.debt) {
     return debtMovementTitle(transaction.type, transaction.debt);
   }
   if (transaction.title) return transaction.title;
-  if (transaction.type === 'TRANSFER')
+  if (transaction.type === 'TRANSFER' && transaction.toAccount)
     return say(
-      `تحويل لـ${transaction.toAccount?.name ?? ''}`,
-      `Transfer to ${transaction.toAccount?.name ?? ''}`,
+      `تحويل لـ${transaction.toAccount.name}`,
+      `Transfer to ${transaction.toAccount.name}`,
     );
+  if (transaction.type === 'TRANSFER') return translate(uiLocale(), TYPE_LABEL.TRANSFER);
   if (transaction.type === 'ADJUSTMENT') return say('تعديل الرصيد', 'Balance adjustment');
   return transaction.category
     ? categoryName(transaction.category)
-    : translate(uiLocale(), TYPE_LABEL[transaction.type]);
+    : transaction.categoryName
+      ? translate(uiLocale(), transaction.categoryName)
+      : translate(uiLocale(), TYPE_LABEL[transaction.type]);
 }
 
 /** Money in is positive, money out is negative, from the user's point of view. */

@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Bell, Coins, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -33,7 +34,7 @@ function GoldHero({ gold }: { gold: GoldOverview }) {
   return (
     <section
       aria-label={tr('قيمة دهبك')}
-      className="flex flex-col gap-3 rounded-lg p-6 text-ink-900 lg:p-7"
+      className="flex flex-col gap-3 rounded-lg p-6 text-[#111827] lg:p-7"
       style={{ backgroundImage: GOLD_GRADIENT }}
     >
       <p className="text-body-strong">{tr('قيمة دهبك النهارده')}</p>
@@ -41,7 +42,7 @@ function GoldHero({ gold }: { gold: GoldOverview }) {
         <span dir="ltr" className="text-[48px] leading-[1.1] tracking-[-0.02em] lg:text-[56px]">
           {formatAmount(gold.value)}
         </span>
-        <span className="text-h2 text-ink-800">{tr('ج.م')}</span>
+        <span className="text-h2 text-[#1f2937]">{tr('ج.م')}</span>
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-pill bg-ink-900/10 px-3 py-1.5 text-caption-medium">
@@ -96,8 +97,10 @@ function PriceRow({
                 : 'text-caption-medium text-brand-600'
             }
           >
-            {formatSigned(dayChange.amount)}
-            {tr('النهارده')}
+            {say(
+              `${formatSigned(dayChange.amount)} النهارده`,
+              `${formatSigned(dayChange.amount)} today`,
+            )}
           </span>
         )}
       </span>

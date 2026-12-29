@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import type { Goal } from '@/lib/api/client';
-import { formatAmount } from '@/lib/format';
+import { formatAmount, joinDetails } from '@/lib/format';
 import { GoalBar } from './GoalBar';
 import { etaSentence, monthYearOf } from './goal-text';
 
@@ -19,7 +19,7 @@ export function NearestGoalCard({ goal, onDeposit }: { goal: Goal; onDeposit: ()
     >
       <div className="flex items-center justify-between gap-3">
         <Link to={`/goals/${goal.id}`} className="text-h2">
-          {goal.deadline ? `${goal.name} · ${monthYearOf(goal.deadline, uiLocale)}` : goal.name}
+          {joinDetails([goal.name, goal.deadline && monthYearOf(goal.deadline, uiLocale)])}
         </Link>
         <Badge tone="brand">{tr('الأقرب للتحقيق')}</Badge>
       </div>

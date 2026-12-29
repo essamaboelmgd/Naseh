@@ -20,7 +20,7 @@ export function AccountsStrip({ accounts }: { accounts: Account[] }) {
           </Link>
         }
       />
-      <div className="flex min-w-0 gap-3 overflow-x-auto lg:grid lg:grid-cols-4">
+      <div className="flex min-w-0 gap-3 overflow-x-auto lg:grid lg:grid-cols-2">
         {accounts.slice(0, SHOWN).map((account) => (
           <AccountTile key={account.id} account={account} className="max-lg:w-40 max-lg:shrink-0" />
         ))}

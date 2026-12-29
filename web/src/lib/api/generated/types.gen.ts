@@ -498,7 +498,10 @@ export type DailyReview = {
         amount: number;
         currency: string;
         accountName: string;
+        toAccountName: string | null;
         categoryName: string | null;
+        categoryIcon: string | null;
+        categoryTone: string | null;
     }>;
 };
 

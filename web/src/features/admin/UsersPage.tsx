@@ -12,7 +12,8 @@ import { Card } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor, type AdminUserRow } from '@/lib/api/client';
-import { formatCount, formatPhone } from '@/lib/format';
+import { formatPhone } from '@/lib/format';
+import { USER_NOUN, countNoun } from '@/lib/plural';
 import { useUsers, type UserFilters } from './hooks';
 import { STATUS_LABELS } from './labels';
 
@@ -42,11 +43,7 @@ export function UsersPage() {
     <>
       <PageHeader
         title={translateCopy('المستخدمين')}
-        description={
-          users.data
-            ? `${formatCount(users.data.meta.total)} ${translateCopy('مستخدم')}`
-            : undefined
-        }
+        description={users.data ? countNoun(users.data.meta.total, USER_NOUN) : undefined}
       />
       <div className="mb-5 flex flex-col gap-3 md:flex-row">
         <SearchField
@@ -136,7 +133,7 @@ export function UsersPage() {
                       )}
                       className="grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-surface hover:text-ink-900"
                     >
-                      <ChevronLeft className="size-4" />
+                      <ChevronLeft className="size-4 ltr:rotate-180" />
                     </Link>
                   </td>
                 </tr>

@@ -8,7 +8,7 @@ const copy = `
 البطاقات|Cards
 التخطيط|Planning
 الخطة المالية|Financial plan
-الالتزامات والاشتراكات|Commitments and subscriptions
+الالتزامات والاشتراكات|Commitments
 الثروة|Wealth
 الاستثمارات|Investments
 الذهب|Gold
@@ -534,7 +534,7 @@ const copy = `
 الرئيسية|Home
 الخطة|Plan
 الأشخاص|People
-المهام والمواعيد|Tasks and appointments
+المهام والمواعيد|Tasks
 المراجعة اليومية|Daily review
 الاشتراك|Subscription
 الإعدادات|Settings
@@ -1114,7 +1114,7 @@ const copy = `
 اعتبرهم مقروئين|Mark all as read
 غير مقروء|Unread
 مفيش إشعارات دلوقت|No notifications right now
-مهامك ومواعيدك|Tasks and appointments
+مهامك ومواعيدك|Tasks
 نظّم مهامك ومواعيدك في مكان واحد|Organize tasks and appointments in one place
 مهمة جديدة|New task
 ضيف مهمة أو ميعاد عشان تتابعهم هنا.|Add a task or appointment to track it here.

@@ -1,5 +1,5 @@
 import type { Goal } from '@/lib/api/client';
-import { formatAmount, formatCount, formatDayMonth } from '@/lib/format';
+import { formatAmount, formatCount, formatDayMonth, joinDetails } from '@/lib/format';
 import { formatKeyLong } from '@/lib/date-key';
 import type { Locale } from '@/lib/i18n/translations';
 import { say } from '@/lib/i18n/ui-text';
@@ -35,6 +35,9 @@ export function monthsLabel(months: number, locale: Locale = 'ar') {
     `${formatCount(months)} months`,
   );
 }
+
+export const monthsLeftLabel = (months: number | null, locale: Locale = 'ar') =>
+  months === null ? null : monthsLabel(months, locale);
 
 /** "هدف واحد", "هدفين", "3 أهداف" or "12 هدف". */
 export function goalsLabel(count: number, locale: Locale = 'ar') {
@@ -93,6 +96,6 @@ export function contributionCaption(entry: {
 }) {
   const day = formatDayMonth(entry.occurredAt);
   return entry.account
-    ? say(`من ${entry.account.name} · ${day}`, `From ${entry.account.name} · ${day}`)
+    ? joinDetails([say(`من ${entry.account.name}`, `From ${entry.account.name}`), day])
     : day;
 }

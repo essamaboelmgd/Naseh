@@ -58,7 +58,7 @@ export function DebtsPage() {
 
   return (
     <>
-      <div className="relative">
+      <div>
         <PageHeader
           title={tr('الديون والناس')}
           description={tr('سلف، جمعيات، وحسابات مع صحابك')}
@@ -79,7 +79,7 @@ export function DebtsPage() {
           }
         />
         {!desktop && (
-          <div className="absolute end-0 top-0 flex gap-2.5">
+          <div className="mb-4 flex justify-end gap-2.5">
             <button
               type="button"
               aria-label={tr('دوّر على حد')}

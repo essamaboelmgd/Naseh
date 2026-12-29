@@ -28,10 +28,12 @@ export function SmsAutoRecordSetting() {
       ? `${String(settings.data?.senders.length ?? 0)} ${tr('بنك')}`
       : 'شغّله من تطبيق أندرويد';
   return (
-    <div className="flex items-center gap-3 py-2">
+    <div className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-3 py-2">
       <MessageSquare className="size-4 shrink-0 text-ink-600" aria-hidden />
-      <span className="min-w-0 flex-1 text-body">{tr(LABEL)}</span>
-      <span className="text-caption text-ink-600">{on ? hint : tr(hint)}</span>
+      <span className="flex min-w-0 flex-col gap-1 text-body">
+        <span>{tr(LABEL)}</span>
+        <span className="text-caption text-ink-600">{on ? hint : tr(hint)}</span>
+      </span>
       <Toggle
         label={tr(LABEL)}
         checked={on}

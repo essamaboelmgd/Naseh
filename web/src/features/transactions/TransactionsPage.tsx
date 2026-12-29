@@ -20,7 +20,7 @@ import { buttonClass } from '@/components/ui/button-style';
 import { chipClass } from '@/components/ui/chip-style';
 import { useTransactions } from '@/features/finance/hooks';
 import { draftCopy } from '@/features/offline/draft-copy';
-import { formatCount } from '@/lib/format';
+import { TRANSACTION_NOUN, countNoun } from '@/lib/plural';
 import { BulkBar } from './BulkBar';
 import { FilterBar } from './FilterBar';
 import { FilterSelect } from './FilterSelect';
@@ -81,7 +81,7 @@ export function TransactionsPage() {
           description={
             total === undefined
               ? monthLabel
-              : `${monthLabel} · ${formatCount(total)} ${translateCopy('عملية')}`
+              : `${monthLabel} · ${countNoun(total, TRANSACTION_NOUN)}`
           }
           action={
             <div className="hidden items-center gap-2.5 lg:flex">

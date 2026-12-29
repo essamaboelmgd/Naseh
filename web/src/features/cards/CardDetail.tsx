@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { say } from '@/lib/i18n/ui-text';
 import { Check } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
@@ -26,7 +27,7 @@ function StatementBanner({ account }: { account: Account }) {
       aria-label={tr('كشف الكارت')}
       className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-md bg-accent-50 p-5"
     >
-      <div className="flex min-w-0 basis-full flex-col gap-1 lg:basis-0 lg:flex-1">
+      <div className="flex min-w-0 basis-full flex-col gap-1">
         <span className="text-caption-medium text-ink-600">
           {tr('آخر ميعاد للسداد ·')} {account.name}
         </span>
@@ -127,8 +128,10 @@ function Installments({ account }: { account: Account }) {
                   />
                 </span>
                 <span className="text-caption text-ink-600">
-                  {formatCount(item.installment?.paidCount ?? 0)}
-                  {tr('من')} {formatCount(item.totalInstallments ?? 0)}
+                  {say(
+                    `${formatCount(item.installment?.paidCount ?? 0)} من ${formatCount(item.totalInstallments ?? 0)}`,
+                    `${formatCount(item.installment?.paidCount ?? 0)} of ${formatCount(item.totalInstallments ?? 0)}`,
+                  )}
                 </span>
               </Link>
             </li>

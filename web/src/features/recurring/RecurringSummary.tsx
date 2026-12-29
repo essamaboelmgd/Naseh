@@ -3,7 +3,7 @@ import { StatGrid, StatPanel } from '@/components/ui/StatPanel';
 import { Money } from '@/features/finance/Money';
 import type { Recurring, RecurringList } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatCount } from '@/lib/format';
+import { SUBSCRIPTION_NOUN, countNoun } from '@/lib/plural';
 import { dueLabel } from './recurring-labels';
 import { HOME_CURRENCY, paidNote } from './recurring-totals';
 
@@ -55,7 +55,7 @@ export function RecurringSummary({
       >
         <Money value={unpaid} size="l" className={cn('gap-1.5')} />
       </StatPanel>
-      <StatPanel label={tr('اشتراكات')} note={`${formatCount(subscriptions.count)} ${tr('اشتراكات')}`}>
+      <StatPanel label={tr('اشتراكات')} note={countNoun(subscriptions.count, SUBSCRIPTION_NOUN)}>
         <Money value={subscriptions.monthly} size="l" className="gap-1.5" />
       </StatPanel>
     </StatGrid>

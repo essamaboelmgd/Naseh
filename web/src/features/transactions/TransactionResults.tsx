@@ -13,7 +13,8 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatSigned } from '@/features/finance/labels';
 import { messageFor, type Transaction } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
-import { formatAmount, formatCount } from '@/lib/format';
+import { formatAmount } from '@/lib/format';
+import { TRANSACTION_NOUN, countNoun } from '@/lib/plural';
 import { FirstRunEmpty } from './FirstRunEmpty';
 import { Pager } from './Pager';
 import { TransactionDays } from './TransactionDays';
@@ -162,8 +163,8 @@ function HistoryNotice({ history }: { history: Page['history'] }) {
       <p className="flex items-center gap-2 text-caption-medium">
         <Sparkles className="size-4 text-warning-700" aria-hidden />
         {say(
-          `فيه ${formatCount(history.hiddenCount)} عملية أقدم من ${history.limitedFrom ? dates.date(history.limitedFrom) : '90 يوم'}. الخطة المجانية بتعرض آخر 90 يوم.`,
-          `The free plan shows the last 90 days. ${formatCount(history.hiddenCount)} older transactions are hidden${history.limitedFrom ? ` before ${dates.date(history.limitedFrom)}` : ''}.`,
+          `فيه ${countNoun(history.hiddenCount, TRANSACTION_NOUN)} أقدم من ${history.limitedFrom ? dates.date(history.limitedFrom) : '90 يوم'}. الخطة المجانية بتعرض آخر 90 يوم.`,
+          `The free plan shows the last 90 days. ${countNoun(history.hiddenCount, TRANSACTION_NOUN)} ${history.hiddenCount === 1 ? 'is' : 'are'} hidden${history.limitedFrom ? ` before ${dates.date(history.limitedFrom)}` : ''}.`,
         )}
       </p>
       <Link to="/subscription" className="text-caption-medium text-brand-600 hover:underline">

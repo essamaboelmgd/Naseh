@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { messageFor } from '@/lib/api/client';
+import { MEMBER_NOUN, countNoun } from '@/lib/plural';
 import { useFamily } from './family-api';
 import { FamilyFormDialog } from './FamilyFormDialog';
 import { FamilyBudget, FamilyInvite, FamilyMembers, FamilyRecent } from './FamilyPanels';
@@ -36,8 +37,8 @@ export function FamilyPage() {
           <PageHeader
             title={family.name}
             description={say(
-              `ميزانية البيت المشتركة · ${family.members.length} أعضاء`,
-              `Shared household budget · ${family.members.length} members`,
+              `ميزانية البيت المشتركة · ${countNoun(family.members.length, MEMBER_NOUN)}`,
+              `Shared household budget · ${countNoun(family.members.length, MEMBER_NOUN)}`,
             )}
             deskDescription
             className="mb-0!"

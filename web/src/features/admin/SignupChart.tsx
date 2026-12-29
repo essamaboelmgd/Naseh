@@ -1,6 +1,7 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { say } from '@/lib/i18n/ui-text';
 import { formatCount } from '@/lib/format';
+import { SIGNUP_NOUN, countNoun } from '@/lib/plural';
 
 interface Point {
   date: string;
@@ -21,8 +22,8 @@ export function SignupChart({ data }: { data: readonly Point[] }) {
         className="flex h-40 items-end gap-[3px]"
         role="img"
         aria-label={say(
-          `${formatCount(total)} تسجيل في آخر 30 يوم`,
-          `${formatCount(total)} signups in the last 30 days`,
+          `${countNoun(total, SIGNUP_NOUN)} في آخر 30 يوم`,
+          `${countNoun(total, SIGNUP_NOUN)} in the last 30 days`,
         )}
       >
         {data.map((point) => (

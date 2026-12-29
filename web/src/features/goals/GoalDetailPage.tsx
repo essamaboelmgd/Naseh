@@ -30,7 +30,7 @@ import { say } from '@/lib/i18n/ui-text';
 import { ContributionDialog, type ContributionType } from './ContributionDialog';
 import { GoalBar } from './GoalBar';
 import { GoalDialog } from './GoalDialog';
-import { contributionCaption, monthOf, monthYearOf, monthsLabel } from './goal-text';
+import { contributionCaption, monthOf, monthYearOf, monthsLeftLabel } from './goal-text';
 import { STATUS_BADGE_TONE, STATUS_LABEL } from './goal-visuals';
 import { useDeleteContribution, useDeleteGoal, useGoal, useUpdateGoal } from './hooks';
 
@@ -180,6 +180,7 @@ export function GoalDetailPage() {
   if (detail.isPending) return <PageSpinner />;
   if (detail.isError) return <PageError message={messageFor(detail.error)} />;
   const { goal, contributions } = detail.data;
+  const left = monthsLeftLabel(goal.monthsLeft, uiLocale);
   const leave = { onSuccess: () => void navigate('/goals') };
   const edit = () => {
     setEditing(true);
@@ -235,15 +236,12 @@ export function GoalDetailPage() {
               <Badge tone={STATUS_BADGE_TONE[goal.status]}>{tr(STATUS_LABEL[goal.status])}</Badge>
             </div>
             <GoalHero goal={goal} />
-            <div className="grid grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
               <Stat
                 label={tr('متوقع')}
                 value={goal.etaDate ? monthOf(goal.etaDate, uiLocale) : '—'}
               />
-              <Stat
-                label={tr('بقالك')}
-                value={goal.monthsLeft === null ? '—' : monthsLabel(goal.monthsLeft, uiLocale)}
-              />
+              {left !== null && <Stat label={tr('بقالك')} value={left} />}
               <Stat label={tr('شهريًا')} value={formatAmount(goal.monthlyContribution)} />
             </div>
             <div className="grid grid-cols-2 gap-3.5">

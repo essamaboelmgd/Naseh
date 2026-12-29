@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Card } from '@/components/ui/Card';
 import { AssetTile } from '@/features/holdings/AssetTile';
 import type { NetWorth, NetWorthLiability } from '@/lib/api/client';
-import { formatCount } from '@/lib/format';
+import { formatCount, joinDetails } from '@/lib/format';
 import { localizedDates } from '@/lib/i18n/dates';
 import { translate, type Locale } from '@/lib/i18n/translations';
 import { say } from '@/lib/i18n/ui-text';
@@ -21,12 +21,10 @@ const ICON: Record<NetWorthLiability['kind'], LucideIcon> = {
 function liabilitySubtitle(item: NetWorthLiability, locale: Locale) {
   const progress =
     item.paidCount !== null && item.totalCount !== null
-      ? locale === 'en'
-        ? `${formatCount(item.paidCount)} of ${formatCount(item.totalCount)} installments`
-        : say(
-            `${formatCount(item.paidCount)} من ${countNoun(item.totalCount, INSTALLMENT_NOUN)}`,
-            `${formatCount(item.paidCount)} of ${formatCount(item.totalCount)} installments`,
-          )
+      ? say(
+          `${formatCount(item.paidCount)} من ${countNoun(item.totalCount, INSTALLMENT_NOUN)}`,
+          `${formatCount(item.paidCount)} of ${countNoun(item.totalCount, INSTALLMENT_NOUN)}`,
+        )
       : null;
   const parts: (string | null)[] = (() => {
     switch (item.kind) {
@@ -45,7 +43,7 @@ function liabilitySubtitle(item: NetWorthLiability, locale: Locale) {
         return [translate(locale, 'رصيد بالسالب'), item.last4 ? `*** ${item.last4}` : null];
     }
   })();
-  return parts.filter(Boolean).join(' · ');
+  return joinDetails(parts);
 }
 
 const liabilityHref = (item: NetWorthLiability) => {

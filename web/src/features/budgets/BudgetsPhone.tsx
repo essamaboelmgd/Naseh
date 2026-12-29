@@ -27,12 +27,12 @@ export function BudgetsHero({
       aria-label={`${tr('ميزانية')} ${month}`}
       className="bg-hero flex flex-col items-start gap-2.5 rounded-[24px] p-[18px] text-white"
     >
-      <div className="flex w-[259px] max-w-full items-center">
-        <p className={cn('flex-1 whitespace-nowrap text-body', WHITE_FAINT)}>
+      <div className="flex w-full min-w-0 items-start gap-2">
+        <p className={cn('min-w-0 flex-1 text-body', WHITE_FAINT)}>
           {tr('صرفت من ميزانية')} {month}
         </p>
         {daysLeft !== null && (
-          <span className="flex items-center rounded-pill bg-white/20 px-2.5 py-[5px] text-caption-medium">
+          <span className="flex shrink-0 items-center whitespace-nowrap rounded-pill bg-white/20 px-2.5 py-[5px] text-caption-medium">
             {daysRemainingLabel(daysLeft, uiLocale)}
           </span>
         )}

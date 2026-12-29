@@ -76,7 +76,9 @@ export function NetWorthPage() {
             <LiabilitiesPanel liabilities={data.liabilities} currency={data.currency} />
           </div>
         ) : (
-          <div className="relative -mt-12 flex flex-col gap-4 rounded-t-lg bg-bg-canvas pt-5">
+          <div
+            className={`relative flex flex-col gap-4 rounded-t-lg bg-bg-canvas pt-5 ${data.pricesStale ? 'mt-0' : '-mt-12'}`}
+          >
             <AssetsPhone rows={rows} onAdd={add} />
             <LiabilitiesStrip liabilities={data.liabilities} currency={data.currency} />
           </div>

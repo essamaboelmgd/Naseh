@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import type { FinancialPlan } from '@/lib/api/client';
 import { formatAmount, formatCount } from '@/lib/format';
 import { monthYearOf } from '@/features/goals/goal-text';
+import { monthsLabel } from '@/features/goals/goal-text';
 import { say } from '@/lib/i18n/ui-text';
 
 export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
@@ -16,12 +17,12 @@ export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
   const advice =
     monthly && monthly.monthlyContribution > 0 && emergency.etaDate
       ? say(
-          `بـ ${formatAmount(monthly.monthlyContribution)} في الشهر هتوصل ${formatCount(emergency.targetMonths)} شهور في ${monthYearOf(emergency.etaDate, uiLocale)}.`,
-          `At ${formatAmount(monthly.monthlyContribution)} per month, your fund will cover ${formatCount(emergency.targetMonths)} months by ${monthYearOf(emergency.etaDate, uiLocale)}.`,
+          `بـ ${formatAmount(monthly.monthlyContribution)} في الشهر هتوصل ${monthsLabel(emergency.targetMonths, uiLocale)} في ${monthYearOf(emergency.etaDate, uiLocale)}.`,
+          `At ${formatAmount(monthly.monthlyContribution)} per month, your fund will cover ${monthsLabel(emergency.targetMonths, uiLocale)} by ${monthYearOf(emergency.etaDate, uiLocale)}.`,
         )
       : say(
-          `الهدف إن الصندوق يغطي ${formatCount(emergency.targetMonths)} شهور من مصاريفك.`,
-          `The goal is to cover ${formatCount(emergency.targetMonths)} months of expenses.`,
+          `الهدف إن الصندوق يغطي ${monthsLabel(emergency.targetMonths, uiLocale)} من مصاريفك.`,
+          `The goal is to cover ${monthsLabel(emergency.targetMonths, uiLocale)} of expenses.`,
         );
 
   return (
@@ -40,8 +41,10 @@ export function EmergencyCard({ plan }: { plan: FinancialPlan }) {
       <p className="tabular flex items-baseline gap-2">
         <span className="text-number-l">{months === null ? '—' : formatCount(months)}</span>
         <span className="text-caption text-ink-600">
-          {tr('من')} {formatCount(emergency.targetMonths)}
-          {tr('شهور')}
+          {say(
+            `من ${monthsLabel(emergency.targetMonths, uiLocale)}`,
+            `of ${monthsLabel(emergency.targetMonths, uiLocale)}`,
+          )}
         </span>
       </p>
       <div className="h-2 overflow-hidden rounded-pill bg-white">

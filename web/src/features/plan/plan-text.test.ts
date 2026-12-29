@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HealthComponent } from '@/lib/api/client';
 import { deltaText } from './plan-text';
-import { componentValue, splitLabel } from './plan-text';
+import { componentTarget, componentValue, splitLabel } from './plan-text';
 
 const component = (overrides: Partial<HealthComponent>): HealthComponent => ({
   key: 'SAVINGS_RATE',
@@ -19,6 +19,7 @@ describe('plan text', () => {
   it('writes percent and month pillars the way the design does', () => {
     expect(componentValue(component({}))).toBe('20%');
     expect(componentValue(component({ unit: 'MONTHS', value: 1.46 }))).toBe('1.5 شهر');
+    expect(componentTarget(component({ unit: 'MONTHS', target: 1 }), 'en')).toBe('1 month');
     expect(componentValue(component({ value: null }))).toBe('—');
   });
 
