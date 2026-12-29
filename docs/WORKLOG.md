@@ -1,5 +1,9 @@
 # Naseh work log
 
+## 2026-12-29 · Claude · Production reset for launch
+
+Owner request, confirmed before running: deployed the server and web, then deleted the four old production accounts with all their data and created two new admin accounts. The waitlist was kept. A database backup was taken right before (`~/backups/naseh-before-reset-2026-12-29-0401.dump` on the server). The admins have random temporary passwords in a private file on the server, to be changed after the first sign-in. No listening port changed; ufw is on, and direct requests from outside to ports 4010 and 4016 got no answer.
+
 ## 2026-12-29 · Claude · Waitlist for the ads, sign-in with phone and email, sidebar, SEO, app 0.1.12
 
 Owner request: the 21-item waitlist list except the new domain, the daily backup and the share image; sign-in and sign-up with phone, email and password; quick sign-in hidden until it is set up; everything from the account menu in the sidebar with sign-out beside the name; contact email `getnaseh@gmail.com`; full page metadata and a sitemap.
