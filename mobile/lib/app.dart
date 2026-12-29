@@ -17,6 +17,7 @@ import 'features/capture/presentation/bank_sms_scan.dart';
 import 'features/capture/presentation/capture_flow.dart';
 import 'features/lock/application/lock_controller.dart';
 import 'features/finance/application/finance_providers.dart';
+import 'features/finance/application/wealth_providers.dart';
 import 'features/finance/data/debt_filter.dart';
 import 'features/finance/data/transaction_filter.dart';
 import 'features/offline/application/outbox_runner.dart';
@@ -186,6 +187,10 @@ class _NasehAppState extends ConsumerState<NasehApp> {
       () => ref.read(goalsProvider.future),
       () => ref.read(recurringListProvider(null).future),
       () => ref.read(debtsProvider(const DebtFilter()).future),
+      () => ref.read(peopleProvider('').future),
+      () => ref.read(netWorthProvider.future),
+      () => ref.read(investmentsProvider(InvestmentTab.all).future),
+      () => ref.read(goldProvider.future),
     ];
     for (final load in lists) {
       if (!mounted) return;
