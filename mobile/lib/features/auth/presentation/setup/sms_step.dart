@@ -137,7 +137,7 @@ class _Demo extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: NasehPalette.of(context).soft,
+                    color: NasehColors.brand50,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,

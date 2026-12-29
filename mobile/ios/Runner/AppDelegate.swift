@@ -12,6 +12,13 @@ import UniformTypeIdentifiers
     let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NativeCapture")!
     FlutterMethodChannel(name: "app.naseh/settings", binaryMessenger: registrar.messenger())
       .setMethodCallHandler(exportSaver.handle)
+    FlutterMethodChannel(name: "app.naseh/links", binaryMessenger: registrar.messenger())
+      .setMethodCallHandler { call, result in
+        guard call.method == "open", let args = call.arguments as? [String: String],
+          let raw = args["url"], let url = URL(string: raw),
+          url.scheme == "https" || url.scheme == "http" else { result(false); return }
+        UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
+      }
     FlutterMethodChannel(name: "app.naseh/telegram", binaryMessenger: registrar.messenger())
       .setMethodCallHandler { call, result in
         guard call.method == "open", let args = call.arguments as? [String: String],

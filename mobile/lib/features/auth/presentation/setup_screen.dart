@@ -6,11 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/icons/lucide_icon.dart';
+import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/secure_store.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
-import '../../../core/widgets/sheet_parts.dart';
+import '../../../core/widgets/naseh_select_field.dart';
 import '../../accounts/application/account_form.dart';
 import '../../capture/presentation/bank_sms_scan.dart';
 import '../../capture/presentation/sms_auto_record_panel.dart';
@@ -272,6 +273,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       _Step.accounts => AccountsStep(
         selected: _picked,
         balances: _balances,
+        currency: _currency,
         locked: _accountsCreated,
         saving: _saving,
         error: _error,
@@ -307,7 +309,7 @@ class _ProfileStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return FormPage(
       showBack: false,
-      eyebrow: 'خطوة واحدة وخلاص',
+      eyebrow: 'قبل ما نبدأ',
       title: 'نتعرّف عليك',
       subtitle:
           'ناصح بيحسب الشهر من يوم مرتبك عشان «تقدر تصرف كام» يطلع مظبوط.',
@@ -328,11 +330,14 @@ class _ProfileStep extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         const LocalizedFieldLabel('العملة الأساسية'),
-        NasehDropdown<String>(
-          value: currency,
+        NasehSelectField<String>(
+          key: ValueKey(currency),
+          initialValue: currency,
+          title: 'العملة الأساسية',
+          decoration: pageFieldDecoration(context),
           items: [
-            for (final entry in currencies.entries)
-              DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            for (final MapEntry(:key, :value) in currencies.entries)
+              DropdownMenuItem(value: key, child: NasehText(value)),
           ],
           onChanged: (value) => onCurrency(value ?? 'EGP'),
         ),

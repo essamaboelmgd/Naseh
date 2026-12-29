@@ -73,6 +73,19 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("unavailable", null, null)
             }
         }
+        MethodChannel(messenger, "app.naseh/links").setMethodCallHandler { call, result ->
+            if (call.method != "open") { result.notImplemented(); return@setMethodCallHandler }
+            val uri = Uri.parse(call.argument<String>("url") ?: "")
+            if (uri.scheme != "https" && uri.scheme != "http") {
+                result.success(false); return@setMethodCallHandler
+            }
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, uri))
+                result.success(true)
+            } catch (_: android.content.ActivityNotFoundException) {
+                result.success(false)
+            }
+        }
         MethodChannel(messenger, "app.naseh/telegram").setMethodCallHandler { call, result ->
             if (call.method != "open") { result.notImplemented(); return@setMethodCallHandler }
             val uri = Uri.parse(call.argument<String>("url") ?: "")

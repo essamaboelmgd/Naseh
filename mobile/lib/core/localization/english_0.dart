@@ -23,7 +23,6 @@ const english0 = <String, String>{
   'دينار كويتي': 'Kuwaiti dinar',
   'يورو': 'Euro',
   'اكتب الرصيد رقم صحيح.': 'Enter a whole number for the balance.',
-  'خطوة واحدة وخلاص': 'One last step',
   'قربت': 'Close to the limit',
   'رجّعها من الأرشيف': 'Restore from archive',
   'ضيف الميزانية': 'Add budget',

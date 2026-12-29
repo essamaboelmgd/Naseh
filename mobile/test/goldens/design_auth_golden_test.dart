@@ -181,6 +181,7 @@ void main() {
     await show(
       tester,
       AccountsStep(
+        currency: 'EGP',
         selected: balances.keys.toSet(),
         balances: balances,
         locked: false,
@@ -208,6 +209,7 @@ void main() {
     await show(
       tester,
       AccountsStep(
+        currency: 'EGP',
         selected: balances.keys.toSet(),
         balances: balances,
         locked: false,

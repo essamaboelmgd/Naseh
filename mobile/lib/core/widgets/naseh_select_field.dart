@@ -61,10 +61,14 @@ class NasehSelectField<T> extends FormField<T> {
                  isEmpty: selected == null,
                  decoration: decoration.copyWith(
                    errorText: state.errorText ?? decoration.errorText,
-                   suffixIcon: LucideIcon(
-                     Lucide.chevronDown,
-                     size: 20,
-                     color: palette.subtle,
+                   suffixIcon: Center(
+                     widthFactor: 1,
+                     heightFactor: 1,
+                     child: LucideIcon(
+                       Lucide.chevronDown,
+                       size: 20,
+                       color: palette.subtle,
+                     ),
                    ),
                  ),
                  child: SizedBox(

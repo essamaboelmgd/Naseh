@@ -1,3 +1,4 @@
+import '../../../core/platform/web_pages.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -385,9 +386,28 @@ class _Terms extends StatelessWidget {
   const _Terms();
 
   @override
-  Widget build(BuildContext context) => NasehText(
-    'بالمتابعة انت موافق على شروط الاستخدام وسياسة الخصوصية.',
-    textAlign: TextAlign.center,
-    style: NasehType.micro.copyWith(color: NasehPalette.of(context).subtle),
+  Widget build(BuildContext context) {
+    final palette = NasehPalette.of(context);
+    return Column(
+      children: [
+        NasehText(
+          'بالمتابعة انت موافق على شروط الاستخدام وسياسة الخصوصية.',
+          textAlign: TextAlign.center,
+          style: NasehType.micro.copyWith(color: palette.muted),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            _link('اقرا الشروط', '/terms'),
+            _link('اقرا سياسة الخصوصية', '/privacy'),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _link(String label, String path) => TextButton(
+    onPressed: () => openNasehPage(path),
+    child: NasehText(label, style: NasehType.captionMedium),
   );
 }

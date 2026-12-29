@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/format/money.dart';
 import '../../../../core/icons/lucide_icon.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.g.dart';
@@ -36,7 +37,9 @@ const cashChoice = AccountChoice(
   kind: AccountKind.cash,
 );
 
+/// Cash comes first: it is the one account everybody has.
 List<AccountChoice> choicesFor(List<Institution> institutions) => [
+  cashChoice,
   for (final institution in institutions)
     AccountChoice(
       key: institution.code,
@@ -45,7 +48,6 @@ List<AccountChoice> choicesFor(List<Institution> institutions) => [
       institution: institution.code,
       currency: institution.currency,
     ),
-  cashChoice,
 ];
 
 /// A9: pick the banks and wallets the user has, with a rough balance for each.
@@ -54,6 +56,7 @@ class AccountsStep extends ConsumerWidget {
     super.key,
     required this.selected,
     required this.balances,
+    required this.currency,
     required this.locked,
     required this.saving,
     required this.error,
@@ -64,6 +67,9 @@ class AccountsStep extends ConsumerWidget {
 
   final Set<String> selected;
   final Map<String, TextEditingController> balances;
+
+  /// For the accounts that do not have a currency of their own.
+  final String currency;
 
   /// The accounts were already created, so the list only shows them.
   final bool locked;
@@ -95,6 +101,7 @@ class AccountsStep extends ConsumerWidget {
             choice: choice,
             selected: selected.contains(choice.key),
             balance: balances[choice.key],
+            currency: choice.currency ?? currency,
             enabled: !locked && !saving,
             onTap: () => onToggle(choice),
           );
@@ -126,6 +133,7 @@ class _ChoiceRow extends StatelessWidget {
     required this.choice,
     required this.selected,
     required this.balance,
+    required this.currency,
     required this.enabled,
     required this.onTap,
   });
@@ -133,6 +141,7 @@ class _ChoiceRow extends StatelessWidget {
   final AccountChoice choice;
   final bool selected;
   final TextEditingController? balance;
+  final String currency;
   final bool enabled;
   final VoidCallback onTap;
 
@@ -169,7 +178,7 @@ class _ChoiceRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
+                      child: NasehText(
                         choice.name,
                         style: NasehType.bodyStrong.copyWith(
                           color: NasehPalette.of(context).ink,
@@ -181,7 +190,11 @@ class _ChoiceRow extends StatelessWidget {
                   ],
                 ),
                 if (selected && balance != null)
-                  _BalanceField(controller: balance!, enabled: enabled),
+                  _BalanceField(
+                    controller: balance!,
+                    currency: currency,
+                    enabled: enabled,
+                  ),
               ],
             ),
           ),
@@ -192,9 +205,14 @@ class _ChoiceRow extends StatelessWidget {
 }
 
 class _BalanceField extends StatefulWidget {
-  const _BalanceField({required this.controller, required this.enabled});
+  const _BalanceField({
+    required this.controller,
+    required this.currency,
+    required this.enabled,
+  });
 
   final TextEditingController controller;
+  final String currency;
   final bool enabled;
 
   @override
@@ -215,11 +233,22 @@ class _BalanceFieldState extends State<_BalanceField> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: widget.enabled ? () => _focus.requestFocus() : null,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Container(
+        margin: const EdgeInsets.only(top: 10, bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: NasehPalette.of(context).soft,
+          borderRadius: BorderRadius.circular(NasehRadius.sm),
+        ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
+            NasehText(
+              'الرصيد',
+              style: NasehType.caption.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: TextField(
                 focusNode: _focus,
@@ -251,8 +280,8 @@ class _BalanceFieldState extends State<_BalanceField> {
               ),
             ),
             const SizedBox(width: 4),
-            NasehText(
-              'ج.م',
+            Text(
+              currencyLabel(widget.currency),
               style: NasehType.bodyStrong.copyWith(
                 color: NasehPalette.of(context).ink,
               ),
@@ -277,6 +306,9 @@ class _Check extends StatelessWidget {
       decoration: BoxDecoration(
         color: selected ? NasehColors.brand500 : NasehPalette.of(context).soft,
         borderRadius: BorderRadius.circular(8),
+        border: selected
+            ? null
+            : Border.all(color: NasehPalette.of(context).subtle, width: 1.5),
       ),
       alignment: Alignment.center,
       child: selected

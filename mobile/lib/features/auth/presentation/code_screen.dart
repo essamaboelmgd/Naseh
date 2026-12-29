@@ -110,8 +110,8 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     return FormPage(
       title: 'اكتب الكود',
       subtitle: tr(
-        'بعتنا كود من 6 أرقام على ${formatPhone(widget.sent.phone)}',
-        'We sent a 6-digit code to ${formatPhone(widget.sent.phone)}',
+        'بعتنا كود من 6 أرقام على ${isolateLtr(formatPhone(widget.sent.phone))}',
+        'We sent a 6-digit code to ${isolateLtr(formatPhone(widget.sent.phone))}',
       ),
       action: NasehButton(
         label: 'ادخل',

@@ -241,7 +241,11 @@ void main() {
         expect(enabled(tester, button), isFalse, reason: label);
       }
       expect(
-        tester.widget<TextButton>(find.byType(TextButton)).onPressed,
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'عندك كلمة مرور؟ ادخل بيها'),
+            )
+            .onPressed,
         isNull,
       );
       pending.complete(
@@ -278,7 +282,11 @@ void main() {
         isFalse,
       );
       expect(
-        tester.widget<TextButton>(find.byType(TextButton)).onPressed,
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'عندك كلمة مرور؟ ادخل بيها'),
+            )
+            .onPressed,
         isNull,
       );
       pending.complete(true);
@@ -296,7 +304,11 @@ void main() {
       await tester.pumpAndSettle();
       verifyNever(() => auth.googleLogin(any(), totp: any(named: 'totp')));
       expect(
-        tester.widget<TextButton>(find.byType(TextButton)).onPressed,
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'عندك كلمة مرور؟ ادخل بيها'),
+            )
+            .onPressed,
         isNotNull,
       );
     });

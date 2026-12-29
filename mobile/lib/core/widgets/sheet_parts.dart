@@ -124,31 +124,36 @@ class SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final changed = onChanged;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                NasehText(title, style: NasehType.body),
-                if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    style: NasehType.caption.copyWith(
-                      color: NasehPalette.of(context).muted,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: changed == null ? null : () => changed(!value),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NasehText(title, style: NasehType.body),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      style: NasehType.caption.copyWith(
+                        color: NasehPalette.of(context).muted,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Opacity(
-            opacity: changed == null ? 0.45 : 1,
-            child: NasehToggle(value: value, onChanged: changed ?? (_) {}),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Opacity(
+              opacity: changed == null ? 0.45 : 1,
+              child: NasehToggle(value: value, onChanged: changed ?? (_) {}),
+            ),
+          ],
+        ),
       ),
     );
   }

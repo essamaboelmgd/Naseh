@@ -1,3 +1,4 @@
+import '../../core/widgets/sheet_parts.dart';
 import '../../core/localization/naseh_localizations.dart';
 
 import 'dart:async';
@@ -5,7 +6,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_theme.dart';
 import 'native_push_service.dart';
 import '../../core/localization/app_language.dart';
 
@@ -78,20 +78,18 @@ class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SwitchListTile(
-              title: NasehText('إشعارات الجهاز', style: NasehType.bodyStrong),
-              subtitle: NasehText(
-                description,
-                style: NasehType.caption.copyWith(
-                  color: NasehPalette.of(context).muted,
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: SwitchRow(
+                title: 'إشعارات الجهاز',
+                subtitle: description,
+                value: state.enabled,
+                onChanged: interactive
+                    ? (value) => unawaited(
+                        value ? _service.enable() : _service.disable(),
+                      )
+                    : null,
               ),
-              value: state.enabled,
-              onChanged: interactive
-                  ? (value) => unawaited(
-                      value ? _service.enable() : _service.disable(),
-                    )
-                  : null,
             ),
             if (state.phase == NativePushPhase.error)
               TextButton(

@@ -29,6 +29,9 @@ String formatPhone(String? phone) {
   return '${local.substring(0, 3)} ${local.substring(3, 7)} ${local.substring(7)}';
 }
 
+/// Keeps a phone number in its own order inside an Arabic sentence.
+String isolateLtr(String text) => '\u2066$text\u2069';
+
 int daysUntil(DateTime end, {DateTime? now}) {
   final diff = end.difference(now ?? DateTime.now());
   return diff.isNegative ? 0 : (diff.inHours / 24).ceil();

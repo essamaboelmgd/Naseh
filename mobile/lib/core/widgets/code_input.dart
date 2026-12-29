@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../localization/naseh_localizations.dart';
 import '../theme/tokens.g.dart';
 import '../theme/naseh_palette.dart';
 
@@ -37,6 +38,16 @@ class _CodeInputState extends State<CodeInput> {
   }
 
   @override
+  void didUpdateWidget(CodeInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.enabled && !oldWidget.enabled && widget.hasError) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _controller.removeListener(_changed);
     if (widget.controller == null) _controller.dispose();
@@ -55,7 +66,7 @@ class _CodeInputState extends State<CodeInput> {
   Widget build(BuildContext context) {
     final value = _controller.text;
     return Semantics(
-      label: 'كود الدخول',
+      label: nasehTranslate(context, 'كود الدخول'),
       textField: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

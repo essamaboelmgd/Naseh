@@ -134,6 +134,9 @@ const english2 = <String, String>{
   'تم استرداد الشهادة': 'Certificate redeemed',
   'مفيش سعر لسه، القيمة بسعر الشراء':
       'No price yet. Value uses the purchase price.',
+  'قبل ما نبدأ': 'Before we start',
+  'اقرا الشروط': 'Read the terms',
+  'اقرا سياسة الخصوصية': 'Read the privacy policy',
   'السعر قديم': 'Price is out of date',
   'القيمة محدثة يدويًا': 'Value updated manually',
 };
