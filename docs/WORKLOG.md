@@ -1,5 +1,17 @@
 # Naseh work log
 
+## 2026-12-29 · Claude · The app works without a connection, daily prices, full review (branch `feat/offline-sync`)
+
+Owner request: record without a connection and upload alone when it returns; review the whole program, logic and UI/UX; prices that update daily without typing them; ask Codex about decisions. Not merged and not released.
+
+- **Offline.** New expenses, income and transfers are kept on the phone per account, shown on their own page and uploaded once with a stable id. Retries start after 5 s and stay at 20 s. A refused transaction shows the reason with edit, try again and delete. The main lists are loaded ahead and saved, so they open without a connection. Changing accounts, budgets, goals or debts still needs a connection, and so does editing a recorded transaction.
+- **Prices.** Gold and crypto were already automatic. A daily Egyptian Exchange feed (EODHD) is written but stays off until `EODHD_API_KEY` is set; it was never called with a real key. Funds and certificates have no licensed automatic source, so they stay manual. `prices:refresh` exits with 1 when a feed fails.
+- **Regression found and fixed.** The translation work on this branch (`7afe1ba`) had inverted a check in the web pay dialog, so no recurring payment could be paid there. `main` and production never had it. It was missed by the component tests and two reviews, and caught by Playwright. `PayDialog.test.tsx` now covers it; it fails on the old code.
+- **Review fixes.** Complete English in the web and the app, readable greys and ambers, text order when Arabic and English share a line, minus signs and dates in Arabic order, large text sizes, Arabic digits in number fields, camera permission asked once, investment cost and a note when prices are missing, narrow layouts, statement import wording. Signed amounts in the approved design ("− 51 ج.م") keep their spaced sign.
+- **Playwright.** Three tests expected texts that were changed on purpose (`خلصان`, `عمليتين`) or matched the new show-password button; they were updated.
+- **Verification.** Server: 710 tests, type check and lint clean. Web: 341 component tests, type check and lint clean; Playwright 66 of 66 at 390 / 768 / 1440. Flutter: 692 tests, analyzer clean; changed goldens were looked at first. Android emulator with a local server: offline record, force stop, app update, upload once (four timed runs: 19, 9, 20 and 23 s), refusal with edit / retry / delete, sign-out warning, language switch, CSV statement import, statement image dialog.
+- **Not checked.** A real phone, iOS, WhatsApp installed, PDF and Excel statements, AI capture (no key on the local server), Google sign-in, a live EODHD call. White text on the brand green is 1.93 to 3.19:1, below 4.5:1; the owner has to decide.
+
 ## 2026-12-29 · Claude · Production reset for launch
 
 Owner request, confirmed before running: deployed the server and web, then deleted the four old production accounts with all their data and created two new admin accounts. The waitlist was kept. A database backup was taken right before (`~/backups/naseh-before-reset-2026-12-29-0401.dump` on the server). The admins have random temporary passwords in a private file on the server, to be changed after the first sign-in. No listening port changed; ufw is on, and direct requests from outside to ports 4010 and 4016 got no answer.
