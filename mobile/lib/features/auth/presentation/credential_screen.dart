@@ -8,6 +8,7 @@ import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/password_field.dart';
 import '../application/session_controller.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/format/digit_formatters.dart';
 
 bool _validFactor(String text) =>
     RegExp(r'^(?:[0-9]{6}|[a-fA-F0-9]{16})$').hasMatch(text);
@@ -168,6 +169,7 @@ class _CredentialScreenState extends ConsumerState<CredentialScreen> {
             keyboardType: TextInputType.number,
             textDirection: TextDirection.ltr,
             maxLength: 6,
+            inputFormatters: digitFormatters(6),
             onChanged: (_) => setState(() {}),
             decoration: pageFieldDecoration(
               context,

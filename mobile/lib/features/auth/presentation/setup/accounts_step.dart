@@ -13,6 +13,7 @@ import '../../../finance/data/finance_models.dart';
 import '../../../finance/presentation/finance_style.dart';
 import '../../../finance/presentation/finance_widgets.dart';
 import 'setup_widgets.dart';
+import '../../../../core/format/digit_formatters.dart';
 
 /// One account the user can start with: a bank or wallet, or plain cash.
 class AccountChoice {
@@ -259,6 +260,7 @@ class _BalanceFieldState extends State<_BalanceField> {
                   decimal: true,
                 ),
                 inputFormatters: [
+                  const WesternDigitsFormatter(),
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 ],
                 style: NasehType.bodyStrong.copyWith(

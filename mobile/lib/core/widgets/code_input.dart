@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../localization/naseh_localizations.dart';
 import '../theme/tokens.g.dart';
 import '../theme/naseh_palette.dart';
+import '../format/digit_formatters.dart';
 
 /// Six digit boxes backed by one hidden field, so paste and SMS autofill just work.
 class CodeInput extends StatefulWidget {
@@ -96,10 +96,7 @@ class _CodeInputState extends State<CodeInput> {
                   showCursor: false,
                   keyboardType: TextInputType.number,
                   autofillHints: const [AutofillHints.oneTimeCode],
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(widget.length),
-                  ],
+                  inputFormatters: digitFormatters(widget.length),
                 ),
               ),
             ),

@@ -11,6 +11,7 @@ import '../../../core/widgets/naseh_button.dart';
 import '../../auth/application/google_proof.dart';
 import '../../auth/application/session_controller.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/format/digit_formatters.dart';
 
 String _linkError(ApiException error) => switch (error.code) {
   'UNAUTHENTICATED' => tr(
@@ -237,6 +238,7 @@ class _LinkContactScreenState extends ConsumerState<LinkContactScreen> {
             keyboardType: TextInputType.number,
             textDirection: TextDirection.ltr,
             maxLength: 6,
+            inputFormatters: digitFormatters(6),
             onChanged: (_) => setState(() {}),
             decoration: pageFieldDecoration(
               context,

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exception.dart';
@@ -7,6 +6,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../data/auth_models.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/format/digit_formatters.dart';
 
 const _phoneDigits = 11;
 final _egyptianMobile = RegExp(r'^0?1[0125]\d{8}$');
@@ -102,10 +102,7 @@ class PhoneNumberField extends StatelessWidget {
         autofillHints: const [AutofillHints.telephoneNumberNational],
         textInputAction: TextInputAction.done,
         onSubmitted: (_) => onSubmitted(),
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(_phoneDigits),
-        ],
+        inputFormatters: digitFormatters(_phoneDigits),
         style: NasehTextStyles.h3.copyWith(letterSpacing: 1),
         decoration: pageFieldDecoration(context).copyWith(
           hintText: '010 1234 5678',

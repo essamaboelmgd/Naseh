@@ -13,6 +13,7 @@ import '../../../core/widgets/password_field.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/credential_screen.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/format/digit_formatters.dart';
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -233,6 +234,7 @@ class _SetupDialogState extends State<_SetupDialog> {
           TextField(
             keyboardType: TextInputType.number,
             maxLength: 6,
+            inputFormatters: digitFormatters(6),
             onChanged: (value) => setState(() => _code = value),
             decoration: InputDecoration(
               labelText: nasehTranslate(context, 'رمز المصادقة'),
