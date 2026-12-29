@@ -15,6 +15,7 @@ import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../data/capture_models.dart';
+import '../../../core/format/format.dart';
 
 String captureMoney(int? amount, String currency) => amount == null
     ? tr('المبلغ غير محدد', 'Amount not set')
@@ -47,7 +48,10 @@ class CaptureRow extends StatelessWidget {
                   style: NasehType.bodyStrong,
                 ),
                 Text(
-                  '${draft.sender == null ? '' : '${draft.sender} · '}${formatPattern('d MMMM · HH:mm', draft.occurredAt)}',
+                  joinDetails([
+                    ?draft.sender,
+                    formatPattern('d MMMM · HH:mm', draft.occurredAt),
+                  ]),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),
@@ -192,7 +196,7 @@ class VoiceCaptureView extends StatelessWidget {
             ),
             _RoundCaptureButton(
               icon: Lucide.mic,
-              label: 'سجّل بصوتك',
+              label: tr('سجّل بصوتك', 'Record with voice'),
               color: NasehColors.brand500,
               foreground: Colors.white,
               busy: busy,

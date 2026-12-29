@@ -17,6 +17,7 @@ import '../../finance/data/finance_models.dart';
 import '../data/capture_models.dart';
 import '../data/capture_repository.dart';
 import 'capture_views.dart';
+import '../../../core/format/format.dart';
 
 /// Recognized text stays local until the user submits structured fields.
 class CaptureEditor extends ConsumerStatefulWidget {
@@ -320,7 +321,7 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
                 )
               : draft == null
               ? tr(
-                  'اكتب البيانات بنفسك. بموافقتك هنرسلها لناصر للمراجعة من غير تسجيل عملية مالية.',
+                  'اكتب البيانات بنفسك. هتستنى في قايمة المراجعة، ومش هتتسجل غير لما توافق عليها.',
                   'Enter the details yourself. With your consent, we will send them for review without recording a transaction.',
                 )
               : tr(
@@ -396,7 +397,7 @@ class _CaptureEditorState extends ConsumerState<CaptureEditor> {
             for (final a in available)
               DropdownMenuItem(
                 value: a.id,
-                child: Text('${a.name} · ${a.currency}'),
+                child: Text(joinDetails([a.name, a.currency])),
               ),
           ],
           onChanged:

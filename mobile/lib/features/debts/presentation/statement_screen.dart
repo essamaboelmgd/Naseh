@@ -24,6 +24,7 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../settings/data/settings_export.dart';
 import '../application/share_text.dart';
 import 'debt_style.dart';
+import '../../../core/format/format.dart';
 
 /// The statement of an account with one person, laid out as the sheet that
 /// gets shared with them.
@@ -176,7 +177,10 @@ class _Document extends StatelessWidget {
               const LogoMark(size: 28),
               Expanded(
                 child: Text(
-                  tr('كشف حساب · ${person.name}', 'Statement · ${person.name}'),
+                  tr(
+                    'كشف حساب · \u2068${person.name}\u2069',
+                    'Statement · \u2068${person.name}\u2069',
+                  ),
                   style: NasehType.h3,
                 ),
               ),
@@ -251,8 +255,10 @@ class _Line extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            '${formatPattern('dd/MM', entry.date.toLocal())} · '
-            '${statementEntryLabel(entry)}',
+            joinDetails([
+              formatPattern('dd/MM', entry.date.toLocal()),
+              statementEntryLabel(entry),
+            ]),
             style: NasehType.caption.copyWith(color: ink),
           ),
         ),

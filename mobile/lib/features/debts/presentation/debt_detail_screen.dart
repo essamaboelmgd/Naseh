@@ -23,6 +23,7 @@ import 'debt_sheet.dart';
 import 'debt_style.dart';
 import 'debt_widgets.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/format/format.dart';
 
 class DebtDetailScreen extends ConsumerStatefulWidget {
   const DebtDetailScreen({super.key, required this.id});
@@ -191,7 +192,10 @@ class _Summary extends StatelessWidget {
                       children: [
                         Text(debt.person.name, style: NasehTextStyles.h2),
                         Text(
-                          '${debtDirectionLabels[debt.direction]!} · ${debt.title}',
+                          joinDetails([
+                            debtDirectionLabels[debt.direction]!,
+                            debt.title,
+                          ]),
                           style: NasehTextStyles.caption.copyWith(color: color),
                         ),
                       ],

@@ -100,7 +100,7 @@ class YieldHandlingRow extends ConsumerWidget {
     return DetailRow(
       icon: Lucide.wallet,
       label: nasehTranslate(context, 'العائد بيروح فين'),
-      value: accountName == null ? title : '$title · $accountName',
+      value: accountName == null ? title : joinDetails([title, accountName]),
     );
   }
 }

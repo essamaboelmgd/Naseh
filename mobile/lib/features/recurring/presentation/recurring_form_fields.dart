@@ -24,6 +24,7 @@ import '../application/due_label.dart';
 import '../application/recurring_form.dart';
 import 'recurring_pickers.dart';
 import 'recurring_style.dart';
+import '../../../core/format/format.dart';
 
 const _dateRange = Duration(days: 365 * 10);
 const _noAccount = AccountChoice(id: '', name: 'مش محدد', currency: '');
@@ -75,7 +76,7 @@ class RecurringFormFields extends ConsumerWidget {
       final last4 = account.last4;
       return last4 == null
           ? account.name
-          : '${account.name} · ${maskedNumber(last4)}';
+          : joinDetails([account.name, maskedNumber(last4)]);
     }
     // An archived account is not in the list but may still be the payer.
     final current = editing?.account;

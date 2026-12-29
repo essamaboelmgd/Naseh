@@ -28,6 +28,7 @@ import 'account_picker.dart';
 import 'record_fields.dart';
 import 'record_parts.dart';
 import 'transfer_screen.dart';
+import '../../../core/format/format.dart';
 
 Map<RecordType, String> get _typeLabels => {
   RecordType.expense: tr('مصروف', 'Expense'),
@@ -374,7 +375,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     final hidden = ref.watch(balanceVisibilityProvider).value ?? true;
     return balance == null
         ? choice.name
-        : '${choice.name} · ${hidden ? '••••' : formatAmount(balance)}';
+        : joinDetails([choice.name, hidden ? '••••' : formatAmount(balance)]);
   }
 
   String get _dateValue {

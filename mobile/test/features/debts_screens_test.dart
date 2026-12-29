@@ -135,7 +135,7 @@ void main() {
   testWidgets('a statement shows the running balance', (tester) async {
     await show(tester, const StatementScreen(id: 'per-ali'));
 
-    expect(find.text('كشف حساب · علي'), findsOneWidget);
+    expect(find.text('كشف حساب · \u2068علي\u2069'), findsOneWidget);
     expect(find.text('1,300'), findsWidgets);
     expect(find.text('800'), findsOneWidget);
     expect(find.text('الصافي: علي عليه'), findsOneWidget);

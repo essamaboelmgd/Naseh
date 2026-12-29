@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:naseh/core/format/format.dart';
 import 'package:naseh/core/network/api_client.dart' show Json;
 import 'package:naseh/features/capture/data/capture_models.dart';
 import 'package:naseh/features/capture/data/capture_repository.dart';
@@ -70,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('اختار ملف كشف الحساب'));
     await tester.pumpAndSettle();
-    expect(find.text('bank.csv · CSV'), findsOneWidget);
+    expect(find.text(joinDetails(['bank.csv', 'CSV'])), findsOneWidget);
     expect(find.text('عمود المبلغ'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('أوافق على إرسال CSV للمراجعة'),
@@ -81,7 +82,7 @@ void main() {
     await tester.ensureVisible(find.text('إزالة'));
     await tester.tap(find.text('إزالة'));
     await tester.pumpAndSettle();
-    expect(find.text('bank.csv · CSV'), findsNothing);
+    expect(find.text(joinDetails(['bank.csv', 'CSV'])), findsNothing);
   });
 
   testWidgets('rejects oversized picker results', (tester) async {
@@ -107,7 +108,7 @@ void main() {
     await tester.tap(find.text('اختار ملف كشف الحساب'));
     await tester.pumpAndSettle();
     expect(find.textContaining('تعذر اختيار الملف'), findsOneWidget);
-    expect(find.text('bank.pdf · PDF'), findsNothing);
+    expect(find.text(joinDetails(['bank.pdf', 'PDF'])), findsNothing);
   });
 
   testWidgets('accepts and extracts a document at the 4 MiB limit', (
@@ -139,7 +140,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('اختار ملف كشف الحساب'));
     await tester.pumpAndSettle();
-    expect(find.text('bank.pdf · PDF'), findsOneWidget);
+    expect(find.text(joinDetails(['bank.pdf', 'PDF'])), findsOneWidget);
     expect(repo.requests, isEmpty);
     await tester.ensureVisible(
       find.text('أوافق على إرسال الملف لاستخراج البيانات'),

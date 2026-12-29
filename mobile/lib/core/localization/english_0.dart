@@ -34,8 +34,8 @@ const english0 = <String, String>{
   'العملية دي مضافة قبل كده.': 'This transaction was already added.',
   'راجع اقتراح المعاينة وعدّل البيانات قبل إرسالها للمراجعة.':
       'Review the suggested details and edit them before sending for review.',
-  'اكتب البيانات بنفسك. بموافقتك هنرسلها لناصر للمراجعة من غير تسجيل عملية مالية.':
-      'Enter the details yourself. With your consent, we will send them for review without recording a transaction.',
+  'اكتب البيانات بنفسك. هتستنى في قايمة المراجعة، ومش هتتسجل غير لما توافق عليها.':
+      'Enter the details yourself. They wait in your review list and are recorded only when you approve them.',
   'راجع البيانات واختر الفئة والحساب قبل تسجيل العملية.':
       'Review the details and choose a category and account before recording the transaction.',
   'مفيش حساب نشط بالعملة المطلوبة. ضيف حساب الأول.':

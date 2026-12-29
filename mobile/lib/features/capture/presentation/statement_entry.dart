@@ -16,6 +16,7 @@ import '../../../core/widgets/naseh_card.dart';
 import '../../finance/application/finance_providers.dart';
 import '../data/capture_repository.dart';
 import 'capture_views.dart';
+import '../../../core/format/format.dart';
 
 const maxStatementFileBytes = 4 * 1024 * 1024;
 
@@ -301,7 +302,9 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
           NasehCard(
             child: Row(
               children: [
-                Expanded(child: Text('${_file!.name} · ${_file!.format}')),
+                Expanded(
+                  child: Text(joinDetails([_file!.name, _file!.format])),
+                ),
                 TextButton(
                   onPressed: _busy
                       ? null
@@ -378,7 +381,7 @@ class _StatementEntryState extends ConsumerState<StatementEntry> {
                 ))
                   DropdownMenuItem(
                     value: a.id,
-                    child: Text('${a.name} · ${a.currency}'),
+                    child: Text(joinDetails([a.name, a.currency])),
                   ),
               ],
               onChanged: (value) => setState(() => _account = value),

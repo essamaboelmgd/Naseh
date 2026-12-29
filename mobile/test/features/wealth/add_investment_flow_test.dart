@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:naseh/core/format/format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/core/network/api_exception.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
@@ -179,7 +180,10 @@ void main() {
     expect(find.text('15 يناير 2027'), findsOneWidget);
     expect(find.text('عائد الدفعة الجاية'), findsOneWidget);
     expect(find.text('1,666.67 ج.م'), findsOneWidget);
-    expect(find.text('يتصرف في حساب · حساب المرتب'), findsOneWidget);
+    expect(
+      find.text(joinDetails(['يتصرف في حساب', 'حساب المرتب'])),
+      findsOneWidget,
+    );
   });
 
   testWidgets('no next payout from the server shows none', (tester) async {

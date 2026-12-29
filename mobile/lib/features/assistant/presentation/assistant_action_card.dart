@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../finance/application/finance_providers.dart';
 import '../data/assistant_repository.dart';
+import '../../../core/format/format.dart';
 
 class AssistantActionCard extends ConsumerWidget {
   const AssistantActionCard({
@@ -105,7 +106,12 @@ class AssistantActionCard extends ConsumerWidget {
                   style: NasehType.body,
                 ),
                 Text(
-                  '${category?.ref.name ?? tr('الفئة غير متاحة', 'Category unavailable')} · ${account?.name ?? tr('الحساب غير متاح', 'Account unavailable')}',
+                  joinDetails([
+                    category?.ref.name ??
+                        tr('الفئة غير متاحة', 'Category unavailable'),
+                    account?.name ??
+                        tr('الحساب غير متاح', 'Account unavailable'),
+                  ]),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
                   ),

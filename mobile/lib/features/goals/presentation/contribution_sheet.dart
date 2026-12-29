@@ -144,8 +144,8 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
               subtitle: _deposit
                   ? goal.name
                   : tr(
-                      '${goal.name} · فيه ${formatMoney(goal.savedAmount)}',
-                      '${goal.name} · has ${formatMoney(goal.savedAmount)}',
+                      '\u2068${goal.name}\u2069 · فيه ${formatMoney(goal.savedAmount)}',
+                      '\u2068${goal.name}\u2069 · has ${formatMoney(goal.savedAmount)}',
                     ),
               padding: const EdgeInsets.only(bottom: 16),
               onClose: () => Navigator.pop(context),
