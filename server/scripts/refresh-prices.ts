@@ -24,5 +24,9 @@ if (priceFetchers.length === 0) {
   const { priceUpdates } = createContainer(env, db, createLogger(env), { priceFetchers });
   const result = await priceUpdates.refresh();
   await db.$disconnect();
-  console.log(`recorded ${result.recorded} prices, ${result.alertsTriggered} alerts triggered`);
+  console.log(`received ${result.received} prices, ${result.alertsTriggered} alerts triggered`);
+  if (result.failed.length > 0) {
+    console.error(`failed: ${result.failed.join(', ')}`);
+    process.exitCode = 1;
+  }
 }

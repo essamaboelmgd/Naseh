@@ -28,22 +28,24 @@ export function createPriceUpdates({ book, alerts, fetchers, logger }: Dependenc
     return { prices, alertsTriggered };
   }
 
-  /** Pulls every configured fetcher; one failing feed never blocks the others. */
+  /** Pulls every configured fetcher; one failing feed never blocks the others, and is named in `failed`. */
   async function refresh() {
-    let recorded = 0;
+    let received = 0;
+    const failed: string[] = [];
     let alertsTriggered = 0;
     for (const fetcher of fetchers) {
       try {
         const quotes = await fetcher.fetch();
         if (quotes.length === 0) continue;
         const result = await publish(quotes, fetcher.name);
-        recorded += quotes.length;
+        received += quotes.length;
         alertsTriggered += result.alertsTriggered;
       } catch (error) {
+        failed.push(fetcher.name);
         logger.error({ err: error, fetcher: fetcher.name }, 'price fetcher failed');
       }
     }
-    return { recorded, alertsTriggered };
+    return { received, alertsTriggered, failed };
   }
 
   return {
