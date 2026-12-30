@@ -27,6 +27,9 @@ const icons = {
   archive: 'archive', archiveRestore: 'archive-restore', scale: 'scale', copy: 'copy',
   laptop: 'laptop', ring: 'gem', split: 'split', savings: 'piggy-bank', backspace: 'delete', externalLink: 'external-link',
   shieldCheck: 'shield-check', bitcoin: 'bitcoin', trendDown: 'trending-down',
+  mosque: 'mosque', water: 'glass-water', dumbbell: 'dumbbell', footprints: 'footprints',
+  moonStar: 'moon-star', graduation: 'graduation-cap', star: 'star', listChecks: 'list-checks',
+  grip: 'grip-vertical',
 };
 
 const n = Number;
