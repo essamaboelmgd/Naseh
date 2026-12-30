@@ -287,6 +287,39 @@ void main() {
     expect(find.text('طرق الدخول المرتبطة'), findsOneWidget);
   });
 
+  testWidgets(
+    'a contact is not offered for change while its code cannot be sent',
+    (tester) async {
+      usePhoneScreen(tester);
+      storage.values['naseh.pin'] = 'plain:482913';
+      when(() => auth.restore()).thenAnswer((_) async => true);
+      when(() => auth.me()).thenAnswer((_) async => testMe());
+      when(() => auth.signInMethods()).thenAnswer(
+        (_) async => const SignInMethods(
+          email: false,
+          google: false,
+          phonePasswordOnly: true,
+        ),
+      );
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await typePin(tester, '482913');
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(NasehApp)),
+      );
+      unawaited(container.read(routerProvider).push('/settings/identities'));
+      await tester.pumpAndSettle();
+      expect(find.text('رقم الموبايل'), findsOneWidget);
+      for (final label in [
+        'اربط بريد إلكتروني',
+        'غيّر رقم الموبايل',
+        'اربط حساب Google',
+      ]) {
+        expect(find.text(label), findsNothing);
+      }
+    },
+  );
+
   testWidgets('password sign-in retries with a requested authenticator code', (
     tester,
   ) async {

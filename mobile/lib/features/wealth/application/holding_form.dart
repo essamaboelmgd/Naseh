@@ -245,8 +245,8 @@ HoldingErrors validateHolding(HoldingForm form, {bool editing = false}) {
     if (!_symbolPattern[kind]!.hasMatch(normalizedSymbol(form.symbol))) {
       errors[HoldingField.symbol] = kind == HoldingKind.stock
           ? tr(
-              'اكتب رمز السهم بحروف إنجليزي، زي COMI.',
-              'Enter the stock symbol in English letters, like COMI.',
+              'اختار السهم من القايمة، أو اكتب رمزه زي COMI.',
+              'Choose a stock from the list, or type its symbol, like COMI.',
             )
           : tr(
               'اكتب رمز العملة بحروف إنجليزي، زي BTC.',

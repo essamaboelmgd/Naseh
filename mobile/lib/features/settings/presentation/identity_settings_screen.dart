@@ -2,14 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../auth/data/google_identity.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/format/format.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../auth/application/google_proof.dart';
 import '../../auth/application/session_controller.dart';
+import '../../auth/application/sign_in_methods.dart';
+import '../../auth/data/auth_models.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/format/digit_formatters.dart';
 
@@ -77,6 +79,8 @@ class _IdentitySettingsScreenState
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(meProvider).user;
+    final methods =
+        ref.watch(signInMethodsProvider).value ?? SignInMethods.unknown;
     return Scaffold(
       appBar: const NasehAppBar(title: 'طرق الدخول المرتبطة'),
       body: ListView(
@@ -93,29 +97,34 @@ class _IdentitySettingsScreenState
                 ? const NasehText('غير مربوط')
                 : Text(user.email!, textDirection: TextDirection.ltr),
           ),
-          NasehButton(
-            label: user.email == null
-                ? tr('اربط بريد إلكتروني', 'Link email address')
-                : tr('غيّر البريد الإلكتروني', 'Change email address'),
-            variant: NasehButtonVariant.secondary,
-            onPressed: _busy ? null : () => _openContact(true),
-          ),
+          if (methods.email)
+            NasehButton(
+              label: user.email == null
+                  ? tr('اربط بريد إلكتروني', 'Link email address')
+                  : tr('غيّر البريد الإلكتروني', 'Change email address'),
+              variant: NasehButtonVariant.secondary,
+              onPressed: _busy ? null : () => _openContact(true),
+            ),
           const SizedBox(height: 16),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const NasehText('رقم الموبايل'),
             subtitle: user.phone == null
                 ? const NasehText('غير مربوط')
-                : Text('\u2066${user.phone!}\u2069'),
+                : Text(
+                    formatPhone(user.phone!),
+                    textDirection: TextDirection.ltr,
+                  ),
           ),
-          NasehButton(
-            label: user.phone == null
-                ? tr('اربط رقم موبايل', 'Link phone number')
-                : tr('غيّر رقم الموبايل', 'Change phone number'),
-            variant: NasehButtonVariant.secondary,
-            onPressed: _busy ? null : () => _openContact(false),
-          ),
-          if (ref.watch(googleIdentityProvider).configured) ...[
+          if (!methods.phonePasswordOnly)
+            NasehButton(
+              label: user.phone == null
+                  ? tr('اربط رقم موبايل', 'Link phone number')
+                  : tr('غيّر رقم الموبايل', 'Change phone number'),
+              variant: NasehButtonVariant.secondary,
+              onPressed: _busy ? null : () => _openContact(false),
+            ),
+          if (methods.google) ...[
             const SizedBox(height: 20),
             NasehButton(
               label: 'اربط حساب Google',

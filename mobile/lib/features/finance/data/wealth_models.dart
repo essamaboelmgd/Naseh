@@ -835,6 +835,7 @@ class PriceQuote {
     required this.name,
     required this.price,
     required this.stale,
+    this.asOf,
   });
 
   factory PriceQuote.fromJson(Json json) => PriceQuote(
@@ -843,6 +844,7 @@ class PriceQuote {
     name: json['name'] as String?,
     price: json['price']! as int,
     stale: json['stale']! as bool,
+    asOf: DateTime.tryParse(json['asOf'] as String? ?? ''),
   );
 
   final PriceKind kind;
@@ -850,4 +852,5 @@ class PriceQuote {
   final String? name;
   final int price;
   final bool stale;
+  final DateTime? asOf;
 }

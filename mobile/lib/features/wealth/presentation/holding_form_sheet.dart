@@ -19,6 +19,7 @@ import '../application/holding_form.dart';
 import '../application/yield_rules.dart';
 import 'form_sheet.dart';
 import 'limit_sheet.dart';
+import 'stock_search_field.dart';
 import 'trade_account_field.dart';
 import 'wealth_style.dart';
 import 'yield_handling_field.dart';
@@ -320,35 +321,47 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
                   .value ??
               const <PriceQuote>[];
     return [
-      if (quotes.isNotEmpty) ...[
-        ChoiceRow(
-          label: 'اختار من الأسعار المتاحة',
-          children: [
-            for (final quote in quotes)
-              NasehChip(
-                label: quote.symbol,
-                selected: normalizedSymbol(_symbol.text) == quote.symbol,
-                onTap: () {
-                  _symbol.text = quote.symbol;
-                  if (quote.name != null && _name.text.trim().isEmpty) {
-                    _name.text = quote.name!;
-                  }
-                  setState(() {});
-                },
-              ),
-          ],
+      if (stock && !_editing)
+        StockSearchField(
+          controller: _symbol,
+          quotes: quotes,
+          error: _errors[HoldingField.symbol],
+          onPicked: (quote) => setState(() {
+            _symbol.text = quote.symbol;
+            _name.text = (quote.name ?? '').characters.take(60).toString();
+          }),
+        )
+      else ...[
+        if (quotes.isNotEmpty) ...[
+          ChoiceRow(
+            label: 'اختار من الأسعار المتاحة',
+            children: [
+              for (final quote in quotes)
+                NasehChip(
+                  label: quote.symbol,
+                  selected: normalizedSymbol(_symbol.text) == quote.symbol,
+                  onTap: () {
+                    _symbol.text = quote.symbol;
+                    if (quote.name != null && _name.text.trim().isEmpty) {
+                      _name.text = quote.name!;
+                    }
+                    setState(() {});
+                  },
+                ),
+            ],
+          ),
+          _gap(),
+        ],
+        LabeledField(
+          label: stock
+              ? tr('رمز السهم', 'Stock symbol')
+              : tr('رمز العملة', 'Currency symbol'),
+          controller: _symbol,
+          hint: stock ? 'COMI' : 'BTC',
+          maxLength: 12,
+          error: _errors[HoldingField.symbol],
         ),
-        _gap(),
       ],
-      LabeledField(
-        label: stock
-            ? tr('رمز السهم', 'Stock symbol')
-            : tr('رمز العملة', 'Currency symbol'),
-        controller: _symbol,
-        hint: stock ? 'COMI' : 'BTC',
-        maxLength: 12,
-        error: _errors[HoldingField.symbol],
-      ),
       _gap(),
       LabeledField(
         label: 'الاسم (اختياري)',

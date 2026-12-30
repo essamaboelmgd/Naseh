@@ -242,17 +242,23 @@ void main() {
       (context) => showAddAssetSheet(context, kind: HoldingKind.stock),
       wealth: FakeWealth(
         quotes: [
-          for (final symbol in ['COMI', 'TMGH', 'EAST'])
+          for (final (symbol, name) in [
+            ('COMI', 'البنك التجاري الدولي'),
+            ('TMGH', 'طلعت مصطفى'),
+            ('CIEB', 'كريدي أجريكول مصر'),
+          ])
             {
               'kind': 'STOCK',
               'symbol': symbol,
-              'name': null,
+              'name': name,
               'price': 7200,
               'stale': false,
             },
         ],
       ),
     );
+    await tester.enterText(find.byType(TextField).first, 'c');
+    await tester.pump();
     await expectGolden('holding_form_stock');
   });
 
