@@ -101,7 +101,10 @@ describe('capture review', () => {
     const plan = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
     const limits = plan.limits as Record<string, number | boolean | null>;
     expect(limits.bankSenders).toBeNull();
-    await db.plan.update({ where: { code: 'FREE' }, data: { limits: { ...limits, bankSenders: 2 } } });
+    await db.plan.update({
+      where: { code: 'FREE' },
+      data: { limits: { ...limits, bankSenders: 2 } },
+    });
     onTestFinished(async () => {
       await db.plan.update({ where: { code: 'FREE' }, data: { limits } });
     });

@@ -168,7 +168,10 @@ describe('password, email and authenticator', () => {
   it('does not link Google before an existing account passes TOTP', async () => {
     const session = await signIn();
     const email = 'google-totp@example.test';
-    await db.user.update({ where: { id: session.user.id }, data: { email, emailVerifiedAt: new Date() } });
+    await db.user.update({
+      where: { id: session.user.id },
+      data: { email, emailVerifiedAt: new Date() },
+    });
     const setup = await http
       .post('/v1/auth/totp/setup')
       .set('Authorization', session.bearer)

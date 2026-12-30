@@ -188,7 +188,10 @@ describe('history entitlement (M-15)', () => {
     const plan = await db.plan.findUniqueOrThrow({ where: { code: 'FREE' } });
     const limits = plan.limits as Record<string, number | boolean | null>;
     expect(limits.fullHistory).toBe(true);
-    await db.plan.update({ where: { code: 'FREE' }, data: { limits: { ...limits, fullHistory: false } } });
+    await db.plan.update({
+      where: { code: 'FREE' },
+      data: { limits: { ...limits, fullHistory: false } },
+    });
     onTestFinished(async () => {
       await db.plan.update({ where: { code: 'FREE' }, data: { limits } });
     });

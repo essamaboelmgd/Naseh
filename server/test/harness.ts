@@ -47,6 +47,7 @@ export function useTestApp(overrides: Record<string, string> = {}, services: Ove
     JWT_SECRET: SECRET,
     OTP_PEPPER: SECRET,
     CORS_ORIGINS: 'http://localhost:5173',
+    STOCKS_ENABLED: 'true',
     ...overrides,
   });
   const db = createDatabase(env.DATABASE_URL);

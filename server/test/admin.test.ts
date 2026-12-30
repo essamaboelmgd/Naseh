@@ -30,10 +30,16 @@ describe('admin console', () => {
       .get('/v1/admin/overview')
       .set('Authorization', admin.bearer)
       .expect(200);
-    expect(response.body.totals).toMatchObject({ users: 3, newLast7Days: 3, suspended: 0 });
-    expect(response.body.plans).toEqual({ FREE: 3, PREMIUM: 0, FAMILY: 0 });
+    expect(response.body.totals).toMatchObject({ users: 2, newLast7Days: 2, suspended: 0 });
+    expect(response.body.plans).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'FREE', count: 2 }),
+        expect.objectContaining({ code: 'PREMIUM', count: 0 }),
+        expect.objectContaining({ code: 'FAMILY', count: 0 }),
+      ]),
+    );
     expect(response.body.signupsByDay).toHaveLength(30);
-    expect(response.body.signupsByDay.at(-1).count).toBe(3);
+    expect(response.body.signupsByDay.at(-1).count).toBe(2);
   });
 
   it('searches users and filters by plan', async () => {

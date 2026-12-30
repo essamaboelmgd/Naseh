@@ -14,6 +14,7 @@ import {
   totpSetup,
   totpRecovery,
   googleBody,
+  googleSignInBody,
   otpRequested,
   phoneBody,
   providersSchema,
@@ -32,6 +33,7 @@ export interface CookiePolicy {
 }
 
 const isWebClient = (req: Request) => req.get('x-client') === 'web';
+const requestContext = (req: Request) => ({ userAgent: req.get('user-agent'), ip: req.ip });
 
 function deliver(
   req: Request,
@@ -91,7 +93,13 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
         deliver(
           req,
           res,
-          await auth.signInWithPhone(body.phone, body.code, req.get('user-agent'), body.totp),
+          await auth.signInWithPhone(
+            body.phone,
+            body.code,
+            requestContext(req),
+            body.totp,
+            body.attribution,
+          ),
           cookie,
         ),
     }),
@@ -101,13 +109,18 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
       tag,
       summary: 'Sign in with a Google ID token',
       access: 'public',
-      body: googleBody,
+      body: googleSignInBody,
       response: authSession,
       handler: async ({ req, res, body }) =>
         deliver(
           req,
           res,
-          await auth.signInWithGoogle(body.idToken, req.get('user-agent'), body.totp),
+          await auth.signInWithGoogle(
+            body.idToken,
+            requestContext(req),
+            body.totp,
+            body.attribution,
+          ),
           cookie,
         ),
     }),
@@ -133,7 +146,13 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
         deliver(
           req,
           res,
-          await auth.signInWithEmail(body.email, body.code, req.get('user-agent'), body.totp),
+          await auth.signInWithEmail(
+            body.email,
+            body.code,
+            requestContext(req),
+            body.totp,
+            body.attribution,
+          ),
           cookie,
         ),
     }),
@@ -152,7 +171,7 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
           await auth.signInWithPassword(
             body.identifier,
             body.password,
-            req.get('user-agent'),
+            requestContext(req),
             body.totp,
           ),
           cookie,
@@ -167,7 +186,7 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
       body: passwordRegisterBody,
       response: authSession,
       handler: async ({ req, res, body }) =>
-        deliver(req, res, await auth.registerWithPassword(body, req.get('user-agent')), cookie),
+        deliver(req, res, await auth.registerWithPassword(body, requestContext(req)), cookie),
     }),
     endpoint({
       method: 'post',
@@ -266,7 +285,7 @@ export function authEndpoints(auth: AuthService, cookie: CookiePolicy) {
         deliver(
           req,
           res,
-          await auth.refresh(readRefreshToken(req, body.refreshToken), req.get('user-agent')),
+          await auth.refresh(readRefreshToken(req, body.refreshToken), requestContext(req)),
           cookie,
         ),
     }),

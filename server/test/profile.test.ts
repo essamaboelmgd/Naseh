@@ -11,7 +11,14 @@ describe('profile', () => {
       planCode: 'FREE',
       status: 'FREE',
       trialAvailable: true,
-      limits: { budgets: null, goals: null, bankSenders: null, familyMembers: null, aiQuestionsPerMonth: 0, exports: true },
+      limits: {
+        budgets: null,
+        goals: null,
+        bankSenders: null,
+        familyMembers: null,
+        aiQuestionsPerMonth: 0,
+        exports: true,
+      },
     });
   });
 

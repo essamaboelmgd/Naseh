@@ -10,6 +10,7 @@ function present(row: Notification) {
     title: row.title,
     body: row.body,
     kind: row.kind,
+    link: row.link,
     read: row.readAt !== null,
     createdAt: row.createdAt.toISOString(),
   };

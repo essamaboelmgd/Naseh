@@ -9,6 +9,7 @@ const item = z
     title: z.string(),
     body: z.string(),
     kind: z.enum(['BUDGET', 'PRICE', 'REMINDER', 'GENERAL']),
+    link: z.string().nullable(),
     read: z.boolean(),
     createdAt: isoDate,
   })

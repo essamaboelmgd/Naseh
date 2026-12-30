@@ -13,6 +13,7 @@ import { AppError } from './lib/errors.js';
 import { DAY } from './lib/time.js';
 import { errorHandler } from './lib/http/error-handler.js';
 import { mountEndpoints } from './lib/http/mount.js';
+import { createBlockGuard } from './middleware/block-guard.js';
 import { createAuthGuards } from './middleware/authenticate.js';
 import { accountEndpoints } from './modules/accounts/accounts.routes.js';
 import { assistantEndpoints } from './modules/assistant/assistant.routes.js';
@@ -24,6 +25,12 @@ import { familyEndpoints } from './modules/family/family.routes.js';
 import { pushEndpoints } from './modules/push/push.routes.js';
 import { adminEndpoints } from './modules/admin/admin.routes.js';
 import { authEndpoints } from './modules/auth/auth.routes.js';
+import { adminBillingEndpoints } from './modules/billing/billing.admin-routes.js';
+import { billingEndpoints } from './modules/billing/billing.routes.js';
+import { blocksEndpoints } from './modules/blocks/blocks.routes.js';
+import { broadcastEndpoints } from './modules/broadcasts/broadcasts.routes.js';
+import { ledgerEndpoints } from './modules/ledger/ledger.routes.js';
+import { reportsEndpoints } from './modules/reports/reports.routes.js';
 import { budgetEndpoints } from './modules/budgets/budgets.routes.js';
 import { categoryEndpoints } from './modules/categories/categories.routes.js';
 import { goalEndpoints } from './modules/goals/goals.routes.js';
@@ -75,6 +82,7 @@ export function createApp(container: Container) {
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
+  app.use(createBlockGuard({ db: container.db, logger }));
   const extractionLimiter = rateLimit({
     windowMs: 60_000,
     limit: env.NODE_ENV === 'test' ? 1000 : 10,
@@ -258,6 +266,25 @@ export function createApp(container: Container) {
       guards,
     ),
   );
+  const codeLimiter = rateLimit({
+    windowMs: 10 * 60_000,
+    limit: env.NODE_ENV === 'test' ? 1000 : 40,
+    keyGenerator: (_req, res) => (res.locals.auth as { userId: string }).userId,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: () => {
+      throw new AppError('RATE_LIMITED', 'Too many tries. Try again later');
+    },
+  });
+  app.post(
+    ['/v1/billing/quote', '/v1/billing/redeem', '/v1/billing/orders'],
+    guards.authenticate,
+    codeLimiter,
+  );
+  app.use(
+    '/v1/billing',
+    mountEndpoints(registry, '/v1/billing', billingEndpoints(container.billing), guards),
+  );
   app.use(['/v1/public/launch', '/v1/public/visit'], launchLimiter);
   app.use(
     '/v1/public',
@@ -284,6 +311,11 @@ export function createApp(container: Container) {
       registry,
       '/v1/admin',
       [
+        ...adminBillingEndpoints(container.billing),
+        ...ledgerEndpoints(container.ledger),
+        ...reportsEndpoints(container.reports),
+        ...blocksEndpoints(container.blocks),
+        ...broadcastEndpoints(container.broadcasts),
         ...adminEndpoints(container.admin),
         ...adminWaitlistEndpoints(container.waitlist, container.visits),
       ],

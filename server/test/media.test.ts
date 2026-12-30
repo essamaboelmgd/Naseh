@@ -168,8 +168,11 @@ describe('POST /media/voice', () => {
 
   it('keeps voice reading on Premium', async () => {
     const { bearer } = await signIn();
-    const response = await http.post('/v1/media/voice').set('Authorization', bearer)
-      .send(receipt(wav(1), 'audio/wav')).expect(402);
+    const response = await http
+      .post('/v1/media/voice')
+      .set('Authorization', bearer)
+      .send(receipt(wav(1), 'audio/wav'))
+      .expect(402);
     expect(response.body.error.details).toMatchObject({ feature: 'voiceScan' });
   });
 

@@ -3,6 +3,7 @@ import type { WaitlistEntry } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { normalizeEgyptianMobile } from '../../lib/phone.js';
 import type { Database } from '../../lib/prisma.js';
+import { assertNotBlocked } from '../blocks/blocks.service.js';
 import type { AuthMail } from '../auth/mail.js';
 import { GOVERNORATES } from './governorates.js';
 import type { JoinWaitlistInput } from './waitlist.schemas.js';
@@ -17,6 +18,7 @@ interface WaitlistDeps {
   mail: AuthMail;
   logger: Pick<Logger, 'warn'>;
   waitlistMode: boolean;
+  stocksEnabled: boolean;
 }
 
 const isFounder = (position: number) => position <= FOUNDER_LIMIT;
@@ -39,11 +41,21 @@ function present(row: WaitlistEntry) {
   };
 }
 
-export function createWaitlistService({ db, mail, logger, waitlistMode }: WaitlistDeps) {
+export function createWaitlistService({
+  db,
+  mail,
+  logger,
+  waitlistMode,
+  stocksEnabled,
+}: WaitlistDeps) {
   async function launch() {
-    if (!waitlistMode) return { waitlist: false, founderOffer: false };
+    if (!waitlistMode) return { waitlist: false, founderOffer: false, stocks: stocksEnabled };
     const { _max } = await db.waitlistEntry.aggregate({ _max: { position: true } });
-    return { waitlist: true, founderOffer: (_max.position ?? 0) < FOUNDER_LIMIT };
+    return {
+      waitlist: true,
+      founderOffer: (_max.position ?? 0) < FOUNDER_LIMIT,
+      stocks: stocksEnabled,
+    };
   }
 
   async function join({ website, ...input }: JoinWaitlistInput) {
@@ -53,6 +65,8 @@ export function createWaitlistService({ db, mail, logger, waitlistMode }: Waitli
       throw new AppError('VALIDATION_FAILED', 'Enter an Egyptian mobile number', {
         field: 'phone',
       });
+    await assertNotBlocked(db, 'PHONE', phone);
+    await assertNotBlocked(db, 'EMAIL', input.email);
 
     const result = await db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(${JOIN_LOCK}::bigint)`;

@@ -1,6 +1,6 @@
 import type { Database } from '../../lib/prisma.js';
+import { isUniqueViolation } from '../../lib/prisma-errors.js';
 import type { User } from '../../generated/prisma/client.js';
-import { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { normalizeEgyptianMobile, normalizeMobile } from '../../lib/phone.js';
 import { presentUser } from '../users/users.presenter.js';
@@ -13,15 +13,16 @@ import { assertDemoAccess } from './demo-access.js';
 import { checkPassword, hashPassword, type createCredentialsService } from './credentials.js';
 import type { AuthMail } from './mail.js';
 import { createSignInLockout, lockoutKey } from './lockout.js';
+import { assertNotBlocked, assertUserNotBlocked } from '../blocks/blocks.service.js';
+import { GOVERNORATES } from '../waitlist/governorates.js';
+import type { PasswordRegisterInput, SignupAttribution } from './auth.schemas.js';
+import type { SessionContext } from './sessions.js';
 
 class InvalidCredentialsError extends AppError {
   constructor() {
     super('INVALID_CREDENTIALS', 'Invalid sign-in credentials');
   }
 }
-
-const isUniqueViolation = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
 interface AuthServiceDeps {
   db: Database;
@@ -54,6 +55,50 @@ export function createAuthService({
     if (!phone)
       throw new AppError('VALIDATION_FAILED', 'Enter a valid mobile number', { field: 'phone' });
     return phone;
+  }
+
+  const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+  async function signupAttributionData(
+    phone: string | null,
+    email: string | null,
+    attribution?: SignupAttribution,
+  ) {
+    if (!phone && !email) {
+      return {
+        governorate: null,
+        utmSource: attribution?.utmSource ?? null,
+        utmMedium: attribution?.utmMedium ?? null,
+        utmCampaign: attribution?.utmCampaign ?? null,
+        utmContent: attribution?.utmContent ?? null,
+        referrer: attribution?.referrer ?? null,
+        signupClient: attribution?.client ?? null,
+      };
+    }
+    const matches = await db.waitlistEntry.findMany({
+      where: {
+        OR: [...(phone ? [{ phone }] : []), ...(email ? [{ email }] : [])],
+      },
+      orderBy: { position: 'asc' },
+      take: 1,
+      select: {
+        governorate: true,
+        utmSource: true,
+        utmMedium: true,
+        utmCampaign: true,
+        utmContent: true,
+      },
+    });
+    const waitlist = matches[0];
+    return {
+      governorate: GOVERNORATES.find((code) => code === waitlist?.governorate) ?? null,
+      utmSource: attribution?.utmSource ?? waitlist?.utmSource ?? null,
+      utmMedium: attribution?.utmMedium ?? waitlist?.utmMedium ?? null,
+      utmCampaign: attribution?.utmCampaign ?? waitlist?.utmCampaign ?? null,
+      utmContent: attribution?.utmContent ?? waitlist?.utmContent ?? null,
+      referrer: attribution?.referrer ?? null,
+      signupClient: attribution?.client ?? null,
+    };
   }
 
   function assertOpenToNewAccounts() {
@@ -99,11 +144,12 @@ export function createAuthService({
 
   async function issue(
     user: User,
-    userAgent: string | undefined,
+    context: SessionContext,
     isNewUser: boolean,
     totp?: string,
     factorVerified = false,
   ) {
+    await assertUserNotBlocked(db, user);
     assertSignInAllowed(user);
     if (user.totpEnabledAt && !factorVerified) await credentials.consume(user.id, totp);
     const authenticatedAt = new Date();
@@ -115,7 +161,7 @@ export function createAuthService({
         currencyRevision: user.currencyRevision,
         authTime: authenticatedAt.getTime(),
       }),
-      sessions.create(user.id, userAgent, undefined, authenticatedAt),
+      sessions.create(user.id, context, undefined, authenticatedAt),
     ]);
     return {
       accessToken,
@@ -128,6 +174,7 @@ export function createAuthService({
 
   async function requestCode(phoneInput: string) {
     const phone = requirePhone(phoneInput);
+    await assertNotBlocked(db, 'PHONE', phone);
     if (waitlistMode && !(await db.user.findUnique({ where: { phone }, select: { id: true } })))
       assertOpenToNewAccounts();
     return { phone, ...(await otp.request(phone)) };
@@ -136,10 +183,12 @@ export function createAuthService({
   async function signInWithPhone(
     phoneInput: string,
     code: string,
-    userAgent?: string,
+    context: SessionContext,
     totp?: string,
+    attribution?: SignupAttribution,
   ) {
     const phone = requirePhone(phoneInput);
+    await assertNotBlocked(db, 'PHONE', phone);
     return runOtpSignIn(async () => {
       let existing = await db.user.findUnique({ where: { phone } });
       if (existing) {
@@ -157,9 +206,14 @@ export function createAuthService({
       const user = existing
         ? await confirmPhone(existing)
         : await db.user.create({
-            data: { phone, phoneVerifiedAt: new Date(), categories: defaultCategoriesCreate() },
+            data: {
+              phone,
+              phoneVerifiedAt: new Date(),
+              ...(await signupAttributionData(phone, null, attribution)),
+              categories: defaultCategoriesCreate(),
+            },
           });
-      return issue(user, userAgent, !existing, totp, Boolean(existing?.totpEnabledAt));
+      return issue(user, context, !existing, totp, Boolean(existing?.totpEnabledAt));
     });
   }
 
@@ -200,15 +254,17 @@ export function createAuthService({
   }
 
   async function registerWithPassword(
-    input: { phone: string; email: string; password: string },
-    userAgent?: string,
+    input: PasswordRegisterInput,
+    context: SessionContext,
   ) {
-    const { email, password } = input;
+    const { email, password, attribution } = input;
     const phone = normalizeEgyptianMobile(input.phone);
     if (!phone)
       throw new AppError('VALIDATION_FAILED', 'Enter an Egyptian mobile number', {
         field: 'phone',
       });
+    await assertNotBlocked(db, 'PHONE', phone);
+    await assertNotBlocked(db, 'EMAIL', email);
     assertOpenToNewAccounts();
     if (otp.smsEnabled)
       throw new AppError('FORBIDDEN', 'Verify your number with a code to create an account', {
@@ -230,9 +286,15 @@ export function createAuthService({
         )
           throw new AppError('CONFLICT', 'taken');
         const user = await db.user.create({
-          data: { phone, email, passwordHash, categories: defaultCategoriesCreate() },
+          data: {
+            phone,
+            email,
+            passwordHash,
+            ...(await signupAttributionData(phone, email, attribution)),
+            categories: defaultCategoriesCreate(),
+          },
         });
-        return issue(user, userAgent, true);
+        return issue(user, context, true);
       });
     } catch (error) {
       if (isUniqueViolation(error) || (error instanceof AppError && error.message === 'taken'))
@@ -241,9 +303,14 @@ export function createAuthService({
     }
   }
 
-  async function signInWithGoogle(idToken: string, userAgent?: string, totp?: string) {
+  async function signInWithGoogle(
+    idToken: string,
+    context: SessionContext,
+    totp?: string,
+    attribution?: SignupAttribution,
+  ) {
     const identity = await google.verify(idToken);
-    const attempt = () => signInWithVerifiedGoogle(identity, userAgent, totp);
+    const attempt = () => signInWithVerifiedGoogle(identity, context, totp, attribution);
     try {
       return await attempt();
     } catch (error) {
@@ -254,10 +321,13 @@ export function createAuthService({
 
   async function signInWithVerifiedGoogle(
     identity: Awaited<ReturnType<IdTokenVerifier['verify']>>,
-    userAgent?: string,
+    context: SessionContext,
     totp?: string,
+    attribution?: SignupAttribution,
   ) {
     return runInTransaction(async () => {
+      const email = identity.emailVerified && identity.email ? normalizeEmail(identity.email) : null;
+      await assertNotBlocked(db, 'EMAIL', email);
       const linked = await db.identity.findUnique({
         where: { provider_subject: { provider: 'GOOGLE', subject: identity.subject } },
         include: { user: true },
@@ -265,26 +335,26 @@ export function createAuthService({
       if (linked) {
         const user = await lockSignInUser(linked.user.id);
         if (!user) throw new AppError('UNAUTHENTICATED', 'Google account is unavailable');
-        return issue(user, userAgent, false, totp);
+        return issue(user, context, false, totp);
       }
 
-      const email = identity.emailVerified ? identity.email : null;
       let byEmail = email ? await db.user.findUnique({ where: { email } }) : null;
       if (byEmail) byEmail = await lockSignInUser(byEmail.id);
       if (byEmail) assertEmailConfirmed(byEmail);
       else assertOpenToNewAccounts();
-      const user =
-        byEmail ??
-        (await db.user.create({
-          data: {
-            email,
-            emailVerifiedAt: email ? new Date() : null,
-            name: identity.name,
-            categories: defaultCategoriesCreate(),
-          },
-        }));
+      const user = byEmail
+        ? byEmail
+        : await db.user.create({
+            data: {
+              email,
+              emailVerifiedAt: email ? new Date() : null,
+              name: identity.name,
+              ...(await signupAttributionData(null, email, attribution)),
+              categories: defaultCategoriesCreate(),
+            },
+          });
 
-      const session = await issue(user, userAgent, !byEmail, totp);
+      const session = await issue(user, context, !byEmail, totp);
       await db.identity.create({
         data: { userId: user.id, provider: 'GOOGLE', subject: identity.subject },
       });
@@ -292,9 +362,9 @@ export function createAuthService({
     });
   }
 
-  const normalizeEmail = (email: string) => email.trim().toLowerCase();
   async function requestEmail(emailInput: string) {
     const email = normalizeEmail(emailInput);
+    await assertNotBlocked(db, 'EMAIL', email);
     const account = await db.user.findUnique({ where: { email }, select: { status: true } });
     if (!account) assertOpenToNewAccounts();
     const send =
@@ -307,10 +377,12 @@ export function createAuthService({
   async function signInWithEmail(
     emailInput: string,
     code: string,
-    userAgent?: string,
+    context: SessionContext,
     totp?: string,
+    attribution?: SignupAttribution,
   ) {
     const email = normalizeEmail(emailInput);
+    await assertNotBlocked(db, 'EMAIL', email);
     return runOtpSignIn(async () => {
       let existing = await db.user.findUnique({ where: { email } });
       if (existing) existing = await lockSignInUser(existing.id);
@@ -326,15 +398,20 @@ export function createAuthService({
       const user =
         existing ??
         (await db.user.create({
-          data: { email, emailVerifiedAt: new Date(), categories: defaultCategoriesCreate() },
+          data: {
+            email,
+            emailVerifiedAt: new Date(),
+            ...(await signupAttributionData(null, email, attribution)),
+            categories: defaultCategoriesCreate(),
+          },
         }));
-      return issue(user, userAgent, !existing, totp, Boolean(existing?.totpEnabledAt));
+      return issue(user, context, !existing, totp, Boolean(existing?.totpEnabledAt));
     });
   }
   async function signInWithPassword(
     identifier: string,
     password: string,
-    userAgent?: string,
+    context: SessionContext,
     totp?: string,
   ) {
     const email = identifier.includes('@') ? normalizeEmail(identifier) : null;
@@ -358,7 +435,7 @@ export function createAuthService({
             !(await checkPassword(password, current.passwordHash)))
         )
           throw new InvalidCredentialsError();
-        return issue(current, userAgent, false, totp);
+        return issue(current, context, false, totp);
       });
     } catch (error) {
       if (error instanceof InvalidCredentialsError) await lockout.recordFailure(key);
@@ -441,9 +518,15 @@ export function createAuthService({
     await db.user.update({ where: { id: userId }, data: { phone, phoneVerifiedAt: new Date() } });
   }
 
-  async function refresh(refreshToken: string, userAgent?: string) {
-    const rotated = await sessions.rotate(refreshToken, userAgent);
+  async function refresh(refreshToken: string, context: SessionContext) {
+    const previousUser = await sessions.findUserForRefreshToken(refreshToken);
+    if (previousUser) {
+      await assertNotBlocked(db, 'PHONE', previousUser.phone);
+      await assertNotBlocked(db, 'EMAIL', previousUser.email);
+    }
+    const rotated = await sessions.rotate(refreshToken, context);
     const user = await db.user.findUniqueOrThrow({ where: { id: rotated.userId } });
+    await assertUserNotBlocked(db, user);
     assertDemoAccess(user, demoEnabled);
     if (user.status === 'SUSPENDED') {
       await sessions.revokeAllForUser(user.id);

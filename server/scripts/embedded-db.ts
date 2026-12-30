@@ -6,6 +6,16 @@ const USER = 'postgres';
 const PASSWORD = 'postgres';
 const require = createRequire(import.meta.url);
 
+/** A database thrown away after the run does not need to survive a crash, so it never waits for the disk. */
+const THROWAWAY_FLAGS = [
+  '-c',
+  'fsync=off',
+  '-c',
+  'synchronous_commit=off',
+  '-c',
+  'full_page_writes=off',
+];
+
 export interface EmbeddedDatabase {
   url: string;
   stop(): Promise<void>;
@@ -25,6 +35,7 @@ export async function startEmbeddedDatabase(options: {
     persistent: options.persistent,
     autoRehydrateSymlinks: true,
     initdbFlags: ['--encoding=UTF8', '--no-locale'],
+    postgresFlags: options.persistent ? [] : THROWAWAY_FLAGS,
     onLog: () => undefined,
   });
 

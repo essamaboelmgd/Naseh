@@ -3,11 +3,17 @@ import type { Database } from '../../lib/prisma.js';
 import { AppError } from '../../lib/errors.js';
 import { randomToken, sha256 } from '../../lib/crypto.js';
 import { addMs } from '../../lib/time.js';
+import { normalizeIp } from '../blocks/blocks.service.js';
+
+export interface SessionContext {
+  userAgent?: string | undefined;
+  ip?: string | undefined;
+}
 
 export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
   async function create(
     userId: string,
-    userAgent: string | undefined,
+    context: SessionContext,
     familyId: string = randomUUID(),
     authenticatedAt = new Date(),
   ) {
@@ -18,7 +24,8 @@ export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
         familyId,
         authenticatedAt,
         tokenHash: sha256(refreshToken),
-        userAgent: userAgent?.slice(0, 255) ?? null,
+        userAgent: context.userAgent?.slice(0, 255) ?? null,
+        ip: normalizeIp(context.ip),
         expiresAt: addMs(new Date(), refreshTokenTtlMs),
       },
     });
@@ -32,7 +39,7 @@ export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
     });
   }
 
-  async function rotate(refreshToken: string, userAgent: string | undefined) {
+  async function rotate(refreshToken: string, context: SessionContext) {
     const session = await db.session.findUnique({ where: { tokenHash: sha256(refreshToken) } });
     if (!session) throw new AppError('UNAUTHENTICATED', 'Unknown refresh token');
 
@@ -57,7 +64,7 @@ export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
       authenticatedAt: session.authenticatedAt,
       refreshToken: await create(
         session.userId,
-        userAgent,
+        context,
         session.familyId,
         session.authenticatedAt,
       ),
@@ -76,7 +83,15 @@ export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
     });
   }
 
-  return { create, rotate, revoke, revokeAllForUser };
+  async function findUserForRefreshToken(refreshToken: string) {
+    const session = await db.session.findUnique({
+      where: { tokenHash: sha256(refreshToken) },
+      select: { user: { select: { id: true, phone: true, email: true } } },
+    });
+    return session?.user ?? null;
+  }
+
+  return { create, rotate, revoke, revokeAllForUser, findUserForRefreshToken };
 }
 
 export type SessionStore = ReturnType<typeof createSessionStore>;

@@ -74,7 +74,10 @@ describe('Ask Naseh', () => {
     await service.ask(userId, {
       message: 'Long chat',
       consent: true,
-      history: Array.from({ length: 20 }, (_, i) => ({ message: `q${i}`, reply: 'r'.repeat(1990) })),
+      history: Array.from({ length: 20 }, (_, i) => ({
+        message: `q${i}`,
+        reply: 'r'.repeat(1990),
+      })),
     });
     const lastInput = ask.mock.lastCall?.[0] as { history: { message: string }[] } | undefined;
     const sent = lastInput?.history ?? [];

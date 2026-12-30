@@ -3,6 +3,8 @@ import type { Logger } from 'pino';
 
 const require = createRequire(import.meta.url);
 
+const FAILED_SIGN_INS_BEFORE_LOCK = 10;
+
 export function requestProtection(
   mode: 'monitor' | 'block',
   origins: string[],
@@ -13,6 +15,10 @@ export function requestProtection(
     mode,
     logger,
     trustedOrigins: origins,
+    // One nginx sits in front of the API, the same as Express's own `trust proxy` setting.
+    clientIpHeader: 'x-forwarded-for',
+    trustedProxies: 1,
+    loginLimit: FAILED_SIGN_INS_BEFORE_LOCK,
     crossSite: mode === 'block' ? 'block' : 'log',
   });
 }

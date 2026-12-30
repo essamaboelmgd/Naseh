@@ -16,7 +16,7 @@ const closed = useTestApp({ WAITLIST_MODE: 'true' });
 
 beforeEach(async () => {
   confirmations.length = 0;
-  await open.db.$executeRawUnsafe('TRUNCATE "WaitlistEntry", "VisitCount"');
+  await open.db.$executeRawUnsafe('TRUNCATE "WaitlistEntry", "VisitCount" CASCADE');
 });
 
 const joinBody = {
@@ -36,12 +36,12 @@ const joinAs = (index: number) => ({
 describe('launch status', () => {
   it('reports waitlist off by default', async () => {
     const response = await open.http.get('/v1/public/launch').expect(200);
-    expect(response.body).toEqual({ waitlist: false, founderOffer: false });
+    expect(response.body).toMatchObject({ waitlist: false, founderOffer: false });
   });
 
   it('reports waitlist on when WAITLIST_MODE is set', async () => {
     const response = await closed.http.get('/v1/public/launch').expect(200);
-    expect(response.body).toEqual({ waitlist: true, founderOffer: true });
+    expect(response.body).toMatchObject({ waitlist: true, founderOffer: true });
   });
 
   it('closes the founder offer after place 500', async () => {

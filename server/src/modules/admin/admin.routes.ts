@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { endpoint } from '../../lib/http/endpoint.js';
 import { idParams, pagination } from '../../lib/http/schemas.js';
 import { priceListResponse, setPricesBody, setPricesResponse } from '../prices/prices.schemas.js';
@@ -8,16 +7,15 @@ import {
   investmentTypesResponse,
   updateInvestmentTypeBody,
 } from '../holdings/holdings.schemas.js';
-import { plansResponse, planCode } from '../subscriptions/subscriptions.schemas.js';
 import {
   adminUserDetail,
   auditListResponse,
   grantBody,
   overviewSchema,
-  updatePlanBody,
   updateUserBody,
   userListQuery,
   userListResponse,
+  userFinanceResponse,
 } from './admin.schemas.js';
 import type { AdminService } from './admin.service.js';
 
@@ -53,6 +51,16 @@ export function adminEndpoints(admin: AdminService) {
       params: idParams,
       response: adminUserDetail,
       handler: ({ params }) => admin.userDetail(params.id),
+    }),
+    endpoint({
+      method: 'get',
+      path: '/users/:id/finance',
+      tag,
+      summary: 'Read one user’s financial records and account balances',
+      access: 'admin',
+      params: idParams,
+      response: userFinanceResponse,
+      handler: ({ auth, params }) => admin.userFinance(auth.userId, params.id),
     }),
     endpoint({
       method: 'patch',
@@ -135,19 +143,6 @@ export function adminEndpoints(admin: AdminService) {
       body: updateInvestmentTypeBody,
       response: investmentTypeSchema,
       handler: ({ auth, params, body }) => admin.updateInvestmentType(auth.userId, params.id, body),
-    }),
-    endpoint({
-      method: 'patch',
-      path: '/plans/:code',
-      tag,
-      summary: 'Change plan prices or limits',
-      access: 'admin',
-      params: z.object({ code: planCode }),
-      body: updatePlanBody,
-      response: plansResponse,
-      handler: async ({ auth, params, body }) => ({
-        plans: await admin.updatePlan(auth.userId, params.code, body),
-      }),
     }),
   ];
 }

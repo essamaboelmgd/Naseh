@@ -98,6 +98,7 @@ const schema = z
     COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('strict'),
     AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(60),
     WAITLIST_MODE: z.stringbool().default(false),
+    STOCKS_ENABLED: z.stringbool().default(false),
     GOOGLE_CLIENT_IDS: z
       .string()
       .default('')

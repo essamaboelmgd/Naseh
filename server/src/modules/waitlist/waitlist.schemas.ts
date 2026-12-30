@@ -5,7 +5,7 @@ import { GOVERNORATES } from './governorates.js';
 const MAX_TAG_LENGTH = 100;
 
 /** Campaign tags come from a link anyone can edit, so a bad one is trimmed and never blocks joining. */
-const campaignTag = z
+export const campaignTag = z
   .string()
   .max(2000)
   .optional()
@@ -18,6 +18,7 @@ export const launchSchema = z
   .object({
     waitlist: z.boolean(),
     founderOffer: z.boolean().describe('Whether founding-member places are still open'),
+    stocks: z.boolean().describe('False while stocks are shown as coming soon'),
   })
   .meta({ id: 'LaunchStatus' });
 

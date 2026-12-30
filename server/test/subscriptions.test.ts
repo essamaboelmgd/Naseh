@@ -5,14 +5,13 @@ import { useTestApp } from './harness.js';
 const { http, container, signIn } = useTestApp();
 
 describe('plans', () => {
-  it('lists the three plans with limits, publicly', async () => {
+  it('lists the plans on sale with limits, publicly', async () => {
     const response = await http.get('/v1/plans').expect(200);
     expect(response.body.plans.map((plan: { code: string }) => plan.code)).toEqual([
       'FREE',
       'PREMIUM',
-      'FAMILY',
     ]);
-    expect(response.body.plans[2].limits.familyMembers).toBeNull();
+    expect(response.body.plans[1].limits.accounts).toBeNull();
   });
 });
 
@@ -88,8 +87,12 @@ describe('limits', () => {
     await expect(
       container.subscriptions.assertWithinQuota(user.id, 'budgets', 2),
     ).resolves.toBeUndefined();
-    await expect(container.subscriptions.assertFeature(user.id, 'exports')).resolves.toBeUndefined();
-    await expect(container.subscriptions.assertFeature(user.id, 'receiptScan')).rejects.toMatchObject({
+    await expect(
+      container.subscriptions.assertFeature(user.id, 'exports'),
+    ).resolves.toBeUndefined();
+    await expect(
+      container.subscriptions.assertFeature(user.id, 'receiptScan'),
+    ).rejects.toMatchObject({
       code: 'PLAN_LIMIT_REACHED',
     });
 

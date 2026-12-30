@@ -27,3 +27,7 @@ export type FeatureKey = {
 }[keyof PlanLimits];
 
 export const TRIAL_DAYS = 7;
+
+/** Built-in plans: everyone without a subscription, and what trials and admins get. */
+export const FREE_PLAN = 'FREE';
+export const FULL_PLAN = 'PREMIUM';

@@ -1,7 +1,9 @@
+import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { lockRow } from '../../lib/row-lock.js';
 import type { Database } from '../../lib/prisma.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
+import type { Governorate } from '../waitlist/governorates.js';
 import { presentUser } from './users.presenter.js';
 
 interface ProfileChanges {
@@ -10,6 +12,18 @@ interface ProfileChanges {
   salaryDay?: number | null | undefined;
   locale?: string | undefined;
   theme?: 'system' | 'light' | 'dark' | undefined;
+  governorate?: Governorate | null | undefined;
+}
+
+/** Money that was received stays in the books, without anything that names the person. */
+async function forgetOrders(tx: Prisma.TransactionClient, userId: string) {
+  await tx.subscriptionOrder.deleteMany({
+    where: { userId, OR: [{ status: { notIn: ['APPROVED', 'REFUNDED'] } }, { amount: 0 }] },
+  });
+  await tx.subscriptionOrder.updateMany({
+    where: { userId },
+    data: { reference: null, note: null, reviewNote: null },
+  });
 }
 
 export function createUserService(db: Database, subscriptions: SubscriptionService) {
@@ -74,7 +88,8 @@ export function createUserService(db: Database, subscriptions: SubscriptionServi
 
   async function completeOnboarding(
     userId: string,
-    profile: Required<Omit<ProfileChanges, 'locale' | 'theme'>>,
+    profile: Required<Pick<ProfileChanges, 'name' | 'currency' | 'salaryDay'>> &
+      Pick<ProfileChanges, 'governorate'>,
   ) {
     await saveProfile(userId, { ...profile, onboardedAt: new Date() });
     return me(userId);
@@ -90,6 +105,7 @@ export function createUserService(db: Database, subscriptions: SubscriptionServi
       // Remove debts first because their person relation uses RESTRICT.
       await tx.debt.deleteMany({ where: { userId } });
       if (user.phone) await tx.otpChallenge.deleteMany({ where: { phone: user.phone } });
+      await forgetOrders(tx, userId);
       await tx.user.delete({ where: { id: userId } });
     });
   }

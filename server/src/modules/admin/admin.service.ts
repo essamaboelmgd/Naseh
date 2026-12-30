@@ -1,8 +1,10 @@
 import type { z } from 'zod';
 import type { Database } from '../../lib/prisma.js';
-import type { Prisma, PlanCode, User } from '../../generated/prisma/client.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { DAY, addMs } from '../../lib/time.js';
+import { addLocalDays, parseDateKey } from '../../lib/period.js';
+import { createAccountService } from '../accounts/accounts.service.js';
 import type { SessionStore } from '../auth/sessions.js';
 import type { PriceUpdates } from '../prices/price-updates.js';
 import type { PriceBook } from '../prices/prices.service.js';
@@ -12,8 +14,10 @@ import type {
   updateInvestmentTypeBody,
 } from '../holdings/holdings.schemas.js';
 import type { HoldingService } from '../holdings/holdings.service.js';
+import { FREE_PLAN } from '../subscriptions/plans.js';
 import type { SubscriptionService } from '../subscriptions/subscriptions.service.js';
-import { presentUser } from '../users/users.presenter.js';
+import { createUserDetailService, presentAdminUser } from './user-detail.js';
+import { createUserFinanceService } from './user-finance.js';
 
 const SIGNUP_WINDOW_DAYS = 30;
 const LIVE = { status: { in: ['TRIALING' as const, 'ACTIVE' as const] } };
@@ -23,7 +27,11 @@ interface UserFilters {
   pageSize: number;
   search?: string | undefined;
   status?: 'ACTIVE' | 'SUSPENDED' | undefined;
-  plan?: PlanCode | undefined;
+  plan?: string | undefined;
+  governorate?: string | undefined;
+  source?: string | undefined;
+  from?: string | undefined;
+  to?: string | undefined;
 }
 
 interface Deps {
@@ -45,6 +53,10 @@ export function createAdminService({
   priceUpdates,
   holdings,
 }: Deps) {
+  const userDetails = createUserDetailService({ db, subscriptions });
+  const readOnlyAccounts = createAccountService(db, subscriptions, () => Promise.resolve());
+  const userFinances = createUserFinanceService({ db, accounts: readOnlyAccounts });
+
   const liveWhere = (now: Date): Prisma.SubscriptionWhereInput => ({
     ...LIVE,
     currentPeriodEnd: { gt: now },
@@ -58,6 +70,9 @@ export function createAdminService({
   ) {
     await db.auditLog.create({ data: { actorId, action, targetUserId, details: details ?? {} } });
   }
+
+  /** Admins and demo accounts would inflate the numbers; the reports leave them out too. */
+  const customer = { role: 'USER', demoExpiresAt: null } as const;
 
   async function overview() {
     const now = new Date();
@@ -81,26 +96,34 @@ export function createAdminService({
       debts,
       splits,
     ] = await Promise.all([
-      db.user.count(),
-      db.user.count({ where: { createdAt: { gte: weekAgo } } }),
-      db.user.count({ where: { lastSeenAt: { gte: weekAgo } } }),
-      db.user.count({ where: { status: 'SUSPENDED' } }),
-      db.user.count({ where: { onboardedAt: { not: null } } }),
-      db.subscription.groupBy({ by: ['planCode'], where: liveWhere(now), _count: { _all: true } }),
-      db.subscription.count({ where: { ...liveWhere(now), status: 'TRIALING' } }),
-      db.user.findMany({ where: { createdAt: { gte: windowStart } }, select: { createdAt: true } }),
-      db.transaction.count(),
-      db.transaction.count({ where: { createdAt: { gte: weekAgo } } }),
-      db.budget.count(),
-      db.recurringPayment.count(),
-      db.debt.count(),
-      db.splitBill.count(),
+      db.user.count({ where: customer }),
+      db.user.count({ where: { ...customer, createdAt: { gte: weekAgo } } }),
+      db.user.count({ where: { ...customer, lastSeenAt: { gte: weekAgo } } }),
+      db.user.count({ where: { ...customer, status: 'SUSPENDED' } }),
+      db.user.count({ where: { ...customer, onboardedAt: { not: null } } }),
+      db.subscription.groupBy({
+        by: ['planCode'],
+        where: { ...liveWhere(now), user: customer },
+        _count: { _all: true },
+      }),
+      db.subscription.count({
+        where: { ...liveWhere(now), status: 'TRIALING', user: customer },
+      }),
+      db.user.findMany({
+        where: { ...customer, createdAt: { gte: windowStart } },
+        select: { createdAt: true },
+      }),
+      db.transaction.count({ where: { user: customer } }),
+      db.transaction.count({ where: { user: customer, createdAt: { gte: weekAgo } } }),
+      db.budget.count({ where: { user: customer } }),
+      db.recurringPayment.count({ where: { user: customer } }),
+      db.debt.count({ where: { user: customer } }),
+      db.splitBill.count({ where: { user: customer } }),
     ]);
 
-    const paid = { PREMIUM: 0, FAMILY: 0 };
-    for (const row of livePlans) {
-      if (row.planCode !== 'FREE') paid[row.planCode] = row._count._all;
-    }
+    const plans = await db.plan.findMany({ orderBy: { sortOrder: 'asc' } });
+    const live = new Map(livePlans.map((row) => [row.planCode, row._count._all]));
+    const subscribed = livePlans.reduce((sum, row) => sum + row._count._all, 0);
 
     const perDay = new Map<string, number>();
     for (const { createdAt } of signups)
@@ -124,7 +147,12 @@ export function createAdminService({
         debts,
         splits,
       },
-      plans: { FREE: users - paid.PREMIUM - paid.FAMILY, ...paid },
+      plans: plans.map(({ code, name, nameEn }) => ({
+        code,
+        name,
+        nameEn,
+        count: code === FREE_PLAN ? users - subscribed : (live.get(code) ?? 0),
+      })),
       trialing,
       signupsByDay,
     };
@@ -138,17 +166,30 @@ export function createAdminService({
     return new Map(live.map((row) => [row.userId, row.planCode]));
   }
 
-  const presentRow = (user: User, planCode: PlanCode) => ({
-    ...presentUser(user),
-    status: user.status,
-    planCode,
-    lastSeenAt: user.lastSeenAt?.toISOString() ?? null,
-  });
-
-  async function listUsers({ page, pageSize, search, status, plan }: UserFilters) {
+  async function listUsers({
+    page,
+    pageSize,
+    search,
+    status,
+    plan,
+    governorate,
+    source,
+    from,
+    to,
+  }: UserFilters) {
     const now = new Date();
     const where: Prisma.UserWhereInput = {
       ...(status ? { status } : {}),
+      ...(governorate ? { governorate } : {}),
+      ...(source ? { utmSource: source } : {}),
+      ...(from || to
+        ? {
+            createdAt: {
+              ...(from ? { gte: parseDateKey(from) } : {}),
+              ...(to ? { lt: addLocalDays(parseDateKey(to), 1) } : {}),
+            },
+          }
+        : {}),
       ...(search
         ? {
             OR: [
@@ -176,7 +217,7 @@ export function createAdminService({
     const plans = await livePlanByUser(users.map((user) => user.id));
 
     return {
-      items: users.map((user) => presentRow(user, plans.get(user.id) ?? 'FREE')),
+      items: users.map((user) => presentAdminUser(user, plans.get(user.id) ?? 'FREE')),
       meta: { page, pageSize, total },
     };
   }
@@ -192,71 +233,8 @@ export function createAdminService({
     createdAt: entry.createdAt.toISOString(),
   });
 
-  async function userDetail(userId: string) {
-    const user = await db.user.findUnique({ where: { id: userId } });
-    if (!user) throw new AppError('NOT_FOUND', 'User not found');
-
-    const [
-      subscription,
-      history,
-      activeSessions,
-      entries,
-      accounts,
-      transactions,
-      last,
-      budgets,
-      recurring,
-      debts,
-      people,
-    ] = await Promise.all([
-      subscriptions.current(userId),
-      db.subscription.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 20 }),
-      db.session.count({
-        where: { userId, revokedAt: null, replacedAt: null, expiresAt: { gt: new Date() } },
-      }),
-      db.auditLog.findMany({
-        where: { targetUserId: userId },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-        include: auditInclude,
-      }),
-      db.account.count({ where: { userId } }),
-      db.transaction.count({ where: { userId } }),
-      db.transaction.findFirst({
-        where: { userId },
-        orderBy: { createdAt: 'desc' },
-        select: { createdAt: true },
-      }),
-      db.budget.count({ where: { userId } }),
-      db.recurringPayment.count({ where: { userId } }),
-      db.debt.count({ where: { userId } }),
-      db.person.count({ where: { userId } }),
-    ]);
-
-    return {
-      user: presentRow(user, subscription.planCode),
-      subscription,
-      history: history.map((row) => ({
-        id: row.id,
-        planCode: row.planCode,
-        status: row.status,
-        source: row.source,
-        currentPeriodEnd: row.currentPeriodEnd.toISOString(),
-        createdAt: row.createdAt.toISOString(),
-      })),
-      activeSessions,
-      finance: {
-        accounts,
-        transactions,
-        budgets,
-        recurring,
-        debts,
-        people,
-        lastTransactionAt: last?.createdAt.toISOString() ?? null,
-      },
-      audit: entries.map(presentAudit),
-    };
-  }
+  const userDetail = (userId: string) => userDetails.get(userId);
+  const userFinance = (actorId: string, userId: string) => userFinances.get(actorId, userId);
 
   async function updateUser(
     actorId: string,
@@ -282,7 +260,7 @@ export function createAdminService({
   async function grantSubscription(
     actorId: string,
     userId: string,
-    input: { planCode: PlanCode; interval: 'MONTH' | 'YEAR' | null; days: number },
+    input: { planCode: string; interval: 'MONTH' | 'YEAR' | null; days: number },
   ) {
     const exists = await db.user.count({ where: { id: userId } });
     if (!exists) throw new AppError('NOT_FOUND', 'User not found');
@@ -307,20 +285,6 @@ export function createAdminService({
       }),
     ]);
     return { items: entries.map(presentAudit), meta: { page, pageSize, total } };
-  }
-
-  async function updatePlan(
-    actorId: string,
-    code: PlanCode,
-    changes: {
-      monthlyPrice?: number | undefined;
-      yearlyPrice?: number | undefined;
-      limits?: Prisma.InputJsonObject | undefined;
-    },
-  ) {
-    await db.plan.update({ where: { code }, data: changes });
-    await audit(actorId, 'plan.update', null, { code, ...changes });
-    return subscriptions.listPlans();
   }
 
   const listPrices = () => prices.list();
@@ -369,10 +333,10 @@ export function createAdminService({
     overview,
     listUsers,
     userDetail,
+    userFinance,
     updateUser,
     grantSubscription,
     auditLog,
-    updatePlan,
     listPrices,
     setPrices,
     listInvestmentTypes,

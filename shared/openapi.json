@@ -172,6 +172,42 @@
               "null"
             ]
           },
+          "governorate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "cairo",
+              "giza",
+              "alexandria",
+              "qalyubia",
+              "dakahlia",
+              "sharqia",
+              "gharbia",
+              "monufia",
+              "beheira",
+              "kafr_el_sheikh",
+              "damietta",
+              "port_said",
+              "ismailia",
+              "suez",
+              "fayoum",
+              "beni_suef",
+              "minya",
+              "asyut",
+              "sohag",
+              "qena",
+              "luxor",
+              "aswan",
+              "red_sea",
+              "new_valley",
+              "matrouh",
+              "north_sinai",
+              "south_sinai",
+              null
+            ]
+          },
           "locale": {
             "type": "string"
           },
@@ -203,11 +239,140 @@
           "currency",
           "currencyRevision",
           "salaryDay",
+          "governorate",
           "locale",
           "theme",
           "onboarded",
           "twoFactor",
           "createdAt"
+        ]
+      },
+      "VerifyPhone": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 20
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "totp": {
+            "type": "string",
+            "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/SignupAttribution"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ]
+      },
+      "SignupAttribution": {
+        "type": "object",
+        "properties": {
+          "utmSource": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "utmMedium": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "utmCampaign": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "utmContent": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "referrer": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ]
+          }
+        }
+      },
+      "GoogleSignIn": {
+        "type": "object",
+        "properties": {
+          "idToken": {
+            "type": "string",
+            "minLength": 20
+          },
+          "totp": {
+            "type": "string",
+            "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/SignupAttribution"
+          }
+        },
+        "required": [
+          "idToken"
+        ]
+      },
+      "VerifyEmail": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "totp": {
+            "type": "string",
+            "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/SignupAttribution"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ]
+      },
+      "PasswordRegister": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 20
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/SignupAttribution"
+          }
+        },
+        "required": [
+          "phone",
+          "email",
+          "password"
         ]
       },
       "Me": {
@@ -230,11 +395,14 @@
         "properties": {
           "planCode": {
             "type": "string",
-            "enum": [
-              "FREE",
-              "PREMIUM",
-              "FAMILY"
-            ]
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "planNameEn": {
+            "type": "string"
           },
           "status": {
             "type": "string",
@@ -253,6 +421,7 @@
               "TRIAL",
               "ADMIN",
               "PAYMENT",
+              "GIFT",
               null
             ]
           },
@@ -286,6 +455,8 @@
         },
         "required": [
           "planCode",
+          "planName",
+          "planNameEn",
           "status",
           "source",
           "interval",
@@ -422,6 +593,42 @@
               "light",
               "dark"
             ]
+          },
+          "governorate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "cairo",
+              "giza",
+              "alexandria",
+              "qalyubia",
+              "dakahlia",
+              "sharqia",
+              "gharbia",
+              "monufia",
+              "beheira",
+              "kafr_el_sheikh",
+              "damietta",
+              "port_said",
+              "ismailia",
+              "suez",
+              "fayoum",
+              "beni_suef",
+              "minya",
+              "asyut",
+              "sohag",
+              "qena",
+              "luxor",
+              "aswan",
+              "red_sea",
+              "new_valley",
+              "matrouh",
+              "north_sinai",
+              "south_sinai",
+              null
+            ]
           }
         }
       },
@@ -451,6 +658,38 @@
             ],
             "minimum": 1,
             "maximum": 31
+          },
+          "governorate": {
+            "type": "string",
+            "enum": [
+              "cairo",
+              "giza",
+              "alexandria",
+              "qalyubia",
+              "dakahlia",
+              "sharqia",
+              "gharbia",
+              "monufia",
+              "beheira",
+              "kafr_el_sheikh",
+              "damietta",
+              "port_said",
+              "ismailia",
+              "suez",
+              "fayoum",
+              "beni_suef",
+              "minya",
+              "asyut",
+              "sohag",
+              "qena",
+              "luxor",
+              "aswan",
+              "red_sea",
+              "new_valley",
+              "matrouh",
+              "north_sinai",
+              "south_sinai"
+            ]
           }
         },
         "required": [
@@ -841,19 +1080,45 @@
         "properties": {
           "code": {
             "type": "string",
-            "enum": [
-              "FREE",
-              "PREMIUM",
-              "FAMILY"
-            ]
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "descriptionEn": {
+            "type": "string"
           },
           "monthlyPrice": {
             "type": "integer",
-            "description": "Piastres"
+            "description": "Piastres; 0 on a paid plan means not sold monthly"
           },
           "yearlyPrice": {
             "type": "integer",
-            "description": "Piastres"
+            "description": "Piastres; 0 on a paid plan means not sold yearly"
+          },
+          "customDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Length of the fixed-length option"
+          },
+          "customPrice": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Piastres for the fixed-length option"
+          },
+          "highlighted": {
+            "type": "boolean"
           },
           "limits": {
             "$ref": "#/components/schemas/PlanLimits"
@@ -861,8 +1126,15 @@
         },
         "required": [
           "code",
+          "name",
+          "nameEn",
+          "description",
+          "descriptionEn",
           "monthlyPrice",
           "yearlyPrice",
+          "customDays",
+          "customPrice",
+          "highlighted",
           "limits"
         ]
       },
@@ -2045,6 +2317,12 @@
               "GENERAL"
             ]
           },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "read": {
             "type": "boolean"
           },
@@ -2058,6 +2336,7 @@
           "title",
           "body",
           "kind",
+          "link",
           "read",
           "createdAt"
         ]
@@ -10954,6 +11233,329 @@
           "safeToSpend"
         ]
       },
+      "BillingMethods": {
+        "type": "object",
+        "properties": {
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "account": {
+                  "type": "string"
+                },
+                "instructions": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "account",
+                "instructions"
+              ]
+            }
+          }
+        },
+        "required": [
+          "methods"
+        ]
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "listPrice": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "listPrice",
+          "discount",
+          "amount",
+          "days",
+          "promoCode"
+        ]
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {
+          "planCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "MONTH",
+              "YEAR",
+              "CUSTOM"
+            ]
+          },
+          "promoCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,32}$",
+            "description": "Case does not matter"
+          }
+        },
+        "required": [
+          "planCode",
+          "term"
+        ]
+      },
+      "SubscriptionOrders": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionOrder"
+            }
+          }
+        },
+        "required": [
+          "orders"
+        ]
+      },
+      "SubscriptionOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "planNameEn": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "MONTH",
+              "YEAR",
+              "CUSTOM"
+            ]
+          },
+          "days": {
+            "type": "integer"
+          },
+          "listPrice": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "CANCELED",
+              "REFUNDED"
+            ]
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "planCode",
+          "planName",
+          "planNameEn",
+          "term",
+          "days",
+          "listPrice",
+          "discount",
+          "amount",
+          "promoCode",
+          "status",
+          "method",
+          "reference",
+          "note",
+          "reviewNote",
+          "createdAt",
+          "reviewedAt"
+        ]
+      },
+      "PlaceOrder": {
+        "type": "object",
+        "properties": {
+          "planCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "MONTH",
+              "YEAR",
+              "CUSTOM"
+            ]
+          },
+          "promoCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,32}$",
+            "description": "Case does not matter"
+          },
+          "methodId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Required unless the amount is 0"
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "The number or name the money was sent from"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "expectedAmount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "What the person saw; a different price now is refused"
+          }
+        },
+        "required": [
+          "planCode",
+          "term",
+          "expectedAmount"
+        ]
+      },
+      "RedeemCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,32}$",
+            "description": "Case does not matter"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "AvailableOffer": {
+        "type": "object",
+        "properties": {
+          "offer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "message": {
+                "type": "string"
+              },
+              "planName": {
+                "type": "string"
+              },
+              "planNameEn": {
+                "type": "string"
+              },
+              "days": {
+                "type": "integer"
+              },
+              "endsAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "message",
+              "planName",
+              "planNameEn",
+              "days",
+              "endsAt"
+            ]
+          }
+        },
+        "required": [
+          "offer"
+        ]
+      },
       "LaunchStatus": {
         "type": "object",
         "properties": {
@@ -10963,11 +11565,16 @@
           "founderOffer": {
             "type": "boolean",
             "description": "Whether founding-member places are still open"
+          },
+          "stocks": {
+            "type": "boolean",
+            "description": "False while stocks are shown as coming soon"
           }
         },
         "required": [
           "waitlist",
-          "founderOffer"
+          "founderOffer",
+          "stocks"
         ]
       },
       "PublicVisit": {
@@ -11197,6 +11804,2772 @@
           "source"
         ]
       },
+      "AdminPlans": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]{2,32}$",
+                  "description": "FREE and PREMIUM are built in; the admin adds the rest"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "descriptionEn": {
+                  "type": "string"
+                },
+                "monthlyPrice": {
+                  "type": "integer",
+                  "description": "Piastres; 0 on a paid plan means not sold monthly"
+                },
+                "yearlyPrice": {
+                  "type": "integer",
+                  "description": "Piastres; 0 on a paid plan means not sold yearly"
+                },
+                "customDays": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Length of the fixed-length option"
+                },
+                "customPrice": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Piastres for the fixed-length option"
+                },
+                "highlighted": {
+                  "type": "boolean"
+                },
+                "limits": {
+                  "$ref": "#/components/schemas/PlanLimits"
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "sortOrder": {
+                  "type": "integer"
+                },
+                "builtIn": {
+                  "type": "boolean",
+                  "description": "FREE and PREMIUM: never deleted"
+                },
+                "subscribers": {
+                  "type": "integer"
+                },
+                "deletable": {
+                  "type": "boolean",
+                  "description": "False when deleting would only archive it"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "nameEn",
+                "description",
+                "descriptionEn",
+                "monthlyPrice",
+                "yearlyPrice",
+                "customDays",
+                "customPrice",
+                "highlighted",
+                "limits",
+                "active",
+                "sortOrder",
+                "builtIn",
+                "subscribers",
+                "deletable"
+              ]
+            }
+          }
+        },
+        "required": [
+          "plans"
+        ]
+      },
+      "CreateSubscriptionPlan": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "descriptionEn": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "monthlyPrice": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Piastres"
+          },
+          "yearlyPrice": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Piastres"
+          },
+          "customDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3660,
+            "default": null
+          },
+          "customPrice": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 100000000,
+            "default": null,
+            "description": "Piastres"
+          },
+          "highlighted": {
+            "type": "boolean",
+            "default": false
+          },
+          "active": {
+            "type": "boolean",
+            "default": false,
+            "description": "New plans start hidden"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlanLimits"
+          }
+        },
+        "required": [
+          "name",
+          "nameEn",
+          "monthlyPrice",
+          "yearlyPrice",
+          "limits"
+        ]
+      },
+      "UpdateSubscriptionPlan": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "descriptionEn": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "monthlyPrice": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Piastres"
+          },
+          "yearlyPrice": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Piastres"
+          },
+          "customDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "customPrice": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "Piastres"
+          },
+          "highlighted": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlanLimits"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        }
+      },
+      "PlanRemoved": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "deleted",
+              "archived"
+            ]
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "AdminBillingMethods": {
+        "type": "object",
+        "properties": {
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "account": {
+                  "type": "string"
+                },
+                "instructions": {
+                  "type": "string"
+                },
+                "active": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "account",
+                "instructions",
+                "active"
+              ]
+            }
+          }
+        },
+        "required": [
+          "methods"
+        ]
+      },
+      "SaveBillingMethods": {
+        "type": "object",
+        "properties": {
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "account": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "The number or handle people send the money to"
+                },
+                "instructions": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "default": ""
+                },
+                "active": {
+                  "type": "boolean",
+                  "default": true
+                }
+              },
+              "required": [
+                "name",
+                "account"
+              ]
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "methods"
+        ]
+      },
+      "AdminOrders": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrder"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "PENDING": {
+                "type": "integer"
+              },
+              "APPROVED": {
+                "type": "integer"
+              },
+              "REJECTED": {
+                "type": "integer"
+              },
+              "CANCELED": {
+                "type": "integer"
+              },
+              "REFUNDED": {
+                "type": "integer"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "counts",
+          "meta"
+        ]
+      },
+      "AdminOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "planNameEn": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "MONTH",
+              "YEAR",
+              "CUSTOM"
+            ]
+          },
+          "days": {
+            "type": "integer"
+          },
+          "listPrice": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "CANCELED",
+              "REFUNDED"
+            ]
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
+          },
+          "refundedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "user": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "phone",
+              "email"
+            ],
+            "description": "Null once the account is deleted"
+          },
+          "reviewer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "referenceReused": {
+            "type": "boolean",
+            "description": "Another account sent the same payment reference"
+          }
+        },
+        "required": [
+          "id",
+          "planCode",
+          "planName",
+          "planNameEn",
+          "term",
+          "days",
+          "listPrice",
+          "discount",
+          "amount",
+          "promoCode",
+          "status",
+          "method",
+          "reference",
+          "note",
+          "reviewNote",
+          "createdAt",
+          "reviewedAt",
+          "source",
+          "refundedAt",
+          "user",
+          "reviewer",
+          "referenceReused"
+        ]
+      },
+      "CustomCharge": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Made by the form, so sending it twice makes one charge"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Piastres received; 0 for a gift"
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "planCode",
+          "days",
+          "amount"
+        ]
+      },
+      "ApproveOrder": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Piastres"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "RejectOrder": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "Shown to the person"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RefundOrder": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "endSubscription": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reason",
+          "endSubscription"
+        ]
+      },
+      "PromoCodes": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "DISCOUNT_PERCENT",
+                    "DISCOUNT_AMOUNT",
+                    "SIGNUP_GIFT"
+                  ]
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000000,
+                  "description": "Percent, piastres, or 0 for a gift"
+                },
+                "planCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[A-Z0-9_]{2,32}$",
+                  "description": "FREE and PREMIUM are built in; the admin adds the rest"
+                },
+                "days": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 3660
+                },
+                "startsAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "endsAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "maxUses": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200
+                },
+                "uses": {
+                  "type": "integer"
+                },
+                "discounted": {
+                  "type": "integer",
+                  "description": "Piastres taken off approved orders"
+                },
+                "deletable": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "kind",
+                "value",
+                "planCode",
+                "days",
+                "startsAt",
+                "endsAt",
+                "maxUses",
+                "active",
+                "note",
+                "uses",
+                "discounted",
+                "deletable",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "codes"
+        ]
+      },
+      "CreatePromoCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,32}$",
+            "description": "Case does not matter"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "DISCOUNT_PERCENT",
+              "DISCOUNT_AMOUNT",
+              "SIGNUP_GIFT"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "default": 0,
+            "description": "Percent, piastres, or 0 for a gift"
+          },
+          "planCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "default": null,
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3660,
+            "default": null
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "default": null
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "default": null
+          },
+          "maxUses": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 1000000,
+            "default": null
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "default": null
+          }
+        },
+        "required": [
+          "code",
+          "kind"
+        ]
+      },
+      "UpdatePromoCode": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Percent, piastres, or 0 for a gift"
+          },
+          "planCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "maxUses": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          }
+        }
+      },
+      "Offers": {
+        "type": "object",
+        "properties": {
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "What the person reads"
+                },
+                "audience": {
+                  "type": "string",
+                  "enum": [
+                    "NEW_ACCOUNTS",
+                    "NEVER_RECORDED",
+                    "NEW_OR_NEVER",
+                    "FOUNDERS",
+                    "ALL_FREE"
+                  ]
+                },
+                "planCode": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]{2,32}$",
+                  "description": "FREE and PREMIUM are built in; the admin adds the rest"
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3660
+                },
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "claims": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "message",
+                "audience",
+                "planCode",
+                "days",
+                "startsAt",
+                "endsAt",
+                "active",
+                "claims",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "offers"
+        ]
+      },
+      "CreateOffer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What the person reads"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "NEW_ACCOUNTS",
+              "NEVER_RECORDED",
+              "NEW_OR_NEVER",
+              "FOUNDERS",
+              "ALL_FREE"
+            ]
+          },
+          "planCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "message",
+          "audience",
+          "planCode",
+          "days",
+          "startsAt",
+          "endsAt",
+          "active"
+        ]
+      },
+      "UpdateOffer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What the person reads"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "NEW_ACCOUNTS",
+              "NEVER_RECORDED",
+              "NEW_OR_NEVER",
+              "FOUNDERS",
+              "ALL_FREE"
+            ]
+          },
+          "planCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LedgerList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntry"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
+      "LedgerEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "EXPENSE",
+              "AD_SPEND",
+              "DISTRIBUTION"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partner": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "utmSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "utmCampaign": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "impressions": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "clicks": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "amount",
+          "day",
+          "category",
+          "partner",
+          "utmSource",
+          "utmCampaign",
+          "impressions",
+          "clicks",
+          "note",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateLedgerEntry": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "EXPENSE",
+              "AD_SPEND",
+              "DISTRIBUTION"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "partner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "utmSource": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "utmCampaign": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "impressions": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "clicks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "kind",
+          "amount",
+          "day"
+        ]
+      },
+      "UpdateLedgerEntry": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "EXPENSE",
+              "AD_SPEND",
+              "DISTRIBUTION"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "partner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "utmSource": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "utmCampaign": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "impressions": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "clicks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          }
+        }
+      },
+      "FinanceReport": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "revenue": {
+            "type": "integer"
+          },
+          "refunds": {
+            "type": "integer"
+          },
+          "expenses": {
+            "type": "integer"
+          },
+          "adSpend": {
+            "type": "integer"
+          },
+          "distributed": {
+            "type": "integer"
+          },
+          "net": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer",
+            "description": "All-time net after all distributions"
+          },
+          "revenueByPlan": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "planCode": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "planCode",
+                "amount"
+              ]
+            }
+          },
+          "revenueByMethod": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "method",
+                "amount"
+              ]
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "revenue": {
+                  "type": "integer"
+                },
+                "refunds": {
+                  "type": "integer"
+                },
+                "expenses": {
+                  "type": "integer"
+                },
+                "adSpend": {
+                  "type": "integer"
+                },
+                "distributed": {
+                  "type": "integer"
+                },
+                "net": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "revenue",
+                "refunds",
+                "expenses",
+                "adSpend",
+                "distributed",
+                "net"
+              ]
+            }
+          },
+          "seriesUnit": {
+            "type": "string",
+            "enum": [
+              "day",
+              "month"
+            ]
+          }
+        },
+        "required": [
+          "range",
+          "revenue",
+          "refunds",
+          "expenses",
+          "adSpend",
+          "distributed",
+          "net",
+          "available",
+          "revenueByPlan",
+          "revenueByMethod",
+          "series",
+          "seriesUnit"
+        ]
+      },
+      "MarketingReport": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "groupBy": {
+            "type": "string",
+            "enum": [
+              "source",
+              "campaign"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketingRow"
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "visits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "joins": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accounts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "payers": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "newPayers": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "revenue": {
+                "type": "integer"
+              },
+              "spend": {
+                "type": "integer"
+              },
+              "conversion": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Accounts divided by visits; null when visits are zero"
+              },
+              "cac": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Spend divided by new payers; null when there are no new payers"
+              },
+              "roas": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Revenue divided by spend; null when spend is zero"
+              },
+              "ctr": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Clicks divided by impressions; null when there are no impressions"
+              },
+              "cpc": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Spend divided by clicks; null when there are no clicks"
+              },
+              "cpm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Spend per 1,000 impressions; null when there are no impressions"
+              },
+              "impressions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "clicks": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "visits",
+              "joins",
+              "accounts",
+              "payers",
+              "newPayers",
+              "revenue",
+              "spend",
+              "conversion",
+              "cac",
+              "roas",
+              "ctr",
+              "cpc",
+              "cpm",
+              "impressions",
+              "clicks"
+            ]
+          }
+        },
+        "required": [
+          "range",
+          "groupBy",
+          "rows",
+          "totals"
+        ]
+      },
+      "MarketingRow": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "joins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accounts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "payers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "newPayers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revenue": {
+            "type": "integer"
+          },
+          "spend": {
+            "type": "integer"
+          },
+          "conversion": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Accounts divided by visits; null when visits are zero"
+          },
+          "cac": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Spend divided by new payers; null when there are no new payers"
+          },
+          "roas": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Revenue divided by spend; null when spend is zero"
+          },
+          "ctr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Clicks divided by impressions; null when there are no impressions"
+          },
+          "cpc": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Spend divided by clicks; null when there are no clicks"
+          },
+          "cpm": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Spend per 1,000 impressions; null when there are no impressions"
+          },
+          "impressions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "clicks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "campaign": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "visits",
+          "joins",
+          "accounts",
+          "payers",
+          "newPayers",
+          "revenue",
+          "spend",
+          "conversion",
+          "cac",
+          "roas",
+          "ctr",
+          "cpc",
+          "cpm",
+          "impressions",
+          "clicks",
+          "source",
+          "campaign"
+        ]
+      },
+      "AnalyticsReport": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "previous": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "kpis": {
+            "type": "object",
+            "properties": {
+              "newAccounts": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "previous"
+                ]
+              },
+              "recordedAccounts": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "previous"
+                ]
+              },
+              "paidAccounts": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "previous"
+                ]
+              },
+              "activationRate": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "previous": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "previous"
+                ]
+              }
+            },
+            "required": [
+              "newAccounts",
+              "recordedAccounts",
+              "paidAccounts",
+              "activationRate"
+            ]
+          },
+          "funnel": {
+            "type": "object",
+            "properties": {
+              "created": {
+                "type": "integer"
+              },
+              "finishedSetup": {
+                "type": "integer"
+              },
+              "addedAccount": {
+                "type": "integer"
+              },
+              "recorded": {
+                "type": "integer"
+              },
+              "recordedOn3Days": {
+                "type": "integer"
+              },
+              "paid": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "created",
+              "finishedSetup",
+              "addedAccount",
+              "recorded",
+              "recordedOn3Days",
+              "paid"
+            ]
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "signups": {
+                  "type": "integer"
+                },
+                "recorders": {
+                  "type": "integer"
+                },
+                "transactions": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "signups",
+                "recorders",
+                "transactions"
+              ]
+            }
+          },
+          "governorates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "governorate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "users": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "governorate",
+                "users"
+              ]
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "users": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "source",
+                "users"
+              ]
+            }
+          },
+          "clients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "client": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "users": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "client",
+                "users"
+              ]
+            }
+          },
+          "orders": {
+            "type": "object",
+            "properties": {
+              "PENDING": {
+                "type": "integer"
+              },
+              "APPROVED": {
+                "type": "integer"
+              },
+              "REJECTED": {
+                "type": "integer"
+              },
+              "CANCELED": {
+                "type": "integer"
+              },
+              "REFUNDED": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "CANCELED",
+              "REFUNDED"
+            ]
+          }
+        },
+        "required": [
+          "range",
+          "previous",
+          "kpis",
+          "funnel",
+          "daily",
+          "governorates",
+          "sources",
+          "clients",
+          "orders"
+        ]
+      },
+      "BlockList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockEntry"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
+      "BlockEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "EMAIL",
+              "IP"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "creatorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "value",
+          "reason",
+          "createdAt",
+          "expiresAt",
+          "creatorName"
+        ]
+      },
+      "CreateBlockResponse": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/BlockEntry"
+          },
+          "suspendedUser": {
+            "$ref": "#/components/schemas/SuspendedUser"
+          }
+        },
+        "required": [
+          "entry",
+          "suspendedUser"
+        ]
+      },
+      "SuspendedUser": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUSPENDED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "email",
+          "status"
+        ]
+      },
+      "CreateBlock": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "EMAIL",
+              "IP"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "reason"
+        ]
+      },
+      "UnblockResponse": {
+        "type": "object",
+        "properties": {
+          "accountStillSuspended": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accountStillSuspended"
+        ]
+      },
+      "BlockUserResponse": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockEntry"
+            }
+          },
+          "suspendedUser": {
+            "$ref": "#/components/schemas/SuspendedUser"
+          }
+        },
+        "required": [
+          "entries",
+          "suspendedUser"
+        ]
+      },
+      "BlockUser": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "includeIp": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reason",
+          "includeIp"
+        ]
+      },
+      "BroadcastPreview": {
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "recipients"
+        ]
+      },
+      "BroadcastPreviewInput": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "ALL"
+                ]
+              }
+            },
+            "required": [
+              "audience"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "FREE"
+                ]
+              }
+            },
+            "required": [
+              "audience"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "PAID"
+                ]
+              }
+            },
+            "required": [
+              "audience"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "GOVERNORATE"
+                ]
+              },
+              "governorate": {
+                "type": "string",
+                "enum": [
+                  "cairo",
+                  "giza",
+                  "alexandria",
+                  "qalyubia",
+                  "dakahlia",
+                  "sharqia",
+                  "gharbia",
+                  "monufia",
+                  "beheira",
+                  "kafr_el_sheikh",
+                  "damietta",
+                  "port_said",
+                  "ismailia",
+                  "suez",
+                  "fayoum",
+                  "beni_suef",
+                  "minya",
+                  "asyut",
+                  "sohag",
+                  "qena",
+                  "luxor",
+                  "aswan",
+                  "red_sea",
+                  "new_valley",
+                  "matrouh",
+                  "north_sinai",
+                  "south_sinai"
+                ]
+              }
+            },
+            "required": [
+              "audience",
+              "governorate"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "SELECTED"
+                ]
+              },
+              "userIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minItems": 1,
+                "maxItems": 500
+              }
+            },
+            "required": [
+              "audience",
+              "userIds"
+            ]
+          }
+        ]
+      },
+      "Broadcast": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "FREE",
+              "PAID",
+              "GOVERNORATE",
+              "SELECTED"
+            ]
+          },
+          "governorate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sentCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "readCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "link",
+          "audience",
+          "governorate",
+          "createdAt",
+          "sentCount",
+          "readCount"
+        ]
+      },
+      "CreateBroadcast": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200,
+                "default": null
+              },
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "ALL"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "body",
+              "audience"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200,
+                "default": null
+              },
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "FREE"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "body",
+              "audience"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200,
+                "default": null
+              },
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "PAID"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "body",
+              "audience"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200,
+                "default": null
+              },
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "GOVERNORATE"
+                ]
+              },
+              "governorate": {
+                "type": "string",
+                "enum": [
+                  "cairo",
+                  "giza",
+                  "alexandria",
+                  "qalyubia",
+                  "dakahlia",
+                  "sharqia",
+                  "gharbia",
+                  "monufia",
+                  "beheira",
+                  "kafr_el_sheikh",
+                  "damietta",
+                  "port_said",
+                  "ismailia",
+                  "suez",
+                  "fayoum",
+                  "beni_suef",
+                  "minya",
+                  "asyut",
+                  "sohag",
+                  "qena",
+                  "luxor",
+                  "aswan",
+                  "red_sea",
+                  "new_valley",
+                  "matrouh",
+                  "north_sinai",
+                  "south_sinai"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "body",
+              "audience",
+              "governorate"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200,
+                "default": null
+              },
+              "audience": {
+                "type": "string",
+                "enum": [
+                  "SELECTED"
+                ]
+              },
+              "userIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minItems": 1,
+                "maxItems": 500
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "body",
+              "audience",
+              "userIds"
+            ]
+          }
+        ]
+      },
+      "BroadcastList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Broadcast"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
       "AdminOverview": {
         "type": "object",
         "properties": {
@@ -11252,23 +14625,32 @@
             ]
           },
           "plans": {
-            "type": "object",
-            "properties": {
-              "FREE": {
-                "type": "integer"
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]{2,32}$",
+                  "description": "FREE and PREMIUM are built in; the admin adds the rest"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
               },
-              "PREMIUM": {
-                "type": "integer"
-              },
-              "FAMILY": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "FREE",
-              "PREMIUM",
-              "FAMILY"
-            ]
+              "required": [
+                "code",
+                "name",
+                "nameEn",
+                "count"
+              ]
+            }
           },
           "trialing": {
             "type": "integer"
@@ -11379,6 +14761,12 @@
               "null"
             ]
           },
+          "governorate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "locale": {
             "type": "string"
           },
@@ -11409,11 +14797,8 @@
           },
           "planCode": {
             "type": "string",
-            "enum": [
-              "FREE",
-              "PREMIUM",
-              "FAMILY"
-            ]
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
           },
           "lastSeenAt": {
             "type": [
@@ -11421,6 +14806,12 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "utmSource": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -11432,6 +14823,7 @@
           "currency",
           "currencyRevision",
           "salaryDay",
+          "governorate",
           "locale",
           "theme",
           "onboarded",
@@ -11439,7 +14831,8 @@
           "createdAt",
           "status",
           "planCode",
-          "lastSeenAt"
+          "lastSeenAt",
+          "utmSource"
         ]
       },
       "AdminUserDetail": {
@@ -11462,11 +14855,8 @@
                 },
                 "planCode": {
                   "type": "string",
-                  "enum": [
-                    "FREE",
-                    "PREMIUM",
-                    "FAMILY"
-                  ]
+                  "pattern": "^[A-Z0-9_]{2,32}$",
+                  "description": "FREE and PREMIUM are built in; the admin adds the rest"
                 },
                 "status": {
                   "type": "string"
@@ -11495,6 +14885,373 @@
           },
           "activeSessions": {
             "type": "integer"
+          },
+          "attribution": {
+            "type": "object",
+            "properties": {
+              "governorate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "utmSource": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "utmMedium": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "utmCampaign": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "utmContent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "referrer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "signupClient": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "governorate",
+              "utmSource",
+              "utmMedium",
+              "utmCampaign",
+              "utmContent",
+              "referrer",
+              "signupClient"
+            ]
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "phoneVerified": {
+            "type": "boolean"
+          },
+          "totalPaid": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "planCode": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]{2,32}$",
+                  "description": "FREE and PREMIUM are built in; the admin adds the rest"
+                },
+                "term": {
+                  "type": "string",
+                  "enum": [
+                    "MONTH",
+                    "YEAR",
+                    "CUSTOM"
+                  ]
+                },
+                "days": {
+                  "type": "integer"
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "APPROVED",
+                    "REJECTED",
+                    "CANCELED",
+                    "REFUNDED"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "USER",
+                    "ADMIN"
+                  ]
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "reviewedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "planCode",
+                "term",
+                "days",
+                "amount",
+                "status",
+                "source",
+                "method",
+                "createdAt",
+                "reviewedAt"
+              ]
+            }
+          },
+          "redemptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "DISCOUNT_PERCENT",
+                    "DISCOUNT_AMOUNT",
+                    "SIGNUP_GIFT"
+                  ]
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "code",
+                "kind",
+                "date"
+              ]
+            }
+          },
+          "offerClaims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "name",
+                "date"
+              ]
+            }
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "userAgent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lastUsedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "lastAuthenticatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "revoked": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "userAgent",
+                "ip",
+                "lastUsedAt",
+                "lastAuthenticatedAt",
+                "expiresAt",
+                "revoked",
+                "createdAt"
+              ]
+            }
+          },
+          "waitlist": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "position": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "email": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "governorate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "utmSource": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "utmMedium": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "utmCampaign": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "utmContent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "position",
+              "name",
+              "phone",
+              "email",
+              "governorate",
+              "source",
+              "utmSource",
+              "utmMedium",
+              "utmCampaign",
+              "utmContent",
+              "createdAt"
+            ]
+          },
+          "activity": {
+            "type": "object",
+            "properties": {
+              "accounts": {
+                "type": "integer"
+              },
+              "transactions": {
+                "type": "integer"
+              },
+              "budgets": {
+                "type": "integer"
+              },
+              "goals": {
+                "type": "integer"
+              },
+              "debts": {
+                "type": "integer"
+              },
+              "recurring": {
+                "type": "integer"
+              },
+              "holdings": {
+                "type": "integer"
+              },
+              "lastRecordedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "accounts",
+              "transactions",
+              "budgets",
+              "goals",
+              "debts",
+              "recurring",
+              "holdings",
+              "lastRecordedAt"
+            ]
           },
           "finance": {
             "type": "object",
@@ -11547,6 +15304,16 @@
           "subscription",
           "history",
           "activeSessions",
+          "attribution",
+          "emailVerified",
+          "phoneVerified",
+          "totalPaid",
+          "orders",
+          "redemptions",
+          "offerClaims",
+          "sessions",
+          "waitlist",
+          "activity",
           "finance",
           "audit"
         ]
@@ -11615,16 +15382,673 @@
           "createdAt"
         ]
       },
+      "AdminUserFinance": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "institution": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "last4": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "balance": {
+                  "type": "integer"
+                },
+                "openingBalance": {
+                  "type": "integer"
+                },
+                "creditLimit": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "statementDay": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "dueDay": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "minPaymentPercent": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "excludeFromTotal": {
+                  "type": "boolean"
+                },
+                "linkedAccountId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "archived": {
+                  "type": "boolean"
+                },
+                "sortOrder": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "institution",
+                "last4",
+                "currency",
+                "balance",
+                "openingBalance",
+                "creditLimit",
+                "statementDay",
+                "dueDay",
+                "minPaymentPercent",
+                "excludeFromTotal",
+                "linkedAccountId",
+                "archived",
+                "sortOrder",
+                "createdAt"
+              ]
+            }
+          },
+          "budgets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "WEEKLY",
+                    "MONTHLY"
+                  ]
+                },
+                "alertPercent": {
+                  "type": "integer"
+                },
+                "archived": {
+                  "type": "boolean"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "amount",
+                "period",
+                "alertPercent",
+                "archived",
+                "categories"
+              ]
+            }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "targetAmount": {
+                  "type": "integer"
+                },
+                "monthlyContribution": {
+                  "type": "integer"
+                },
+                "deadline": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "priority": {
+                  "type": "boolean"
+                },
+                "completedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "archived": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "targetAmount",
+                "monthlyContribution",
+                "deadline",
+                "priority",
+                "completedAt",
+                "archived"
+              ]
+            }
+          },
+          "debts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "LENT",
+                    "BORROWED"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "paid": {
+                  "type": "integer"
+                },
+                "remaining": {
+                  "type": "integer"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "occurredAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "dueAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "accountId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "person": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "direction",
+                "title",
+                "amount",
+                "paid",
+                "remaining",
+                "currency",
+                "occurredAt",
+                "dueAt",
+                "accountId",
+                "person"
+              ]
+            }
+          },
+          "recurring": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "BILL",
+                    "SUBSCRIPTION",
+                    "INSTALLMENT"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "accountId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "categoryId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "frequency": {
+                  "type": "string",
+                  "enum": [
+                    "WEEKLY",
+                    "MONTHLY",
+                    "QUARTERLY",
+                    "YEARLY"
+                  ]
+                },
+                "nextDueDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "totalInstallments": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "archived": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "amount",
+                "currency",
+                "accountId",
+                "categoryId",
+                "frequency",
+                "nextDueDate",
+                "totalInstallments",
+                "archived"
+              ]
+            }
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "symbol": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantity": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "costBasis": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "manualValue": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "principal": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "annualRateBp": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "startDate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "endDate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "payoutFrequency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "platform": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "yieldHandling": {
+                  "type": "string",
+                  "enum": [
+                    "MANUAL",
+                    "PAYOUT",
+                    "COMPOUND"
+                  ]
+                },
+                "payoutAccountId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "closedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "symbol",
+                "quantity",
+                "costBasis",
+                "manualValue",
+                "principal",
+                "annualRateBp",
+                "startDate",
+                "endDate",
+                "payoutFrequency",
+                "platform",
+                "yieldHandling",
+                "payoutAccountId",
+                "closedAt",
+                "createdAt"
+              ]
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "EXPENSE",
+                    "INCOME",
+                    "TRANSFER",
+                    "REFUND",
+                    "ADJUSTMENT",
+                    "DEBT_OUT",
+                    "DEBT_IN"
+                  ]
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "fee": {
+                  "type": "integer"
+                },
+                "toAmount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "account": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "currency"
+                  ]
+                },
+                "toAccount": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "kind",
+                    "currency"
+                  ]
+                },
+                "category": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "occurredAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "amount",
+                "fee",
+                "toAmount",
+                "account",
+                "toAccount",
+                "category",
+                "title",
+                "note",
+                "occurredAt",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "accounts",
+          "budgets",
+          "goals",
+          "debts",
+          "recurring",
+          "holdings",
+          "transactions"
+        ]
+      },
       "GrantSubscription": {
         "type": "object",
         "properties": {
           "planCode": {
             "type": "string",
-            "enum": [
-              "FREE",
-              "PREMIUM",
-              "FAMILY"
-            ]
+            "pattern": "^[A-Z0-9_]{2,32}$",
+            "description": "FREE and PREMIUM are built in; the admin adds the rest"
           },
           "interval": {
             "type": [
@@ -12238,26 +16662,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "phone": {
-                    "type": "string",
-                    "minLength": 6,
-                    "maxLength": 20
-                  },
-                  "code": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
-                  },
-                  "totp": {
-                    "type": "string",
-                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
-                  }
-                },
-                "required": [
-                  "phone",
-                  "code"
-                ]
+                "$ref": "#/components/schemas/VerifyPhone"
               }
             }
           }
@@ -12298,20 +16703,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "idToken": {
-                    "type": "string",
-                    "minLength": 20
-                  },
-                  "totp": {
-                    "type": "string",
-                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
-                  }
-                },
-                "required": [
-                  "idToken"
-                ]
+                "$ref": "#/components/schemas/GoogleSignIn"
               }
             }
           }
@@ -12415,26 +16807,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string",
-                    "maxLength": 254,
-                    "format": "email"
-                  },
-                  "code": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
-                  },
-                  "totp": {
-                    "type": "string",
-                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
-                  }
-                },
-                "required": [
-                  "email",
-                  "code"
-                ]
+                "$ref": "#/components/schemas/VerifyEmail"
               }
             }
           }
@@ -12536,27 +16909,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "phone": {
-                    "type": "string",
-                    "minLength": 6,
-                    "maxLength": 20
-                  },
-                  "email": {
-                    "type": "string"
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 10,
-                    "maxLength": 128
-                  }
-                },
-                "required": [
-                  "phone",
-                  "email",
-                  "password"
-                ]
+                "$ref": "#/components/schemas/PasswordRegister"
               }
             }
           }
@@ -12700,26 +17053,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string",
-                    "maxLength": 254,
-                    "format": "email"
-                  },
-                  "code": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
-                  },
-                  "totp": {
-                    "type": "string",
-                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
-                  }
-                },
-                "required": [
-                  "email",
-                  "code"
-                ]
+                "$ref": "#/components/schemas/VerifyEmail"
               }
             }
           }
@@ -12757,26 +17091,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "phone": {
-                    "type": "string",
-                    "minLength": 6,
-                    "maxLength": 20
-                  },
-                  "code": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
-                  },
-                  "totp": {
-                    "type": "string",
-                    "pattern": "^(?:\\d{6}|[a-fA-F0-9]{16})$"
-                  }
-                },
-                "required": [
-                  "phone",
-                  "code"
-                ]
+                "$ref": "#/components/schemas/VerifyPhone"
               }
             }
           }
@@ -22490,6 +26805,341 @@
         }
       }
     },
+    "/v1/billing/methods": {
+      "get": {
+        "operationId": "getBillingMethods",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Where to send the money for a plan",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingMethods"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/quote": {
+      "post": {
+        "operationId": "postBillingQuote",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "What a plan costs, with a discount code if there is one",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/orders": {
+      "get": {
+        "operationId": "getBillingOrders",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "My subscription requests, newest first",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOrders"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postBillingOrders",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Ask for a plan after sending the money; an admin confirms it",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOrder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/orders/{id}/cancel": {
+      "post": {
+        "operationId": "postBillingOrdersByIdCancel",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Withdraw a request that is still waiting",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOrders"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/redeem": {
+      "post": {
+        "operationId": "postBillingRedeem",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Use a sign-up gift code",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemCode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/offer": {
+      "get": {
+        "operationId": "getBillingOffer",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "The free period this person may take now, if any",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailableOffer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/offer/{id}/claim": {
+      "post": {
+        "operationId": "postBillingOfferByIdClaim",
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Take the offered free period",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/public/launch": {
       "get": {
         "operationId": "getPublicLaunch",
@@ -22694,6 +27344,1723 @@
         }
       }
     },
+    "/v1/admin/plans": {
+      "get": {
+        "operationId": "getAdminPlans",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Every plan, with who is on it",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlans"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAdminPlans",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Add a plan",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubscriptionPlan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlans"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/plans/{code}": {
+      "patch": {
+        "operationId": "patchAdminPlansByCode",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Change a plan",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]{2,32}$",
+              "description": "FREE and PREMIUM are built in; the admin adds the rest"
+            },
+            "required": true,
+            "description": "FREE and PREMIUM are built in; the admin adds the rest",
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubscriptionPlan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlans"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAdminPlansByCode",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete a plan, or hide it if someone used it",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]{2,32}$",
+              "description": "FREE and PREMIUM are built in; the admin adds the rest"
+            },
+            "required": true,
+            "description": "FREE and PREMIUM are built in; the admin adds the rest",
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRemoved"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/payment-methods": {
+      "get": {
+        "operationId": "getAdminPaymentMethods",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "How people can pay",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBillingMethods"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putAdminPaymentMethods",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Replace the payment methods",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBillingMethods"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBillingMethods"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/orders": {
+      "get": {
+        "operationId": "getAdminOrders",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Subscription requests, newest first",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "CANCELED",
+                "REFUNDED"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrders"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAdminOrders",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Charge or gift a plan to one person",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomCharge"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/orders/{id}/approve": {
+      "post": {
+        "operationId": "postAdminOrdersByIdApprove",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "The money arrived: start the plan",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/orders/{id}/reject": {
+      "post": {
+        "operationId": "postAdminOrdersByIdReject",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Refuse a request with a reason",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/orders/{id}/refund": {
+      "post": {
+        "operationId": "postAdminOrdersByIdRefund",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Record that the money was sent back",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/promo-codes": {
+      "get": {
+        "operationId": "getAdminPromoCodes",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Discount and sign-up codes",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoCodes"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAdminPromoCodes",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Add a code",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePromoCode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoCodes"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/promo-codes/{id}": {
+      "patch": {
+        "operationId": "patchAdminPromoCodesById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Change a code",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePromoCode"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoCodes"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAdminPromoCodesById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete a code nobody used",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoCodes"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/offers": {
+      "get": {
+        "operationId": "getAdminOffers",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Free-period offers",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offers"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAdminOffers",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Add an offer",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offers"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/offers/{id}": {
+      "patch": {
+        "operationId": "patchAdminOffersById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Change an offer",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offers"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAdminOffersById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete an offer nobody took",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offers"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/ledger": {
+      "get": {
+        "operationId": "getAdminLedger",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Page through business ledger entries",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EXPENSE",
+                "AD_SPEND",
+                "DISTRIBUTION"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAdminLedger",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Record a business ledger entry",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLedgerEntry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/ledger/{id}": {
+      "patch": {
+        "operationId": "patchAdminLedgerById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Edit a business ledger entry",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLedgerEntry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAdminLedgerById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete a business ledger entry",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/finance": {
+      "get": {
+        "operationId": "getAdminFinance",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Summarize revenue, costs and distributions",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/marketing": {
+      "get": {
+        "operationId": "getAdminMarketing",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Compare campaign visits, joins, accounts and paid orders",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "source",
+                "campaign"
+              ],
+              "default": "source"
+            },
+            "required": false,
+            "name": "groupBy",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketingReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/analytics": {
+      "get": {
+        "operationId": "getAdminAnalytics",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Compare account activation and recording activity by period",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/blocks": {
+      "get": {
+        "operationId": "getAdminBlocks",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Search and page through blocked sign-in details and addresses",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PHONE",
+                "EMAIL",
+                "IP"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postAdminBlocks",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Block a phone, email or public IP address",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBlock"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBlockResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/blocks/{id}": {
+      "delete": {
+        "operationId": "deleteAdminBlocksById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Remove a block entry without reactivating a suspended account",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnblockResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/users/{id}/block": {
+      "post": {
+        "operationId": "postAdminUsersByIdBlock",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Block a user’s phone, email and optionally their last address",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockUser"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockUserResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/broadcasts/preview": {
+      "post": {
+        "operationId": "postAdminBroadcastsPreview",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Preview how many active non-demo users match a broadcast audience",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BroadcastPreviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/broadcasts": {
+      "post": {
+        "operationId": "postAdminBroadcasts",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Send an in-app notification to an audience",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBroadcast"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Broadcast"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getAdminBroadcasts",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List broadcasts with sent and read counts",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BroadcastList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/overview": {
       "get": {
         "operationId": "getAdminOverview",
@@ -22788,14 +29155,77 @@
           {
             "schema": {
               "type": "string",
+              "pattern": "^[A-Z0-9_]{2,32}$",
+              "description": "FREE and PREMIUM are built in; the admin adds the rest"
+            },
+            "required": false,
+            "description": "FREE and PREMIUM are built in; the admin adds the rest",
+            "name": "plan",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "enum": [
-                "FREE",
-                "PREMIUM",
-                "FAMILY"
+                "cairo",
+                "giza",
+                "alexandria",
+                "qalyubia",
+                "dakahlia",
+                "sharqia",
+                "gharbia",
+                "monufia",
+                "beheira",
+                "kafr_el_sheikh",
+                "damietta",
+                "port_said",
+                "ismailia",
+                "suez",
+                "fayoum",
+                "beni_suef",
+                "minya",
+                "asyut",
+                "sohag",
+                "qena",
+                "luxor",
+                "aswan",
+                "red_sea",
+                "new_valley",
+                "matrouh",
+                "north_sinai",
+                "south_sinai"
               ]
             },
             "required": false,
-            "name": "plan",
+            "name": "governorate",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "source",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
             "in": "query"
           }
         ],
@@ -22923,6 +29353,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/users/{id}/finance": {
+      "get": {
+        "operationId": "getAdminUsersByIdFinance",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Read one user’s financial records and account balances",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserFinance"
                 }
               }
             }
@@ -23263,90 +29740,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvestmentType"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/admin/plans/{code}": {
-      "patch": {
-        "operationId": "patchAdminPlansByCode",
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Change plan prices or limits",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "FREE",
-                "PREMIUM",
-                "FAMILY"
-              ]
-            },
-            "required": true,
-            "name": "code",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "monthlyPrice": {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  "yearlyPrice": {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  "limits": {
-                    "$ref": "#/components/schemas/PlanLimits"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "plans": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Plan"
-                      }
-                    }
-                  },
-                  "required": [
-                    "plans"
-                  ]
                 }
               }
             }

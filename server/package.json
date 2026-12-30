@@ -13,7 +13,7 @@
     "db:generate": "prisma generate",
     "networth:snapshot": "tsx --env-file-if-exists=.env scripts/snapshot-networth.ts",
     "prices:refresh": "tsx --env-file-if-exists=.env scripts/refresh-prices.ts",
-    "holdings:settle":"tsx --env-file-if-exists=.env scripts/settle-payouts.ts",
+    "holdings:settle": "tsx --env-file-if-exists=.env scripts/settle-payouts.ts",
     "telegram:webhook": "tsx --env-file-if-exists=.env scripts/telegram-webhook.ts",
     "telegram:daily": "tsx --env-file-if-exists=.env scripts/telegram-daily.ts",
     "push:worker": "tsx --env-file-if-exists=.env scripts/push-worker.ts",
@@ -48,7 +48,7 @@
     "read-excel-file": "^9.3.29",
     "saxes": "^6.0.0",
     "web-push": "^4.0.0",
-    "wiqa": "^0.2.0",
+    "wiqa": "^0.6.1",
     "yauzl": "^3.4.0",
     "zod": "^4.6.7"
   },

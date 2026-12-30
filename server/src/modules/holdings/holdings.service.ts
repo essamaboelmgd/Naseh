@@ -338,12 +338,13 @@ function summarize(holdings: PresentedHolding[]) {
 }
 
 interface Dependencies {
+  stocksEnabled: boolean;
   db: Database;
   subscriptions: SubscriptionService;
   prices: PriceBook;
 }
 
-export function createHoldingService({ db, subscriptions, prices }: Dependencies) {
+export function createHoldingService({ db, subscriptions, prices, stocksEnabled }: Dependencies) {
   async function investmentTypes() {
     const types = await db.investmentType.findMany({ orderBy: [{ nameAr: 'asc' }, { id: 'asc' }] });
     return { types };
@@ -699,6 +700,8 @@ export function createHoldingService({ db, subscriptions, prices }: Dependencies
   }
 
   async function create(userId: string, input: CreateInput) {
+    if (input.kind === 'STOCK' && !stocksEnabled)
+      throw new AppError('COMING_SOON', 'Stocks are coming soon');
     if ('boughtAt' in input) assertNotFuture(input.boughtAt, 'boughtAt');
     const data = buildData(userId, input);
     if (typeof data.costBasis === 'bigint') assertSupportedCost(data.costBasis);

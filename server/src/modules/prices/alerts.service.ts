@@ -53,7 +53,7 @@ function presentAlert(row: AlertRow, market: Market) {
   };
 }
 
-export function createAlertService(db: Database, prices: PriceBook) {
+export function createAlertService(db: Database, prices: PriceBook, stocksEnabled: boolean) {
   async function owned(userId: string, id: string) {
     const row = await db.priceAlert.findFirst({ where: { id, userId } });
     if (!row) throw new AppError('NOT_FOUND', 'Price alert not found');
@@ -86,6 +86,8 @@ export function createAlertService(db: Database, prices: PriceBook) {
   }
 
   async function create(userId: string, input: CreateInput) {
+    if (input.kind === 'STOCK' && !stocksEnabled)
+      throw new AppError('COMING_SOON', 'Stocks are coming soon');
     const existing = await db.priceAlert.count({ where: { userId } });
     if (existing >= MAX_ALERTS_PER_USER) {
       throw new AppError('CONFLICT', `You can keep up to ${MAX_ALERTS_PER_USER} price alerts`, {

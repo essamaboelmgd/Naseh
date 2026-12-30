@@ -29,12 +29,6 @@ enum IdentityProvider {
   APPLE
 }
 
-enum PlanCode {
-  FREE
-  PREMIUM
-  FAMILY
-}
-
 enum BillingInterval {
   MONTH
   YEAR
@@ -51,74 +45,92 @@ enum SubscriptionSource {
   TRIAL
   ADMIN
   PAYMENT
+  GIFT
 }
 
 model User {
-  id          String     @id @default(uuid()) @db.Uuid
-  phone       String?    @unique
-  email       String?    @unique
+  id                 String          @id @default(uuid()) @db.Uuid
+  phone              String?         @unique
+  email              String?         @unique
   passwordHash       String?
-  phoneVerifiedAt   DateTime?
+  phoneVerifiedAt    DateTime?
   /// Null when the email was typed at sign-up and never proven; it then only names the account for password sign-in.
-  emailVerifiedAt   DateTime?
+  emailVerifiedAt    DateTime?
   totpSecret         String?
   totpEnabledAt      DateTime?
   totpLastStep       BigInt?
   totpRecoveryHashes Json?
   demoExpiresAt      DateTime?
-  name        String?
-  role        Role       @default(USER)
-  status      UserStatus @default(ACTIVE)
-  currency    String     @default("EGP") @db.Char(3)
-  currencyRevision Int  @default(0)
-  salaryDay   Int?       @db.SmallInt
-  locale      String     @default("ar")
-  theme       ThemePreference @default(system)
-  onboardedAt DateTime?
+  name               String?
+  role               Role            @default(USER)
+  status             UserStatus      @default(ACTIVE)
+  currency           String          @default("EGP") @db.Char(3)
+  currencyRevision   Int             @default(0)
+  salaryDay          Int?            @db.SmallInt
+  locale             String          @default("ar")
+  theme              ThemePreference @default(system)
+  onboardedAt        DateTime?
   /// When the user agreed to auto-record bank messages; null means auto-record is off.
-  smsAutoRecordAt DateTime?
-  trialUsedAt DateTime?
-  lastSeenAt  DateTime?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  smsAutoRecordAt    DateTime?
+  trialUsedAt        DateTime?
+  lastSeenAt         DateTime?
+  governorate        String?         @db.VarChar(20)
+  /// Where the account came from, kept from the first visit. Typed by whoever made the link.
+  utmSource          String?         @db.VarChar(100)
+  utmMedium          String?         @db.VarChar(100)
+  utmCampaign        String?         @db.VarChar(100)
+  utmContent         String?         @db.VarChar(100)
+  /// Host only, never the full address.
+  referrer           String?         @db.VarChar(100)
+  signupClient       String?         @db.VarChar(10)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
-  identities        Identity[]
-  sessions          Session[]
-  subscriptions     Subscription[]
-  accounts          Account[]
-  categories        Category[]
-  transactions      Transaction[]
-  captureCandidates CaptureCandidate[]
+  identities         Identity[]
+  sessions           Session[]
+  subscriptions      Subscription[]
+  accounts           Account[]
+  categories         Category[]
+  transactions       Transaction[]
+  captureCandidates  CaptureCandidate[]
   assistantQuestions AssistantQuestion[]
   telegramConnection TelegramConnection?
-  telegramDrafts TelegramDraft[]
-  telegramActions TelegramAction[]
-  budgets           Budget[]
-  recurring         RecurringPayment[]
-  people            Person[]
-  debts             Debt[]
-  splits            SplitBill[]
-  goals             Goal[]
-  planSettings      PlanSettings?
-  healthSnaps       HealthSnapshot[]
-  adminActions      AuditLog[]         @relation("actor")
-  auditEntries      AuditLog[]         @relation("target")
-  holdings          Holding[]
-  priceAlerts       PriceAlert[]
-  priceAlertEvents  PriceAlertEvent[]
-  netWorthSnapshots NetWorthSnapshot[]
-  tasks             Task[]
-  dailyReviews      DailyReview[]
-  notifications     Notification[]
-  familyMembership  FamilyMember?
-  ownedFamily       Family? @relation("familyOwner")
-  pushSubscriptions PushSubscription[]
-  financialRequests FinancialRequest[]
-  syncMutations     SyncMutation[]
-  bankSenders       BankSender[]
-  smsMessages       SmsMessage[]
+  telegramDrafts     TelegramDraft[]
+  telegramActions    TelegramAction[]
+  budgets            Budget[]
+  recurring          RecurringPayment[]
+  people             Person[]
+  debts              Debt[]
+  splits             SplitBill[]
+  goals              Goal[]
+  planSettings       PlanSettings?
+  healthSnaps        HealthSnapshot[]
+  adminActions       AuditLog[]          @relation("actor")
+  auditEntries       AuditLog[]          @relation("target")
+  holdings           Holding[]
+  priceAlerts        PriceAlert[]
+  priceAlertEvents   PriceAlertEvent[]
+  netWorthSnapshots  NetWorthSnapshot[]
+  tasks              Task[]
+  dailyReviews       DailyReview[]
+  notifications      Notification[]
+  familyMembership   FamilyMember?
+  ownedFamily        Family?             @relation("familyOwner")
+  pushSubscriptions  PushSubscription[]
+  financialRequests  FinancialRequest[]
+  syncMutations      SyncMutation[]
+  bankSenders        BankSender[]
+  smsMessages        SmsMessage[]
+  orders             SubscriptionOrder[] @relation("orderUser")
+  reviewedOrders     SubscriptionOrder[] @relation("orderReviewer")
+  promoRedemptions   PromoRedemption[]
+  offerClaims        OfferClaim[]
+  ledgerEntries      LedgerEntry[]
+  blockEntries       BlockEntry[]
+  broadcasts         Broadcast[]
 
   @@index([createdAt])
+  @@index([lastSeenAt])
 }
 
 model SyncMutation {
@@ -139,14 +151,14 @@ enum PushPlatform {
 }
 
 model PushSubscription {
-  id        String         @id @default(uuid()) @db.Uuid
-  userId    String         @db.Uuid
-  platform  PushPlatform   @default(WEB)
-  endpoint  String         @unique @db.VarChar(2048)
-  p256dh    String         @db.VarChar(100)
-  auth      String         @db.VarChar(50)
-  createdAt DateTime       @default(now())
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @db.Uuid
+  platform   PushPlatform   @default(WEB)
+  endpoint   String         @unique @db.VarChar(2048)
+  p256dh     String         @db.VarChar(100)
+  auth       String         @db.VarChar(50)
+  createdAt  DateTime       @default(now())
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   deliveries PushDelivery[]
 
   @@index([userId])
@@ -165,25 +177,25 @@ model PushDelivery {
 }
 
 model Family {
-  id              String         @id @default(uuid()) @db.Uuid
-  ownerId         String         @unique @db.Uuid
-  owner           User           @relation("familyOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  name            String         @db.VarChar(60)
-  budget          BigInt
-  currency        String         @db.Char(3)
-  members         FamilyMember[]
-  invitations     FamilyInvite[]
-  createdAt       DateTime       @default(now())
+  id          String         @id @default(uuid()) @db.Uuid
+  ownerId     String         @unique @db.Uuid
+  owner       User           @relation("familyOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String         @db.VarChar(60)
+  budget      BigInt
+  currency    String         @db.Char(3)
+  members     FamilyMember[]
+  invitations FamilyInvite[]
+  createdAt   DateTime       @default(now())
 }
 
 model FamilyMember {
-  id           String   @id @default(uuid()) @db.Uuid
-  familyId     String   @db.Uuid
-  userId       String   @unique @db.Uuid
-  shareSpending Boolean @default(false)
-  joinedAt     DateTime @default(now())
-  family       Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String   @id @default(uuid()) @db.Uuid
+  familyId      String   @db.Uuid
+  userId        String   @unique @db.Uuid
+  shareSpending Boolean  @default(false)
+  joinedAt      DateTime @default(now())
+  family        Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([familyId])
 }
@@ -199,9 +211,9 @@ model FamilyInvite {
 }
 
 model DailyReview {
-  userId String   @db.Uuid
-  day    String   @db.VarChar(10)
-  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String   @db.Uuid
+  day         String   @db.VarChar(10)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   completedAt DateTime @default(now())
 
   @@id([userId, day])
@@ -215,18 +227,23 @@ enum NotificationKind {
 }
 
 model Notification {
-  id        String           @id @default(uuid()) @db.Uuid
-  userId    String           @db.Uuid
-  sourceKey String           @db.VarChar(160)
-  kind      NotificationKind
-  title     String           @db.VarChar(120)
-  body      String           @db.VarChar(500)
-  readAt    DateTime?
-  createdAt DateTime         @default(now())
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  deliveries PushDelivery[]
+  id          String           @id @default(uuid()) @db.Uuid
+  userId      String           @db.Uuid
+  sourceKey   String           @db.VarChar(160)
+  kind        NotificationKind
+  title       String           @db.VarChar(120)
+  body        String           @db.VarChar(500)
+  /// A path inside the app, or null.
+  link        String?          @db.VarChar(200)
+  broadcastId String?          @db.Uuid
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  broadcast   Broadcast?       @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
+  deliveries  PushDelivery[]
 
   @@unique([userId, sourceKey])
+  @@index([broadcastId])
   @@index([userId, createdAt(sort: Desc)])
 }
 
@@ -241,50 +258,50 @@ enum TaskPriority {
 }
 
 model Task {
-  id        String       @id @default(uuid()) @db.Uuid
-  userId    String       @db.Uuid
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title     String       @db.VarChar(80)
-  kind      TaskKind     @default(TASK)
-  dueAt     DateTime?
-  priority  TaskPriority @default(NORMAL)
-  completed Boolean      @default(false)
-  amount    BigInt?
-  currency  String?      @db.Char(3)
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @db.Uuid
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String       @db.VarChar(80)
+  kind       TaskKind     @default(TASK)
+  dueAt      DateTime?
+  priority   TaskPriority @default(NORMAL)
+  completed  Boolean      @default(false)
+  amount     BigInt?
+  currency   String?      @db.Char(3)
   reservedAt DateTime?
-  remindAt  DateTime?
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  remindAt   DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
   @@index([userId, dueAt])
 }
 
 model TelegramConnection {
-  userId    String    @id @db.Uuid
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  chatId    String?   @unique
-  codeHash  String?   @unique
-  expiresAt DateTime?
-  linkedAt  DateTime?
-  dailyEnabled Boolean @default(false)
+  userId        String    @id @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chatId        String?   @unique
+  codeHash      String?   @unique
+  expiresAt     DateTime?
+  linkedAt      DateTime?
+  dailyEnabled  Boolean   @default(false)
   lastDailyDate String?
 }
 
 model TelegramDraft {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String   @db.Uuid
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  accountId  String   @db.Uuid
-  categoryId String?  @db.Uuid
-  toAccountId String? @db.Uuid
-  fee         BigInt  @default(0)
-  amount     BigInt
-  currency   String
-  title      String
-  expiresAt  DateTime
-  type                 String    @default("EXPENSE")
-  transactionId        String?   @db.Uuid
-  transactionUpdatedAt DateTime?
+  id                    String    @id @default(uuid()) @db.Uuid
+  userId                String    @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId             String    @db.Uuid
+  categoryId            String?   @db.Uuid
+  toAccountId           String?   @db.Uuid
+  fee                   BigInt    @default(0)
+  amount                BigInt
+  currency              String
+  title                 String
+  expiresAt             DateTime
+  type                  String    @default("EXPENSE")
+  transactionId         String?   @db.Uuid
+  transactionUpdatedAt  DateTime?
   transactionOccurredAt DateTime?
 
   @@index([userId, expiresAt])
@@ -337,16 +354,17 @@ model SignInLockout {
 }
 
 model Session {
-  id         String    @id @default(uuid()) @db.Uuid
-  userId     String    @db.Uuid
-  familyId   String    @db.Uuid
-  tokenHash  String    @unique
-  userAgent  String?
-  expiresAt  DateTime
-  revokedAt  DateTime?
-  replacedAt DateTime?
-  createdAt  DateTime  @default(now())
-  authenticatedAt DateTime @default(now())
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @db.Uuid
+  familyId        String    @db.Uuid
+  tokenHash       String    @unique
+  userAgent       String?
+  ip              String?   @db.VarChar(45)
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  replacedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  authenticatedAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -354,21 +372,33 @@ model Session {
   @@index([familyId])
 }
 
+/// FREE and PREMIUM are built in and never deleted; the admin adds the rest.
 model Plan {
-  code         PlanCode @id
-  monthlyPrice Int
-  yearlyPrice  Int
-  limits       Json
-  sortOrder    Int      @db.SmallInt
-  active       Boolean  @default(true)
+  code          String  @id @db.VarChar(32)
+  name          String  @db.VarChar(60)
+  nameEn        String  @db.VarChar(60)
+  description   String  @default("") @db.VarChar(200)
+  descriptionEn String  @default("") @db.VarChar(200)
+  /// 0 on a paid plan means this length is not sold.
+  monthlyPrice  Int
+  yearlyPrice   Int
+  customDays    Int?
+  customPrice   Int?
+  limits        Json
+  sortOrder     Int     @db.SmallInt
+  active        Boolean @default(true)
+  highlighted   Boolean @default(false)
 
   subscriptions Subscription[]
+  orders        SubscriptionOrder[]
+  promoCodes    PromoCode[]
+  offers        Offer[]
 }
 
 model Subscription {
   id                String             @id @default(uuid()) @db.Uuid
   userId            String             @db.Uuid
-  planCode          PlanCode
+  planCode          String             @db.VarChar(32)
   status            SubscriptionStatus
   source            SubscriptionSource
   interval          BillingInterval?
@@ -378,8 +408,9 @@ model Subscription {
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  plan Plan @relation(fields: [planCode], references: [code])
+  user  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan  Plan               @relation(fields: [planCode], references: [code])
+  order SubscriptionOrder?
 
   @@index([userId, status])
   @@index([status, currentPeriodEnd])
@@ -450,22 +481,22 @@ model Account {
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
-  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  transactions Transaction[]      @relation("source")
-  transfersIn  Transaction[]      @relation("destination")
-  recurring    RecurringPayment[]
-  debts        Debt[]
-  splits       SplitBill[]
-  payments     DebtPayment[]
-  goalEntries  GoalContribution[]
-  holdingTrades HoldingTrade[]
-  paymentMethods PaymentMethod[]
-  holdingYields HoldingYield[]
+  user                   User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions           Transaction[]           @relation("source")
+  transfersIn            Transaction[]           @relation("destination")
+  recurring              RecurringPayment[]
+  debts                  Debt[]
+  splits                 SplitBill[]
+  payments               DebtPayment[]
+  goalEntries            GoalContribution[]
+  holdingTrades          HoldingTrade[]
+  paymentMethods         PaymentMethod[]
+  holdingYields          HoldingYield[]
   certificateRedemptions CertificateRedemption[]
-  payoutHoldings Holding[] @relation("PayoutAccount")
-  linkedAccount Account? @relation("LinkedAccount", fields: [linkedAccountId], references: [id], onDelete: SetNull)
-  linkedFrom Account[] @relation("LinkedAccount")
-  bankSenders BankSender[]
+  payoutHoldings         Holding[]               @relation("PayoutAccount")
+  linkedAccount          Account?                @relation("LinkedAccount", fields: [linkedAccountId], references: [id], onDelete: SetNull)
+  linkedFrom             Account[]               @relation("LinkedAccount")
+  bankSenders            BankSender[]
 
   @@index([userId])
 }
@@ -872,20 +903,20 @@ model GoalContribution {
 }
 
 model PlanSettings {
-  userId          String       @id @db.Uuid
-  strategy        PlanStrategy @default(RULE_50_30_20)
-  savingsPercent  Int          @default(20) @db.SmallInt
-  customEssentialsPercent Int? @db.SmallInt
-  customWantsPercent Int? @db.SmallInt
-  customSavingsPercent Int? @db.SmallInt
-  customInvestmentsPercent Int? @db.SmallInt
-  customDebtsPercent Int? @db.SmallInt
-  investmentPercent Int @default(0) @db.SmallInt
+  userId                   String       @id @db.Uuid
+  strategy                 PlanStrategy @default(RULE_50_30_20)
+  savingsPercent           Int          @default(20) @db.SmallInt
+  customEssentialsPercent  Int?         @db.SmallInt
+  customWantsPercent       Int?         @db.SmallInt
+  customSavingsPercent     Int?         @db.SmallInt
+  customInvestmentsPercent Int?         @db.SmallInt
+  customDebtsPercent       Int?         @db.SmallInt
+  investmentPercent        Int          @default(0) @db.SmallInt
   /// [{ kind, percent }] across HoldingKind values, adding up to 100; null when not split.
-  investmentSplit Json?
-  expectedIncome  BigInt?
-  emergencyMonths Int          @default(3) @db.SmallInt
-  updatedAt       DateTime     @updatedAt
+  investmentSplit          Json?
+  expectedIncome           BigInt?
+  emergencyMonths          Int          @default(3) @db.SmallInt
+  updatedAt                DateTime     @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -957,53 +988,53 @@ enum AlertDirection {
 /// Certificates keep their terms in the certificate columns and use `principal` as cost.
 /// Real estate and other assets are valued by hand (`manualValue`).
 model Holding {
-  id              String           @id @default(uuid()) @db.Uuid
-  userId          String           @db.Uuid
-  kind            HoldingKind
-  name            String?
-  symbol          String?
-  karat           Int?             @db.SmallInt
-  goldForm        GoldForm?
-  quantity        BigInt?
-  costBasis       BigInt?
-  manualValue     BigInt?
-  valueUpdatedAt  DateTime?
-  principal       BigInt?
-  annualRateBp    Int?
-  startDate       DateTime?
-  endDate         DateTime?
-  payoutFrequency PayoutFrequency?
-  investmentTypeId String? @db.Uuid
-  platform        String?          @db.VarChar(60)
-  yieldHandling   YieldHandling    @default(MANUAL)
-  payoutAccountId String?          @db.Uuid
-  yieldAutoSince  DateTime?
-  note            String?
-  closedAt        DateTime?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  id               String           @id @default(uuid()) @db.Uuid
+  userId           String           @db.Uuid
+  kind             HoldingKind
+  name             String?
+  symbol           String?
+  karat            Int?             @db.SmallInt
+  goldForm         GoldForm?
+  quantity         BigInt?
+  costBasis        BigInt?
+  manualValue      BigInt?
+  valueUpdatedAt   DateTime?
+  principal        BigInt?
+  annualRateBp     Int?
+  startDate        DateTime?
+  endDate          DateTime?
+  payoutFrequency  PayoutFrequency?
+  investmentTypeId String?          @db.Uuid
+  platform         String?          @db.VarChar(60)
+  yieldHandling    YieldHandling    @default(MANUAL)
+  payoutAccountId  String?          @db.Uuid
+  yieldAutoSince   DateTime?
+  note             String?
+  closedAt         DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
-  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  trades HoldingTrade[]
-  yields HoldingYield[]
-  redemption CertificateRedemption?
-  investmentType InvestmentType? @relation(fields: [investmentTypeId], references: [id], onDelete: Restrict)
-  payoutAccount Account? @relation("PayoutAccount", fields: [payoutAccountId], references: [id], onDelete: SetNull)
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trades         HoldingTrade[]
+  yields         HoldingYield[]
+  redemption     CertificateRedemption?
+  investmentType InvestmentType?        @relation(fields: [investmentTypeId], references: [id], onDelete: Restrict)
+  payoutAccount  Account?               @relation("PayoutAccount", fields: [payoutAccountId], references: [id], onDelete: SetNull)
 
   @@index([userId, closedAt])
 }
 
 model InvestmentType {
-  id        String      @id @default(uuid()) @db.Uuid
-  kind      HoldingKind
-  nameAr    String      @db.VarChar(60)
-  nameEn    String      @db.VarChar(60)
-  active    Boolean     @default(true)
+  id                  String            @id @default(uuid()) @db.Uuid
+  kind                HoldingKind
+  nameAr              String            @db.VarChar(60)
+  nameEn              String            @db.VarChar(60)
+  active              Boolean           @default(true)
   defaultAnnualRateBp Int?
-  payoutOptions PayoutFrequency[]
-  holdings  Holding[]
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  payoutOptions       PayoutFrequency[]
+  holdings            Holding[]
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 }
 
 model CertificateRedemption {
@@ -1024,17 +1055,17 @@ enum YieldDisposition {
 }
 
 model HoldingYield {
-  id          String           @id @default(uuid()) @db.Uuid
-  holdingId   String           @db.Uuid
-  accountId   String?          @db.Uuid
-  disposition YieldDisposition
-  amount      BigInt
-  occurredAt  DateTime
+  id           String           @id @default(uuid()) @db.Uuid
+  holdingId    String           @db.Uuid
+  accountId    String?          @db.Uuid
+  disposition  YieldDisposition
+  amount       BigInt
+  occurredAt   DateTime
   /// Set on distributions the server recorded itself; the pair with holdingId makes it once-only.
   scheduledFor DateTime?
-  createdAt   DateTime         @default(now())
-  holding     Holding          @relation(fields: [holdingId], references: [id], onDelete: Cascade)
-  account     Account?         @relation(fields: [accountId], references: [id], onDelete: NoAction)
+  createdAt    DateTime         @default(now())
+  holding      Holding          @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  account      Account?         @relation(fields: [accountId], references: [id], onDelete: NoAction)
 
   @@unique([holdingId, scheduledFor])
   @@index([holdingId, occurredAt])
@@ -1054,7 +1085,7 @@ model HoldingTrade {
   occurredAt     DateTime
   createdAt      DateTime  @default(now())
 
-  holding Holding @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  holding Holding  @relation(fields: [holdingId], references: [id], onDelete: Cascade)
   account Account? @relation(fields: [accountId], references: [id], onDelete: NoAction)
 
   @@index([accountId, occurredAt])
@@ -1141,31 +1172,34 @@ enum CaptureSource {
   RECEIPT
   VOICE
 }
+
 enum CaptureStatus {
   PENDING
   CONFIRMED
   DISMISSED
 }
+
 model CaptureCandidate {
-  id String @id @default(uuid()) @db.Uuid
-  userId String @db.Uuid
-  source CaptureSource
-  status CaptureStatus @default(PENDING)
-  fingerprint String
-  type TransactionType
-  amount BigInt
-  currency String @db.Char(3)
-  occurredAt DateTime
-  title String?
-  sender String?
-  accountId String? @db.Uuid
-  transactionId String? @db.Uuid
+  id            String          @id @default(uuid()) @db.Uuid
+  userId        String          @db.Uuid
+  source        CaptureSource
+  status        CaptureStatus   @default(PENDING)
+  fingerprint   String
+  type          TransactionType
+  amount        BigInt
+  currency      String          @db.Char(3)
+  occurredAt    DateTime
+  title         String?
+  sender        String?
+  accountId     String?         @db.Uuid
+  transactionId String?         @db.Uuid
   /// Account balance the bank reported after this transaction, when a message said it.
-  balanceAfter BigInt?
-  counterparty String?
-  createdAt DateTime @default(now())
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  messages SmsMessage[]
+  balanceAfter  BigInt?
+  counterparty  String?
+  createdAt     DateTime        @default(now())
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages      SmsMessage[]
+
   @@unique([userId, fingerprint])
   @@index([userId, status, createdAt])
   @@index([userId, source, sender])
@@ -1183,6 +1217,7 @@ model BankSender {
   createdAt        DateTime @default(now())
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   defaultAccount   Account? @relation(fields: [defaultAccountId], references: [id], onDelete: SetNull)
+
   @@unique([userId, address])
   @@index([defaultAccountId])
 }
@@ -1196,6 +1231,7 @@ model SmsMessage {
   createdAt   DateTime          @default(now())
   user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   candidate   CaptureCandidate? @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+
   @@unique([userId, fingerprint])
   @@index([candidateId])
 }
@@ -1207,46 +1243,48 @@ enum AssistantStatus {
 }
 
 model AssistantQuestion {
-  id                   String          @id @default(uuid()) @db.Uuid
-  userId               String          @db.Uuid
-  createdAt            DateTime        @default(now())
+  id                   String           @id @default(uuid()) @db.Uuid
+  userId               String           @db.Uuid
+  createdAt            DateTime         @default(now())
   status               AssistantStatus?
   proposal             Json?
   message              String?
   reply                String?
-  transactionId        String?         @db.Uuid
+  transactionId        String?          @db.Uuid
   transactionUpdatedAt DateTime?
-  user                 User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
 }
 
 /// Successful online financial requests, stored with their response in the same transaction.
 model FinancialRequest {
-  userId String @db.Uuid
-  key String @db.VarChar(128)
-  requestHash String @db.Char(64)
-  response Json
-  createdAt DateTime @default(now())
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String   @db.Uuid
+  key         String   @db.VarChar(128)
+  requestHash String   @db.Char(64)
+  response    Json
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@id([userId, key])
 }
 
 /// People who asked to be told when Naseh opens. Used while WAITLIST_MODE is on.
 model WaitlistEntry {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String       @id @default(uuid()) @db.Uuid
   /// Given once at joining and never reused by a later deletion in the middle of the list.
-  position    Int      @unique
-  name        String   @db.VarChar(80)
-  phone       String   @unique
-  email       String?  @unique @db.VarChar(254)
-  governorate String?  @db.VarChar(20)
-  source      String   @db.VarChar(10)
-  utmSource   String?  @db.VarChar(100)
-  utmMedium   String?  @db.VarChar(100)
-  utmCampaign String?  @db.VarChar(100)
-  utmContent  String?  @db.VarChar(100)
-  createdAt   DateTime @default(now())
+  position    Int          @unique
+  name        String       @db.VarChar(80)
+  phone       String       @unique
+  email       String?      @unique @db.VarChar(254)
+  governorate String?      @db.VarChar(20)
+  source      String       @db.VarChar(10)
+  utmSource   String?      @db.VarChar(100)
+  utmMedium   String?      @db.VarChar(100)
+  utmCampaign String?      @db.VarChar(100)
+  utmContent  String?      @db.VarChar(100)
+  createdAt   DateTime     @default(now())
+  offerClaims OfferClaim[]
 
   @@index([createdAt])
 }
@@ -1259,4 +1297,230 @@ model VisitCount {
   count    Int      @default(0)
 
   @@id([day, source, campaign])
+}
+
+enum OrderTerm {
+  MONTH
+  YEAR
+  CUSTOM
+}
+
+enum OrderStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELED
+  REFUNDED
+}
+
+enum OrderSource {
+  USER
+  ADMIN
+}
+
+/// How people can send the money, shown on the payment page.
+model BillingMethod {
+  id           String  @id @default(uuid()) @db.Uuid
+  name         String  @db.VarChar(60)
+  account      String  @db.VarChar(120)
+  instructions String  @default("") @db.VarChar(300)
+  sortOrder    Int     @db.SmallInt
+  active       Boolean @default(true)
+}
+
+/// A plan paid for outside the app and approved by an admin. Amounts are EGP piastres.
+model SubscriptionOrder {
+  id             String      @id @default(uuid()) @db.Uuid
+  /// Empty once the person deletes the account: the payment stays, the person does not.
+  userId         String?     @db.Uuid
+  planCode       String      @db.VarChar(32)
+  term           OrderTerm
+  days           Int
+  listPrice      Int
+  discount       Int         @default(0)
+  amount         Int
+  promoCodeId    String?     @db.Uuid
+  status         OrderStatus @default(PENDING)
+  source         OrderSource
+  method         String?     @db.VarChar(60)
+  reference      String?     @db.VarChar(120)
+  note           String?     @db.VarChar(500)
+  reviewerId     String?     @db.Uuid
+  reviewedAt     DateTime?
+  reviewNote     String?     @db.VarChar(500)
+  refundedAt     DateTime?
+  subscriptionId String?     @unique @db.Uuid
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user         User?            @relation("orderUser", fields: [userId], references: [id], onDelete: SetNull)
+  plan         Plan             @relation(fields: [planCode], references: [code])
+  promoCode    PromoCode?       @relation(fields: [promoCodeId], references: [id])
+  reviewer     User?            @relation("orderReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  subscription Subscription?    @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  redemption   PromoRedemption?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([reviewedAt])
+}
+
+enum PromoKind {
+  DISCOUNT_PERCENT
+  DISCOUNT_AMOUNT
+  SIGNUP_GIFT
+}
+
+model PromoCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  code      String    @unique @db.VarChar(32)
+  kind      PromoKind
+  /// Percent for DISCOUNT_PERCENT, piastres for DISCOUNT_AMOUNT, 0 for a gift.
+  value     Int       @default(0)
+  planCode  String?   @db.VarChar(32)
+  days      Int?
+  startsAt  DateTime?
+  endsAt    DateTime?
+  maxUses   Int?
+  active    Boolean   @default(true)
+  note      String?   @db.VarChar(200)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  plan        Plan?               @relation(fields: [planCode], references: [code])
+  orders      SubscriptionOrder[]
+  redemptions PromoRedemption[]
+}
+
+/// One use of a code. Removed again when its order is rejected or canceled.
+model PromoRedemption {
+  promoCodeId String   @db.Uuid
+  userId      String   @db.Uuid
+  orderId     String?  @unique @db.Uuid
+  createdAt   DateTime @default(now())
+
+  promoCode PromoCode          @relation(fields: [promoCodeId], references: [id])
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order     SubscriptionOrder? @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@id([promoCodeId, userId])
+}
+
+enum OfferAudience {
+  NEW_ACCOUNTS
+  NEVER_RECORDED
+  NEW_OR_NEVER
+  FOUNDERS
+  ALL_FREE
+}
+
+/// A free period the person sees and takes with one tap.
+model Offer {
+  id        String        @id @default(uuid()) @db.Uuid
+  name      String        @db.VarChar(80)
+  message   String        @db.VarChar(200)
+  audience  OfferAudience
+  planCode  String        @db.VarChar(32)
+  days      Int
+  startsAt  DateTime
+  endsAt    DateTime
+  active    Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  plan   Plan         @relation(fields: [planCode], references: [code])
+  claims OfferClaim[]
+
+  @@index([active, startsAt, endsAt])
+}
+
+model OfferClaim {
+  offerId         String   @db.Uuid
+  userId          String   @db.Uuid
+  waitlistEntryId String?  @db.Uuid
+  createdAt       DateTime @default(now())
+
+  offer         Offer          @relation(fields: [offerId], references: [id])
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  waitlistEntry WaitlistEntry? @relation(fields: [waitlistEntryId], references: [id], onDelete: SetNull)
+
+  @@id([offerId, userId])
+  @@unique([offerId, waitlistEntryId])
+}
+
+enum LedgerKind {
+  EXPENSE
+  AD_SPEND
+  DISTRIBUTION
+}
+
+/// Money the business spent or paid to its partners. Amounts are EGP piastres.
+model LedgerEntry {
+  id          String     @id @default(uuid()) @db.Uuid
+  kind        LedgerKind
+  amount      BigInt
+  day         DateTime   @db.Date
+  category    String?    @db.VarChar(60)
+  partner     String?    @db.VarChar(60)
+  utmSource   String?    @db.VarChar(100)
+  utmCampaign String?    @db.VarChar(100)
+  impressions Int?
+  clicks      Int?
+  note        String?    @db.VarChar(300)
+  createdById String?    @db.Uuid
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([day])
+  @@index([kind, day])
+}
+
+enum BlockKind {
+  PHONE
+  EMAIL
+  IP
+}
+
+model BlockEntry {
+  id          String    @id @default(uuid()) @db.Uuid
+  kind        BlockKind
+  /// Normalized: +20..., lower-case email, or the address as Node prints it.
+  value       String    @db.VarChar(254)
+  reason      String    @db.VarChar(300)
+  expiresAt   DateTime?
+  createdById String?   @db.Uuid
+  createdAt   DateTime  @default(now())
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([kind, value])
+}
+
+enum BroadcastAudience {
+  ALL
+  FREE
+  PAID
+  GOVERNORATE
+  SELECTED
+}
+
+/// A message an admin wrote and sent to many people at once.
+model Broadcast {
+  /// Made by the client, so sending the same form twice stores one message.
+  id          String            @id @db.Uuid
+  title       String            @db.VarChar(120)
+  body        String            @db.VarChar(500)
+  link        String?           @db.VarChar(200)
+  audience    BroadcastAudience
+  governorate String?           @db.VarChar(20)
+  recipients  Int               @default(0)
+  createdById String?           @db.Uuid
+  createdAt   DateTime          @default(now())
+
+  createdBy     User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  notifications Notification[]
+
+  @@index([createdAt])
 }

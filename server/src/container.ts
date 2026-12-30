@@ -46,6 +46,15 @@ import { createPositionService } from './modules/plan/position.js';
 import { createDebtService } from './modules/debts/debts.service.js';
 import { createPeopleService } from './modules/people/people.service.js';
 import { createSplitService } from './modules/splits/splits.service.js';
+import { createBillingMethodService } from './modules/billing/methods.service.js';
+import { createOfferService } from './modules/billing/offers.service.js';
+import { createOrderService } from './modules/billing/orders.service.js';
+import { createPlanAdminService } from './modules/billing/plans.service.js';
+import { createPromoService } from './modules/billing/promo.service.js';
+import { createBlocksService } from './modules/blocks/blocks.service.js';
+import { createBroadcastsService } from './modules/broadcasts/broadcasts.service.js';
+import { createLedgerService } from './modules/ledger/ledger.service.js';
+import { createReportsService } from './modules/reports/reports.service.js';
 import { createDashboardService } from './modules/dashboard/dashboard.service.js';
 import { createRecurringService } from './modules/recurring/recurring.service.js';
 import { createSubscriptionService } from './modules/subscriptions/subscriptions.service.js';
@@ -81,8 +90,14 @@ export function createContainer(
   });
   const google = overrides.google ?? createGoogleVerifier(env.GOOGLE_CLIENT_IDS);
   const subscriptions = createSubscriptionService(db);
+  const promos = createPromoService(db, subscriptions);
   const priceBook = createPriceBook({ db, source: createManualPriceSource(db) });
-  const holdings = createHoldingService({ db, subscriptions, prices: priceBook });
+  const holdings = createHoldingService({
+    db,
+    subscriptions,
+    prices: priceBook,
+    stocksEnabled: env.STOCKS_ENABLED,
+  });
   const accounts = createAccountService(db, subscriptions, holdings.settleDuePayouts);
   const categories = createCategoryService(db);
   const transactions = createTransactionService({ db, subscriptions, accounts, categories });
@@ -95,7 +110,7 @@ export function createContainer(
   const position = createPositionService({ db, recurring, goals });
   const health = createHealthService({ db, position, budgets, debts });
   const plan = createPlanService({ db, position, health, budgets });
-  const alerts = createAlertService(db, priceBook);
+  const alerts = createAlertService(db, priceBook, env.STOCKS_ENABLED);
   const priceUpdates = createPriceUpdates({
     book: priceBook,
     alerts,
@@ -149,10 +164,27 @@ export function createContainer(
       demoEnabled: Boolean(env.DEMO_OTP_CODE),
       waitlistMode: env.WAITLIST_MODE,
     }),
-    waitlist: createWaitlistService({ db, mail, logger, waitlistMode: env.WAITLIST_MODE }),
+    waitlist: createWaitlistService({
+      db,
+      mail,
+      logger,
+      waitlistMode: env.WAITLIST_MODE,
+      stocksEnabled: env.STOCKS_ENABLED,
+    }),
     visits: createVisitsService(db),
     users: createUserService(db, subscriptions),
     subscriptions,
+    billing: {
+      plans: createPlanAdminService(db),
+      methods: createBillingMethodService(db),
+      orders: createOrderService({ db, subscriptions, promos }),
+      promos,
+      offers: createOfferService(db, subscriptions),
+    },
+    ledger: createLedgerService({ db }),
+    reports: createReportsService({ db }),
+    blocks: createBlocksService({ db }),
+    broadcasts: createBroadcastsService({ db }),
     accounts,
     categories,
     transactions,

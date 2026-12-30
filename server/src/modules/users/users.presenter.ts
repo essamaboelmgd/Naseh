@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { User } from '../../generated/prisma/client.js';
 import { isoDate } from '../../lib/http/schemas.js';
+import { GOVERNORATES } from '../waitlist/governorates.js';
 
 export const userSchema = z
   .object({
@@ -12,6 +13,7 @@ export const userSchema = z
     currency: z.string(),
     currencyRevision: z.number().int().nonnegative(),
     salaryDay: z.number().int().nullable(),
+    governorate: z.enum(GOVERNORATES).nullable(),
     locale: z.string(),
     theme: z.enum(['system', 'light', 'dark']),
     onboarded: z.boolean(),
@@ -31,6 +33,7 @@ export const presentUser = (user: User): UserDto => ({
   currency: user.currency,
   currencyRevision: user.currencyRevision,
   salaryDay: user.salaryDay,
+  governorate: GOVERNORATES.find((code) => code === user.governorate) ?? null,
   locale: user.locale,
   theme: user.theme,
   onboarded: user.onboardedAt !== null,
