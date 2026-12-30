@@ -84,7 +84,7 @@
   font-size: 15px;
   color: var(--land-muted);
 }
-.landing-plan-note {
+.landing .landing-plan-note {
   margin-top: -10px;
   font-size: 13px;
   color: var(--land-muted);
@@ -170,7 +170,7 @@
   font-size: 12px;
   font-weight: 700;
 }
-.landing-plan-footnote {
+.landing .landing-plan-footnote {
   margin: 28px 0 0;
   text-align: center;
   font-size: 13px;
