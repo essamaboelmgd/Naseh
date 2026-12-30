@@ -18,6 +18,7 @@ export const userSchema = z
     theme: z.enum(['system', 'light', 'dark']),
     onboarded: z.boolean(),
     twoFactor: z.boolean(),
+    hasPassword: z.boolean(),
     createdAt: isoDate,
   })
   .meta({ id: 'User' });
@@ -38,5 +39,6 @@ export const presentUser = (user: User): UserDto => ({
   theme: user.theme,
   onboarded: user.onboardedAt !== null,
   twoFactor: user.totpEnabledAt !== null,
+  hasPassword: user.passwordHash !== null,
   createdAt: user.createdAt.toISOString(),
 });

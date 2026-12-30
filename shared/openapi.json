@@ -225,6 +225,9 @@
           "twoFactor": {
             "type": "boolean"
           },
+          "hasPassword": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -244,6 +247,7 @@
           "theme",
           "onboarded",
           "twoFactor",
+          "hasPassword",
           "createdAt"
         ]
       },
@@ -14784,6 +14788,9 @@
           "twoFactor": {
             "type": "boolean"
           },
+          "hasPassword": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -14828,6 +14835,7 @@
           "theme",
           "onboarded",
           "twoFactor",
+          "hasPassword",
           "createdAt",
           "status",
           "planCode",

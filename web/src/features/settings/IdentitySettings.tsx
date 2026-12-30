@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Mail, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { ErrorNote } from '@/components/ui/Alert';
@@ -11,48 +12,96 @@ import {
   linkEmail,
   linkGoogle,
   linkPhone,
+  loadSignInMethods,
   requestEmailCode,
 } from '@/features/auth/auth-methods-api';
 import { ApiError, messageFor, postAuthOtpRequest, unwrap } from '@/lib/api/client';
+import { formatPhone } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { SettingRow } from './SettingRow';
 
 type Method = 'email' | 'phone' | 'google';
 
+const dialogTitle = (method: Method, linked: boolean) => {
+  if (method === 'google') return 'ربط Google';
+  if (method === 'email') return linked ? 'تغيير الإيميل' : 'إضافة إيميل';
+  return linked ? 'تغيير رقم الموبايل' : 'إضافة رقم موبايل';
+};
+
+/** What the account signs in with. A change is offered only while the server can confirm it. */
 export function IdentitySettings() {
   const { t } = useTranslation();
-  const me = useMe();
+  const user = useMe().data?.user;
+  const methods = useQuery({ queryKey: ['auth-providers'], queryFn: loadSignInMethods }).data;
   const [method, setMethod] = useState<Method | null>(null);
+  const [title, setTitle] = useState('');
+  const open = (next: Method, linked: boolean) => {
+    setMethod(next);
+    setTitle(dialogTitle(next, linked));
+  };
+  const contacts = [
+    {
+      key: 'phone' as const,
+      icon: Smartphone,
+      label: 'رقم الموبايل',
+      value: formatPhone(user?.phone ?? null),
+      changeable: methods?.phoneSignUp === 'otp',
+    },
+    {
+      key: 'email' as const,
+      icon: Mail,
+      label: 'الإيميل',
+      value: user?.email ?? '',
+      changeable: methods?.email ?? false,
+    },
+  ];
   return (
-    <div className="flex flex-col gap-3 border-t border-line-default py-4">
-      <h3 className="text-body-strong">{t('ربط طرق الدخول')}</h3>
-      <p className="text-caption text-ink-600">
-        <bdi>{me.data?.user.email ?? '—'}</bdi> · <bdi>{me.data?.user.phone ?? '—'}</bdi>
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {(['email', 'phone', 'google'] as const).map((item) => (
-          <Button
-            key={item}
-            size="sm"
-            variant="secondary"
-            disabled={item === 'google' && !googleSignInEnabled}
-            onClick={() => setMethod(item)}
-          >
-            {t(
-              item === 'email'
-                ? 'ربط الإيميل'
-                : item === 'phone'
-                  ? 'ربط رقم الموبايل'
-                  : 'ربط Google',
-            )}
-          </Button>
-        ))}
-      </div>
-      {method && <IdentityDialog key={method} method={method} onClose={() => setMethod(null)} />}
+    <div className="border-t border-line-default py-1">
+      {contacts.map(({ key, icon, label, value, changeable }) => (
+        <SettingRow
+          key={key}
+          icon={icon}
+          title={t(label)}
+          note={value ? <bdi dir="ltr">{value}</bdi> : t('مش متضاف')}
+        >
+          {changeable && (
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label={t(dialogTitle(key, Boolean(value)))}
+              onClick={() => open(key, Boolean(value))}
+            >
+              {t(value ? 'غيّر' : 'ضيف')}
+            </Button>
+          )}
+        </SettingRow>
+      ))}
+      {methods?.google && googleSignInEnabled && (
+        <Button size="sm" variant="secondary" onClick={() => open('google', false)}>
+          {t('ربط Google')}
+        </Button>
+      )}
+      {method && (
+        <IdentityDialog
+          key={method}
+          method={method}
+          title={t(title)}
+          onClose={() => setMethod(null)}
+        />
+      )}
     </div>
   );
 }
 
-function IdentityDialog({ method, onClose }: { method: Method; onClose: () => void }) {
+function IdentityDialog({
+  method,
+  title,
+  onClose,
+}: {
+  method: Method;
+  title: string;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const signOut = useSignOut();
@@ -63,9 +112,6 @@ function IdentityDialog({ method, onClose }: { method: Method; onClose: () => vo
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsSignIn, setNeedsSignIn] = useState(false);
-  const title = t(
-    method === 'email' ? 'ربط الإيميل' : method === 'phone' ? 'ربط رقم الموبايل' : 'ربط Google',
-  );
 
   const run = async (action: () => Promise<unknown>, linking: boolean) => {
     setBusy(true);

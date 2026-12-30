@@ -11,13 +11,16 @@ import { useTranslation } from '@/lib/i18n/useTranslation';
 
 type Mode = 'password' | 'setup' | 'disable';
 
+const passwordTitle = (hasPassword = false) =>
+  hasPassword ? 'تغيير كلمة المرور' : 'إعداد كلمة المرور';
+
 export function AuthenticationSettings() {
   const { t } = useTranslation();
-  const twoFactor = useMe().data?.user.twoFactor ?? false;
+  const user = useMe().data?.user;
   const [mode, setMode] = useState<Mode | null>(null);
   const actions: [Mode, string][] = [
-    ['password', 'إعداد كلمة المرور'],
-    twoFactor ? ['disable', 'إيقاف تطبيق التحقق'] : ['setup', 'إعداد تطبيق التحقق'],
+    ['password', passwordTitle(user?.hasPassword)],
+    user?.twoFactor ? ['disable', 'إيقاف تطبيق التحقق'] : ['setup', 'إعداد تطبيق التحقق'],
   ];
   return (
     <div className="flex flex-wrap gap-2 py-3">
@@ -43,10 +46,11 @@ function AuthenticationDialog({ mode, onClose }: { mode: Mode; onClose: () => vo
   const [error, setError] = useState<string | null>(null);
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const signOut = useSignOut();
-  const { refetch: refreshAccount } = useMe();
+  const { data: account, refetch: refreshAccount } = useMe();
+  const [hadPassword] = useState(account?.user.hasPassword);
   const title = t(
     mode === 'password'
-      ? 'إعداد كلمة المرور'
+      ? passwordTitle(hadPassword)
       : mode === 'setup'
         ? 'إعداد تطبيق التحقق'
         : 'إيقاف تطبيق التحقق',
@@ -62,6 +66,7 @@ function AuthenticationDialog({ mode, onClose }: { mode: Mode; onClose: () => vo
     try {
       if (mode === 'password') {
         await setPassword(password);
+        void refreshAccount();
         setPasswordValue('');
         setRepeat('');
         setDone(true);

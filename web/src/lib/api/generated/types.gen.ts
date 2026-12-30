@@ -57,6 +57,7 @@ export type User = {
     theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
     twoFactor: boolean;
+    hasPassword: boolean;
     createdAt: string;
 };
 
@@ -4177,6 +4178,7 @@ export type AdminUserRow = {
     theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
     twoFactor: boolean;
+    hasPassword: boolean;
     createdAt: string;
     status: 'ACTIVE' | 'SUSPENDED';
     /**

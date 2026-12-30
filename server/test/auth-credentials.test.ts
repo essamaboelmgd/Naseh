@@ -51,6 +51,8 @@ describe('password, email and authenticator', () => {
       .send({ identifier: '01012345678', password: 'a long test password' })
       .expect(200);
     expect(result.body.user.id).toBe(session.user.id);
+    expect(session.user.hasPassword).toBe(false);
+    expect(result.body.user.hasPassword).toBe(true);
   });
 
   it('verifies email ownership before creating or linking an account', async () => {

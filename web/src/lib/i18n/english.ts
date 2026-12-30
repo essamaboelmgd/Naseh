@@ -358,9 +358,11 @@ const copy = `
 قيم اليوم المختار|Amounts for the selected day
 صافي الشهر ده|Net this month
 الدخل والصرف يوم بيوم|Income and spending by day
-ربط طرق الدخول|Link sign-in methods
-ربط الإيميل|Link email
-ربط رقم الموبايل|Link phone number
+إضافة إيميل|Add email
+تغيير الإيميل|Change email
+إضافة رقم موبايل|Add phone number
+تغيير رقم الموبايل|Change phone number
+مش متضاف|Not added
 ربط Google|Link Google
 تم ربط طريقة الدخول.|Sign-in method linked.
 اربط طريقة الدخول|Link sign-in method
@@ -424,6 +426,7 @@ const copy = `
 غيّر بيانات الدخول|Change sign-in details
 اكتب كود التحقق أو كود الاسترداد للمتابعة.|Enter an authenticator or recovery code to continue.
 إعداد كلمة المرور|Set password
+تغيير كلمة المرور|Change password
 إعداد تطبيق التحقق|Set up authenticator
 إيقاف تطبيق التحقق|Disable authenticator
 أعد كلمة المرور|Confirm password
@@ -1283,6 +1286,7 @@ const copy = `
 صافي|Net
 صرف|Spending
 ضيف|Add
+غيّر|Change
 ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.|Add an account on the Accounts page before recording a transaction.
 عرض|View
 على الخطة المجانية من الأول.|On the free plan since

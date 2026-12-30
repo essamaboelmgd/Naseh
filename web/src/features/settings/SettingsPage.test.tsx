@@ -43,6 +43,7 @@ const me: Me = {
     theme: 'system',
     onboarded: true,
     twoFactor: false,
+    hasPassword: true,
     createdAt: '2025-03-01T00:00:00.000Z',
   },
   subscription: {

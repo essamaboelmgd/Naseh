@@ -9,8 +9,8 @@ export function SettingRow({
 }: {
   icon: LucideIcon;
   title: string;
-  note: string;
-  children: ReactNode;
+  note: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3 py-3">

@@ -54,6 +54,7 @@ const me: Me = {
     theme: 'system',
     onboarded: true,
     twoFactor: false,
+    hasPassword: true,
     createdAt: '2026-12-01T00:00:00Z',
   },
   subscription: {
