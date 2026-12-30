@@ -122,7 +122,10 @@ export function useTestApp(overrides: Record<string, string> = {}, services: Ove
       .post('/v1/auth/refresh')
       .send({ refreshToken: session.refreshToken })
       .expect(200);
-    const body = refreshed.body as { accessToken: string; user: { id: string; hasPassword: boolean } };
+    const body = refreshed.body as {
+      accessToken: string;
+      user: { id: string; hasPassword: boolean };
+    };
     return { ...body, bearer: `Bearer ${body.accessToken}` };
   }
 

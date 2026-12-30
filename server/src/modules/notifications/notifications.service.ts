@@ -98,20 +98,27 @@ export function createNotificationService(db: Database, budgets: BudgetService) 
     if (entries.length) await db.notification.createMany({ data: entries, skipDuplicates: true });
   }
 
+  const unread = (userId: string) =>
+    db.notification.count({ where: { userId, readAt: null, dismissedAt: null } });
+
   async function list(userId: string) {
     await sync(userId);
     const [rows, unreadCount] = await Promise.all([
-      db.notification.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 100 }),
-      db.notification.count({ where: { userId, readAt: null } }),
+      db.notification.findMany({
+        where: { userId, dismissedAt: null },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      }),
+      unread(userId),
     ]);
     return { items: rows.map(present), unreadCount };
   }
   async function read(userId: string, id: string) {
     await db.notification.updateMany({
-      where: { id, userId, readAt: null },
+      where: { id, userId, readAt: null, dismissedAt: null },
       data: { readAt: new Date() },
     });
-    const row = await db.notification.findFirst({ where: { id, userId } });
+    const row = await db.notification.findFirst({ where: { id, userId, dismissedAt: null } });
     if (!row) throw new AppError('NOT_FOUND', 'Notification not found');
     return present(row);
   }
@@ -123,7 +130,25 @@ export function createNotificationService(db: Database, budgets: BudgetService) 
     });
     return { unreadCount: 0 };
   }
-  return { sync, list, read, readAll };
+
+  /** Keeps the row as a tombstone: `sync` would otherwise announce the same event again. */
+  async function remove(userId: string, id: string) {
+    const { count } = await db.notification.updateMany({
+      where: { id, userId, dismissedAt: null },
+      data: { dismissedAt: new Date() },
+    });
+    if (count === 0) throw new AppError('NOT_FOUND', 'Notification not found');
+  }
+
+  async function removeRead(userId: string) {
+    const { count } = await db.notification.updateMany({
+      where: { userId, readAt: { not: null }, dismissedAt: null },
+      data: { dismissedAt: new Date() },
+    });
+    return { count, unreadCount: await unread(userId) };
+  }
+
+  return { sync, list, read, readAll, remove, removeRead };
 }
 
 export type NotificationService = ReturnType<typeof createNotificationService>;

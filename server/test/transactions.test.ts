@@ -519,6 +519,41 @@ describe('categories', () => {
   });
 });
 
+describe('entries on archived accounts and categories', () => {
+  it('can still change words, and money only on an active account', async () => {
+    const { bearer } = await signIn('01033333334');
+    const f = finance(http, bearer);
+    const cash = await f.account({ openingBalance: 100_000 });
+    const category = await f
+      .auth(http.post('/v1/categories'))
+      .send({ name: 'جيم', kind: 'EXPENSE', icon: 'heart', tone: 'red' })
+      .expect(201)
+      .then((r) => r.body.id as string);
+    const entry = { type: 'EXPENSE', accountId: cash, amount: 5_000, categoryId: category };
+    const id = await f
+      .record(entry)
+      .expect(201)
+      .then((r) => r.body.id as string);
+    const edit = (body: object) => f.auth(http.patch(`/v1/transactions/${id}`)).send(body);
+
+    await f
+      .auth(http.patch(`/v1/categories/${category}`))
+      .send({ archived: true })
+      .expect(200);
+    await edit({ accountId: cash, amount: 6_000, categoryId: category, note: 'شهر' }).expect(200);
+    await f.record(entry).expect(400);
+
+    await f
+      .auth(http.patch(`/v1/accounts/${cash}`))
+      .send({ archived: true })
+      .expect(200);
+    const words = await edit({ accountId: cash, amount: 6_000, note: 'شهرين' }).expect(200);
+    expect(words.body).toMatchObject({ note: 'شهرين', amount: 6_000 });
+    const money = await edit({ amount: 7_000 }).expect(400);
+    expect(money.body.error.details).toMatchObject({ field: 'accountId', reason: 'ARCHIVED' });
+  });
+});
+
 describe('debt movements', () => {
   it('rejects DEBT_OUT and DEBT_IN as a type to record', async () => {
     const { bearer } = await signIn('01033333333');
@@ -526,5 +561,124 @@ describe('debt movements', () => {
     const cash = await f.account();
     await f.record({ type: 'DEBT_IN', accountId: cash, amount: 100 }).expect(400);
     await f.record({ type: 'DEBT_OUT', accountId: cash, amount: 100 }).expect(400);
+  });
+});
+
+describe('what manages a transaction', () => {
+  it('names the split, bill payment or debt that keeps it from being deleted', async () => {
+    const { bearer } = await signIn();
+    const f = finance(http, bearer);
+    const cash = await f.account({ openingBalance: 1_000_000 });
+    const plain = await f.expense(cash, 1_000);
+    await f
+      .auth(http.post('/v1/splits'))
+      .send({
+        title: 'عشاء',
+        method: 'EQUAL',
+        subtotal: 60_000,
+        accountId: cash,
+        participants: [
+          { key: 'me', name: 'أنا', isMe: true },
+          { key: 'a', name: 'منى' },
+        ],
+      })
+      .expect(201);
+    const bill = await f
+      .auth(http.post('/v1/recurring'))
+      .send({
+        kind: 'BILL',
+        name: 'النت',
+        amount: 5_000,
+        frequency: 'MONTHLY',
+        nextDueDate: '2027-01-15',
+        accountId: cash,
+      })
+      .expect(201);
+    const paid = await f
+      .auth(http.post(`/v1/recurring/${bill.body.id}/pay`))
+      .send({})
+      .expect(201);
+    expect(paid.body.transaction.managedBy).toBe('RECURRING');
+    await f.debt(await f.person(), { accountId: cash });
+
+    const { body } = await f.auth(http.get('/v1/transactions')).expect(200);
+    const items = body.items as {
+      id: string;
+      type: string;
+      amount: number;
+      managedBy: string | null;
+    }[];
+    const managers = Object.fromEntries(
+      items.map((item) => [`${item.type} ${item.amount}`, item.managedBy]),
+    );
+    expect(managers).toEqual({
+      'EXPENSE 1000': null,
+      'EXPENSE 30000': 'SPLIT',
+      'DEBT_OUT 30000': 'DEBT',
+      'EXPENSE 5000': 'RECURRING',
+      'DEBT_OUT 100000': 'DEBT',
+    });
+    for (const item of items) {
+      const single = await f.auth(http.get(`/v1/transactions/${item.id}`)).expect(200);
+      expect(single.body.managedBy).toBe(item.managedBy);
+      await f
+        .auth(http.delete(`/v1/transactions/${item.id}`))
+        .expect(item.id === plain.id ? 204 : 409);
+    }
+  });
+
+  it('keeps the split rules for an expense that is also a bill payment', async () => {
+    const { bearer, user } = await signIn();
+    const f = finance(http, bearer);
+    const cash = await f.account({ openingBalance: 1_000_000 });
+    const bank = await f.account({ name: 'بنك' });
+    const created = await f
+      .auth(http.post('/v1/splits'))
+      .send({
+        title: 'إيجار',
+        method: 'EQUAL',
+        subtotal: 60_000,
+        accountId: cash,
+        participants: [
+          { key: 'me', name: 'أنا', isMe: true },
+          { key: 'a', name: 'منى' },
+        ],
+      })
+      .expect(201);
+    const { transactionId } = await db.splitBill.findUniqueOrThrow({
+      where: { id: created.body.id as string },
+    });
+    const bill = await f
+      .auth(http.post('/v1/recurring'))
+      .send({
+        kind: 'BILL',
+        name: 'إيجار',
+        amount: 30_000,
+        frequency: 'MONTHLY',
+        nextDueDate: '2027-01-15',
+        accountId: cash,
+      })
+      .expect(201);
+    await db.recurringOccurrence.create({
+      data: {
+        recurringId: bill.body.id as string,
+        dueDate: new Date('2026-12-15T00:00:00Z'),
+        status: 'PAID',
+        amount: 30_000n,
+        transactionId,
+      },
+    });
+    const url = `/v1/transactions/${transactionId}`;
+    expect((await f.auth(http.get(url)).expect(200)).body.managedBy).toBe('SPLIT');
+    for (const change of [{ accountId: bank }, { amount: 1_000 }]) {
+      const refused = await f.auth(http.patch(url)).send(change).expect(409);
+      expect(refused.body.error.details.reason).toBe('MANAGED_BY_SPLIT');
+    }
+    const kept = await f.auth(http.delete(url)).expect(409);
+    expect(kept.body.error.details.reason).toBe('MANAGED_BY_SPLIT');
+    expect(
+      await db.transaction.count({ where: { userId: user.id, id: transactionId ?? '' } }),
+    ).toBe(1);
+    expect(await f.balance(bank)).toBe(0);
   });
 });

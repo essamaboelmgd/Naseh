@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isoDate } from '../../lib/http/schemas.js';
+import { hasChanges, isoDate } from '../../lib/http/schemas.js';
 import { MAX_AMOUNT, amountSchema, currencySchema } from '../../lib/money.js';
 import { personRefSchema } from '../people/people.schemas.js';
 import { accountRefSchema } from '../transactions/transactions.schemas.js';
@@ -116,6 +116,20 @@ export const payDebtBody = z
     note: note.optional(),
   })
   .meta({ id: 'PayDebt' });
+
+export const updatePaymentBody = z
+  .object({
+    amount: amountSchema.optional().describe('At most what the other payments leave'),
+    accountId: z
+      .uuid()
+      .nullable()
+      .optional()
+      .describe('Moves the money to another account; null keeps the payment without an account'),
+    occurredAt: isoDate.optional(),
+    note: note.optional(),
+  })
+  .refine(hasChanges, 'Provide at least one field')
+  .meta({ id: 'UpdateDebtPayment' });
 
 export const paymentParams = z.object({ id: z.uuid(), paymentId: z.uuid() });
 

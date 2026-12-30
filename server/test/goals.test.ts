@@ -303,3 +303,119 @@ describe('goal plan limit', () => {
     }
   });
 });
+
+describe('correcting a deposit or withdrawal', () => {
+  const at = (f: Finance, goalId: string, entryId: string) =>
+    f.auth(http.patch(`/v1/goals/${goalId}/contributions/${entryId}`));
+
+  async function saved(f: Finance, id: string, type: string, amount: number) {
+    const { body } = await contribute(f, id, { type, amount }).expect(201);
+    return (body.contributions as { id: string; type: string; amount: number }[]).find(
+      (entry) => entry.type === type && entry.amount === amount,
+    ) as { id: string };
+  }
+
+  it('changes amount, date, note and account without touching balances', async () => {
+    const { f } = await setup();
+    const goal = await made(f);
+    const cash = await f.account({ openingBalance: 500_000 });
+    const bank = await f.account({ name: 'بنك', openingBalance: 300_000 });
+    const first = await contribute(f, goal.id, {
+      type: 'DEPOSIT',
+      amount: 100_000,
+      accountId: cash,
+      note: 'قديم',
+    }).expect(201);
+    const entry = first.body.contributions[0] as { id: string };
+    const occurredAt = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    const { body } = await at(f, goal.id, entry.id)
+      .send({ amount: 60_000, accountId: bank, note: 'مكافأة', occurredAt })
+      .expect(200);
+    expect(body.goal).toMatchObject({ savedAmount: 60_000, lastContributionAt: occurredAt });
+    expect(body.contributions).toHaveLength(1);
+    expect(body.contributions[0]).toMatchObject({
+      id: entry.id,
+      type: 'DEPOSIT',
+      amount: 60_000,
+      account: { id: bank },
+      note: 'مكافأة',
+      occurredAt,
+    });
+    expect(await f.balance(cash)).toBe(500_000);
+    expect(await f.balance(bank)).toBe(300_000);
+
+    const cleared = await at(f, goal.id, entry.id)
+      .send({ accountId: null, note: null })
+      .expect(200);
+    expect(cleared.body.contributions[0]).toMatchObject({
+      amount: 60_000,
+      account: null,
+      note: null,
+    });
+  });
+
+  it('completes and reopens the goal as the amount changes', async () => {
+    const { f } = await setup();
+    const goal = await made(f, { targetAmount: 100_000 });
+    const entry = await saved(f, goal.id, 'DEPOSIT', 40_000);
+    const done = await at(f, goal.id, entry.id).send({ amount: 100_000 }).expect(200);
+    expect(done.body.goal).toMatchObject({ status: 'DONE', remainingAmount: 0 });
+    expect(done.body.goal.completedAt).not.toBeNull();
+    const open = await at(f, goal.id, entry.id).send({ amount: 99_999 }).expect(200);
+    expect(open.body.goal.completedAt).toBeNull();
+  });
+
+  it('never leaves more withdrawn than was deposited', async () => {
+    const { f } = await setup();
+    const goal = await made(f);
+    const deposit = await saved(f, goal.id, 'DEPOSIT', 100_000);
+    const withdrawal = await saved(f, goal.id, 'WITHDRAWAL', 30_000);
+    const low = await at(f, goal.id, deposit.id).send({ amount: 29_999 }).expect(400);
+    expect(low.body.error.details).toMatchObject({ reason: 'WITHDRAWN_ALREADY', min: 30_000 });
+    const high = await at(f, goal.id, withdrawal.id).send({ amount: 100_001 }).expect(400);
+    expect(high.body.error.details).toMatchObject({ reason: 'EXCEEDS_SAVED', saved: 100_000 });
+    const all = await at(f, goal.id, withdrawal.id).send({ amount: 100_000 }).expect(200);
+    expect(all.body.goal.savedAmount).toBe(0);
+  });
+
+  it('lets only one of two simultaneous corrections through when both would overdraw', async () => {
+    const { f } = await setup();
+    const goal = await made(f);
+    await saved(f, goal.id, 'DEPOSIT', 100_000);
+    const a = await saved(f, goal.id, 'WITHDRAWAL', 10_000);
+    const b = await saved(f, goal.id, 'WITHDRAWAL', 20_000);
+    const results = await Promise.all([
+      at(f, goal.id, a.id).send({ amount: 80_000 }),
+      at(f, goal.id, b.id).send({ amount: 85_000 }),
+    ]);
+    expect(results.map((result) => result.status).sort()).toEqual([200, 400]);
+    const { body } = await f.auth(http.get(`/v1/goals/${goal.id}`)).expect(200);
+    expect(body.goal.savedAmount).toBeGreaterThanOrEqual(0);
+  });
+
+  it('rejects empty, invalid, foreign and archived changes', async () => {
+    const { f } = await setup();
+    const goal = await made(f);
+    const other = await made(f, { name: 'هدف تاني' });
+    const entry = await saved(f, goal.id, 'DEPOSIT', 10_000);
+    await at(f, goal.id, entry.id).send({}).expect(400);
+    await at(f, goal.id, entry.id).send({ amount: 0 }).expect(400);
+    await at(f, other.id, entry.id).send({ amount: 5 }).expect(404);
+    const dollars = await f.account({ name: 'دولار', currency: 'USD' });
+    await at(f, goal.id, entry.id).send({ accountId: dollars }).expect(400);
+
+    const stranger = await setup('01033334444');
+    const foreign = await stranger.f.account();
+    await at(stranger.f, goal.id, entry.id).send({ amount: 5 }).expect(404);
+    await at(f, goal.id, entry.id).send({ accountId: foreign }).expect(404);
+
+    await f
+      .auth(http.patch(`/v1/goals/${goal.id}`))
+      .send({ archived: true })
+      .expect(200);
+    await at(f, goal.id, entry.id).send({ amount: 5 }).expect(400);
+    expect((await db.goalContribution.findUniqueOrThrow({ where: { id: entry.id } })).amount).toBe(
+      10_000n,
+    );
+  });
+});

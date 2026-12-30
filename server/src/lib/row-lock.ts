@@ -8,6 +8,7 @@ type LockableTable =
   | 'Holding'
   | 'User'
   | 'Task'
+  | 'Habit'
   | 'Family'
   | 'RecurringPayment';
 

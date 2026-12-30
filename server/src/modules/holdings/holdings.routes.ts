@@ -8,7 +8,9 @@ import {
   listHoldingsQuery,
   parseKinds,
   tradeBody,
+  tradeParams,
   updateHoldingBody,
+  updateTradeBody,
   recordYieldBody,
   redeemCertificateBody,
   yieldParams,
@@ -164,6 +166,28 @@ export function holdingEndpoints(holdings: HoldingService) {
       response: holdingDetailResponse,
       status: 201,
       handler: ({ auth, params, body }) => holdings.sell(auth.userId, params.id, body),
+    }),
+    endpoint({
+      method: 'patch',
+      path: '/holdings/:id/trades/:tradeId',
+      tag,
+      summary: 'Correct a purchase or sale; cost, sale profits and the account follow',
+      access: 'user',
+      params: tradeParams,
+      body: updateTradeBody,
+      response: holdingDetailResponse,
+      handler: ({ auth, params, body }) =>
+        holdings.updateTrade(auth.userId, params.id, params.tradeId, body),
+    }),
+    endpoint({
+      method: 'delete',
+      path: '/holdings/:id/trades/:tradeId',
+      tag,
+      summary: 'Delete a purchase or sale and reverse its account movement',
+      access: 'user',
+      params: tradeParams,
+      response: holdingDetailResponse,
+      handler: ({ auth, params }) => holdings.removeTrade(auth.userId, params.id, params.tradeId),
     }),
   ];
 }

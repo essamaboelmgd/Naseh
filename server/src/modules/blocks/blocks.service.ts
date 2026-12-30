@@ -5,7 +5,12 @@ import { AppError } from '../../lib/errors.js';
 import { addLocalDays } from '../../lib/period.js';
 import { normalizeMobile } from '../../lib/phone.js';
 import type { Database } from '../../lib/prisma.js';
-import { blockEntrySchema, type BlockUserInput, type CreateBlockInput } from './blocks.schemas.js';
+import {
+  blockEntrySchema,
+  type BlockUserInput,
+  type CreateBlockInput,
+  type UpdateBlockInput,
+} from './blocks.schemas.js';
 
 export const BLOCK_IP_CACHE_TTL_MS = 15_000;
 
@@ -331,6 +336,27 @@ export function createBlocksService({ db }: { db: Database }) {
     return result;
   }
 
+  async function update(actorId: string, id: string, { reason }: UpdateBlockInput) {
+    return db.$transaction(async (tx) => {
+      const previous = await tx.blockEntry.findUnique({ where: { id } });
+      if (!previous) throw new AppError('NOT_FOUND', 'Block entry not found');
+      const entry = await tx.blockEntry.update({
+        where: { id },
+        data: { reason },
+        include: { createdBy: { select: { name: true } } },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId,
+          targetUserId: null,
+          action: 'block.update',
+          details: { kind: entry.kind, reason, previousReason: previous.reason },
+        },
+      });
+      return present(entry);
+    });
+  }
+
   async function remove(actorId: string, id: string) {
     const result = await db.$transaction(async (tx) => {
       const entry = await tx.blockEntry.findUnique({ where: { id } });
@@ -356,7 +382,7 @@ export function createBlocksService({ db }: { db: Database }) {
     return result;
   }
 
-  return { list, create, blockUser, remove };
+  return { list, create, blockUser, update, remove };
 }
 
 export type BlocksService = ReturnType<typeof createBlocksService>;

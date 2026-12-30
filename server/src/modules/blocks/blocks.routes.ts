@@ -1,6 +1,7 @@
 import { endpoint } from '../../lib/http/endpoint.js';
 import { idParams } from '../../lib/http/schemas.js';
 import {
+  blockEntrySchema,
   blockUserBody,
   blockUserResponse,
   blocksQuery,
@@ -8,6 +9,7 @@ import {
   createBlockBody,
   createBlockResponse,
   unblockResponse,
+  updateBlockBody,
 } from './blocks.schemas.js';
 import type { BlocksService } from './blocks.service.js';
 
@@ -35,6 +37,17 @@ export function blocksEndpoints(blocks: BlocksService) {
       response: createBlockResponse,
       status: 201,
       handler: ({ auth, req, body }) => blocks.create(auth.userId, req.ip, body),
+    }),
+    endpoint({
+      method: 'patch',
+      path: '/blocks/:id',
+      tag,
+      summary: 'Correct the reason of a block entry',
+      access: 'admin',
+      params: idParams,
+      body: updateBlockBody,
+      response: blockEntrySchema,
+      handler: ({ auth, params, body }) => blocks.update(auth.userId, params.id, body),
     }),
     endpoint({
       method: 'delete',

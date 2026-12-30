@@ -643,3 +643,281 @@ describe('free plan quota', () => {
     }
   });
 });
+
+describe('correcting and deleting trades', () => {
+  type Finance = ReturnType<typeof finance>;
+  interface TradedHolding {
+    holding: {
+      quantity: string;
+      costBasis: number;
+      realizedProfit: number;
+      closed: boolean;
+    };
+    trades: {
+      id: string;
+      type: string;
+      amount: number;
+      realizedProfit: number | null;
+      editable: boolean;
+    }[];
+  }
+
+  async function traded() {
+    const { m, f } = await setup();
+    const cash = await f.account({ kind: 'BANK', openingBalance: 1_000_000 });
+    const holding = await m.holding(
+      stock({ quantity: '10', averageCost: 10_000, accountId: cash }),
+    );
+    return { m, f, cash, id: holding.id as string };
+  }
+
+  async function record(
+    f: Finance,
+    id: string,
+    action: 'buy' | 'sell',
+    body: object,
+  ): Promise<TradedHolding> {
+    const request = f.auth(http.post(`/v1/holdings/${id}/${action}`)).send(body);
+    return (await request.expect(201)).body as TradedHolding;
+  }
+  const detail = async (f: Finance, id: string) =>
+    (await f.auth(http.get(`/v1/holdings/${id}`)).expect(200)).body as TradedHolding;
+  const edit = (f: Finance, id: string, trade: string) =>
+    f.auth(http.patch(`/v1/holdings/${id}/trades/${trade}`));
+  const undo = (f: Finance, id: string, trade: string) =>
+    f.auth(http.delete(`/v1/holdings/${id}/trades/${trade}`));
+  const newest = (body: TradedHolding) => body.trades[0]?.id ?? '';
+  const oldest = (body: TradedHolding) => body.trades.at(-1)?.id ?? '';
+
+  it('recomputes cost and later sale profits when an early purchase changes', async () => {
+    const { f, cash, id } = await traded();
+    await record(f, id, 'buy', { quantity: '5', totalAmount: 65_000, accountId: cash });
+    const sold = await record(f, id, 'sell', {
+      quantity: '5',
+      totalAmount: 75_000,
+      accountId: cash,
+    });
+    expect(sold.holding).toMatchObject({ costBasis: 110_000, realizedProfit: 20_000 });
+    expect(sold.trades.every((trade) => trade.editable)).toBe(true);
+    expect(await f.balance(cash)).toBe(1_000_000 - 100_000 - 65_000 + 75_000);
+
+    const { body } = await edit(f, id, oldest(sold))
+      .send({ quantity: '20', unitPrice: 5_500 })
+      .expect(200);
+    // 20 for 110,000 plus 5 for 65,000 is 7,000 a share; the sale took five of them.
+    expect(body.holding).toMatchObject({
+      quantity: '20',
+      costBasis: 140_000,
+      averageCost: 7_000,
+      realizedProfit: 40_000,
+    });
+    expect(body.trades[0]).toMatchObject({ type: 'SELL', realizedProfit: 40_000 });
+    expect(await f.balance(cash)).toBe(1_000_000 - 110_000 - 65_000 + 75_000);
+  });
+
+  it('gives the same result as recording the trade right the first time', async () => {
+    const wrong = await traded();
+    await record(wrong.f, wrong.id, 'buy', { quantity: '3', totalAmount: 10_001 });
+    const bought = newest(await detail(wrong.f, wrong.id));
+    await record(wrong.f, wrong.id, 'sell', { quantity: '4', totalAmount: 50_000 });
+    await record(wrong.f, wrong.id, 'sell', { quantity: '2', totalAmount: 30_000 });
+    const fixed = await edit(wrong.f, wrong.id, bought)
+      .send({ quantity: '7', totalAmount: 33_333 })
+      .expect(200);
+
+    const right = await wrong.m.holding(stock({ quantity: '10', averageCost: 10_000 }));
+    const rightId = right.id as string;
+    await record(wrong.f, rightId, 'buy', { quantity: '7', totalAmount: 33_333 });
+    await record(wrong.f, rightId, 'sell', { quantity: '4', totalAmount: 50_000 });
+    const expected = await record(wrong.f, rightId, 'sell', {
+      quantity: '2',
+      totalAmount: 30_000,
+    });
+    const facts = (body: TradedHolding) => ({
+      quantity: body.holding.quantity,
+      costBasis: body.holding.costBasis,
+      realizedProfit: body.holding.realizedProfit,
+      trades: body.trades.map((trade) => [trade.type, trade.amount, trade.realizedProfit]),
+    });
+    expect(facts(fixed.body as TradedHolding)).toEqual(facts(expected));
+  });
+
+  it('keeps the total when only the quantity changes, and prices per unit when asked', async () => {
+    const { f, cash, id } = await traded();
+    const first = oldest(await detail(f, id));
+    const kept = await edit(f, id, first).send({ quantity: '8' }).expect(200);
+    expect(kept.body.holding).toMatchObject({ quantity: '8', costBasis: 100_000 });
+    const priced = await edit(f, id, first).send({ unitPrice: 11_000 }).expect(200);
+    expect(priced.body.holding).toMatchObject({ quantity: '8', costBasis: 88_000 });
+    expect(await f.balance(cash)).toBe(912_000);
+  });
+
+  it('moves the account movement of a trade between accounts, off them and back', async () => {
+    const { f, cash, id } = await traded();
+    const bank = await f.account({ kind: 'BANK', name: 'بنك', openingBalance: 500_000 });
+    const first = oldest(await detail(f, id));
+    await edit(f, id, first).send({ accountId: bank, totalAmount: 90_000 }).expect(200);
+    expect(await f.balance(cash)).toBe(1_000_000);
+    expect(await f.balance(bank)).toBe(410_000);
+    const off = await edit(f, id, first).send({ accountId: null }).expect(200);
+    expect(off.body.trades[0].accountId).toBeNull();
+    expect(off.body.holding.costBasis).toBe(90_000);
+    expect(await f.balance(bank)).toBe(500_000);
+    await edit(f, id, first).send({ accountId: cash }).expect(200);
+    expect(await f.balance(cash)).toBe(910_000);
+  });
+
+  it('moves the purchase date of the holding with its first trade', async () => {
+    const { f, id } = await traded();
+    const occurredAt = new Date(Date.now() - 40 * 86_400_000).toISOString();
+    const { body } = await edit(f, id, oldest(await detail(f, id)))
+      .send({ occurredAt })
+      .expect(200);
+    expect(body.trades[0].occurredAt).toBe(occurredAt);
+    expect(body.holding.createdAt).toBe(occurredAt);
+    await f
+      .auth(http.post(`/v1/holdings/${id}/yields`))
+      .send({
+        disposition: 'CASH',
+        amount: 500,
+        occurredAt: new Date(Date.now() - 30 * 86_400_000).toISOString(),
+      })
+      .expect(201);
+    const late = await edit(f, id, body.trades[0].id as string)
+      .send({ occurredAt: new Date(Date.now() - 86_400_000).toISOString() })
+      .expect(400);
+    expect(late.body.error.details.reason).toBe('AFTER_DISTRIBUTION');
+  });
+
+  it('refuses a change that would leave a later sale without enough units', async () => {
+    const { f, cash, id } = await traded();
+    const sold = await record(f, id, 'sell', {
+      quantity: '6',
+      totalAmount: 72_000,
+      accountId: cash,
+    });
+    for (const attempt of [
+      undo(f, id, oldest(sold)),
+      edit(f, id, oldest(sold)).send({ quantity: '5' }),
+      edit(f, id, newest(sold)).send({ quantity: '11' }),
+    ]) {
+      const response = await attempt;
+      expect(response.status).toBe(409);
+      expect(response.body.error.details.reason).toBe('EXCEEDS_HELD');
+    }
+    expect((await detail(f, id)).holding).toMatchObject({ quantity: '4', costBasis: 40_000 });
+    expect(await f.balance(cash)).toBe(972_000);
+  });
+
+  it('reopens a sold-out holding when its sale is deleted', async () => {
+    const { f, cash, id } = await traded();
+    const sold = await record(f, id, 'sell', {
+      quantity: '10',
+      totalAmount: 130_000,
+      accountId: cash,
+    });
+    expect(sold.holding.closed).toBe(true);
+    const { body } = await undo(f, id, newest(sold)).expect(200);
+    expect(body.holding).toMatchObject({
+      closed: false,
+      quantity: '10',
+      costBasis: 100_000,
+      realizedProfit: 0,
+    });
+    expect(await f.balance(cash)).toBe(900_000);
+  });
+
+  it('returns the money of the only trade and lets the empty holding be deleted', async () => {
+    const { f, cash, id } = await traded();
+    await f.auth(http.delete(`/v1/holdings/${id}`)).expect(409);
+    const { body } = await undo(f, id, oldest(await detail(f, id))).expect(200);
+    expect(body).toMatchObject({ trades: [], holding: { closed: true, quantity: '0' } });
+    expect(await f.balance(cash)).toBe(1_000_000);
+    await f.auth(http.delete(`/v1/holdings/${id}`)).expect(204);
+  });
+
+  it('allows only a provably latest trade after a manual correction', async () => {
+    const { m, f } = await setup();
+    const id = (await m.holding(stock({ quantity: '10', averageCost: 10_000 }))).id as string;
+    await f
+      .auth(http.patch(`/v1/holdings/${id}`))
+      .send({ quantity: '20' })
+      .expect(200);
+    const corrected = await detail(f, id);
+    expect(corrected.trades[0]?.editable).toBe(false);
+    const refused = await undo(f, id, oldest(corrected)).expect(409);
+    expect(refused.body.error.details.reason).toBe('HISTORY_CORRECTED');
+
+    const sold = await record(f, id, 'sell', { quantity: '5', totalAmount: 40_000 });
+    expect(sold.holding).toMatchObject({ quantity: '15', costBasis: 75_000 });
+    expect(sold.trades.map((trade) => trade.editable)).toEqual([true, false]);
+    const changed = await edit(f, id, newest(sold)).send({ quantity: '10' }).expect(200);
+    expect(changed.body.holding).toMatchObject({
+      quantity: '10',
+      costBasis: 50_000,
+      realizedProfit: -10_000,
+    });
+    const back = await undo(f, id, newest(sold)).expect(200);
+    expect(back.body.holding).toMatchObject({ quantity: '20', costBasis: 100_000 });
+
+    const again = await record(f, id, 'buy', { quantity: '1', totalAmount: 9_000 });
+    expect(again.trades[0]?.editable).toBe(true);
+    await f
+      .auth(http.patch(`/v1/holdings/${id}`))
+      .send({ quantity: '30' })
+      .expect(200);
+    expect((await detail(f, id)).trades[0]?.editable).toBe(false);
+  });
+
+  it('refuses a manual correction while a trade moved an account, so its undo stays exact', async () => {
+    const { f, id } = await traded();
+    const before = (await detail(f, id)).holding;
+    await f
+      .auth(http.patch(`/v1/holdings/${id}`))
+      .send({ quantity: '20' })
+      .expect(409);
+    expect((await detail(f, id)).holding).toMatchObject({
+      quantity: before.quantity,
+      costBasis: before.costBasis,
+    });
+  });
+
+  it('deletes once and keeps the balance right when asked twice at the same moment', async () => {
+    const { f, cash, id } = await traded();
+    const bought = await record(f, id, 'buy', {
+      quantity: '5',
+      totalAmount: 65_000,
+      accountId: cash,
+    });
+    const results = await Promise.all([undo(f, id, newest(bought)), undo(f, id, newest(bought))]);
+    expect(results.map((result) => result.status).sort()).toEqual([200, 404]);
+    expect((await detail(f, id)).holding).toMatchObject({ quantity: '10', costBasis: 100_000 });
+    expect(await f.balance(cash)).toBe(900_000);
+  });
+
+  it('rejects bad changes, other holdings, other people and unusable accounts', async () => {
+    const { m, f, cash, id } = await traded();
+    const first = oldest(await detail(f, id));
+    await edit(f, id, first).send({}).expect(400);
+    await edit(f, id, first).send({ quantity: '1.5' }).expect(400);
+    await edit(f, id, first).send({ quantity: '0' }).expect(400);
+    await edit(f, id, first).send({ unitPrice: 5, totalAmount: 5 }).expect(400);
+    await edit(f, id, first).send({ quantity: '1000', unitPrice: 1_000_000_000_000 }).expect(400);
+    await edit(f, id, first)
+      .send({ occurredAt: new Date(Date.now() + 86_400_000).toISOString() })
+      .expect(400);
+    const dollars = await f.account({ name: 'دولار', currency: 'USD' });
+    await edit(f, id, first).send({ accountId: dollars }).expect(400);
+    const second = await m.holding(stock({ symbol: 'HRHO' }));
+    await edit(f, second.id as string, first)
+      .send({ quantity: '1' })
+      .expect(404);
+
+    const stranger = finance(http, (await signIn('01033334444')).bearer);
+    const foreign = await stranger.account();
+    await edit(stranger, id, first).send({ quantity: '1' }).expect(404);
+    await undo(stranger, id, first).expect(404);
+    await edit(f, id, first).send({ accountId: foreign }).expect(404);
+    expect(await f.balance(cash)).toBe(900_000);
+  });
+});

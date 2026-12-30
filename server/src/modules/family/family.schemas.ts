@@ -23,6 +23,9 @@ export const familySchema = z
     owner: z.boolean(),
     shareSpending: z.boolean(),
     memberLimit: z.number().int().nullable(),
+    inviteExpiresAt: isoDate
+      .nullable()
+      .describe('When the pending invitation ends; null without one or for other members'),
     members: z.array(
       z.object({
         id: z.uuid(),

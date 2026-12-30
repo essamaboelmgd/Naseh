@@ -427,3 +427,28 @@ describe('admin block service', () => {
     expect(refresh.body.error.code).toBe('ACCOUNT_SUSPENDED');
   });
 });
+
+describe('correcting a block reason', () => {
+  it('changes only the reason, keeps the audit trail and stays admin-only', async () => {
+    const admin = await signInAsAdmin();
+    const { entry } = await blocks.create(admin.user.id, '8.8.8.8', {
+      kind: 'EMAIL',
+      value: 'typo@example.com',
+      reason: 'spma',
+    });
+    const patch = (bearer: string, id: string, body: object) =>
+      http.patch(`/v1/admin/blocks/${id}`).set('Authorization', bearer).send(body);
+    const { body } = await patch(admin.bearer, entry.id, { reason: ' spam ' }).expect(200);
+    expect(body).toEqual({ ...entry, reason: 'spam' });
+    expect(await db.auditLog.findFirstOrThrow({ where: { action: 'block.update' } })).toMatchObject(
+      {
+        actorId: admin.user.id,
+        details: { kind: 'EMAIL', reason: 'spam', previousReason: 'spma' },
+      },
+    );
+    await patch(admin.bearer, entry.id, { reason: ' ' }).expect(400);
+    await patch(admin.bearer, admin.user.id, { reason: 'x' }).expect(404);
+    const user = await signIn();
+    await patch(user.bearer, entry.id, { reason: 'x' }).expect(403);
+  });
+});

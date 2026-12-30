@@ -53,6 +53,18 @@ export function familyEndpoints(family: FamilyService) {
       handler: ({ auth }) => family.invite(auth.userId),
     }),
     endpoint({
+      method: 'delete',
+      path: '/family/invite',
+      tag,
+      summary: 'Revoke the pending invitation so its code stops working',
+      access: 'user',
+      response: null,
+      handler: async ({ auth }) => {
+        await family.revokeInvite(auth.userId);
+        return undefined;
+      },
+    }),
+    endpoint({
       method: 'post',
       path: '/family/join',
       tag,

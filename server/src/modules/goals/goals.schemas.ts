@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isoDate } from '../../lib/http/schemas.js';
+import { hasChanges, isoDate } from '../../lib/http/schemas.js';
 import { amountSchema } from '../../lib/money.js';
 import { CATEGORY_TONES } from '../categories/defaults.js';
 import { accountRefSchema } from '../transactions/transactions.schemas.js';
@@ -176,5 +176,11 @@ export const addContributionBody = z
     occurredAt: isoDate.optional().describe('Defaults to now'),
   })
   .meta({ id: 'AddGoalContribution' });
+
+export const updateContributionBody = addContributionBody
+  .omit({ type: true })
+  .partial()
+  .refine(hasChanges, 'Provide at least one field')
+  .meta({ id: 'UpdateGoalContribution' });
 
 export const contributionParams = z.object({ id: z.uuid(), contributionId: z.uuid() });

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isoDate } from '../../lib/http/schemas.js';
+import { hasChanges, isoDate } from '../../lib/http/schemas.js';
 import { MAX_AMOUNT, amountSchema } from '../../lib/money.js';
 import { PAYOUT_FREQUENCIES } from './certificates.js';
 import { quantitySchema } from './quantity.js';
@@ -148,6 +148,9 @@ export const tradeSchema = z
     unitPrice: money.describe('Average price per unit of this trade'),
     realizedProfit: nullableMoney,
     occurredAt: isoDate,
+    editable: z
+      .boolean()
+      .describe('False once a manual correction of quantity or cost made its effect unknown'),
   })
   .meta({ id: 'HoldingTrade' });
 
@@ -374,6 +377,25 @@ export const tradeBody = z
   .object(tradeFields)
   .refine(exactlyOneAmount.check, exactlyOneAmount.options)
   .meta({ id: 'HoldingTradeInput' });
+
+export const updateTradeBody = z
+  .object({
+    ...tradeFields,
+    accountId: z
+      .uuid()
+      .nullable()
+      .describe('Moves the money to another account; null keeps the trade for tracking only'),
+    occurredAt: isoDate,
+  })
+  .partial()
+  .refine(hasChanges, 'Provide at least one field')
+  .refine((value) => value.unitPrice === undefined || value.totalAmount === undefined, {
+    error: 'Give either unitPrice or totalAmount, not both',
+    path: ['totalAmount'],
+  })
+  .meta({ id: 'UpdateHoldingTrade' });
+
+export const tradeParams = z.object({ id: z.uuid(), tradeId: z.uuid() });
 
 export const recordYieldBody = z.discriminatedUnion('disposition', [
   z.strictObject({

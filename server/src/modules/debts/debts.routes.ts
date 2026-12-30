@@ -11,6 +11,7 @@ import {
   settleDebtsBody,
   settleResponse,
   updateDebtBody,
+  updatePaymentBody,
 } from './debts.schemas.js';
 import type { DebtService } from './debts.service.js';
 
@@ -105,6 +106,18 @@ export function debtEndpoints(debts: DebtService) {
       response: debtDetailSchema,
       status: 201,
       handler: ({ auth, params, body }) => debts.pay(auth.userId, params.id, body),
+    }),
+    endpoint({
+      method: 'patch',
+      path: '/debts/:id/payments/:paymentId',
+      tag,
+      summary: 'Correct the amount, date, note or account of a payment',
+      access: 'user',
+      params: paymentParams,
+      body: updatePaymentBody,
+      response: debtDetailSchema,
+      handler: ({ auth, params, body }) =>
+        debts.updatePayment(auth.userId, params.id, params.paymentId, body),
     }),
     endpoint({
       method: 'delete',

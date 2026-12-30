@@ -112,6 +112,7 @@ model User {
   priceAlertEvents   PriceAlertEvent[]
   netWorthSnapshots  NetWorthSnapshot[]
   tasks              Task[]
+  habits             Habit[]
   dailyReviews       DailyReview[]
   notifications      Notification[]
   familyMembership   FamilyMember?
@@ -237,6 +238,8 @@ model Notification {
   link        String?          @db.VarChar(200)
   broadcastId String?          @db.Uuid
   readAt      DateTime?
+  /// Deleted by its owner. The row stays so the same event is not announced again.
+  dismissedAt DateTime?
   createdAt   DateTime         @default(now())
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   broadcast   Broadcast?       @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
@@ -274,6 +277,43 @@ model Task {
   updatedAt  DateTime     @updatedAt
 
   @@index([userId, dueAt])
+}
+
+enum HabitIcon {
+  MOSQUE
+  BOOK
+  WATER
+  GYM
+  WALK
+  SLEEP
+  STUDY
+  MONEY
+  HEART
+  STAR
+}
+
+model Habit {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String       @db.VarChar(60)
+  icon      HabitIcon    @default(STAR)
+  weekdays  Int[]
+  startsOn  DateTime     @db.Date
+  position  Int
+  checks    HabitCheck[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([userId, position])
+}
+
+model HabitCheck {
+  habitId String   @db.Uuid
+  habit   Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  day     DateTime @db.Date
+
+  @@id([habitId, day])
 }
 
 model TelegramConnection {

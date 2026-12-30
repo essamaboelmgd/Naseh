@@ -80,3 +80,34 @@ describe('family budgets', () => {
     expect((await b.get().expect(200)).body.family).toBeNull();
   });
 });
+
+describe('revoking a family invitation', () => {
+  it('stops the old code, is owner-only and can be repeated', async () => {
+    const owner = await signIn();
+    const guest = await signIn('01100000089');
+    const as = (bearer: string) => (request: ReturnType<typeof http.get>) =>
+      request.set('Authorization', bearer);
+    const a = as(owner.bearer);
+    const b = as(guest.bearer);
+    await a(http.delete('/v1/family/invite')).expect(403);
+    await a(http.post('/v1/family'))
+      .send({ name: 'البيت', budget: 100_000, currency: 'EGP' })
+      .expect(201);
+    const old = await a(http.post('/v1/family/invite')).expect(200);
+    const shown = await a(http.get('/v1/family')).expect(200);
+    expect(shown.body.family.inviteExpiresAt).toBe(old.body.expiresAt);
+
+    await b(http.delete('/v1/family/invite')).expect(403);
+    await a(http.delete('/v1/family/invite')).expect(204);
+    await a(http.delete('/v1/family/invite')).expect(204);
+    expect((await a(http.get('/v1/family')).expect(200)).body.family.inviteExpiresAt).toBeNull();
+    await b(http.post('/v1/family/join')).send({ code: old.body.code }).expect(404);
+
+    const fresh = await a(http.post('/v1/family/invite')).expect(200);
+    const joined = await b(http.post('/v1/family/join'))
+      .send({ code: fresh.body.code })
+      .expect(200);
+    expect(joined.body.family.inviteExpiresAt).toBeNull();
+    await b(http.delete('/v1/family/invite')).expect(403);
+  });
+});

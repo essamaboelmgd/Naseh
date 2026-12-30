@@ -56,3 +56,56 @@ describe('notifications', () => {
     await http.get('/v1/notifications').expect(401);
   });
 });
+
+describe('deleting notifications', () => {
+  const seed = (userId: string, sourceKey: string, readAt: Date | null = null) =>
+    db.notification.create({
+      data: { userId, sourceKey, kind: 'GENERAL', title: 'تنبيه', body: 'رسالة', readAt },
+    });
+
+  it('deletes one for good, even when its cause is still there', async () => {
+    const { bearer } = await signIn();
+    const f = finance(http, bearer);
+    const account = await f.account({ openingBalance: 100_000 });
+    await f
+      .auth(http.post('/v1/budgets'))
+      .send({
+        name: 'الأكل',
+        amount: 10_000,
+        period: 'MONTHLY',
+        categoryIds: [await f.categoryId('food')],
+      })
+      .expect(201);
+    await f.expense(account, 9_000);
+    const list = () => f.auth(http.get('/v1/notifications')).expect(200);
+    const id = (await list()).body.items[0].id as string;
+    const results = await Promise.all([
+      f.auth(http.delete(`/v1/notifications/${id}`)),
+      f.auth(http.delete(`/v1/notifications/${id}`)),
+    ]);
+    expect(results.map((result) => result.status).sort()).toEqual([204, 404]);
+    expect((await list()).body).toEqual({ items: [], unreadCount: 0 });
+    await f.auth(http.patch(`/v1/notifications/${id}/read`)).expect(404);
+  });
+
+  it('deletes only the owner’s read ones in bulk', async () => {
+    const mine = await signIn();
+    const theirs = await signIn('01100000089');
+    const read = await seed(mine.user.id, 'read', new Date());
+    const unread = await seed(mine.user.id, 'unread');
+    const foreign = await seed(theirs.user.id, 'read', new Date());
+    await http
+      .delete(`/v1/notifications/${foreign.id}`)
+      .set('Authorization', mine.bearer)
+      .expect(404);
+    const { body } = await http
+      .delete('/v1/notifications')
+      .set('Authorization', mine.bearer)
+      .expect(200);
+    expect(body).toEqual({ count: 1, unreadCount: 1 });
+    const left = await db.notification.findMany({ where: { dismissedAt: null } });
+    expect(left.map((row) => row.id).sort()).toEqual([unread.id, foreign.id].sort());
+    expect(left.map((row) => row.id)).not.toContain(read.id);
+    await http.delete('/v1/notifications').expect(401);
+  });
+});

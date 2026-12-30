@@ -14,6 +14,7 @@ import type {
   GoalTone,
   addContributionBody,
   createGoalBody,
+  updateContributionBody,
   updateGoalBody,
 } from './goals.schemas.js';
 import { goalProgress } from './progress.js';
@@ -28,6 +29,7 @@ const DETAIL_CONTRIBUTIONS = 200;
 type CreateInput = z.output<typeof createGoalBody>;
 type UpdateInput = z.output<typeof updateGoalBody>;
 type ContributionInput = z.output<typeof addContributionBody>;
+type ContributionChanges = z.output<typeof updateContributionBody>;
 
 const withEntries = {
   contributions: { select: { type: true, amount: true, occurredAt: true } },
@@ -322,6 +324,30 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
     await db.goal.delete({ where: { id } });
   }
 
+  async function assertUsableAccount(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    accountId: string,
+  ) {
+    await lockRow(tx, 'Account', accountId);
+    const account = await accounts.owned(userId, accountId, tx);
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { currency: true },
+    });
+    if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
+    if (account.currency !== user.currency)
+      invalid('accountId', 'CURRENCY_MISMATCH', 'The account must use the goal currency');
+  }
+
+  function assertWithdrawable(amount: bigint, saved: bigint) {
+    if (amount > saved) {
+      invalid('amount', 'EXCEEDS_SAVED', 'You cannot withdraw more than what is saved', {
+        saved: toNumber(saved),
+      });
+    }
+  }
+
   async function contribute(userId: string, id: string, input: ContributionInput) {
     const amount = BigInt(input.amount);
     await db.$transaction(async (tx) => {
@@ -329,22 +355,8 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
       await lockRow(tx, 'Goal', id);
       const goal = await owned(userId, id, tx);
       if (goal.archivedAt) invalid('goal', 'ARCHIVED', 'This goal is archived');
-      if (input.accountId) {
-        await lockRow(tx, 'Account', input.accountId);
-        const account = await accounts.owned(userId, input.accountId, tx);
-        const user = await tx.user.findUniqueOrThrow({
-          where: { id: userId },
-          select: { currency: true },
-        });
-        if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
-        if (account.currency !== user.currency)
-          invalid('accountId', 'CURRENCY_MISMATCH', 'The account must use the goal currency');
-      }
-      if (input.type === 'WITHDRAWAL' && amount > savedOf(goal)) {
-        invalid('amount', 'EXCEEDS_SAVED', 'You cannot withdraw more than what is saved', {
-          saved: toNumber(savedOf(goal)),
-        });
-      }
+      if (input.accountId) await assertUsableAccount(tx, userId, input.accountId);
+      if (input.type === 'WITHDRAWAL') assertWithdrawable(amount, savedOf(goal));
       await tx.goalContribution.create({
         data: {
           goalId: id,
@@ -353,6 +365,48 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
           accountId: input.accountId ?? null,
           note: input.note ?? null,
           occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
+        },
+      });
+      await syncCompletion(id, tx);
+    });
+    return detail(userId, id);
+  }
+
+  async function updateContribution(
+    userId: string,
+    id: string,
+    contributionId: string,
+    input: ContributionChanges,
+  ) {
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      await lockRow(tx, 'Goal', id);
+      const goal = await owned(userId, id, tx);
+      const entry = await tx.goalContribution.findFirst({
+        where: { id: contributionId, goalId: id },
+      });
+      if (!entry) throw new AppError('NOT_FOUND', 'Contribution not found');
+      if (goal.archivedAt) invalid('goal', 'ARCHIVED', 'This goal is archived');
+      if (input.accountId && input.accountId !== entry.accountId) {
+        await assertUsableAccount(tx, userId, input.accountId);
+      }
+      if (input.amount !== undefined) {
+        const amount = BigInt(input.amount);
+        const savedWithout = savedOf(goal) - signed(entry);
+        if (entry.type === 'WITHDRAWAL') assertWithdrawable(amount, savedWithout);
+        else if (savedWithout + amount < 0n) {
+          invalid('amount', 'WITHDRAWN_ALREADY', 'Part of this deposit was already withdrawn', {
+            min: toNumber(-savedWithout),
+          });
+        }
+      }
+      await tx.goalContribution.update({
+        where: { id: contributionId },
+        data: {
+          ...(input.amount === undefined ? {} : { amount: BigInt(input.amount) }),
+          ...(input.accountId === undefined ? {} : { accountId: input.accountId }),
+          ...(input.note === undefined ? {} : { note: input.note }),
+          ...(input.occurredAt === undefined ? {} : { occurredAt: new Date(input.occurredAt) }),
         },
       });
       await syncCompletion(id, tx);
@@ -388,6 +442,7 @@ export function createGoalService({ db, subscriptions, accounts }: Dependencies)
     update,
     remove,
     contribute,
+    updateContribution,
     removeContribution,
     activeGoals,
     preview,

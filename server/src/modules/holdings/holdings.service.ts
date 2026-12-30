@@ -22,9 +22,12 @@ import type {
   tradeBody,
   updateHoldingBody,
   updateInvestmentTypeBody,
+  updateTradeBody,
   voidYieldBody,
 } from './holdings.schemas.js';
 import { QUANTITY_DECIMALS, QUANTITY_SCALE, formatQuantity, parseQuantity } from './quantity.js';
+import { createTradeCorrections, recordedTrades } from './trade-corrections.js';
+import { costOfSale, editableHistory } from './trade-history.js';
 import { karatOf, profitBpOf, unitOf, valueHolding, yieldTermsOf } from './valuation.js';
 import { compoundedValue, yieldPeriods } from './yield-schedule.js';
 import { addValuations, valuationNumber as toNumber } from './valuation-amount.js';
@@ -269,7 +272,7 @@ export function presentHolding(
 
 export type PresentedHolding = ReturnType<typeof presentHolding>;
 
-function presentTrade(trade: HoldingTrade) {
+function presentTrade(trade: HoldingTrade, editable: boolean) {
   return {
     id: trade.id,
     type: trade.type,
@@ -279,6 +282,7 @@ function presentTrade(trade: HoldingTrade) {
     unitPrice: toNumber(divRound(trade.amount * QUANTITY_SCALE, trade.quantity)),
     realizedProfit: trade.realizedProfit === null ? null : toNumber(trade.realizedProfit),
     occurredAt: trade.occurredAt.toISOString(),
+    editable,
   };
 }
 
@@ -582,11 +586,7 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
     await settleDuePayouts(userId);
     const row = await owned(userId, id);
     const [trades, market, yields] = await Promise.all([
-      db.holdingTrade.findMany({
-        where: { holdingId: id },
-        orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
-        take: TRADES_SHOWN,
-      }),
+      recordedTrades(db, id),
       prices.market(),
       db.holdingYield.findMany({
         where: { holdingId: id, amount: { gt: 0n } },
@@ -595,9 +595,14 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
       }),
     ]);
     const [holding] = await presentAll([row], market);
+    const editable = new Set(editableHistory(row, trades).trades.map((trade) => trade.id));
+    const newestFirst = [...trades]
+      .reverse()
+      .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime())
+      .slice(0, TRADES_SHOWN);
     return {
       holding: holding as PresentedHolding,
-      trades: trades.map(presentTrade),
+      trades: newestFirst.map((trade) => presentTrade(trade, editable.has(trade.id))),
       yields: yields.map(presentYield),
     };
   }
@@ -952,9 +957,14 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
       quantityFor(formatQuantity(row.quantity + quantity), row);
       assertSupportedCost((row.costBasis ?? 0n) + amount);
       await linkedAccount(tx, userId, input.accountId, amount);
+      const recordedAt = new Date();
       const updated = await tx.holding.update({
         where: { id },
-        data: { quantity: row.quantity + quantity, costBasis: (row.costBasis ?? 0n) + amount },
+        data: {
+          quantity: row.quantity + quantity,
+          costBasis: (row.costBasis ?? 0n) + amount,
+          updatedAt: recordedAt,
+        },
       });
       presentHolding(updated, market, 0n);
       await tx.holdingTrade.create({
@@ -964,7 +974,8 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
           type: 'BUY',
           quantity,
           amount,
-          occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
+          occurredAt: input.occurredAt ? new Date(input.occurredAt) : recordedAt,
+          createdAt: recordedAt,
         },
       });
     });
@@ -984,15 +995,17 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
       const proceeds = tradeAmount(quantity, input);
       assertSupportedCost(proceeds);
       const cost = row.costBasis ?? 0n;
-      const costSold = quantity === row.quantity ? cost : divRound(cost * quantity, row.quantity);
+      const costSold = costOfSale({ quantity: row.quantity, cost }, quantity);
       const remaining = row.quantity - quantity;
       await linkedAccount(tx, userId, input.accountId, proceeds);
+      const recordedAt = new Date();
       const updated = await tx.holding.update({
         where: { id },
         data: {
           quantity: remaining,
           costBasis: cost - costSold,
-          closedAt: remaining === 0n ? new Date() : null,
+          closedAt: remaining === 0n ? recordedAt : null,
+          updatedAt: recordedAt,
         },
       });
       presentHolding(updated, market, 0n);
@@ -1004,10 +1017,36 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
           quantity,
           amount: proceeds,
           realizedProfit: proceeds - costSold,
-          occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
+          occurredAt: input.occurredAt ? new Date(input.occurredAt) : recordedAt,
+          createdAt: recordedAt,
         },
       });
     });
+    return detail(userId, id);
+  }
+
+  const corrections = createTradeCorrections({
+    db,
+    subscriptions,
+    owned,
+    linkedAccount,
+    quantityFor,
+    assertSupportedCost,
+  });
+
+  async function updateTrade(
+    userId: string,
+    id: string,
+    tradeId: string,
+    input: z.output<typeof updateTradeBody>,
+  ) {
+    assertNotFuture(input.occurredAt, 'occurredAt');
+    await corrections.update(userId, id, tradeId, input);
+    return detail(userId, id);
+  }
+
+  async function removeTrade(userId: string, id: string, tradeId: string) {
+    await corrections.remove(userId, id, tradeId);
     return detail(userId, id);
   }
 
@@ -1180,6 +1219,8 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
     remove,
     buy,
     sell,
+    updateTrade,
+    removeTrade,
     recordYield,
     voidYield,
     redeem,

@@ -41,6 +41,7 @@ const include = {
   refunds: { select: { amount: true } },
   debt: debtRef,
   debtPayment: { select: { debt: debtRef } },
+  occurrences: { select: { id: true }, take: 1 },
 } satisfies Prisma.TransactionInclude;
 
 type Row = Prisma.TransactionGetPayload<{ include: typeof include }>;
@@ -65,7 +66,19 @@ function presentDebtRef(row: Row) {
   return debt ? { id: debt.id, personName: debt.person.name, direction: debt.direction } : null;
 }
 
-function present(row: Row) {
+type ManagedBy = 'DEBT' | 'RECURRING' | 'SPLIT';
+
+/**
+ * What owns this transaction and must be undone instead of deleting it. A split comes before a
+ * bill payment: it also fixes the amount and account, and undoing the bill would delete its expense.
+ */
+function managerOf(row: Row, inSplit: boolean): ManagedBy | null {
+  if (isDebtMove(row.type) || row.debtPayment) return 'DEBT';
+  if (inSplit) return 'SPLIT';
+  return row.occurrences.length > 0 ? 'RECURRING' : null;
+}
+
+function present(row: Row, inSplit: boolean) {
   return {
     id: row.id,
     type: row.type,
@@ -77,6 +90,7 @@ function present(row: Row) {
     toAccount: row.toAccount ? presentAccountRef(row.toAccount) : null,
     category: row.category ? presentCategoryRef(row.category) : null,
     debt: presentDebtRef(row),
+    managedBy: managerOf(row, inSplit),
     title: row.title,
     note: row.note,
     occurredAt: row.occurredAt.toISOString(),
@@ -129,6 +143,27 @@ export function createTransactionService({
     const row = await client.transaction.findFirst({ where: { id, userId }, include });
     if (!row) throw new AppError('NOT_FOUND', 'Transaction not found');
     return row;
+  }
+
+  /** Only expenses can belong to a split, so other pages cost no extra query. */
+  async function presentRows(rows: Row[], client: Prisma.TransactionClient = db) {
+    const expenses = rows.filter((row) => row.type === 'EXPENSE');
+    const splits = expenses.length
+      ? await client.splitBill.findMany({
+          where: {
+            userId: { in: [...new Set(expenses.map((row) => row.userId))] },
+            transactionId: { in: expenses.map((row) => row.id) },
+          },
+          select: { transactionId: true },
+        })
+      : [];
+    const inSplit = new Set(splits.map((split) => split.transactionId));
+    return rows.map((row) => present(row, inSplit.has(row.id)));
+  }
+
+  async function presentRow(row: Row, client: Prisma.TransactionClient = db) {
+    const [presented] = await presentRows([row], client);
+    return presented as ReturnType<typeof present>;
   }
 
   async function filters(userId: string, query: ListQuery) {
@@ -284,7 +319,7 @@ export function createTransactionService({
     const days = await dayTotalsFor(visible, user.currency, rows, query.accountId);
 
     return {
-      items: rows.map(present),
+      items: await presentRows(rows),
       page: query.page,
       pageSize: query.pageSize,
       total,
@@ -300,7 +335,7 @@ export function createTransactionService({
     if (!plan.limits.fullHistory && row.occurredAt < addMs(new Date(), -FREE_HISTORY_DAYS * DAY)) {
       throw new AppError('NOT_FOUND', 'Transaction not found');
     }
-    return present(row);
+    return presentRow(row);
   }
 
   async function recent(userId: string, take: number) {
@@ -310,7 +345,7 @@ export function createTransactionService({
       orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
       take,
     });
-    return rows.map(present);
+    return presentRows(rows);
   }
 
   async function matching(where: Prisma.TransactionWhereInput, take: number) {
@@ -320,15 +355,29 @@ export function createTransactionService({
       orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
       take,
     });
-    return rows.map(present);
+    return presentRows(rows);
   }
 
-  async function validate(userId: string, draft: Draft, client: Prisma.TransactionClient = db) {
+  /** `before` is the recorded entry: what it already points at may have been archived since. */
+  async function validate(
+    userId: string,
+    draft: Draft,
+    client: Prisma.TransactionClient = db,
+    before?: Row,
+  ) {
+    const sameMoney =
+      before !== undefined &&
+      before.accountId === draft.accountId &&
+      before.toAccountId === draft.toAccountId &&
+      before.amount === BigInt(draft.amount) &&
+      before.toAmount === (draft.toAmount === null ? null : BigInt(draft.toAmount)) &&
+      before.fee === BigInt(draft.fee);
     const ids = [draft.accountId, draft.toAccountId].filter((id): id is string => id !== null);
     const found = await client.account.findMany({ where: { userId, id: { in: ids } } });
     const account = found.find((a) => a.id === draft.accountId);
     if (!account) throw new AppError('NOT_FOUND', 'Account not found');
-    if (account.archivedAt) invalid('accountId', 'ARCHIVED', 'This account is archived');
+    if (account.archivedAt && !sameMoney)
+      invalid('accountId', 'ARCHIVED', 'This account is archived');
     validateDate(draft.occurredAt);
 
     if (draft.type === 'TRANSFER') {
@@ -338,7 +387,9 @@ export function createTransactionService({
       }
       const destination = found.find((a) => a.id === draft.toAccountId);
       if (!destination) throw new AppError('NOT_FOUND', 'Account not found');
-      if (destination.archivedAt) invalid('toAccountId', 'ARCHIVED', 'This account is archived');
+      if (destination.archivedAt && !sameMoney) {
+        invalid('toAccountId', 'ARCHIVED', 'This account is archived');
+      }
       if (draft.categoryId) invalid('categoryId', 'NOT_ALLOWED', 'Transfers have no category');
       const sameCurrency = destination.currency === account.currency;
       if (sameCurrency && draft.toAmount !== null) {
@@ -363,7 +414,9 @@ export function createTransactionService({
         `This category is not for ${draft.type.toLowerCase()}`,
       );
     }
-    if (category.archivedAt) invalid('categoryId', 'ARCHIVED', 'This category is archived');
+    if (category.archivedAt && category.id !== before?.categoryId) {
+      invalid('categoryId', 'ARCHIVED', 'This category is archived');
+    }
     if (category.key === OTHER_CATEGORY[draft.type] && !draft.note && !draft.title) {
       invalid('note', 'NOTE_REQUIRED', 'Write what it was for');
     }
@@ -404,16 +457,7 @@ export function createTransactionService({
       },
       include,
     });
-    return present(row);
-  }
-
-  /** What created this transaction, when it is not a plain manual entry. */
-  async function linkedTo(id: string, client: Prisma.TransactionClient = db) {
-    const [occurrence, split] = await Promise.all([
-      client.recurringOccurrence.findFirst({ where: { transactionId: id }, select: { id: true } }),
-      client.splitBill.findFirst({ where: { transactionId: id }, select: { id: true } }),
-    ]);
-    return { occurrence, split };
+    return presentRow(row, client);
   }
 
   async function update(userId: string, id: string, input: UpdateInput) {
@@ -440,7 +484,7 @@ export function createTransactionService({
           },
           include,
         });
-        return present(row);
+        return presentRow(row, tx);
       }
 
       const kept = <T>(value: T | undefined, fallback: T) =>
@@ -460,8 +504,8 @@ export function createTransactionService({
         note: kept(input.note, current.note),
         occurredAt: input.occurredAt ? new Date(input.occurredAt) : current.occurredAt,
       };
-      const linked = await linkedTo(id, tx);
-      if (linked.split && (input.amount !== undefined || input.accountId !== undefined)) {
+      const { managedBy } = await presentRow(current, tx);
+      if (managedBy === 'SPLIT' && (input.amount !== undefined || input.accountId !== undefined)) {
         throw new AppError(
           'CONFLICT',
           'This expense is part of a split bill. Delete the split to change it',
@@ -479,7 +523,7 @@ export function createTransactionService({
           'An expense with refunds must keep its original account',
         );
       }
-      await validate(userId, draft, tx);
+      await validate(userId, draft, tx, current);
       if (BigInt(draft.amount) < refunded(current)) {
         invalid('amount', 'BELOW_REFUNDED', 'Lower than what was already refunded');
       }
@@ -505,19 +549,20 @@ export function createTransactionService({
           data: { categoryId: draft.categoryId },
         });
       }
-      if (linked.occurrence && input.amount !== undefined) {
+      if (managedBy === 'RECURRING' && input.amount !== undefined) {
         await tx.recurringOccurrence.updateMany({
           where: { transactionId: id },
           data: { amount: BigInt(input.amount) },
         });
       }
-      return present(updated);
+      return presentRow(updated, tx);
     });
   }
 
   async function remove(userId: string, id: string) {
     const current = await owned(userId, id);
-    if (isDebtMove(current.type) || current.debtPayment) {
+    const { managedBy } = await presentRow(current);
+    if (managedBy === 'DEBT') {
       throw new AppError(
         'CONFLICT',
         'This movement belongs to a debt. Delete the debt or payment',
@@ -526,13 +571,12 @@ export function createTransactionService({
         },
       );
     }
-    const linked = await linkedTo(id);
-    if (linked.occurrence) {
+    if (managedBy === 'RECURRING') {
       throw new AppError('CONFLICT', 'This is a bill payment. Undo the payment instead', {
         reason: 'MANAGED_BY_RECURRING',
       });
     }
-    if (linked.split) {
+    if (managedBy === 'SPLIT') {
       throw new AppError('CONFLICT', 'This expense is part of a split bill. Delete the split', {
         reason: 'MANAGED_BY_SPLIT',
       });
@@ -574,7 +618,7 @@ export function createTransactionService({
         include,
       });
     });
-    return present(row);
+    return presentRow(row);
   }
 
   async function bulkDelete(userId: string, ids: string[]) {
@@ -642,7 +686,7 @@ export function createTransactionService({
     matching,
     get,
     getUnrestricted: async (userId: string, id: string, client: Prisma.TransactionClient = db) =>
-      present(await owned(userId, id, client)),
+      presentRow(await owned(userId, id, client), client),
     create,
     update,
     remove,

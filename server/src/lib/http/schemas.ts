@@ -12,6 +12,10 @@ export const errorResponseSchema = z
 
 export const idParams = z.object({ id: z.uuid() });
 
+/** For PATCH bodies: at least one field must be present. */
+export const hasChanges = (body: object) =>
+  Object.values(body).some((value) => value !== undefined);
+
 export const pagination = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),

@@ -142,6 +142,7 @@ export function createPushService(
         where: {
           userId: subscription.userId,
           readAt: null,
+          dismissedAt: null,
           createdAt: { gte: subscription.createdAt },
           deliveries: {
             none: {

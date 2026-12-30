@@ -51,6 +51,12 @@ export const transactionSchema = z
     debt: z
       .union([debtRefSchema, z.null()])
       .describe('Set on DEBT_OUT and DEBT_IN: the debt that moved this money'),
+    managedBy: z
+      .enum(['DEBT', 'RECURRING', 'SPLIT'])
+      .nullable()
+      .describe(
+        'What created this transaction. When set it cannot be deleted here: undo the debt or its payment, the bill payment, or delete the split',
+      ),
     title: z.string().nullable(),
     note: z.string().nullable(),
     occurredAt: isoDate,

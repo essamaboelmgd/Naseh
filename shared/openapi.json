@@ -791,6 +791,19 @@
             ],
             "description": "Set on DEBT_OUT and DEBT_IN: the debt that moved this money"
           },
+          "managedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "DEBT",
+              "RECURRING",
+              "SPLIT",
+              null
+            ],
+            "description": "What created this transaction. When set it cannot be deleted here: undo the debt or its payment, the bill payment, or delete the split"
+          },
           "title": {
             "type": [
               "string",
@@ -842,6 +855,7 @@
           "toAccount",
           "category",
           "debt",
+          "managedBy",
           "title",
           "note",
           "occurredAt",
@@ -2178,6 +2192,233 @@
           "items"
         ]
       },
+      "HabitMonth": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "due": {
+                "type": "integer"
+              },
+              "done": {
+                "type": "integer"
+              },
+              "percent": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "perfectDays": {
+                "type": "integer"
+              },
+              "previousPercent": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "due",
+              "done",
+              "percent",
+              "perfectDays",
+              "previousPercent"
+            ]
+          },
+          "todaySummary": {
+            "type": "object",
+            "properties": {
+              "due": {
+                "type": "integer"
+              },
+              "done": {
+                "type": "integer"
+              },
+              "percent": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "due",
+              "done",
+              "percent"
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due": {
+                  "type": "integer"
+                },
+                "done": {
+                  "type": "integer"
+                },
+                "percent": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "due",
+                "done",
+                "percent",
+                "date"
+              ]
+            }
+          },
+          "habits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": "string",
+                  "enum": [
+                    "MOSQUE",
+                    "BOOK",
+                    "WATER",
+                    "GYM",
+                    "WALK",
+                    "SLEEP",
+                    "STUDY",
+                    "MONEY",
+                    "HEART",
+                    "STAR"
+                  ]
+                },
+                "weekdays": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "startsOn": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "streak": {
+                  "type": "integer"
+                },
+                "bestStreak": {
+                  "type": "integer"
+                },
+                "due": {
+                  "type": "integer"
+                },
+                "done": {
+                  "type": "integer"
+                },
+                "percent": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "checkedDays": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "icon",
+                "weekdays",
+                "startsOn",
+                "streak",
+                "bestStreak",
+                "due",
+                "done",
+                "percent",
+                "checkedDays"
+              ]
+            }
+          }
+        },
+        "required": [
+          "month",
+          "today",
+          "summary",
+          "todaySummary",
+          "days",
+          "habits"
+        ]
+      },
+      "Habit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "MOSQUE",
+              "BOOK",
+              "WATER",
+              "GYM",
+              "WALK",
+              "SLEEP",
+              "STUDY",
+              "MONEY",
+              "HEART",
+              "STAR"
+            ]
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "icon",
+          "weekdays",
+          "startsOn"
+        ]
+      },
       "DailyReview": {
         "type": "object",
         "properties": {
@@ -2382,6 +2623,14 @@
               "null"
             ]
           },
+          "inviteExpiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the pending invitation ends; null without one or for other members"
+          },
           "members": {
             "type": "array",
             "items": {
@@ -2484,6 +2733,7 @@
           "owner",
           "shareSpending",
           "memberLimit",
+          "inviteExpiresAt",
           "members",
           "recent"
         ]
@@ -5996,6 +6246,36 @@
           }
         }
       },
+      "UpdateDebtPayment": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "At most what the other payments leave"
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Moves the money to another account; null keeps the payment without an account"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 280
+          }
+        }
+      },
       "SplitList": {
         "type": "object",
         "properties": {
@@ -7319,6 +7599,36 @@
           "type",
           "amount"
         ]
+      },
+      "UpdateGoalContribution": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000
+          },
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where the money came from or went to; balances are not moved"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Defaults to now"
+          }
+        }
       },
       "FinancialPlan": {
         "type": "object",
@@ -9838,6 +10148,10 @@
           "occurredAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "editable": {
+            "type": "boolean",
+            "description": "False once a manual correction of quantity or cost made its effect unknown"
           }
         },
         "required": [
@@ -9847,7 +10161,8 @@
           "amount",
           "unitPrice",
           "realizedProfit",
-          "occurredAt"
+          "occurredAt",
+          "editable"
         ]
       },
       "UpdateHolding": {
@@ -9990,6 +10305,40 @@
         "required": [
           "quantity"
         ]
+      },
+      "UpdateHoldingTrade": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Moves the money to another account; null keeps the trade for tracking only"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^(\\d{1,10})(?:\\.(\\d{1,8}))?$",
+            "description": "Decimal string; grams up to 3 decimals, pounds 2, shares whole, coins 8"
+          },
+          "unitPrice": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Piastres per unit; give this or totalAmount"
+          },
+          "totalAmount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "description": "Total paid or received, piastres"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "NetWorth": {
         "type": "object",
@@ -14060,6 +14409,19 @@
         "required": [
           "kind",
           "value",
+          "reason"
+        ]
+      },
+      "UpdateBlock": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
           "reason"
         ]
       },
@@ -19618,6 +19980,401 @@
         }
       }
     },
+    "/v1/habits/order": {
+      "put": {
+        "operationId": "putHabitsOrder",
+        "tags": [
+          "Habits"
+        ],
+        "summary": "Set habit order",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/habits": {
+      "get": {
+        "operationId": "getHabits",
+        "tags": [
+          "Habits"
+        ],
+        "summary": "Habit month and statistics",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "month",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitMonth"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postHabits",
+        "tags": [
+          "Habits"
+        ],
+        "summary": "Create a habit",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "MOSQUE",
+                      "BOOK",
+                      "WATER",
+                      "GYM",
+                      "WALK",
+                      "SLEEP",
+                      "STUDY",
+                      "MONEY",
+                      "HEART",
+                      "STAR"
+                    ]
+                  },
+                  "weekdays": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 6
+                    },
+                    "minItems": 1,
+                    "maxItems": 7
+                  },
+                  "startsOn": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/habits/{id}": {
+      "patch": {
+        "operationId": "patchHabitsById",
+        "tags": [
+          "Habits"
+        ],
+        "summary": "Update a habit",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "MOSQUE",
+                      "BOOK",
+                      "WATER",
+                      "GYM",
+                      "WALK",
+                      "SLEEP",
+                      "STUDY",
+                      "MONEY",
+                      "HEART",
+                      "STAR"
+                    ]
+                  },
+                  "weekdays": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 6
+                    },
+                    "minItems": 1,
+                    "maxItems": 7
+                  },
+                  "startsOn": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteHabitsById",
+        "tags": [
+          "Habits"
+        ],
+        "summary": "Delete a habit",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/habits/{id}/days/{date}": {
+      "put": {
+        "operationId": "putHabitsByIdDaysByDate",
+        "tags": [
+          "Habits"
+        ],
+        "summary": "Set a habit check",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "date",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "done": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "done"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "done": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "done"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/daily-review": {
       "get": {
         "operationId": "getDailyReview",
@@ -19740,6 +20497,55 @@
             }
           }
         }
+      },
+      "delete": {
+        "operationId": "deleteNotifications",
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Delete every read notification; unread ones stay",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unreadCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "How many were deleted"
+                    }
+                  },
+                  "required": [
+                    "unreadCount",
+                    "count"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/notifications/{id}/read": {
@@ -19820,6 +20626,46 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications/{id}": {
+      "delete": {
+        "operationId": "deleteNotificationsById",
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Delete a notification",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
           },
           "default": {
             "description": "Error",
@@ -20096,6 +20942,33 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteFamilyInvite",
+        "tags": [
+          "Family"
+        ],
+        "summary": "Revoke the pending invitation so its code stops working",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
           },
           "default": {
             "description": "Error",
@@ -24177,6 +25050,80 @@
       }
     },
     "/v1/debts/{id}/payments/{paymentId}": {
+      "patch": {
+        "operationId": "patchDebtsByIdPaymentsByPaymentId",
+        "tags": [
+          "Debts"
+        ],
+        "summary": "Correct the amount, date, note or account of a payment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "paymentId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDebtPayment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "operationId": "deleteDebtsByIdPaymentsByPaymentId",
         "tags": [
@@ -25055,6 +26002,80 @@
       }
     },
     "/v1/goals/{id}/contributions/{contributionId}": {
+      "patch": {
+        "operationId": "patchGoalsByIdContributionsByContributionId",
+        "tags": [
+          "Goals"
+        ],
+        "summary": "Correct the amount, date, note or account of a deposit or withdrawal",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "contributionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGoalContribution"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "operationId": "deleteGoalsByIdContributionsByContributionId",
         "tags": [
@@ -26296,6 +27317,147 @@
         },
         "responses": {
           "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}/trades/{tradeId}": {
+      "patch": {
+        "operationId": "patchHoldingsByIdTradesByTradeId",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Correct a purchase or sale; cost, sale profits and the account follow",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "tradeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateHoldingTrade"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteHoldingsByIdTradesByTradeId",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Delete a purchase or sale and reverse its account movement",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "tradeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
@@ -28820,6 +29982,60 @@
       }
     },
     "/v1/admin/blocks/{id}": {
+      "patch": {
+        "operationId": "patchAdminBlocksById",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Correct the reason of a block entry",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBlock"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "operationId": "deleteAdminBlocksById",
         "tags": [

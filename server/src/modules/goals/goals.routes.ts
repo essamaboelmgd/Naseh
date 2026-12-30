@@ -8,6 +8,7 @@ import {
   goalListResponse,
   goalSchema,
   listGoalsQuery,
+  updateContributionBody,
   updateGoalBody,
 } from './goals.schemas.js';
 import type { GoalService } from './goals.service.js';
@@ -83,6 +84,18 @@ export function goalEndpoints(goals: GoalService) {
       response: goalDetailResponse,
       status: 201,
       handler: ({ auth, params, body }) => goals.contribute(auth.userId, params.id, body),
+    }),
+    endpoint({
+      method: 'patch',
+      path: '/goals/:id/contributions/:contributionId',
+      tag,
+      summary: 'Correct the amount, date, note or account of a deposit or withdrawal',
+      access: 'user',
+      params: contributionParams,
+      body: updateContributionBody,
+      response: goalDetailResponse,
+      handler: ({ auth, params, body }) =>
+        goals.updateContribution(auth.userId, params.id, params.contributionId, body),
     }),
     endpoint({
       method: 'delete',

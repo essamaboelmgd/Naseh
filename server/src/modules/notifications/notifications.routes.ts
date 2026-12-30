@@ -46,5 +46,29 @@ export function notificationEndpoints(notifications: NotificationService) {
       response: unread,
       handler: ({ auth }) => notifications.readAll(auth.userId),
     }),
+    endpoint({
+      method: 'delete',
+      path: '/notifications',
+      tag: 'Notifications',
+      summary: 'Delete every read notification; unread ones stay',
+      access: 'user',
+      response: unread.extend({
+        count: z.number().int().nonnegative().describe('How many were deleted'),
+      }),
+      handler: ({ auth }) => notifications.removeRead(auth.userId),
+    }),
+    endpoint({
+      method: 'delete',
+      path: '/notifications/:id',
+      tag: 'Notifications',
+      summary: 'Delete a notification',
+      access: 'user',
+      params: idParams,
+      response: null,
+      handler: async ({ auth, params }) => {
+        await notifications.remove(auth.userId, params.id);
+        return undefined;
+      },
+    }),
   ];
 }

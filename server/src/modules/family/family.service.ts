@@ -18,7 +18,12 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
     const membership = await db.familyMember.findUnique({
       where: { userId },
       include: {
-        family: { include: { members: { include: { user: { select: { name: true } } } } } },
+        family: {
+          include: {
+            members: { include: { user: { select: { name: true } } } },
+            invitations: { where: { expiresAt: { gt: new Date() } }, select: { expiresAt: true } },
+          },
+        },
       },
     });
     if (!membership) return { family: null };
@@ -67,6 +72,10 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
         owner: family.ownerId === userId,
         shareSpending: membership.shareSpending,
         memberLimit: limits.familyMembers,
+        inviteExpiresAt:
+          family.ownerId === userId
+            ? (family.invitations[0]?.expiresAt.toISOString() ?? null)
+            : null,
         members: family.members.map((member) => {
           const amount = totals.get(member.userId) ?? 0n;
           const share = spent > 0n && amount > 0n ? divRound(amount * 100n, spent) : 0n;
@@ -141,8 +150,10 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
     await db.$transaction(async (tx) => {
       await lockRow(tx, 'Family', family.id);
       const { limits } = await subscriptions.current(userId, tx);
-      if (limits.familyMembers !== null &&
-        (await tx.familyMember.count({ where: { familyId: family.id } })) >= limits.familyMembers) {
+      if (
+        limits.familyMembers !== null &&
+        (await tx.familyMember.count({ where: { familyId: family.id } })) >= limits.familyMembers
+      ) {
         throw new AppError('PLAN_LIMIT_REACHED', 'The family has reached its member limit');
       }
       await tx.familyInvite.deleteMany({ where: { familyId: family.id } });
@@ -151,6 +162,15 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
       });
     });
     return { code, expiresAt: expiresAt.toISOString() };
+  }
+
+  /** Repeating it is harmless: afterwards no invitation of this family works. */
+  async function revokeInvite(userId: string) {
+    const family = await ownerFamily(userId);
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Family', family.id);
+      await tx.familyInvite.deleteMany({ where: { familyId: family.id } });
+    });
   }
 
   async function join(userId: string, code: string) {
@@ -182,8 +202,11 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
         throw new AppError('FORBIDDEN', 'Demo and regular families cannot be combined');
       }
       const { limits } = await subscriptions.current(valid.family.ownerId, tx);
-      if (limits.familyMembers !== null &&
-        (await tx.familyMember.count({ where: { familyId: valid.familyId } })) >= limits.familyMembers) {
+      if (
+        limits.familyMembers !== null &&
+        (await tx.familyMember.count({ where: { familyId: valid.familyId } })) >=
+          limits.familyMembers
+      ) {
         throw new AppError('PLAN_LIMIT_REACHED', 'The family has reached its member limit');
       }
       await tx.familyMember.create({ data: { familyId: valid.familyId, userId } });
@@ -220,7 +243,7 @@ export function createFamilyService(db: Database, subscriptions: SubscriptionSer
     const family = await ownerFamily(userId);
     await db.family.delete({ where: { id: family.id } });
   }
-  return { get, create, update, invite, join, sharing, leave, removeMember, remove };
+  return { get, create, update, invite, revokeInvite, join, sharing, leave, removeMember, remove };
 }
 
 export type FamilyService = ReturnType<typeof createFamilyService>;

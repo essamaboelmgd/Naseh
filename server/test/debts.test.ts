@@ -438,3 +438,188 @@ describe('debt summary', () => {
 function daysAgo(days: number): string {
   return new Date(Date.now() - days * 86_400_000).toISOString();
 }
+
+describe('correcting a payment', () => {
+  type Finance = ReturnType<typeof finance>;
+
+  const pay = (f: Finance, debtId: string, body: Record<string, unknown>) =>
+    f.auth(http.post(`/v1/debts/${debtId}/payments`)).send(body);
+  const at = (f: Finance, debtId: string, paymentId: string) =>
+    f.auth(http.patch(`/v1/debts/${debtId}/payments/${paymentId}`));
+
+  async function paid(f: Finance, debtId: string, body: Record<string, unknown>) {
+    const response = await pay(f, debtId, body).expect(201);
+    return (response.body.payments as { id: string; transactionId: string | null }[]).at(-1) as {
+      id: string;
+      transactionId: string | null;
+    };
+  }
+
+  it('moves the changed amount, date and note through the same transaction', async () => {
+    const { f, cash, friend } = await setup();
+    const debt = await f.debt(friend, { amount: 100_000, accountId: cash });
+    const payment = await paid(f, debt.id, { amount: 40_000, accountId: cash });
+    expect(await f.balance(cash)).toBe(940_000);
+
+    const occurredAt = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    const settled = await at(f, debt.id, payment.id)
+      .send({ amount: 100_000, occurredAt, note: 'كله' })
+      .expect(200);
+    expect(settled.body).toMatchObject({ paid: 100_000, remaining: 0, status: 'SETTLED' });
+    expect(settled.body.payments).toHaveLength(1);
+    expect(settled.body.payments[0]).toMatchObject({
+      id: payment.id,
+      transactionId: payment.transactionId,
+      amount: 100_000,
+      occurredAt,
+      note: 'كله',
+    });
+    expect(await f.balance(cash)).toBe(1_000_000);
+    const movement = await f
+      .auth(http.get(`/v1/transactions/${payment.transactionId}`))
+      .expect(200);
+    expect(movement.body).toMatchObject({
+      type: 'DEBT_IN',
+      amount: 100_000,
+      occurredAt,
+      note: 'كله',
+      managedBy: 'DEBT',
+    });
+
+    const partial = await at(f, debt.id, payment.id).send({ amount: 1 }).expect(200);
+    expect(partial.body).toMatchObject({ remaining: 99_999, status: 'PARTIAL' });
+    expect(await f.balance(cash)).toBe(900_001);
+  });
+
+  it('moves a payment between accounts, off them and back', async () => {
+    const { f, cash, friend } = await setup();
+    const bank = await f.account({ name: 'بنك', openingBalance: 200_000 });
+    const debt = await f.debt(friend, { direction: 'BORROWED', amount: 100_000 });
+    const payment = await paid(f, debt.id, { amount: 30_000, accountId: cash });
+    expect(await f.balance(cash)).toBe(970_000);
+
+    await at(f, debt.id, payment.id).send({ accountId: bank }).expect(200);
+    expect(await f.balance(cash)).toBe(1_000_000);
+    expect(await f.balance(bank)).toBe(170_000);
+
+    const off = await at(f, debt.id, payment.id).send({ accountId: null }).expect(200);
+    expect(off.body.payments[0]).toMatchObject({ account: null, transactionId: null });
+    expect(off.body.paid).toBe(30_000);
+    expect(await f.balance(bank)).toBe(200_000);
+    await f.auth(http.get(`/v1/transactions/${payment.transactionId}`)).expect(404);
+
+    const back = await at(f, debt.id, payment.id)
+      .send({ accountId: cash, amount: 50_000 })
+      .expect(200);
+    const id = back.body.payments[0].transactionId as string;
+    const movement = await f.auth(http.get(`/v1/transactions/${id}`)).expect(200);
+    expect(movement.body).toMatchObject({ type: 'DEBT_OUT', amount: 50_000 });
+    expect(await f.balance(cash)).toBe(950_000);
+    await f.auth(http.delete(`/v1/debts/${debt.id}/payments/${payment.id}`)).expect(200);
+    expect(await f.balance(cash)).toBe(1_000_000);
+  });
+
+  it('never pays more than the debt, also when two corrections arrive together', async () => {
+    const { f, cash, friend } = await setup();
+    const debt = await f.debt(friend, { amount: 100_000 });
+    const a = await paid(f, debt.id, { amount: 30_000, accountId: cash });
+    const b = await paid(f, debt.id, { amount: 20_000, accountId: cash });
+    const over = await at(f, debt.id, a.id).send({ amount: 80_001 }).expect(400);
+    expect(over.body.error.details).toMatchObject({ reason: 'ABOVE_REMAINING', max: 80_000 });
+    expect(await f.balance(cash)).toBe(1_050_000);
+
+    const results = await Promise.all([
+      at(f, debt.id, a.id).send({ amount: 80_000 }),
+      at(f, debt.id, b.id).send({ amount: 70_000 }),
+    ]);
+    expect(results.map((result) => result.status).sort()).toEqual([200, 400]);
+    const detail = await f.auth(http.get(`/v1/debts/${debt.id}`)).expect(200);
+    expect(detail.body.remaining).toBe(0);
+    expect(await f.balance(cash)).toBe(1_100_000);
+  });
+
+  it('changes a payment made by settling, and keeps the own share of a split as spending', async () => {
+    const { f, cash, friend } = await setup();
+    const debt = await f.debt(friend, { amount: 50_000 });
+    await f
+      .auth(http.post('/v1/debts/settle'))
+      .send({ ids: [debt.id], accountId: cash })
+      .expect(200);
+    const settled = await f.auth(http.get(`/v1/debts/${debt.id}`)).expect(200);
+    const reduced = await at(f, debt.id, settled.body.payments[0].id as string)
+      .send({ amount: 20_000 })
+      .expect(200);
+    expect(reduced.body).toMatchObject({ status: 'PARTIAL', remaining: 30_000 });
+    expect(await f.balance(cash)).toBe(1_020_000);
+
+    const food = await f.categoryId('food');
+    const split = await f
+      .auth(http.post('/v1/splits'))
+      .send({
+        title: 'عشاء',
+        method: 'EQUAL',
+        subtotal: 60_000,
+        categoryId: food,
+        paidByMe: false,
+        paidByPersonId: friend,
+        participants: [
+          { key: 'me', name: 'أنا', isMe: true },
+          { key: 'a', name: 'منى' },
+        ],
+      })
+      .expect(201);
+    const shareDebt = split.body.participants[0].debtId as string;
+    const share = await paid(f, shareDebt, {});
+    const linked = await at(f, shareDebt, share.id)
+      .send({ accountId: cash, amount: 25_000 })
+      .expect(200);
+    const id = linked.body.payments[0].transactionId as string;
+    const expense = await f.auth(http.get(`/v1/transactions/${id}`)).expect(200);
+    expect(expense.body).toMatchObject({
+      type: 'EXPENSE',
+      amount: 25_000,
+      category: { id: food },
+      managedBy: 'DEBT',
+    });
+    expect(await f.balance(cash)).toBe(995_000);
+
+    await f
+      .auth(http.post(`/v1/transactions/${id}/refund`))
+      .send({ amount: 10_000 })
+      .expect(201);
+    const below = await at(f, shareDebt, share.id).send({ amount: 9_999 }).expect(400);
+    expect(below.body.error.details.reason).toBe('BELOW_REFUNDED');
+    await at(f, shareDebt, share.id).send({ accountId: null }).expect(400);
+    expect(await f.balance(cash)).toBe(1_005_000);
+  });
+
+  it('refuses unusable accounts, future dates, empty bodies and other people', async () => {
+    const { f, cash, friend } = await setup();
+    const dollars = await f.account({ name: 'دولار', currency: 'USD' });
+    const debt = await f.debt(friend, { amount: 50_000 });
+    const second = await f.debt(friend, { amount: 50_000 });
+    const payment = await paid(f, debt.id, { amount: 10_000, accountId: cash });
+    await at(f, debt.id, payment.id).send({}).expect(400);
+    await at(f, debt.id, payment.id).send({ amount: 0 }).expect(400);
+    await at(f, debt.id, payment.id).send({ accountId: dollars }).expect(400);
+    await at(f, debt.id, payment.id)
+      .send({ occurredAt: new Date(Date.now() + 3 * 86_400_000).toISOString() })
+      .expect(400);
+    await at(f, second.id, payment.id).send({ amount: 5 }).expect(404);
+    const stranger = finance(http, (await signIn('01033334444')).bearer);
+    const foreign = await stranger.account();
+    await at(stranger, debt.id, payment.id).send({ amount: 5 }).expect(404);
+    await at(f, debt.id, payment.id).send({ accountId: foreign }).expect(404);
+    expect(await f.balance(cash)).toBe(1_010_000);
+  });
+
+  it('deletes a payment once when asked twice at the same moment', async () => {
+    const { f, cash, friend } = await setup();
+    const debt = await f.debt(friend, { amount: 50_000 });
+    const payment = await paid(f, debt.id, { amount: 10_000, accountId: cash });
+    const undo = () => f.auth(http.delete(`/v1/debts/${debt.id}/payments/${payment.id}`));
+    const results = await Promise.all([undo(), undo()]);
+    expect(results.map((result) => result.status).sort()).toEqual([200, 404]);
+    expect(await f.balance(cash)).toBe(1_000_000);
+  });
+});

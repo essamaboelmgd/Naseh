@@ -7,6 +7,7 @@ import { createCaptureService } from './modules/capture/capture.service.js';
 import { createAssistantService } from './modules/assistant/assistant.service.js';
 import { createTelegramService } from './modules/telegram/telegram.service.js';
 import { createOrganizerService } from './modules/organizer/organizer.service.js';
+import { createHabitsService } from './modules/habits/habits.service.js';
 import { createDailyReviewService } from './modules/daily-review/daily-review.service.js';
 import { createNotificationService } from './modules/notifications/notifications.service.js';
 import { createFamilyService } from './modules/family/family.service.js';
@@ -142,6 +143,7 @@ export function createContainer(
 
   return {
     organizer,
+    habits: createHabitsService(db),
     dailyReview: createDailyReviewService(db),
     notifications,
     push: createPushService(db, notifications, env),

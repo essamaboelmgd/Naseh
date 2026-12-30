@@ -15,6 +15,7 @@ import type {
   listDebtsQuery,
   payDebtBody,
   updateDebtBody,
+  updatePaymentBody,
 } from './debts.schemas.js';
 import { outstandingByCurrency, paidOf, remainingOf, type DebtDirection } from './ledger.js';
 
@@ -22,6 +23,7 @@ type Client = Prisma.TransactionClient;
 type CreateInput = z.output<typeof createDebtBody>;
 type UpdateInput = z.output<typeof updateDebtBody>;
 type PayInput = z.output<typeof payDebtBody>;
+type PaymentChanges = z.output<typeof updatePaymentBody>;
 type ListQuery = z.output<typeof listDebtsQuery>;
 
 const HIGH_DEBT_SHARE_PERCENT = 50;
@@ -184,32 +186,22 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     });
   }
 
-  /**
-   * Adds one payment. Without an amount it pays what is left. Repaying the user's own share
-   * of a bill someone else paid is spending, so that payment is an expense, not a debt move.
-   */
-  async function payIn(client: Client, userId: string, debtId: string, input: PayInput) {
-    await ownedRow(client, userId, debtId);
-    await lockRow(client, 'Debt', debtId);
-    const debt = await ownedRow(client, userId, debtId);
-    const remaining = remainingOf(debt);
-    if (remaining === 0n) throw new AppError('CONFLICT', 'This debt is already settled');
-    const amount = input.amount === undefined ? remaining : BigInt(input.amount);
-    if (amount > remaining) {
-      invalid('amount', 'ABOVE_REMAINING', 'More than what is left to pay', {
-        max: toNumber(remaining),
-      });
-    }
-    const account = input.accountId
-      ? await usableAccount(client, userId, input.accountId, debt.currency)
-      : null;
-    const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
-    assertNotFuture('occurredAt', occurredAt);
+  interface Movement {
+    accountId: string;
+    amount: bigint;
+    occurredAt: Date;
+    note: string | null;
+  }
 
+  /**
+   * The account movement of a payment. Repaying the user's own share of a bill someone else
+   * paid is spending, so that payment is an expense, not a debt move.
+   */
+  async function recordMovement(client: Client, userId: string, debt: Row, movement: Movement) {
     const ownShare =
-      account && debt.direction === 'BORROWED'
+      debt.direction === 'BORROWED'
         ? await client.splitParticipant.findFirst({
-            where: { debtId, isMe: true },
+            where: { debtId: debt.id, isMe: true },
             select: { split: { select: { categoryId: true } } },
           })
         : null;
@@ -217,18 +209,48 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
       ownShare && !ownShare.split.categoryId
         ? await client.category.findFirst({ where: { userId, key: OTHER_CATEGORY.EXPENSE } })
         : null;
+    return client.transaction.create({
+      data: {
+        ...movement,
+        userId,
+        type: ownShare ? 'EXPENSE' : movementType(debt.direction, true),
+        title: debt.title,
+        note: movement.note ?? (fallback ? debt.title : null),
+        categoryId: ownShare ? (ownShare.split.categoryId ?? fallback?.id ?? null) : null,
+      },
+    });
+  }
+
+  function assertWithinRemaining(amount: bigint, remaining: bigint) {
+    if (amount > remaining) {
+      invalid('amount', 'ABOVE_REMAINING', 'More than what is left to pay', {
+        max: toNumber(remaining),
+      });
+    }
+  }
+
+  /** Adds one payment. Without an amount it pays what is left. */
+  async function payIn(client: Client, userId: string, debtId: string, input: PayInput) {
+    await ownedRow(client, userId, debtId);
+    await lockRow(client, 'Debt', debtId);
+    const debt = await ownedRow(client, userId, debtId);
+    const remaining = remainingOf(debt);
+    if (remaining === 0n) throw new AppError('CONFLICT', 'This debt is already settled');
+    const amount = input.amount === undefined ? remaining : BigInt(input.amount);
+    assertWithinRemaining(amount, remaining);
+    const account = input.accountId
+      ? await usableAccount(client, userId, input.accountId, debt.currency)
+      : null;
+    const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
+    assertNotFuture('occurredAt', occurredAt);
+
+    const note = input.note || null;
     const transaction = account
-      ? await client.transaction.create({
-          data: {
-            userId,
-            type: ownShare ? 'EXPENSE' : movementType(debt.direction, true),
-            accountId: account.id,
-            amount,
-            title: debt.title,
-            note: input.note || (fallback ? debt.title : null),
-            categoryId: ownShare ? (ownShare.split.categoryId ?? fallback?.id ?? null) : null,
-            occurredAt,
-          },
+      ? await recordMovement(client, userId, debt, {
+          accountId: account.id,
+          amount,
+          occurredAt,
+          note,
         })
       : null;
     return client.debtPayment.create({
@@ -238,9 +260,51 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
         occurredAt,
         accountId: account?.id ?? null,
         transactionId: transaction?.id ?? null,
-        note: input.note || null,
+        note,
       },
     });
+  }
+
+  /** Brings the movement of a payment in line with it; returns the id of the movement, if any. */
+  async function syncMovement(
+    client: Client,
+    userId: string,
+    debt: Row,
+    transactionId: string | null,
+    changes: Omit<Movement, 'accountId'> & { accountId: string | null; noteChanged: boolean },
+  ) {
+    const { accountId, noteChanged, ...movement } = changes;
+    if (!transactionId) {
+      if (!accountId) return null;
+      return (await recordMovement(client, userId, debt, { ...movement, accountId })).id;
+    }
+    await lockRow(client, 'Transaction', transactionId);
+    const current = await client.transaction.findUniqueOrThrow({
+      where: { id: transactionId },
+      include: { refunds: { select: { amount: true } }, category: { select: { key: true } } },
+    });
+    const refunded = current.refunds.reduce((sum, refund) => sum + refund.amount, 0n);
+    if (current.refunds.length > 0 && accountId !== current.accountId) {
+      invalid('accountId', 'NOT_EDITABLE', 'A payment with refunds must keep its account');
+    }
+    if (movement.amount < refunded) {
+      invalid('amount', 'BELOW_REFUNDED', 'Lower than what was already refunded');
+    }
+    if (!accountId) {
+      await client.transaction.delete({ where: { id: transactionId } });
+      return null;
+    }
+    const { note, ...moved } = movement;
+    const needsNote = current.category?.key === OTHER_CATEGORY.EXPENSE;
+    await client.transaction.update({
+      where: { id: transactionId },
+      data: {
+        ...moved,
+        accountId,
+        ...(noteChanged ? { note: note ?? (needsNote ? debt.title : null) } : {}),
+      },
+    });
+    return transactionId;
   }
 
   /** Deletes debts and the transaction that created them; refuses while payments moved money. */
@@ -393,6 +457,43 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     return detailRow(userId, id);
   }
 
+  async function updatePayment(
+    userId: string,
+    id: string,
+    paymentId: string,
+    input: PaymentChanges,
+  ) {
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'Debt', id);
+      const debt = await ownedRow(tx, userId, id);
+      const payment = debt.payments.find((entry) => entry.id === paymentId);
+      if (!payment) throw new AppError('NOT_FOUND', 'Payment not found');
+      const amount = input.amount === undefined ? payment.amount : BigInt(input.amount);
+      if (amount > payment.amount) {
+        assertWithinRemaining(amount, debt.amount - (paidOf(debt) - payment.amount));
+      }
+      if (input.accountId && input.accountId !== payment.accountId) {
+        await usableAccount(tx, userId, input.accountId, debt.currency);
+      }
+      const occurredAt = input.occurredAt ? new Date(input.occurredAt) : payment.occurredAt;
+      if (input.occurredAt) assertNotFuture('occurredAt', occurredAt);
+      const accountId = input.accountId === undefined ? payment.accountId : input.accountId;
+      const note = input.note === undefined ? payment.note : input.note || null;
+      const transactionId = await syncMovement(tx, userId, debt, payment.transactionId, {
+        accountId,
+        amount,
+        occurredAt,
+        note,
+        noteChanged: input.note !== undefined,
+      });
+      await tx.debtPayment.update({
+        where: { id: paymentId },
+        data: { amount, occurredAt, accountId, note, transactionId },
+      });
+    });
+    return detailRow(userId, id);
+  }
+
   async function removePayment(userId: string, id: string, paymentId: string) {
     await ownedRow(db, userId, id);
     const payment = await db.debtPayment.findFirst({ where: { id: paymentId, debtId: id } });
@@ -459,6 +560,7 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     update,
     remove,
     pay,
+    updatePayment,
     removePayment,
     settlePerson,
     settleSelected,

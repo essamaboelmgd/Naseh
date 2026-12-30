@@ -17,6 +17,8 @@ export const createBlockBody = z
   })
   .meta({ id: 'CreateBlock' });
 
+export const updateBlockBody = createBlockBody.pick({ reason: true }).meta({ id: 'UpdateBlock' });
+
 export const blockUserBody = z
   .object({ reason: z.string().trim().min(1).max(300), includeIp: z.boolean() })
   .meta({ id: 'BlockUser' });
@@ -60,4 +62,5 @@ export const unblockResponse = z
   .meta({ id: 'UnblockResponse' });
 
 export type CreateBlockInput = z.output<typeof createBlockBody>;
+export type UpdateBlockInput = z.output<typeof updateBlockBody>;
 export type BlockUserInput = z.output<typeof blockUserBody>;
