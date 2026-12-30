@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +53,7 @@ class _BuySubscriptionDialogState extends ConsumerState<BuySubscriptionDialog> {
   late String _term;
   String _appliedCode = '';
   String _methodId = '';
+  String? _copiedMethodId;
   String? _notice;
   String? _quoteError;
   Quote? _quote;
@@ -125,6 +127,11 @@ class _BuySubscriptionDialogState extends ConsumerState<BuySubscriptionDialog> {
     } else {
       setState(() => _step = 2);
     }
+  }
+
+  Future<void> _copyAccount(BillingMethod method) async {
+    await Clipboard.setData(ClipboardData(text: method.account));
+    if (mounted) setState(() => _copiedMethodId = method.id);
   }
 
   Future<void> _submit() async {
@@ -451,10 +458,29 @@ class _BuySubscriptionDialogState extends ConsumerState<BuySubscriptionDialog> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SelectableText(
-                    selected.account,
-                    textDirection: TextDirection.ltr,
-                    style: NasehType.h3,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: SelectableText(
+                            selected.account,
+                            textDirection: TextDirection.ltr,
+                            style: NasehType.h3,
+                          ),
+                        ),
+                      ),
+                      NasehButton(
+                        key: const Key('subscription.copy-account'),
+                        label: _copiedMethodId == selected.id
+                            ? tr('اتنسخ', 'Copied')
+                            : tr('انسخ', 'Copy'),
+                        variant: NasehButtonVariant.secondary,
+                        size: NasehButtonSize.medium,
+                        expand: false,
+                        onPressed: () => _copyAccount(selected),
+                      ),
+                    ],
                   ),
                   if (selected.instructions.isNotEmpty) ...[
                     const SizedBox(height: 10),
@@ -492,6 +518,7 @@ class _BuySubscriptionDialogState extends ConsumerState<BuySubscriptionDialog> {
               'الرقم أو الاسم اللي حوّلت منه',
               'Name or number you sent the money from',
             ),
+            counterText: '',
             hintText: tr(
               'عشان نلاقي تحويلك ونفعّل الاشتراك أسرع.',
               'So we can find your transfer and activate your plan sooner.',
@@ -508,6 +535,7 @@ class _BuySubscriptionDialogState extends ConsumerState<BuySubscriptionDialog> {
         maxLines: 2,
         decoration: InputDecoration(
           labelText: tr('ملاحظة (اختياري)', 'Note (optional)'),
+          counterText: '',
         ),
       ),
       const SizedBox(height: 8),

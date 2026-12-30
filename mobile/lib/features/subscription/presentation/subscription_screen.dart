@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../auth/application/session_controller.dart';
 import '../data/plan_copy.dart';
@@ -23,8 +25,40 @@ class SubscriptionScreen extends ConsumerStatefulWidget {
   ConsumerState<SubscriptionScreen> createState() => _SubscriptionScreenState();
 }
 
-class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
+class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
+    with WidgetsBindingObserver {
   String? _notice;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    Future<void>.microtask(_refresh);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  /// An admin approves requests, so the plan can change without any action here.
+  Future<void> _refresh() async {
+    if (!mounted) return;
+    ref.invalidate(plansProvider);
+    ref.invalidate(billingOrdersProvider);
+    ref.invalidate(billingOfferProvider);
+    try {
+      await ref.read(sessionProvider.notifier).reload();
+    } on ApiException {
+      // Keep the last known plan; an expired session is handled on its own.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +68,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final orders = manualBilling ? ref.watch(billingOrdersProvider) : null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(tr('الاشتراك', 'Subscription'))),
+      appBar: NasehAppBar(title: tr('الاشتراك', 'Subscription')),
       body: !manualBilling
           ? ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
@@ -114,11 +148,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         .toList(growable: false);
 
     return RefreshIndicator(
-      onRefresh: () async {
-        ref.invalidate(plansProvider);
-        ref.invalidate(billingOrdersProvider);
-        ref.invalidate(billingOfferProvider);
-      },
+      onRefresh: _refresh,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
@@ -174,30 +204,22 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             const SizedBox(height: 12),
           ],
           const GiftCodeCard(),
-          const SizedBox(height: 22),
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: Text(
-              '${tr('طلباتك السابقة', 'Previous requests')} (${history.length})',
-              style: NasehType.h3,
-            ),
-            children: [
-              if (history.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      tr('مفيش طلبات سابقة.', 'No previous requests.'),
-                    ),
-                  ),
-                ),
-              for (final order in history) ...[
-                SubscriptionOrderCard(key: ValueKey(order.id), order: order),
-                const SizedBox(height: 12),
+          if (history.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(
+                '${tr('طلباتك السابقة', 'Previous requests')} (${history.length})',
+                style: NasehType.h3,
+              ),
+              children: [
+                for (final order in history) ...[
+                  SubscriptionOrderCard(key: ValueKey(order.id), order: order),
+                  const SizedBox(height: 12),
+                ],
               ],
-            ],
-          ),
+            ),
+          ],
         ],
       ),
     );

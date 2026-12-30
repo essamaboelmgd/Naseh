@@ -185,7 +185,14 @@ class SessionController extends AsyncNotifier<Session> {
   }
 
   Future<void> reload() async {
-    state = AsyncData(SignedIn(await _auth.me()));
+    final before = state.value;
+    final me = await _auth.me();
+    final current = state.value;
+    final signedOutMeanwhile = before is SignedIn && current is! SignedIn;
+    final changedAccount =
+        current is SignedIn && current.me.user.id != me.user.id;
+    if (signedOutMeanwhile || changedAccount) return;
+    state = AsyncData(SignedIn(me));
   }
 
   Future<void> signOut({bool everywhere = false}) async {

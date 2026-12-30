@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:naseh/core/config/app_config.dart';
@@ -272,6 +273,20 @@ class _MemoryRepository extends SubscriptionRepository {
 class _TestSession extends SessionController {
   @override
   Future<Session> build() async => SignedIn(testMe());
+
+  @override
+  Future<void> reload() async {}
+}
+
+class _ApprovedSession extends _TestSession {
+  int reloads = 0;
+
+  @override
+  Future<void> reload() async {
+    await future;
+    reloads++;
+    replaceSubscription(_subscription(code: 'PREMIUM', trialAvailable: false));
+  }
 }
 
 void main() {
@@ -437,6 +452,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('01098765432'), findsOneWidget);
       expect(find.text('حوّل المبلغ على الرقم ده واكتب اسمك.'), findsOneWidget);
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      await tester.tap(find.byKey(const Key('subscription.copy-account')));
+      await tester.pumpAndSettle();
+      expect(copied, '01098765432');
+      expect(find.text('اتنسخ'), findsOneWidget);
       await tester.tap(find.text('حوّلت الفلوس، كمّل'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -652,6 +681,40 @@ void main() {
       expect(repository.quoteCalls, isEmpty);
     });
   }
+
+  testWidgets('a plan approved by the admin shows without a restart', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    final session = _ApprovedSession();
+    await tester.pumpWidget(
+      testApp(
+        const SubscriptionScreen(),
+        overrides: [
+          subscriptionRepositoryProvider.overrideWithValue(_MemoryRepository()),
+          sessionProvider.overrideWith(() => session),
+          meProvider.overrideWith((ref) {
+            final current = ref.watch(sessionProvider).value;
+            return current is SignedIn ? current.me : testMe();
+          }),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(CurrentPlanCard),
+        matching: find.text('باقة مخصصة'),
+      ),
+      findsOneWidget,
+    );
+
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(session.reloads, 2);
+  }, skip: !AppConfig.manualBilling);
 
   testWidgets('rejected order shows the reviewer reason', (tester) async {
     if (!AppConfig.manualBilling) return;
