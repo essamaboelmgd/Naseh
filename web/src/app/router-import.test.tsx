@@ -5,7 +5,12 @@ import { router } from './router';
 
 function CurrentLocation() {
   const location = useLocation();
-  return <output>{location.pathname}{location.search}</output>;
+  return (
+    <output>
+      {location.pathname}
+      {location.search}
+    </output>
+  );
 }
 
 describe('/import redirect', () => {

@@ -7,7 +7,6 @@ import {
   Ellipsis,
   ListChecks,
   ListFilter,
-  Plus,
   RotateCcw,
   Upload,
 } from 'lucide-react';
@@ -15,7 +14,6 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Menu } from '@/components/layout/Menu';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Button } from '@/components/ui/Button';
 import { buttonClass } from '@/components/ui/button-style';
 import { chipClass } from '@/components/ui/chip-style';
 import { useTransactions } from '@/features/finance/hooks';
@@ -25,7 +23,6 @@ import { BulkBar } from './BulkBar';
 import { FilterBar } from './FilterBar';
 import { FilterSelect } from './FilterSelect';
 import { monthOptions } from './month-filter';
-import { useRecord } from './record-context';
 import { TransactionResults } from './TransactionResults';
 import { PAGE_SIZE, useFilters, usePicking } from './view-state';
 
@@ -34,7 +31,6 @@ const roundButton =
 
 export function TransactionsPage() {
   const { t: translateCopy, locale } = useTranslation();
-  const record = useRecord();
   const location = useLocation();
   const view = useFilters();
   const picking = usePicking();
@@ -53,7 +49,7 @@ export function TransactionsPage() {
   const menu = (
     <Menu
       label={translateCopy('خيارات تانية')}
-      triggerClassName={chipClass(view.filters.type === 'REFUND', 'w-9 px-0')}
+      triggerClassName={chipClass(view.filters.type === 'REFUND', 'w-11 !px-0')}
       trigger={<Ellipsis aria-hidden />}
       items={[
         {
@@ -98,14 +94,6 @@ export function TransactionsPage() {
                 <Upload className="size-[18px]" aria-hidden />
                 {translateCopy('استيراد كشف')}
               </Link>
-              <Button
-                icon={<Plus />}
-                onClick={() => {
-                  record();
-                }}
-              >
-                {translateCopy('سجّل عملية')}
-              </Button>
             </div>
           }
         />

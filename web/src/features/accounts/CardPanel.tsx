@@ -55,7 +55,10 @@ export function CardPanel({ account, onPay }: CardPanelProps) {
             />
           </div>
           <span className="text-caption text-ink-600">
-            {say(`مستخدم ${formatCount(utilization)}% من الحد`, `Used ${formatCount(utilization)}% of the limit`)}
+            {say(
+              `مستخدم ${formatCount(utilization)}% من الحد`,
+              `Used ${formatCount(utilization)}% of the limit`,
+            )}
           </span>
         </div>
       )}

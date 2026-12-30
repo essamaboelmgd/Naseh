@@ -94,7 +94,11 @@ export function LiabilitiesStrip({
       >
         <span className="flex-1 text-body-strong">{tr('التزامات وديون عليك')}</span>
         <span className="tabular text-body-strong text-danger-600">
-          − {balance(liabilities.total)} {currencyLabel(currency)}
+          <bdi dir="ltr">
+            {liabilities.total > 0 && '−'}
+            {balance(liabilities.total)}
+          </bdi>{' '}
+          {currencyLabel(currency)}
         </span>
         {hasItems && (
           <ChevronDown

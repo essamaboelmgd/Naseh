@@ -8,6 +8,7 @@ import { formatCount, joinDetails } from '@/lib/format';
 import { localizedDates } from '@/lib/i18n/dates';
 import { translate, type Locale } from '@/lib/i18n/translations';
 import { say } from '@/lib/i18n/ui-text';
+import { Money } from '@/features/finance/Money';
 import { useBalanceFormatter } from '@/features/settings/preferences';
 import { INSTALLMENT_NOUN, countNoun } from '@/lib/plural';
 
@@ -59,8 +60,7 @@ export function LiabilityRows({
   items: NetWorth['liabilities']['items'];
   currency: string;
 }) {
-  const balance = useBalanceFormatter();
-  const { currency: currencyLabel, locale } = useTranslation();
+  const { locale } = useTranslation();
   return (
     <>
       {items.map((item) => (
@@ -76,9 +76,12 @@ export function LiabilityRows({
               {liabilitySubtitle(item, locale)}
             </span>
           </span>
-          <span className="tabular text-body-strong whitespace-nowrap text-danger-600">
-            − {balance(item.amount)} {currencyLabel(currency)}
-          </span>
+          <Money
+            value={0 - item.amount}
+            currency={currency}
+            privateBalance
+            className="shrink-0 text-danger-600"
+          />
         </Link>
       ))}
     </>
@@ -99,7 +102,7 @@ export function LiabilitiesPanel({
     <Card className="flex min-w-0 flex-col px-5 py-2">
       <div className="flex items-center justify-between gap-3 py-3">
         <h2 className="text-h3">{tr('عليك')}</h2>
-        <span dir="ltr" className="tabular text-caption-medium text-brand-600">
+        <span className="tabular text-caption-medium text-danger-600">
           {balance(liabilities.total)} {currencyLabel(currency)}
         </span>
       </div>

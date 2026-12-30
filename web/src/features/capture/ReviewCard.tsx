@@ -1,4 +1,4 @@
-import { currencyLabel, categoryName } from '@/features/finance/labels';
+import { currencyLabel, categoryName, formatSigned } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Check, CircleHelp, X } from 'lucide-react';
 import { useState } from 'react';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { chipClass } from '@/components/ui/chip-style';
 import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
 import type { Account, CaptureCandidate, Category, ConfirmCapture } from '@/lib/api/client';
-import { formatDate, formatPiastres, formatTime } from '@/lib/format';
+import { formatDate, formatTime } from '@/lib/format';
 import { sourceLabel } from './source-label';
 
 export function ReviewCard({
@@ -68,10 +68,10 @@ export function ReviewCard({
                 item.type === 'INCOME' ? 'shrink-0 text-brand-600' : 'shrink-0 text-ink-900'
               }
             >
-              <bdi>
-                {item.type === 'INCOME' ? '+' : '−'}{' '}
-                {formatPiastres(item.amount, currencyLabel(item.currency))}
-              </bdi>
+              <bdi dir="ltr">
+                {formatSigned(item.type === 'INCOME' ? item.amount : -item.amount)}
+              </bdi>{' '}
+              {currencyLabel(item.currency)}
             </strong>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">

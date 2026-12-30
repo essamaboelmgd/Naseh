@@ -1,3 +1,4 @@
+import { signupAttribution } from '@/features/marketing/campaign';
 import { client } from '@/lib/api/generated/client.gen';
 import {
   postAuthLinkEmail,
@@ -8,14 +9,23 @@ import {
   type AuthSession,
 } from '@/lib/api/client';
 
+const withAttribution = <T extends object>(body: T) => ({
+  ...body,
+  attribution: signupAttribution(),
+});
+
 export const passwordLogin = (body: { identifier: string; password: string; totp?: string }) =>
   unwrap(client.post<{ 200: AuthSession }>({ url: '/v1/auth/password/login', body }));
 
 export const phoneLogin = (body: { phone: string; code: string; totp?: string }) =>
-  unwrap(client.post<{ 200: AuthSession }>({ url: '/v1/auth/otp/verify', body }));
+  unwrap(
+    client.post<{ 200: AuthSession }>({ url: '/v1/auth/otp/verify', body: withAttribution(body) }),
+  );
 
 export const googleLogin = (body: { idToken: string; totp?: string }) =>
-  unwrap(client.post<{ 200: AuthSession }>({ url: '/v1/auth/google', body }));
+  unwrap(
+    client.post<{ 200: AuthSession }>({ url: '/v1/auth/google', body: withAttribution(body) }),
+  );
 
 export const requestEmailCode = (email: string) =>
   unwrap(client.post({ url: '/v1/auth/email/request', body: { email } }));
@@ -24,7 +34,7 @@ export const verifyEmailCode = (email: string, code: string, totp?: string) =>
   unwrap(
     client.post<{ 200: AuthSession }>({
       url: '/v1/auth/email/verify',
-      body: { email, code, totp },
+      body: withAttribution({ email, code, totp }),
     }),
   );
 
@@ -56,7 +66,12 @@ export const linkPhone = (phone: string, code: string) =>
   unwrap(postAuthLinkPhone({ body: { phone, code } }));
 
 export const registerWithPassword = (body: { phone: string; email: string; password: string }) =>
-  unwrap(client.post<{ 200: AuthSession }>({ url: '/v1/auth/password/register', body }));
+  unwrap(
+    client.post<{ 200: AuthSession }>({
+      url: '/v1/auth/password/register',
+      body: withAttribution(body),
+    }),
+  );
 
 export const loadSignInMethods = () => unwrap(getAuthProviders());
 

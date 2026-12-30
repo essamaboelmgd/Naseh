@@ -308,6 +308,66 @@ export const router = createBrowserRouter([
             }),
           },
           {
+            path: 'orders',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/OrdersPage')).OrdersPage,
+            }),
+          },
+          {
+            path: 'promo-codes',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/PromoCodesPage')).PromoCodesPage,
+            }),
+          },
+          {
+            path: 'offers',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/OffersPage')).OffersPage,
+            }),
+          },
+          {
+            path: 'payment-methods',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/PaymentMethodsPage')).PaymentMethodsPage,
+            }),
+          },
+          {
+            path: 'finance',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/FinancePage')).FinancePage,
+            }),
+          },
+          {
+            path: 'marketing',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/MarketingPage')).MarketingPage,
+            }),
+          },
+          {
+            path: 'analytics',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/AnalyticsPage')).AnalyticsPage,
+            }),
+          },
+          {
+            path: 'blocks',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/BlocksPage')).BlocksPage,
+            }),
+          },
+          {
+            path: 'broadcasts',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/BroadcastsPage')).BroadcastsPage,
+            }),
+          },
+          {
+            path: 'more',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/AdminMorePage')).AdminMorePage,
+            }),
+          },
+          {
             path: 'prices',
             lazy: async () => ({
               Component: (await import('@/features/admin/PricesPage')).PricesPage,

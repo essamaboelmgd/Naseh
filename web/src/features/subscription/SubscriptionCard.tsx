@@ -1,14 +1,14 @@
-import { useTranslation } from '@/lib/i18n/useTranslation';
-import { Crown, Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
-import { ErrorNote } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { buttonClass } from '@/components/ui/button-style';
 import { Card } from '@/components/ui/Card';
-import { messageFor, type Subscription } from '@/lib/api/client';
+import { daysLeftLabel } from '@/features/budgets/budget-status';
+import type { Subscription } from '@/lib/api/client';
 import { daysUntil } from '@/lib/format';
-import { useSubscriptionAction } from './hooks';
-import { PLAN_NAMES } from './plan-copy';
+import { useTranslation } from '@/lib/i18n/useTranslation';
+import { OfferCard } from './OfferCard';
+
+const SOURCES = { GIFT: 'هدية', TRIAL: 'تجربة', PAYMENT: 'مدفوع', ADMIN: 'من الإدارة' };
 
 export function SubscriptionCard({
   subscription,
@@ -17,87 +17,34 @@ export function SubscriptionCard({
   subscription: Subscription;
   compact?: boolean;
 }) {
-  const { t: tr, dates, locale } = useTranslation();
-  const trial = useSubscriptionAction('trial');
-  const paid = subscription.planCode !== 'FREE';
-
+  const { t: tr, locale, dates } = useTranslation();
+  const end = subscription.currentPeriodEnd;
   return (
-    <Card className={paid ? 'border-transparent bg-ink-900 text-white' : ''}>
-      <div className="flex flex-col gap-4 p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span
-              className={`grid size-10 place-items-center rounded-sm ${paid ? 'bg-brand-500' : 'bg-accent-50 text-warning-700'}`}
-            >
-              {paid ? <Crown className="size-5" /> : <Sparkles className="size-5" />}
-            </span>
-            <div>
-              <p className={`text-caption ${paid ? 'text-white/60' : 'text-ink-600'}`}>
-                {tr('خطتك الحالية')}
-              </p>
-              <p className="text-h2">{tr(PLAN_NAMES[subscription.planCode])}</p>
-            </div>
-          </div>
-          <StatusBadge subscription={subscription} />
-        </div>
-
-        {subscription.currentPeriodEnd && (
-          <p className={`text-body ${paid ? 'text-white/75' : 'text-ink-600'}`}>
-            {subscription.cancelAtPeriodEnd
-              ? tr('هتنتهي في')
-              : subscription.status === 'TRIALING'
-                ? tr('التجربة بتخلص في')
-                : tr('بتتجدد في')}{' '}
-            {dates.date(subscription.currentPeriodEnd)}
-            {subscription.status === 'TRIALING' &&
-              (locale === 'en'
-                ? ` · ${daysUntil(subscription.currentPeriodEnd)} ${tr('أيام')}`
-                : ` · ${tr('فاضل')} ${daysUntil(subscription.currentPeriodEnd)} ${tr('أيام')}`)}
-          </p>
-        )}
-
-        {subscription.trialAvailable && (
-          <div className="flex flex-col gap-3">
-            <p className="text-body text-ink-600">
-              {tr('جرّب بريميوم 7 أيام ببلاش. مش محتاج كارت.')}
-            </p>
-            <ErrorNote message={trial.error ? messageFor(trial.error) : null} />
-            <Button
-              variant="brand"
-              loading={trial.isPending}
-              onClick={() => {
-                trial.mutate();
-              }}
-              className="self-start"
-            >
-              {tr('ابدأ التجربة المجانية')}
-            </Button>
-          </div>
-        )}
-
-        {!compact && !subscription.trialAvailable && !paid && (
+    <>
+      <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="flex flex-col gap-1">
+          <p className="text-caption text-ink-600">{tr('باقتك الحالية')}</p>
+          <h2 className="flex flex-wrap items-center gap-2 text-h2">
+            {locale === 'en' ? subscription.planNameEn : subscription.planName}
+            {subscription.source && <Badge tone="brand">{tr(SOURCES[subscription.source])}</Badge>}
+          </h2>
           <p className="text-body text-ink-600">
-            {tr('الدفع أونلاين جاي قريب. لحد ما يتفتح، تقدر تكلمنا ونفعّلك الخطة.')}
+            {end ? (
+              <>
+                {tr('هتنتهي في')} {dates.date(end)} · {daysLeftLabel(daysUntil(end), locale)}
+              </>
+            ) : (
+              tr('من غير تاريخ انتهاء')
+            )}
           </p>
-        )}
-
+        </div>
         {compact && (
-          <Link
-            to="/subscription"
-            className={`text-caption-medium ${paid ? 'text-brand-400' : 'text-brand-600'} hover:underline`}
-          >
-            {tr('تفاصيل الاشتراك')}
+          <Link className={buttonClass({ variant: 'secondary' })} to="/subscription">
+            {tr(subscription.planCode === 'FREE' ? 'شوف الباقات واشترك' : 'مدّد')}
           </Link>
         )}
-      </div>
-    </Card>
+      </Card>
+      <OfferCard />
+    </>
   );
-}
-
-function StatusBadge({ subscription }: { subscription: Subscription }) {
-  const { t: tr } = useTranslation();
-  if (subscription.cancelAtPeriodEnd) return <Badge tone="warning">{tr('متلغي التجديد')}</Badge>;
-  if (subscription.status === 'TRIALING') return <Badge tone="accent">{tr('تجربة')}</Badge>;
-  if (subscription.status === 'ACTIVE') return <Badge tone="brand">{tr('مفعّل')}</Badge>;
-  return <Badge>{tr('مجاني')}</Badge>;
 }

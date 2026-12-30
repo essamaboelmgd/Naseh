@@ -29,7 +29,7 @@ describe('donutSlices', () => {
 
   it('leaves classes that are not merged as they are', () => {
     expect(donutSlices([item('CRYPTO', 10000)])).toEqual([
-      expect.objectContaining({ key: 'MARKET', shareBp: 10000 }),
+      expect.objectContaining({ key: 'MARKET', label: 'كريبتو', shareBp: 10000 }),
     ]);
     expect(donutSlices([])).toEqual([]);
   });

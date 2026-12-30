@@ -30,6 +30,7 @@ vi.mock('./settings-api', async (original) => ({
 
 const me: Me = {
   user: {
+    governorate: null,
     id: 'user-1',
     name: 'Test User',
     phone: null,
@@ -46,6 +47,8 @@ const me: Me = {
   },
   subscription: {
     planCode: 'FREE',
+    planName: 'مجاني',
+    planNameEn: 'Free',
     status: 'FREE',
     source: null,
     interval: null,
@@ -86,6 +89,19 @@ beforeEach(() => {
   vi.clearAllMocks();
   setBalancesHidden(false);
   setLocalTheme('system');
+});
+
+it('shows the server name for an administrator-created plan', () => {
+  renderSettings({
+    ...me,
+    subscription: {
+      ...me.subscription,
+      planCode: 'PLAN_EXTRA',
+      planName: 'خطة زيادة',
+      planNameEn: 'Extra plan',
+    },
+  });
+  expect(screen.getByText('Extra plan')).toBeVisible();
 });
 
 describe('settings', () => {

@@ -17,6 +17,8 @@ import {
 } from './holding-form';
 import { KIND_ICON, KIND_LABEL, type HoldingKind } from './holding-labels';
 import { useCreateHolding, useUpdateHolding } from './hooks';
+import { SoonTag } from './SoonTag';
+import { useStocksOpen } from './stocks-open';
 
 const KINDS: HoldingKind[] = ['GOLD', 'STOCK', 'CRYPTO', 'CERTIFICATE', 'REAL_ESTATE', 'OTHER'];
 
@@ -32,6 +34,7 @@ export function HoldingDialog({ holding, initialKind, onClose }: Props) {
   const { t: tr } = useTranslation();
   const create = useCreateHolding();
   const update = useUpdateHolding();
+  const stocksOpen = useStocksOpen();
   const mutation = holding ? update : create;
   const [state, setState] = useState<HoldingFormState>(() =>
     initialHoldingState(initialKind, holding),
@@ -96,17 +99,20 @@ export function HoldingDialog({ holding, initialKind, onClose }: Props) {
           <div role="group" aria-label={tr('نوع الأصل')} className="flex flex-wrap gap-2">
             {KINDS.map((kind) => {
               const Icon = KIND_ICON[kind];
+              const soon = kind === 'STOCK' && !stocksOpen;
               return (
                 <Chip
                   key={kind}
                   selected={state.kind === kind}
                   aria-pressed={state.kind === kind}
+                  disabled={soon}
                   icon={<Icon className="size-4" aria-hidden />}
                   onClick={() => {
                     pickKind(kind);
                   }}
                 >
                   {tr(KIND_LABEL[kind])}
+                  {soon && <SoonTag />}
                 </Chip>
               );
             })}

@@ -3,34 +3,39 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PageError } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { messageFor } from '@/lib/api/client';
 import { useAudit } from './hooks';
 import { ACTION_LABELS } from './labels';
+import { Pager } from './parts/Pager';
+
+/** What the entry was about: a plan's name, a code, a blocked number or a reason. */
+function subject(details: unknown): string | null {
+  if (typeof details !== 'object' || details === null) return null;
+  const found = ['name', 'code', 'title', 'value', 'reason']
+    .map((key) => (details as Record<string, unknown>)[key])
+    .find((value) => typeof value === 'string' && value !== '');
+  return typeof found === 'string' ? found : null;
+}
 
 export function AuditPage() {
-  const { dates } = useTranslation();
-  const { t: translateCopy } = useTranslation();
+  const { t, dates } = useTranslation();
   const [page, setPage] = useState(1);
   const audit = useAudit(page);
 
   if (audit.isPending) return <PageSpinner />;
   if (audit.isError) return <PageError message={messageFor(audit.error)} />;
-  const pages = Math.max(1, Math.ceil(audit.data.meta.total / audit.data.meta.pageSize));
 
   return (
     <>
       <PageHeader
-        title={translateCopy('سجل العمليات')}
-        description={translateCopy('كل حاجة اتعملت من لوحة الأدمن، الأحدث الأول.')}
+        title={t('سجل العمليات')}
+        description={t('كل حاجة اتعملت من لوحة الأدمن، الأحدث الأول.')}
       />
       <Card>
         {audit.data.items.length === 0 ? (
-          <p className="p-10 text-center text-body text-ink-600">
-            {translateCopy('مفيش عمليات لسه.')}
-          </p>
+          <p className="p-10 text-center text-body text-ink-600">{t('مفيش عمليات لسه.')}</p>
         ) : (
           <ul className="divide-y divide-line-default">
             {audit.data.items.map((entry) => (
@@ -40,10 +45,16 @@ export function AuditPage() {
               >
                 <div className="flex flex-col gap-0.5">
                   <span className="text-body-strong">
-                    {translateCopy(ACTION_LABELS[entry.action] ?? entry.action)}
+                    {t(ACTION_LABELS[entry.action] ?? entry.action)}
                   </span>
                   <span className="text-caption text-ink-600">
-                    {translateCopy('بواسطة')} {entry.actor?.name ?? translateCopy('أدمن')}
+                    {t('بواسطة')} {entry.actor?.name ?? t('أدمن')}
+                    {subject(entry.details) && (
+                      <>
+                        {' · '}
+                        <bdi>{subject(entry.details)}</bdi>
+                      </>
+                    )}
                     {entry.targetUserId && (
                       <>
                         {' · '}
@@ -51,45 +62,21 @@ export function AuditPage() {
                           to={`/admin/users/${entry.targetUserId}`}
                           className="text-brand-600 hover:underline"
                         >
-                          {translateCopy('افتح المستخدم')}
+                          {t('افتح المستخدم')}
                         </Link>
                       </>
                     )}
                   </span>
                 </div>
-                <span className="text-caption text-ink-600">{dates.date(entry.createdAt)}</span>
+                <span className="text-caption text-ink-600">
+                  {`${dates.date(entry.createdAt)} · ${dates.time(entry.createdAt)}`}
+                </span>
               </li>
             ))}
           </ul>
         )}
       </Card>
-      {pages > 1 && (
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => {
-              setPage(page - 1);
-            }}
-          >
-            {translateCopy('السابق')}
-          </Button>
-          <span className="tabular text-caption text-ink-600">
-            {page} {translateCopy('من')} {pages}
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page >= pages}
-            onClick={() => {
-              setPage(page + 1);
-            }}
-          >
-            {translateCopy('التالي')}
-          </Button>
-        </div>
-      )}
+      <Pager {...audit.data.meta} page={page} onChange={setPage} />
     </>
   );
 }

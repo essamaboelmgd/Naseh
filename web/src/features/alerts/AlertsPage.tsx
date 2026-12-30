@@ -131,7 +131,7 @@ export function AlertsPage() {
                 <EmptyState
                   icon={<Bell className="size-6" />}
                   title={tr('مفيش تنبيهات لسه')}
-                  body={tr('اختار الدهب أو سهم أو عملة وحدد السعر، وهنبعتلك لما يوصل.')}
+                  body={tr('اختار الدهب أو عملة رقمية وحدد السعر، وهنبعتلك لما يوصل.')}
                   action={
                     <Button
                       icon={<Plus />}

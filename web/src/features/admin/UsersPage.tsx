@@ -1,229 +1,296 @@
-import { useTranslation } from '@/lib/i18n/useTranslation';
-import { say } from '@/lib/i18n/ui-text';
 import { ChevronLeft } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
-import { SearchField } from '@/components/ui/SearchField';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { PageSpinner } from '@/components/ui/Spinner';
-import { PLAN_NAMES } from '@/features/subscription/plan-copy';
-import { messageFor, type AdminUserRow } from '@/lib/api/client';
+import { DayField } from '@/components/ui/DayField';
+import { Input, Select } from '@/components/ui/Field';
+import { SearchField } from '@/components/ui/SearchField';
+import { GOVERNORATES } from '@/features/waitlist/governorates';
+import type { AdminUserRow } from '@/lib/api/client';
+import { isDateKey } from '@/lib/date-key';
 import { formatPhone } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { USER_NOUN, countNoun } from '@/lib/plural';
+import { StatusBadge } from './UserBadges';
 import { useUsers, type UserFilters } from './hooks';
-import { STATUS_LABELS } from './labels';
+import { STATUS_LABELS, governorateLabel, sourceLabel } from './labels';
+import { Pager } from './parts/Pager';
+import { QueryView } from './parts/QueryView';
+import { useAdminPlans } from './parts/queries';
 
 const PAGE_SIZE = 20;
-const filterClass =
-  'h-[46px] rounded-sm border border-line-default bg-bg-surface px-3 text-body focus:border-brand-500 focus:outline-none';
+const FILTERS = ['plan', 'status', 'governorate', 'source', 'from', 'to'] as const;
+type FilterKey = (typeof FILTERS)[number];
+
+function filtersFrom(params: URLSearchParams): UserFilters {
+  const read = (key: FilterKey) => params.get(key)?.trim() ?? '';
+  const status = read('status');
+  const governorate = read('governorate');
+  const day = (key: 'from' | 'to') => (isDateKey(read(key)) ? { [key]: read(key) } : {});
+  return {
+    ...(read('plan') ? { plan: read('plan') } : {}),
+    ...(status === 'ACTIVE' || status === 'SUSPENDED' ? { status } : {}),
+    ...(Object.hasOwn(GOVERNORATES, governorate)
+      ? { governorate: governorate as NonNullable<UserFilters['governorate']> }
+      : {}),
+    ...(read('source') ? { source: read('source') } : {}),
+    ...day('from'),
+    ...day('to'),
+  };
+}
 
 export function UsersPage() {
-  const { dates } = useTranslation();
-  const { t: translateCopy } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [plan, setPlan] = useState<UserFilters['plan']>();
-  const [status, setStatus] = useState<UserFilters['status']>();
-  const [page, setPage] = useState(1);
-  const deferredSearch = useDeferredValue(search.trim());
-
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const search = params.get('search') ?? '';
+  const term = useDeferredValue(search.trim());
+  const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
+  const filters = filtersFrom(params);
+  const used = FILTERS.filter((key) => params.get(key)).length;
+  const [open, setOpen] = useState(used > 0);
   const users = useUsers({
+    ...filters,
     page,
     pageSize: PAGE_SIZE,
-    ...(deferredSearch ? { search: deferredSearch } : {}),
-    ...(plan ? { plan } : {}),
-    ...(status ? { status } : {}),
+    ...(term ? { search: term } : {}),
   });
-  const pages = users.data ? Math.max(1, Math.ceil(users.data.meta.total / PAGE_SIZE)) : 1;
+  const change = (values: Record<string, string>) => {
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete('page');
+        for (const [key, value] of Object.entries(values)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  };
 
   return (
     <>
       <PageHeader
-        title={translateCopy('المستخدمين')}
+        title={t('المستخدمين')}
         description={users.data ? countNoun(users.data.meta.total, USER_NOUN) : undefined}
       />
-      <div className="mb-5 flex flex-col gap-3 md:flex-row">
-        <SearchField
-          label={translateCopy('بحث')}
-          className="flex-1"
-          placeholder={translateCopy('ابحث بالاسم أو الرقم أو الإيميل')}
-          value={search}
-          onChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-        />
-        <div className="grid grid-cols-2 gap-3 md:flex">
-          <select
-            aria-label={translateCopy('الخطة')}
-            className={filterClass}
-            value={plan ?? ''}
-            onChange={(event) => {
-              setPlan((event.target.value || undefined) as UserFilters['plan']);
-              setPage(1);
-            }}
+      <div className="mb-5 flex flex-col gap-4">
+        <div className="flex gap-3">
+          <SearchField
+            label={t('بحث')}
+            className="flex-1"
+            placeholder={t('ابحث بالاسم أو الرقم أو الإيميل')}
+            value={search}
+            onChange={(value) => change({ search: value })}
+          />
+          <Button
+            variant="secondary"
+            className="h-[46px]"
+            aria-expanded={open}
+            aria-controls="user-filters"
+            onClick={() => setOpen(!open)}
           >
-            <option value="">{translateCopy('كل الخطط')}</option>
-            {(['FREE', 'PREMIUM', 'FAMILY'] as const).map((code) => (
-              <option key={code} value={code}>
-                {translateCopy(PLAN_NAMES[code])}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={translateCopy('الحالة')}
-            className={filterClass}
-            value={status ?? ''}
-            onChange={(event) => {
-              setStatus((event.target.value || undefined) as UserFilters['status']);
-              setPage(1);
-            }}
-          >
-            <option value="">{translateCopy('كل الحالات')}</option>
-            <option value="ACTIVE">{translateCopy(STATUS_LABELS.ACTIVE)}</option>
-            <option value="SUSPENDED">{translateCopy(STATUS_LABELS.SUSPENDED)}</option>
-          </select>
+            {used ? `${t('فلترة')} (${used})` : t('فلترة')}
+          </Button>
         </div>
+        {open && (
+          <UserFiltersCard
+            params={params}
+            onChange={change}
+            onClear={() => change(Object.fromEntries(FILTERS.map((key) => [key, ''])))}
+            used={used}
+          />
+        )}
       </div>
-
-      {users.isPending ? (
-        <PageSpinner />
-      ) : users.isError ? (
-        <ErrorNote message={messageFor(users.error)} />
-      ) : users.data.items.length === 0 ? (
-        <Card className="p-10 text-center text-body text-ink-600">
-          {translateCopy('مفيش نتايج.')}
-        </Card>
-      ) : (
-        <Card className="overflow-hidden">
-          <table className="hidden w-full text-start md:table">
-            <thead className="bg-bg-soft text-caption-medium text-ink-600">
-              <tr>
-                <th className="px-5 py-3 text-start font-medium">{translateCopy('المستخدم')}</th>
-                <th className="px-5 py-3 text-start font-medium">{translateCopy('الخطة')}</th>
-                <th className="px-5 py-3 text-start font-medium">{translateCopy('الحالة')}</th>
-                <th className="px-5 py-3 text-start font-medium">{translateCopy('التسجيل')}</th>
-                <th className="w-12" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-default">
-              {users.data.items.map((user) => (
-                <tr key={user.id} className="hover:bg-bg-soft/60">
-                  <td className="px-5 py-3.5">
-                    <UserIdentity user={user} />
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <PlanBadge code={user.planCode} />
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <StatusBadge status={user.status} />
-                  </td>
-                  <td className="px-5 py-3.5 text-caption text-ink-600">
-                    {dates.date(user.createdAt)}
-                  </td>
-                  <td className="px-3">
-                    <Link
-                      to={`/admin/users/${user.id}`}
-                      aria-label={say(
-                        `فتح ${user.name ?? user.phone ?? ''}`,
-                        `Open ${user.name ?? user.phone ?? ''}`,
-                      )}
-                      className="grid size-9 place-items-center rounded-full text-ink-400 hover:bg-bg-surface hover:text-ink-900"
-                    >
-                      <ChevronLeft className="size-4 ltr:rotate-180" />
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <ul className="divide-y divide-line-default md:hidden">
-            {users.data.items.map((user) => (
-              <li key={user.id}>
-                <Link
-                  to={`/admin/users/${user.id}`}
-                  className="flex items-center justify-between gap-3 px-4 py-4"
-                >
-                  <UserIdentity user={user} />
-                  <div className="flex flex-col items-end gap-1.5">
-                    <PlanBadge code={user.planCode} />
-                    {user.status === 'SUSPENDED' && <StatusBadge status={user.status} />}
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      {pages > 1 && (
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => {
-              setPage(page - 1);
-            }}
-          >
-            {translateCopy('السابق')}
-          </Button>
-          <span className="tabular text-caption text-ink-600">
-            {page} {translateCopy('من')} {pages}
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page >= pages}
-            onClick={() => {
-              setPage(page + 1);
-            }}
-          >
-            {translateCopy('التالي')}
-          </Button>
-        </div>
-      )}
+      <QueryView query={users}>
+        {(data) =>
+          data.items.length === 0 ? (
+            <Card className="p-10 text-center text-body text-ink-600">{t('مفيش نتايج.')}</Card>
+          ) : (
+            <>
+              <Card className="overflow-hidden">
+                <UsersTable users={data.items} />
+                <ul className="divide-y divide-line-default lg:hidden">
+                  {data.items.map((user) => (
+                    <li key={user.id}>
+                      <Link
+                        to={`/admin/users/${user.id}`}
+                        className="flex items-center justify-between gap-3 px-4 py-4"
+                      >
+                        <UserIdentity user={user} />
+                        <span className="flex flex-col items-end gap-1.5">
+                          <PlanBadge code={user.planCode} />
+                          {user.status === 'SUSPENDED' && <StatusBadge status={user.status} />}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+              <Pager
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={data.meta.total}
+                onChange={(next) => change({ page: String(next) })}
+              />
+            </>
+          )
+        }
+      </QueryView>
     </>
   );
 }
 
-function UserIdentity({ user }: { user: AdminUserRow }) {
-  const { t: translateCopy } = useTranslation();
+function UserFiltersCard({
+  params,
+  onChange,
+  onClear,
+  used,
+}: {
+  params: URLSearchParams;
+  onChange: (values: Record<string, string>) => void;
+  onClear: () => void;
+  used: number;
+}) {
+  const { t } = useTranslation();
+  const plans = useAdminPlans();
+  const select = (key: FilterKey) => ({
+    value: params.get(key) ?? '',
+    onChange: (event: { target: { value: string } }) => onChange({ [key]: event.target.value }),
+  });
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-body-strong text-brand-600">
-        {user.name?.charAt(0) ?? translateCopy('؟')}
-      </span>
-      <div className="min-w-0">
-        <p className="truncate text-body-strong">
-          {user.name ?? translateCopy('بدون اسم')}
-          {user.role === 'ADMIN' && (
-            <Badge tone="info" className="ms-2">
-              {translateCopy('أدمن')}
-            </Badge>
-          )}
-        </p>
-        <p dir="ltr" className="truncate text-end text-caption text-ink-600">
-          {user.phone ? formatPhone(user.phone) : user.email}
-        </p>
+    <Card id="user-filters" className="flex flex-col gap-4 p-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Select
+          label={t('الباقة')}
+          {...select('plan')}
+          options={[
+            { value: '', label: t('كل الباقات') },
+            ...(plans.data?.plans.map((plan) => ({ value: plan.code, label: plan.name })) ?? []),
+          ]}
+        />
+        <Select
+          label={t('الحالة')}
+          {...select('status')}
+          options={[
+            { value: '', label: t('كل الحالات') },
+            { value: 'ACTIVE', label: t(STATUS_LABELS.ACTIVE) },
+            { value: 'SUSPENDED', label: t(STATUS_LABELS.SUSPENDED) },
+          ]}
+        />
+        <Select
+          label={t('المحافظة')}
+          {...select('governorate')}
+          options={[
+            { value: '', label: t('كل المحافظات') },
+            ...Object.entries(GOVERNORATES).map(([value, label]) => ({ value, label: t(label) })),
+          ]}
+        />
+        <Input
+          label={t('المصدر (utm_source)')}
+          dir="ltr"
+          placeholder="facebook"
+          {...select('source')}
+        />
+        <DayField
+          label={t('سجّل من يوم')}
+          value={params.get('from') ?? ''}
+          onChange={(value) => onChange({ from: value })}
+        />
+        <DayField
+          label={t('لحد يوم')}
+          value={params.get('to') ?? ''}
+          onChange={(value) => onChange({ to: value })}
+        />
       </div>
-    </div>
+      {used > 0 && (
+        <Button variant="ghost" className="self-start" onClick={onClear}>
+          {t('شيل الفلترة')}
+        </Button>
+      )}
+    </Card>
   );
 }
 
-export function PlanBadge({ code }: { code: AdminUserRow['planCode'] }) {
+function UsersTable({ users }: { users: readonly AdminUserRow[] }) {
+  const { t, dates } = useTranslation();
+  return (
+    <table className="hidden w-full text-body lg:table">
+      <thead className="bg-bg-soft text-caption-medium text-ink-600">
+        <tr>
+          {['المستخدم', 'الباقة', 'المحافظة', 'المصدر', 'سجّل يوم', 'آخر ظهور'].map((label) => (
+            <th key={label} scope="col" className="px-4 py-3 text-start font-medium first:ps-5">
+              {t(label)}
+            </th>
+          ))}
+          <th className="w-12" />
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-line-default">
+        {users.map((user) => (
+          <tr key={user.id} className="relative hover:bg-bg-soft">
+            <td className="px-5 py-3.5">
+              <UserIdentity user={user} />
+            </td>
+            <td className="px-4 py-3.5">
+              <span className="flex flex-wrap gap-1.5">
+                <PlanBadge code={user.planCode} />
+                {user.status === 'SUSPENDED' && <StatusBadge status={user.status} />}
+              </span>
+            </td>
+            <td className="px-4 py-3.5">{t(governorateLabel(user.governorate))}</td>
+            <td className="px-4 py-3.5">
+              <bdi>{t(sourceLabel(user.utmSource))}</bdi>
+            </td>
+            <td className="px-4 py-3.5 text-caption text-ink-600">{dates.date(user.createdAt)}</td>
+            <td className="px-4 py-3.5 text-caption text-ink-600">
+              {user.lastSeenAt ? dates.date(user.lastSeenAt) : '—'}
+            </td>
+            <td className="px-3">
+              <Link
+                to={`/admin/users/${user.id}`}
+                aria-label={`${t('افتح')} ${user.name ?? user.phone ?? user.email ?? ''}`}
+                className="grid size-9 place-items-center rounded-full text-ink-600 after:absolute after:inset-0"
+              >
+                <ChevronLeft className="size-4 ltr:rotate-180" aria-hidden />
+              </Link>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function UserIdentity({ user }: { user: AdminUserRow }) {
   const { t } = useTranslation();
   return (
-    <Badge tone={code === 'FREE' ? 'neutral' : code === 'PREMIUM' ? 'brand' : 'accent'}>
-      {t(PLAN_NAMES[code])}
-    </Badge>
+    <span className="flex min-w-0 items-center gap-3">
+      <span
+        aria-hidden
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-body-strong text-brand-600"
+      >
+        {user.name?.charAt(0) ?? t('؟')}
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="flex items-center gap-2 truncate text-body-strong">
+          {user.name ?? t('بدون اسم')}
+          {user.role === 'ADMIN' && <Badge tone="info">{t('أدمن')}</Badge>}
+        </span>
+        <bdi dir="ltr" className="truncate text-start text-caption text-ink-600">
+          {user.phone ? formatPhone(user.phone) : user.email}
+        </bdi>
+      </span>
+    </span>
   );
 }
 
-export function StatusBadge({ status }: { status: AdminUserRow['status'] }) {
-  const { t } = useTranslation();
-  return <Badge tone={status === 'ACTIVE' ? 'brand' : 'danger'}>{t(STATUS_LABELS[status])}</Badge>;
+function PlanBadge({ code }: { code: string }) {
+  const plans = useAdminPlans();
+  const name = plans.data?.plans.find((plan) => plan.code === code)?.name ?? code;
+  return <Badge tone={code === 'FREE' ? 'neutral' : 'brand'}>{name}</Badge>;
 }

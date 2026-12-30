@@ -44,7 +44,7 @@ describe('TransactionDays', () => {
       />,
     );
     const nets = screen.getAllByTestId('day-net');
-    expect(nets.map((node) => node.textContent)).toEqual(['− 535 ج.م', '+ 11,500 ج.م']);
+    expect(nets.map((node) => node.textContent)).toEqual(['−535 ج.م', '+11,500 ج.م']);
   });
 
   it('shows a day without a total when the server sent none for it', () => {

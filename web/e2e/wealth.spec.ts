@@ -69,12 +69,13 @@ test('net worth, gold, a stock, a sale, an alert and no free limit', async ({
   await page.goto('/investments');
   await expect(page.getByText('لسه مفيش استثمارات')).toBeVisible();
   await page.getByRole('button', { name: 'ضيف أول استثمار' }).click();
-  await addAsset(page, 'سهم', { 'رمز السهم': 'comi', 'عدد الأسهم': '40', 'اللي دفعته': '3220' });
-  await expect(page.getByText('40 سهم').first()).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /سهم/ })).toBeDisabled();
+  await addAsset(page, 'عملة رقمية', { 'رمز العملة': 'btc', الكمية: '40', 'اللي دفعته': '3220' });
+  await expect(page.getByText('40 BTC').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'investments', project);
 
-  await page.getByRole('link', { name: /CIB/ }).first().click();
+  await page.getByRole('link', { name: /BTC/ }).first().click();
   await page.waitForURL(/\/holdings\/.+/);
   await page.getByRole('button', { name: 'بعت', exact: true }).click();
   const sale = page.getByRole('dialog');
@@ -83,14 +84,14 @@ test('net worth, gold, a stock, a sale, an alert and no free limit', async ({
   await sale.getByLabel('الكمية اللي بعتها').fill('10');
   await sale.getByRole('button', { name: 'سجّل البيع' }).click();
   await expect(sale).toBeHidden();
-  await expect(page.getByText('30 سهم').first()).toBeVisible();
+  await expect(page.getByText('30 BTC').first()).toBeVisible();
   await snapshot(page, 'holding-detail', project);
 
   await page.goto('/price-alerts');
   await page.getByRole('button', { name: 'تنبيه جديد' }).first().click();
   const alert = page.getByRole('dialog');
-  await alert.getByRole('radio', { name: 'أسهم' }).click();
-  await alert.getByLabel('الرمز').fill('COMI');
+  await alert.getByRole('radio', { name: 'كريبتو' }).click();
+  await alert.getByLabel('الرمز').fill('BTC');
   await alert.getByLabel('السعر المستهدف').fill('70');
   await alert.getByRole('button', { name: 'ضيف التنبيه' }).click();
   await expect(alert).toBeHidden();

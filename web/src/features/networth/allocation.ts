@@ -45,7 +45,7 @@ export function donutSlices(allocation: readonly NetWorthAllocation[]): DonutSli
   if (market.length > 0) {
     slices.push({
       key: 'MARKET',
-      label: 'أسهم وكريبتو',
+      label: market.length === 1 && market[0] ? CLASS_LABEL[market[0].class] : 'أسهم وكريبتو',
       color: COLORS.STOCK,
       shareBp: market.reduce((sum, item) => sum + item.shareBp, 0),
     });

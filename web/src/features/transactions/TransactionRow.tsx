@@ -76,7 +76,6 @@ export function TransactionRow({
           value={value}
           currency={transaction.currency}
           signed
-          inline
           className={cn(transaction.type === 'TRANSFER' && !accountId && 'text-ink-600')}
         />
         {note && <span className="text-micro text-brand-600">{note}</span>}

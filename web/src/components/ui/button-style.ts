@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn';
 
 export type ButtonVariant = 'primary' | 'brand' | 'secondary' | 'soft' | 'ghost' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-ink-900 text-white hover:bg-ink-900/90',
@@ -15,6 +15,7 @@ const variants: Record<ButtonVariant, string> = {
 const sizes: Record<ButtonSize, string> = {
   sm: 'h-[34px] gap-2 rounded-xs px-3 text-caption-medium [&_svg]:size-4',
   md: 'h-11 gap-2 rounded-sm px-[18px] text-body-strong [&_svg]:size-[18px]',
+  icon: 'size-11 rounded-sm [&_svg]:size-[18px]',
   lg: 'h-[52px] gap-2 rounded-field px-6 text-body-strong [&_svg]:size-5',
 };
 

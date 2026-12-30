@@ -100,7 +100,11 @@ export function DailyReviewPage() {
                     ])}
                   </span>
                 </span>
-                <Money value={reviewAmount(item)} currency={item.currency} signed={item.type !== 'TRANSFER'} inline />
+                <Money
+                  value={reviewAmount(item)}
+                  currency={item.currency}
+                  signed={item.type !== 'TRANSFER'}
+                />
               </Link>
             ))
           ) : (

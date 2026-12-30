@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteAdminWaitlistByIdData, DeleteAdminWaitlistByIdErrors, DeleteAdminWaitlistByIdResponses, DeleteAssistantHistoryData, DeleteAssistantHistoryErrors, DeleteAssistantHistoryResponses, DeleteBudgetsByIdData, DeleteBudgetsByIdErrors, DeleteBudgetsByIdResponses, DeleteCaptureSmsSendersByIdData, DeleteCaptureSmsSendersByIdErrors, DeleteCaptureSmsSendersByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteDebtsByIdData, DeleteDebtsByIdErrors, DeleteDebtsByIdPaymentsByPaymentIdData, DeleteDebtsByIdPaymentsByPaymentIdErrors, DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdResponses, DeleteFamilyData, DeleteFamilyErrors, DeleteFamilyMembersByIdData, DeleteFamilyMembersByIdErrors, DeleteFamilyMembersByIdResponses, DeleteFamilyMembershipData, DeleteFamilyMembershipErrors, DeleteFamilyMembershipResponses, DeleteFamilyResponses, DeleteGoalsByIdContributionsByContributionIdData, DeleteGoalsByIdContributionsByContributionIdErrors, DeleteGoalsByIdContributionsByContributionIdResponses, DeleteGoalsByIdData, DeleteGoalsByIdErrors, DeleteGoalsByIdResponses, DeleteHoldingsByIdData, DeleteHoldingsByIdErrors, DeleteHoldingsByIdResponses, DeleteMeData, DeleteMeErrors, DeleteMeResponses, DeletePaymentMethodsByIdData, DeletePaymentMethodsByIdErrors, DeletePaymentMethodsByIdResponses, DeletePeopleByIdData, DeletePeopleByIdErrors, DeletePeopleByIdResponses, DeletePriceAlertsByIdData, DeletePriceAlertsByIdErrors, DeletePriceAlertsByIdResponses, DeleteRecurringByIdData, DeleteRecurringByIdErrors, DeleteRecurringByIdResponses, DeleteSplitsByIdData, DeleteSplitsByIdErrors, DeleteSplitsByIdResponses, DeleteTasksByIdData, DeleteTasksByIdErrors, DeleteTasksByIdResponses, DeleteTelegramLinkData, DeleteTelegramLinkErrors, DeleteTelegramLinkResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdCardData, GetAccountsByIdCardErrors, GetAccountsByIdCardResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminInvestmentTypesData, GetAdminInvestmentTypesErrors, GetAdminInvestmentTypesResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminPricesData, GetAdminPricesErrors, GetAdminPricesResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAdminWaitlistData, GetAdminWaitlistErrors, GetAdminWaitlistResponses, GetAdminWaitlistSummaryData, GetAdminWaitlistSummaryErrors, GetAdminWaitlistSummaryResponses, GetAssistantContextData, GetAssistantContextErrors, GetAssistantContextResponses, GetAssistantHistoryData, GetAssistantHistoryErrors, GetAssistantHistoryResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetBudgetsByIdData, GetBudgetsByIdErrors, GetBudgetsByIdResponses, GetBudgetsData, GetBudgetsErrors, GetBudgetsResponses, GetCaptureData, GetCaptureErrors, GetCaptureResponses, GetCaptureSmsSettingsData, GetCaptureSmsSettingsErrors, GetCaptureSmsSettingsResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDailyReviewData, GetDailyReviewErrors, GetDailyReviewResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDebtsByIdData, GetDebtsByIdErrors, GetDebtsByIdResponses, GetDebtsData, GetDebtsErrors, GetDebtsGroupsData, GetDebtsGroupsErrors, GetDebtsGroupsResponses, GetDebtsResponses, GetExportsTransactionsData, GetExportsTransactionsErrors, GetExportsTransactionsResponses, GetFamilyData, GetFamilyErrors, GetFamilyResponses, GetGoalsByIdData, GetGoalsByIdErrors, GetGoalsByIdResponses, GetGoalsData, GetGoalsErrors, GetGoalsResponses, GetGoldData, GetGoldErrors, GetGoldResponses, GetHealthScoreData, GetHealthScoreErrors, GetHealthScoreResponses, GetHoldingsByIdData, GetHoldingsByIdErrors, GetHoldingsByIdResponses, GetHoldingsData, GetHoldingsErrors, GetHoldingsResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetInvestmentTypesData, GetInvestmentTypesErrors, GetInvestmentTypesResponses, GetMeData, GetMeErrors, GetMeResponses, GetNetWorthData, GetNetWorthErrors, GetNetWorthResponses, GetNotificationsData, GetNotificationsErrors, GetNotificationsResponses, GetPaymentMethodsData, GetPaymentMethodsErrors, GetPaymentMethodsResponses, GetPeopleByIdData, GetPeopleByIdErrors, GetPeopleByIdResponses, GetPeopleByIdStatementData, GetPeopleByIdStatementErrors, GetPeopleByIdStatementResponses, GetPeopleData, GetPeopleErrors, GetPeopleResponses, GetPlanData, GetPlanErrors, GetPlanResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetPriceAlertsData, GetPriceAlertsErrors, GetPriceAlertsEventsData, GetPriceAlertsEventsErrors, GetPriceAlertsEventsResponses, GetPriceAlertsResponses, GetPricesData, GetPricesErrors, GetPricesHistoryData, GetPricesHistoryErrors, GetPricesHistoryResponses, GetPricesResponses, GetPublicLaunchData, GetPublicLaunchErrors, GetPublicLaunchResponses, GetPublicSplitsByTokenData, GetPublicSplitsByTokenErrors, GetPublicSplitsByTokenResponses, GetPushData, GetPushErrors, GetPushNativeData, GetPushNativeErrors, GetPushNativeResponses, GetPushResponses, GetRecurringByIdData, GetRecurringByIdErrors, GetRecurringByIdResponses, GetRecurringCalendarData, GetRecurringCalendarErrors, GetRecurringCalendarResponses, GetRecurringData, GetRecurringErrors, GetRecurringResponses, GetRecurringSuggestionsData, GetRecurringSuggestionsErrors, GetRecurringSuggestionsResponses, GetSafeToSpendData, GetSafeToSpendErrors, GetSafeToSpendResponses, GetSplitsByIdData, GetSplitsByIdErrors, GetSplitsByIdResponses, GetSplitsData, GetSplitsErrors, GetSplitsResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTasksData, GetTasksErrors, GetTasksResponses, GetTelegramData, GetTelegramErrors, GetTelegramResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminInvestmentTypesByIdData, PatchAdminInvestmentTypesByIdErrors, PatchAdminInvestmentTypesByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchBudgetsByIdData, PatchBudgetsByIdErrors, PatchBudgetsByIdResponses, PatchCaptureSmsSendersByIdData, PatchCaptureSmsSendersByIdErrors, PatchCaptureSmsSendersByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchDebtsByIdData, PatchDebtsByIdErrors, PatchDebtsByIdResponses, PatchFamilyData, PatchFamilyErrors, PatchFamilyResponses, PatchFamilySharingData, PatchFamilySharingErrors, PatchFamilySharingResponses, PatchGoalsByIdData, PatchGoalsByIdErrors, PatchGoalsByIdResponses, PatchHoldingsByIdData, PatchHoldingsByIdErrors, PatchHoldingsByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchNotificationsByIdReadData, PatchNotificationsByIdReadErrors, PatchNotificationsByIdReadResponses, PatchPaymentMethodsByIdData, PatchPaymentMethodsByIdErrors, PatchPaymentMethodsByIdResponses, PatchPeopleByIdData, PatchPeopleByIdErrors, PatchPeopleByIdResponses, PatchPlanData, PatchPlanErrors, PatchPlanResponses, PatchPriceAlertsByIdData, PatchPriceAlertsByIdErrors, PatchPriceAlertsByIdResponses, PatchRecurringByIdData, PatchRecurringByIdErrors, PatchRecurringByIdResponses, PatchSplitsByIdData, PatchSplitsByIdErrors, PatchSplitsByIdResponses, PatchTasksByIdData, PatchTasksByIdErrors, PatchTasksByIdResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminInvestmentTypesData, PostAdminInvestmentTypesErrors, PostAdminInvestmentTypesResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAssistantAskData, PostAssistantAskErrors, PostAssistantAskResponses, PostAssistantByIdConfirmData, PostAssistantByIdConfirmErrors, PostAssistantByIdConfirmResponses, PostAssistantByIdUndoData, PostAssistantByIdUndoErrors, PostAssistantByIdUndoResponses, PostAuthEmailRequestData, PostAuthEmailRequestErrors, PostAuthEmailRequestResponses, PostAuthEmailVerifyData, PostAuthEmailVerifyErrors, PostAuthEmailVerifyResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLinkEmailData, PostAuthLinkEmailErrors, PostAuthLinkEmailResponses, PostAuthLinkGoogleData, PostAuthLinkGoogleErrors, PostAuthLinkGoogleResponses, PostAuthLinkPhoneData, PostAuthLinkPhoneErrors, PostAuthLinkPhoneResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthPasswordLoginData, PostAuthPasswordLoginErrors, PostAuthPasswordLoginResponses, PostAuthPasswordRegisterData, PostAuthPasswordRegisterErrors, PostAuthPasswordRegisterResponses, PostAuthPasswordSetData, PostAuthPasswordSetErrors, PostAuthPasswordSetResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostAuthTotpDisableData, PostAuthTotpDisableErrors, PostAuthTotpDisableResponses, PostAuthTotpEnableData, PostAuthTotpEnableErrors, PostAuthTotpEnableResponses, PostAuthTotpSetupData, PostAuthTotpSetupErrors, PostAuthTotpSetupResponses, PostBudgetsData, PostBudgetsErrors, PostBudgetsResponses, PostCaptureByIdConfirmData, PostCaptureByIdConfirmErrors, PostCaptureByIdConfirmResponses, PostCaptureByIdDismissData, PostCaptureByIdDismissErrors, PostCaptureByIdDismissResponses, PostCaptureImportData, PostCaptureImportErrors, PostCaptureImportResponses, PostCaptureReceiptPreviewData, PostCaptureReceiptPreviewErrors, PostCaptureReceiptPreviewResponses, PostCaptureSmsPreviewData, PostCaptureSmsPreviewErrors, PostCaptureSmsPreviewResponses, PostCaptureSmsSendersData, PostCaptureSmsSendersErrors, PostCaptureSmsSendersResponses, PostCaptureSmsSyncData, PostCaptureSmsSyncErrors, PostCaptureSmsSyncResponses, PostCaptureStatementData, PostCaptureStatementErrors, PostCaptureStatementExtractData, PostCaptureStatementExtractErrors, PostCaptureStatementExtractResponses, PostCaptureStatementResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostDailyReviewCompleteData, PostDailyReviewCompleteErrors, PostDailyReviewCompleteResponses, PostDebtsByIdPaymentsData, PostDebtsByIdPaymentsErrors, PostDebtsByIdPaymentsResponses, PostDebtsData, PostDebtsErrors, PostDebtsResponses, PostDebtsSettleData, PostDebtsSettleErrors, PostDebtsSettleResponses, PostFamilyData, PostFamilyErrors, PostFamilyInviteData, PostFamilyInviteErrors, PostFamilyInviteResponses, PostFamilyJoinData, PostFamilyJoinErrors, PostFamilyJoinResponses, PostFamilyResponses, PostGoalsByIdContributionsData, PostGoalsByIdContributionsErrors, PostGoalsByIdContributionsResponses, PostGoalsData, PostGoalsErrors, PostGoalsResponses, PostHoldingsByIdBuyData, PostHoldingsByIdBuyErrors, PostHoldingsByIdBuyResponses, PostHoldingsByIdRedeemData, PostHoldingsByIdRedeemErrors, PostHoldingsByIdRedeemResponses, PostHoldingsByIdSellData, PostHoldingsByIdSellErrors, PostHoldingsByIdSellResponses, PostHoldingsByIdYieldsByYieldIdCorrectData, PostHoldingsByIdYieldsByYieldIdCorrectErrors, PostHoldingsByIdYieldsByYieldIdCorrectResponses, PostHoldingsByIdYieldsByYieldIdVoidData, PostHoldingsByIdYieldsByYieldIdVoidErrors, PostHoldingsByIdYieldsByYieldIdVoidResponses, PostHoldingsByIdYieldsData, PostHoldingsByIdYieldsErrors, PostHoldingsByIdYieldsResponses, PostHoldingsData, PostHoldingsErrors, PostHoldingsResponses, PostMediaReceiptData, PostMediaReceiptErrors, PostMediaReceiptResponses, PostMediaVoiceData, PostMediaVoiceErrors, PostMediaVoiceResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostNotificationsReadAllData, PostNotificationsReadAllErrors, PostNotificationsReadAllResponses, PostPaymentMethodsData, PostPaymentMethodsErrors, PostPaymentMethodsResponses, PostPeopleByIdMergeData, PostPeopleByIdMergeErrors, PostPeopleByIdMergeResponses, PostPeopleByIdSettleData, PostPeopleByIdSettleErrors, PostPeopleByIdSettleResponses, PostPeopleData, PostPeopleErrors, PostPeopleResponses, PostPlanPreviewData, PostPlanPreviewErrors, PostPlanPreviewResponses, PostPriceAlertsData, PostPriceAlertsErrors, PostPriceAlertsResponses, PostPublicSplitsByTokenParticipantsByIdClaimData, PostPublicSplitsByTokenParticipantsByIdClaimErrors, PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostPublicVisitData, PostPublicVisitErrors, PostPublicVisitResponses, PostPushNativeSubscribeData, PostPushNativeSubscribeErrors, PostPushNativeSubscribeResponses, PostPushNativeUnsubscribeData, PostPushNativeUnsubscribeErrors, PostPushNativeUnsubscribeResponses, PostPushSubscribeData, PostPushSubscribeErrors, PostPushSubscribeResponses, PostPushUnsubscribeData, PostPushUnsubscribeErrors, PostPushUnsubscribeResponses, PostRecurringByIdPaidOutsideData, PostRecurringByIdPaidOutsideErrors, PostRecurringByIdPaidOutsideResponses, PostRecurringByIdPayData, PostRecurringByIdPayErrors, PostRecurringByIdPayResponses, PostRecurringByIdSkipData, PostRecurringByIdSkipErrors, PostRecurringByIdSkipResponses, PostRecurringByIdUndoData, PostRecurringByIdUndoErrors, PostRecurringByIdUndoResponses, PostRecurringData, PostRecurringErrors, PostRecurringResponses, PostSplitsByIdParticipantsByPidSettleData, PostSplitsByIdParticipantsByPidSettleErrors, PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdTokenData, PostSplitsByIdTokenErrors, PostSplitsByIdTokenResponses, PostSplitsData, PostSplitsErrors, PostSplitsPreviewData, PostSplitsPreviewErrors, PostSplitsPreviewResponses, PostSplitsResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostSyncTransactionsData, PostSyncTransactionsErrors, PostSyncTransactionsResponses, PostTasksByIdReminderData, PostTasksByIdReminderErrors, PostTasksByIdReminderResponses, PostTasksByIdReserveData, PostTasksByIdReserveErrors, PostTasksByIdReserveResponses, PostTasksData, PostTasksErrors, PostTasksResponses, PostTelegramLinkCodeData, PostTelegramLinkCodeErrors, PostTelegramLinkCodeResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses, PostWaitlistData, PostWaitlistErrors, PostWaitlistResponses, PutAccountsOrderData, PutAccountsOrderErrors, PutAccountsOrderResponses, PutAdminPricesData, PutAdminPricesErrors, PutAdminPricesResponses, PutCaptureSmsAutoRecordData, PutCaptureSmsAutoRecordErrors, PutCaptureSmsAutoRecordResponses } from './types.gen';
+import type { DeleteAccountsByIdData, DeleteAccountsByIdErrors, DeleteAccountsByIdResponses, DeleteAdminBlocksByIdData, DeleteAdminBlocksByIdErrors, DeleteAdminBlocksByIdResponses, DeleteAdminLedgerByIdData, DeleteAdminLedgerByIdErrors, DeleteAdminLedgerByIdResponses, DeleteAdminOffersByIdData, DeleteAdminOffersByIdErrors, DeleteAdminOffersByIdResponses, DeleteAdminPlansByCodeData, DeleteAdminPlansByCodeErrors, DeleteAdminPlansByCodeResponses, DeleteAdminPromoCodesByIdData, DeleteAdminPromoCodesByIdErrors, DeleteAdminPromoCodesByIdResponses, DeleteAdminWaitlistByIdData, DeleteAdminWaitlistByIdErrors, DeleteAdminWaitlistByIdResponses, DeleteAssistantHistoryData, DeleteAssistantHistoryErrors, DeleteAssistantHistoryResponses, DeleteBudgetsByIdData, DeleteBudgetsByIdErrors, DeleteBudgetsByIdResponses, DeleteCaptureSmsSendersByIdData, DeleteCaptureSmsSendersByIdErrors, DeleteCaptureSmsSendersByIdResponses, DeleteCategoriesByIdData, DeleteCategoriesByIdErrors, DeleteCategoriesByIdResponses, DeleteDebtsByIdData, DeleteDebtsByIdErrors, DeleteDebtsByIdPaymentsByPaymentIdData, DeleteDebtsByIdPaymentsByPaymentIdErrors, DeleteDebtsByIdPaymentsByPaymentIdResponses, DeleteDebtsByIdResponses, DeleteFamilyData, DeleteFamilyErrors, DeleteFamilyMembersByIdData, DeleteFamilyMembersByIdErrors, DeleteFamilyMembersByIdResponses, DeleteFamilyMembershipData, DeleteFamilyMembershipErrors, DeleteFamilyMembershipResponses, DeleteFamilyResponses, DeleteGoalsByIdContributionsByContributionIdData, DeleteGoalsByIdContributionsByContributionIdErrors, DeleteGoalsByIdContributionsByContributionIdResponses, DeleteGoalsByIdData, DeleteGoalsByIdErrors, DeleteGoalsByIdResponses, DeleteHoldingsByIdData, DeleteHoldingsByIdErrors, DeleteHoldingsByIdResponses, DeleteMeData, DeleteMeErrors, DeleteMeResponses, DeletePaymentMethodsByIdData, DeletePaymentMethodsByIdErrors, DeletePaymentMethodsByIdResponses, DeletePeopleByIdData, DeletePeopleByIdErrors, DeletePeopleByIdResponses, DeletePriceAlertsByIdData, DeletePriceAlertsByIdErrors, DeletePriceAlertsByIdResponses, DeleteRecurringByIdData, DeleteRecurringByIdErrors, DeleteRecurringByIdResponses, DeleteSplitsByIdData, DeleteSplitsByIdErrors, DeleteSplitsByIdResponses, DeleteTasksByIdData, DeleteTasksByIdErrors, DeleteTasksByIdResponses, DeleteTelegramLinkData, DeleteTelegramLinkErrors, DeleteTelegramLinkResponses, DeleteTransactionsByIdData, DeleteTransactionsByIdErrors, DeleteTransactionsByIdResponses, GetAccountsByIdCardData, GetAccountsByIdCardErrors, GetAccountsByIdCardResponses, GetAccountsByIdData, GetAccountsByIdErrors, GetAccountsByIdResponses, GetAccountsData, GetAccountsErrors, GetAccountsResponses, GetAdminAnalyticsData, GetAdminAnalyticsErrors, GetAdminAnalyticsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminBlocksData, GetAdminBlocksErrors, GetAdminBlocksResponses, GetAdminBroadcastsData, GetAdminBroadcastsErrors, GetAdminBroadcastsResponses, GetAdminFinanceData, GetAdminFinanceErrors, GetAdminFinanceResponses, GetAdminInvestmentTypesData, GetAdminInvestmentTypesErrors, GetAdminInvestmentTypesResponses, GetAdminLedgerData, GetAdminLedgerErrors, GetAdminLedgerResponses, GetAdminMarketingData, GetAdminMarketingErrors, GetAdminMarketingResponses, GetAdminOffersData, GetAdminOffersErrors, GetAdminOffersResponses, GetAdminOrdersData, GetAdminOrdersErrors, GetAdminOrdersResponses, GetAdminOverviewData, GetAdminOverviewErrors, GetAdminOverviewResponses, GetAdminPaymentMethodsData, GetAdminPaymentMethodsErrors, GetAdminPaymentMethodsResponses, GetAdminPlansData, GetAdminPlansErrors, GetAdminPlansResponses, GetAdminPricesData, GetAdminPricesErrors, GetAdminPricesResponses, GetAdminPromoCodesData, GetAdminPromoCodesErrors, GetAdminPromoCodesResponses, GetAdminUsersByIdData, GetAdminUsersByIdErrors, GetAdminUsersByIdFinanceData, GetAdminUsersByIdFinanceErrors, GetAdminUsersByIdFinanceResponses, GetAdminUsersByIdResponses, GetAdminUsersData, GetAdminUsersErrors, GetAdminUsersResponses, GetAdminWaitlistData, GetAdminWaitlistErrors, GetAdminWaitlistResponses, GetAdminWaitlistSummaryData, GetAdminWaitlistSummaryErrors, GetAdminWaitlistSummaryResponses, GetAssistantContextData, GetAssistantContextErrors, GetAssistantContextResponses, GetAssistantHistoryData, GetAssistantHistoryErrors, GetAssistantHistoryResponses, GetAuthProvidersData, GetAuthProvidersErrors, GetAuthProvidersResponses, GetBillingMethodsData, GetBillingMethodsErrors, GetBillingMethodsResponses, GetBillingOfferData, GetBillingOfferErrors, GetBillingOfferResponses, GetBillingOrdersData, GetBillingOrdersErrors, GetBillingOrdersResponses, GetBudgetsByIdData, GetBudgetsByIdErrors, GetBudgetsByIdResponses, GetBudgetsData, GetBudgetsErrors, GetBudgetsResponses, GetCaptureData, GetCaptureErrors, GetCaptureResponses, GetCaptureSmsSettingsData, GetCaptureSmsSettingsErrors, GetCaptureSmsSettingsResponses, GetCategoriesData, GetCategoriesErrors, GetCategoriesResponses, GetDailyReviewData, GetDailyReviewErrors, GetDailyReviewResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDebtsByIdData, GetDebtsByIdErrors, GetDebtsByIdResponses, GetDebtsData, GetDebtsErrors, GetDebtsGroupsData, GetDebtsGroupsErrors, GetDebtsGroupsResponses, GetDebtsResponses, GetExportsTransactionsData, GetExportsTransactionsErrors, GetExportsTransactionsResponses, GetFamilyData, GetFamilyErrors, GetFamilyResponses, GetGoalsByIdData, GetGoalsByIdErrors, GetGoalsByIdResponses, GetGoalsData, GetGoalsErrors, GetGoalsResponses, GetGoldData, GetGoldErrors, GetGoldResponses, GetHealthScoreData, GetHealthScoreErrors, GetHealthScoreResponses, GetHoldingsByIdData, GetHoldingsByIdErrors, GetHoldingsByIdResponses, GetHoldingsData, GetHoldingsErrors, GetHoldingsResponses, GetInstitutionsData, GetInstitutionsErrors, GetInstitutionsResponses, GetInvestmentTypesData, GetInvestmentTypesErrors, GetInvestmentTypesResponses, GetMeData, GetMeErrors, GetMeResponses, GetNetWorthData, GetNetWorthErrors, GetNetWorthResponses, GetNotificationsData, GetNotificationsErrors, GetNotificationsResponses, GetPaymentMethodsData, GetPaymentMethodsErrors, GetPaymentMethodsResponses, GetPeopleByIdData, GetPeopleByIdErrors, GetPeopleByIdResponses, GetPeopleByIdStatementData, GetPeopleByIdStatementErrors, GetPeopleByIdStatementResponses, GetPeopleData, GetPeopleErrors, GetPeopleResponses, GetPlanData, GetPlanErrors, GetPlanResponses, GetPlansData, GetPlansErrors, GetPlansResponses, GetPriceAlertsData, GetPriceAlertsErrors, GetPriceAlertsEventsData, GetPriceAlertsEventsErrors, GetPriceAlertsEventsResponses, GetPriceAlertsResponses, GetPricesData, GetPricesErrors, GetPricesHistoryData, GetPricesHistoryErrors, GetPricesHistoryResponses, GetPricesResponses, GetPublicLaunchData, GetPublicLaunchErrors, GetPublicLaunchResponses, GetPublicSplitsByTokenData, GetPublicSplitsByTokenErrors, GetPublicSplitsByTokenResponses, GetPushData, GetPushErrors, GetPushNativeData, GetPushNativeErrors, GetPushNativeResponses, GetPushResponses, GetRecurringByIdData, GetRecurringByIdErrors, GetRecurringByIdResponses, GetRecurringCalendarData, GetRecurringCalendarErrors, GetRecurringCalendarResponses, GetRecurringData, GetRecurringErrors, GetRecurringResponses, GetRecurringSuggestionsData, GetRecurringSuggestionsErrors, GetRecurringSuggestionsResponses, GetSafeToSpendData, GetSafeToSpendErrors, GetSafeToSpendResponses, GetSplitsByIdData, GetSplitsByIdErrors, GetSplitsByIdResponses, GetSplitsData, GetSplitsErrors, GetSplitsResponses, GetSubscriptionData, GetSubscriptionErrors, GetSubscriptionResponses, GetTasksData, GetTasksErrors, GetTasksResponses, GetTelegramData, GetTelegramErrors, GetTelegramResponses, GetTransactionsByIdData, GetTransactionsByIdErrors, GetTransactionsByIdResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, GetTransactionsTransferFeeData, GetTransactionsTransferFeeErrors, GetTransactionsTransferFeeResponses, PatchAccountsByIdData, PatchAccountsByIdErrors, PatchAccountsByIdResponses, PatchAdminInvestmentTypesByIdData, PatchAdminInvestmentTypesByIdErrors, PatchAdminInvestmentTypesByIdResponses, PatchAdminLedgerByIdData, PatchAdminLedgerByIdErrors, PatchAdminLedgerByIdResponses, PatchAdminOffersByIdData, PatchAdminOffersByIdErrors, PatchAdminOffersByIdResponses, PatchAdminPlansByCodeData, PatchAdminPlansByCodeErrors, PatchAdminPlansByCodeResponses, PatchAdminPromoCodesByIdData, PatchAdminPromoCodesByIdErrors, PatchAdminPromoCodesByIdResponses, PatchAdminUsersByIdData, PatchAdminUsersByIdErrors, PatchAdminUsersByIdResponses, PatchBudgetsByIdData, PatchBudgetsByIdErrors, PatchBudgetsByIdResponses, PatchCaptureSmsSendersByIdData, PatchCaptureSmsSendersByIdErrors, PatchCaptureSmsSendersByIdResponses, PatchCategoriesByIdData, PatchCategoriesByIdErrors, PatchCategoriesByIdResponses, PatchDebtsByIdData, PatchDebtsByIdErrors, PatchDebtsByIdResponses, PatchFamilyData, PatchFamilyErrors, PatchFamilyResponses, PatchFamilySharingData, PatchFamilySharingErrors, PatchFamilySharingResponses, PatchGoalsByIdData, PatchGoalsByIdErrors, PatchGoalsByIdResponses, PatchHoldingsByIdData, PatchHoldingsByIdErrors, PatchHoldingsByIdResponses, PatchMeData, PatchMeErrors, PatchMeResponses, PatchNotificationsByIdReadData, PatchNotificationsByIdReadErrors, PatchNotificationsByIdReadResponses, PatchPaymentMethodsByIdData, PatchPaymentMethodsByIdErrors, PatchPaymentMethodsByIdResponses, PatchPeopleByIdData, PatchPeopleByIdErrors, PatchPeopleByIdResponses, PatchPlanData, PatchPlanErrors, PatchPlanResponses, PatchPriceAlertsByIdData, PatchPriceAlertsByIdErrors, PatchPriceAlertsByIdResponses, PatchRecurringByIdData, PatchRecurringByIdErrors, PatchRecurringByIdResponses, PatchSplitsByIdData, PatchSplitsByIdErrors, PatchSplitsByIdResponses, PatchTasksByIdData, PatchTasksByIdErrors, PatchTasksByIdResponses, PatchTransactionsByIdData, PatchTransactionsByIdErrors, PatchTransactionsByIdResponses, PostAccountsByIdAdjustData, PostAccountsByIdAdjustErrors, PostAccountsByIdAdjustResponses, PostAccountsData, PostAccountsErrors, PostAccountsResponses, PostAdminBlocksData, PostAdminBlocksErrors, PostAdminBlocksResponses, PostAdminBroadcastsData, PostAdminBroadcastsErrors, PostAdminBroadcastsPreviewData, PostAdminBroadcastsPreviewErrors, PostAdminBroadcastsPreviewResponses, PostAdminBroadcastsResponses, PostAdminInvestmentTypesData, PostAdminInvestmentTypesErrors, PostAdminInvestmentTypesResponses, PostAdminLedgerData, PostAdminLedgerErrors, PostAdminLedgerResponses, PostAdminOffersData, PostAdminOffersErrors, PostAdminOffersResponses, PostAdminOrdersByIdApproveData, PostAdminOrdersByIdApproveErrors, PostAdminOrdersByIdApproveResponses, PostAdminOrdersByIdRefundData, PostAdminOrdersByIdRefundErrors, PostAdminOrdersByIdRefundResponses, PostAdminOrdersByIdRejectData, PostAdminOrdersByIdRejectErrors, PostAdminOrdersByIdRejectResponses, PostAdminOrdersData, PostAdminOrdersErrors, PostAdminOrdersResponses, PostAdminPlansData, PostAdminPlansErrors, PostAdminPlansResponses, PostAdminPromoCodesData, PostAdminPromoCodesErrors, PostAdminPromoCodesResponses, PostAdminUsersByIdBlockData, PostAdminUsersByIdBlockErrors, PostAdminUsersByIdBlockResponses, PostAdminUsersByIdSubscriptionData, PostAdminUsersByIdSubscriptionErrors, PostAdminUsersByIdSubscriptionResponses, PostAssistantAskData, PostAssistantAskErrors, PostAssistantAskResponses, PostAssistantByIdConfirmData, PostAssistantByIdConfirmErrors, PostAssistantByIdConfirmResponses, PostAssistantByIdUndoData, PostAssistantByIdUndoErrors, PostAssistantByIdUndoResponses, PostAuthEmailRequestData, PostAuthEmailRequestErrors, PostAuthEmailRequestResponses, PostAuthEmailVerifyData, PostAuthEmailVerifyErrors, PostAuthEmailVerifyResponses, PostAuthGoogleData, PostAuthGoogleErrors, PostAuthGoogleResponses, PostAuthLinkEmailData, PostAuthLinkEmailErrors, PostAuthLinkEmailResponses, PostAuthLinkGoogleData, PostAuthLinkGoogleErrors, PostAuthLinkGoogleResponses, PostAuthLinkPhoneData, PostAuthLinkPhoneErrors, PostAuthLinkPhoneResponses, PostAuthLogoutAllData, PostAuthLogoutAllErrors, PostAuthLogoutAllResponses, PostAuthLogoutData, PostAuthLogoutErrors, PostAuthLogoutResponses, PostAuthOtpRequestData, PostAuthOtpRequestErrors, PostAuthOtpRequestResponses, PostAuthOtpVerifyData, PostAuthOtpVerifyErrors, PostAuthOtpVerifyResponses, PostAuthPasswordLoginData, PostAuthPasswordLoginErrors, PostAuthPasswordLoginResponses, PostAuthPasswordRegisterData, PostAuthPasswordRegisterErrors, PostAuthPasswordRegisterResponses, PostAuthPasswordSetData, PostAuthPasswordSetErrors, PostAuthPasswordSetResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostAuthTotpDisableData, PostAuthTotpDisableErrors, PostAuthTotpDisableResponses, PostAuthTotpEnableData, PostAuthTotpEnableErrors, PostAuthTotpEnableResponses, PostAuthTotpSetupData, PostAuthTotpSetupErrors, PostAuthTotpSetupResponses, PostBillingOfferByIdClaimData, PostBillingOfferByIdClaimErrors, PostBillingOfferByIdClaimResponses, PostBillingOrdersByIdCancelData, PostBillingOrdersByIdCancelErrors, PostBillingOrdersByIdCancelResponses, PostBillingOrdersData, PostBillingOrdersErrors, PostBillingOrdersResponses, PostBillingQuoteData, PostBillingQuoteErrors, PostBillingQuoteResponses, PostBillingRedeemData, PostBillingRedeemErrors, PostBillingRedeemResponses, PostBudgetsData, PostBudgetsErrors, PostBudgetsResponses, PostCaptureByIdConfirmData, PostCaptureByIdConfirmErrors, PostCaptureByIdConfirmResponses, PostCaptureByIdDismissData, PostCaptureByIdDismissErrors, PostCaptureByIdDismissResponses, PostCaptureImportData, PostCaptureImportErrors, PostCaptureImportResponses, PostCaptureReceiptPreviewData, PostCaptureReceiptPreviewErrors, PostCaptureReceiptPreviewResponses, PostCaptureSmsPreviewData, PostCaptureSmsPreviewErrors, PostCaptureSmsPreviewResponses, PostCaptureSmsSendersData, PostCaptureSmsSendersErrors, PostCaptureSmsSendersResponses, PostCaptureSmsSyncData, PostCaptureSmsSyncErrors, PostCaptureSmsSyncResponses, PostCaptureStatementData, PostCaptureStatementErrors, PostCaptureStatementExtractData, PostCaptureStatementExtractErrors, PostCaptureStatementExtractResponses, PostCaptureStatementResponses, PostCategoriesData, PostCategoriesErrors, PostCategoriesResponses, PostDailyReviewCompleteData, PostDailyReviewCompleteErrors, PostDailyReviewCompleteResponses, PostDebtsByIdPaymentsData, PostDebtsByIdPaymentsErrors, PostDebtsByIdPaymentsResponses, PostDebtsData, PostDebtsErrors, PostDebtsResponses, PostDebtsSettleData, PostDebtsSettleErrors, PostDebtsSettleResponses, PostFamilyData, PostFamilyErrors, PostFamilyInviteData, PostFamilyInviteErrors, PostFamilyInviteResponses, PostFamilyJoinData, PostFamilyJoinErrors, PostFamilyJoinResponses, PostFamilyResponses, PostGoalsByIdContributionsData, PostGoalsByIdContributionsErrors, PostGoalsByIdContributionsResponses, PostGoalsData, PostGoalsErrors, PostGoalsResponses, PostHoldingsByIdBuyData, PostHoldingsByIdBuyErrors, PostHoldingsByIdBuyResponses, PostHoldingsByIdRedeemData, PostHoldingsByIdRedeemErrors, PostHoldingsByIdRedeemResponses, PostHoldingsByIdSellData, PostHoldingsByIdSellErrors, PostHoldingsByIdSellResponses, PostHoldingsByIdYieldsByYieldIdCorrectData, PostHoldingsByIdYieldsByYieldIdCorrectErrors, PostHoldingsByIdYieldsByYieldIdCorrectResponses, PostHoldingsByIdYieldsByYieldIdVoidData, PostHoldingsByIdYieldsByYieldIdVoidErrors, PostHoldingsByIdYieldsByYieldIdVoidResponses, PostHoldingsByIdYieldsData, PostHoldingsByIdYieldsErrors, PostHoldingsByIdYieldsResponses, PostHoldingsData, PostHoldingsErrors, PostHoldingsResponses, PostMediaReceiptData, PostMediaReceiptErrors, PostMediaReceiptResponses, PostMediaVoiceData, PostMediaVoiceErrors, PostMediaVoiceResponses, PostMeOnboardingData, PostMeOnboardingErrors, PostMeOnboardingResponses, PostNotificationsReadAllData, PostNotificationsReadAllErrors, PostNotificationsReadAllResponses, PostPaymentMethodsData, PostPaymentMethodsErrors, PostPaymentMethodsResponses, PostPeopleByIdMergeData, PostPeopleByIdMergeErrors, PostPeopleByIdMergeResponses, PostPeopleByIdSettleData, PostPeopleByIdSettleErrors, PostPeopleByIdSettleResponses, PostPeopleData, PostPeopleErrors, PostPeopleResponses, PostPlanPreviewData, PostPlanPreviewErrors, PostPlanPreviewResponses, PostPriceAlertsData, PostPriceAlertsErrors, PostPriceAlertsResponses, PostPublicSplitsByTokenParticipantsByIdClaimData, PostPublicSplitsByTokenParticipantsByIdClaimErrors, PostPublicSplitsByTokenParticipantsByIdClaimResponses, PostPublicVisitData, PostPublicVisitErrors, PostPublicVisitResponses, PostPushNativeSubscribeData, PostPushNativeSubscribeErrors, PostPushNativeSubscribeResponses, PostPushNativeUnsubscribeData, PostPushNativeUnsubscribeErrors, PostPushNativeUnsubscribeResponses, PostPushSubscribeData, PostPushSubscribeErrors, PostPushSubscribeResponses, PostPushUnsubscribeData, PostPushUnsubscribeErrors, PostPushUnsubscribeResponses, PostRecurringByIdPaidOutsideData, PostRecurringByIdPaidOutsideErrors, PostRecurringByIdPaidOutsideResponses, PostRecurringByIdPayData, PostRecurringByIdPayErrors, PostRecurringByIdPayResponses, PostRecurringByIdSkipData, PostRecurringByIdSkipErrors, PostRecurringByIdSkipResponses, PostRecurringByIdUndoData, PostRecurringByIdUndoErrors, PostRecurringByIdUndoResponses, PostRecurringData, PostRecurringErrors, PostRecurringResponses, PostSplitsByIdParticipantsByPidSettleData, PostSplitsByIdParticipantsByPidSettleErrors, PostSplitsByIdParticipantsByPidSettleResponses, PostSplitsByIdTokenData, PostSplitsByIdTokenErrors, PostSplitsByIdTokenResponses, PostSplitsData, PostSplitsErrors, PostSplitsPreviewData, PostSplitsPreviewErrors, PostSplitsPreviewResponses, PostSplitsResponses, PostSubscriptionCancelData, PostSubscriptionCancelErrors, PostSubscriptionCancelResponses, PostSubscriptionResumeData, PostSubscriptionResumeErrors, PostSubscriptionResumeResponses, PostSubscriptionTrialData, PostSubscriptionTrialErrors, PostSubscriptionTrialResponses, PostSyncTransactionsData, PostSyncTransactionsErrors, PostSyncTransactionsResponses, PostTasksByIdReminderData, PostTasksByIdReminderErrors, PostTasksByIdReminderResponses, PostTasksByIdReserveData, PostTasksByIdReserveErrors, PostTasksByIdReserveResponses, PostTasksData, PostTasksErrors, PostTasksResponses, PostTelegramLinkCodeData, PostTelegramLinkCodeErrors, PostTelegramLinkCodeResponses, PostTransactionsBulkCategorizeData, PostTransactionsBulkCategorizeErrors, PostTransactionsBulkCategorizeResponses, PostTransactionsBulkDeleteData, PostTransactionsBulkDeleteErrors, PostTransactionsBulkDeleteResponses, PostTransactionsByIdRefundData, PostTransactionsByIdRefundErrors, PostTransactionsByIdRefundResponses, PostTransactionsData, PostTransactionsErrors, PostTransactionsResponses, PostWaitlistData, PostWaitlistErrors, PostWaitlistResponses, PutAccountsOrderData, PutAccountsOrderErrors, PutAccountsOrderResponses, PutAdminPaymentMethodsData, PutAdminPaymentMethodsErrors, PutAdminPaymentMethodsResponses, PutAdminPricesData, PutAdminPricesErrors, PutAdminPricesResponses, PutCaptureSmsAutoRecordData, PutCaptureSmsAutoRecordErrors, PutCaptureSmsAutoRecordResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -1983,6 +1983,90 @@ export const getDashboard = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
+ * Where to send the money for a plan
+ */
+export const getBillingMethods = <ThrowOnError extends boolean = false>(options?: Options<GetBillingMethodsData, ThrowOnError>): RequestResult<GetBillingMethodsResponses, GetBillingMethodsErrors, ThrowOnError> => (options?.client ?? client).get<GetBillingMethodsResponses, GetBillingMethodsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/billing/methods',
+    ...options
+});
+
+/**
+ * What a plan costs, with a discount code if there is one
+ */
+export const postBillingQuote = <ThrowOnError extends boolean = false>(options?: Options<PostBillingQuoteData, ThrowOnError>): RequestResult<PostBillingQuoteResponses, PostBillingQuoteErrors, ThrowOnError> => (options?.client ?? client).post<PostBillingQuoteResponses, PostBillingQuoteErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/billing/quote',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * My subscription requests, newest first
+ */
+export const getBillingOrders = <ThrowOnError extends boolean = false>(options?: Options<GetBillingOrdersData, ThrowOnError>): RequestResult<GetBillingOrdersResponses, GetBillingOrdersErrors, ThrowOnError> => (options?.client ?? client).get<GetBillingOrdersResponses, GetBillingOrdersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/billing/orders',
+    ...options
+});
+
+/**
+ * Ask for a plan after sending the money; an admin confirms it
+ */
+export const postBillingOrders = <ThrowOnError extends boolean = false>(options?: Options<PostBillingOrdersData, ThrowOnError>): RequestResult<PostBillingOrdersResponses, PostBillingOrdersErrors, ThrowOnError> => (options?.client ?? client).post<PostBillingOrdersResponses, PostBillingOrdersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/billing/orders',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Withdraw a request that is still waiting
+ */
+export const postBillingOrdersByIdCancel = <ThrowOnError extends boolean = false>(options: Options<PostBillingOrdersByIdCancelData, ThrowOnError>): RequestResult<PostBillingOrdersByIdCancelResponses, PostBillingOrdersByIdCancelErrors, ThrowOnError> => (options.client ?? client).post<PostBillingOrdersByIdCancelResponses, PostBillingOrdersByIdCancelErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/billing/orders/{id}/cancel',
+    ...options
+});
+
+/**
+ * Use a sign-up gift code
+ */
+export const postBillingRedeem = <ThrowOnError extends boolean = false>(options?: Options<PostBillingRedeemData, ThrowOnError>): RequestResult<PostBillingRedeemResponses, PostBillingRedeemErrors, ThrowOnError> => (options?.client ?? client).post<PostBillingRedeemResponses, PostBillingRedeemErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/billing/redeem',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * The free period this person may take now, if any
+ */
+export const getBillingOffer = <ThrowOnError extends boolean = false>(options?: Options<GetBillingOfferData, ThrowOnError>): RequestResult<GetBillingOfferResponses, GetBillingOfferErrors, ThrowOnError> => (options?.client ?? client).get<GetBillingOfferResponses, GetBillingOfferErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/billing/offer',
+    ...options
+});
+
+/**
+ * Take the offered free period
+ */
+export const postBillingOfferByIdClaim = <ThrowOnError extends boolean = false>(options: Options<PostBillingOfferByIdClaimData, ThrowOnError>): RequestResult<PostBillingOfferByIdClaimResponses, PostBillingOfferByIdClaimErrors, ThrowOnError> => (options.client ?? client).post<PostBillingOfferByIdClaimResponses, PostBillingOfferByIdClaimErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/billing/offer/{id}/claim',
+    ...options
+});
+
+/**
  * Whether the app is in waitlist mode
  */
 export const getPublicLaunch = <ThrowOnError extends boolean = false>(options?: Options<GetPublicLaunchData, ThrowOnError>): RequestResult<GetPublicLaunchResponses, GetPublicLaunchErrors, ThrowOnError> => (options?.client ?? client).get<GetPublicLaunchResponses, GetPublicLaunchErrors, ThrowOnError>({ url: '/v1/public/launch', ...options });
@@ -2014,6 +2098,371 @@ export const postPublicSplitsByTokenParticipantsByIdClaim = <ThrowOnError extend
  */
 export const postWaitlist = <ThrowOnError extends boolean = false>(options?: Options<PostWaitlistData, ThrowOnError>): RequestResult<PostWaitlistResponses, PostWaitlistErrors, ThrowOnError> => (options?.client ?? client).post<PostWaitlistResponses, PostWaitlistErrors, ThrowOnError>({
     url: '/v1/waitlist/',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Every plan, with who is on it
+ */
+export const getAdminPlans = <ThrowOnError extends boolean = false>(options?: Options<GetAdminPlansData, ThrowOnError>): RequestResult<GetAdminPlansResponses, GetAdminPlansErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminPlansResponses, GetAdminPlansErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/plans',
+    ...options
+});
+
+/**
+ * Add a plan
+ */
+export const postAdminPlans = <ThrowOnError extends boolean = false>(options?: Options<PostAdminPlansData, ThrowOnError>): RequestResult<PostAdminPlansResponses, PostAdminPlansErrors, ThrowOnError> => (options?.client ?? client).post<PostAdminPlansResponses, PostAdminPlansErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/plans',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a plan, or hide it if someone used it
+ */
+export const deleteAdminPlansByCode = <ThrowOnError extends boolean = false>(options: Options<DeleteAdminPlansByCodeData, ThrowOnError>): RequestResult<DeleteAdminPlansByCodeResponses, DeleteAdminPlansByCodeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdminPlansByCodeResponses, DeleteAdminPlansByCodeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/plans/{code}',
+    ...options
+});
+
+/**
+ * Change a plan
+ */
+export const patchAdminPlansByCode = <ThrowOnError extends boolean = false>(options: Options<PatchAdminPlansByCodeData, ThrowOnError>): RequestResult<PatchAdminPlansByCodeResponses, PatchAdminPlansByCodeErrors, ThrowOnError> => (options.client ?? client).patch<PatchAdminPlansByCodeResponses, PatchAdminPlansByCodeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/plans/{code}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * How people can pay
+ */
+export const getAdminPaymentMethods = <ThrowOnError extends boolean = false>(options?: Options<GetAdminPaymentMethodsData, ThrowOnError>): RequestResult<GetAdminPaymentMethodsResponses, GetAdminPaymentMethodsErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminPaymentMethodsResponses, GetAdminPaymentMethodsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/payment-methods',
+    ...options
+});
+
+/**
+ * Replace the payment methods
+ */
+export const putAdminPaymentMethods = <ThrowOnError extends boolean = false>(options?: Options<PutAdminPaymentMethodsData, ThrowOnError>): RequestResult<PutAdminPaymentMethodsResponses, PutAdminPaymentMethodsErrors, ThrowOnError> => (options?.client ?? client).put<PutAdminPaymentMethodsResponses, PutAdminPaymentMethodsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/payment-methods',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Subscription requests, newest first
+ */
+export const getAdminOrders = <ThrowOnError extends boolean = false>(options?: Options<GetAdminOrdersData, ThrowOnError>): RequestResult<GetAdminOrdersResponses, GetAdminOrdersErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminOrdersResponses, GetAdminOrdersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/orders',
+    ...options
+});
+
+/**
+ * Charge or gift a plan to one person
+ */
+export const postAdminOrders = <ThrowOnError extends boolean = false>(options?: Options<PostAdminOrdersData, ThrowOnError>): RequestResult<PostAdminOrdersResponses, PostAdminOrdersErrors, ThrowOnError> => (options?.client ?? client).post<PostAdminOrdersResponses, PostAdminOrdersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/orders',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * The money arrived: start the plan
+ */
+export const postAdminOrdersByIdApprove = <ThrowOnError extends boolean = false>(options: Options<PostAdminOrdersByIdApproveData, ThrowOnError>): RequestResult<PostAdminOrdersByIdApproveResponses, PostAdminOrdersByIdApproveErrors, ThrowOnError> => (options.client ?? client).post<PostAdminOrdersByIdApproveResponses, PostAdminOrdersByIdApproveErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/orders/{id}/approve',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Refuse a request with a reason
+ */
+export const postAdminOrdersByIdReject = <ThrowOnError extends boolean = false>(options: Options<PostAdminOrdersByIdRejectData, ThrowOnError>): RequestResult<PostAdminOrdersByIdRejectResponses, PostAdminOrdersByIdRejectErrors, ThrowOnError> => (options.client ?? client).post<PostAdminOrdersByIdRejectResponses, PostAdminOrdersByIdRejectErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/orders/{id}/reject',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Record that the money was sent back
+ */
+export const postAdminOrdersByIdRefund = <ThrowOnError extends boolean = false>(options: Options<PostAdminOrdersByIdRefundData, ThrowOnError>): RequestResult<PostAdminOrdersByIdRefundResponses, PostAdminOrdersByIdRefundErrors, ThrowOnError> => (options.client ?? client).post<PostAdminOrdersByIdRefundResponses, PostAdminOrdersByIdRefundErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/orders/{id}/refund',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Discount and sign-up codes
+ */
+export const getAdminPromoCodes = <ThrowOnError extends boolean = false>(options?: Options<GetAdminPromoCodesData, ThrowOnError>): RequestResult<GetAdminPromoCodesResponses, GetAdminPromoCodesErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminPromoCodesResponses, GetAdminPromoCodesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/promo-codes',
+    ...options
+});
+
+/**
+ * Add a code
+ */
+export const postAdminPromoCodes = <ThrowOnError extends boolean = false>(options?: Options<PostAdminPromoCodesData, ThrowOnError>): RequestResult<PostAdminPromoCodesResponses, PostAdminPromoCodesErrors, ThrowOnError> => (options?.client ?? client).post<PostAdminPromoCodesResponses, PostAdminPromoCodesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/promo-codes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a code nobody used
+ */
+export const deleteAdminPromoCodesById = <ThrowOnError extends boolean = false>(options: Options<DeleteAdminPromoCodesByIdData, ThrowOnError>): RequestResult<DeleteAdminPromoCodesByIdResponses, DeleteAdminPromoCodesByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdminPromoCodesByIdResponses, DeleteAdminPromoCodesByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/promo-codes/{id}',
+    ...options
+});
+
+/**
+ * Change a code
+ */
+export const patchAdminPromoCodesById = <ThrowOnError extends boolean = false>(options: Options<PatchAdminPromoCodesByIdData, ThrowOnError>): RequestResult<PatchAdminPromoCodesByIdResponses, PatchAdminPromoCodesByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchAdminPromoCodesByIdResponses, PatchAdminPromoCodesByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/promo-codes/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Free-period offers
+ */
+export const getAdminOffers = <ThrowOnError extends boolean = false>(options?: Options<GetAdminOffersData, ThrowOnError>): RequestResult<GetAdminOffersResponses, GetAdminOffersErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminOffersResponses, GetAdminOffersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/offers',
+    ...options
+});
+
+/**
+ * Add an offer
+ */
+export const postAdminOffers = <ThrowOnError extends boolean = false>(options?: Options<PostAdminOffersData, ThrowOnError>): RequestResult<PostAdminOffersResponses, PostAdminOffersErrors, ThrowOnError> => (options?.client ?? client).post<PostAdminOffersResponses, PostAdminOffersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/offers',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete an offer nobody took
+ */
+export const deleteAdminOffersById = <ThrowOnError extends boolean = false>(options: Options<DeleteAdminOffersByIdData, ThrowOnError>): RequestResult<DeleteAdminOffersByIdResponses, DeleteAdminOffersByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdminOffersByIdResponses, DeleteAdminOffersByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/offers/{id}',
+    ...options
+});
+
+/**
+ * Change an offer
+ */
+export const patchAdminOffersById = <ThrowOnError extends boolean = false>(options: Options<PatchAdminOffersByIdData, ThrowOnError>): RequestResult<PatchAdminOffersByIdResponses, PatchAdminOffersByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchAdminOffersByIdResponses, PatchAdminOffersByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/offers/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Page through business ledger entries
+ */
+export const getAdminLedger = <ThrowOnError extends boolean = false>(options?: Options<GetAdminLedgerData, ThrowOnError>): RequestResult<GetAdminLedgerResponses, GetAdminLedgerErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminLedgerResponses, GetAdminLedgerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/ledger',
+    ...options
+});
+
+/**
+ * Record a business ledger entry
+ */
+export const postAdminLedger = <ThrowOnError extends boolean = false>(options?: Options<PostAdminLedgerData, ThrowOnError>): RequestResult<PostAdminLedgerResponses, PostAdminLedgerErrors, ThrowOnError> => (options?.client ?? client).post<PostAdminLedgerResponses, PostAdminLedgerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/ledger',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Delete a business ledger entry
+ */
+export const deleteAdminLedgerById = <ThrowOnError extends boolean = false>(options: Options<DeleteAdminLedgerByIdData, ThrowOnError>): RequestResult<DeleteAdminLedgerByIdResponses, DeleteAdminLedgerByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdminLedgerByIdResponses, DeleteAdminLedgerByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/ledger/{id}',
+    ...options
+});
+
+/**
+ * Edit a business ledger entry
+ */
+export const patchAdminLedgerById = <ThrowOnError extends boolean = false>(options: Options<PatchAdminLedgerByIdData, ThrowOnError>): RequestResult<PatchAdminLedgerByIdResponses, PatchAdminLedgerByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchAdminLedgerByIdResponses, PatchAdminLedgerByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/ledger/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Summarize revenue, costs and distributions
+ */
+export const getAdminFinance = <ThrowOnError extends boolean = false>(options: Options<GetAdminFinanceData, ThrowOnError>): RequestResult<GetAdminFinanceResponses, GetAdminFinanceErrors, ThrowOnError> => (options.client ?? client).get<GetAdminFinanceResponses, GetAdminFinanceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/finance',
+    ...options
+});
+
+/**
+ * Compare campaign visits, joins, accounts and paid orders
+ */
+export const getAdminMarketing = <ThrowOnError extends boolean = false>(options: Options<GetAdminMarketingData, ThrowOnError>): RequestResult<GetAdminMarketingResponses, GetAdminMarketingErrors, ThrowOnError> => (options.client ?? client).get<GetAdminMarketingResponses, GetAdminMarketingErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/marketing',
+    ...options
+});
+
+/**
+ * Compare account activation and recording activity by period
+ */
+export const getAdminAnalytics = <ThrowOnError extends boolean = false>(options: Options<GetAdminAnalyticsData, ThrowOnError>): RequestResult<GetAdminAnalyticsResponses, GetAdminAnalyticsErrors, ThrowOnError> => (options.client ?? client).get<GetAdminAnalyticsResponses, GetAdminAnalyticsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/analytics',
+    ...options
+});
+
+/**
+ * Search and page through blocked sign-in details and addresses
+ */
+export const getAdminBlocks = <ThrowOnError extends boolean = false>(options?: Options<GetAdminBlocksData, ThrowOnError>): RequestResult<GetAdminBlocksResponses, GetAdminBlocksErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminBlocksResponses, GetAdminBlocksErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/blocks',
+    ...options
+});
+
+/**
+ * Block a phone, email or public IP address
+ */
+export const postAdminBlocks = <ThrowOnError extends boolean = false>(options?: Options<PostAdminBlocksData, ThrowOnError>): RequestResult<PostAdminBlocksResponses, PostAdminBlocksErrors, ThrowOnError> => (options?.client ?? client).post<PostAdminBlocksResponses, PostAdminBlocksErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/blocks',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Remove a block entry without reactivating a suspended account
+ */
+export const deleteAdminBlocksById = <ThrowOnError extends boolean = false>(options: Options<DeleteAdminBlocksByIdData, ThrowOnError>): RequestResult<DeleteAdminBlocksByIdResponses, DeleteAdminBlocksByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAdminBlocksByIdResponses, DeleteAdminBlocksByIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/blocks/{id}',
+    ...options
+});
+
+/**
+ * Block a user’s phone, email and optionally their last address
+ */
+export const postAdminUsersByIdBlock = <ThrowOnError extends boolean = false>(options: Options<PostAdminUsersByIdBlockData, ThrowOnError>): RequestResult<PostAdminUsersByIdBlockResponses, PostAdminUsersByIdBlockErrors, ThrowOnError> => (options.client ?? client).post<PostAdminUsersByIdBlockResponses, PostAdminUsersByIdBlockErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/users/{id}/block',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Preview how many active non-demo users match a broadcast audience
+ */
+export const postAdminBroadcastsPreview = <ThrowOnError extends boolean = false>(options?: Options<PostAdminBroadcastsPreviewData, ThrowOnError>): RequestResult<PostAdminBroadcastsPreviewResponses, PostAdminBroadcastsPreviewErrors, ThrowOnError> => (options?.client ?? client).post<PostAdminBroadcastsPreviewResponses, PostAdminBroadcastsPreviewErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/broadcasts/preview',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * List broadcasts with sent and read counts
+ */
+export const getAdminBroadcasts = <ThrowOnError extends boolean = false>(options?: Options<GetAdminBroadcastsData, ThrowOnError>): RequestResult<GetAdminBroadcastsResponses, GetAdminBroadcastsErrors, ThrowOnError> => (options?.client ?? client).get<GetAdminBroadcastsResponses, GetAdminBroadcastsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/broadcasts',
+    ...options
+});
+
+/**
+ * Send an in-app notification to an audience
+ */
+export const postAdminBroadcasts = <ThrowOnError extends boolean = false>(options?: Options<PostAdminBroadcastsData, ThrowOnError>): RequestResult<PostAdminBroadcastsResponses, PostAdminBroadcastsErrors, ThrowOnError> => (options?.client ?? client).post<PostAdminBroadcastsResponses, PostAdminBroadcastsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/broadcasts',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -2059,6 +2508,15 @@ export const patchAdminUsersById = <ThrowOnError extends boolean = false>(option
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Read one user’s financial records and account balances
+ */
+export const getAdminUsersByIdFinance = <ThrowOnError extends boolean = false>(options: Options<GetAdminUsersByIdFinanceData, ThrowOnError>): RequestResult<GetAdminUsersByIdFinanceResponses, GetAdminUsersByIdFinanceErrors, ThrowOnError> => (options.client ?? client).get<GetAdminUsersByIdFinanceResponses, GetAdminUsersByIdFinanceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/users/{id}/finance',
+    ...options
 });
 
 /**
@@ -2133,19 +2591,6 @@ export const postAdminInvestmentTypes = <ThrowOnError extends boolean = false>(o
 export const patchAdminInvestmentTypesById = <ThrowOnError extends boolean = false>(options: Options<PatchAdminInvestmentTypesByIdData, ThrowOnError>): RequestResult<PatchAdminInvestmentTypesByIdResponses, PatchAdminInvestmentTypesByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchAdminInvestmentTypesByIdResponses, PatchAdminInvestmentTypesByIdErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/admin/investment-types/{id}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Change plan prices or limits
- */
-export const patchAdminPlansByCode = <ThrowOnError extends boolean = false>(options: Options<PatchAdminPlansByCodeData, ThrowOnError>): RequestResult<PatchAdminPlansByCodeResponses, PatchAdminPlansByCodeErrors, ThrowOnError> => (options.client ?? client).patch<PatchAdminPlansByCodeResponses, PatchAdminPlansByCodeErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/admin/plans/{code}',
     ...options,
     headers: {
         'Content-Type': 'application/json',

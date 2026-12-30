@@ -73,9 +73,28 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
             ],
           },
           {
+            title: 'من يرى بياناتك من فريق ناصح',
+            paragraphs: [
+              'يستطيع مديرو ناصح المخوّلون فتح صفحة حسابك لحل مشكلة أبلغت عنها أو تفعيل اشتراكك أو منع إساءة الاستخدام. تعرض الصفحة بيانات ملفك ومحافظتك ومصدر تسجيلك واشتراكك وطلباتك، وبياناتك المالية المسجلة مثل الحسابات والعمليات والميزانيات والأهداف والديون. يُسجَّل اطلاع المدير على بياناتك المالية باسمه ووقته.',
+            ],
+          },
+          {
+            title: 'الحماية والحظر',
+            paragraphs: [
+              'نحفظ مع كل تسجيل دخول عنوان الإنترنت (IP) ونوع الجهاز لحماية حسابك واكتشاف إساءة الاستخدام. قد نحظر رقم موبايل أو بريدًا أو عنوان إنترنت عند إساءة الاستخدام، ونحتفظ بالقيمة المحظورة والسبب والتاريخ. إن رأيت أن الحظر خطأ، راسلنا على getnaseh@gmail.com.',
+            ],
+          },
+          {
+            title: 'المحافظة ومصدر التسجيل وطلبات الاشتراك',
+            paragraphs: [
+              'عند إنشاء الحساب نحفظ محافظتك والمصدر المكتوب في الرابط الذي جئت منه، مثل اسم الإعلان، لمعرفة من أين يأتي المستخدمون وأي إعلان يفيد.',
+              'عند طلب اشتراك نحفظ الباقة والمبلغ وطريقة الدفع ورقم العملية الذي تكتبه، لمراجعة الدفع وتفعيل الاشتراك وحساباتنا. لا نطلب رقم بطاقتك ولا الرقم السري لمحفظتك.',
+            ],
+          },
+          {
             title: 'التصدير وحذف الحساب',
             paragraphs: [
-              'من الإعدادات يمكنك تصدير عملياتك بصيغة CSV أو Excel وفق حدود الخطة. يتطلب حذف الحساب تسجيل دخول حديثًا ويزيل بيانات الحساب المرتبطة به. قد تبقى سجلات تدقيق بعد إزالة هوية صاحب الإجراء منها.',
+              'من الإعدادات يمكنك تصدير عملياتك بصيغة CSV أو Excel وفق حدود الباقة. يتطلب حذف الحساب تسجيل دخول حديثًا ويزيل بيانات الحساب المرتبطة به. قد تبقى سجلات تدقيق بعد إزالة هوية صاحب الإجراء منها.',
             ],
           },
         ],
@@ -94,13 +113,13 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
             title: 'حدود الأدوات',
             paragraphs: [
               'ناصح يساعدك على متابعة بياناتك المالية والتخطيط لها. الأرقام والتقديرات تعتمد على البيانات المتاحة، ولا تُعد نصيحة مالية شخصية أو ضمانًا لنتيجة مستقبلية.',
-              'قد تختلف الميزات وحدود الاستخدام حسب الخطة والإعدادات المتاحة. راجع تفاصيل خطتك داخل التطبيق.',
+              'قد تختلف الميزات وحدود الاستخدام حسب الباقة والإعدادات المتاحة. راجع تفاصيل خطتك داخل التطبيق.',
             ],
           },
           {
             title: 'عرض الأعضاء المؤسسين',
             paragraphs: [
-              'أول 500 شخص يسجلون في قائمة الانتظار يحصلون على 3 شهور من خطة بريميوم مجانًا، ثم خصم 50% على سعرها. العرض لشخص واحد لكل رقم موبايل وبريد، ويُفعّل بعد الافتتاح على الحساب المنشأ بنفس الرقم أو البريد.',
+              'أول 500 شخص يسجلون في قائمة الانتظار يحصلون على 3 شهور من باقة بريميوم مجانًا، ثم خصم 50% على سعرها. العرض لشخص واحد لكل رقم موبايل وبريد، ويُفعّل بعد الافتتاح على الحساب المنشأ بنفس الرقم أو البريد.',
             ],
           },
           {
@@ -212,6 +231,25 @@ export const publicInfoCopy: Record<PublicInfoLocale, Copy> = {
               'When you join the waitlist we keep your name, mobile number, email, governorate, the time you joined and your position, plus the source written in the link that brought you, such as the ad name. We use them to tell you about the opening, apply the founding-member offer and learn which ads help. We do not sell them.',
               'We count site visits as daily totals per source, without recording who visited. Your browser keeps the link source for up to 30 days so it can be sent if you join.',
               'To delete your waitlist details, email getnaseh@gmail.com from the address you joined with and mention your number.',
+            ],
+          },
+          {
+            title: 'Who on the Naseh team can see your data',
+            paragraphs: [
+              'Authorised Naseh administrators can open your account page to solve a problem you reported, activate your subscription or prevent abuse. The page shows your profile, governorate, sign-up source, subscription and orders, and the financial data you recorded, such as accounts, transactions, budgets, goals and debts. When an administrator views your financial data, their name and the time are recorded.',
+            ],
+          },
+          {
+            title: 'Protection and blocking',
+            paragraphs: [
+              'With each sign-in we keep the IP address and device type to protect your account and detect abuse. We may block a mobile number, email or IP address that is abused, and we keep the blocked value, the reason and the date. If you think a block is a mistake, email getnaseh@gmail.com.',
+            ],
+          },
+          {
+            title: 'Governorate, sign-up source and subscription orders',
+            paragraphs: [
+              'When you create an account we keep your governorate and the source written in the link that brought you, such as the ad name, to learn where users come from and which ads help.',
+              'When you order a subscription we keep the plan, amount, payment method and the payment reference you type, to check the payment, activate the subscription and keep our accounts. We never ask for your card number or wallet PIN.',
             ],
           },
           {

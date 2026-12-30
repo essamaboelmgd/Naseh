@@ -8,7 +8,7 @@ import { ErrorNote } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { currencyLabel } from '@/features/finance/labels';
+import { currencyLabel, formatSigned } from '@/features/finance/labels';
 import { messageFor, type Family } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatAmount, formatPiastres, LOCALE } from '@/lib/format';
@@ -182,8 +182,8 @@ export function FamilyRecent({ family }: { family: Family }) {
                   </p>
                 </div>
                 <span className="shrink-0 text-body-strong">
-                  {refund ? '+' : '−'}{' '}
-                  {formatPiastres(entry.amount, currencyLabel(family.currency))}
+                  <bdi dir="ltr">{formatSigned(refund ? entry.amount : -entry.amount)}</bdi>{' '}
+                  {currencyLabel(family.currency)}
                 </span>
               </li>
             );
@@ -267,7 +267,7 @@ export function FamilyInvite({ family }: { family: Family }) {
           <p className="text-caption text-ink-600">
             {tr('الدعوات محتاجة خطة العيلة.')}{' '}
             <RouterLink className="text-brand-600 underline" to="/subscription">
-              {tr('شوف الخطط')}
+              {tr('شوف الباقات')}
             </RouterLink>
           </p>
         ) : (

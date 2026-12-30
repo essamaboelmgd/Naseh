@@ -2,21 +2,24 @@ import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useMe, useSignOut } from '@/features/auth/session-hooks';
-import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { cn } from '@/lib/cn';
 import { formatPhone } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 
 /** Who is signed in, with sign-out beside the name. `compact` stacks both for the narrow rail. */
 export function AccountCard({ compact = false }: { compact?: boolean }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const me = useMe();
   const signOut = useSignOut();
   const [leaving, setLeaving] = useState(false);
   const user = me.data?.user;
   const name = user?.name ?? t('أهلاً');
   const contact = user?.phone ? formatPhone(user.phone) : (user?.email ?? '');
-  const plan = me.data?.subscription ? t(PLAN_NAMES[me.data.subscription.planCode]) : '';
+  const plan = me.data?.subscription
+    ? locale === 'en'
+      ? me.data.subscription.planNameEn
+      : me.data.subscription.planName
+    : '';
 
   return (
     <div className={cn('flex items-center gap-1 rounded-sm', compact ? 'flex-col' : 'bg-bg-soft')}>

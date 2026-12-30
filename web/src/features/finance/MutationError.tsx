@@ -13,7 +13,7 @@ export function MutationError({ error }: { error: unknown }) {
       <ErrorNote message={messageFor(error)} />
       {limited && (
         <Link to="/subscription" className="text-body-strong text-brand-600 hover:underline">
-          {tr('شوف الخطط')}
+          {tr('شوف الباقات')}
         </Link>
       )}
     </div>

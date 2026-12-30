@@ -43,16 +43,16 @@ test('a new user signs in, sets up, starts a trial and signs out', async ({ page
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'home', info.project.name);
 
-  await page.getByRole('button', { name: 'ابدأ التجربة المجانية' }).click();
-  await expect(page.getByText('تجربة', { exact: true })).toBeVisible();
-
   await openSecondary(page, 'الاشتراك');
-  await expect(page.getByRole('heading', { name: 'خطط ناصح' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'باقات ناصح' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'subscription', info.project.name);
+  await page.getByRole('button', { name: 'ابدأ 7 أيام ببلاش' }).click();
+  await expect(page.getByText('تجربة', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ابدأ 7 أيام ببلاش' })).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'خطط ناصح' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'باقات ناصح' })).toBeVisible();
 
   await openSecondary(page, 'الإعدادات');
   await page.getByRole('button', { name: 'اخرج من كل الأجهزة' }).click();

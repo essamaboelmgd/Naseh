@@ -152,7 +152,7 @@ export const formatBp = (bp: number) => `${percentFormat().format(bp / BASIS_POI
 /** 420 → "+ 4.2%", −90 → "− 0.9%", 0 → "0%". */
 export function formatSignedBp(bp: number) {
   if (bp === 0) return '0%';
-  return `${bp > 0 ? '+' : '−'} ${formatBp(Math.abs(bp))}`;
+  return `${bp > 0 ? '+' : '−'}${formatBp(Math.abs(bp))}`;
 }
 
 /** A share of a whole for the legend: 6732 → "67%", 40 → "<1%". */

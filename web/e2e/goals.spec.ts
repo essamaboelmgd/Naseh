@@ -55,7 +55,7 @@ test('goals, the plan and safe to spend work end to end', async ({ page }, info)
   await deposit.getByLabel('المبلغ').fill('400');
   await deposit.getByRole('button', { name: 'ضيف', exact: true }).click();
   await expect(deposit).toBeHidden();
-  await expect(page.getByText('+ 400').first()).toBeVisible();
+  await expect(page.getByText('+400').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'goal-detail', project);
 
@@ -64,7 +64,7 @@ test('goals, the plan and safe to spend work end to end', async ({ page }, info)
   await withdraw.getByLabel('المبلغ').fill('100');
   await withdraw.getByRole('button', { name: 'اسحب', exact: true }).click();
   await expect(withdraw).toBeHidden();
-  await expect(page.getByText('− 100').first()).toBeVisible();
+  await expect(page.getByText('−100').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'ضيف فلوس' }).click();
   const complete = page.getByRole('dialog');

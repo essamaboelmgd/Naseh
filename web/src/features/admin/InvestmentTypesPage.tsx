@@ -73,7 +73,9 @@ function TypeRow({ type, onEdit }: { type: InvestmentType; onEdit: () => void })
   return (
     <div className="flex flex-wrap items-center gap-3 p-4">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-body-strong text-ink-900">{locale === 'en' ? type.nameEn : type.nameAr}</span>
+        <span className="text-body-strong text-ink-900">
+          {locale === 'en' ? type.nameEn : type.nameAr}
+        </span>
         {locale !== 'en' && (
           <span dir="ltr" className="text-caption text-ink-600">
             {type.nameEn}

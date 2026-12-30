@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '@/lib/api/client';
 import { LandingPage } from './LandingPage';
+import { FALLBACK_PLANS } from './fallback-plans';
 
 vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/client')>()),
@@ -37,10 +38,8 @@ describe('landing page', () => {
   it('links to sign-in and explains the bank password question', async () => {
     show(false);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('فلوسك بتتسجل');
-    expect(
-      screen.getByText('كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('دهب وأسهم وشهادات في مكان واحد')).toBeInTheDocument();
+    expect(screen.getByText('ادفع بس لو عايز الذكاء الاصطناعي.')).toBeInTheDocument();
+    expect(screen.getAllByText('دهب وشهادات واستثمارات بلا حد')[0]).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /هل ناصح بيعرف باسورد البنك/ })).toHaveAttribute(
       'aria-expanded',
       'true',
@@ -100,15 +99,14 @@ describe('landing page', () => {
   it('shows the free and premium plans with what each includes', async () => {
     vi.mocked(api.getPlans).mockReturnValue(
       reply({
-        plans: [
-          { code: 'FREE', monthlyPrice: 0, yearlyPrice: 0, limits: {} },
-          { code: 'PREMIUM', monthlyPrice: 7900, yearlyPrice: 59900, limits: {} },
-        ],
+        plans: FALLBACK_PLANS.map((plan) =>
+          plan.code === 'PREMIUM' ? { ...plan, monthlyPrice: 7900, yearlyPrice: 59900 } : plan,
+        ),
       }),
     );
     show(false);
     expect(await screen.findByText('79')).toBeInTheDocument();
-    expect(screen.getAllByText('اسأل ناصح بلا حدود').length).toBe(2);
+    expect(screen.getAllByText('اسأل ناصح بلا حد').length).toBe(2);
     fireEvent.click(screen.getByRole('button', { name: /سنوي/ }));
     expect(screen.getByText('599')).toBeInTheDocument();
     expect(screen.getByText(/37%/)).toBeInTheDocument();

@@ -59,6 +59,21 @@ function storedCampaign(): Campaign | null {
 
 export const currentCampaign = (): Campaign => inMemory ?? storedCampaign() ?? {};
 
+function outsideReferrer(): string | undefined {
+  try {
+    const { host } = new URL(document.referrer);
+    return host === window.location.host ? undefined : host;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Sent once, with the request that creates the account; the server ignores it for existing people. */
+export function signupAttribution() {
+  const referrer = outsideReferrer();
+  return { ...currentCampaign(), ...(referrer ? { referrer } : {}), client: 'web' as const };
+}
+
 function alreadyCounted() {
   if (visitCounted) return true;
   try {

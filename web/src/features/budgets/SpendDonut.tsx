@@ -1,16 +1,16 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Card } from '@/components/ui/Card';
 import { SectionHeader } from '@/features/home/SectionHeader';
-import { categoryName, categoryLabel } from '@/features/finance/labels';
+import { categoryLabel } from '@/features/finance/labels';
 import type { Dashboard } from '@/lib/api/client';
 import { formatAmount, formatCount } from '@/lib/format';
+import { slicesOf, type Slice } from './spend-slices';
 
 const SIZE = 200;
 const STROKE = 26;
 const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const GAP = 5;
-const NAMED_SLICES = 4;
 
 /** One colour per rank, as the design draws them. */
 const SLICE_COLORS = [
@@ -20,31 +20,6 @@ const SLICE_COLORS = [
   'var(--color-violet-600)',
   'var(--color-ink-400)',
 ];
-
-interface Slice {
-  key: string;
-  name: string;
-  total: number;
-  percent: number;
-  categoryKey?: string | null;
-}
-
-/** The biggest categories by name, everything else together as «الباقي». */
-function slicesOf(dashboard: Dashboard): Slice[] {
-  const named = dashboard.topCategories
-    .slice(0, NAMED_SLICES)
-    .map(({ category, total, share }) => ({
-      key: category.id,
-      name: categoryName(category),
-      categoryKey: category.key,
-      total,
-      percent: share,
-    }));
-  const rest = dashboard.spending.total - named.reduce((sum, slice) => sum + slice.total, 0);
-  if (rest <= 0) return named;
-  const percent = dashboard.spending.total > 0 ? (rest / dashboard.spending.total) * 100 : 0;
-  return [...named, { key: 'rest', name: 'الباقي', total: rest, percent }];
-}
 
 export function SpendDonut({ dashboard, month }: { dashboard: Dashboard; month: string }) {
   const { t: tr, locale } = useTranslation();
@@ -97,7 +72,7 @@ export function SpendDonut({ dashboard, month }: { dashboard: Dashboard; month: 
                     : categoryLabel({ key: slice.categoryKey ?? null, name: slice.name }, locale)}
                 </span>
                 <span dir="ltr" className="tabular text-body-strong">
-                  {formatAmount(slice.total)} · {formatCount(Math.round(slice.percent))}%
+                  {formatAmount(slice.total)} · {formatCount(slice.percent)}%
                 </span>
               </li>
             ))}

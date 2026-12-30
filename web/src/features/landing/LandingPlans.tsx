@@ -1,57 +1,174 @@
-import { useEffect, useState } from 'react';
+import { Check, Minus } from 'lucide-react';
+import { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Check, Minus, Sparkles } from 'lucide-react';
-import { useLandingText, useWaitlistPath } from './landing-copy';
+import type { Plan, QuoteRequest } from '@/lib/api/client';
+import { planHighlights, soldTerms, yearlySaving } from '@/features/subscription/plan-copy';
+import { FALLBACK_PLANS } from './fallback-plans';
+import { LandingLocale, useLandingText, useWaitlistPath } from './landing-copy';
 import './landing-plans.css';
 
-type Billing = 'monthly' | 'yearly';
+type Term = QuoteRequest['term'];
 
-interface PremiumPrice {
-  monthly: number;
-  yearly: number;
-}
+const TERMS: Record<Term, string> = { MONTH: 'شهري', YEAR: 'سنوي', CUSTOM: 'مدة خاصة' };
+const TERM_ORDER: readonly Term[] = ['MONTH', 'YEAR', 'CUSTOM'];
 
-const FREE_FEATURES = [
-  'حسابات وعمليات بلا حدود',
-  'قراءة رسايل البنك والمحفظة تلقائي على أندرويد',
-  'ميزانيات وأهداف وخطة يومية',
-  'العيلة والديون والجمعيات',
-  'دهب وأسهم وشهادات في مكان واحد',
-  'استيراد كشف الحساب وتصدير بياناتك',
-];
-
-const AI_FEATURES = [
-  'اسأل ناصح بلا حدود',
-  'قراءة الإيصالات بالذكاء الاصطناعي',
-  'تسجيل صوتي بالذكاء الاصطناعي',
-];
-
-const PREMIUM_EXTRAS = ['إجابات مبنية على أرقامك الحقيقية'];
+const pounds = (piastres: number) => Math.round(piastres / 100).toLocaleString('en-US');
 
 /** The landing page is prerendered, so prices are read after mount; a failed read hides them. */
-function usePremiumPrice() {
-  const [price, setPrice] = useState<PremiumPrice | null>(null);
+function usePlans() {
+  const [plans, setPlans] = useState<readonly Plan[]>(FALLBACK_PLANS);
   useEffect(() => {
     let current = true;
     import('@/lib/api/client')
       .then(({ getPlans, unwrap }) => unwrap(getPlans()))
-      .then(({ plans }) => {
-        const premium = plans.find((plan) => plan.code === 'PREMIUM');
-        if (current && premium) {
-          setPrice({ monthly: premium.monthlyPrice / 100, yearly: premium.yearlyPrice / 100 });
-        }
+      .then((data) => {
+        if (current && data.plans.length > 0) setPlans(data.plans);
       })
       .catch(() => undefined);
     return () => {
       current = false;
     };
   }, []);
-  return price;
+  return plans;
 }
 
-const pounds = (value: number) => Math.round(value).toLocaleString('en-US');
+export function LandingPlans({ waitlist }: { waitlist: boolean }) {
+  const t = useLandingText();
+  const plans = usePlans();
+  const [term, setTerm] = useState<Term>('MONTH');
+  const sold = new Set(plans.flatMap((plan) => soldTerms(plan).map(({ value }) => value)));
+  const terms =
+    sold.size > 0 ? TERM_ORDER.filter((value) => sold.has(value)) : TERM_ORDER.slice(0, 2);
+  const shown = terms.includes(term) ? term : (terms[0] ?? 'MONTH');
+  const saving = Math.max(0, ...plans.map(yearlySaving));
+  const everything = [...new Set(plans.flatMap((plan) => planHighlights(plan.limits, t)))];
 
-function FeatureList({ items, included }: { items: string[]; included: boolean }) {
+  return (
+    <section id="plans" className="landing-section landing-wrap">
+      <div className="landing-heading">
+        <h2>{t('ابدأ ببلاش')}</h2>
+        <p>{t('ادفع بس لو عايز الذكاء الاصطناعي.')}</p>
+      </div>
+      {terms.length > 1 && (
+        <div className="landing-billing" role="group" aria-label={t('مدة الاشتراك')}>
+          {terms.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={shown === value}
+              onClick={() => setTerm(value)}
+            >
+              {t(TERMS[value])}
+              {value === 'YEAR' && saving > 0 && (
+                <span className="landing-billing-save">
+                  {t('وفّر')} {saving}%
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="landing-plan-grid" data-plans={Math.min(plans.length, 3)}>
+        {plans.map((plan) => (
+          <PlanCard
+            key={plan.code}
+            plan={plan}
+            term={shown}
+            waitlist={waitlist}
+            missing={
+              plan.code === 'FREE'
+                ? everything.filter((line) => !planHighlights(plan.limits, t).includes(line))
+                : []
+            }
+          />
+        ))}
+      </div>
+      <p className="landing-plan-footnote">
+        {t('الأسعار بالجنيه المصري. بياناتك بتفضل بتاعتك في أي باقة.')}
+      </p>
+    </section>
+  );
+}
+
+function PlanCard({
+  plan,
+  term,
+  waitlist,
+  missing,
+}: {
+  plan: Plan;
+  term: Term;
+  waitlist: boolean;
+  missing: readonly string[];
+}) {
+  const t = useLandingText();
+  const english = useContext(LandingLocale) === 'en';
+  const waitlistPath = useWaitlistPath();
+  const free = plan.code === 'FREE';
+  const trial = plan.code === 'PREMIUM';
+  return (
+    <article className={`landing-plan ${plan.highlighted ? 'landing-plan-featured' : ''}`}>
+      <header>
+        <h3>{english ? plan.nameEn : plan.name}</h3>
+        <p>{english ? plan.descriptionEn : plan.description}</p>
+      </header>
+      <PlanPrice plan={plan} term={term} />
+      <Link
+        className={`landing-plan-cta ${plan.highlighted ? 'landing-plan-cta-light' : ''}`}
+        to={waitlist ? waitlistPath : '/signin'}
+      >
+        {t(
+          waitlist
+            ? 'انضم لقايمة الانتظار'
+            : free
+              ? 'ابدأ ببلاش'
+              : trial
+                ? 'جرّب 7 أيام ببلاش'
+                : 'اشترك',
+        )}
+      </Link>
+      {trial && <p className="landing-plan-note">{t('أول 7 أيام ببلاش، ومفيش تجديد تلقائي.')}</p>}
+      <FeatureList items={planHighlights(plan.limits, t)} included />
+      {missing.length > 0 && <FeatureList items={missing} included={false} />}
+    </article>
+  );
+}
+
+function PlanPrice({ plan, term }: { plan: Plan; term: Term }) {
+  const t = useLandingText();
+  if (plan.code === 'FREE')
+    return (
+      <p className="landing-plan-price">
+        <strong>0</strong>
+        <span>{t('ج.م · على طول')}</span>
+      </p>
+    );
+  const sold = soldTerms(plan);
+  const price = sold.find(({ value }) => value === term)?.price;
+  if (price === undefined && sold.length > 0)
+    return <p className="landing-plan-price">{t('مش متاحة بالمدة دي')}</p>;
+  const unit =
+    term === 'MONTH'
+      ? t('ج.م في الشهر')
+      : term === 'YEAR'
+        ? t('ج.م في السنة')
+        : `${t('ج.م لمدة')} ${plan.customDays} ${t('يوم')}`;
+  return (
+    <>
+      <p className="landing-plan-price" aria-live="polite">
+        <strong>{price === undefined ? '—' : pounds(price)}</strong>
+        <span>{unit}</span>
+      </p>
+      {term === 'YEAR' && price !== undefined && (
+        <p className="landing-plan-note">
+          {t('يعني')} {pounds(price / 12)} {t('ج.م في الشهر')}
+        </p>
+      )}
+    </>
+  );
+}
+
+function FeatureList({ items, included }: { items: readonly string[]; included: boolean }) {
   const t = useLandingText();
   const Icon = included ? Check : Minus;
   return (
@@ -60,107 +177,11 @@ function FeatureList({ items, included }: { items: string[]; included: boolean }
         <li key={item} data-included={included}>
           <Icon size={16} strokeWidth={2.5} aria-hidden />
           <span>
-            {!included && <span className="sr-only">{t('مش موجود في الخطة دي:')} </span>}
-            {t(item)}
+            {!included && <span className="sr-only">{t('مش موجود في الباقة دي:')} </span>}
+            {item}
           </span>
         </li>
       ))}
     </ul>
-  );
-}
-
-function PlanAction({ waitlist, featured }: { waitlist: boolean; featured: boolean }) {
-  const waitlistPath = useWaitlistPath();
-  const t = useLandingText();
-  const className = `landing-plan-cta ${featured ? 'landing-plan-cta-light' : ''}`;
-  if (waitlist) {
-    return (
-      <Link className={className} to={waitlistPath}>
-        {t('انضم لقايمة الانتظار')}
-      </Link>
-    );
-  }
-  return (
-    <Link className={className} to="/signin">
-      {t(featured ? 'جرّب 7 أيام ببلاش' : 'ابدأ ببلاش')}
-    </Link>
-  );
-}
-
-export function LandingPlans({ waitlist }: { waitlist: boolean }) {
-  const t = useLandingText();
-  const [billing, setBilling] = useState<Billing>('monthly');
-  const price = usePremiumPrice();
-  const saving = price ? Math.round((1 - price.yearly / (price.monthly * 12)) * 100) : null;
-  const shown = price ? (billing === 'monthly' ? price.monthly : price.yearly) : null;
-
-  return (
-    <section id="plans" className="landing-section landing-wrap">
-      <div className="landing-heading">
-        <h2>{t('ابدأ ببلاش')}</h2>
-        <p>{t('كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.')}</p>
-      </div>
-
-      <div className="landing-billing" role="group" aria-label={t('طريقة الدفع')}>
-        {(['monthly', 'yearly'] as const).map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={billing === option}
-            onClick={() => setBilling(option)}
-          >
-            {t(option === 'monthly' ? 'شهري' : 'سنوي')}
-            {option === 'yearly' && saving !== null && saving > 0 && (
-              <span className="landing-billing-save">
-                {t('وفّر')} {saving}%
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      <div className="landing-plan-grid">
-        <article className="landing-plan">
-          <header>
-            <h3>{t('مجاني')}</h3>
-            <p>{t('كل اللي تحتاجه عشان تفهم فلوسك وتمشي على خطة.')}</p>
-          </header>
-          <p className="landing-plan-price">
-            <strong>0</strong>
-            <span>{t('ج.م · على طول')}</span>
-          </p>
-          <PlanAction waitlist={waitlist} featured={false} />
-          <FeatureList items={FREE_FEATURES} included />
-          <FeatureList items={AI_FEATURES} included={false} />
-        </article>
-
-        <article className="landing-plan landing-plan-featured">
-          <header>
-            <h3>
-              {t('بريميوم')}
-              <span className="landing-plan-badge">
-                <Sparkles size={14} aria-hidden /> {t('ذكاء اصطناعي')}
-              </span>
-            </h3>
-            <p>{t('كل حاجة في المجاني، ومعاها ناصح بيرد عليك ويقرا إيصالاتك وصوتك.')}</p>
-          </header>
-          <p className="landing-plan-price" aria-live="polite">
-            <strong>{shown === null ? '—' : pounds(shown)}</strong>
-            <span>{t(billing === 'monthly' ? 'ج.م في الشهر' : 'ج.م في السنة')}</span>
-          </p>
-          {price && billing === 'yearly' && (
-            <p className="landing-plan-note">
-              {t('يعني')} {pounds(price.yearly / 12)} {t('ج.م في الشهر')}
-            </p>
-          )}
-          <PlanAction waitlist={waitlist} featured />
-          <p className="landing-plan-note">{t('أول 7 أيام ببلاش، وتقدر تلغي في أي وقت.')}</p>
-          <FeatureList items={['كل مميزات المجاني', ...AI_FEATURES, ...PREMIUM_EXTRAS]} included />
-        </article>
-      </div>
-      <p className="landing-plan-footnote">
-        {t('الأسعار بالجنيه المصري. بياناتك بتفضل بتاعتك في أي خطة.')}
-      </p>
-    </section>
   );
 }

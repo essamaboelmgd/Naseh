@@ -15,6 +15,18 @@ export function pricingAdminPhone(projectName: string) {
     '01000000004'
   );
 }
+export function billingAdminPhone(projectName: string) {
+  return (
+    { mobile: '01000000007', tablet: '01000000008', desktop: '01000000009' }[projectName] ??
+    '01000000007'
+  );
+}
+export function actionsAdminPhone(projectName: string) {
+  return (
+    { mobile: '01000000010', tablet: '01000000011', desktop: '01000000012' }[projectName] ??
+    '01000000010'
+  );
+}
 export const FIXED_CODE = '123456';
 
 let counter = 0;

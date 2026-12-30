@@ -4,7 +4,6 @@ import { Link } from 'react-router';
 import { PageError } from '@/components/ui/Alert';
 import { buttonClass } from '@/components/ui/button-style';
 import { Card } from '@/components/ui/Card';
-import { DailyFlowChart } from '@/features/finance/DailyFlowChart';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { useMe } from '@/features/auth/session-hooks';
@@ -17,7 +16,6 @@ import { DebtsCard } from './DebtsCard';
 import { HeroCard } from './HeroCard';
 import { RecentCard } from './RecentCard';
 import { GoalsCard } from './GoalsCard';
-import { SafeToSpendCard } from './SafeToSpendCard';
 import { AdvisorCard } from './SoonCards';
 import { StatPanels } from './StatPanels';
 import { TopCategories } from './TopCategories';
@@ -44,35 +42,39 @@ export function HomePage() {
   );
 }
 
-function Overview({
-  data,
-  subscription,
-}: {
-  data: Dashboard;
-  subscription: Subscription;
-}) {
-  const { t } = useTranslation();
+/**
+ * Two columns that read on their own: the month on the wide side, what the person owns and owes on
+ * the narrow one. On phones the columns dissolve and `order` interleaves the cards.
+ */
+function Overview({ data, subscription }: { data: Dashboard; subscription: Subscription }) {
   return (
-    <>
-      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="flex min-w-0 flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
+      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-5">
         <HeroCard dashboard={data} />
-        <div className="grid min-w-0 gap-4">
-          <StatPanels dashboard={data} showChart={false} />
-          <AdvisorCard />
-          <AccountsStrip accounts={data.accounts.accounts} />
+        <div className="order-2 min-w-0">
+          <StatPanels dashboard={data} />
         </div>
-        {data.daily.length > 0 && <Card className="min-w-0 p-5"><h2 className="mb-4 text-h3">{t('الدخل والصرف يوم بيوم')}</h2><DailyFlowChart daily={data.daily} currency={data.currency} /></Card>}
-        <TopCategories dashboard={data} />
-        <RecentCard transactions={data.recent} />
-        <div className="grid min-w-0 gap-5"><BudgetsCard budgets={data.budgets} periodEnd={data.period.end} /><GoalsCard goals={data.goals} /></div>
+        <div className="order-3 min-w-0">
+          <RecentCard transactions={data.recent} />
+        </div>
+        <div className="order-5 min-w-0">
+          <TopCategories dashboard={data} />
+        </div>
       </div>
-      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <UpcomingCard items={data.upcoming} />
-        <DebtsCard debts={data.debts} currency={data.currency} />
-        <SafeToSpendCard safe={data.safeToSpend} />
-        <SubscriptionCard subscription={subscription} compact />
+      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-5">
+        <div className="order-1 min-w-0">
+          <AccountsStrip accounts={data.accounts.accounts} summary={data.accounts.summary} />
+        </div>
+        <div className="order-4 grid min-w-0 items-start gap-5 md:max-xl:grid-cols-2">
+          <UpcomingCard items={data.upcoming} />
+          <BudgetsCard budgets={data.budgets} periodEnd={data.period.end} />
+          <GoalsCard goals={data.goals} />
+          <DebtsCard debts={data.debts} currency={data.currency} />
+          <AdvisorCard />
+          <SubscriptionCard subscription={subscription} compact />
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -84,7 +84,7 @@ export function AccountsPage() {
           />
         </Card>
       ) : (
-        <AccountsOverview data={accounts.data} desktop={desktop} onAdd={add} />
+        <AccountsOverview data={accounts.data} desktop={desktop} />
       )}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">

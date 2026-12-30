@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   trade: vi.fn(),
   currency: 'EGP',
+  stocksOpen: true,
 }));
 
 vi.mock('@/features/auth/session-hooks', () => ({
@@ -24,6 +25,7 @@ vi.mock('@/features/finance/hooks', () => ({
     },
   }),
 }));
+vi.mock('./stocks-open', () => ({ useStocksOpen: () => mocks.stocksOpen }));
 vi.mock('./hooks', () => ({
   useCreateHolding: () => ({ mutate: mocks.create, reset: vi.fn() }),
   useUpdateHolding: () => ({ mutate: vi.fn() }),
@@ -44,6 +46,16 @@ const stock = {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.currency = 'EGP';
+  mocks.stocksOpen = true;
+});
+
+describe('stocks before they open', () => {
+  it('shows them as coming soon and does not let them be picked', () => {
+    mocks.stocksOpen = false;
+    render(<HoldingDialog onClose={vi.fn()} />);
+    expect(screen.getByRole('button', { name: /سهم.*قريبًا/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'دهب' })).toBeEnabled();
+  });
 });
 
 describe('optional trade account', () => {

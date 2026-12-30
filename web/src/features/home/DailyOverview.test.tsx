@@ -30,11 +30,11 @@ describe('DailyOverview', () => {
     fireEvent.click(screen.getByText('تفاصيل يوم بيوم'));
     expect(screen.getByText('50')).toBeInTheDocument();
     expect(screen.getByText('70')).toBeInTheDocument();
-    expect(screen.getByText('− 20')).toBeInTheDocument();
+    expect(screen.getByText('−20')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '2026-12-01' } });
     expect(screen.getByText('100')).toBeInTheDocument();
     expect(screen.getByText('20')).toBeInTheDocument();
-    expect(screen.getByText('+ 80')).toBeInTheDocument();
+    expect(screen.getByText('+80')).toBeInTheDocument();
   });
 
   it('omits details when balances are hidden or no data exists', () => {

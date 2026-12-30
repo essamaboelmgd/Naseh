@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { buttonClass } from '@/components/ui/button-style';
 import { Card } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
+import { formatSigned } from '@/features/finance/labels';
 import { Money } from '@/features/finance/Money';
 import { daysWord } from '@/features/recurring/recurring-labels';
 import { balanceEffect } from '@/features/people/statement';
@@ -128,7 +129,7 @@ function Ledger({ block }: { block: Block }) {
                 effect < 0 && 'text-brand-600',
               )}
             >
-              {effect > 0 ? '+' : '−'} {formatAmount(Math.abs(effect))} {tr('ج.م')}
+              <bdi dir="ltr">{formatSigned(effect)}</bdi> {tr('ج.م')}
             </span>
             <span role="cell" className="tabular w-20 shrink-0 text-left text-ink-600 sm:w-28">
               {formatAmount(Math.abs(entry.runningBalance))}

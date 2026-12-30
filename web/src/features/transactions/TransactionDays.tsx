@@ -29,8 +29,8 @@ export function TransactionDays({
             <h2 className="flex items-center justify-between gap-3 text-caption-medium text-ink-600">
               <span>{dates.shortDayName(noon)}</span>
               {day && (
-                <span dir="ltr" className="tabular" data-testid="day-net">
-                  {formatSigned(day.net)} {translateCopy('ج.م')}
+                <span className="tabular" data-testid="day-net">
+                  <bdi dir="ltr">{formatSigned(day.net)}</bdi> {translateCopy('ج.م')}
                 </span>
               )}
             </h2>

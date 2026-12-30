@@ -10,8 +10,8 @@ describe('ChangeBadge', () => {
 
   it('writes a gain with a plus and a loss with a minus', () => {
     const { rerender } = render(<ChangeBadge bp={422} />);
-    expect(screen.getByText('+ 4.22%')).toBeInTheDocument();
+    expect(screen.getByText('+4.22%')).toBeInTheDocument();
     rerender(<ChangeBadge bp={-90} />);
-    expect(screen.getByText('− 0.9%')).toBeInTheDocument();
+    expect(screen.getByText('−0.9%')).toBeInTheDocument();
   });
 });

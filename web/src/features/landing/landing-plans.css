@@ -171,7 +171,7 @@
   font-weight: 700;
 }
 .landing-plan-footnote {
-  margin-top: 28px;
+  margin: 28px 0 0;
   text-align: center;
   font-size: 13px;
   color: var(--land-muted);
@@ -192,5 +192,36 @@
   .landing-plan-cta,
   .landing-billing button {
     transition: none;
+  }
+}
+
+.landing-billing {
+  max-inline-size: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.landing-billing button {
+  min-block-size: 44px;
+}
+.landing-plan {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.landing-plan-price {
+  flex-wrap: wrap;
+}
+.landing-plan-cta:focus-visible,
+.landing-billing button:focus-visible {
+  outline: 2px solid var(--land-ink);
+  outline-offset: 4px;
+}
+.landing-plan-grid[data-plans='1'] {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 440px;
+}
+@media (min-width: 901px) {
+  .landing-plan-grid[data-plans='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 1160px;
   }
 }

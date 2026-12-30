@@ -1,5 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
-import { ArrowDownLeft, ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { ACCOUNT_GROUP_LABEL, currencyLabel } from '@/features/finance/labels';
 import { useBalanceFormatter, useBalancesHidden } from '@/features/settings/preferences';
 import type { Account } from '@/lib/api/client';
@@ -27,15 +27,7 @@ function shares(byKind: Summary['byKind']) {
   }));
 }
 
-export function AccountsHero({
-  summary,
-  count,
-  onAdd,
-}: {
-  summary: Summary;
-  count: number;
-  onAdd: () => void;
-}) {
+export function AccountsHero({ summary, count }: { summary: Summary; count: number }) {
   const { t: tr, currency } = useTranslation();
   const balance = useBalanceFormatter();
   const hidden = useBalancesHidden();
@@ -67,14 +59,6 @@ export function AccountsHero({
         </span>
         <div className="flex flex-wrap items-center gap-3">
           <Change value={summary.changeThisPeriod} />
-          <button
-            type="button"
-            onClick={onAdd}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-brand-500 px-4 text-body-strong text-white"
-          >
-            <Plus className="size-5" />
-            {tr('ضيف حساب')}
-          </button>
         </div>
       </div>
       {kinds.length > 0 && !hidden && <Split kinds={kinds} />}

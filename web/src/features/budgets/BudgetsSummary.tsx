@@ -54,7 +54,7 @@ export function BudgetsSummary({ totals }: { totals: Totals }) {
             totals.over.length > 0 && 'text-danger-600',
           )}
         >
-          {countNoun(totals.over.length, CATEGORY_NOUN)}
+          {totals.over.length === 0 ? tr('ولا فئة') : countNoun(totals.over.length, CATEGORY_NOUN)}
         </p>
       </StatPanel>
     </StatGrid>

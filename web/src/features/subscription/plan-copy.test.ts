@@ -18,11 +18,12 @@ const free = {
 describe('planHighlights', () => {
   it('describes free-plan quotas', () => {
     expect(planHighlights(free)).toEqual([
+      '10 سؤال لناصح في الشهر',
+      'حسابات وعمليات بلا حد',
+      '1 بنك بيتسجّل من رسايله على أندرويد',
       '3 ميزانيات',
       '2 أهداف',
-      '5 أصول استثمار',
-      '1 بنك للرسايل',
-      '10 سؤال لناصح في الشهر',
+      '5 استثمارات',
     ]);
   });
 
@@ -39,8 +40,8 @@ describe('planHighlights', () => {
     };
     const lines = planHighlights(family);
     expect(lines).toContain('ميزانيات بلا حد');
-    expect(lines).toContain('أصول استثمار بلا حد');
+    expect(lines).toContain('دهب وشهادات واستثمارات بلا حد');
     expect(lines).toContain('تصدير Excel وPDF');
-    expect(lines).toContain('لحد 5 أفراد');
+    expect(lines).toContain('حساب عيلة لحد 5 أفراد');
   });
 });

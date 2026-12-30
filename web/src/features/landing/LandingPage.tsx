@@ -290,7 +290,7 @@ function Features() {
       <div className="landing-grid-three landing-feature-cards">
         <article className="landing-tile landing-gold">
           <h3>{t('دهبك وثروتك')}</h3>
-          <p>{t('تابع الدهب والأسهم والشهادات والأصول في مكان واحد.')}</p>
+          <p>{t('تابع الدهب والشهادات والأصول في مكان واحد. الأسهم قريبًا.')}</p>
           <b>
             186,400 <small>{t('ج.م صافي')}</small>
           </b>
@@ -455,7 +455,7 @@ function LandingContent({ locale, changeLocale }: { locale: Locale; changeLocale
             </div>
             <nav aria-label="روابط ناصح">
               <a href="#features">{t('المميزات')}</a>
-              <a href="#plans">{t('الأسعار والخطط')}</a>
+              <a href="#plans">{t('الأسعار والباقات')}</a>
               {!waitlist && <Link to="/signin">{t('ناصح للويب')}</Link>}
               <Link to="/help">{t('مركز المساعدة')}</Link>
               <Link to="/privacy">{t('الخصوصية')}</Link>

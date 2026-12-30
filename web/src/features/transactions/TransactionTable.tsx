@@ -16,7 +16,7 @@ const COLUMNS = [
   { label: 'الوصف', width: 'w-[30%]' },
   { label: 'الفئة', width: 'w-[18%]' },
   { label: 'الحساب', width: 'w-[16%]' },
-  { label: 'التاريخ', width: 'w-[16%]' },
+  { label: 'الوقت', width: 'w-[16%]' },
   { label: 'المبلغ', width: 'w-[20%]' },
 ];
 
@@ -135,15 +135,12 @@ function Row({
         </span>
       </td>
       <td className={cell}>{transaction.account.name}</td>
-      <td className={cn(cell, 'text-ink-600')}>
-        {dates.dayShortMonth(transaction.occurredAt)} · {dates.time(transaction.occurredAt)}
-      </td>
+      <td className={cn(cell, 'text-ink-600')}>{dates.time(transaction.occurredAt)}</td>
       <td className={cn(cell, 'text-left')}>
         <Money
           value={signedAmount(transaction)}
           currency={transaction.currency}
           signed
-          inline
           className={cn(transaction.type === 'TRANSFER' && 'text-ink-600')}
         />
       </td>

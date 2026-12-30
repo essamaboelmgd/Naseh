@@ -1,10 +1,10 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { say } from '@/lib/i18n/ui-text';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { AreaChart } from '@/features/finance/AreaChart';
-import type { Dashboard } from '@/lib/api/client';
+import type { Dashboard, SafeToSpend } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatAmount, formatCount } from '@/lib/format';
 import { useBalancesHidden } from '@/features/settings/preferences';
@@ -17,6 +17,12 @@ const TABS = [
   { view: 'spending', label: 'الصرف' },
   { view: 'income', label: 'الدخل' },
 ] as const;
+
+const NOTES: Partial<Record<SafeToSpend['status'], string>> = {
+  TODAY_USED: 'صرفت حصة النهارده بالكامل.',
+  OVER: 'صرفك عدّى اللي في الخطة الشهر ده.',
+  NO_INCOME: 'ضيف دخلك أو حدّد مرتبك المتوقع عشان نحسبلك.',
+};
 
 const LINKS = [
   { to: '/net-worth', label: 'صافي الثروة' },
@@ -47,7 +53,7 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
   return (
     <section
       aria-label={title}
-      className="flex min-w-0 flex-col items-center gap-[18px] rounded-lg bg-linear-to-br from-brand-400 to-brand-600 px-5 pt-6 pb-8 text-white lg:items-start lg:gap-3.5 lg:p-7"
+      className="flex min-w-0 flex-col items-center gap-[18px] rounded-lg bg-hero px-5 pt-6 pb-8 text-white lg:items-start lg:gap-3.5 lg:p-7"
     >
       <div className="flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((tab) => (
@@ -78,16 +84,7 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
           </span>
           <span className="text-h2 text-white/85">{currencyName(currency)}</span>
         </p>
-        {!hidden && overview && (
-          <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-            <Flow icon={<ArrowDownLeft className="size-3.5" aria-hidden />} label={tr('الدخل')}>
-              {formatAmount(dashboard.income.total)}
-            </Flow>
-            <Flow icon={<ArrowUpRight className="size-3.5" aria-hidden />} label={tr('الصرف')}>
-              {formatAmount(dashboard.spending.total)}
-            </Flow>
-          </div>
-        )}
+        {!hidden && overview && <Allowance safe={dashboard.safeToSpend} />}
         {!hidden && view !== 'overview' && (
           <Change
             percent={dashboard[view].changePercent}
@@ -117,15 +114,19 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
   );
 }
 
-function Flow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+/** Today's share and the plan it comes from, or why there is no share yet. */
+function Allowance({ safe }: { safe: SafeToSpend }) {
+  const { t: tr, currency } = useTranslation();
+  const note = NOTES[safe.status];
   return (
-    <span className="flex items-center gap-1 rounded-pill bg-white/20 px-2.5 py-[5px] text-caption-medium">
-      {icon}
-      {label}
-      <span dir="ltr" className="tabular">
-        {children}
-      </span>
-    </span>
+    <p className="mb-1.5 text-center text-caption-medium lg:text-start">
+      {note
+        ? tr(note)
+        : `${tr('من')} ${formatAmount(safe.dailyAllowance)} ${currency(safe.currency)}`}{' '}
+      <Link to="/plan" className="underline underline-offset-4">
+        {tr(safe.status === 'NO_INCOME' ? 'حدّد مرتبك' : 'شوف الخطة')}
+      </Link>
+    </p>
   );
 }
 

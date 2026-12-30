@@ -61,8 +61,8 @@ describe('formatDay', () => {
 describe('market formats', () => {
   it('writes basis points as a signed percent', () => {
     expect(formatBp(550)).toBe('5.5%');
-    expect(formatSignedBp(420)).toBe('+ 4.2%');
-    expect(formatSignedBp(-90)).toBe('− 0.9%');
+    expect(formatSignedBp(420)).toBe('+4.2%');
+    expect(formatSignedBp(-90)).toBe('−0.9%');
     expect(formatSignedBp(0)).toBe('0%');
   });
 

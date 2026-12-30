@@ -38,7 +38,10 @@ const HREF: Record<AssetClass, string> = {
 const MAX_NAMES = 3;
 
 const names = (holdings: readonly Holding[]) =>
-  holdings.slice(0, MAX_NAMES).map((holding) => holdingTitle(holding)).join(' · ');
+  holdings
+    .slice(0, MAX_NAMES)
+    .map((holding) => holdingTitle(holding))
+    .join(' · ');
 
 const dayChange = (holdings: readonly Holding[]): RowBadge => {
   const [only] = holdings;

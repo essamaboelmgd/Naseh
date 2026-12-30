@@ -16,8 +16,6 @@ interface MoneyProps {
   currency?: string;
   size?: keyof typeof SIZES;
   signed?: boolean;
-  /** Reads as one Arabic sentence, sign first from the right, as the transaction lists write it. */
-  inline?: boolean;
   className?: string;
   privateBalance?: boolean;
 }
@@ -28,7 +26,6 @@ export function Money({
   currency = 'EGP',
   size = 's',
   signed = false,
-  inline = false,
   className,
   privateBalance = false,
 }: MoneyProps) {
@@ -37,11 +34,14 @@ export function Money({
   const tone = !signed ? '' : value > 0 ? 'text-brand-600' : value < 0 ? 'text-danger-600' : '';
   return (
     <span
-      dir={inline ? 'ltr' : undefined}
       className={cn('tabular inline-flex items-baseline gap-1 whitespace-nowrap', tone, className)}
     >
       <span dir="ltr" className={SIZES[size].number}>
-        {privateBalance && hidden ? '••••' : signed ? formatSigned(value) : formatAmount(value)}
+        {privateBalance && hidden
+          ? '••••'
+          : signed || value < 0
+            ? formatSigned(value)
+            : formatAmount(value)}
       </span>
       <span className={SIZES[size].currency}>{currencyName(currency)}</span>
     </span>

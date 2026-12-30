@@ -23,7 +23,6 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { Toggle } from '@/components/ui/Toggle';
 import { useMe, useSetMe, useSignOut } from '@/features/auth/session-hooks';
 import { PushSettings } from '@/features/push/PushSettings';
-import { PLAN_NAMES } from '@/features/subscription/plan-copy';
 import { messageFor, patchMe, unwrap, type User } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { translate } from '@/lib/i18n/translations';
@@ -73,7 +72,14 @@ export function SettingsPage() {
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <SectionNav copy={copy} />
         <div className="order-1 flex min-w-0 flex-1 flex-col gap-5">
-          <ProfileForm user={user} planCode={me.data.subscription.planCode} copy={copy} />
+          <ProfileForm
+            user={user}
+            planCode={me.data.subscription.planCode}
+            planName={
+              locale === 'en' ? me.data.subscription.planNameEn : me.data.subscription.planName
+            }
+            copy={copy}
+          />
           <Card id="security" className="scroll-mt-6 px-6 py-3">
             <CardHeader title={copy.security} />
             <AuthenticationSettings />
@@ -182,7 +188,17 @@ function SectionNav({ copy }: { copy: Copy }) {
   );
 }
 
-function ProfileForm({ user, planCode, copy }: { user: User; planCode: string; copy: Copy }) {
+function ProfileForm({
+  user,
+  planCode,
+  planName,
+  copy,
+}: {
+  user: User;
+  planCode: string;
+  planName: string;
+  copy: Copy;
+}) {
   const [name, setName] = useState(user.name ?? '');
   const [currency, setCurrency] = useState(user.currency);
   const [salaryDay, setSalaryDay] = useState(user.salaryDay ? String(user.salaryDay) : '');
@@ -238,11 +254,7 @@ function ProfileForm({ user, planCode, copy }: { user: User; planCode: string; c
           {planCode !== 'FREE' && (
             <Badge tone="warning">
               <Crown aria-hidden />
-              {copy.title === 'Settings'
-                ? planCode === 'FAMILY'
-                  ? 'Family'
-                  : 'Premium'
-                : PLAN_NAMES[planCode as keyof typeof PLAN_NAMES]}
+              {planName}
             </Badge>
           )}
         </div>

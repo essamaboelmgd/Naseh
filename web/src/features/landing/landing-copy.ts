@@ -14,13 +14,11 @@ const english: Record<string, string> = {
   'خطة ديسمبر': 'December plan',
   'من 600 ج.م': 'of 600 EGP',
   'روابط ناصح': 'Naseh links',
-  'كل مميزات ناصح مجانًا. بريميوم للذكاء الاصطناعي بس.':
-    'All Naseh features are free. Premium is for AI only.',
+  'ادفع بس لو عايز الذكاء الاصطناعي.': 'All Naseh features are free. Premium is for AI only.',
   'كل مميزات ناصح مجانًا': 'All Naseh features for free',
   'حسابات وعمليات وميزانيات وأهداف': 'Accounts, transactions, budgets and goals',
   'عيلة وديون وجمعيات واستثمارات': 'Family, debts, savings groups and investments',
   'ذكاء اصطناعي يساعدك أكتر': 'AI help when you need more',
-  'اسأل ناصح بلا حدود': 'Unlimited Ask Naseh',
   'قراءة الإيصالات بالذكاء الاصطناعي': 'AI receipt reading',
   'تسجيل صوتي بالذكاء الاصطناعي': 'AI voice recording',
   'باقي مميزات ناصح مجانية للكل': 'All other Naseh features are free for everyone',
@@ -69,8 +67,8 @@ const english: Record<string, string> = {
   مواصلات: 'Transport',
   ترفيه: 'Entertainment',
   'دهبك وثروتك': 'Gold and net worth',
-  'تابع الدهب والأسهم والشهادات والأصول في مكان واحد.':
-    'Track gold, stocks, certificates and assets in one place.',
+  'تابع الدهب والشهادات والأصول في مكان واحد. الأسهم قريبًا.':
+    'Track gold, certificates and assets in one place. Stocks are coming soon.',
   'ج.م صافي': 'EGP net',
   'الديون والجمعيات': 'Debts and savings groups',
   'سجّل السلف وراجع كشف الحساب.': 'Record loans and review statements.',
@@ -106,8 +104,6 @@ const english: Record<string, string> = {
   بريميوم: 'Premium',
   'أدوات التخطيط والتحليل الإضافية': 'Additional planning and analysis tools',
   'ميزانية مشتركة وصلاحيات لكل فرد': 'Shared budget and member permissions',
-  'تجربة الخطة': 'Plan trial',
-  'متاح حسب الخطة': 'Available by plan',
   'ابدأ على الويب': 'Start on the web',
   'أسئلة بتتسأل كتير': 'Frequently asked questions',
   'راجع إجابات الأسئلة الشائعة عن ناصح.': 'Find answers to common questions about Naseh.',
@@ -131,7 +127,7 @@ const english: Record<string, string> = {
   'وانت عارف فلوسك راحت فين.': 'knowing where your money went.',
   'ابدأ مع ناصح ببلاش. الإعداد بياخد دقيقتين.': 'Start with Naseh for free.',
   'مستشارك المالي اللي بيتكلم مصري.': 'Your personal finance companion in Egyptian Arabic.',
-  'الأسعار والخطط': 'Plans',
+  'الأسعار والباقات': 'Plans',
   'ناصح للويب': 'Naseh on the web',
   الخصوصية: 'Privacy',
   كلّمنا: 'Contact us',
@@ -148,33 +144,21 @@ const english: Record<string, string> = {
   'فودافون كاش': 'Vodafone Cash',
   'أحمد سامي': 'Ahmed Sami',
   'كريم · الجمعية': 'Karim · savings group',
-  'طريقة الدفع': 'Billing period',
   شهري: 'Monthly',
   سنوي: 'Yearly',
   وفّر: 'Save',
-  'كل اللي تحتاجه عشان تفهم فلوسك وتمشي على خطة.':
-    'Everything you need to understand your money and follow a plan.',
   'ج.م · على طول': 'EGP · forever',
-  'ذكاء اصطناعي': 'AI',
-  'كل حاجة في المجاني، ومعاها ناصح بيرد عليك ويقرا إيصالاتك وصوتك.':
-    'Everything in Free, plus Naseh answers you and reads your receipts and voice.',
   'ج.م في الشهر': 'EGP a month',
   'ج.م في السنة': 'EGP a year',
   يعني: 'That is',
-  'أول 7 أيام ببلاش، وتقدر تلغي في أي وقت.': 'First 7 days free, cancel any time.',
-  'الأسعار بالجنيه المصري. بياناتك بتفضل بتاعتك في أي خطة.':
+  'مدة خاصة': 'Special length',
+  'مش متاحة بالمدة دي': 'Not sold for this length',
+  'ج.م لمدة': 'EGP for',
+  'أول 7 أيام ببلاش، ومفيش تجديد تلقائي.': 'First 7 days free, no automatic renewal.',
+  'الأسعار بالجنيه المصري. بياناتك بتفضل بتاعتك في أي باقة.':
     'Prices in Egyptian pounds. Your data stays yours on any plan.',
   'جرّب 7 أيام ببلاش': 'Try 7 days free',
-  'كل مميزات المجاني': 'Everything in Free',
-  'مش موجود في الخطة دي:': 'Not in this plan:',
-  'حسابات وعمليات بلا حدود': 'Unlimited accounts and transactions',
-  'قراءة رسايل البنك والمحفظة تلقائي على أندرويد':
-    'Automatic bank and wallet message reading on Android',
-  'ميزانيات وأهداف وخطة يومية': 'Budgets, goals and a daily plan',
-  'العيلة والديون والجمعيات': 'Family, debts and savings groups',
-  'دهب وأسهم وشهادات في مكان واحد': 'Gold, stocks and certificates in one place',
-  'استيراد كشف الحساب وتصدير بياناتك': 'Statement import and data export',
-  'إجابات مبنية على أرقامك الحقيقية': 'Answers based on your real numbers',
+  'مش موجود في الباقة دي:': 'Not in this plan:',
 };
 
 export const LandingLocale = createContext<Locale>('ar');

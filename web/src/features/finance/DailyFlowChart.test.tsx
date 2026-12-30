@@ -32,7 +32,7 @@ describe('DailyFlowChart', () => {
     expect(slider).toHaveAttribute('aria-valuenow', '2');
     fireEvent.keyDown(slider, { key: 'ArrowLeft' });
     expect(slider).toHaveAttribute('aria-valuenow', '1');
-    expect(screen.getByTestId('daily-flow-readout')).toHaveTextContent('+ 500');
+    expect(screen.getByTestId('daily-flow-readout')).toHaveTextContent('+500');
     fireEvent.pointerLeave(slider);
     expect(screen.queryByTestId('daily-flow-readout')).not.toBeInTheDocument();
   });

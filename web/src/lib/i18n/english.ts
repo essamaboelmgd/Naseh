@@ -1,6 +1,8 @@
 import { englishPart0 } from './english-part0';
 import { englishPart1 } from './english-part1';
 import { englishPart2 } from './english-part2';
+import { englishBilling } from './english-billing';
+import { englishAdmin } from './english-admin';
 
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
@@ -557,6 +559,10 @@ const copy = `
 سنة|Year
 ضيف أسهم أو شهادة أو عملة رقمية وهتشوف قيمتها وربحها هنا.|Add stocks, a certificate, or cryptocurrency to see their value and returns here.
 مفيش أسهم لسه.|No stocks yet.
+الأسهم جاية قريبًا|Stocks are coming soon
+بنجهّز مصدر موثوق لأسعار البورصة المصرية عشان الأرقام تبقى صح.|We are arranging a reliable source of Egyptian Exchange prices so the numbers are right.
+شهادات وكريبتو وعقارات|Certificates, crypto, and real estate
+ضيف شهادة أو عملة رقمية وهتشوف قيمتها وربحها هنا.|Add a certificate or cryptocurrency to see its value and return here.
 مفيش شهادات لسه.|No certificates yet.
 مفيش عملات رقمية لسه.|No cryptocurrency yet.
 العقارات وأي أصل بتقدّر قيمته بنفسك هتظهر هنا.|Real estate and manually valued assets appear here.
@@ -569,6 +575,10 @@ const copy = `
 راجع المصدر|Review source
 نتعرّف عليك|About you
 قولنا نناديك بإيه وبتتعامل بأنهي عملة.|Tell us your name and preferred currency.
+إجمالي رصيدك|Total balance
+شوف كل الحسابات|See all accounts
+شوف الخطة|See the plan
+حدّد مرتبك|Set your salary
 فلوسك فين؟|Where is your money?
 اختار البنوك والمحافظ اللي معاك وحط رصيدها التقريبي. ناصح هيظبطه من الرسايل بعدين.|Choose your banks and wallets and enter approximate balances. Naseh can update them from messages later.
  · تقدر تكمل بعدين| · You can finish later
@@ -643,7 +653,7 @@ const copy = `
 مفعّل|Active
 متلغي التجديد|Renewal cancelled
 مفيش تنبيهات لسه|No alerts yet
-اختار الدهب أو سهم أو عملة وحدد السعر، وهنبعتلك لما يوصل.|Choose gold, a stock, or a currency and set a target price for an alert.
+اختار الدهب أو عملة رقمية وحدد السعر، وهنبعتلك لما يوصل.|Choose gold or a cryptocurrency and set a target price for an alert.
 بعض الأسعار قديمة أو لسه متسجلتش، فالقيم دي ممكن تفرق عن السوق.|Some prices are outdated or missing, so these values may differ from the market.
 بتملك إيه|What you own
 + أصل|+ Asset
@@ -961,8 +971,8 @@ const copy = `
 صحتك المالية|Financial health
 مؤشر الصحة|Health score
 خطتك المالية|Your financial plan
-خطتك|Your plan
-خطتك الحالية|Your current plan
+باقتك|Your plan
+باقتك الحالية|Your current plan
 بتتعمل لوحدها من مرتبك والتزاماتك|Built from your income and commitments
 عدّل الخطة|Edit plan
 اسأل ناصح عن خطتك|Ask Naseh about your plan
@@ -1172,13 +1182,13 @@ const copy = `
 المدة بالأيام|Duration in days
 نظرة عامة|Overview
 الخطط|Plans
-خطط ناصح|Naseh plans
+باقات ناصح|Naseh plans
 تفاصيل الاشتراك|Subscription details
 كل الخطط|All plans
 مجاني|Free
 تجربة|Trial
 فعّل خطة|Activate plan
-شوف الخطط|View plans
+شوف الباقات|View plans
 إلغاء التجديد|Cancel renewal
 كمّل التجديد|Resume renewal
 استخدام الحد|Limit usage
@@ -1346,7 +1356,7 @@ const copy = `
 `;
 
 export const english: Readonly<Record<string, string>> = Object.fromEntries(
-  [copy, englishPart0, englishPart1, englishPart2]
+  [copy, englishPart0, englishPart1, englishPart2, englishBilling, englishAdmin]
     .flatMap((part) => part.trim().split('\n'))
     .map((line): [string, string] => {
       const [arabic = '', translation = ''] = line.split('|');

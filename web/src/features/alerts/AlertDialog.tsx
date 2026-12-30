@@ -13,6 +13,7 @@ import {
   type AlertFormErrors,
   type AlertFormState,
 } from '@/features/holdings/holding-form';
+import { useStocksOpen } from '@/features/holdings/stocks-open';
 import { useCreateAlert, usePrices, useUpdateAlert } from '@/features/holdings/hooks';
 import type { PriceAlert } from '@/lib/api/client';
 import { formatAmount, toPoundsText } from '@/lib/format';
@@ -46,6 +47,7 @@ interface Props {
 export function AlertDialog({ alert, preset, onClose }: Props) {
   const { t: tr } = useTranslation();
   const create = useCreateAlert();
+  const stocksOpen = useStocksOpen();
   const update = useUpdateAlert();
   const mutation = alert ? update : create;
   const [state, setState] = useState<AlertFormState>(() => ({
@@ -115,7 +117,10 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
               block
               label={tr('نوع الأصل')}
               value={state.kind}
-              options={KINDS.map((item) => ({ ...item, label: tr(item.label) }))}
+              options={KINDS.filter((item) => stocksOpen || item.value !== 'STOCK').map((item) => ({
+                ...item,
+                label: tr(item.label),
+              }))}
               onChange={(kind) => {
                 setState((existing) => ({
                   ...existing,

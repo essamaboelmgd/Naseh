@@ -145,3 +145,10 @@ export const USER_NOUN: NounForms = {
   few: () => say('مستخدمين', 'users'),
   many: () => say('مستخدم', 'users'),
 };
+
+export const ORDER_NOUN: NounForms = {
+  one: () => say('طلب اشتراك واحد', '1 subscription request'),
+  two: () => say('طلبين اشتراك', '2 subscription requests'),
+  few: () => say('طلبات اشتراك', 'subscription requests'),
+  many: () => say('طلب اشتراك', 'subscription requests'),
+};

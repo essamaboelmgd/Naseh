@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  getBillingMethods,
   getPlans,
-  postSubscriptionCancel,
-  postSubscriptionResume,
   postSubscriptionTrial,
   unwrap,
   type Me,
   type Subscription,
 } from '@/lib/api/client';
 import { meQueryKey } from '@/features/auth/session-hooks';
+type BillingMethods = NonNullable<Awaited<ReturnType<typeof getBillingMethods>>['data']>;
+export type BillingMethod = BillingMethods['methods'][number];
 
 export function usePlans() {
   return useQuery({
@@ -17,18 +18,21 @@ export function usePlans() {
     staleTime: 5 * 60_000,
   });
 }
-
-export function useSubscriptionAction(action: 'trial' | 'cancel' | 'resume') {
-  const queryClient = useQueryClient();
-  const calls = {
-    trial: () => unwrap(postSubscriptionTrial()),
-    cancel: () => unwrap(postSubscriptionCancel()),
-    resume: () => unwrap(postSubscriptionResume()),
+export function useRefreshBilling() {
+  const client = useQueryClient();
+  return async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: meQueryKey }),
+      client.invalidateQueries({ queryKey: ['billing'] }),
+    ]);
   };
+}
+export function useStartTrial() {
+  const client = useQueryClient();
   return useMutation({
-    mutationFn: calls[action],
+    mutationFn: () => unwrap(postSubscriptionTrial()),
     onSuccess: (subscription: Subscription) => {
-      queryClient.setQueryData<Me>(meQueryKey, (me) => (me ? { ...me, subscription } : me));
+      client.setQueryData<Me>(meQueryKey, (me) => (me ? { ...me, subscription } : me));
     },
   });
 }

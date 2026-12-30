@@ -36,7 +36,9 @@ export function TopCategories({ dashboard }: { dashboard: Dashboard }) {
               <IconBadge icon={CATEGORY_ICONS[category.icon]} tone={category.tone} size="sm" />
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="truncate text-body-strong">{categoryLabel(category, locale)}</span>
+                  <span className="truncate text-body-strong">
+                    {categoryLabel(category, locale)}
+                  </span>
                   <Money value={total} currency={dashboard.currency} />
                 </div>
                 <div

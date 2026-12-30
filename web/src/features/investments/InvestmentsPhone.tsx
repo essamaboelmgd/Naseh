@@ -63,7 +63,7 @@ function PhoneRow({ holding }: { holding: Holding }) {
           </span>
           {holding.kind === 'CERTIFICATE' && rate ? (
             <Badge tone="brand">
-              <span dir="ltr">+ {formatBp(rate)}</span>
+              <span dir="ltr">{formatBp(rate)}</span>
               {tr('سنوي')}
             </Badge>
           ) : (

@@ -1,103 +1,161 @@
-import { useTranslation } from '@/lib/i18n/useTranslation';
-import { useState, type SubmitEvent } from 'react';
+import { useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ErrorNote, PageError } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardHeader } from '@/components/ui/Card';
-import { Input } from '@/components/ui/Field';
-import { PageSpinner } from '@/components/ui/Spinner';
-import { PLAN_NAMES, planHighlights } from '@/features/subscription/plan-copy';
-import { usePlans } from '@/features/subscription/hooks';
-import { messageFor, type Plan } from '@/lib/api/client';
-import { useUpdatePlan } from './hooks';
+import { Card } from '@/components/ui/Card';
+import { Money } from '@/features/finance/Money';
+import { daysWord } from '@/features/recurring/recurring-labels';
+import { planHighlights } from '@/features/subscription/plan-copy';
+import { deleteAdminPlansByCode, unwrap, type AdminPlans } from '@/lib/api/client';
+import { cn } from '@/lib/cn';
+import { useTranslation } from '@/lib/i18n/useTranslation';
+import { PlanForm } from './PlanForm';
+import { ConfirmDialog } from './parts/ConfirmDialog';
+import { QueryView } from './parts/QueryView';
+import { useAdminMutation, useAdminPlans } from './parts/queries';
 
-const toPounds = (piastres: number) => String(piastres / 100);
-const toPiastres = (pounds: string) => Math.round(Number(pounds) * 100);
+export type AdminPlan = AdminPlans['plans'][number];
 
 export function PlansPage() {
-  const { t: translateCopy } = useTranslation();
-  const plans = usePlans();
-  if (plans.isPending) return <PageSpinner />;
-  if (plans.isError) return <PageError message={messageFor(plans.error)} />;
-  const free = plans.data.plans.find((plan) => plan.code === 'FREE');
-
+  const { t } = useTranslation();
+  const plans = useAdminPlans();
+  const [editing, setEditing] = useState<AdminPlan | 'new' | null>(null);
+  const [removing, setRemoving] = useState<AdminPlan | null>(null);
+  const remove = useAdminMutation(
+    (code: string) => unwrap(deleteAdminPlansByCode({ path: { code } })),
+    () => setRemoving(null),
+  );
   return (
     <>
       <PageHeader
-        title={translateCopy('الخطط والأسعار')}
-        description={translateCopy('أي تغيير هنا بيظهر للمستخدمين فوراً ويتسجل في السجل.')}
+        title={t('الباقات')}
+        description={t('اللي تعدّله هنا بيظهر على طول في الموقع والتطبيق.')}
+        action={
+          <Button onClick={() => setEditing('new')}>
+            <Plus aria-hidden />
+            {t('باقة جديدة')}
+          </Button>
+        }
       />
-      <div className="grid gap-6 lg:grid-cols-3">
-        {plans.data.plans
-          .filter((plan) => plan.code !== 'FREE')
-          .map((plan) => (
-            <PlanEditor key={plan.code} plan={plan} />
-          ))}
-        {free && (
-          <Card className="flex flex-col gap-3 p-6">
-            <CardHeader title={translateCopy(PLAN_NAMES.FREE)} description={translateCopy('من غير سعر')} />
-            <ul className="flex flex-col gap-1.5 text-body text-ink-600">
-              {planHighlights(free.limits, translateCopy).map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </Card>
+      <QueryView query={plans}>
+        {(data) => (
+          <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {data.plans.map((plan) => (
+              <PlanCard
+                key={plan.code}
+                plan={plan}
+                onEdit={() => setEditing(plan)}
+                onRemove={() => {
+                  remove.reset();
+                  setRemoving(plan);
+                }}
+              />
+            ))}
+          </div>
         )}
-      </div>
+      </QueryView>
+      {editing && (
+        <PlanForm plan={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
+      )}
+      {removing && (
+        <ConfirmDialog
+          title={`${t('امسح باقة')} ${removing.name}`}
+          confirmLabel={t(removing.deletable ? 'امسح الباقة' : 'اخفي الباقة')}
+          busy={remove.isPending}
+          error={remove.error}
+          onConfirm={() => remove.mutate(removing.code)}
+          onClose={() => setRemoving(null)}
+        >
+          {t(
+            removing.deletable
+              ? 'محدش اشترك في الباقة دي، فهتتمسح نهائيًا.'
+              : 'في ناس اشتركت أو طلبت الباقة دي. هتختفي من البيع، والمشتركين هيكمّلوا لحد ما مدتهم تخلص.',
+          )}
+        </ConfirmDialog>
+      )}
     </>
   );
 }
 
-function PlanEditor({ plan }: { plan: Plan }) {
-  const { t: translateCopy } = useTranslation();
-  const [monthly, setMonthly] = useState(toPounds(plan.monthlyPrice));
-  const [yearly, setYearly] = useState(toPounds(plan.yearlyPrice));
-  const update = useUpdatePlan();
-
-  const submit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    update.mutate({
-      code: plan.code,
-      body: { monthlyPrice: toPiastres(monthly), yearlyPrice: toPiastres(yearly) },
-    });
-  };
-
+function PlanCard({
+  plan,
+  onEdit,
+  onRemove,
+}: {
+  plan: AdminPlan;
+  onEdit: () => void;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation();
+  const prices: [string, number][] = [
+    [t('شهر'), plan.monthlyPrice],
+    [t('سنة'), plan.yearlyPrice],
+    ...(plan.customDays
+      ? [[daysWord(plan.customDays), plan.customPrice ?? 0] satisfies [string, number]]
+      : []),
+  ];
+  const sold = prices.filter(([, price]) => price > 0);
   return (
-    <Card className="p-6">
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <CardHeader title={translateCopy(PLAN_NAMES[plan.code])} />
-        <Input
-          label={translateCopy('شهري (ج.م)')}
-          type="number"
-          min={0}
-          step="0.01"
-          value={monthly}
-          onChange={(event) => {
-            setMonthly(event.target.value);
-          }}
-        />
-        <Input
-          label={translateCopy('سنوي (ج.م)')}
-          type="number"
-          min={0}
-          step="0.01"
-          value={yearly}
-          onChange={(event) => {
-            setYearly(event.target.value);
-          }}
-        />
-        <ErrorNote message={update.error ? messageFor(update.error) : null} />
-        <div className="flex items-center gap-3">
-          <Button type="submit" loading={update.isPending}>
-            {translateCopy('احفظ')}
+    <Card className={cn('flex flex-col gap-4 p-5', plan.highlighted && 'border-brand-500')}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-h3">{plan.name}</h2>
+          <p dir="ltr" className="text-end text-caption text-ink-600">
+            {plan.nameEn}
+          </p>
+        </div>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {plan.highlighted && <Badge tone="accent">{t('مميزة')}</Badge>}
+          <Badge tone={plan.active ? 'brand' : 'neutral'}>
+            {t(plan.active ? 'ظاهرة للبيع' : 'مخفية')}
+          </Badge>
+        </div>
+      </div>
+      {sold.length > 0 ? (
+        <dl className="flex flex-col gap-2 rounded-field bg-bg-soft p-4">
+          {sold.map(([label, price]) => (
+            <div key={label} className="flex items-baseline justify-between">
+              <dt className="text-body text-ink-600">{label}</dt>
+              <dd>
+                <Money value={price} size="m" />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="rounded-field bg-bg-soft p-4 text-body-strong">
+          {t(plan.code === 'FREE' ? 'مجاني للكل' : 'من غير سعر، فمش بتتباع')}
+        </p>
+      )}
+      <ul className="flex flex-col gap-1 text-caption text-ink-600">
+        {planHighlights(plan.limits, t).map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-line-default pt-4">
+        <p className="text-caption-medium text-ink-600">
+          {plan.subscribers
+            ? `${t('مشتركين دلوقتي:')} ${plan.subscribers}`
+            : t(plan.code === 'FREE' ? 'الباقة الأساسية' : 'مفيش مشتركين')}
+        </p>
+        <div className="flex gap-2">
+          <Button variant="secondary" aria-label={`${t('عدّل باقة')} ${plan.name}`} onClick={onEdit}>
+            <Pencil aria-hidden />
+            {t('عدّل')}
           </Button>
-          {update.isSuccess && (
-            <span role="status" className="text-caption-medium text-brand-600">
-              {translateCopy('اتحفظ')}
-            </span>
+          {!plan.builtIn && (
+            <Button
+              variant="danger"
+              size="icon"
+              aria-label={`${t('امسح باقة')} ${plan.name}`}
+              onClick={onRemove}
+            >
+              <Trash2 aria-hidden />
+            </Button>
           )}
         </div>
-      </form>
+      </div>
     </Card>
   );
 }

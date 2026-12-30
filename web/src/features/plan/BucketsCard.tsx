@@ -33,13 +33,12 @@ export function BucketsCard({ plan }: { plan: FinancialPlan }) {
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-body-strong">{tr(label.title)}</span>
                 <span
-                  dir="ltr"
                   className={cn(
                     'tabular text-caption-medium',
                     bucket.status === 'OVER' ? 'text-danger-600' : 'text-ink-600',
                   )}
                 >
-                  {formatAmount(bucket.spent)} / {formatAmount(bucket.planned)} {tr('ج.م')}
+                  {formatAmount(bucket.spent)} {tr('من')} {formatAmount(bucket.planned)} {tr('ج.م')}
                 </span>
               </div>
               <div

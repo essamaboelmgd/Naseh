@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn';
 interface SegmentedProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: string; note?: string }[];
   label: string;
   /** Stretches the segments across the whole row. */
   block?: boolean;
@@ -68,6 +68,9 @@ export function Segmented<T extends string>({
             )}
           >
             {option.label}
+            {option.note && (
+              <span className="ms-1.5 text-micro font-semibold text-violet-600">{option.note}</span>
+            )}
           </button>
         );
       })}

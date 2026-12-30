@@ -13,13 +13,14 @@ import { PageSpinner } from '@/components/ui/Spinner';
 import { Toggle } from '@/components/ui/Toggle';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useAccounts, useCategories } from '@/features/finance/hooks';
+import { formatSigned } from '@/features/finance/labels';
 import {
   messageFor,
   type CaptureCandidate,
   type CaptureInput,
   type CaptureStatement,
 } from '@/lib/api/client';
-import { formatDay, formatPiastres } from '@/lib/format';
+import { formatDay } from '@/lib/format';
 import { TRANSACTION_NOUN, countNoun } from '@/lib/plural';
 import { captureApi } from './capture-api';
 import { CsvImport } from './CsvImport';
@@ -101,10 +102,10 @@ function ActivityList({ items }: { items: CaptureCandidate[] }) {
                   </p>
                 </div>
                 <span className={item.type === 'INCOME' ? 'text-brand-600' : 'text-ink-900'}>
-                  <bdi>
-                    {item.type === 'INCOME' ? '+' : '−'}{' '}
-                    {formatPiastres(item.amount, currency(item.currency))}
-                  </bdi>
+                  <bdi dir="ltr">
+                    {formatSigned(item.type === 'INCOME' ? item.amount : -item.amount)}
+                  </bdi>{' '}
+                  {currency(item.currency)}
                 </span>
               </li>
             );

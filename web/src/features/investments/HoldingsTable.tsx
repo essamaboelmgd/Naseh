@@ -1,6 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { say } from '@/lib/i18n/ui-text';
-import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { AssetTile } from '@/features/holdings/AssetTile';
 import { ChangeBadge } from '@/features/holdings/ChangeBadge';
@@ -11,6 +10,7 @@ import {
   holdingTitle,
   quantityLabel,
 } from '@/features/holdings/holding-labels';
+import { formatSigned } from '@/features/finance/labels';
 import type { Holding } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { formatAmount, formatUnitPrice } from '@/lib/format';
@@ -26,9 +26,12 @@ function ProfitCell({ holding }: { holding: Holding }) {
   const monthly = holding.certificate?.monthlyIncome;
   if (holding.kind === 'CERTIFICATE' && monthly) {
     return (
-      <Badge tone="brand">
-        {say(`+${formatAmount(monthly)}/شهر`, `+${formatAmount(monthly)}/mo`)}
-      </Badge>
+      <span className="flex flex-col items-end">
+        <bdi dir="ltr" className="tabular text-body-strong text-brand-600">
+          {formatSigned(monthly)}
+        </bdi>
+        <span className="text-caption text-ink-600">{say('كل شهر', 'a month')}</span>
+      </span>
     );
   }
   return <ChangeBadge bp={holding.profitBp} />;

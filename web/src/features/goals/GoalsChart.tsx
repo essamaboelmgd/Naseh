@@ -92,7 +92,8 @@ export function GoalsChart({ summary }: { summary: Summary }) {
         <span className="text-body-strong text-ink-600">{currency('EGP')}</span>
       </p>
       <p className="text-body text-ink-600">
-        <bdi dir="ltr">{formatCount(summary.percent)}%</bdi> · {tr('من')} {formatAmount(summary.totalTarget)} {tr('ج.م')}
+        <bdi dir="ltr">{formatCount(summary.percent)}%</bdi> · {tr('من')}{' '}
+        {formatAmount(summary.totalTarget)} {tr('ج.م')}
       </p>
       <div className="mt-2 flex flex-1 flex-col justify-end">
         <GoalsLine series={summary.series} />

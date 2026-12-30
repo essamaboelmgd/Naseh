@@ -52,11 +52,48 @@ export type User = {
     currency: string;
     currencyRevision: number;
     salaryDay: number | null;
+    governorate: 'cairo' | 'giza' | 'alexandria' | 'qalyubia' | 'dakahlia' | 'sharqia' | 'gharbia' | 'monufia' | 'beheira' | 'kafr_el_sheikh' | 'damietta' | 'port_said' | 'ismailia' | 'suez' | 'fayoum' | 'beni_suef' | 'minya' | 'asyut' | 'sohag' | 'qena' | 'luxor' | 'aswan' | 'red_sea' | 'new_valley' | 'matrouh' | 'north_sinai' | 'south_sinai' | null;
     locale: string;
     theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
     twoFactor: boolean;
     createdAt: string;
+};
+
+export type VerifyPhone = {
+    phone: string;
+    code: string;
+    totp?: string;
+    attribution?: SignupAttribution;
+};
+
+export type SignupAttribution = {
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    utmContent?: string;
+    referrer?: string;
+    client?: 'web' | 'android' | 'ios';
+};
+
+export type GoogleSignIn = {
+    idToken: string;
+    totp?: string;
+    attribution?: SignupAttribution;
+};
+
+export type VerifyEmail = {
+    email: string;
+    code: string;
+    totp?: string;
+    attribution?: SignupAttribution;
+};
+
+export type PasswordRegister = {
+    phone: string;
+    email: string;
+    password: string;
+    attribution?: SignupAttribution;
 };
 
 export type Me = {
@@ -65,9 +102,14 @@ export type Me = {
 };
 
 export type Subscription = {
-    planCode: 'FREE' | 'PREMIUM' | 'FAMILY';
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
+    planName: string;
+    planNameEn: string;
     status: 'FREE' | 'TRIALING' | 'ACTIVE';
-    source: 'TRIAL' | 'ADMIN' | 'PAYMENT' | null;
+    source: 'TRIAL' | 'ADMIN' | 'PAYMENT' | 'GIFT' | null;
     interval: 'MONTH' | 'YEAR' | null;
     currentPeriodEnd: string | null;
     cancelAtPeriodEnd: boolean;
@@ -116,12 +158,14 @@ export type UpdateProfile = {
     salaryDay?: number | null;
     locale?: 'ar' | 'en';
     theme?: 'system' | 'light' | 'dark';
+    governorate?: 'cairo' | 'giza' | 'alexandria' | 'qalyubia' | 'dakahlia' | 'sharqia' | 'gharbia' | 'monufia' | 'beheira' | 'kafr_el_sheikh' | 'damietta' | 'port_said' | 'ismailia' | 'suez' | 'fayoum' | 'beni_suef' | 'minya' | 'asyut' | 'sohag' | 'qena' | 'luxor' | 'aswan' | 'red_sea' | 'new_valley' | 'matrouh' | 'north_sinai' | 'south_sinai' | null;
 };
 
 export type Onboarding = {
     name: string;
     currency: 'EGP' | 'USD' | 'SAR' | 'AED' | 'KWD' | 'EUR';
     salaryDay: number | null;
+    governorate?: 'cairo' | 'giza' | 'alexandria' | 'qalyubia' | 'dakahlia' | 'sharqia' | 'gharbia' | 'monufia' | 'beheira' | 'kafr_el_sheikh' | 'damietta' | 'port_said' | 'ismailia' | 'suez' | 'fayoum' | 'beni_suef' | 'minya' | 'asyut' | 'sohag' | 'qena' | 'luxor' | 'aswan' | 'red_sea' | 'new_valley' | 'matrouh' | 'north_sinai' | 'south_sinai';
 };
 
 export type TransactionExport = {
@@ -204,15 +248,31 @@ export type SyncTransaction = {
 };
 
 export type Plan = {
-    code: 'FREE' | 'PREMIUM' | 'FAMILY';
     /**
-     * Piastres
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    code: string;
+    name: string;
+    nameEn: string;
+    description: string;
+    descriptionEn: string;
+    /**
+     * Piastres; 0 on a paid plan means not sold monthly
      */
     monthlyPrice: number;
     /**
-     * Piastres
+     * Piastres; 0 on a paid plan means not sold yearly
      */
     yearlyPrice: number;
+    /**
+     * Length of the fixed-length option
+     */
+    customDays: number | null;
+    /**
+     * Piastres for the fixed-length option
+     */
+    customPrice: number | null;
+    highlighted: boolean;
     limits: PlanLimits;
 };
 
@@ -510,6 +570,7 @@ export type Notification = {
     title: string;
     body: string;
     kind: 'BUDGET' | 'PRICE' | 'REMINDER' | 'GENERAL';
+    link: string | null;
     read: boolean;
     createdAt: string;
 };
@@ -3198,12 +3259,115 @@ export type Dashboard = {
     safeToSpend: SafeToSpend;
 };
 
+export type BillingMethods = {
+    methods: Array<{
+        id: string;
+        name: string;
+        account: string;
+        instructions: string;
+    }>;
+};
+
+export type Quote = {
+    listPrice: number;
+    discount: number;
+    amount: number;
+    days: number;
+    promoCode: string | null;
+};
+
+export type QuoteRequest = {
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
+    term: 'MONTH' | 'YEAR' | 'CUSTOM';
+    /**
+     * Case does not matter
+     */
+    promoCode?: string;
+};
+
+export type SubscriptionOrders = {
+    orders: Array<SubscriptionOrder>;
+};
+
+export type SubscriptionOrder = {
+    id: string;
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
+    planName: string;
+    planNameEn: string;
+    term: 'MONTH' | 'YEAR' | 'CUSTOM';
+    days: number;
+    listPrice: number;
+    discount: number;
+    amount: number;
+    promoCode: string | null;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELED' | 'REFUNDED';
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+    reviewNote: string | null;
+    createdAt: string;
+    reviewedAt: string | null;
+};
+
+export type PlaceOrder = {
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
+    term: 'MONTH' | 'YEAR' | 'CUSTOM';
+    /**
+     * Case does not matter
+     */
+    promoCode?: string;
+    /**
+     * Required unless the amount is 0
+     */
+    methodId?: string;
+    /**
+     * The number or name the money was sent from
+     */
+    reference?: string;
+    note?: string;
+    /**
+     * What the person saw; a different price now is refused
+     */
+    expectedAmount: number;
+};
+
+export type RedeemCode = {
+    /**
+     * Case does not matter
+     */
+    code: string;
+};
+
+export type AvailableOffer = {
+    offer: {
+        id: string;
+        message: string;
+        planName: string;
+        planNameEn: string;
+        days: number;
+        endsAt: string;
+    } | null;
+};
+
 export type LaunchStatus = {
     waitlist: boolean;
     /**
      * Whether founding-member places are still open
      */
     founderOffer: boolean;
+    /**
+     * False while stocks are shown as coming soon
+     */
+    stocks: boolean;
 };
 
 export type PublicVisit = {
@@ -3263,6 +3427,703 @@ export type JoinWaitlist = {
     website?: string;
 };
 
+export type AdminPlans = {
+    plans: Array<{
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        code: string;
+        name: string;
+        nameEn: string;
+        description: string;
+        descriptionEn: string;
+        /**
+         * Piastres; 0 on a paid plan means not sold monthly
+         */
+        monthlyPrice: number;
+        /**
+         * Piastres; 0 on a paid plan means not sold yearly
+         */
+        yearlyPrice: number;
+        /**
+         * Length of the fixed-length option
+         */
+        customDays: number | null;
+        /**
+         * Piastres for the fixed-length option
+         */
+        customPrice: number | null;
+        highlighted: boolean;
+        limits: PlanLimits;
+        active: boolean;
+        sortOrder: number;
+        /**
+         * FREE and PREMIUM: never deleted
+         */
+        builtIn: boolean;
+        subscribers: number;
+        /**
+         * False when deleting would only archive it
+         */
+        deletable: boolean;
+    }>;
+};
+
+export type CreateSubscriptionPlan = {
+    name: string;
+    nameEn: string;
+    description?: string;
+    descriptionEn?: string;
+    /**
+     * Piastres
+     */
+    monthlyPrice: number;
+    /**
+     * Piastres
+     */
+    yearlyPrice: number;
+    customDays?: number | null;
+    /**
+     * Piastres
+     */
+    customPrice?: number | null;
+    highlighted?: boolean;
+    /**
+     * New plans start hidden
+     */
+    active?: boolean;
+    limits: PlanLimits;
+};
+
+export type UpdateSubscriptionPlan = {
+    name?: string;
+    nameEn?: string;
+    description?: string;
+    descriptionEn?: string;
+    /**
+     * Piastres
+     */
+    monthlyPrice?: number;
+    /**
+     * Piastres
+     */
+    yearlyPrice?: number;
+    customDays?: number | null;
+    /**
+     * Piastres
+     */
+    customPrice?: number | null;
+    highlighted?: boolean;
+    active?: boolean;
+    limits?: PlanLimits;
+    sortOrder?: number;
+};
+
+export type PlanRemoved = {
+    result: 'deleted' | 'archived';
+};
+
+export type AdminBillingMethods = {
+    methods: Array<{
+        id: string;
+        name: string;
+        account: string;
+        instructions: string;
+        active: boolean;
+    }>;
+};
+
+export type SaveBillingMethods = {
+    methods: Array<{
+        id?: string;
+        name: string;
+        /**
+         * The number or handle people send the money to
+         */
+        account: string;
+        instructions?: string;
+        active?: boolean;
+    }>;
+};
+
+export type AdminOrders = {
+    items: Array<AdminOrder>;
+    counts: {
+        PENDING?: number;
+        APPROVED?: number;
+        REJECTED?: number;
+        CANCELED?: number;
+        REFUNDED?: number;
+    };
+    meta: {
+        page: number;
+        pageSize: number;
+        total: number;
+    };
+};
+
+export type AdminOrder = {
+    id: string;
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
+    planName: string;
+    planNameEn: string;
+    term: 'MONTH' | 'YEAR' | 'CUSTOM';
+    days: number;
+    listPrice: number;
+    discount: number;
+    amount: number;
+    promoCode: string | null;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELED' | 'REFUNDED';
+    method: string | null;
+    reference: string | null;
+    note: string | null;
+    reviewNote: string | null;
+    createdAt: string;
+    reviewedAt: string | null;
+    source: 'USER' | 'ADMIN';
+    refundedAt: string | null;
+    /**
+     * Null once the account is deleted
+     */
+    user: {
+        id: string;
+        name: string | null;
+        phone: string | null;
+        email: string | null;
+    } | null;
+    reviewer: {
+        id: string;
+        name: string | null;
+    } | null;
+    /**
+     * Another account sent the same payment reference
+     */
+    referenceReused: boolean;
+};
+
+export type CustomCharge = {
+    /**
+     * Made by the form, so sending it twice makes one charge
+     */
+    id: string;
+    userId: string;
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
+    days: number;
+    /**
+     * Piastres received; 0 for a gift
+     */
+    amount: number;
+    method?: string;
+    note?: string;
+};
+
+export type ApproveOrder = {
+    days?: number;
+    /**
+     * Piastres
+     */
+    amount?: number;
+    note?: string;
+};
+
+export type RejectOrder = {
+    /**
+     * Shown to the person
+     */
+    reason: string;
+};
+
+export type RefundOrder = {
+    reason: string;
+    endSubscription: boolean;
+};
+
+export type PromoCodes = {
+    codes: Array<{
+        id: string;
+        code: string;
+        kind: 'DISCOUNT_PERCENT' | 'DISCOUNT_AMOUNT' | 'SIGNUP_GIFT';
+        /**
+         * Percent, piastres, or 0 for a gift
+         */
+        value: number;
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        planCode: string | null;
+        days: number | null;
+        startsAt: string | null;
+        endsAt: string | null;
+        maxUses: number | null;
+        active: boolean;
+        note: string | null;
+        uses: number;
+        /**
+         * Piastres taken off approved orders
+         */
+        discounted: number;
+        deletable: boolean;
+        createdAt: string;
+    }>;
+};
+
+export type CreatePromoCode = {
+    /**
+     * Case does not matter
+     */
+    code: string;
+    kind: 'DISCOUNT_PERCENT' | 'DISCOUNT_AMOUNT' | 'SIGNUP_GIFT';
+    /**
+     * Percent, piastres, or 0 for a gift
+     */
+    value?: number;
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode?: string | null;
+    days?: number | null;
+    startsAt?: string | null;
+    endsAt?: string | null;
+    maxUses?: number | null;
+    active?: boolean;
+    note?: string | null;
+};
+
+export type UpdatePromoCode = {
+    /**
+     * Percent, piastres, or 0 for a gift
+     */
+    value?: number;
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode?: string | null;
+    days?: number | null;
+    startsAt?: string | null;
+    endsAt?: string | null;
+    maxUses?: number | null;
+    active?: boolean;
+    note?: string | null;
+};
+
+export type Offers = {
+    offers: Array<{
+        id: string;
+        name: string;
+        /**
+         * What the person reads
+         */
+        message: string;
+        audience: 'NEW_ACCOUNTS' | 'NEVER_RECORDED' | 'NEW_OR_NEVER' | 'FOUNDERS' | 'ALL_FREE';
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        planCode: string;
+        days: number;
+        startsAt: string;
+        endsAt: string;
+        active: boolean;
+        claims: number;
+        createdAt: string;
+    }>;
+};
+
+export type CreateOffer = {
+    name: string;
+    /**
+     * What the person reads
+     */
+    message: string;
+    audience: 'NEW_ACCOUNTS' | 'NEVER_RECORDED' | 'NEW_OR_NEVER' | 'FOUNDERS' | 'ALL_FREE';
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
+    days: number;
+    startsAt: string;
+    endsAt: string;
+    active: boolean;
+};
+
+export type UpdateOffer = {
+    name?: string;
+    /**
+     * What the person reads
+     */
+    message?: string;
+    audience?: 'NEW_ACCOUNTS' | 'NEVER_RECORDED' | 'NEW_OR_NEVER' | 'FOUNDERS' | 'ALL_FREE';
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode?: string;
+    days?: number;
+    startsAt?: string;
+    endsAt?: string;
+    active?: boolean;
+};
+
+export type LedgerList = {
+    items: Array<LedgerEntry>;
+    meta: {
+        page: number;
+        pageSize: number;
+        total: number;
+    };
+};
+
+export type LedgerEntry = {
+    id: string;
+    kind: 'EXPENSE' | 'AD_SPEND' | 'DISTRIBUTION';
+    amount: number;
+    day: string;
+    category: string | null;
+    partner: string | null;
+    utmSource: string | null;
+    utmCampaign: string | null;
+    impressions: number | null;
+    clicks: number | null;
+    note: string | null;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type CreateLedgerEntry = {
+    kind: 'EXPENSE' | 'AD_SPEND' | 'DISTRIBUTION';
+    amount: number;
+    day: string;
+    category?: string | null;
+    partner?: string | null;
+    utmSource?: string | null;
+    utmCampaign?: string | null;
+    impressions?: number | null;
+    clicks?: number | null;
+    note?: string | null;
+};
+
+export type UpdateLedgerEntry = {
+    kind?: 'EXPENSE' | 'AD_SPEND' | 'DISTRIBUTION';
+    amount?: number;
+    day?: string;
+    category?: string | null;
+    partner?: string | null;
+    utmSource?: string | null;
+    utmCampaign?: string | null;
+    impressions?: number | null;
+    clicks?: number | null;
+    note?: string | null;
+};
+
+export type FinanceReport = {
+    range: {
+        from: string;
+        to: string;
+    };
+    revenue: number;
+    refunds: number;
+    expenses: number;
+    adSpend: number;
+    distributed: number;
+    net: number;
+    /**
+     * All-time net after all distributions
+     */
+    available: number;
+    revenueByPlan: Array<{
+        planCode: string;
+        amount: number;
+    }>;
+    revenueByMethod: Array<{
+        method: string | null;
+        amount: number;
+    }>;
+    series: Array<{
+        date: string;
+        revenue: number;
+        refunds: number;
+        expenses: number;
+        adSpend: number;
+        distributed: number;
+        net: number;
+    }>;
+    seriesUnit: 'day' | 'month';
+};
+
+export type MarketingReport = {
+    range: {
+        from: string;
+        to: string;
+    };
+    groupBy: 'source' | 'campaign';
+    rows: Array<MarketingRow>;
+    totals: {
+        visits: number;
+        joins: number;
+        accounts: number;
+        payers: number;
+        newPayers: number;
+        revenue: number;
+        spend: number;
+        /**
+         * Accounts divided by visits; null when visits are zero
+         */
+        conversion: number | null;
+        /**
+         * Spend divided by new payers; null when there are no new payers
+         */
+        cac: number | null;
+        /**
+         * Revenue divided by spend; null when spend is zero
+         */
+        roas: number | null;
+        /**
+         * Clicks divided by impressions; null when there are no impressions
+         */
+        ctr: number | null;
+        /**
+         * Spend divided by clicks; null when there are no clicks
+         */
+        cpc: number | null;
+        /**
+         * Spend per 1,000 impressions; null when there are no impressions
+         */
+        cpm: number | null;
+        impressions: number;
+        clicks: number;
+    };
+};
+
+export type MarketingRow = {
+    visits: number;
+    joins: number;
+    accounts: number;
+    payers: number;
+    newPayers: number;
+    revenue: number;
+    spend: number;
+    /**
+     * Accounts divided by visits; null when visits are zero
+     */
+    conversion: number | null;
+    /**
+     * Spend divided by new payers; null when there are no new payers
+     */
+    cac: number | null;
+    /**
+     * Revenue divided by spend; null when spend is zero
+     */
+    roas: number | null;
+    /**
+     * Clicks divided by impressions; null when there are no impressions
+     */
+    ctr: number | null;
+    /**
+     * Spend divided by clicks; null when there are no clicks
+     */
+    cpc: number | null;
+    /**
+     * Spend per 1,000 impressions; null when there are no impressions
+     */
+    cpm: number | null;
+    impressions: number;
+    clicks: number;
+    source: string | null;
+    campaign: string | null;
+};
+
+export type AnalyticsReport = {
+    range: {
+        from: string;
+        to: string;
+    };
+    previous: {
+        from: string;
+        to: string;
+    };
+    kpis: {
+        newAccounts: {
+            value: number | null;
+            previous: number | null;
+        };
+        recordedAccounts: {
+            value: number | null;
+            previous: number | null;
+        };
+        paidAccounts: {
+            value: number | null;
+            previous: number | null;
+        };
+        activationRate: {
+            value: number | null;
+            previous: number | null;
+        };
+    };
+    funnel: {
+        created: number;
+        finishedSetup: number;
+        addedAccount: number;
+        recorded: number;
+        recordedOn3Days: number;
+        paid: number;
+    };
+    daily: Array<{
+        date: string;
+        signups: number;
+        recorders: number;
+        transactions: number;
+    }>;
+    governorates: Array<{
+        governorate: string | null;
+        users: number;
+    }>;
+    sources: Array<{
+        source: string | null;
+        users: number;
+    }>;
+    clients: Array<{
+        client: string | null;
+        users: number;
+    }>;
+    orders: {
+        PENDING: number;
+        APPROVED: number;
+        REJECTED: number;
+        CANCELED: number;
+        REFUNDED: number;
+    };
+};
+
+export type BlockList = {
+    items: Array<BlockEntry>;
+    meta: {
+        page: number;
+        pageSize: number;
+        total: number;
+    };
+};
+
+export type BlockEntry = {
+    id: string;
+    kind: 'PHONE' | 'EMAIL' | 'IP';
+    value: string;
+    reason: string;
+    createdAt: string;
+    expiresAt: string | null;
+    creatorName: string | null;
+};
+
+export type CreateBlockResponse = {
+    entry: BlockEntry;
+    suspendedUser: SuspendedUser;
+};
+
+export type SuspendedUser = {
+    id: string;
+    name: string | null;
+    phone: string | null;
+    email: string | null;
+    status: 'SUSPENDED';
+} | null;
+
+export type CreateBlock = {
+    kind: 'PHONE' | 'EMAIL' | 'IP';
+    value: string;
+    reason: string;
+    expiresAt?: string;
+};
+
+export type UnblockResponse = {
+    accountStillSuspended: boolean;
+};
+
+export type BlockUserResponse = {
+    entries: Array<BlockEntry>;
+    suspendedUser: SuspendedUser;
+};
+
+export type BlockUser = {
+    reason: string;
+    includeIp: boolean;
+};
+
+export type BroadcastPreview = {
+    recipients: number;
+};
+
+export type BroadcastPreviewInput = {
+    audience: 'ALL';
+} | {
+    audience: 'FREE';
+} | {
+    audience: 'PAID';
+} | {
+    audience: 'GOVERNORATE';
+    governorate: 'cairo' | 'giza' | 'alexandria' | 'qalyubia' | 'dakahlia' | 'sharqia' | 'gharbia' | 'monufia' | 'beheira' | 'kafr_el_sheikh' | 'damietta' | 'port_said' | 'ismailia' | 'suez' | 'fayoum' | 'beni_suef' | 'minya' | 'asyut' | 'sohag' | 'qena' | 'luxor' | 'aswan' | 'red_sea' | 'new_valley' | 'matrouh' | 'north_sinai' | 'south_sinai';
+} | {
+    audience: 'SELECTED';
+    userIds: Array<string>;
+};
+
+export type Broadcast = {
+    id: string;
+    title: string;
+    body: string;
+    link: string | null;
+    audience: 'ALL' | 'FREE' | 'PAID' | 'GOVERNORATE' | 'SELECTED';
+    governorate: string | null;
+    createdAt: string;
+    sentCount: number;
+    readCount: number;
+};
+
+export type CreateBroadcast = {
+    id: string;
+    title: string;
+    body: string;
+    link?: string | null;
+    audience: 'ALL';
+} | {
+    id: string;
+    title: string;
+    body: string;
+    link?: string | null;
+    audience: 'FREE';
+} | {
+    id: string;
+    title: string;
+    body: string;
+    link?: string | null;
+    audience: 'PAID';
+} | {
+    id: string;
+    title: string;
+    body: string;
+    link?: string | null;
+    audience: 'GOVERNORATE';
+    governorate: 'cairo' | 'giza' | 'alexandria' | 'qalyubia' | 'dakahlia' | 'sharqia' | 'gharbia' | 'monufia' | 'beheira' | 'kafr_el_sheikh' | 'damietta' | 'port_said' | 'ismailia' | 'suez' | 'fayoum' | 'beni_suef' | 'minya' | 'asyut' | 'sohag' | 'qena' | 'luxor' | 'aswan' | 'red_sea' | 'new_valley' | 'matrouh' | 'north_sinai' | 'south_sinai';
+} | {
+    id: string;
+    title: string;
+    body: string;
+    link?: string | null;
+    audience: 'SELECTED';
+    userIds: Array<string>;
+};
+
+export type BroadcastList = {
+    items: Array<Broadcast>;
+    meta: {
+        page: number;
+        pageSize: number;
+        total: number;
+    };
+};
+
 export type AdminOverview = {
     totals: {
         users: number;
@@ -3277,11 +4138,15 @@ export type AdminOverview = {
         debts: number;
         splits: number;
     };
-    plans: {
-        FREE: number;
-        PREMIUM: number;
-        FAMILY: number;
-    };
+    plans: Array<{
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        code: string;
+        name: string;
+        nameEn: string;
+        count: number;
+    }>;
     trialing: number;
     signupsByDay: Array<{
         date: string;
@@ -3307,14 +4172,19 @@ export type AdminUserRow = {
     currency: string;
     currencyRevision: number;
     salaryDay: number | null;
+    governorate: string | null;
     locale: string;
     theme: 'system' | 'light' | 'dark';
     onboarded: boolean;
     twoFactor: boolean;
     createdAt: string;
     status: 'ACTIVE' | 'SUSPENDED';
-    planCode: 'FREE' | 'PREMIUM' | 'FAMILY';
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
     lastSeenAt: string | null;
+    utmSource: string | null;
 };
 
 export type AdminUserDetail = {
@@ -3322,13 +4192,86 @@ export type AdminUserDetail = {
     subscription: Subscription;
     history: Array<{
         id: string;
-        planCode: 'FREE' | 'PREMIUM' | 'FAMILY';
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        planCode: string;
         status: string;
         source: string;
         currentPeriodEnd: string;
         createdAt: string;
     }>;
     activeSessions: number;
+    attribution: {
+        governorate: string | null;
+        utmSource: string | null;
+        utmMedium: string | null;
+        utmCampaign: string | null;
+        utmContent: string | null;
+        referrer: string | null;
+        signupClient: string | null;
+    };
+    emailVerified: boolean;
+    phoneVerified: boolean;
+    totalPaid: number;
+    orders: Array<{
+        id: string;
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        planCode: string;
+        term: 'MONTH' | 'YEAR' | 'CUSTOM';
+        days: number;
+        amount: number;
+        status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELED' | 'REFUNDED';
+        source: 'USER' | 'ADMIN';
+        method: string | null;
+        createdAt: string;
+        reviewedAt: string | null;
+    }>;
+    redemptions: Array<{
+        code: string;
+        kind: 'DISCOUNT_PERCENT' | 'DISCOUNT_AMOUNT' | 'SIGNUP_GIFT';
+        date: string;
+    }>;
+    offerClaims: Array<{
+        name: string;
+        date: string;
+    }>;
+    sessions: Array<{
+        id: string;
+        userAgent: string | null;
+        ip: string | null;
+        lastUsedAt: string | null;
+        lastAuthenticatedAt: string;
+        expiresAt: string;
+        revoked: boolean;
+        createdAt: string;
+    }>;
+    waitlist: {
+        id: string;
+        position: number;
+        name: string;
+        phone: string;
+        email: string | null;
+        governorate: string | null;
+        source: string;
+        utmSource: string | null;
+        utmMedium: string | null;
+        utmCampaign: string | null;
+        utmContent: string | null;
+        createdAt: string;
+    } | null;
+    activity: {
+        accounts: number;
+        transactions: number;
+        budgets: number;
+        goals: number;
+        debts: number;
+        recurring: number;
+        holdings: number;
+        lastRecordedAt: string | null;
+    };
     finance: {
         accounts: number;
         transactions: number;
@@ -3355,8 +4298,131 @@ export type AuditEntry = {
     createdAt: string;
 };
 
+export type AdminUserFinance = {
+    accounts: Array<{
+        id: string;
+        name: string;
+        kind: string;
+        institution: string | null;
+        last4: string | null;
+        currency: string;
+        balance: number;
+        openingBalance: number;
+        creditLimit: number | null;
+        statementDay: number | null;
+        dueDay: number | null;
+        minPaymentPercent: number | null;
+        excludeFromTotal: boolean;
+        linkedAccountId: string | null;
+        archived: boolean;
+        sortOrder: number;
+        createdAt: string;
+    }>;
+    budgets: Array<{
+        id: string;
+        name: string;
+        amount: number;
+        period: 'WEEKLY' | 'MONTHLY';
+        alertPercent: number;
+        archived: boolean;
+        categories: Array<{
+            id: string;
+            name: string;
+        }>;
+    }>;
+    goals: Array<{
+        id: string;
+        kind: string;
+        name: string;
+        targetAmount: number;
+        monthlyContribution: number;
+        deadline: string | null;
+        priority: boolean;
+        completedAt: string | null;
+        archived: boolean;
+    }>;
+    debts: Array<{
+        id: string;
+        direction: 'LENT' | 'BORROWED';
+        title: string;
+        amount: number;
+        paid: number;
+        remaining: number;
+        currency: string;
+        occurredAt: string;
+        dueAt: string | null;
+        accountId: string | null;
+        person: {
+            id: string;
+            name: string;
+        };
+    }>;
+    recurring: Array<{
+        id: string;
+        kind: 'BILL' | 'SUBSCRIPTION' | 'INSTALLMENT';
+        name: string;
+        amount: number;
+        currency: string;
+        accountId: string | null;
+        categoryId: string | null;
+        frequency: 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+        nextDueDate: string;
+        totalInstallments: number | null;
+        archived: boolean;
+    }>;
+    holdings: Array<{
+        id: string;
+        kind: string;
+        name: string | null;
+        symbol: string | null;
+        quantity: string | null;
+        costBasis: number | null;
+        manualValue: number | null;
+        principal: number | null;
+        annualRateBp: number | null;
+        startDate: string | null;
+        endDate: string | null;
+        payoutFrequency: string | null;
+        platform: string | null;
+        yieldHandling: 'MANUAL' | 'PAYOUT' | 'COMPOUND';
+        payoutAccountId: string | null;
+        closedAt: string | null;
+        createdAt: string;
+    }>;
+    transactions: Array<{
+        id: string;
+        type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT' | 'DEBT_OUT' | 'DEBT_IN';
+        amount: number;
+        fee: number;
+        toAmount: number | null;
+        account: {
+            id: string;
+            name: string;
+            kind: string;
+            currency: string;
+        } | null;
+        toAccount: {
+            id: string;
+            name: string;
+            kind: string;
+            currency: string;
+        } | null;
+        category: {
+            id: string;
+            name: string;
+        } | null;
+        title: string | null;
+        note: string | null;
+        occurredAt: string;
+        createdAt: string;
+    }>;
+};
+
 export type GrantSubscription = {
-    planCode: 'FREE' | 'PREMIUM' | 'FAMILY';
+    /**
+     * FREE and PREMIUM are built in; the admin adds the rest
+     */
+    planCode: string;
     interval?: 'MONTH' | 'YEAR' | null;
     days?: number;
 };
@@ -3528,11 +4594,7 @@ export type PostAuthOtpRequestResponses = {
 export type PostAuthOtpRequestResponse = PostAuthOtpRequestResponses[keyof PostAuthOtpRequestResponses];
 
 export type PostAuthOtpVerifyData = {
-    body?: {
-        phone: string;
-        code: string;
-        totp?: string;
-    };
+    body?: VerifyPhone;
     path?: never;
     query?: never;
     url: '/v1/auth/otp/verify';
@@ -3557,10 +4619,7 @@ export type PostAuthOtpVerifyResponses = {
 export type PostAuthOtpVerifyResponse = PostAuthOtpVerifyResponses[keyof PostAuthOtpVerifyResponses];
 
 export type PostAuthGoogleData = {
-    body?: {
-        idToken: string;
-        totp?: string;
-    };
+    body?: GoogleSignIn;
     path?: never;
     query?: never;
     url: '/v1/auth/google';
@@ -3615,11 +4674,7 @@ export type PostAuthEmailRequestResponses = {
 export type PostAuthEmailRequestResponse = PostAuthEmailRequestResponses[keyof PostAuthEmailRequestResponses];
 
 export type PostAuthEmailVerifyData = {
-    body?: {
-        email: string;
-        code: string;
-        totp?: string;
-    };
+    body?: VerifyEmail;
     path?: never;
     query?: never;
     url: '/v1/auth/email/verify';
@@ -3673,11 +4728,7 @@ export type PostAuthPasswordLoginResponses = {
 export type PostAuthPasswordLoginResponse = PostAuthPasswordLoginResponses[keyof PostAuthPasswordLoginResponses];
 
 export type PostAuthPasswordRegisterData = {
-    body?: {
-        phone: string;
-        email: string;
-        password: string;
-    };
+    body?: PasswordRegister;
     path?: never;
     query?: never;
     url: '/v1/auth/password/register';
@@ -3757,11 +4808,7 @@ export type PostAuthLinkGoogleResponses = {
 export type PostAuthLinkGoogleResponse = PostAuthLinkGoogleResponses[keyof PostAuthLinkGoogleResponses];
 
 export type PostAuthLinkEmailData = {
-    body?: {
-        email: string;
-        code: string;
-        totp?: string;
-    };
+    body?: VerifyEmail;
     path?: never;
     query?: never;
     url: '/v1/auth/link/email';
@@ -3786,11 +4833,7 @@ export type PostAuthLinkEmailResponses = {
 export type PostAuthLinkEmailResponse = PostAuthLinkEmailResponses[keyof PostAuthLinkEmailResponses];
 
 export type PostAuthLinkPhoneData = {
-    body?: {
-        phone: string;
-        code: string;
-        totp?: string;
-    };
+    body?: VerifyPhone;
     path?: never;
     query?: never;
     url: '/v1/auth/link/phone';
@@ -8893,6 +9936,210 @@ export type GetDashboardResponses = {
 
 export type GetDashboardResponse = GetDashboardResponses[keyof GetDashboardResponses];
 
+export type GetBillingMethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/billing/methods';
+};
+
+export type GetBillingMethodsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetBillingMethodsError = GetBillingMethodsErrors[keyof GetBillingMethodsErrors];
+
+export type GetBillingMethodsResponses = {
+    /**
+     * Success
+     */
+    200: BillingMethods;
+};
+
+export type GetBillingMethodsResponse = GetBillingMethodsResponses[keyof GetBillingMethodsResponses];
+
+export type PostBillingQuoteData = {
+    body?: QuoteRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/billing/quote';
+};
+
+export type PostBillingQuoteErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostBillingQuoteError = PostBillingQuoteErrors[keyof PostBillingQuoteErrors];
+
+export type PostBillingQuoteResponses = {
+    /**
+     * Success
+     */
+    200: Quote;
+};
+
+export type PostBillingQuoteResponse = PostBillingQuoteResponses[keyof PostBillingQuoteResponses];
+
+export type GetBillingOrdersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/billing/orders';
+};
+
+export type GetBillingOrdersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetBillingOrdersError = GetBillingOrdersErrors[keyof GetBillingOrdersErrors];
+
+export type GetBillingOrdersResponses = {
+    /**
+     * Success
+     */
+    200: SubscriptionOrders;
+};
+
+export type GetBillingOrdersResponse = GetBillingOrdersResponses[keyof GetBillingOrdersResponses];
+
+export type PostBillingOrdersData = {
+    body?: PlaceOrder;
+    path?: never;
+    query?: never;
+    url: '/v1/billing/orders';
+};
+
+export type PostBillingOrdersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostBillingOrdersError = PostBillingOrdersErrors[keyof PostBillingOrdersErrors];
+
+export type PostBillingOrdersResponses = {
+    /**
+     * Success
+     */
+    201: SubscriptionOrder;
+};
+
+export type PostBillingOrdersResponse = PostBillingOrdersResponses[keyof PostBillingOrdersResponses];
+
+export type PostBillingOrdersByIdCancelData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/billing/orders/{id}/cancel';
+};
+
+export type PostBillingOrdersByIdCancelErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostBillingOrdersByIdCancelError = PostBillingOrdersByIdCancelErrors[keyof PostBillingOrdersByIdCancelErrors];
+
+export type PostBillingOrdersByIdCancelResponses = {
+    /**
+     * Success
+     */
+    200: SubscriptionOrders;
+};
+
+export type PostBillingOrdersByIdCancelResponse = PostBillingOrdersByIdCancelResponses[keyof PostBillingOrdersByIdCancelResponses];
+
+export type PostBillingRedeemData = {
+    body?: RedeemCode;
+    path?: never;
+    query?: never;
+    url: '/v1/billing/redeem';
+};
+
+export type PostBillingRedeemErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostBillingRedeemError = PostBillingRedeemErrors[keyof PostBillingRedeemErrors];
+
+export type PostBillingRedeemResponses = {
+    /**
+     * Success
+     */
+    200: Subscription;
+};
+
+export type PostBillingRedeemResponse = PostBillingRedeemResponses[keyof PostBillingRedeemResponses];
+
+export type GetBillingOfferData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/billing/offer';
+};
+
+export type GetBillingOfferErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetBillingOfferError = GetBillingOfferErrors[keyof GetBillingOfferErrors];
+
+export type GetBillingOfferResponses = {
+    /**
+     * Success
+     */
+    200: AvailableOffer;
+};
+
+export type GetBillingOfferResponse = GetBillingOfferResponses[keyof GetBillingOfferResponses];
+
+export type PostBillingOfferByIdClaimData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/billing/offer/{id}/claim';
+};
+
+export type PostBillingOfferByIdClaimErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostBillingOfferByIdClaimError = PostBillingOfferByIdClaimErrors[keyof PostBillingOfferByIdClaimErrors];
+
+export type PostBillingOfferByIdClaimResponses = {
+    /**
+     * Success
+     */
+    200: Subscription;
+};
+
+export type PostBillingOfferByIdClaimResponse = PostBillingOfferByIdClaimResponses[keyof PostBillingOfferByIdClaimResponses];
+
 export type GetPublicLaunchData = {
     body?: never;
     path?: never;
@@ -9023,6 +10270,894 @@ export type PostWaitlistResponses = {
 
 export type PostWaitlistResponse = PostWaitlistResponses[keyof PostWaitlistResponses];
 
+export type GetAdminPlansData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/plans';
+};
+
+export type GetAdminPlansErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminPlansError = GetAdminPlansErrors[keyof GetAdminPlansErrors];
+
+export type GetAdminPlansResponses = {
+    /**
+     * Success
+     */
+    200: AdminPlans;
+};
+
+export type GetAdminPlansResponse = GetAdminPlansResponses[keyof GetAdminPlansResponses];
+
+export type PostAdminPlansData = {
+    body?: CreateSubscriptionPlan;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/plans';
+};
+
+export type PostAdminPlansErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminPlansError = PostAdminPlansErrors[keyof PostAdminPlansErrors];
+
+export type PostAdminPlansResponses = {
+    /**
+     * Success
+     */
+    201: AdminPlans;
+};
+
+export type PostAdminPlansResponse = PostAdminPlansResponses[keyof PostAdminPlansResponses];
+
+export type DeleteAdminPlansByCodeData = {
+    body?: never;
+    path: {
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        code: string;
+    };
+    query?: never;
+    url: '/v1/admin/plans/{code}';
+};
+
+export type DeleteAdminPlansByCodeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAdminPlansByCodeError = DeleteAdminPlansByCodeErrors[keyof DeleteAdminPlansByCodeErrors];
+
+export type DeleteAdminPlansByCodeResponses = {
+    /**
+     * Success
+     */
+    200: PlanRemoved;
+};
+
+export type DeleteAdminPlansByCodeResponse = DeleteAdminPlansByCodeResponses[keyof DeleteAdminPlansByCodeResponses];
+
+export type PatchAdminPlansByCodeData = {
+    body?: UpdateSubscriptionPlan;
+    path: {
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        code: string;
+    };
+    query?: never;
+    url: '/v1/admin/plans/{code}';
+};
+
+export type PatchAdminPlansByCodeErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchAdminPlansByCodeError = PatchAdminPlansByCodeErrors[keyof PatchAdminPlansByCodeErrors];
+
+export type PatchAdminPlansByCodeResponses = {
+    /**
+     * Success
+     */
+    200: AdminPlans;
+};
+
+export type PatchAdminPlansByCodeResponse = PatchAdminPlansByCodeResponses[keyof PatchAdminPlansByCodeResponses];
+
+export type GetAdminPaymentMethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/payment-methods';
+};
+
+export type GetAdminPaymentMethodsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminPaymentMethodsError = GetAdminPaymentMethodsErrors[keyof GetAdminPaymentMethodsErrors];
+
+export type GetAdminPaymentMethodsResponses = {
+    /**
+     * Success
+     */
+    200: AdminBillingMethods;
+};
+
+export type GetAdminPaymentMethodsResponse = GetAdminPaymentMethodsResponses[keyof GetAdminPaymentMethodsResponses];
+
+export type PutAdminPaymentMethodsData = {
+    body?: SaveBillingMethods;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/payment-methods';
+};
+
+export type PutAdminPaymentMethodsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PutAdminPaymentMethodsError = PutAdminPaymentMethodsErrors[keyof PutAdminPaymentMethodsErrors];
+
+export type PutAdminPaymentMethodsResponses = {
+    /**
+     * Success
+     */
+    200: AdminBillingMethods;
+};
+
+export type PutAdminPaymentMethodsResponse = PutAdminPaymentMethodsResponses[keyof PutAdminPaymentMethodsResponses];
+
+export type GetAdminOrdersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELED' | 'REFUNDED';
+        search?: string;
+        from?: string;
+        to?: string;
+    };
+    url: '/v1/admin/orders';
+};
+
+export type GetAdminOrdersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminOrdersError = GetAdminOrdersErrors[keyof GetAdminOrdersErrors];
+
+export type GetAdminOrdersResponses = {
+    /**
+     * Success
+     */
+    200: AdminOrders;
+};
+
+export type GetAdminOrdersResponse = GetAdminOrdersResponses[keyof GetAdminOrdersResponses];
+
+export type PostAdminOrdersData = {
+    body?: CustomCharge;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/orders';
+};
+
+export type PostAdminOrdersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminOrdersError = PostAdminOrdersErrors[keyof PostAdminOrdersErrors];
+
+export type PostAdminOrdersResponses = {
+    /**
+     * Success
+     */
+    201: AdminOrder;
+};
+
+export type PostAdminOrdersResponse = PostAdminOrdersResponses[keyof PostAdminOrdersResponses];
+
+export type PostAdminOrdersByIdApproveData = {
+    body?: ApproveOrder;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/orders/{id}/approve';
+};
+
+export type PostAdminOrdersByIdApproveErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminOrdersByIdApproveError = PostAdminOrdersByIdApproveErrors[keyof PostAdminOrdersByIdApproveErrors];
+
+export type PostAdminOrdersByIdApproveResponses = {
+    /**
+     * Success
+     */
+    200: AdminOrder;
+};
+
+export type PostAdminOrdersByIdApproveResponse = PostAdminOrdersByIdApproveResponses[keyof PostAdminOrdersByIdApproveResponses];
+
+export type PostAdminOrdersByIdRejectData = {
+    body?: RejectOrder;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/orders/{id}/reject';
+};
+
+export type PostAdminOrdersByIdRejectErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminOrdersByIdRejectError = PostAdminOrdersByIdRejectErrors[keyof PostAdminOrdersByIdRejectErrors];
+
+export type PostAdminOrdersByIdRejectResponses = {
+    /**
+     * Success
+     */
+    200: AdminOrder;
+};
+
+export type PostAdminOrdersByIdRejectResponse = PostAdminOrdersByIdRejectResponses[keyof PostAdminOrdersByIdRejectResponses];
+
+export type PostAdminOrdersByIdRefundData = {
+    body?: RefundOrder;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/orders/{id}/refund';
+};
+
+export type PostAdminOrdersByIdRefundErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminOrdersByIdRefundError = PostAdminOrdersByIdRefundErrors[keyof PostAdminOrdersByIdRefundErrors];
+
+export type PostAdminOrdersByIdRefundResponses = {
+    /**
+     * Success
+     */
+    200: AdminOrder;
+};
+
+export type PostAdminOrdersByIdRefundResponse = PostAdminOrdersByIdRefundResponses[keyof PostAdminOrdersByIdRefundResponses];
+
+export type GetAdminPromoCodesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/promo-codes';
+};
+
+export type GetAdminPromoCodesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminPromoCodesError = GetAdminPromoCodesErrors[keyof GetAdminPromoCodesErrors];
+
+export type GetAdminPromoCodesResponses = {
+    /**
+     * Success
+     */
+    200: PromoCodes;
+};
+
+export type GetAdminPromoCodesResponse = GetAdminPromoCodesResponses[keyof GetAdminPromoCodesResponses];
+
+export type PostAdminPromoCodesData = {
+    body?: CreatePromoCode;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/promo-codes';
+};
+
+export type PostAdminPromoCodesErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminPromoCodesError = PostAdminPromoCodesErrors[keyof PostAdminPromoCodesErrors];
+
+export type PostAdminPromoCodesResponses = {
+    /**
+     * Success
+     */
+    201: PromoCodes;
+};
+
+export type PostAdminPromoCodesResponse = PostAdminPromoCodesResponses[keyof PostAdminPromoCodesResponses];
+
+export type DeleteAdminPromoCodesByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/promo-codes/{id}';
+};
+
+export type DeleteAdminPromoCodesByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAdminPromoCodesByIdError = DeleteAdminPromoCodesByIdErrors[keyof DeleteAdminPromoCodesByIdErrors];
+
+export type DeleteAdminPromoCodesByIdResponses = {
+    /**
+     * Success
+     */
+    200: PromoCodes;
+};
+
+export type DeleteAdminPromoCodesByIdResponse = DeleteAdminPromoCodesByIdResponses[keyof DeleteAdminPromoCodesByIdResponses];
+
+export type PatchAdminPromoCodesByIdData = {
+    body?: UpdatePromoCode;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/promo-codes/{id}';
+};
+
+export type PatchAdminPromoCodesByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchAdminPromoCodesByIdError = PatchAdminPromoCodesByIdErrors[keyof PatchAdminPromoCodesByIdErrors];
+
+export type PatchAdminPromoCodesByIdResponses = {
+    /**
+     * Success
+     */
+    200: PromoCodes;
+};
+
+export type PatchAdminPromoCodesByIdResponse = PatchAdminPromoCodesByIdResponses[keyof PatchAdminPromoCodesByIdResponses];
+
+export type GetAdminOffersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/offers';
+};
+
+export type GetAdminOffersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminOffersError = GetAdminOffersErrors[keyof GetAdminOffersErrors];
+
+export type GetAdminOffersResponses = {
+    /**
+     * Success
+     */
+    200: Offers;
+};
+
+export type GetAdminOffersResponse = GetAdminOffersResponses[keyof GetAdminOffersResponses];
+
+export type PostAdminOffersData = {
+    body?: CreateOffer;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/offers';
+};
+
+export type PostAdminOffersErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminOffersError = PostAdminOffersErrors[keyof PostAdminOffersErrors];
+
+export type PostAdminOffersResponses = {
+    /**
+     * Success
+     */
+    201: Offers;
+};
+
+export type PostAdminOffersResponse = PostAdminOffersResponses[keyof PostAdminOffersResponses];
+
+export type DeleteAdminOffersByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/offers/{id}';
+};
+
+export type DeleteAdminOffersByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAdminOffersByIdError = DeleteAdminOffersByIdErrors[keyof DeleteAdminOffersByIdErrors];
+
+export type DeleteAdminOffersByIdResponses = {
+    /**
+     * Success
+     */
+    200: Offers;
+};
+
+export type DeleteAdminOffersByIdResponse = DeleteAdminOffersByIdResponses[keyof DeleteAdminOffersByIdResponses];
+
+export type PatchAdminOffersByIdData = {
+    body?: UpdateOffer;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/offers/{id}';
+};
+
+export type PatchAdminOffersByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchAdminOffersByIdError = PatchAdminOffersByIdErrors[keyof PatchAdminOffersByIdErrors];
+
+export type PatchAdminOffersByIdResponses = {
+    /**
+     * Success
+     */
+    200: Offers;
+};
+
+export type PatchAdminOffersByIdResponse = PatchAdminOffersByIdResponses[keyof PatchAdminOffersByIdResponses];
+
+export type GetAdminLedgerData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        kind?: 'EXPENSE' | 'AD_SPEND' | 'DISTRIBUTION';
+        from?: string;
+        to?: string;
+    };
+    url: '/v1/admin/ledger';
+};
+
+export type GetAdminLedgerErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminLedgerError = GetAdminLedgerErrors[keyof GetAdminLedgerErrors];
+
+export type GetAdminLedgerResponses = {
+    /**
+     * Success
+     */
+    200: LedgerList;
+};
+
+export type GetAdminLedgerResponse = GetAdminLedgerResponses[keyof GetAdminLedgerResponses];
+
+export type PostAdminLedgerData = {
+    body?: CreateLedgerEntry;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/ledger';
+};
+
+export type PostAdminLedgerErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminLedgerError = PostAdminLedgerErrors[keyof PostAdminLedgerErrors];
+
+export type PostAdminLedgerResponses = {
+    /**
+     * Success
+     */
+    201: LedgerEntry;
+};
+
+export type PostAdminLedgerResponse = PostAdminLedgerResponses[keyof PostAdminLedgerResponses];
+
+export type DeleteAdminLedgerByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/ledger/{id}';
+};
+
+export type DeleteAdminLedgerByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAdminLedgerByIdError = DeleteAdminLedgerByIdErrors[keyof DeleteAdminLedgerByIdErrors];
+
+export type DeleteAdminLedgerByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteAdminLedgerByIdResponse = DeleteAdminLedgerByIdResponses[keyof DeleteAdminLedgerByIdResponses];
+
+export type PatchAdminLedgerByIdData = {
+    body?: UpdateLedgerEntry;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/ledger/{id}';
+};
+
+export type PatchAdminLedgerByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchAdminLedgerByIdError = PatchAdminLedgerByIdErrors[keyof PatchAdminLedgerByIdErrors];
+
+export type PatchAdminLedgerByIdResponses = {
+    /**
+     * Success
+     */
+    200: LedgerEntry;
+};
+
+export type PatchAdminLedgerByIdResponse = PatchAdminLedgerByIdResponses[keyof PatchAdminLedgerByIdResponses];
+
+export type GetAdminFinanceData = {
+    body?: never;
+    path?: never;
+    query: {
+        from: string;
+        to: string;
+    };
+    url: '/v1/admin/finance';
+};
+
+export type GetAdminFinanceErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminFinanceError = GetAdminFinanceErrors[keyof GetAdminFinanceErrors];
+
+export type GetAdminFinanceResponses = {
+    /**
+     * Success
+     */
+    200: FinanceReport;
+};
+
+export type GetAdminFinanceResponse = GetAdminFinanceResponses[keyof GetAdminFinanceResponses];
+
+export type GetAdminMarketingData = {
+    body?: never;
+    path?: never;
+    query: {
+        from: string;
+        to: string;
+        groupBy?: 'source' | 'campaign';
+    };
+    url: '/v1/admin/marketing';
+};
+
+export type GetAdminMarketingErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminMarketingError = GetAdminMarketingErrors[keyof GetAdminMarketingErrors];
+
+export type GetAdminMarketingResponses = {
+    /**
+     * Success
+     */
+    200: MarketingReport;
+};
+
+export type GetAdminMarketingResponse = GetAdminMarketingResponses[keyof GetAdminMarketingResponses];
+
+export type GetAdminAnalyticsData = {
+    body?: never;
+    path?: never;
+    query: {
+        from: string;
+        to: string;
+    };
+    url: '/v1/admin/analytics';
+};
+
+export type GetAdminAnalyticsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminAnalyticsError = GetAdminAnalyticsErrors[keyof GetAdminAnalyticsErrors];
+
+export type GetAdminAnalyticsResponses = {
+    /**
+     * Success
+     */
+    200: AnalyticsReport;
+};
+
+export type GetAdminAnalyticsResponse = GetAdminAnalyticsResponses[keyof GetAdminAnalyticsResponses];
+
+export type GetAdminBlocksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        kind?: 'PHONE' | 'EMAIL' | 'IP';
+        search?: string;
+    };
+    url: '/v1/admin/blocks';
+};
+
+export type GetAdminBlocksErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminBlocksError = GetAdminBlocksErrors[keyof GetAdminBlocksErrors];
+
+export type GetAdminBlocksResponses = {
+    /**
+     * Success
+     */
+    200: BlockList;
+};
+
+export type GetAdminBlocksResponse = GetAdminBlocksResponses[keyof GetAdminBlocksResponses];
+
+export type PostAdminBlocksData = {
+    body?: CreateBlock;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/blocks';
+};
+
+export type PostAdminBlocksErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminBlocksError = PostAdminBlocksErrors[keyof PostAdminBlocksErrors];
+
+export type PostAdminBlocksResponses = {
+    /**
+     * Success
+     */
+    201: CreateBlockResponse;
+};
+
+export type PostAdminBlocksResponse = PostAdminBlocksResponses[keyof PostAdminBlocksResponses];
+
+export type DeleteAdminBlocksByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/blocks/{id}';
+};
+
+export type DeleteAdminBlocksByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAdminBlocksByIdError = DeleteAdminBlocksByIdErrors[keyof DeleteAdminBlocksByIdErrors];
+
+export type DeleteAdminBlocksByIdResponses = {
+    /**
+     * Success
+     */
+    200: UnblockResponse;
+};
+
+export type DeleteAdminBlocksByIdResponse = DeleteAdminBlocksByIdResponses[keyof DeleteAdminBlocksByIdResponses];
+
+export type PostAdminUsersByIdBlockData = {
+    body?: BlockUser;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/users/{id}/block';
+};
+
+export type PostAdminUsersByIdBlockErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminUsersByIdBlockError = PostAdminUsersByIdBlockErrors[keyof PostAdminUsersByIdBlockErrors];
+
+export type PostAdminUsersByIdBlockResponses = {
+    /**
+     * Success
+     */
+    201: BlockUserResponse;
+};
+
+export type PostAdminUsersByIdBlockResponse = PostAdminUsersByIdBlockResponses[keyof PostAdminUsersByIdBlockResponses];
+
+export type PostAdminBroadcastsPreviewData = {
+    body?: BroadcastPreviewInput;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/broadcasts/preview';
+};
+
+export type PostAdminBroadcastsPreviewErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminBroadcastsPreviewError = PostAdminBroadcastsPreviewErrors[keyof PostAdminBroadcastsPreviewErrors];
+
+export type PostAdminBroadcastsPreviewResponses = {
+    /**
+     * Success
+     */
+    200: BroadcastPreview;
+};
+
+export type PostAdminBroadcastsPreviewResponse = PostAdminBroadcastsPreviewResponses[keyof PostAdminBroadcastsPreviewResponses];
+
+export type GetAdminBroadcastsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+    };
+    url: '/v1/admin/broadcasts';
+};
+
+export type GetAdminBroadcastsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminBroadcastsError = GetAdminBroadcastsErrors[keyof GetAdminBroadcastsErrors];
+
+export type GetAdminBroadcastsResponses = {
+    /**
+     * Success
+     */
+    200: BroadcastList;
+};
+
+export type GetAdminBroadcastsResponse = GetAdminBroadcastsResponses[keyof GetAdminBroadcastsResponses];
+
+export type PostAdminBroadcastsData = {
+    body?: CreateBroadcast;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/broadcasts';
+};
+
+export type PostAdminBroadcastsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostAdminBroadcastsError = PostAdminBroadcastsErrors[keyof PostAdminBroadcastsErrors];
+
+export type PostAdminBroadcastsResponses = {
+    /**
+     * Success
+     */
+    200: Broadcast;
+};
+
+export type PostAdminBroadcastsResponse = PostAdminBroadcastsResponses[keyof PostAdminBroadcastsResponses];
+
 export type GetAdminOverviewData = {
     body?: never;
     path?: never;
@@ -9056,7 +11191,14 @@ export type GetAdminUsersData = {
         pageSize?: number;
         search?: string;
         status?: 'ACTIVE' | 'SUSPENDED';
-        plan?: 'FREE' | 'PREMIUM' | 'FAMILY';
+        /**
+         * FREE and PREMIUM are built in; the admin adds the rest
+         */
+        plan?: string;
+        governorate?: 'cairo' | 'giza' | 'alexandria' | 'qalyubia' | 'dakahlia' | 'sharqia' | 'gharbia' | 'monufia' | 'beheira' | 'kafr_el_sheikh' | 'damietta' | 'port_said' | 'ismailia' | 'suez' | 'fayoum' | 'beni_suef' | 'minya' | 'asyut' | 'sohag' | 'qena' | 'luxor' | 'aswan' | 'red_sea' | 'new_valley' | 'matrouh' | 'north_sinai' | 'south_sinai';
+        source?: string;
+        from?: string;
+        to?: string;
     };
     url: '/v1/admin/users';
 };
@@ -9135,6 +11277,33 @@ export type PatchAdminUsersByIdResponses = {
 };
 
 export type PatchAdminUsersByIdResponse = PatchAdminUsersByIdResponses[keyof PatchAdminUsersByIdResponses];
+
+export type GetAdminUsersByIdFinanceData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/users/{id}/finance';
+};
+
+export type GetAdminUsersByIdFinanceErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetAdminUsersByIdFinanceError = GetAdminUsersByIdFinanceErrors[keyof GetAdminUsersByIdFinanceErrors];
+
+export type GetAdminUsersByIdFinanceResponses = {
+    /**
+     * Success
+     */
+    200: AdminUserFinance;
+};
+
+export type GetAdminUsersByIdFinanceResponse = GetAdminUsersByIdFinanceResponses[keyof GetAdminUsersByIdFinanceResponses];
 
 export type PostAdminUsersByIdSubscriptionData = {
     body?: GrantSubscription;
@@ -9319,39 +11488,6 @@ export type PatchAdminInvestmentTypesByIdResponses = {
 };
 
 export type PatchAdminInvestmentTypesByIdResponse = PatchAdminInvestmentTypesByIdResponses[keyof PatchAdminInvestmentTypesByIdResponses];
-
-export type PatchAdminPlansByCodeData = {
-    body?: {
-        monthlyPrice?: number;
-        yearlyPrice?: number;
-        limits?: PlanLimits;
-    };
-    path: {
-        code: 'FREE' | 'PREMIUM' | 'FAMILY';
-    };
-    query?: never;
-    url: '/v1/admin/plans/{code}';
-};
-
-export type PatchAdminPlansByCodeErrors = {
-    /**
-     * Error
-     */
-    default: ErrorResponse;
-};
-
-export type PatchAdminPlansByCodeError = PatchAdminPlansByCodeErrors[keyof PatchAdminPlansByCodeErrors];
-
-export type PatchAdminPlansByCodeResponses = {
-    /**
-     * Success
-     */
-    200: {
-        plans: Array<Plan>;
-    };
-};
-
-export type PatchAdminPlansByCodeResponse = PatchAdminPlansByCodeResponses[keyof PatchAdminPlansByCodeResponses];
 
 export type GetAdminWaitlistData = {
     body?: never;

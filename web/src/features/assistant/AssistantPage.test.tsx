@@ -43,7 +43,9 @@ const action: AssistantAction = {
 function renderPage() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter><AssistantPage /></MemoryRouter>
+      <MemoryRouter>
+        <AssistantPage />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -125,16 +127,22 @@ describe('Ask Naseh', () => {
 
   it('shows the sent bubble before the reply and offers Premium for a plan limit', async () => {
     let rejectAsk: (error: Error) => void = () => {};
-    vi.mocked(assistantApi.ask).mockImplementation(() => new Promise((_resolve, reject) => {
-      rejectAsk = reject;
-    }));
+    vi.mocked(assistantApi.ask).mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectAsk = reject;
+        }),
+    );
     renderPage();
     await sendQuestion('سؤال بريميوم');
     expect(await within(screen.getByRole('log')).findByText('سؤال بريميوم')).toBeVisible();
     expect(screen.queryByText('اسأل ناصح متاح مع بريميوم.')).not.toBeInTheDocument();
     rejectAsk(new ApiError(402, 'PLAN_LIMIT_REACHED', 'limit'));
     expect(await screen.findByText('اسأل ناصح متاح مع بريميوم.')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'شوف بريميوم' })).toHaveAttribute('href', '/subscription');
+    expect(screen.getByRole('link', { name: 'شوف بريميوم' })).toHaveAttribute(
+      'href',
+      '/subscription',
+    );
     expect(within(screen.getByRole('log')).getByText('سؤال بريميوم')).toBeVisible();
   });
 

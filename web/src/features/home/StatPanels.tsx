@@ -26,9 +26,9 @@ export function StatPanels({
   );
   const negative = net.total < 0;
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
       <Card
-        className="col-span-2 flex min-w-0 flex-col items-start gap-2 p-[18px]"
+        className="col-span-2 flex min-w-0 flex-col items-start gap-2 p-[18px] md:col-span-1"
         data-testid="net-panel"
       >
         <p
@@ -61,7 +61,7 @@ export function StatPanels({
         rising="bad"
       />
       {showChart && !hidden && daily.length > 0 && (
-        <Card className="col-span-2 flex min-w-0 flex-col gap-3 p-[18px]">
+        <Card className="col-span-full flex min-w-0 flex-col gap-3 p-[18px]">
           <h2 className="text-h3">{tr('الدخل والصرف يوم بيوم')}</h2>
           <div className="flex gap-4 text-caption-medium">
             <Legend color="text-brand-600" icon={<ArrowDownLeft aria-hidden className="size-4" />}>

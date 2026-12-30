@@ -53,7 +53,7 @@ export function FilterBar({ filters, onChange, showMore, autoFocus, menu }: Filt
         }}
       />
       <div
-        className="flex items-center gap-2.5 max-lg:flex-wrap"
+        className="flex min-w-0 flex-wrap items-center gap-2.5"
         role="group"
         aria-label={translateCopy('نوع العملية')}
       >

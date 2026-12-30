@@ -114,46 +114,75 @@ export function DailyFlowChart({
             />
           ))}
         </svg>
-        {active !== null && <span
-          aria-hidden
-          className="absolute inset-y-0 w-px -translate-x-1/2 bg-ink-400/60"
-          style={{ left: `${left}%` }}
-        />}
         {active !== null && (
-          [
-            ['income', INCOME_COLOR],
-            ['spending', SPENDING_COLOR],
-          ] as const
-        ).map(([key, color]) => (
           <span
-            key={key}
             aria-hidden
-            className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg-surface"
-            style={{
-              left: `${left}%`,
-              top: `${(yAt(day[key]) / HEIGHT) * 100}%`,
-              backgroundColor: color,
-            }}
+            className="absolute inset-y-0 w-px -translate-x-1/2 bg-ink-400/60"
+            style={{ left: `${left}%` }}
           />
-        ))}
-        {active !== null && <div
-          aria-live="polite"
-          data-testid="daily-flow-readout"
-          dir={dir}
-          className="pointer-events-none absolute z-10 w-[min(220px,calc(100%-16px))] rounded-md border border-line-default bg-bg-surface/95 p-3 shadow-float backdrop-blur-sm"
-          style={{
-            left: `clamp(110px, ${left}%, calc(100% - 110px))`,
-            top: `clamp(4px, calc(${(yAt(day.income) / HEIGHT) * 100}% + 8px), calc(100% - 106px))`,
-            transform: 'translateX(-50%)',
-          }}
-        >
-          <p className="mb-1 text-caption-medium text-ink-800">{dates.keyLong(day.date)}</p>
-          <dl className="grid gap-1 text-caption">
-            <Figure label={t('الدخل')} icon={<ArrowDownLeft aria-hidden className="size-4" />} tone="text-brand-600"><Money value={day.dayIncome} currency={currency} className="text-brand-600" /></Figure>
-            <Figure label={t('الصرف')} icon={<ArrowUpRight aria-hidden className="size-4" />} tone="text-danger-600"><Money value={day.daySpending} currency={currency} className="text-danger-600" /></Figure>
-            <Figure label={t('الصافي')} icon={day.dayNet < 0 ? <TrendingDown aria-hidden className="size-4" /> : <TrendingUp aria-hidden className="size-4" />} tone={day.dayNet < 0 ? 'text-danger-600' : 'text-brand-600'}><Money value={day.dayNet} signed currency={currency} /></Figure>
-          </dl>
-        </div>}
+        )}
+        {active !== null &&
+          (
+            [
+              ['income', INCOME_COLOR],
+              ['spending', SPENDING_COLOR],
+            ] as const
+          ).map(([key, color]) => (
+            <span
+              key={key}
+              aria-hidden
+              className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg-surface"
+              style={{
+                left: `${left}%`,
+                top: `${(yAt(day[key]) / HEIGHT) * 100}%`,
+                backgroundColor: color,
+              }}
+            />
+          ))}
+        {active !== null && (
+          <div
+            aria-live="polite"
+            data-testid="daily-flow-readout"
+            dir={dir}
+            className="pointer-events-none absolute z-10 w-[min(220px,calc(100%-16px))] rounded-md border border-line-default bg-bg-surface/95 p-3 shadow-float backdrop-blur-sm"
+            style={{
+              left: `clamp(110px, ${left}%, calc(100% - 110px))`,
+              top: `clamp(4px, calc(${(yAt(day.income) / HEIGHT) * 100}% + 8px), calc(100% - 106px))`,
+              transform: 'translateX(-50%)',
+            }}
+          >
+            <p className="mb-1 text-caption-medium text-ink-800">{dates.keyLong(day.date)}</p>
+            <dl className="grid gap-1 text-caption">
+              <Figure
+                label={t('الدخل')}
+                icon={<ArrowDownLeft aria-hidden className="size-4" />}
+                tone="text-brand-600"
+              >
+                <Money value={day.dayIncome} currency={currency} className="text-brand-600" />
+              </Figure>
+              <Figure
+                label={t('الصرف')}
+                icon={<ArrowUpRight aria-hidden className="size-4" />}
+                tone="text-danger-600"
+              >
+                <Money value={day.daySpending} currency={currency} className="text-danger-600" />
+              </Figure>
+              <Figure
+                label={t('الصافي')}
+                icon={
+                  day.dayNet < 0 ? (
+                    <TrendingDown aria-hidden className="size-4" />
+                  ) : (
+                    <TrendingUp aria-hidden className="size-4" />
+                  )
+                }
+                tone={day.dayNet < 0 ? 'text-danger-600' : 'text-brand-600'}
+              >
+                <Money value={day.dayNet} signed currency={currency} />
+              </Figure>
+            </dl>
+          </div>
+        )}
       </div>
       <div dir="ltr" className="flex justify-between text-micro text-ink-600">
         <span>{dates.key(daily[0]?.date ?? day.date)}</span>

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/cn';
-import { formatAmount } from '@/lib/format';
+import { Money } from '@/features/finance/Money';
 import { cairoDateKey } from '@/lib/date-key';
 import type { FinancialPlan } from '@/lib/api/client';
 import type { Timeline } from './plan-text';
@@ -99,16 +99,11 @@ export function TimelineCard({ plan }: { plan: FinancialPlan }) {
                   ? tr('دخل متوقع لسه ما اتقبضش')
                   : (item.title ?? tr(DEFAULT_TITLE[item.type]))}
               </span>
-              <span
-                dir="ltr"
-                className={cn(
-                  'tabular self-start text-caption-medium',
-                  item.amount > 0 ? 'text-brand-600' : 'text-ink-600',
-                )}
-              >
-                {item.amount > 0 ? '+ ' : item.amount < 0 ? '− ' : ''}
-                {formatAmount(Math.abs(item.amount))} {tr('ج.م')}
-              </span>
+              <Money
+                value={item.amount}
+                signed
+                className={cn('self-start', item.amount < 0 && 'text-ink-600')}
+              />
             </li>
           );
         })}

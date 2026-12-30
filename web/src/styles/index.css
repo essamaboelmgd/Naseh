@@ -104,7 +104,7 @@ html[data-theme='dark'] [role='radiogroup'] button[aria-checked='false'] {
 }
 
 html[data-theme='dark'] button:disabled {
-  opacity: .75;
+  opacity: 0.75;
 }
 
 @layer base {
@@ -137,7 +137,7 @@ html[data-theme='dark'] button:disabled {
 
 /* Keep the brand gradient readable with white text in both themes. */
 @utility bg-hero {
-  background-image: linear-gradient(149deg, #076f49 0%, #075638 71%);
+  background-image: linear-gradient(149deg, #08854f 0%, #067a47 71%);
 }
 
 /* On phones the recording sheet's fields are rows of one soft list, label beside value. */

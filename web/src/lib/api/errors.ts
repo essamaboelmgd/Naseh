@@ -132,6 +132,13 @@ const REASONS: Record<string, () => string> = {
       'الرقم أو الإيميل ده عليه حساب قبل كده. ادخل بكلمة المرور.',
       'This number or email already has an account. Sign in with your password.',
     ),
+  PROMO_USED: () =>
+    say(
+      'فيه ناس استخدمت الكود، فقيمته ثابتة. تقدر تقفله وتعمل واحد جديد.',
+      'People already used this code, so its value is fixed. Turn it off and make a new one.',
+    ),
+  OFFER_USED: () =>
+    say('فيه ناس أخدت العرض. اقفله بدل ما تمسحه.', 'People took this offer. Turn it off instead.'),
   EMAIL_NOT_CONFIRMED: () =>
     say(
       'الإيميل ده على حساب بكلمة مرور. ادخل بيها الأول، وبعدين اربط جوجل أو الإيميل من الإعدادات.',
@@ -145,7 +152,7 @@ const MESSAGES: Record<string, () => string> = {
   CONFLICT: () => say('مينفعش تعمل كده دلوقتي.', 'This cannot be done right now.'),
   PLAN_LIMIT_REACHED: () =>
     say(
-      'خطتك الحالية مش بتسمح بده. جرّب بريميوم.',
+      'باقتك الحالية مش بتسمح بده. جرّب بريميوم.',
       'Your current plan does not include this. Try Premium.',
     ),
   NETWORK: () =>
@@ -164,6 +171,16 @@ const MESSAGES: Record<string, () => string> = {
     say(
       'الحساب ده موقوف. كلّمنا لو فيه حاجة غلط.',
       'This account is suspended. Contact us if you think this is a mistake.',
+    ),
+  BLOCKED: () =>
+    say(
+      'الدخول من هنا مقفول. لو ده غلط، كلّمنا.',
+      'Sign-in is blocked here. If this is a mistake, contact us.',
+    ),
+  COMING_SOON: () =>
+    say(
+      'الأسهم لسه قريبًا، بندوّر على مصدر أسعار نثق فيه.',
+      'Stocks are coming soon, once we have a price source we trust.',
     ),
   VALIDATION_FAILED: () => say('راجع البيانات اللي كتبتها.', 'Check the details you entered.'),
   TRIAL_UNAVAILABLE: () =>

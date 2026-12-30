@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { useNavigate } from 'react-router';
 import { Bell, CalendarDays, ChartNoAxesCombined, TriangleAlert } from 'lucide-react';
 
 export interface Notice {
@@ -7,6 +8,8 @@ export interface Notice {
   body: string;
   kind: 'BUDGET' | 'PRICE' | 'REMINDER' | 'GENERAL';
   read: boolean;
+  /** A page of ours the notice is about. */
+  link?: string | null;
   createdAt: string;
 }
 
@@ -24,6 +27,7 @@ export function NotificationRows({
   items: Notice[];
   onRead: (id: string) => void;
 }) {
+  const navigate = useNavigate();
   const { t: tr, dates } = useTranslation();
   return (
     <div className="flex flex-col">
@@ -33,7 +37,10 @@ export function NotificationRows({
           <button
             key={item.id}
             type="button"
-            onClick={() => onRead(item.id)}
+            onClick={() => {
+              onRead(item.id);
+              if (item.link) void navigate(item.link);
+            }}
             className={`flex w-full items-start gap-3 rounded-sm px-2.5 py-3 text-start ${item.read ? '' : 'bg-bg-soft'}`}
           >
             <span className={`grid size-10 shrink-0 place-items-center rounded-sm ${tone}`}>

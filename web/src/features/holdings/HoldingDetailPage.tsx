@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Badge } from '@/components/ui/Badge';
+import { currencyLabel, formatSigned } from '@/features/finance/labels';
 import { Money } from '@/features/finance/Money';
 import { MutationError } from '@/features/finance/MutationError';
 import { messageFor, type Holding, type HoldingTrade } from '@/lib/api/client';
@@ -75,11 +76,12 @@ function Facts({ holding }: { holding: Holding }) {
       )}
       {holding.realizedProfit !== 0 && (
         <Fact
-          label={tr('ربح اتحقق بالبيع')}
-          value={say(
-            `${formatAmount(holding.realizedProfit)} ج.م`,
-            `${formatAmount(holding.realizedProfit)} EGP`,
-          )}
+          label={
+            holding.realizedProfit < 0
+              ? say('خسارة اتحققت بالبيع', 'Loss from sales')
+              : tr('ربح اتحقق بالبيع')
+          }
+          value={`${formatAmount(Math.abs(holding.realizedProfit))} ${currencyLabel('EGP')}`}
         />
       )}
       {terms && (
@@ -123,17 +125,13 @@ function TradeRow({ trade, holding }: { trade: HoldingTrade; holding: Holding })
       </div>
       <div className="flex flex-col items-start gap-1">
         <span className="tabular text-body-strong whitespace-nowrap">
-          {say(
-            `${buy ? '−' : '+'} ${formatAmount(trade.amount)} ج.م`,
-            `${buy ? '−' : '+'} ${formatAmount(trade.amount)} EGP`,
-          )}
+          <bdi dir="ltr">{formatSigned(buy ? -trade.amount : trade.amount)}</bdi>{' '}
+          {currencyLabel('EGP')}
         </span>
         {trade.realizedProfit !== null && (
           <span className="text-caption text-ink-600">
-            {say(
-              `ربح ${formatAmount(trade.realizedProfit)}`,
-              `Profit ${formatAmount(trade.realizedProfit)}`,
-            )}
+            {trade.realizedProfit < 0 ? say('خسارة', 'Loss') : say('ربح', 'Profit')}{' '}
+            {formatAmount(Math.abs(trade.realizedProfit))}
           </span>
         )}
       </div>
@@ -211,16 +209,15 @@ export function HoldingDetailPage() {
               {holding.closed && <Badge tone="warning">{tr('مقفول')}</Badge>}
             </div>
             <section className="flex flex-col gap-2 rounded-lg bg-ink-900 p-6 text-white">
-              <p className="text-caption-medium text-white/70">{holdingSubtitle(holding, uiLocale)}</p>
+              <p className="text-caption-medium text-white/70">
+                {holdingSubtitle(holding, uiLocale)}
+              </p>
               <Money value={holding.value} size="xl" className="[&_span]:text-white" />
               <div className="flex items-center gap-2">
                 <ChangeBadge bp={holding.profitBp} icon />
                 {holding.profit !== null && (
                   <span className="text-caption text-white/70">
-                    {say(
-                      `${holding.profit < 0 ? '−' : '+'} ${formatAmount(Math.abs(holding.profit))} ج.م`,
-                      `${holding.profit < 0 ? '−' : '+'} ${formatAmount(Math.abs(holding.profit))} EGP`,
-                    )}
+                    <bdi dir="ltr">{formatSigned(holding.profit)}</bdi> {currencyLabel('EGP')}
                   </span>
                 )}
               </div>

@@ -13,7 +13,7 @@ import { priceEntry, type EntryKind } from './price-entry';
 
 const kinds = [
   { value: 'GOLD', label: 'دهب' },
-  { value: 'STOCK', label: 'أسهم' },
+  { value: 'STOCK', label: 'أسهم (قريبًا)' },
   { value: 'CRYPTO', label: 'كريبتو' },
 ];
 

@@ -75,8 +75,7 @@ function OnboardingForm({ initialName }: { initialName: string }) {
       <header className="flex items-center justify-between gap-6 sm:py-[22px]">
         <Logo lockup />
         <p className="text-caption-medium text-ink-600">
-          {tr('خطوة')} {step + 1}
-          {tr('من')} {STEPS.length}
+          {`${tr('خطوة')} ${step + 1} ${tr('من')} ${STEPS.length}`}
           {current.note && <> · {tr(current.note)}</>}
         </p>
       </header>

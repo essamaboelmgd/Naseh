@@ -90,7 +90,9 @@ export function PeoplePage() {
                   <span className="truncate text-caption text-ink-600">
                     {person.aliases.length > 0
                       ? person.aliases.join(say('، ', ', '))
-                      : countNoun(person.debtCount, DEBT_NOUN)}
+                      : person.debtCount === 0
+                        ? tr('مفيش ديون بينكم')
+                        : countNoun(person.debtCount, DEBT_NOUN)}
                   </span>
                 </span>
                 <BalanceLines balance={person.balance} />

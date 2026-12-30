@@ -12,6 +12,8 @@ import { Segmented } from '@/components/ui/Segmented';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { AlertDialog } from '@/features/alerts/AlertDialog';
 import { HoldingDialog } from '@/features/holdings/HoldingDialog';
+import { SoonTag } from '@/features/holdings/SoonTag';
+import { useStocksOpen } from '@/features/holdings/stocks-open';
 import { useHoldings, usePriceAlerts, useUpdateAlert } from '@/features/holdings/hooks';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { messageFor, type Holding } from '@/lib/api/client';
@@ -24,7 +26,15 @@ import { PhoneGroup } from './InvestmentsPhone';
 import { SelectedPanel } from './SelectedPanel';
 import { EMPTY_TEXT, TABS, inTab, parseTab, type InvestmentTab } from './investment-tabs';
 
-function DesktopTabs({ tab, onTab }: { tab: InvestmentTab; onTab: (tab: InvestmentTab) => void }) {
+function DesktopTabs({
+  tab,
+  stocksOpen,
+  onTab,
+}: {
+  tab: InvestmentTab;
+  stocksOpen: boolean;
+  onTab: (tab: InvestmentTab) => void;
+}) {
   const { t: tr } = useTranslation();
   return (
     <div
@@ -42,13 +52,14 @@ function DesktopTabs({ tab, onTab }: { tab: InvestmentTab; onTab: (tab: Investme
             onTab(item.value);
           }}
           className={cn(
-            'rounded-pill px-4 py-1.5 whitespace-nowrap',
+            'inline-flex items-center gap-1.5 rounded-pill px-4 py-1.5 whitespace-nowrap',
             tab === item.value
               ? 'text-body-strong text-ink-900'
               : 'text-caption-medium text-ink-600 hover:text-ink-900',
           )}
         >
           {tr(item.label)}
+          {item.value === 'stocks' && !stocksOpen && <SoonTag />}
         </button>
       ))}
     </div>
@@ -93,6 +104,7 @@ export function InvestmentsPage() {
   const others = useHoldings('REAL_ESTATE,OTHER');
   const alerts = usePriceAlerts();
   const updateAlert = useUpdateAlert();
+  const stocksOpen = useStocksOpen();
   const [picked, setPicked] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [alertFor, setAlertFor] = useState<Holding | null>(null);
@@ -110,6 +122,7 @@ export function InvestmentsPage() {
     );
   const summary = investments.data.summary;
   const certificates = investments.data.holdings.filter((h) => h.kind === 'CERTIFICATE').length;
+  const stocksSoon = tab === 'stocks' && !stocksOpen;
   const add = () => {
     setAdding(true);
   };
@@ -121,7 +134,9 @@ export function InvestmentsPage() {
     <>
       <PageHeader
         title={tr('استثماراتك')}
-        description={tr('أسهم البورصة المصرية، شهادات وكريبتو')}
+        description={tr(
+          stocksOpen ? 'أسهم البورصة المصرية، شهادات وكريبتو' : 'شهادات وكريبتو وعقارات',
+        )}
         className="max-lg:mb-3.5 max-lg:flex-nowrap"
         action={
           desktop ? (
@@ -152,7 +167,9 @@ export function InvestmentsPage() {
           <EmptyState
             icon={<TrendingUp className="size-6" />}
             title={tr('لسه مفيش استثمارات')}
-            body={tr(EMPTY_TEXT.all)}
+            body={tr(
+              stocksOpen ? EMPTY_TEXT.all : 'ضيف شهادة أو عملة رقمية وهتشوف قيمتها وربحها هنا.',
+            )}
             action={<Button onClick={add}>{tr('ضيف أول استثمار')}</Button>}
           />
         </Card>
@@ -161,7 +178,7 @@ export function InvestmentsPage() {
           {desktop ? (
             <>
               <InvestmentStats summary={summary} certificates={certificates} />
-              <DesktopTabs tab={tab} onTab={changeTab} />
+              <DesktopTabs tab={tab} stocksOpen={stocksOpen} onTab={changeTab} />
             </>
           ) : (
             <>
@@ -169,7 +186,11 @@ export function InvestmentsPage() {
                 block
                 label={tr('نوع الاستثمار')}
                 value={tab}
-                options={TABS.map((item) => ({ ...item, label: tr(item.label) }))}
+                options={TABS.map((item) => ({
+                  ...item,
+                  label: tr(item.label),
+                  note: item.value === 'stocks' && !stocksOpen ? tr('قريبًا') : undefined,
+                }))}
                 onChange={changeTab}
               />
               <PhoneStats
@@ -188,8 +209,12 @@ export function InvestmentsPage() {
             <Card>
               <EmptyState
                 icon={<TrendingUp className="size-6" />}
-                title={tr('مفيش حاجة هنا')}
-                body={tr(EMPTY_TEXT[tab])}
+                title={tr(stocksSoon ? 'الأسهم جاية قريبًا' : 'مفيش حاجة هنا')}
+                body={tr(
+                  stocksSoon
+                    ? 'بنجهّز مصدر موثوق لأسعار البورصة المصرية عشان الأرقام تبقى صح.'
+                    : EMPTY_TEXT[tab],
+                )}
               />
             </Card>
           ) : desktop ? (
@@ -232,7 +257,7 @@ export function InvestmentsPage() {
 
       {adding && (
         <HoldingDialog
-          initialKind="STOCK"
+          initialKind={stocksOpen ? 'STOCK' : 'CERTIFICATE'}
           onClose={() => {
             setAdding(false);
           }}

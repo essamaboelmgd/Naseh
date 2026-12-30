@@ -36,25 +36,28 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
   await expect(
     page.getByRole('heading', { name: new RegExp(`كريم ${info.project.name}`) }),
   ).toBeVisible();
-  await page.getByLabel('الخطة').selectOption('FAMILY');
-  await page.getByLabel('المدة بالأيام').fill('365');
-  await page.getByRole('button', { name: 'فعّل' }).click();
-  await expect(page.getByRole('status')).toHaveText('اتفعّلت');
-  await expect(page.getByText('تفعيل خطة')).toBeVisible();
+  await page.getByRole('button', { name: 'شحن مخصص' }).click();
+  await page.getByLabel('عدد الأيام').fill('365');
+  await page.getByLabel('المبلغ اللي وصلك').fill('599');
+  await page.getByRole('button', { name: 'راجع قبل التفعيل' }).click();
+  await page.getByRole('button', { name: 'أكّد وفعّل' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('main').getByText('بريميوم').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'admin-user', info.project.name);
 
-  await customerPage.reload();
-  await expect(customerPage.getByRole('main').getByText('العيلة', { exact: true })).toBeVisible();
+  await customerPage.goto('/subscription');
+  await expect(customerPage.getByRole('main').getByText('بريميوم').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'أوقف الحساب' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'أوقف الحساب' }).click();
   await expect(page.getByRole('button', { name: 'رجّع الحساب' })).toBeVisible();
 
   await customerPage.reload();
   await expect(customerPage).toHaveURL(/\/signin$/);
 
-  await page.getByRole('link', { name: 'السجل' }).first().click();
-  await expect(page.getByText('تعديل مستخدم').first()).toBeVisible();
+  await page.goto('/admin/audit');
+  await expect(page.getByText('تعديل حالة أو صلاحية مستخدم').first()).toBeVisible();
 
   await page.goto('/admin/waitlist');
   await expect(page.getByRole('heading', { name: 'الناس جاية منين' })).toBeVisible();
@@ -63,12 +66,12 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
 
   await page.goto('/admin/prices');
   await expect(page.getByRole('heading', { name: 'أسعار الأصول', level: 1 })).toBeVisible();
-  await page.getByLabel('نوع الأصل').selectOption('STOCK');
-  await page.getByLabel('الرمز').fill('COMI');
+  await page.getByLabel('نوع الأصل').selectOption('CRYPTO');
+  await page.getByLabel('الرمز').fill('BTC');
   await page.getByLabel('سعر الوحدة بالجنيه').fill('80.50');
   await page.getByRole('button', { name: 'احفظ السعر' }).click();
   await expect(page.getByRole('status')).toHaveText('السعر اتحفظ');
-  await expect(page.getByText('COMI', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText('BTC', { exact: false }).first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
 
