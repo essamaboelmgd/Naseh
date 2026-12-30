@@ -253,6 +253,8 @@ void main() {
         name: 'عصام',
         subscription: const Subscription(
           planCode: PlanCode.premium,
+          planName: 'بريميوم',
+          planNameEn: 'Premium',
           status: SubscriptionStatus.active,
           currentPeriodEnd: null,
           cancelAtPeriodEnd: false,
@@ -289,12 +291,18 @@ void main() {
           (ref) async => [
             const Plan(
               code: PlanCode.premium,
+              name: 'بريميوم',
+              nameEn: 'Premium',
+              description: 'مميزات أكتر لناصح بريميوم.',
+              descriptionEn: 'More features with Naseh Premium.',
               monthlyPrice: 7900,
               yearlyPrice: 59900,
               limits: premiumLimits,
             ),
           ],
         ),
+        billingOrdersProvider.overrideWith((ref) async => const []),
+        billingOfferProvider.overrideWith((ref) async => null),
       ],
     );
     await expectGolden('f7_premium');

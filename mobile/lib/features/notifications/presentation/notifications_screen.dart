@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +14,7 @@ import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../data/notifications_repository.dart';
+import '../application/notification_route.dart';
 import '../../../core/localization/app_language.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -19,10 +22,14 @@ class NotificationsScreen extends ConsumerStatefulWidget {
     super.key,
     this.clock = DateTime.now,
     this.onSettings,
+    this.onOpen,
   });
 
   final DateTime Function() clock;
   final VoidCallback? onSettings;
+
+  /// Opens the page a notification points to.
+  final ValueChanged<String>? onOpen;
 
   @override
   ConsumerState<NotificationsScreen> createState() =>
@@ -84,6 +91,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
   }
 
+  void _open(NasehNotification item, String? route) {
+    unawaited(_read(item));
+    if (route != null) widget.onOpen?.call(route);
+  }
+
   Future<void> _readAll() async {
     if (_busy || _page == null || _page!.unreadCount == 0) return;
     setState(() => _busy = true);
@@ -93,17 +105,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         setState(() {
           _page = NotificationsPage(
             unreadCount: count,
-            items: [
-              for (final item in _page!.items)
-                NasehNotification(
-                  id: item.id,
-                  title: item.title,
-                  body: item.body,
-                  kind: item.kind,
-                  read: true,
-                  createdAt: item.createdAt,
-                ),
-            ],
+            items: [for (final item in _page!.items) item.asRead()],
           );
         });
       }
@@ -203,7 +205,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                       for (final item in group.value)
                                         _NotificationRow(
                                           item: item,
-                                          onTap: () => _read(item),
+                                          route: notificationRoute(item.link),
+                                          onTap: () => _open(
+                                            item,
+                                            notificationRoute(item.link),
+                                          ),
                                         ),
                                     ],
                                   ),
@@ -248,9 +254,14 @@ List<MapEntry<String, List<NasehNotification>>> _groups(
 }
 
 class _NotificationRow extends StatelessWidget {
-  const _NotificationRow({required this.item, required this.onTap});
+  const _NotificationRow({
+    required this.item,
+    required this.route,
+    required this.onTap,
+  });
 
   final NasehNotification item;
+  final String? route;
   final VoidCallback onTap;
 
   @override
@@ -262,7 +273,7 @@ class _NotificationRow extends StatelessWidget {
       NasehNotificationKind.general => (Lucide.sms, 'green'),
     };
     return InkWell(
-      onTap: item.read ? null : onTap,
+      onTap: item.read && route == null ? null : onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(

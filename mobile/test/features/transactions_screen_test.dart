@@ -53,8 +53,8 @@ void main() {
 
       expect(find.textContaining('النهارده'), findsOneWidget);
       expect(find.text('أمس'), findsOneWidget);
-      expect(find.text('− 275'), findsOneWidget);
-      expect(find.text('+ 15,000'), findsNWidgets(2));
+      expect(find.text('\u200E−275'), findsOneWidget);
+      expect(find.text('\u200E+15,000'), findsNWidgets(2));
       expect(find.byType(TransactionTile), findsNWidgets(3));
       expect(find.text('طلبات'), findsOneWidget);
       expect(find.text('أوبر'), findsOneWidget);

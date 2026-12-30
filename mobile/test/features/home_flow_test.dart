@@ -67,14 +67,14 @@ void main() {
       ),
     );
     expect(net.style?.color, colors.spending);
-    expect(net.data, startsWith('−'));
+    expect(net.data, '\u200E−150');
   });
 
   testWidgets('tapping the chart shows that day and time runs left to right', (
     tester,
   ) async {
     await pump(tester, DailyFlowCard(dashboard: flowDashboard()));
-    expect(find.textContaining('+ 500'), findsNothing);
+    expect(find.textContaining('+500'), findsNothing);
     final chart = find.byWidgetPredicate(
       (widget) =>
           widget is CustomPaint &&
@@ -85,15 +85,15 @@ void main() {
       Offset(box.left + 9, box.center.dy),
     );
     await tester.pump();
-    expect(find.textContaining('+ 500'), findsOneWidget);
+    expect(find.textContaining('+500'), findsOneWidget);
     await firstTouch.up();
     await tester.pump();
-    expect(find.textContaining('+ 500'), findsNothing);
+    expect(find.textContaining('+500'), findsNothing);
     final secondTouch = await tester.startGesture(
       Offset(box.left + box.width * 0.5, box.center.dy),
     );
     await tester.pump();
-    expect(find.textContaining('+ 500'), findsNothing);
+    expect(find.textContaining('+500'), findsNothing);
     await secondTouch.up();
     await tester.pump();
     final axis = tester.widgetList<Text>(

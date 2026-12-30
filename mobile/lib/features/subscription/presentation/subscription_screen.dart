@@ -1,12 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/network/api_exception.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/brand_gradient.dart';
+import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/naseh_button.dart';
+import '../../auth/application/session_controller.dart';
+import '../data/plan_copy.dart';
 import '../data/subscription_models.dart';
 import '../data/subscription_repository.dart';
-import 'premium_parts.dart';
+import 'billing_extras.dart';
+import 'buy_dialog.dart';
+import 'order_card.dart';
+import 'plan_card.dart';
+import 'plan_offer_card.dart';
 
 class SubscriptionScreen extends ConsumerStatefulWidget {
   const SubscriptionScreen({super.key});
@@ -16,109 +24,245 @@ class SubscriptionScreen extends ConsumerStatefulWidget {
 }
 
 class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
-  bool _yearly = true;
+  String? _notice;
 
   @override
   Widget build(BuildContext context) {
-    final plans = ref.watch(plansProvider);
-    final top = MediaQuery.paddingOf(context).top;
+    final me = ref.watch(meProvider);
+    final manualBilling = AppConfig.manualBilling;
+    final plans = manualBilling ? ref.watch(plansProvider) : null;
+    final orders = manualBilling ? ref.watch(billingOrdersProvider) : null;
 
     return Scaffold(
-      backgroundColor: NasehPalette.of(context).surface,
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: BrandGradientBox(
-              angle: 129.97,
-              padding: EdgeInsets.fromLTRB(24, top + 12, 24, 28),
-              child: PremiumHeader(onClose: () => Navigator.maybePop(context)),
-            ),
-          ),
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
-              child: plans.when(
-                data: (items) => _Body(
-                  plan: items
-                      .where((p) => p.code == PlanCode.premium)
-                      .firstOrNull,
-                  yearly: _yearly,
-                  onSelect: (yearly) => setState(() => _yearly = yearly),
-                ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => Center(
-                  child: Text(
-                    errorMessage(error),
-                    textAlign: TextAlign.center,
-                    style: NasehType.body,
-                  ),
+      appBar: AppBar(title: Text(tr('الاشتراك', 'Subscription'))),
+      body: !manualBilling
+          ? ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
+              children: const [CurrentPlanCard()],
+            )
+          : plans!.when(
+              loading: _loading,
+              error: (error, _) => _loadError(),
+              data: (availablePlans) => orders!.when(
+                loading: _loading,
+                error: (error, _) => _loadError(),
+                data: (items) => _content(
+                  plans: availablePlans,
+                  orders: items,
+                  subscription: me.subscription,
+                  person:
+                      me.user.name ??
+                      me.user.email ??
+                      me.user.phone ??
+                      tr('حسابك', 'Your account'),
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _loading() => Center(
+    child: CircularProgressIndicator(color: context.tone(NasehColors.brand500)),
+  );
+
+  Widget _loadError() => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            tr(
+              'مقدرناش نجيب بيانات الاشتراك. جرّب تاني.',
+              'Could not load subscription details. Try again.',
+            ),
+            textAlign: TextAlign.center,
+            style: NasehType.body,
+          ),
+          const SizedBox(height: 14),
+          NasehButton(
+            label: tr('جرّب تاني', 'Try again'),
+            onPressed: () {
+              ref.invalidate(plansProvider);
+              ref.invalidate(billingOrdersProvider);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _content({
+    required List<Plan> plans,
+    required List<SubscriptionOrder> orders,
+    required Subscription subscription,
+    required String person,
+  }) {
+    final pending = orders
+        .where((order) => order.status == SubscriptionOrderStatus.pending)
+        .toList(growable: false);
+    final newest = orders.firstOrNull;
+    final rejected = newest?.status == SubscriptionOrderStatus.rejected
+        ? newest
+        : null;
+    final history = orders
+        .where(
+          (order) =>
+              order.status != SubscriptionOrderStatus.pending &&
+              order.id != rejected?.id,
+        )
+        .toList(growable: false);
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(plansProvider);
+        ref.invalidate(billingOrdersProvider);
+        ref.invalidate(billingOfferProvider);
+      },
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          for (final order in pending) ...[
+            SubscriptionOrderCard(key: ValueKey(order.id), order: order),
+            const SizedBox(height: 12),
+          ],
+          if (rejected != null) ...[
+            SubscriptionOrderCard(
+              order: rejected,
+              onRetry: () => _buyAgain(plans, rejected, person),
+            ),
+            const SizedBox(height: 12),
+          ],
+          const CurrentPlanCard(),
+          const SizedBox(height: 12),
+          const BillingOfferCard(),
+          if (_notice != null) ...[
+            const SizedBox(height: 12),
+            _Notice(text: _notice!),
+          ],
+          const SizedBox(height: 22),
+          Text(tr('باقات ناصح', 'Naseh plans'), style: NasehType.h2),
+          const SizedBox(height: 5),
+          Text(
+            tr(
+              'ادفع بس لو عايز الذكاء الاصطناعي.',
+              'Pay only if you want AI features.',
+            ),
+            style: NasehType.body.copyWith(
+              color: NasehPalette.of(context).muted,
+            ),
+          ),
+          if (plans.isEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              tr(
+                'مفيش باقات متاحة دلوقتي.',
+                'No plans are available right now.',
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          for (final plan in plans) ...[
+            PlanOfferCard(
+              key: ValueKey(plan.code),
+              plan: plan,
+              current: plan.code == subscription.planCode,
+              locked: pending.isNotEmpty,
+              onBuy: () =>
+                  _openBuy(plan, person, hasPending: pending.isNotEmpty),
+            ),
+            const SizedBox(height: 12),
+          ],
+          const GiftCodeCard(),
+          const SizedBox(height: 22),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text(
+              '${tr('طلباتك السابقة', 'Previous requests')} (${history.length})',
+              style: NasehType.h3,
+            ),
+            children: [
+              if (history.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      tr('مفيش طلبات سابقة.', 'No previous requests.'),
+                    ),
+                  ),
+                ),
+              for (final order in history) ...[
+                SubscriptionOrderCard(key: ValueKey(order.id), order: order),
+                const SizedBox(height: 12),
+              ],
+            ],
           ),
         ],
       ),
     );
   }
+
+  void _buyAgain(List<Plan> plans, SubscriptionOrder order, String person) {
+    final plan = plans.where((plan) => plan.code == order.planCode).firstOrNull;
+    if (plan == null || soldTerms(plan).isEmpty) {
+      setState(() {
+        _notice = tr(
+          'الباقة دي مش متاحة للشراء دلوقتي. اختار باقة تانية.',
+          'This plan is not for sale right now. Choose another one.',
+        );
+      });
+      return;
+    }
+    _openBuy(plan, person, hasPending: false);
+  }
+
+  Future<void> _openBuy(
+    Plan plan,
+    String person, {
+    required bool hasPending,
+  }) async {
+    if (hasPending) {
+      setState(() {
+        _notice = tr(
+          'عندك طلب مستني المراجعة. راجعه فوق.',
+          'You have a request waiting for review. Check it above.',
+        );
+      });
+      return;
+    }
+    setState(() => _notice = null);
+    await showBuyPlanDialog(
+      context,
+      plan: plan,
+      person: person,
+      onPending: () {
+        if (mounted) {
+          setState(() {
+            _notice = tr(
+              'عندك طلب مستني المراجعة. راجعه فوق.',
+              'You have a request waiting for review. Check it above.',
+            );
+          });
+        }
+      },
+    );
+    if (mounted) ref.invalidate(billingOrdersProvider);
+  }
 }
 
-class _Body extends StatelessWidget {
-  const _Body({
-    required this.plan,
-    required this.yearly,
-    required this.onSelect,
-  });
+class _Notice extends StatelessWidget {
+  const _Notice({required this.text});
 
-  final Plan? plan;
-  final bool yearly;
-  final ValueChanged<bool> onSelect;
+  final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final premium = plan;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (premium != null) ...[
-          for (final (index, feature) in premiumFeatures(
-            premium.limits,
-          ).indexed) ...[
-            if (index > 0) const SizedBox(height: 12),
-            FeatureRow(feature),
-          ],
-          const SizedBox(height: 26),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: PriceOption(
-                    title: 'سنوي',
-                    price: premium.yearlyPrice,
-                    note: 'بيتجدد كل سنة',
-                    selected: yearly,
-                    onTap: () => onSelect(true),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: PriceOption(
-                    title: 'شهري',
-                    price: premium.monthlyPrice,
-                    note: 'بيتجدد كل شهر',
-                    selected: !yearly,
-                    onTap: () => onSelect(false),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        const Spacer(),
-        const SizedBox(height: 14),
-        const PremiumAction(),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: context.tone(NasehColors.warning50),
+      borderRadius: BorderRadius.circular(NasehRadius.sm),
+    ),
+    child: Text(text, style: NasehType.captionMedium),
+  );
 }

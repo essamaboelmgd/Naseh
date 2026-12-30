@@ -52,7 +52,7 @@ List<AccountChoice> choicesFor(List<Institution> institutions) => [
 ];
 
 /// A9: pick the banks and wallets the user has, with a rough balance for each.
-class AccountsStep extends ConsumerWidget {
+class AccountsStep extends ConsumerStatefulWidget {
   const AccountsStep({
     super.key,
     required this.selected,
@@ -81,7 +81,35 @@ class AccountsStep extends ConsumerWidget {
   final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AccountsStep> createState() => _AccountsStepState();
+}
+
+class _AccountsStepState extends ConsumerState<AccountsStep> {
+  /// The account just picked, whose balance field takes the keyboard once.
+  String? _justPicked;
+
+  void _toggle(AccountChoice choice) {
+    setState(
+      () => _justPicked = widget.selected.contains(choice.key)
+          ? null
+          : choice.key,
+    );
+    widget.onToggle(choice);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _justPicked = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AccountsStep(
+      :selected,
+      :balances,
+      :currency,
+      :locked,
+      :saving,
+      :error,
+      :onNext,
+      :onBack,
+    ) = widget;
     final choices = choicesFor(
       ref.watch(institutionsProvider).value ?? const [],
     );
@@ -104,14 +132,15 @@ class AccountsStep extends ConsumerWidget {
             balance: balances[choice.key],
             currency: choice.currency ?? currency,
             enabled: !locked && !saving,
-            onTap: () => onToggle(choice),
+            focusBalance: _justPicked == choice.key,
+            onTap: () => _toggle(choice),
           );
         },
       ),
       actions: [
         if (error != null) ...[
           Text(
-            error!,
+            error,
             style: NasehType.caption.copyWith(
               color: context.tone(NasehColors.danger600),
             ),
@@ -136,6 +165,7 @@ class _ChoiceRow extends StatelessWidget {
     required this.balance,
     required this.currency,
     required this.enabled,
+    required this.focusBalance,
     required this.onTap,
   });
 
@@ -144,6 +174,7 @@ class _ChoiceRow extends StatelessWidget {
   final TextEditingController? balance;
   final String currency;
   final bool enabled;
+  final bool focusBalance;
   final VoidCallback onTap;
 
   @override
@@ -195,6 +226,7 @@ class _ChoiceRow extends StatelessWidget {
                     controller: balance!,
                     currency: currency,
                     enabled: enabled,
+                    autofocus: focusBalance,
                   ),
               ],
             ),
@@ -210,11 +242,13 @@ class _BalanceField extends StatefulWidget {
     required this.controller,
     required this.currency,
     required this.enabled,
+    required this.autofocus,
   });
 
   final TextEditingController controller;
   final String currency;
   final bool enabled;
+  final bool autofocus;
 
   @override
   State<_BalanceField> createState() => _BalanceFieldState();
@@ -253,6 +287,7 @@ class _BalanceFieldState extends State<_BalanceField> {
             Expanded(
               child: TextField(
                 focusNode: _focus,
+                autofocus: widget.autofocus,
                 controller: widget.controller,
                 enabled: widget.enabled,
                 textAlign: TextAlign.end,

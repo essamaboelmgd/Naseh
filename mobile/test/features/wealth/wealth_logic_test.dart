@@ -169,8 +169,8 @@ void main() {
       expect(formatBp(2700), '27');
       expect(formatBp(1160), '11.6');
       expect(formatBp(5), '0.05');
-      expect(signedBp(420), '+ 4.2%');
-      expect(signedBp(-110), '− 1.1%');
+      expect(signedBp(420), '\u200E+4.2%');
+      expect(signedBp(-110), '\u200E−1.1%');
       expect(signedBp(0), '0%');
     });
 

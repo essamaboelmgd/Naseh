@@ -197,7 +197,7 @@ class _StreakCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [NasehColors.brand400, NasehColors.brand500],
+          colors: NasehColors.gradientBrand,
           stops: [0, 0.71429],
         ),
       ),

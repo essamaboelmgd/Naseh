@@ -25,7 +25,11 @@ void main() {
       () => api.get('/auth/providers'),
     ).thenAnswer((_) async => {'google': true});
     when(
-      () => api.post('/auth/google', {'idToken': 'proof', 'totp': '123456'}),
+      () => api.post('/auth/google', {
+        'idToken': 'proof',
+        'totp': '123456',
+        'attribution': signUpAttribution,
+      }),
     ).thenAnswer(
       (_) async => {'accessToken': 'access', 'refreshToken': 'refresh'},
     );

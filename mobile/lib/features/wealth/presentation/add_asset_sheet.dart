@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/sheet_parts.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../finance/data/investment_type_models.dart';
 import '../../finance/data/wealth_models.dart';
+import '../../waitlist/application/launch_provider.dart';
 import '../application/investment_types_provider.dart';
 import 'holding_form_sheet.dart';
 import 'wealth_style.dart';
@@ -91,6 +94,7 @@ class InvestmentTypePicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final types = ref.watch(investmentTypesProvider).value ?? const [];
+    final stocksOpen = ref.watch(stocksOpenProvider).value ?? false;
     final english = Localizations.localeOf(context).languageCode == 'en';
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -105,7 +109,14 @@ class InvestmentTypePicker extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
             children: [
               for (final (kind, kindTypes) in groupInvestmentTypes(types))
-                if (kindTypes.isEmpty)
+                if (kind == HoldingKind.stock && !stocksOpen)
+                  _ChoiceTile(
+                    kind: kind,
+                    title: holdingKindLabels[kind]!,
+                    subtitle: _kindHelp[kind]!,
+                    onTap: null,
+                  )
+                else if (kindTypes.isEmpty)
                   _ChoiceTile(
                     kind: kind,
                     title: holdingKindLabels[kind]!,
@@ -182,7 +193,9 @@ class _ChoiceTile extends StatelessWidget {
   final HoldingKind kind;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+
+  /// Null for a kind that is not open yet.
+  final VoidCallback? onTap;
 
   /// Catalogue names are already in the reader's language.
   final bool translate;
@@ -213,11 +226,18 @@ class _ChoiceTile extends StatelessWidget {
                 ],
               ),
             ),
-            LucideIcon(
-              forwardChevron(context),
-              size: 18,
-              color: palette.subtle,
-            ),
+            if (onTap == null)
+              StatusPill(
+                label: tr('قريبًا', 'Coming soon'),
+                color: NasehColors.violet600,
+                background: NasehColors.violet50,
+              )
+            else
+              LucideIcon(
+                forwardChevron(context),
+                size: 18,
+                color: palette.subtle,
+              ),
           ],
         ),
       ),

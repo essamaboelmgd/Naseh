@@ -117,10 +117,10 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       _inset(FlowSummary(dashboard: data)),
-      if (data.budgets.isNotEmpty) _inset(BudgetsCard(budgets: data.budgets)),
-      if (data.goals.isNotEmpty) _inset(GoalsCard(goals: data.goals)),
       _inset(_RecentCard(data: data)),
       if (data.upcoming.isNotEmpty) _inset(UpcomingCard(items: data.upcoming)),
+      if (data.budgets.isNotEmpty) _inset(BudgetsCard(budgets: data.budgets)),
+      if (data.goals.isNotEmpty) _inset(GoalsCard(goals: data.goals)),
       if (!data.debts.isEmpty)
         _inset(DebtsCard(debts: data.debts, currency: data.currency)),
       _inset(TopCategories(dashboard: data)),

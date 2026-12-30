@@ -78,7 +78,9 @@ void main() {
       expect(await auth.cachedMe(), isNull);
       await tokens.save(accessToken: 'access', refreshToken: 'refresh');
       await expectLater(auth.restore(), throwsA(isA<ApiException>()));
-      expect((await auth.cachedMe())!.user.id, 'user-1');
+      final restored = await auth.cachedMe();
+      expect(restored!.user.id, 'user-1');
+      expect(restored.subscription.planName, 'مجاني');
       await tokens.clear();
       expect(await auth.cachedMe(), isNull);
     },

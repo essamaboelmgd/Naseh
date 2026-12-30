@@ -42,8 +42,8 @@ abstract final class NasehColors {
   static const teal500 = Color(0xFF0E95A8);
   static const sky100 = Color(0xFFE0F2FE);
   static const sky600 = Color(0xFF0284C7);
-  static const gradientBrand = [Color(0xFF22D493), Color(0xFF0BA566)];
-  static const gradientBrandDeep = [Color(0xFF22D493), Color(0xFF067A47)];
+  static const gradientBrand = [Color(0xFF08854F), Color(0xFF067A47)];
+  static const gradientBrandDeep = [Color(0xFF08854F), Color(0xFF067A47)];
 }
 
 abstract final class NasehRadius {
@@ -74,16 +74,76 @@ abstract final class NasehFonts {
 }
 
 abstract final class NasehTextStyles {
-  static const display = TextStyle(fontFamily: NasehFonts.ui, fontSize: 48, fontWeight: FontWeight.w700, height: 1.1);
-  static const h1 = TextStyle(fontFamily: NasehFonts.ui, fontSize: 28, fontWeight: FontWeight.w700, height: 1.3);
-  static const h2 = TextStyle(fontFamily: NasehFonts.ui, fontSize: 20, fontWeight: FontWeight.w700, height: 1.35);
-  static const h3 = TextStyle(fontFamily: NasehFonts.ui, fontSize: 16, fontWeight: FontWeight.w700, height: 1.4);
-  static const bodyStrong = TextStyle(fontFamily: NasehFonts.ui, fontSize: 14, fontWeight: FontWeight.w600, height: 1.5);
-  static const body = TextStyle(fontFamily: NasehFonts.ui, fontSize: 14, fontWeight: FontWeight.w400, height: 1.6);
-  static const captionMedium = TextStyle(fontFamily: NasehFonts.ui, fontSize: 12, fontWeight: FontWeight.w500, height: 1.5);
-  static const caption = TextStyle(fontFamily: NasehFonts.ui, fontSize: 12, fontWeight: FontWeight.w400, height: 1.5);
-  static const micro = TextStyle(fontFamily: NasehFonts.ui, fontSize: 11, fontWeight: FontWeight.w500, height: 1.4);
-  static const numberXl = TextStyle(fontFamily: NasehFonts.ui, fontSize: 44, fontWeight: FontWeight.w700, height: 1.1);
-  static const numberL = TextStyle(fontFamily: NasehFonts.ui, fontSize: 28, fontWeight: FontWeight.w700, height: 1.15);
-  static const numberM = TextStyle(fontFamily: NasehFonts.ui, fontSize: 20, fontWeight: FontWeight.w700, height: 1.2);
+  static const display = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 48,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+  );
+  static const h1 = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+  );
+  static const h2 = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    height: 1.35,
+  );
+  static const h3 = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    height: 1.4,
+  );
+  static const bodyStrong = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.5,
+  );
+  static const body = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.6,
+  );
+  static const captionMedium = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.5,
+  );
+  static const caption = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+  );
+  static const micro = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
+  );
+  static const numberXl = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 44,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+  );
+  static const numberL = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 1.15,
+  );
+  static const numberM = TextStyle(
+    fontFamily: NasehFonts.ui,
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+  );
 }

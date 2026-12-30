@@ -1,41 +1,104 @@
-import 'subscription_models.dart';
+import '../../../core/format/format.dart';
 import '../../../core/localization/app_language.dart';
+import 'subscription_models.dart';
 
-Map<PlanCode, String> get planNames => {
-  PlanCode.free: tr('مجاني', 'Free'),
-  PlanCode.premium: tr('بريميوم', 'Premium'),
-  PlanCode.family: tr('العيلة', 'Family'),
+String localizedPlanName(String name, String nameEn) =>
+    inEnglish ? nameEn : name;
+
+String daysWord(int days) {
+  if (days == 1) return tr('يوم', '1 day');
+  if (days == 2) return tr('يومين', '2 days');
+  if (days <= 10) {
+    return tr('${formatCount(days)} أيام', '${formatCount(days)} days');
+  }
+  return tr('${formatCount(days)} يوم', '${formatCount(days)} days');
+}
+
+String planTermLabel(PlanTerm term) => switch (term.value) {
+  'MONTH' => tr('شهر', 'Month'),
+  'YEAR' => tr('سنة', 'Year'),
+  'CUSTOM' => daysWord(term.days ?? 0),
+  _ => term.label,
 };
 
-String _quota(int? value, String unlimited, String Function(int) limited) =>
-    value == null ? unlimited : limited(value);
+List<PlanTerm> soldTerms(Plan plan) => [
+  if (plan.monthlyPrice > 0)
+    PlanTerm(
+      value: 'MONTH',
+      label: tr('شهر', 'Month'),
+      price: plan.monthlyPrice,
+    ),
+  if (plan.yearlyPrice > 0)
+    PlanTerm(value: 'YEAR', label: tr('سنة', 'Year'), price: plan.yearlyPrice),
+  if (plan.customDays != null &&
+      plan.customPrice != null &&
+      plan.customPrice! > 0)
+    PlanTerm(
+      value: 'CUSTOM',
+      label: tr('مدة ثابتة', 'Fixed period'),
+      price: plan.customPrice!,
+      days: plan.customDays,
+    ),
+];
 
-/// Same wording as the web app's plan cards.
+String _quota(int? value, String unit, String unlimited) =>
+    value == null ? unlimited : '$value $unit';
+
+/// Follows the web plan card order, with AI features first.
 List<String> planHighlights(PlanLimits limits) => [
-  _quota(
-    limits.budgets,
-    'ميزانيات بلا حد',
-    (n) => tr('$n ميزانيات', '$n budgets'),
-  ),
-  _quota(limits.goals, 'أهداف بلا حد', (n) => tr('$n أهداف', '$n goals')),
-  _quota(
-    limits.bankSenders,
-    'كل البنوك والمحافظ',
-    (n) => tr('$n بنك للرسايل', 'Banks for messages: $n'),
-  ),
   if (limits.aiQuestionsPerMonth != 0)
     _quota(
       limits.aiQuestionsPerMonth,
-      'أسئلة لناصح بلا حد',
-      (n) => tr('$n سؤال لناصح في الشهر', '$n questions to Naseh a month'),
+      tr('سؤال لناصح في الشهر', 'questions to Naseh a month'),
+      tr('اسأل ناصح بلا حد', 'Ask Naseh without limits'),
     ),
-  if (limits.statementImport) 'استيراد كشوف الحساب',
-  if (limits.receiptScan) 'قراية الإيصالات',
-  if (limits.exports) 'تصدير Excel وPDF',
-  if (limits.familyMembers == null) 'العيلة بلا حد',
+  if (limits.receiptScan)
+    tr(
+      'قراية الإيصالات والتسجيل بالصوت',
+      'Receipt scanning and voice recording',
+    ),
+  _quota(
+    limits.accounts,
+    tr('حسابات', 'accounts'),
+    tr('حسابات وعمليات بلا حد', 'Unlimited accounts and transactions'),
+  ),
+  _quota(
+    limits.bankSenders,
+    tr(
+      'بنك بيتسجّل من رسايله على أندرويد',
+      'banks recorded from messages on Android',
+    ),
+    tr(
+      'تسجيل من رسايل كل البنوك على أندرويد',
+      'Record messages from every bank on Android',
+    ),
+  ),
+  _quota(
+    limits.budgets,
+    tr('ميزانيات', 'budgets'),
+    tr('ميزانيات بلا حد', 'Unlimited budgets'),
+  ),
+  _quota(
+    limits.goals,
+    tr('أهداف', 'goals'),
+    tr('أهداف بلا حد', 'Unlimited goals'),
+  ),
+  _quota(
+    limits.holdings,
+    tr('استثمارات', 'investments'),
+    tr(
+      'دهب وشهادات واستثمارات بلا حد',
+      'Unlimited gold, certificates and investments',
+    ),
+  ),
+  if (limits.familyMembers == null)
+    tr('حساب عيلة بعدد أفراد بلا حد', 'Family account with unlimited people'),
   if (limits.familyMembers != null && limits.familyMembers! > 1)
     tr(
-      'لحد ${limits.familyMembers} أفراد',
-      'Up to ${limits.familyMembers} people',
+      'حساب عيلة لحد ${limits.familyMembers} أفراد',
+      'Family account for up to ${limits.familyMembers} people',
     ),
+  if (limits.statementImport)
+    tr('استيراد كشوف الحساب', 'Import account statements'),
+  if (limits.exports) tr('تصدير Excel وPDF', 'Export to Excel and PDF'),
 ];

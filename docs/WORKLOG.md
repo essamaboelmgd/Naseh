@@ -1,5 +1,19 @@
 # Naseh work log
 
+## 2026-12-30 · Claude · Web and admin review, manual subscriptions, matching app changes (branch `feat/admin-web-review`)
+
+Owner request: darker green, stocks "coming soon", newer wiqa, the setup page and the overview redone, the web reviewed the way the app was, an admin that covers money, marketing, people, blocks, codes, offers, notifications and plans, and the same changes in the app.
+
+- **Admin.** New pages: finance, marketing, analytics, subscription requests with a custom charge, plans, payment methods, discount codes and gift coupons, offers, block list, sending notifications. The person page shows everything on file, including where they came from. Rules are in `ADMIN.md`.
+- **Subscriptions.** People send a request with the payment method and the number they paid from; an admin approves, rejects with a reason or refunds. A refund takes back only the unused days of that same order. Migration `20261230000000_admin_billing`: the old plans keep their prices, `FAMILY` is hidden, subscriptions are untouched (tried on a local copy of the old schema with two trials).
+- **Blocks.** By phone, email or IP. A block with an end date signs the person out and lets them back in when it ends; without one it suspends the account.
+- **Web.** New overview order and account cards, bank picker that moves to the balance, one style for signed amounts, stocks marked "coming soon" (`STOCKS_ENABLED`). The free trial button had been lost in the new subscription page and is back. A rejected request now shows at the top, and only while it is the newest.
+- **App.** The same subscription flow (hidden with `--dart-define=MANUAL_BILLING=false`, which a store build needs), gift codes, offers, stocks "coming soon", notifications that open their page, sign-up source, balance focus in setup, the new home order, the darker green on headers and buttons, one style for signed amounts.
+- **Found by tests before release.** A profile saved by 0.1.13 has no plan name, so the updated app could not have opened without a connection. Fixed and covered.
+- **wiqa** 0.2.0 to 0.6.1: real visitor address behind the proxy and a sign-in limit are on; still in monitor mode.
+- **Verification.** Server: 765 tests passed (one new test failed on its own setup in the full run, was corrected, and its file passed 11 of 11). Web: 369 component tests and Playwright 96 of 96 at 390 / 768 / 1440; after the rejected-request change only the subscription and language tests were run again (36 passed). Flutter: 711 tests passed, analyzer clean; changed goldens were looked at first.
+- **Not checked.** A real phone, iOS, real payments, messages by email (SMTP is not configured).
+
 ## 2026-12-29 · Claude · Release 0.1.13, offline work merged
 
 Owner go-ahead: `feat/offline-sync` merged into `main` and released (server, web, Android 0.1.13+13). No migration in it. The stock feed stays off.

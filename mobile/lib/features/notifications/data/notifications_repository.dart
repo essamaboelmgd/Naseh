@@ -23,6 +23,7 @@ class NasehNotification {
     required this.kind,
     required this.read,
     required this.createdAt,
+    this.link,
   });
 
   factory NasehNotification.fromJson(Json json) => NasehNotification(
@@ -32,6 +33,7 @@ class NasehNotification {
     kind: NasehNotificationKind.parse(json['kind']),
     read: json['read']! as bool,
     createdAt: DateTime.parse(json['createdAt']! as String).toLocal(),
+    link: json['link'] as String?,
   );
 
   final String id;
@@ -40,6 +42,19 @@ class NasehNotification {
   final NasehNotificationKind kind;
   final bool read;
   final DateTime createdAt;
+
+  /// A page of the app this notification is about.
+  final String? link;
+
+  NasehNotification asRead() => NasehNotification(
+    id: id,
+    title: title,
+    body: body,
+    kind: kind,
+    read: true,
+    createdAt: createdAt,
+    link: link,
+  );
 }
 
 class NotificationsPage {

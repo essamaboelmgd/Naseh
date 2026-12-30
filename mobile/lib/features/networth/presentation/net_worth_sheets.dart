@@ -168,7 +168,7 @@ class _LiabilitiesSheet extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '− ${formatAmount(item.amount)}',
+                            formatSigned(-item.amount),
                             textDirection: TextDirection.ltr,
                             style: NasehType.bodyStrong.copyWith(
                               color: context.tone(NasehColors.danger500),

@@ -792,6 +792,7 @@ const _english = <String, String>{
   'الديون اللي عليك كبيرة بالنسبة لدخلك. ابدأ بسداد الأكبر.':
       'Your debts are high relative to income. Start with the largest.',
   'الربح': 'Profit',
+  'الخسارة': 'Loss',
   'الرسالة الأصلية': 'Original message',
   'الرسوم': 'Fees',
   'الرصيد آخر 30 يوم': 'Balance over the last 30 days',
@@ -942,6 +943,7 @@ const _english = <String, String>{
   'راجع العمليات الجديدة': 'Review new transactions',
   'راجع العملية': 'Review transaction',
   'ربح اتحقق من البيع': 'Realized profit',
+  'خسارة اتحققت من البيع': 'Realized loss',
   'ربط الحساب متاح لما تكون عملة ملفك الجنيه المصري.':
       'Account linking is available when your profile currency is EGP.',
   'رسالة من CIB · دلوقتي': 'Message from CIB · Now',
@@ -993,8 +995,8 @@ const _english = <String, String>{
   'ضريبة': 'Tax',
   'ضمّه لشخص تاني': 'Merge with another person',
   'ضيف': 'Add',
-  'ضيف أسهم أو شهادة أو كريبتو، وهنتابع قيمتها وعائدها ':
-      'Add stocks, certificates or crypto to track their value and returns.',
+  'ضيف شهادة أو كريبتو أو صندوق، وهنتابع القيمة والعائد من الأسعار المسجّلة.':
+      'Add a certificate, crypto or a fund to track its value and returns from recorded prices.',
   'ضيف الفواتير والاشتراكات والأقساط، وهنفكّرك قبل ميعادها.':
       'Add bills, subscriptions and installments to get reminders before they are due.',
   'ضيف دهب أو شهادة أو أسهم، وضيف حساباتك، وهنحسبلك صافي ثروتك ':

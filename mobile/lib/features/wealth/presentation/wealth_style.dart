@@ -20,10 +20,10 @@ String formatBp(int bp) {
   return '${formatCount(whole)}.$digits';
 }
 
-/// "+ 4.2%", "− 1.1%" or "0%", written left to right as the frames do.
+/// "+4.2%", "−1.1%" or "0%", written left to right as the frames do.
 String signedBp(int bp) {
   if (bp == 0) return '0%';
-  return '${bp > 0 ? '+' : '−'} ${formatBp(bp.abs())}%';
+  return '\u200E${bp > 0 ? '+' : '−'}${formatBp(bp.abs())}%';
 }
 
 /// "10.500" → "10.5", "42.000" → "42", as the weight reads aloud.

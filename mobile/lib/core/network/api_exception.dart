@@ -103,6 +103,14 @@ class ApiException implements Exception {
       'الحساب ده موقوف. كلّمنا لو فيه حاجة غلط.',
       'This account is suspended. Contact us if you think this is a mistake.',
     ),
+    'BLOCKED': tr(
+      'الدخول من هنا مقفول. لو ده غلط، كلّمنا.',
+      'Sign-in is blocked here. If this is a mistake, contact us.',
+    ),
+    'COMING_SOON': tr(
+      'الأسهم لسه قريبًا، بندوّر على مصدر أسعار نثق فيه.',
+      'Stocks are coming soon, once we have a price source we trust.',
+    ),
     'VALIDATION_FAILED': tr(
       'راجع البيانات اللي كتبتها.',
       'Check the details you entered.',

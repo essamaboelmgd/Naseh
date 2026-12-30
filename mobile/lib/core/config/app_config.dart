@@ -1,4 +1,9 @@
 abstract final class AppConfig {
+  static const manualBilling = bool.fromEnvironment(
+    'MANUAL_BILLING',
+    defaultValue: true,
+  );
+
   static const apiUrl = String.fromEnvironment(
     'API_URL',
     defaultValue: 'http://10.0.2.2:4000',

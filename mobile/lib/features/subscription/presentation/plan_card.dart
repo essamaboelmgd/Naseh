@@ -1,22 +1,20 @@
-import '../../../core/localization/naseh_localizations.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../core/icons/lucide_icon.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/format/format.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
-import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../auth/application/session_controller.dart';
 import '../data/plan_copy.dart';
 import '../data/subscription_models.dart';
 import '../data/subscription_repository.dart';
-import '../../../core/localization/app_language.dart';
 
-/// The user's current plan, with the one action that makes sense for it.
+/// The user's current plan and the actions available for it.
 class CurrentPlanCard extends ConsumerStatefulWidget {
   const CurrentPlanCard({super.key, this.showDetailsLink = false});
 
@@ -29,14 +27,12 @@ class CurrentPlanCard extends ConsumerStatefulWidget {
 class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
   bool _busy = false;
 
-  Future<void> _run(
-    Future<Subscription> Function(SubscriptionRepository repo) action,
-  ) async {
+  Future<void> _startTrial() async {
     setState(() => _busy = true);
     try {
-      final subscription = await action(
-        ref.read(subscriptionRepositoryProvider),
-      );
+      final subscription = await ref
+          .read(subscriptionRepositoryProvider)
+          .startTrial();
       ref.read(sessionProvider.notifier).replaceSubscription(subscription);
     } on ApiException catch (error) {
       if (mounted) {
@@ -58,29 +54,29 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
     final end = subscription.currentPeriodEnd;
 
     final String status;
-    if (!paid) {
-      status = subscription.trialAvailable
-          ? tr(
-              'جرّب بريميوم 7 أيام ببلاش. مش محتاج كارت.',
-              'Try Premium free for 7 days. No card needed.',
-            )
-          : tr('الخطة المجانية.', 'The free plan.');
+    if (!paid && subscription.trialAvailable) {
+      status = tr(
+        'أول 7 أيام ببلاش، ومفيش تجديد تلقائي.',
+        'First 7 days free, no automatic renewal.',
+      );
+    } else if (!paid) {
+      status = tr('الباقة المجانية.', 'The Free plan.');
     } else if (end == null) {
       status = '';
     } else if (subscription.isTrial) {
       status = tr(
         'التجربة بتخلص في ${formatDate(end)} · فاضل ${daysUntil(end)} أيام',
-        'Trial ends on ${formatDate(end)} · days left: ${daysUntil(end)}',
+        'Trial ends on ${formatDate(end)} · ${daysUntil(end)} days left',
       );
     } else if (subscription.cancelAtPeriodEnd) {
       status = tr(
         'هترجع للمجاني في ${formatDate(end)}',
-        'Goes back to Free on ${formatDate(end)}',
+        'Returns to Free on ${formatDate(end)}',
       );
     } else {
       status = tr(
-        'بيتجدد في ${formatDate(end)}',
-        'Renews on ${formatDate(end)}',
+        'الباقة هتنتهي في ${formatDate(end)}',
+        'Plan ends on ${formatDate(end)}',
       );
     }
 
@@ -106,8 +102,8 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
                       : context.tone(NasehColors.accent50),
                   borderRadius: BorderRadius.circular(NasehRadius.sm),
                 ),
-                child: LucideIcon(
-                  paid ? Lucide.crown : Lucide.spark,
+                child: Icon(
+                  paid ? Icons.workspace_premium : Icons.auto_awesome,
                   color: paid ? Colors.white : NasehColors.warning500,
                 ),
               ),
@@ -116,22 +112,36 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    NasehText(
-                      'خطتك الحالية',
+                    Text(
+                      tr('باقتك الحالية', 'Your current plan'),
                       style: NasehType.caption.copyWith(color: muted),
                     ),
                     Text(
-                      planNames[subscription.planCode]!,
+                      localizedPlanName(
+                        subscription.planName,
+                        subscription.planNameEn,
+                      ),
                       style: NasehType.h2.copyWith(color: foreground),
                     ),
                   ],
                 ),
               ),
               if (subscription.isTrial)
-                StatusPill(
-                  label: 'تجربة',
-                  color: context.tone(NasehColors.ink900),
-                  background: context.tone(NasehColors.accent50),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.tone(NasehColors.accent50),
+                    borderRadius: BorderRadius.circular(NasehRadius.sm),
+                  ),
+                  child: Text(
+                    tr('تجربة', 'Trial'),
+                    style: NasehType.captionMedium.copyWith(
+                      color: context.tone(NasehColors.ink900),
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -139,30 +149,19 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
             const SizedBox(height: 14),
             Text(status, style: NasehType.body.copyWith(color: muted)),
           ],
-          const SizedBox(height: 16),
-          if (!paid && subscription.trialAvailable)
+          if (!paid &&
+              subscription.trialAvailable &&
+              AppConfig.manualBilling) ...[
+            const SizedBox(height: 16),
             NasehButton(
-              label: 'ابدأ التجربة المجانية',
+              label: tr('ابدأ التجربة المجانية', 'Start the free trial'),
               variant: NasehButtonVariant.brand,
               loading: _busy,
-              onPressed: () => _run((repo) => repo.startTrial()),
-            )
-          else if (paid && subscription.cancelAtPeriodEnd)
-            NasehButton(
-              label: 'كمّل الاشتراك',
-              variant: NasehButtonVariant.brand,
-              loading: _busy,
-              onPressed: () => _run((repo) => repo.resume()),
-            )
-          else if (paid && !widget.showDetailsLink)
-            NasehButton(
-              label: 'إلغاء التجديد',
-              variant: NasehButtonVariant.danger,
-              loading: _busy,
-              expand: false,
-              onPressed: () => _run((repo) => repo.cancel()),
+              onPressed: _busy ? null : _startTrial,
             ),
-          if (widget.showDetailsLink)
+          ],
+          if (widget.showDetailsLink) ...[
+            const SizedBox(height: 8),
             TextButton(
               onPressed: () => context.push('/subscription'),
               style: TextButton.styleFrom(
@@ -171,8 +170,9 @@ class _CurrentPlanCardState extends ConsumerState<CurrentPlanCard> {
                     : context.tone(NasehColors.brand600),
                 padding: EdgeInsets.zero,
               ),
-              child: const NasehText('تفاصيل الاشتراك'),
+              child: Text(tr('تفاصيل الاشتراك', 'Subscription details')),
             ),
+          ],
         ],
       ),
     );

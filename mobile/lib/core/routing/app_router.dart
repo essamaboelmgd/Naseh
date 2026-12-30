@@ -47,6 +47,7 @@ import '../../features/subscription/presentation/subscription_screen.dart';
 import '../../features/transactions/presentation/transaction_detail_screen.dart';
 import '../../features/transactions/presentation/transactions_screen.dart';
 import 'not_found_screen.dart';
+import 'open_route.dart';
 import 'splash_screen.dart';
 
 const _signedOutRoutes = {
@@ -221,8 +222,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/family', builder: (_, _) => const FamilyScreen()),
       GoRoute(
         path: '/notifications',
-        builder: (context, _) =>
-            NotificationsScreen(onSettings: () => context.push('/settings')),
+        builder: (context, _) => NotificationsScreen(
+          onSettings: () => context.push('/settings'),
+          onOpen: (route) => openRoute(GoRouter.of(context), route, over: true),
+        ),
       ),
       GoRoute(path: '/tasks', builder: (_, _) => const OrganizerScreen()),
       GoRoute(

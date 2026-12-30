@@ -41,10 +41,11 @@ String formatWholeAmount(int piastres) =>
 String formatWholeMoney(int piastres, {String currency = 'EGP'}) =>
     '${formatWholeAmount(piastres)} ${currencyLabel(currency)}';
 
-/// "+ 50" for money in, "− 50" for money out, "0" for nothing.
+/// "+50" for money in, "−50" for money out, "0" for nothing. The mark in front
+/// keeps the sign on the left of the number inside Arabic text.
 String formatSigned(int piastres) {
   if (piastres == 0) return formatAmount(0);
-  return '${piastres > 0 ? '+' : '−'} ${formatAmount(piastres.abs())}';
+  return '\u200E${piastres > 0 ? '+' : '−'}${formatAmount(piastres.abs())}';
 }
 
 /// Piastres as plain text for an input: 18550 → "185.5".

@@ -17,6 +17,7 @@ import '../../finance/data/wealth_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../home/presentation/home_shell.dart';
 import '../../networth/presentation/net_worth_parts.dart';
+import '../../waitlist/application/launch_provider.dart';
 import '../../wealth/presentation/add_asset_sheet.dart';
 import '../../wealth/presentation/holding_sheet.dart';
 import '../../wealth/presentation/wealth_style.dart';
@@ -49,6 +50,9 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(investmentsProvider(_tab));
     final list = async.value;
+    final stocksOpen = ref.watch(stocksOpenProvider).value ?? false;
+    final stocksSoon = _tab == InvestmentTab.stocks && !stocksOpen;
+    final addKind = stocksSoon ? null : _tabKind;
 
     return Scaffold(
       body: SafeArea(
@@ -71,7 +75,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                     icon: Lucide.plus,
                     tooltip: 'أصل جديد',
                     style: NasehIconStyle.ink,
-                    onPressed: () => showAddAssetSheet(context, kind: _tabKind),
+                    onPressed: () => showAddAssetSheet(context, kind: addKind),
                   ),
                 ],
               ),
@@ -87,17 +91,27 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                   error: async.hasError ? errorMessage(async.error!) : null,
                   onRetry: () => ref.invalidate(investmentsProvider(_tab)),
                 )
+              else if (list.holdings.isEmpty && stocksSoon)
+                EmptyState(
+                  icon: Lucide.trend,
+                  title: tr('الأسهم قريبًا', 'Stocks are coming soon'),
+                  body: tr(
+                    'بندوّر على مصدر أسعار نثق فيه. لحد ما نلاقيه، تقدر تضيف '
+                        'شهادات وكريبتو وصناديق.',
+                    'We are looking for a price source we trust. Until then '
+                        'you can add certificates, crypto and funds.',
+                  ),
+                )
               else if (list.holdings.isEmpty)
                 EmptyState(
                   icon: Lucide.trend,
                   title: 'لسه مفيش استثمارات',
                   body:
-                      'ضيف أسهم أو شهادة أو كريبتو، وهنتابع قيمتها وعائدها '
-                      'من الأسعار المسجّلة.',
+                      'ضيف شهادة أو كريبتو أو صندوق، وهنتابع القيمة والعائد من الأسعار المسجّلة.',
                   action: NasehButton(
                     label: 'ضيف أول أصل',
                     icon: Lucide.plus,
-                    onPressed: () => showAddAssetSheet(context, kind: _tabKind),
+                    onPressed: () => showAddAssetSheet(context, kind: addKind),
                   ),
                 )
               else

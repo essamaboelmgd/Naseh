@@ -248,7 +248,7 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) {
     final change = statementRaisesBalance(entry)
         ? formatAmount(entry.amount)
-        : '− ${formatAmount(entry.amount)}';
+        : formatSigned(-entry.amount);
     final ink = NasehPalette.of(context).ink;
     final cell = NasehType.captionMedium.copyWith(color: ink);
     return Row(

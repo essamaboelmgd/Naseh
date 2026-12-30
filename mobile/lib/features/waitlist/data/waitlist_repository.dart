@@ -36,6 +36,12 @@ class WaitlistRepository {
     return body['waitlist'] == true;
   }
 
+  /// Whether people can add stocks and stock price alerts yet.
+  Future<bool> areStocksOpen() async {
+    final body = await _api.get('/public/launch');
+    return body['stocks'] == true;
+  }
+
   /// Adds the person to the waitlist and returns their place. Joining again
   /// with the same number or email returns the same place.
   Future<WaitlistPlace> join({

@@ -63,6 +63,8 @@ void main() {
     await phone(tester);
     final trial = Subscription(
       planCode: PlanCode.premium,
+      planName: 'بريميوم',
+      planNameEn: 'Premium',
       status: SubscriptionStatus.trialing,
       currentPeriodEnd: DateTime.now().add(const Duration(days: 7)),
       cancelAtPeriodEnd: false,

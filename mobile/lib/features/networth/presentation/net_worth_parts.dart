@@ -142,7 +142,7 @@ class LiabilitiesBar extends StatelessWidget {
                 ),
               ),
               Text(
-                '− ${formatAmount(total)}',
+                formatSigned(-total),
                 textDirection: TextDirection.ltr,
                 style: NasehType.bodyStrong.copyWith(
                   color: context.tone(NasehColors.danger500),

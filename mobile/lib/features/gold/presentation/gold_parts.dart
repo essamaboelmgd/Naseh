@@ -245,7 +245,7 @@ class _PriceRow extends StatelessWidget {
               ),
               if (move != null && move != 0)
                 Text(
-                  '${move > 0 ? '+' : '−'} ${formatAmount(move.abs())} ${tr('النهارده', 'today')}',
+                  '${formatSigned(move)} ${tr('النهارده', 'today')}',
                   textDirection: TextDirection.ltr,
                   style: NasehType.captionMedium.copyWith(
                     color: move > 0

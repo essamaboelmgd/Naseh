@@ -17,6 +17,7 @@ import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/wealth_actions.dart';
 import '../../finance/application/wealth_providers.dart';
 import '../../finance/data/wealth_models.dart';
+import '../../waitlist/application/launch_provider.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'alert_sheet.dart';
 import 'distribution_dialog.dart';
@@ -204,7 +205,7 @@ class _Figures extends StatelessWidget {
         if (profit != null)
           DetailRow(
             icon: Lucide.trend,
-            label: 'الربح',
+            label: profit < 0 ? 'الخسارة' : 'الربح',
             value:
                 '${tr('${formatSigned(profit)} ج.م', '${formatSigned(profit)} EGP')}'
                 '${holding.profitBp == null ? '' : ' (${signedBp(holding.profitBp!)})'}',
@@ -215,7 +216,9 @@ class _Figures extends StatelessWidget {
         if (holding.realizedProfit != 0)
           DetailRow(
             icon: Lucide.check,
-            label: 'ربح اتحقق من البيع',
+            label: holding.realizedProfit < 0
+                ? 'خسارة اتحققت من البيع'
+                : 'ربح اتحقق من البيع',
             value: tr(
               '${formatSigned(holding.realizedProfit)} ج.م',
               '${formatSigned(holding.realizedProfit)} EGP',
@@ -320,10 +323,15 @@ class _TradeRow extends StatelessWidget {
                   [
                     formatDate(trade.occurredAt),
                     if (realized != null)
-                      tr(
-                        'ربح ${formatSigned(realized)}',
-                        'Profit ${formatSigned(realized)}',
-                      ),
+                      realized < 0
+                          ? tr(
+                              'خسارة ${formatAmount(-realized)}',
+                              'Loss ${formatAmount(-realized)}',
+                            )
+                          : tr(
+                              'ربح ${formatAmount(realized)}',
+                              'Profit ${formatAmount(realized)}',
+                            ),
                   ].join(' · '),
                   style: NasehType.caption.copyWith(
                     color: NasehPalette.of(context).muted,
@@ -382,6 +390,7 @@ class _Actions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final kind = holding.kind;
+    final stocksOpen = ref.watch(stocksOpenProvider).value ?? false;
     final canClose =
         (kind == HoldingKind.certificate || kind.isManual) &&
         holding.redemption == null;
@@ -409,6 +418,7 @@ class _Actions extends ConsumerWidget {
           ),
         if (kind != HoldingKind.certificate &&
             !kind.isManual &&
+            (kind != HoldingKind.stock || stocksOpen) &&
             holding.symbol != null &&
             !holding.closed)
           _action(

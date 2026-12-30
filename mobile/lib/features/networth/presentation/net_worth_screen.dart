@@ -127,7 +127,7 @@ class _Growth extends StatelessWidget {
     return LineChart(
       values: [for (final point in series) point.netWorth],
       color: Colors.white,
-      hole: NasehColors.brand500,
+      hole: NasehColors.brand700,
       fromZero: false,
       height: 70,
       semanticLabel: nasehTranslate(context, 'تطور صافي ثروتك'),
@@ -151,7 +151,7 @@ class _ChangePill extends ConsumerWidget {
             'زي ما هي ${rangePhrase(net.range)}',
             'No change ${rangePhrase(net.range)}',
           )
-        : '${amount > 0 ? '+' : '−'} ${formatAmount(amount.abs())} '
+        : '${formatSigned(amount)} '
               '${rangePhrase(net.range)}';
     return Semantics(
       button: true,

@@ -56,8 +56,8 @@ void main() {
     });
 
     test('signs money in and out', () {
-      expect(formatSigned(5000), '+ 50');
-      expect(formatSigned(-5000), '− 50');
+      expect(formatSigned(5000), '\u200E+50');
+      expect(formatSigned(-5000), '\u200E−50');
       expect(formatSigned(0), '0');
     });
 

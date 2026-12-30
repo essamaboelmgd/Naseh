@@ -116,7 +116,7 @@ abstract final class AppTheme {
     final scheme =
         ColorScheme.fromSeed(
           seedColor: NasehColors.brand500,
-          primary: NasehColors.brand500,
+          primary: NasehColors.brand600,
           onPrimary: Colors.white,
           secondary: NasehColors.accent500,
           error: NasehColors.danger600,

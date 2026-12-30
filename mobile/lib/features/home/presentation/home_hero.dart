@@ -59,7 +59,7 @@ class _HomeHeroState extends State<HomeHero> {
         gradient: LinearGradient(
           begin: Alignment(-1.34, -0.55),
           end: Alignment(1.34, 0.55),
-          colors: [NasehColors.brand400, NasehColors.brand500],
+          colors: NasehColors.gradientBrand,
           stops: [0, 0.714],
         ),
       ),
@@ -266,7 +266,7 @@ class _MonthState extends State<_Month> {
           ],
           color: Colors.white,
           fromZero: !overview,
-          hole: NasehColors.brand500,
+          hole: NasehColors.brand700,
           height: 84,
           semanticLabel: '${nasehTranslate(context, title)} · $start',
           selectedIndex: selected,

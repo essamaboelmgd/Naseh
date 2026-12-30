@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -8,6 +9,11 @@ import '../../../core/network/response_cache.dart';
 import '../../../core/network/token_store.dart';
 import '../../../core/storage/secure_store.dart';
 import 'auth_models.dart';
+
+/// Tells the server a new account came from the app and not the website.
+Map<String, Object?> get signUpAttribution => {
+  'client': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+};
 
 class AuthRepository {
   AuthRepository(this._api, this._tokens, this._store, [this._cache]);
@@ -48,6 +54,7 @@ class AuthRepository {
       'phone': phone,
       'code': code,
       'totp': ?totp,
+      'attribution': signUpAttribution,
     });
     await _acceptSession(session);
   }
@@ -79,6 +86,7 @@ class AuthRepository {
       'phone': phone,
       'email': email,
       'password': password,
+      'attribution': signUpAttribution,
     }),
   );
 
@@ -92,6 +100,7 @@ class AuthRepository {
           'email': email,
           'code': code,
           'totp': ?totp,
+          'attribution': signUpAttribution,
         }),
       );
 
@@ -103,7 +112,11 @@ class AuthRepository {
 
   Future<void> googleLogin(String idToken, {String? totp}) async =>
       _acceptSession(
-        await _api.post('/auth/google', {'idToken': idToken, 'totp': ?totp}),
+        await _api.post('/auth/google', {
+          'idToken': idToken,
+          'totp': ?totp,
+          'attribution': signUpAttribution,
+        }),
       );
 
   Future<void> linkGoogle(String idToken) async {

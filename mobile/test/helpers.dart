@@ -9,6 +9,7 @@ import 'package:naseh/features/daily_review/data/daily_review_provider.dart';
 import 'package:naseh/features/daily_review/data/daily_review_repository.dart';
 import 'package:naseh/features/lock/data/biometrics.dart';
 import 'package:naseh/features/subscription/data/subscription_models.dart';
+import 'package:naseh/features/waitlist/application/launch_provider.dart';
 
 class MemorySecureStore implements SecureStore {
   final values = <String, String>{};
@@ -49,6 +50,8 @@ const freeLimits = PlanLimits(
 
 const freeSubscription = Subscription(
   planCode: PlanCode.free,
+  planName: 'مجاني',
+  planNameEn: 'Free',
   status: SubscriptionStatus.free,
   currentPeriodEnd: null,
   cancelAtPeriodEnd: false,
@@ -79,8 +82,10 @@ Widget testApp(
   Widget child, {
   List<Override> overrides = const [],
   bool dark = false,
+  bool stocksOpen = true,
 }) => ProviderScope(
   overrides: [
+    stocksOpenProvider.overrideWith((_) async => stocksOpen),
     dailyReviewProvider.overrideWith(
       (ref) async => DailyReview(
         date: DateTime(2026, 12, 19),

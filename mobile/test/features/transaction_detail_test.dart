@@ -67,7 +67,7 @@ void main() {
     await openDetail(tester);
 
     expect(find.text('طلبات'), findsOneWidget);
-    expect(find.text('− 185'), findsOneWidget);
+    expect(find.text('\u200E−185'), findsOneWidget);
     expect(find.text('حساب المرتب'), findsOneWidget);
     expect(find.byTooltip('تعديل'), findsOneWidget);
     expect(find.text('استرجاع'), findsOneWidget);
