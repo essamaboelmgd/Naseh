@@ -7,6 +7,8 @@ import { MAX_HISTORY_POINTS } from './prices.schemas.js';
 import type { ManualPriceSource } from './price-source.js';
 import type { QuoteInput } from './price-source.js';
 
+/** Longer than any holiday of the exchange. */
+const LISTED_FOR_DAYS = 30;
 const MAX_FUTURE_MS = 5 * 60_000;
 
 const presentChange = (change: Change | null) =>
@@ -39,6 +41,16 @@ export function createPriceBook({ source }: Dependencies) {
 
   async function list(kind?: PricePoint['kind']) {
     const points = (await market()).all().filter((point) => !kind || point.kind === kind);
+    return { prices: points.map(presentPrice) };
+  }
+
+  /** What people pick from: a share without a trade for weeks is no longer offered. */
+  async function tradable(kind?: PricePoint['kind'], now = new Date()) {
+    const cutoff = addMs(now, -LISTED_FOR_DAYS * DAY);
+    const points = (await market(now))
+      .all()
+      .filter((point) => !kind || point.kind === kind)
+      .filter((point) => point.kind !== 'STOCK' || point.asOf >= cutoff);
     return { prices: points.map(presentPrice) };
   }
 
@@ -78,7 +90,7 @@ export function createPriceBook({ source }: Dependencies) {
     await source.record(inputs, origin);
   }
 
-  return { market, list, history, record };
+  return { market, list, tradable, history, record };
 }
 
 export type PriceBook = ReturnType<typeof createPriceBook>;

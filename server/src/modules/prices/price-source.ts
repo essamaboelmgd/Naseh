@@ -7,6 +7,8 @@ export interface Quote {
   name: string | null;
   /** Piastres per unit: gram, pound, share or whole coin. */
   price: bigint;
+  /** Thousandths of a piastre, when the market prices finer than a piastre. */
+  milliPrice: bigint | null;
   asOf: Date;
   source: string;
 }
@@ -16,6 +18,7 @@ export interface QuoteInput {
   symbol: string;
   name?: string | null;
   price: bigint;
+  milliPrice?: bigint | null;
   asOf: Date;
 }
 
@@ -44,6 +47,7 @@ interface QuoteRow {
   symbol: string;
   name: string | null;
   price: bigint;
+  milliPrice: bigint | null;
   asOf: Date;
   source: string;
 }
@@ -60,7 +64,7 @@ export function createManualPriceSource(db: Database) {
     async latest() {
       return toQuotes(
         await db.$queryRaw<QuoteRow[]>(Prisma.sql`
-          SELECT DISTINCT ON ("kind", "symbol") "kind", "symbol", "name", "price", "asOf", "source"
+          SELECT DISTINCT ON ("kind", "symbol") "kind", "symbol", "name", "price", "milliPrice", "asOf", "source"
           FROM "PriceQuote"
           ORDER BY "kind", "symbol", "asOf" DESC`),
       );
@@ -68,7 +72,7 @@ export function createManualPriceSource(db: Database) {
     async before(cutoff) {
       return toQuotes(
         await db.$queryRaw<QuoteRow[]>(Prisma.sql`
-          SELECT DISTINCT ON ("kind", "symbol") "kind", "symbol", "name", "price", "asOf", "source"
+          SELECT DISTINCT ON ("kind", "symbol") "kind", "symbol", "name", "price", "milliPrice", "asOf", "source"
           FROM "PriceQuote"
           WHERE "asOf" < ${cutoff}
           ORDER BY "kind", "symbol", "asOf" DESC`),
@@ -89,10 +93,16 @@ export function createManualPriceSource(db: Database) {
             symbol: input.symbol,
             name: input.name ?? null,
             price: input.price,
+            milliPrice: input.milliPrice ?? null,
             asOf: input.asOf,
             source: origin,
           },
-          update: { price: input.price, name: input.name ?? null, source: origin },
+          update: {
+            price: input.price,
+            milliPrice: input.milliPrice ?? null,
+            name: input.name ?? null,
+            source: origin,
+          },
         }),
       ),
     );

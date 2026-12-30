@@ -42,6 +42,7 @@ const env = loadEnv({
   OTP_PEPPER: secret,
   OTP_FIXED_CODE: '123456',
   AUTH_RATE_LIMIT: '1000',
+  STOCKS_ENABLED: 'true',
   CORS_ORIGINS: 'http://localhost:4173',
 });
 const db = createDatabase(env.DATABASE_URL);

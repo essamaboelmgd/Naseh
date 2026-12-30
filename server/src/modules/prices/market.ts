@@ -1,5 +1,5 @@
 import type { PriceKind } from '../../generated/prisma/client.js';
-import { ratioBp } from '../../lib/money.js';
+import { divRound, ratioBp } from '../../lib/money.js';
 import { startOfToday } from '../../lib/period.js';
 import { HOUR, addMs } from '../../lib/time.js';
 import { karatPrice, poundPrice, KARATS } from '../holdings/gold.js';
@@ -17,8 +17,12 @@ export const GOLD_BASE_SYMBOL = '24';
 export const GOLD_POUND_SYMBOL = 'POUND';
 export const GOLD_ALERT_SYMBOLS = [...KARATS.map(String), GOLD_POUND_SYMBOL];
 
+/** Unit prices are compared and multiplied in thousandths of a piastre. */
+export const MILLI = 1000n;
+
 export interface Change {
   amount: bigint;
+  milliAmount: bigint;
   /** Basis points of the earlier price; null when that price was not positive. */
   bp: number | null;
 }
@@ -28,6 +32,8 @@ export interface PricePoint {
   symbol: string;
   name: string | null;
   price: bigint;
+  /** The same price in thousandths of a piastre; use this one to value or compare. */
+  milliPrice: bigint;
   asOf: Date;
   stale: boolean;
   source: string;
@@ -54,9 +60,16 @@ export interface Market {
 type Transform = (price: bigint) => bigint;
 const identity: Transform = (price) => price;
 
+const milliOf = (quote: Quote, transform: Transform): bigint =>
+  quote.milliPrice ?? transform(quote.price) * MILLI;
+
 function change(latest: bigint, earlier: bigint): Change {
-  const amount = latest - earlier;
-  return { amount, bp: ratioBp(amount, earlier) };
+  const milliAmount = latest - earlier;
+  return {
+    amount: divRound(milliAmount, MILLI),
+    milliAmount,
+    bp: ratioBp(milliAmount, earlier),
+  };
 }
 
 function buildPoint(
@@ -67,19 +80,22 @@ function buildPoint(
   symbol = latest.symbol,
   transform: Transform = identity,
 ): PricePoint {
-  const price = transform(latest.price);
+  const milliPrice = milliOf(latest, transform);
   const quotedToday = latest.asOf >= startOfToday(now);
   return {
     kind: latest.kind,
     symbol,
     name: latest.name,
-    price,
+    price: transform(latest.price),
+    milliPrice,
     asOf: latest.asOf,
     stale: now.getTime() - latest.asOf.getTime() > STALE_AFTER_HOURS[latest.kind] * HOUR,
     source: latest.source,
-    dayChange: quotedToday && dayRef ? change(price, transform(dayRef.price)) : null,
+    dayChange: quotedToday && dayRef ? change(milliPrice, milliOf(dayRef, transform)) : null,
     weekChange:
-      weekRef && weekRef.asOf < latest.asOf ? change(price, transform(weekRef.price)) : null,
+      weekRef && weekRef.asOf < latest.asOf
+        ? change(milliPrice, milliOf(weekRef, transform))
+        : null,
   };
 }
 

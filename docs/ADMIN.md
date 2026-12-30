@@ -87,3 +87,5 @@ FOUNDERS matches only a phone or email the person has confirmed, and checks nobo
 ## Stocks
 
 `STOCKS_ENABLED` (default false). While false, `GET /v1/public/launch` returns `stocks: false`, clients mark stocks "قريبًا", and creating a STOCK holding or a stock price alert returns 409 `COMING_SOON`. Existing stock holdings stay visible and editable.
+
+While true, `naseh-stock-refresh` stores the Egyptian Exchange closing prices after each session (`prices:refresh -- stocks`), so the prices page needs no typing for stocks. A share is stored when it traded in the session and averages at least 100,000 EGP a day over 30 days. Prices keep a thousandth of a piastre in `PriceQuote.milliPrice`; `price` stays in whole piastres. A share that has not been stored for 30 days leaves the user list and stays in the admin list. Dollar shares are a separate feed, so a missing exchange rate does not hold back the rest.

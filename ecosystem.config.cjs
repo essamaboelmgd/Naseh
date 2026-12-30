@@ -47,6 +47,19 @@ module.exports = {
       time: true,
     },
     {
+      // The server clock is UTC: 15:15 and 18:15 in Cairo (an hour later in summer), after the exchange closes at 14:30.
+      // The second run covers a failed first one; writing the same close twice changes nothing.
+      name: 'naseh-stock-refresh',
+      cwd: '.',
+      script: 'npm',
+      args: 'run prices:refresh -w @naseh/server -- stocks',
+      interpreter: 'none',
+      cron_restart: '15 13,16 * * 0-4',
+      autorestart: false,
+      env: { NODE_ENV: 'production' },
+      time: true,
+    },
+    {
       name: 'naseh-holdings-settle',
       cwd: '.',
       script: 'npm',

@@ -26,7 +26,7 @@ export function priceEndpoints(book: PriceBook, alerts: AlertService) {
       access: 'user',
       query: priceListQuery,
       response: priceListResponse,
-      handler: ({ query }) => book.list(query.kind),
+      handler: ({ query }) => book.tradable(query.kind),
     }),
     endpoint({
       method: 'get',

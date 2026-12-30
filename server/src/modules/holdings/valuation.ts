@@ -1,6 +1,6 @@
 import type { Holding } from '../../generated/prisma/client.js';
 import { divRound, ratioBp } from '../../lib/money.js';
-import type { Market, PricePoint } from '../prices/market.js';
+import { MILLI, type Market, type PricePoint } from '../prices/market.js';
 import { interestForDays, summarizeCertificate, type CertificateSummary } from './certificates.js';
 import { POUND_KARAT } from './gold.js';
 import { QUANTITY_SCALE, type QuantityUnit } from './quantity.js';
@@ -51,8 +51,8 @@ function marketPoint(row: Holding, market: Market): PricePoint | null {
   return null;
 }
 
-const timesQuantity = (quantity: bigint, price: bigint) =>
-  divRound(quantity * price, QUANTITY_SCALE);
+const timesQuantity = (quantity: bigint, milliPrice: bigint) =>
+  divRound(quantity * milliPrice, QUANTITY_SCALE * MILLI);
 
 const empty = (unit: Valuation['unit']): Valuation => ({
   unit,
@@ -157,7 +157,7 @@ function valueQuantity(row: Holding, market: Market, unit: Valuation['unit']): V
       priceStatus: 'MISSING',
     };
   }
-  const value = timesQuantity(quantity, point.price);
+  const value = timesQuantity(quantity, point.milliPrice);
   return {
     ...empty(unit),
     value,
@@ -166,7 +166,7 @@ function valueQuantity(row: Holding, market: Market, unit: Valuation['unit']): V
     asOf: point.asOf,
     priceStatus: point.stale ? 'STALE' : 'FRESH',
     profit: row.costBasis === null ? null : value - row.costBasis,
-    dayChangeAmount: point.dayChange ? timesQuantity(quantity, point.dayChange.amount) : null,
+    dayChangeAmount: point.dayChange ? timesQuantity(quantity, point.dayChange.milliAmount) : null,
     dayChangeBp: point.dayChange?.bp ?? null,
     weekChangeBp: point.weekChange?.bp ?? null,
   };

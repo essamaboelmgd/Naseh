@@ -41,7 +41,7 @@ const schema = z
       .min(1)
       .optional()
       .or(z.literal('').transform(() => undefined)),
-    /** Closing prices of the Egyptian Exchange. Without it stock prices stay manual. */
+    /** Licensed closing prices of the Egyptian Exchange. Without it the public feed is used. */
     EODHD_API_KEY: z
       .string()
       .trim()

@@ -67,6 +67,7 @@ describe('price feeds', () => {
         kind: 'STOCK',
         symbol: 'COMI',
         price: 8_375n,
+        milliPrice: 8_375_000n,
         asOf: new Date('2026-12-28T12:30:00.000Z'),
       },
     ]);

@@ -1097,14 +1097,16 @@ model HoldingTrade {
 /// gold pound (symbol "POUND"); the other karats are derived on read. `price` is piastres
 /// per unit: gram, pound, share or whole coin.
 model PriceQuote {
-  id        String    @id @default(uuid()) @db.Uuid
-  kind      PriceKind
-  symbol    String
-  name      String?
-  price     BigInt
-  asOf      DateTime
-  source    String
-  createdAt DateTime  @default(now())
+  id         String    @id @default(uuid()) @db.Uuid
+  kind       PriceKind
+  symbol     String
+  name       String?
+  price      BigInt
+  /// Thousandths of a piastre, for shares priced finer than a piastre. Null when `price` is exact.
+  milliPrice BigInt?
+  asOf       DateTime
+  source     String
+  createdAt  DateTime  @default(now())
 
   @@unique([kind, symbol, asOf])
   @@index([kind, symbol, asOf(sort: Desc)])

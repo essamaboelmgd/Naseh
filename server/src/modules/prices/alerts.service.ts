@@ -3,7 +3,7 @@ import type { AlertDirection, PriceKind } from '../../generated/prisma/client.js
 import { AppError } from '../../lib/errors.js';
 import { toNumber } from '../../lib/money.js';
 import type { Database } from '../../lib/prisma.js';
-import { GOLD_ALERT_SYMBOLS, type Market } from './market.js';
+import { GOLD_ALERT_SYMBOLS, MILLI, type Market } from './market.js';
 import type { QuoteInput } from './price-source.js';
 import type { createAlertBody, updateAlertBody } from './prices.schemas.js';
 import type { PriceBook } from './prices.service.js';
@@ -68,7 +68,7 @@ export function createAlertService(db: Database, prices: PriceBook, stocksEnable
     target: bigint,
   ) {
     const point = market.priceOf(kind, symbol);
-    if (point && isMet(direction, point.price, target)) {
+    if (point && isMet(direction, point.milliPrice, target * MILLI)) {
       throw new AppError('VALIDATION_FAILED', 'The price is already past this target', {
         field: 'target',
         reason: 'ALREADY_MET',
@@ -176,7 +176,7 @@ export function createAlertService(db: Database, prices: PriceBook, stocksEnable
     let fired = 0;
     for (const alert of armed) {
       const point = market.priceOf(alert.kind, alert.symbol);
-      if (!point || !isMet(alert.direction, point.price, alert.target)) continue;
+      if (!point || !isMet(alert.direction, point.milliPrice, alert.target * MILLI)) continue;
       const claimed = await db.priceAlert.updateMany({
         where: { id: alert.id, triggeredAt: null },
         data: { triggeredAt: market.now, triggeredPrice: point.price },

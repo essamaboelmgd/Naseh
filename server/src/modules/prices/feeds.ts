@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { parseDateKey } from '../../lib/period.js';
+import { egxClose } from './egx-feed.js';
 import type { PriceFetcher, QuoteInput } from './price-source.js';
 import { GOLD_BASE_SYMBOL } from './market.js';
 
@@ -100,10 +102,7 @@ export function createCryptoFeed(fetcher: Fetch = fetch): PriceFetcher {
   };
 }
 
-/** The Egyptian Exchange closes at 14:30 Cairo time, 12:30 UTC outside summer time. */
-const closingTime = (date: string) => new Date(`${date}T12:30:00.000Z`);
-
-/** Last closing price of every share on the Egyptian Exchange, in one request. */
+/** The licensed source of closing prices; used instead of the public one once there is a key. */
 export function createStockFeed(apiKey: string, fetcher: Fetch = fetch): PriceFetcher {
   return {
     name: 'stock-feed',
@@ -118,7 +117,8 @@ export function createStockFeed(apiKey: string, fetcher: Fetch = fetch): PriceFe
           kind: 'STOCK' as const,
           symbol: row.code.toUpperCase(),
           price: toPiastres(row.close),
-          asOf: closingTime(row.date),
+          milliPrice: BigInt(Math.round(row.close * 100_000)),
+          asOf: egxClose(parseDateKey(row.date)),
         }));
     },
   };
