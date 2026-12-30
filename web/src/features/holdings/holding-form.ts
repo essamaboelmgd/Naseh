@@ -146,10 +146,16 @@ export function validateHolding(state: HoldingFormState, editing = false): Holdi
     !editing &&
     !/^[A-Za-z0-9.-]{1,12}$/.test(state.symbol.trim())
   ) {
-    errors.symbol = say(
-      'اكتب رمز السهم بالإنجليزي، زي COMI.',
-      'Enter the ticker in English, such as COMI.',
-    );
+    errors.symbol =
+      kind === 'STOCK'
+        ? say(
+            'اختار السهم من القايمة، أو اكتب رمزه زي COMI.',
+            'Choose a stock from the list, or type its symbol, like COMI.',
+          )
+        : say(
+            'اختار العملة من القايمة، أو اكتب رمزها زي BTC.',
+            'Choose a coin from the list, or type its symbol, like BTC.',
+          );
   }
   if (hasQuantity(kind)) {
     if (parseQuantity(state.quantity, quantityDecimals(kind, state.goldForm)) === null) {

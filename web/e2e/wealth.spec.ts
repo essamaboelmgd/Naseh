@@ -69,9 +69,23 @@ test('net worth, gold, a stock, a sale, an alert and no free limit', async ({
   await page.goto('/investments');
   await expect(page.getByText('لسه مفيش استثمارات')).toBeVisible();
   await page.getByRole('button', { name: 'ضيف أول استثمار' }).click();
-  await expect(page.getByRole('dialog').getByRole('button', { name: /سهم/ })).toBeDisabled();
   await addAsset(page, 'عملة رقمية', { 'رمز العملة': 'btc', الكمية: '40', 'اللي دفعته': '3220' });
   await expect(page.getByText('40 BTC').first()).toBeVisible();
+
+  await page.goto('/investments?tab=stocks');
+  await page.getByRole('button', { name: 'ضيف استثمار' }).click();
+  const share = page.getByRole('dialog');
+  await share.getByRole('button', { name: 'سهم', exact: true }).click();
+  await share.getByLabel('رمز السهم').fill('ci');
+  await snapshot(page, 'stock-search', project);
+  await share.getByRole('option', { name: /COMI/ }).click();
+  await expect(share.getByText(/آخر إقفال 84\.00/)).toBeVisible();
+  await share.getByLabel('عدد الأسهم').fill('10');
+  await share.getByLabel('اللي دفعته').fill('800');
+  await share.getByRole('button', { name: 'ضيف الأصل' }).click();
+  await expect(share).toBeHidden();
+  await expect(page.getByText(/CIB/).first()).toBeVisible();
+  await page.goto('/investments');
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'investments', project);
 

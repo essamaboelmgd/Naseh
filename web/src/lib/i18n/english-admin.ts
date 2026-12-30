@@ -531,7 +531,9 @@ export const englishAdmin = `
 مفيش ديون بينكم|No open debts between you
 ولا فئة|None
 الوقت|Time
-أسهم (قريبًا)|Stocks (soon)
+الأسهم بتتحدث لوحدها كل يوم تداول بعد الإقفال. اكتب سعر بإيدك بس لو في غلطة.|Stocks update themselves after the close on every trading day. Type a price only to correct a mistake.
+دوّر في الأسعار|Search prices
+مفيش سعر بالاسم ده.|No price matches that.
 اتحفظت|Saved
 ابدأ 7 أيام ببلاش|Start 7 free days
 من غير دفع، ومفيش تجديد تلقائي.|No payment, and it never renews by itself.

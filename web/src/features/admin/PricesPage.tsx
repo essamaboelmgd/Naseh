@@ -6,14 +6,16 @@ import { ErrorNote, PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
+import { SearchField } from '@/components/ui/SearchField';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { getAdminPrices, putAdminPrices, unwrap, messageFor } from '@/lib/api/client';
 import { formatAmount } from '@/lib/format';
+import { searchSymbols } from '@/features/holdings/symbol-search';
 import { priceEntry, type EntryKind } from './price-entry';
 
 const kinds = [
   { value: 'GOLD', label: 'دهب' },
-  { value: 'STOCK', label: 'أسهم (قريبًا)' },
+  { value: 'STOCK', label: 'أسهم' },
   { value: 'CRYPTO', label: 'كريبتو' },
 ];
 
@@ -40,6 +42,7 @@ export function PricesPage() {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [invalid, setInvalid] = useState(false);
+  const [search, setSearch] = useState('');
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const entry = priceEntry(kind, symbol, price, name);
@@ -48,6 +51,9 @@ export function PricesPage() {
   };
   if (prices.isPending) return <PageSpinner />;
   if (prices.isError) return <PageError message={messageFor(prices.error)} />;
+  const shown = search.trim()
+    ? searchSymbols(prices.data.prices, search, prices.data.prices.length)
+    : prices.data.prices;
   return (
     <>
       <PageHeader
@@ -70,6 +76,13 @@ export function PricesPage() {
                 save.reset();
               }}
             />
+            {kind === 'STOCK' && (
+              <p className="text-caption text-ink-600">
+                {translateCopy(
+                  'الأسهم بتتحدث لوحدها كل يوم تداول بعد الإقفال. اكتب سعر بإيدك بس لو في غلطة.',
+                )}
+              </p>
+            )}
             {kind === 'GOLD' ? (
               <Select
                 label={translateCopy('وحدة الدهب')}
@@ -121,16 +134,28 @@ export function PricesPage() {
         </Card>
         <Card className="min-w-0 p-5">
           <h2 className="mb-3 text-h3">{translateCopy('آخر الأسعار')}</h2>
+          {prices.data.prices.length > 0 && (
+            <SearchField
+              label={translateCopy('دوّر في الأسعار')}
+              placeholder={translateCopy('دوّر في الأسعار')}
+              value={search}
+              onChange={setSearch}
+              className="mb-3"
+            />
+          )}
+          {prices.data.prices.length > 0 && shown.length === 0 && (
+            <p className="text-ink-600">{translateCopy('مفيش سعر بالاسم ده.')}</p>
+          )}
           {prices.data.prices.length === 0 && (
             <p className="text-ink-600">{translateCopy('لسه مفيش أسعار مسجلة.')}</p>
           )}
-          <ul className="divide-y divide-line-default">
-            {prices.data.prices.map((item) => (
+          <ul className="max-h-[560px] divide-y divide-line-default overflow-y-auto">
+            {shown.map((item) => (
               <li
                 key={`${item.kind}:${item.symbol}`}
                 className="flex flex-wrap justify-between gap-2 py-3"
               >
-                <span>
+                <span dir="auto" className="min-w-0 flex-1">
                   {item.name ?? item.symbol} · {item.symbol}
                 </span>
                 <span dir="ltr">

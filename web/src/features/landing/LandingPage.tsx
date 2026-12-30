@@ -290,7 +290,7 @@ function Features() {
       <div className="landing-grid-three landing-feature-cards">
         <article className="landing-tile landing-gold">
           <h3>{t('دهبك وثروتك')}</h3>
-          <p>{t('تابع الدهب والشهادات والأصول في مكان واحد. الأسهم قريبًا.')}</p>
+          <p>{t('تابع الدهب والأسهم والشهادات والأصول في مكان واحد.')}</p>
           <b>
             186,400 <small>{t('ج.م صافي')}</small>
           </b>

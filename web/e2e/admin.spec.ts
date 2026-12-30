@@ -3,6 +3,7 @@ import {
   adminPhone,
   completeSetup,
   expectNoHorizontalOverflow,
+  expectNoSpaceBelowPage,
   signIn,
   snapshot,
   uniquePhone,
@@ -23,6 +24,12 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
   await expect(page.getByText('كل المستخدمين')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'admin-overview', info.project.name);
+  for (const path of ['/admin', '/admin/analytics', '/admin/finance']) {
+    await page.goto(path);
+    await expect(page.locator('figure').first()).toBeVisible();
+    await expectNoSpaceBelowPage(page);
+  }
+  await page.goto('/admin');
 
   await page.getByRole('link', { name: 'المستخدمين' }).first().click();
   await page.getByPlaceholder('ابحث بالاسم أو الرقم أو الإيميل').fill(`كريم ${info.project.name}`);

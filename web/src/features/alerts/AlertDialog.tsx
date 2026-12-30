@@ -13,6 +13,7 @@ import {
   type AlertFormErrors,
   type AlertFormState,
 } from '@/features/holdings/holding-form';
+import { SymbolPicker } from '@/features/holdings/SymbolPicker';
 import { useStocksOpen } from '@/features/holdings/stocks-open';
 import { useCreateAlert, usePrices, useUpdateAlert } from '@/features/holdings/hooks';
 import type { PriceAlert } from '@/lib/api/client';
@@ -139,26 +140,18 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
                 }}
               />
             ) : (
-              <>
-                <Input
-                  label={tr('الرمز')}
-                  dir="ltr"
-                  placeholder={state.kind === 'STOCK' ? 'COMI' : 'BTC'}
-                  list="alert-symbols"
-                  value={state.symbol}
-                  error={errors.symbol}
-                  onChange={(event) => {
-                    set('symbol', event.target.value.toUpperCase());
-                  }}
-                />
-                <datalist id="alert-symbols">
-                  {(prices.data?.prices ?? []).map((price) => (
-                    <option key={price.symbol} value={price.symbol}>
-                      {price.name ?? price.symbol}
-                    </option>
-                  ))}
-                </datalist>
-              </>
+              <SymbolPicker
+                kind={state.kind}
+                label={tr('الرمز')}
+                value={state.symbol}
+                error={errors.symbol}
+                onType={(symbol) => {
+                  set('symbol', symbol);
+                }}
+                onPick={(price) => {
+                  set('symbol', price.symbol);
+                }}
+              />
             )}
           </>
         )}

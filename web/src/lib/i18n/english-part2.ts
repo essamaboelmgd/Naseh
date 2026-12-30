@@ -77,6 +77,9 @@ export const englishPart2 = `
 طريقة كتابة السعر|Price entry method
 سعر الوحدة اللي اشتريت بيه|Purchase price per unit
 رمز السهم|Stock symbol
+الاقتراحات|Suggestions
+اكتب اسم الشركة أو رمزها، زي COMI|Type a company name or symbol, such as COMI
+اكتب اسم العملة أو رمزها، زي BTC|Type a coin name or symbol, such as BTC
 رمز العملة|Crypto symbol
 جنيه|Gold pound
 الدهب بالجرامات ولا بالجنيه|Gold in grams or pounds

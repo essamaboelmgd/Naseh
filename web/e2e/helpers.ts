@@ -99,3 +99,12 @@ export async function completeSetup(page: Page, name: string) {
   await page.getByRole('button', { name: 'يلا بينا' }).click();
   await expect(page.getByRole('heading', { name: new RegExp(name) })).toBeVisible();
 }
+
+/** Nothing hidden may stretch the document past the page it shows. */
+export async function expectNoSpaceBelowPage(page: Page) {
+  const extra = await page.evaluate(() => {
+    const shown = document.getElementById('root')?.getBoundingClientRect().bottom ?? 0;
+    return document.documentElement.scrollHeight - Math.max(shown + scrollY, innerHeight);
+  });
+  expect(extra).toBeLessThanOrEqual(1);
+}

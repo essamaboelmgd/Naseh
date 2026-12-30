@@ -67,8 +67,8 @@ const english: Record<string, string> = {
   مواصلات: 'Transport',
   ترفيه: 'Entertainment',
   'دهبك وثروتك': 'Gold and net worth',
-  'تابع الدهب والشهادات والأصول في مكان واحد. الأسهم قريبًا.':
-    'Track gold, certificates and assets in one place. Stocks are coming soon.',
+  'تابع الدهب والأسهم والشهادات والأصول في مكان واحد.':
+    'Track gold, stocks, certificates and assets in one place.',
   'ج.م صافي': 'EGP net',
   'الديون والجمعيات': 'Debts and savings groups',
   'سجّل السلف وراجع كشف الحساب.': 'Record loans and review statements.',

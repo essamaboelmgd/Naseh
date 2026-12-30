@@ -3,7 +3,7 @@ import { DayField } from '@/components/ui/DayField';
 import { Input, Select } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import type { HoldingFormErrors, HoldingFormState } from './holding-form';
-import { usePrices } from './hooks';
+import { SymbolPicker } from './SymbolPicker';
 
 type Set = <K extends keyof HoldingFormState>(key: K, value: HoldingFormState[K]) => void;
 
@@ -13,6 +13,8 @@ interface FieldsProps {
   set: Set;
   editing: boolean;
 }
+
+const MAX_NAME = 60;
 
 const PAYOUTS = [
   { value: 'MONTHLY', label: 'كل شهر' },
@@ -71,30 +73,21 @@ function CostFields({ state, errors, set, editing }: FieldsProps) {
 function SymbolField({ state, errors, set, editing }: FieldsProps) {
   const { t: tr } = useTranslation();
   const kind = state.kind === 'CRYPTO' ? 'CRYPTO' : 'STOCK';
-  const prices = usePrices(kind);
-  const listId = `symbols-${kind}`;
   return (
-    <>
-      <Input
-        label={tr(kind === 'STOCK' ? 'رمز السهم' : 'رمز العملة')}
-        placeholder={kind === 'STOCK' ? 'COMI' : 'BTC'}
-        dir="ltr"
-        list={listId}
-        disabled={editing}
-        value={state.symbol}
-        error={errors.symbol}
-        onChange={(event) => {
-          set('symbol', event.target.value.toUpperCase());
-        }}
-      />
-      <datalist id={listId}>
-        {(prices.data?.prices ?? []).map((price) => (
-          <option key={price.symbol} value={price.symbol}>
-            {price.name ?? price.symbol}
-          </option>
-        ))}
-      </datalist>
-    </>
+    <SymbolPicker
+      kind={kind}
+      label={tr(kind === 'STOCK' ? 'رمز السهم' : 'رمز العملة')}
+      value={state.symbol}
+      error={errors.symbol}
+      disabled={editing}
+      onType={(symbol) => {
+        set('symbol', symbol);
+      }}
+      onPick={(price) => {
+        set('symbol', price.symbol);
+        set('name', (price.name ?? '').slice(0, MAX_NAME));
+      }}
+    />
   );
 }
 
@@ -273,7 +266,7 @@ export function HoldingFields(props: FieldsProps) {
       {quantityBased && (
         <Input
           label={tr(state.kind === 'GOLD' ? 'اسم (اختياري)' : 'اسم الشركة أو العملة (اختياري)')}
-          maxLength={60}
+          maxLength={MAX_NAME}
           value={state.name}
           onChange={(event) => {
             set('name', event.target.value);
