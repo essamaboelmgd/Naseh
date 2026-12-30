@@ -1,5 +1,16 @@
 # Naseh work log
 
+## 2026-12-30 · Claude · Stocks switched on, empty space under admin pages (0.1.15)
+
+Owner request: closing prices of the active Egyptian shares once a day after the exchange closes, switched on in the product; fix the admin page that kept scrolling below its content.
+
+- **Prices.** `naseh-stock-refresh` runs Sunday to Thursday at 13:15 and 16:15 UTC (the second run covers a failed first one). It reads TradingView's public screener, the source the owner chose. A share is stored when it traded in the session and averages at least 100,000 EGP a day. Nothing is stored before 14:50 Cairo, so a moving price is never saved as a close. `EODHD_API_KEY`, when set, replaces this source.
+- **Exact prices.** 25 of 299 listed shares were priced finer than a piastre, so `PriceQuote.milliPrice` keeps thousandths and valuations use it. Migration `20261230120000_exact_share_price`.
+- **Search.** Web and app find a share by Arabic name, English name or symbol and show the last close. The admin prices page has a search box and a scrolling list.
+- **Admin empty space.** The chart's hidden table for screen readers stretched the page. `expectNoSpaceBelowPage` fails on the old chart and passes on the new one at 390, 768 and 1440.
+- **Security card (owner screenshot).** The number was shown as `201062772291+`, and all three link buttons led nowhere: no SMTP, no SMS provider and no Google client on the server. The card now shows the number and email on their own rows and offers a change only while the server can confirm it. The password button says "change" when there is one (`User.hasPassword`). The app's sign-in methods screen follows the same rule.
+- **Independent review.** Codex (read only) found: a failed exchange rate held back every share, an older dollar close could be rewritten with a newer rate, the admin search stopped at eight results. All three fixed. It also advised against TradingView because its terms license the data for display only; the owner had already chosen it, and the licensed alternative stays one setting away.
+
 ## 2026-12-30 · Claude · Release 0.1.14, admin and web review merged
 
 Owner go-ahead: `feat/admin-web-review` merged into `main` and released (server, web, Android 0.1.14+14).
