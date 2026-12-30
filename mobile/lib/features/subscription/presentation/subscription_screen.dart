@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,9 @@ import 'order_card.dart';
 import 'plan_card.dart';
 import 'plan_offer_card.dart';
 
+/// How often an open page looks for the admin's answer to a pending request.
+const _pendingCheck = Duration(seconds: 30);
+
 class SubscriptionScreen extends ConsumerStatefulWidget {
   const SubscriptionScreen({super.key});
 
@@ -28,16 +33,19 @@ class SubscriptionScreen extends ConsumerStatefulWidget {
 class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
     with WidgetsBindingObserver {
   String? _notice;
+  late final Timer _timer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Future<void>.microtask(_refresh);
+    _timer = Timer.periodic(_pendingCheck, (_) => _refreshWhilePending());
   }
 
   @override
   void dispose() {
+    _timer.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -45,6 +53,16 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  void _refreshWhilePending() {
+    if (!mounted || !AppConfig.manualBilling) return;
+    final orders = ref.read(billingOrdersProvider).value ?? const [];
+    if (orders.any(
+      (order) => order.status == SubscriptionOrderStatus.pending,
+    )) {
+      _refresh();
+    }
   }
 
   /// An admin approves requests, so the plan can change without any action here.

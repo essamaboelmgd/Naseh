@@ -247,7 +247,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('اعمل كلمة سر'), findsWidgets);
+    expect(find.text('اعمل كلمة مرور'), findsWidgets);
     await tester.enterText(
       find.byKey(const Key('new-password-field')),
       _password,

@@ -264,7 +264,7 @@ const _english = <String, String>{
   '10 حروف أو أرقام على الأقل.': 'At least 10 characters.',
   'الدخول والحساب الجديد برقم الموبايل وكلمة المرور دلوقتي.':
       'Sign in or create an account with your number and password for now.',
-  'اعمل كلمة سر': 'Create a password',
+  'اعمل كلمة مرور': 'Create a password',
   'تدخل بيها من أي مكان من غير ما تستنى كود.':
       'Sign in from anywhere without waiting for a code.',
   'احفظ كلمة المرور': 'Save password',

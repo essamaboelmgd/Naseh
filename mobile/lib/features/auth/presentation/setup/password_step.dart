@@ -61,7 +61,7 @@ class _PasswordStepState extends ConsumerState<PasswordStep> {
   Widget build(BuildContext context) {
     return FormPage(
       showBack: false,
-      title: 'اعمل كلمة سر',
+      title: 'اعمل كلمة مرور',
       subtitle: 'تدخل بيها من أي مكان من غير ما تستنى كود.',
       action: NasehButton(
         label: 'احفظ كلمة المرور',

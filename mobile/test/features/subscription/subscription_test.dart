@@ -716,6 +716,38 @@ void main() {
     expect(session.reloads, 2);
   }, skip: !AppConfig.manualBilling);
 
+  testWidgets('an open page looks for the answer only while a request waits', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    final session = _ApprovedSession();
+    final repository = _MemoryRepository()
+      ..currentOrders = [_order(status: SubscriptionOrderStatus.pending)];
+    await tester.pumpWidget(
+      testApp(
+        const SubscriptionScreen(),
+        overrides: [
+          subscriptionRepositoryProvider.overrideWithValue(repository),
+          meProvider.overrideWithValue(testMe()),
+          sessionProvider.overrideWith(() => session),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(session.reloads, 1);
+
+    repository.currentOrders = [
+      _order(status: SubscriptionOrderStatus.approved),
+    ];
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(session.reloads, 2);
+
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(session.reloads, 2);
+  }, skip: !AppConfig.manualBilling);
+
   testWidgets('rejected order shows the reviewer reason', (tester) async {
     if (!AppConfig.manualBilling) return;
     usePhoneScreen(tester);

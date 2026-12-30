@@ -18,6 +18,7 @@ class HomeAccounts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 18,
       children: [
         Padding(
