@@ -1,5 +1,15 @@
 # Naseh work log
 
+## 2026-12-30 · Claude · Release 0.1.14, admin and web review merged
+
+Owner go-ahead: `feat/admin-web-review` merged into `main` and released (server, web, Android 0.1.14+14).
+
+- Backup before the change: `~/backups/naseh-2026-12-30-0344.dump`. Migration `20261230000000_admin_billing` applied on production. It was rehearsed on a local copy of the old schema, not on a copy of production data, because the database user cannot create a database.
+- Checked after the release: API health, plans and sign-in methods; the public pages in a browser at 1440 and 390; admin routes refuse a visitor; both accounts and the waitlist entry are still there; from outside only 22, 80 and 443 answered of the eight ports tried. The published APK was installed over 0.1.13 on the emulator and reached the live server.
+- Not checked on production: anything behind a sign-in, because the passwords belong to the owner.
+- The first CI run failed only because the generated token file had been reformatted (same values). It was regenerated and CI passed. The iOS build had not started when this was written.
+- Before anyone can pay: add the real InstaPay and Vodafone Cash numbers in the admin payment methods page.
+
 ## 2026-12-30 · Claude · Web and admin review, manual subscriptions, matching app changes (branch `feat/admin-web-review`)
 
 Owner request: darker green, stocks "coming soon", newer wiqa, the setup page and the overview redone, the web reviewed the way the app was, an admin that covers money, marketing, people, blocks, codes, offers, notifications and plans, and the same changes in the app.
