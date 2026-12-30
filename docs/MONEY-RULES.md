@@ -27,6 +27,15 @@ What the server guarantees about money. Every rule below has a test in `server/t
 - A goal sets aside at most what is still missing, never more than its monthly contribution.
 - A bill payment's amount follows edits to its transaction, and the transaction cannot be deleted. Undo the payment instead.
 
+## Correcting recorded money
+
+- **Goals.** A deposit or withdrawal can be corrected. A withdrawal never exceeds what is saved without it (`EXCEEDS_SAVED`), and a deposit never drops below what was already withdrawn (`WITHDRAWN_ALREADY`). Goals never move account balances.
+- **Debt payments.** A payment can grow up to what the other payments leave (`ABOVE_REMAINING`). Its account movement follows it. After a refund the amount cannot fall below what was refunded (`BELOW_REFUNDED`) and the account stays (`NOT_EDITABLE`).
+- **Buying and selling.** Correcting or deleting a trade works out quantity, cost and every later sale profit again from the first trade. It is refused when a later sale would exceed what was held (`EXCEEDS_HELD`).
+- Quantity and cost can also be corrected by hand, and that leaves no trade. After that only the latest trade can change, and only while nothing was corrected since (`HISTORY_CORRECTED`). `trade.editable` tells the clients.
+- Deleting the only trade leaves a closed, empty holding, which can then be deleted.
+- **What owns a transaction** is in `managedBy`: `DEBT`, `RECURRING` or `SPLIT`. Such a transaction is undone where it came from, never deleted on its own.
+
 ## Concurrency
 
 - Refunds, debt payments, goal deposits and withdrawals, debt edits, transaction edits and balance adjustments lock the row they check, so two simultaneous requests cannot both pass the same check.
@@ -46,3 +55,11 @@ What the server guarantees about money. Every rule below has a test in `server/t
 
 - The free plan sees 90 days: the transaction list, a single transaction and the budget history all stop there.
 - Transfer fees belong to the account that paid them, so filtering by the receiving account shows no fee.
+
+## Habits
+
+- Days are Cairo calendar days and the server decides what today is.
+- A day counts for a habit from its start day to today when its weekday is chosen or it is ticked, so a tick never disappears when the schedule changes.
+- A percentage is rounded down: 100% means nothing was missed.
+- An unticked today does not break a streak; an unticked earlier day does.
+- At most 50 habits, starting at most two years back.

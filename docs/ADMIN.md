@@ -45,7 +45,7 @@ A refund with `endSubscription` takes back only the days of that order that were
 
 ## Offers
 
-`Offer`: `name`, `message`, `audience` NEW_ACCOUNTS (created inside the window) | NEVER_RECORDED (no transaction yet) | NEW_OR_NEVER | FOUNDERS (phone or email is on the waitlist at position 1..500) | ALL_FREE, `planCode`, `days`, `startsAt`, `endsAt`, `active`. The person must be on the free plan and not have taken this offer. They see it and tap to take it: `GET /v1/billing/offer` -> offer or null, `POST /v1/billing/offer/:id/claim`. Admin sees claims per offer.
+`Offer`: `name`, `message`, `audience` NEW_ACCOUNTS (created inside the window) | NEVER_RECORDED (no transaction yet) | NEW_OR_NEVER | FOUNDERS (phone or email is on the waitlist at position 1..500) | ALL_FREE, `planCode`, `days`, `startsAt`, `endsAt`, `active`. The person must be on the free plan and not have taken this offer. They see it and tap to take it: `GET /v1/billing/offer` -> offer or null, `POST /v1/billing/offer/:id/claim`. Admin sees claims per offer. Only an offer nobody took can be deleted (`DELETE /v1/admin/offers/:id`); switch off the others.
 
 FOUNDERS matches only a phone or email the person has confirmed, and checks nobody else claimed for that waitlist entry (`OfferClaim.waitlistEntryId` unique).
 
@@ -77,6 +77,7 @@ FOUNDERS matches only a phone or email the person has confirmed, and checks nobo
 
 - A blocked phone or email cannot sign up, sign in, ask for a code or join the waitlist. Adding one ends the sessions of the matching account. Without an end date it also suspends the account, and removing the entry does not bring the account back by itself; the response says so. With an end date the account opens again when the block is over.
 - A blocked address gets 403 `BLOCKED` on every route except `/health`. The list is cached in memory for 15 s and refreshed on every change. An admin cannot block the address they are using, or their own phone or email. Egyptian mobile networks share one address between many people, so an IP entry expires after 7 days unless the admin picks another date.
+- `PATCH /v1/admin/blocks/:id` `{ reason }` changes only the reason, and is written to the audit log as `block.update`. To block another value or date, remove the entry and add a new one.
 - `POST /v1/admin/users/:id/block` `{ reason, includeIp }` adds phone, email and optionally the last address in one step. A private address, or the admin's own, is skipped.
 - `Session.ip` stores the address of the last use.
 

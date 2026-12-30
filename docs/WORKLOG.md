@@ -1,5 +1,20 @@
 # Naseh work log
 
+## 2026-12-30 · Claude · Edit and delete everywhere, new pickers, daily habits (0.1.16)
+
+Owner request: add the edit and delete actions that were still missing, say whether shares work, search while choosing a share, restyle every dropdown on the web and in the app, and add a daily habits table on both.
+
+- **Edit and delete.** Now possible: goal contributions, debt payments, buys and sells of an asset, single notifications or all read ones, the reason and end of a block, an unused offer, a family invitation, expense and income categories (with archive), the name of a split bill. Correcting a payment or a trade also moves the linked account balance. Rules are in `MONEY-RULES.md`.
+- **What stays locked, on purpose.** The money of a split expense, a bill payment (undo it from the bill), refunds, a redeemed certificate, built-in plans, codes and offers already used. A trade recorded before a manual correction of the quantity cannot change either.
+- **Pickers.** One dropdown for the whole web (`SelectPopup`) and one for the app (`NasehSelectField`), with search in long lists. A share is chosen from the list by Arabic name, English name or symbol, with the last close beside it.
+- **Habits.** `/habits` on the web and in the app: one row per habit, one column per day, weekly target, streak, month summary. Migrations `20261231000000_habits` and `20261231010000_notification_dismissed`.
+- **Independent review.** Two Claude reviewers and Codex read work they had not written and reported 10 findings on the web, 13 in the app and 1 on the server. The server finding was wrong: a manual correction is already refused while a trade moved an account; a test now holds that. The rest are fixed. The serious ones: every certificate or fund return failed on the web because its request had no idempotency key; an expense of a split bill could never be saved, on the web or in the app; correcting only the quantity of a trade kept the old total in the app; a refused delete showed its message behind the sheet.
+- **Found while testing the fixes.** The transaction card on the web kept the old note after an edit; the new dropdown had lost its phone and dark styles in the record form; the shade behind a window was light in dark mode; the record form offered voice and receipt shortcuts while editing. All fixed.
+- **Second review of the fixes (Codex).** Two findings. An entry whose category or account was archived later could not be edited, not even its note: fixed on the server, money still needs an active account. The other (a day tapped while the next month loads) is not a defect: the screen shows the month it writes to.
+
+- **Verification.** On this Windows machine. Server: 813 tests passed, then the transaction and split tests again (48) after the archived-entry fix. Web: 456 component tests before that fix, the transaction ones again after it. Playwright: every spec file passed at 390, 768 and 1440, in separate runs; one admin test had to be adjusted because the new delete button carries the notification title. App: 632 tests and 180 goldens passed. `tsc`, ESLint, Prettier and `dart analyze` clean.
+- **Not checked.** A real phone, iOS, a screen reader, the 360 px calendar as an image. Editing or deleting the repayment of one split participant still leaves that person marked as settled (older behaviour).
+
 ## 2026-12-30 · Claude · Stocks switched on, empty space under admin pages (0.1.15)
 
 Owner request: closing prices of the active Egyptian shares once a day after the exchange closes, switched on in the product; fix the admin page that kept scrolling below its content.
@@ -10,6 +25,10 @@ Owner request: closing prices of the active Egyptian shares once a day after the
 - **Admin empty space.** The chart's hidden table for screen readers stretched the page. `expectNoSpaceBelowPage` fails on the old chart and passes on the new one at 390, 768 and 1440.
 - **Security card (owner screenshot).** The number was shown as `201062772291+`, and all three link buttons led nowhere: no SMTP, no SMS provider and no Google client on the server. The card now shows the number and email on their own rows and offers a change only while the server can confirm it. The password button says "change" when there is one (`User.hasPassword`). The app's sign-in methods screen follows the same rule.
 - **Independent review.** Codex (read only) found: a failed exchange rate held back every share, an older dollar close could be rewritten with a newer rate, the admin search stopped at eight results. All three fixed. It also advised against TradingView because its terms license the data for display only; the owner had already chosen it, and the licensed alternative stays one setting away.
+
+- **Verification.** Local: server 776 tests before the security card change, then 42 account tests after it; web 380 component tests; Flutter goldens 174. CI on the released commit passed: server, web (96 Playwright), app without goldens. The full Flutter run failed once on the English coverage test (letters inside the search code); fixed and rerun with the sign-in tests.
+- **Production.** Backup `~/backups/naseh-2026-12-30-1051.dump`, migration applied, `STOCKS_ENABLED=true`, `/v1/public/launch` answers `stocks: true`, only 22, 80 and 443 open of the eight ports tried. A run during trading stored 0 prices, as intended.
+- **Not checked.** Anything behind a sign-in on production, a real phone, iOS.
 
 ## 2026-12-30 · Claude · Release 0.1.14, admin and web review merged
 
