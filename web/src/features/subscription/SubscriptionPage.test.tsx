@@ -144,6 +144,20 @@ it('shows the latest rejection reason and collapses older rejected requests', as
   expect(history).not.toHaveAttribute('open');
   expect(screen.getByRole('button', { name: 'ابعت طلب تاني' })).toBeVisible();
 });
+it('stops highlighting a rejection once a newer request was approved', async () => {
+  vi.mocked(getBillingOrders).mockResolvedValue(
+    ok({
+      orders: [
+        { ...request, id: 'new', status: 'APPROVED' as const },
+        { ...request, id: 'old', status: 'REJECTED' as const, reviewNote: 'سبب قديم' },
+      ],
+    }) as never,
+  );
+  mount(<SubscriptionPage />);
+  const reason = await screen.findByText(/سبب قديم/);
+  expect(reason.closest('details')).not.toBeNull();
+  expect(screen.queryByRole('button', { name: 'ابعت طلب تاني' })).not.toBeInTheDocument();
+});
 it('locks the gift field until redemption completes and refreshes subscription', async () => {
   let finish: (() => void) | undefined;
   vi.mocked(postBillingRedeem).mockImplementation(

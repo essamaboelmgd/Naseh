@@ -44,7 +44,8 @@ export function SubscriptionPage() {
   const subscription = me.data.subscription;
   const person = me.data.user.name ?? me.data.user.email ?? me.data.user.phone ?? tr('حسابك');
   const pending = orders.data.orders.filter((order) => order.status === 'PENDING');
-  const rejected = orders.data.orders.find((order) => order.status === 'REJECTED');
+  const newest = orders.data.orders[0];
+  const rejected = newest?.status === 'REJECTED' ? newest : undefined;
   const history = orders.data.orders.filter(
     (order) => order.status !== 'PENDING' && order.id !== rejected?.id,
   );
@@ -59,6 +60,7 @@ export function SubscriptionPage() {
       {pending.map((order) => (
         <OrderRow key={order.id} order={order} person={person} />
       ))}
+      {rejected && <OrderRow order={rejected} person={person} onBuy={openBuy} />}
       <SubscriptionCard subscription={subscription} />
       {notice && (
         <p role="status" className="rounded-field bg-warning-50 px-4 py-3 text-caption-medium">
@@ -88,12 +90,6 @@ export function SubscriptionPage() {
         </div>
       </section>
       <GiftCode />
-      {rejected && (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-h2">{tr('طلبات مرفوضة')}</h2>
-          <OrderRow order={rejected} person={person} onBuy={openBuy} />
-        </section>
-      )}
       <details open={history.length <= 3}>
         <summary className="min-h-11 cursor-pointer py-3 text-h3">
           {tr('طلباتك السابقة')} <bdi dir="ltr">({history.length})</bdi>

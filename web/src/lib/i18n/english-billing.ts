@@ -82,7 +82,6 @@ export const englishBilling = `
 معاك كوبون هدية؟|Have a gift code?
 الهدية اتفعّلت|Your gift is active
 فعّل الهدية|Redeem gift
-طلبات مرفوضة|Rejected requests
 طلباتك السابقة|Previous requests
 مفيش طلبات سابقة.|No previous requests.
 مقدرناش نجيب الخطط. جرّب تاني.|Could not load plans. Try again.
