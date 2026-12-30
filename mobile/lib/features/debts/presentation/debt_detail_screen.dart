@@ -17,8 +17,10 @@ import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
 import '../../finance/presentation/finance_style.dart';
+import '../../finance/presentation/correction_parts.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import 'debt_payment_sheet.dart';
+import 'debt_payments.dart';
 import 'debt_sheet.dart';
 import 'debt_style.dart';
 import 'debt_widgets.dart';
@@ -52,7 +54,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = error.message;
+          _error = correctionMessage(error);
         });
       }
     }
@@ -127,10 +129,15 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
                   ),
                 ErrorText(_error),
                 const SizedBox(height: 16),
-                _Payments(
+                DebtPayments(
                   payments: detail.payments,
                   currency: detail.debt.currency,
                   onDelete: _deletePayment,
+                  onEdit: (payment) => showDebtPaymentSheet(
+                    context,
+                    detail.debt,
+                    editing: payment,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Card(
@@ -248,125 +255,4 @@ class _Summary extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Payments extends StatelessWidget {
-  const _Payments({
-    required this.payments,
-    required this.currency,
-    required this.onDelete,
-  });
-
-  final List<DebtPayment> payments;
-  final String currency;
-  final ValueChanged<DebtPayment> onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const NasehText('السداد', style: NasehTextStyles.h3),
-            const SizedBox(height: 8),
-            if (payments.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: QuietText('لسه ما اتسدّدش حاجة.'),
-              )
-            else
-              for (final payment in payments)
-                _PaymentRow(
-                  payment: payment,
-                  currency: currency,
-                  onDelete: () => onDelete(payment),
-                ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PaymentRow extends StatelessWidget {
-  const _PaymentRow({
-    required this.payment,
-    required this.currency,
-    required this.onDelete,
-  });
-
-  final DebtPayment payment;
-  final String currency;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final transactionId = payment.transactionId;
-    return Dismissible(
-      key: ValueKey('payment-${payment.id}'),
-      direction: DismissDirection.horizontal,
-      confirmDismiss: (_) async {
-        onDelete();
-        return false;
-      },
-      background: const _SwipeBackground(),
-      child: InkWell(
-        onTap: transactionId == null
-            ? null
-            : () => context.push('/transactions/$transactionId'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            children: [
-              const LucideIcon(
-                Lucide.tasks,
-                size: 20,
-                color: NasehColors.brand500,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      formatPattern('d MMM y', payment.occurredAt.toLocal()),
-                      style: NasehTextStyles.bodyStrong,
-                    ),
-                    QuietText(
-                      payment.account?.name ?? tr('من غير حساب', 'No account'),
-                    ),
-                  ],
-                ),
-              ),
-              MoneyText(payment.amount, currency: currency),
-              IconButton(
-                tooltip: nasehTranslate(context, 'امسح السداد'),
-                visualDensity: VisualDensity.compact,
-                onPressed: onDelete,
-                icon: LucideIcon(
-                  Lucide.trash,
-                  size: 20,
-                  color: NasehPalette.of(context).subtle,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SwipeBackground extends StatelessWidget {
-  const _SwipeBackground();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    alignment: AlignmentDirectional.centerEnd,
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    color: context.tone(NasehColors.danger50),
-    child: LucideIcon(Lucide.trash, color: context.tone(NasehColors.danger500)),
-  );
 }

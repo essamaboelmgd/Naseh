@@ -58,6 +58,12 @@ class WealthRepository {
         ),
       );
 
+  Future<void> updateTrade(String id, String tradeId, Json body) =>
+      _api.patch('/holdings/$id/trades/$tradeId', body);
+
+  Future<void> deleteTrade(String id, String tradeId) =>
+      _api.delete('/holdings/$id/trades/$tradeId');
+
   Future<HoldingDetail> distribution(
     String id,
     Json body, {

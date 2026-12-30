@@ -10,8 +10,10 @@ import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/wealth_actions.dart';
 import '../../finance/data/wealth_models.dart';
+import '../../finance/presentation/correction_parts.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/holding_form.dart';
+import '../application/trade_changes.dart';
 import 'form_sheet.dart';
 import 'trade_account_field.dart';
 import 'wealth_style.dart';
@@ -25,14 +27,16 @@ String _unitOf(Holding holding) => switch (holding.kind) {
   _ => holding.symbol ?? '',
 };
 
-/// Records buying more of, or selling some of, a gold, stock or crypto holding.
+/// Records buying more of, or selling some of, a gold, stock or crypto holding,
+/// or corrects [editing].
 Future<void> showTradeSheet(
   BuildContext context,
   Holding holding,
-  TradeType type,
-) => showFormSheet<void>(
+  TradeType type, {
+  Trade? editing,
+}) => showFormSheet<void>(
   context,
-  (_) => TradeSheet(holding: holding, type: type),
+  (_) => TradeSheet(holding: holding, type: type, editing: editing),
 );
 
 /// Asks which of [holdings] to sell from when there are several.
@@ -71,7 +75,17 @@ Future<Holding?> pickHolding(
 );
 
 class TradeSheet extends ConsumerStatefulWidget {
-  const TradeSheet({super.key, required this.holding, required this.type});
+  const TradeSheet({
+    super.key,
+    required this.holding,
+    required this.type,
+    this.editing,
+    this.clock = DateTime.now,
+  });
+
+  /// The recorded trade being corrected; null when adding one.
+  final Trade? editing;
+  final DateTime Function() clock;
 
   final Holding holding;
   final TradeType type;
@@ -82,12 +96,55 @@ class TradeSheet extends ConsumerStatefulWidget {
 
 class _TradeSheetState extends ConsumerState<TradeSheet> {
   late TradeForm _form = TradeForm(holding: widget.holding, type: widget.type);
+  late DateTime _date = widget.editing?.occurredAt.toLocal() ?? widget.clock();
   final _quantity = TextEditingController();
   final _amount = TextEditingController();
   TradeErrors _errors = const {};
   String? _serverError;
   String? _accountId;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final editing = widget.editing;
+    if (editing == null) return;
+    _quantity.text = plainQuantity(editing.quantity);
+    _amount.text = toInputText(editing.amount);
+    _accountId = editing.accountId;
+  }
+
+  void _setMode(CostMode mode) {
+    final editing = widget.editing;
+    if (editing != null && mode != _form.amountMode) {
+      String recorded(CostMode of) => toInputText(
+        of == CostMode.total ? editing.amount : editing.unitPrice,
+      );
+      // What the user typed stays; only an untouched box is converted.
+      if (_amount.text == recorded(_form.amountMode)) {
+        _amount.text = recorded(mode);
+      }
+    }
+    setState(() => _form = _snapshot().copyWith(amountMode: mode));
+  }
+
+  Future<void> _pickDate() async {
+    final today = DateUtils.dateOnly(widget.clock());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(today.year - 20),
+      lastDate: today,
+    );
+    if (picked == null || !mounted) return;
+    setState(
+      () => _date = movedDate(
+        widget.editing!.occurredAt.toLocal(),
+        picked,
+        widget.clock(),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -101,7 +158,10 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
 
   Future<void> _submit() async {
     final form = _snapshot();
-    final errors = validateTrade(form);
+    final errors = validateTrade(
+      form,
+      allowNothing: widget.editing?.amount == 0,
+    );
     setState(() {
       _form = form;
       _errors = errors;
@@ -113,11 +173,31 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(wealthActionsProvider).trade(
-        widget.holding.id,
-        widget.type,
-        {...toTradeBody(form), if (_accountId != null) 'accountId': _accountId},
-      );
+      final actions = ref.read(wealthActionsProvider);
+      final editing = widget.editing;
+      if (editing != null) {
+        final changes = tradeChanges(
+          TradeForm(
+            holding: form.holding,
+            type: form.type,
+            quantity: form.quantity,
+            amount: form.amount,
+            amountMode: form.amountMode,
+            accountId: _accountId,
+          ),
+          editing,
+          date: _date,
+        );
+        if (changes.isNotEmpty) {
+          await actions.updateTrade(widget.holding.id, editing.id, changes);
+        }
+        navigator.pop();
+        return;
+      }
+      await actions.trade(widget.holding.id, widget.type, {
+        ...toTradeBody(form),
+        if (_accountId != null) 'accountId': _accountId,
+      });
       navigator.pop();
       messenger.showSnackBar(
         SnackBar(
@@ -132,7 +212,7 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _serverError = error.message;
+          _serverError = correctionMessage(error);
         });
       }
     }
@@ -143,16 +223,20 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
     final buy = widget.type == TradeType.buy;
     final holding = widget.holding;
     final held = holding.quantity;
+    final editing = widget.editing != null;
     return FormSheet(
-      title:
-          '${buy ? tr('شراء', 'Buy') : tr('بيع', 'Sell')} ${holdingTitle(holding)}',
-      subtitle: !buy && held != null
+      title: editing
+          ? '${buy ? tr('تعديل شراء', 'Edit purchase of') : tr('تعديل بيع', 'Edit sale of')} ${holdingTitle(holding)}'
+          : '${buy ? tr('شراء', 'Buy') : tr('بيع', 'Sell')} ${holdingTitle(holding)}',
+      subtitle: !editing && !buy && held != null
           ? tr(
               'معاك ${plainQuantity(held)} ${_unitOf(holding)}',
               'You have ${plainQuantity(held)} ${_unitOf(holding)}',
             )
           : null,
-      submitLabel: buy
+      submitLabel: editing
+          ? tr('احفظ التعديل', 'Save changes')
+          : buy
           ? tr('سجّل الشراء', 'Record purchase')
           : tr('سجّل البيع', 'Record sale'),
       saving: _saving,
@@ -180,8 +264,7 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
             CostMode.perUnit: 'سعر الوحدة',
           },
           selected: _form.amountMode,
-          onSelected: (mode) =>
-              setState(() => _form = _snapshot().copyWith(amountMode: mode)),
+          onSelected: _setMode,
         ),
         const SizedBox(height: 8),
         TextField(
@@ -206,6 +289,15 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
             color: NasehPalette.of(context).muted,
           ),
         ),
+        if (editing) ...[
+          const SizedBox(height: 16),
+          DateField(
+            label: 'التاريخ',
+            text: formatPattern('EEEE d MMMM y', _date),
+            onPick: _pickDate,
+          ),
+          const OfflineEditNote(),
+        ],
       ],
     );
   }

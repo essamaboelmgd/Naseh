@@ -128,7 +128,8 @@ void main() {
       await show(tester, const DebtDetailScreen(id: 'debt-2'));
 
       expect(find.text('السداد'), findsOneWidget);
-      expect(find.byTooltip('امسح السداد'), findsOneWidget);
+      expect(find.byTooltip(RegExp('^امسح السداد .')), findsOneWidget);
+      expect(find.byTooltip(RegExp('^عدّل السداد .')), findsOneWidget);
     });
   });
 

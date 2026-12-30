@@ -472,7 +472,8 @@ class TradeForm {
   int get decimals => quantityDecimals(holding.kind, pound: holding.isPound);
 }
 
-TradeErrors validateTrade(TradeForm form) {
+/// With [allowNothing] a price of zero passes: a gift being corrected.
+TradeErrors validateTrade(TradeForm form, {bool allowNothing = false}) {
   final errors = <TradeField, String>{};
   if (parseQuantity(form.quantity, decimals: form.decimals) == null) {
     errors[TradeField.quantity] = form.decimals == 0
@@ -482,7 +483,10 @@ TradeErrors validateTrade(TradeForm form) {
           )
         : tr('اكتب كمية أكبر من صفر.', 'Enter a quantity greater than zero.');
   }
-  if (parsePiastres(form.amount) == null) {
+  final amount = allowNothing
+      ? parseCost(form.amount)
+      : parsePiastres(form.amount);
+  if (amount == null) {
     errors[TradeField.amount] = form.amountMode == CostMode.total
         ? tr('اكتب إجمالي المبلغ.', 'Enter the total amount.')
         : tr('اكتب سعر الوحدة.', 'Enter the unit price.');

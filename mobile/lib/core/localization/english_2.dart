@@ -173,4 +173,6 @@ const english2 = <String, String>{
   'احفظه صورة': 'Save as image',
   'الصورة اتحفظت.': 'Image saved.',
   'مقدرناش نحفظ الصورة. جرّب تاني.': 'Could not save the image. Try again.',
+  'المبلغ والحساب ثابتين هنا، لأن المصروف ده تبع فاتورة متقسمة.':
+      'The amount and account are fixed here because this expense is part of a split bill.',
 };

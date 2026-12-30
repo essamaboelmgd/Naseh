@@ -10,7 +10,6 @@ import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/widgets/plan_limit_snack.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/wealth_actions.dart';
-import '../../finance/application/wealth_providers.dart';
 import '../../finance/data/investment_type_models.dart';
 import '../../finance/data/wealth_models.dart';
 import '../../goals/presentation/goal_style.dart' show monthYear;
@@ -101,6 +100,7 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
   HoldingErrors _errors = const {};
   String? _serverError;
   String? _accountId;
+  String? _pickedName;
   bool _saving = false;
   bool _started = false;
 
@@ -310,58 +310,14 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
 
   List<Widget> _symbolFields(HoldingKind kind) {
     final stock = kind == HoldingKind.stock;
-    final quotes = _editing
-        ? const <PriceQuote>[]
-        : ref
-                  .watch(
-                    priceQuotesProvider(
-                      stock ? PriceKind.stock : PriceKind.crypto,
-                    ),
-                  )
-                  .value ??
-              const <PriceQuote>[];
     return [
-      if (stock && !_editing)
-        StockSearchField(
-          controller: _symbol,
-          quotes: quotes,
-          error: _errors[HoldingField.symbol],
-          onPicked: (quote) => setState(() {
-            _symbol.text = quote.symbol;
-            _name.text = (quote.name ?? '').characters.take(60).toString();
-          }),
-        )
-      else ...[
-        if (quotes.isNotEmpty) ...[
-          ChoiceRow(
-            label: 'اختار من الأسعار المتاحة',
-            children: [
-              for (final quote in quotes)
-                NasehChip(
-                  label: quote.symbol,
-                  selected: normalizedSymbol(_symbol.text) == quote.symbol,
-                  onTap: () {
-                    _symbol.text = quote.symbol;
-                    if (quote.name != null && _name.text.trim().isEmpty) {
-                      _name.text = quote.name!;
-                    }
-                    setState(() {});
-                  },
-                ),
-            ],
-          ),
-          _gap(),
-        ],
-        LabeledField(
-          label: stock
-              ? tr('رمز السهم', 'Stock symbol')
-              : tr('رمز العملة', 'Currency symbol'),
-          controller: _symbol,
-          hint: stock ? 'COMI' : 'BTC',
-          maxLength: 12,
-          error: _errors[HoldingField.symbol],
-        ),
-      ],
+      StockSearchField(
+        controller: _symbol,
+        kind: stock ? PriceKind.stock : PriceKind.crypto,
+        enabled: !_editing,
+        error: _errors[HoldingField.symbol],
+        onPicked: _fillName,
+      ),
       _gap(),
       LabeledField(
         label: 'الاسم (اختياري)',
@@ -377,6 +333,14 @@ class _HoldingFormSheetState extends ConsumerState<HoldingFormSheet> {
       ..._costFields(),
     ];
   }
+
+  /// Puts the listed name in the name box; an unlisted symbol clears only a
+  /// name that an earlier pick put there.
+  void _fillName(PriceQuote? quote) => setState(() {
+    final name = (quote?.name ?? '').characters.take(60).toString();
+    if (name.isNotEmpty || _name.text == _pickedName) _name.text = name;
+    _pickedName = name;
+  });
 
   Widget _quantityField({String? suffix}) => LabeledField(
     label: _editing

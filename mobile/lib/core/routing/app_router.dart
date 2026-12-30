@@ -40,6 +40,7 @@ import '../../features/daily_review/presentation/daily_review_screen.dart';
 import '../../features/family/presentation/family_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/organizer/presentation/organizer_screen.dart';
+import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/splits/presentation/split_builder_screen.dart';
 import '../../features/splits/presentation/split_detail_screen.dart';
 import '../../features/splits/presentation/splits_screen.dart';
@@ -228,6 +229,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/tasks', builder: (_, _) => const OrganizerScreen()),
+      GoRoute(path: '/habits', builder: (_, _) => const HabitsScreen()),
       GoRoute(
         path: '/accounts/:id/transactions',
         builder: (_, state) =>

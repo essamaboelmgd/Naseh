@@ -210,6 +210,14 @@ class ApiException implements Exception {
       'العملية دي تبع دين، عدّلها من الديون.',
       'This transaction belongs to a debt. Edit it from Debts.',
     ),
+    'MANAGED_BY_SPLIT': tr(
+      'المصروف ده تبع فاتورة متقسمة. امسح القسمة الأول لو عايز تغيّر المبلغ أو الحساب.',
+      'This expense is part of a split bill. Delete the split first to change its amount or account.',
+    ),
+    'MANAGED_BY_RECURRING': tr(
+      'العملية دي دفع التزام. الغي الدفع من صفحة الالتزامات.',
+      'This is a bill payment. Undo the payment from the bills page.',
+    ),
     'ALREADY_MET': tr(
       'السعر وصل للرقم ده بالفعل. اختار رقم تاني.',
       'The price has already reached this amount. Choose another amount.',

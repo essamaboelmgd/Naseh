@@ -58,6 +58,7 @@ class NasehText extends StatelessWidget {
 }
 
 const _english = <String, String>{
+  'العادات': 'Habits',
   ...english0,
   'ضيف دهب أو شهادة أو أسهم، وضيف حساباتك، وهنحسبلك صافي ثروتك ونتابعها كل يوم.':
       'Add gold, a certificate or stocks and your accounts, and we work out your net worth and follow it every day.',
@@ -934,7 +935,6 @@ const _english = <String, String>{
   'ده صندوق الطوارئ': 'This is an emergency fund',
   'دهب': 'Gold',
   'دهبك': 'Your gold',
-  'دوس على أي حركة لو عايز تمسحها.': 'Tap an entry to delete it.',
   'دوّر بالاسم': 'Search by name',
   'دوّر بالتاجر، الفئة أو المبلغ': 'Search by merchant, category or amount',
   'دي كانت إيه؟': 'What was this for?',

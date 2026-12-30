@@ -85,6 +85,11 @@ class NotificationsRepository {
     ),
   );
 
+  Future<void> delete(String id) =>
+      _api.delete('/notifications/${Uri.encodeComponent(id)}');
+
+  Future<void> deleteRead() => _api.delete('/notifications');
+
   Future<int> readAll() async =>
       (await _api.post('/notifications/read-all'))['unreadCount']! as int;
 }

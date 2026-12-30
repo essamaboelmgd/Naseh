@@ -125,12 +125,16 @@ class CategoryPicker extends StatefulWidget {
     required this.selectedId,
     required this.onSelected,
     required this.error,
+    this.onManage,
   });
 
   final List<Category> categories;
   final String selectedId;
   final ValueChanged<String> onSelected;
   final String? error;
+
+  /// Adds a last chip that opens the categories screen.
+  final VoidCallback? onManage;
 
   static const shown = 6;
 
@@ -183,6 +187,13 @@ class _CategoryPickerState extends State<CategoryPicker> {
                 icon: categoryIcon(category.ref.icon),
                 selected: category.id == widget.selectedId,
                 onTap: () => widget.onSelected(category.id),
+              ),
+            if (widget.onManage != null)
+              NasehChip(
+                label: tr('عدّل الفئات', 'Edit categories'),
+                icon: Lucide.edit,
+                selected: false,
+                onTap: widget.onManage!,
               ),
           ],
         ),

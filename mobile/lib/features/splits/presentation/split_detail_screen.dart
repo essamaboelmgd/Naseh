@@ -14,6 +14,7 @@ import '../../../core/platform/web_pages.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_icon_button.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/naseh_chip.dart';
 import '../../../core/theme/app_theme.dart';
@@ -24,6 +25,7 @@ import '../../finance/application/finance_providers.dart';
 import '../../finance/data/split_models.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../auth/application/session_controller.dart';
+import 'rename_split_sheet.dart';
 import 'split_detail_parts.dart';
 import '../../../core/localization/app_language.dart';
 
@@ -143,7 +145,18 @@ class _SplitDetailScreenState extends ConsumerState<SplitDetailScreen> {
     final me = ref.watch(meProvider).user.name;
 
     return Scaffold(
-      appBar: const NasehAppBar(title: 'قسّم الفاتورة'),
+      appBar: NasehAppBar(
+        title: 'قسّم الفاتورة',
+        action: split == null
+            ? null
+            : NasehIconButton(
+                icon: Lucide.edit,
+                tooltip: tr('غيّر الاسم', 'Rename'),
+                onPressed: _busy
+                    ? null
+                    : () => showRenameSplitSheet(context, split),
+              ),
+      ),
       body: split == null
           ? AsyncBody(
               error: async.hasError ? errorMessage(async.error!) : null,

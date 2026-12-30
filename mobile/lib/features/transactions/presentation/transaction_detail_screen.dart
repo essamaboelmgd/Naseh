@@ -18,6 +18,7 @@ import '../../finance/data/finance_models.dart';
 import '../../finance/presentation/finance_style.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_sheet.dart';
+import 'managed_notice.dart';
 import 'refund_sheet.dart';
 import 'transaction_facts.dart';
 
@@ -190,27 +191,9 @@ class _Actions extends StatelessWidget {
   Widget build(BuildContext context) {
     final debt = transaction.debt;
     if (transaction.isDebt) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 12,
-        children: [
-          NasehText(
-            'العملية دي تبع دين، عدّلها من الديون.',
-            textAlign: TextAlign.center,
-            style: NasehType.caption.copyWith(
-              color: NasehPalette.of(context).muted,
-            ),
-          ),
-          if (debt != null)
-            NasehButton(
-              label: 'افتح الدين',
-              variant: NasehButtonVariant.brand,
-              icon: Lucide.externalLink,
-              onPressed: () => context.push('/debts/${debt.id}'),
-            ),
-        ],
-      );
+      return ManagedNotice(manager: TransactionManager.debt, debtId: debt?.id);
     }
+    final manager = transaction.managedBy;
     final buttons = [
       if (transaction.type == TransactionType.expense)
         NasehButton(
@@ -228,18 +211,28 @@ class _Actions extends StatelessWidget {
           icon: Lucide.repeat,
           onPressed: () => showRefundSheet(context, transaction),
         ),
-      NasehButton(
-        label: 'امسح',
-        variant: NasehButtonVariant.danger,
-        size: NasehButtonSize.medium,
-        icon: Lucide.trash,
-        loading: deleting,
-        onPressed: onDelete,
-      ),
+      if (manager == null)
+        NasehButton(
+          label: 'امسح',
+          variant: NasehButtonVariant.danger,
+          size: NasehButtonSize.medium,
+          icon: Lucide.trash,
+          loading: deleting,
+          onPressed: onDelete,
+        ),
     ];
-    return Row(
+    final actions = Row(
       spacing: 10,
       children: [for (final button in buttons) Expanded(child: button)],
+    );
+    if (manager == null) return actions;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        ManagedNotice(manager: manager, debtId: debt?.id),
+        if (buttons.isNotEmpty) actions,
+      ],
     );
   }
 }

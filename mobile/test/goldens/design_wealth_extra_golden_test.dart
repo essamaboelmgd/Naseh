@@ -17,6 +17,7 @@ import 'package:naseh/features/wealth/presentation/add_asset_sheet.dart';
 import 'package:naseh/features/wealth/presentation/alert_sheet.dart';
 import 'package:naseh/features/wealth/presentation/holding_sheet.dart';
 import 'package:naseh/features/wealth/presentation/limit_sheet.dart';
+import 'package:naseh/features/wealth/presentation/stock_search_field.dart';
 import 'package:naseh/features/wealth/presentation/trade_sheet.dart';
 
 import '../finance_fixtures.dart';
@@ -257,8 +258,10 @@ void main() {
         ],
       ),
     );
-    await tester.enterText(find.byType(TextField).first, 'c');
-    await tester.pump();
+    await tester.tap(find.byType(StockSearchField));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'c');
+    await tester.pumpAndSettle();
     await expectGolden('holding_form_stock');
   });
 

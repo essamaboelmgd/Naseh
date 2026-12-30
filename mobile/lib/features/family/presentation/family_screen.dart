@@ -15,6 +15,8 @@ import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../data/family_repository.dart';
+import 'family_invite_status.dart';
+import 'family_members.dart';
 import 'family_sheets.dart';
 import '../../../core/localization/app_language.dart';
 
@@ -85,9 +87,11 @@ class FamilyScreen extends ConsumerWidget {
                       onTap: () => showFamilyExpenses(context, family),
                     ),
                     const SizedBox(height: 10),
-                    _MembersPanel(family: family),
+                    FamilyMembersPanel(family: family),
                     const SizedBox(height: 14),
                     _FamilyBanner(family: family),
+                    if (family.owner && family.inviteExpiresAt != null)
+                      FamilyInviteStatus(expiresAt: family.inviteExpiresAt!),
                   ],
                 ],
               ),
@@ -186,7 +190,7 @@ class _BudgetCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          _FamilyBar(
+          FamilyShareBar(
             fraction: family.percent / 100,
             height: 10,
             onGradient: true,
@@ -195,7 +199,7 @@ class _BudgetCard extends StatelessWidget {
           Row(
             children: [
               if (sharing.isNotEmpty)
-                _AvatarGroup(members: sharing.take(4).toList()),
+                FamilyAvatarGroup(members: sharing.take(4).toList()),
               if (sharing.isNotEmpty) const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -216,174 +220,6 @@ class _BudgetCard extends StatelessWidget {
       ),
     );
   }
-}
-
-const _avatarColors = [
-  null,
-  Color(0xFFDB2777),
-  Color(0xFF7C3AED),
-  NasehColors.teal500,
-  NasehColors.info500,
-];
-
-List<FamilyMember> _orderedMembers(Family family) => [
-  ...family.members.where((m) => m.owner),
-  ...family.members.where((m) => !m.owner),
-];
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({
-    required this.member,
-    required this.index,
-    this.size = 40,
-    this.border = false,
-  });
-  final FamilyMember member;
-  final int index;
-  final double size;
-  final bool border;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = NasehPalette.of(context);
-    final fill = _avatarColors[index % _avatarColors.length];
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: fill ?? palette.ink,
-        shape: BoxShape.circle,
-        border: border ? Border.all(color: Colors.white, width: 2) : null,
-      ),
-      child: Text(
-        member.name.trim().isEmpty
-            ? tr('؟', '?')
-            : member.name.trim().characters.first,
-        style: (size == 32 ? NasehType.captionMedium : NasehType.h3).copyWith(
-          color: fill == null ? palette.onInk : Colors.white,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-}
-
-class _AvatarGroup extends StatelessWidget {
-  const _AvatarGroup({required this.members});
-  final List<FamilyMember> members;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 32 + (members.length - 1) * 22,
-    height: 32,
-    child: Stack(
-      children: [
-        for (final (index, member) in members.indexed.toList().reversed)
-          PositionedDirectional(
-            start: index * 22.0,
-            child: _Avatar(
-              member: member,
-              index: index,
-              size: 32,
-              border: true,
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-class _FamilyBar extends StatelessWidget {
-  const _FamilyBar({
-    required this.fraction,
-    this.height = 5,
-    this.onGradient = false,
-  });
-  final double fraction;
-  final double height;
-  final bool onGradient;
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(999),
-    child: SizedBox(
-      height: height,
-      child: ColoredBox(
-        color: onGradient
-            ? const Color(0x40FFFFFF)
-            : NasehPalette.of(context).soft,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FractionallySizedBox(
-            widthFactor: fraction.clamp(0.0, 1.0),
-            heightFactor: 1,
-            child: ColoredBox(
-              color: onGradient ? Colors.white : NasehColors.brand500,
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _MembersPanel extends StatelessWidget {
-  const _MembersPanel({required this.family});
-  final Family family;
-
-  @override
-  Widget build(BuildContext context) => NasehCard(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-    child: Column(
-      children: [
-        for (final (index, member) in _orderedMembers(family).indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              spacing: 12,
-              children: [
-                _Avatar(member: member, index: index),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(member.name, style: NasehType.bodyStrong),
-                      Text(
-                        member.owner
-                            ? tr('مدير العيلة', 'Family manager')
-                            : member.shareSpending
-                            ? tr(
-                                'عضو · بيشارك مصروفاته',
-                                'Member · shares spending',
-                              )
-                            : tr(
-                                'عضو · مصروفاته خاصة',
-                                'Member · private spending',
-                              ),
-                        style: NasehType.caption.copyWith(
-                          color: NasehPalette.of(context).muted,
-                        ),
-                      ),
-                      if (member.shareSpending) ...[
-                        const SizedBox(height: 4),
-                        _FamilyBar(fraction: member.sharePercent / 100),
-                      ],
-                    ],
-                  ),
-                ),
-                if (member.shareSpending)
-                  Text(
-                    formatAmount(member.spent),
-                    textDirection: TextDirection.ltr,
-                    style: NasehType.bodyStrong,
-                  ),
-              ],
-            ),
-          ),
-      ],
-    ),
-  );
 }
 
 class _FamilyBanner extends StatelessWidget {

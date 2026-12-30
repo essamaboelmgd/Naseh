@@ -9,7 +9,6 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
-import '../../../core/widgets/brand_gradient.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
@@ -19,13 +18,14 @@ import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/goal_models.dart';
+import '../../finance/presentation/correction_parts.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../../core/widgets/form_page.dart';
 import 'contribution_sheet.dart';
 import 'contributions_sheet.dart';
+import 'goal_detail_parts.dart';
 import 'contribution_tile.dart';
 import 'goal_sheet.dart';
-import 'goal_style.dart';
 
 const _contributionsShown = 5;
 
@@ -64,7 +64,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = error.isPlanLimit ? null : error.message;
+        _error = error.isPlanLimit ? null : correctionMessage(error);
       });
       if (error.isPlanLimit) showErrorSnack(messenger, router, error);
     }
@@ -104,8 +104,14 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
 
   Future<void> _openAll(List<GoalContribution> entries) async {
     final picked = await showContributionsSheet(context, entries);
-    if (picked != null && mounted) await _deleteContribution(picked);
+    if (picked == null || !mounted) return;
+    if (!picked.edit) return _deleteContribution(picked.entry);
+    final goal = ref.read(goalDetailProvider(widget.id)).value?.goal;
+    if (goal != null) await _editContribution(goal, picked.entry);
   }
+
+  Future<void> _editContribution(Goal goal, GoalContribution entry) =>
+      showContributionSheet(context, goal, entry.type, editing: entry);
 
   Future<void> _openMenu(Goal goal) async {
     final action = await showModalBottomSheet<_GoalAction>(
@@ -159,14 +165,18 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
                       children: [
-                        _Summary(goal: detail.goal),
+                        GoalSummaryCard(goal: detail.goal),
                         const SizedBox(height: 14),
-                        _Facts(goal: detail.goal, now: widget.clock?.call()),
+                        GoalFacts(goal: detail.goal, now: widget.clock?.call()),
                         const SizedBox(height: 14),
                         _History(
                           entries: detail.contributions,
                           onAll: () => _openAll(detail.contributions),
-                          onTap: _busy ? null : _deleteContribution,
+                          onDelete: _busy ? null : _deleteContribution,
+                          onEdit: _busy
+                              ? null
+                              : (entry) =>
+                                    _editContribution(detail.goal, entry),
                         ),
                         ErrorText(_error),
                       ],
@@ -259,136 +269,18 @@ class _GoalMenu extends StatelessWidget {
   }
 }
 
-/// How much is saved, the bar and what is left.
-class _Summary extends StatelessWidget {
-  const _Summary({required this.goal});
-
-  final Goal goal;
-
-  String get _footer {
-    if (goal.isDone) return tr('الهدف اتحقق', 'Goal reached');
-    final left = tr(
-      'فاضل ${formatAmount(goal.remainingAmount)}',
-      '${formatAmount(goal.remainingAmount)} left',
-    );
-    final deadline = goal.deadline;
-    return deadline == null
-        ? left
-        : tr(
-            '$left · الميعاد ${monthYear(deadline)}',
-            '$left · due ${monthYear(deadline)}',
-          );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final soft = Colors.white.withValues(alpha: 0.85);
-    return BrandGradientBox(
-      angle: 148.796,
-      radius: BorderRadius.circular(NasehShape.dialog),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
-      child: Column(
-        spacing: 4,
-        children: [
-          NasehText('جمعت', style: NasehType.body.copyWith(color: soft)),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: 6,
-            children: [
-              Text(
-                formatAmount(goal.savedAmount),
-                textDirection: TextDirection.ltr,
-                style: NasehType.display.copyWith(color: Colors.white),
-              ),
-              Text(
-                tr(
-                  'من ${formatAmount(goal.targetAmount)}',
-                  'of ${formatAmount(goal.targetAmount)}',
-                ),
-                style: NasehType.h3.copyWith(color: soft),
-              ),
-            ],
-          ),
-          ShareBar(
-            key: ValueKey('detail-bar-${goal.id}'),
-            share: goal.percent.toDouble(),
-            color: Colors.white,
-            track: const Color(0x40FFFFFF),
-            height: 10,
-          ),
-          Text(_footer, style: NasehType.captionMedium.copyWith(color: soft)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Monthly saving, age and when the goal is expected to be reached.
-class _Facts extends StatelessWidget {
-  const _Facts({required this.goal, this.now});
-
-  final Goal goal;
-  final DateTime? now;
-
-  @override
-  Widget build(BuildContext context) {
-    final eta = goal.etaDate;
-    final facts = [
-      ('متوقع', eta == null ? '—' : formatPattern('MMMM', eta)),
-      ('بقالك', goalAge(goal, now: now)),
-      (
-        'شهريًا',
-        goal.monthlyContribution == 0
-            ? '—'
-            : formatAmount(goal.monthlyContribution),
-      ),
-    ];
-    return Row(
-      spacing: 10,
-      children: [
-        for (final (label, value) in facts)
-          Expanded(
-            child: NasehCard(
-              radius: NasehShape.tile,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    NasehText(
-                      label,
-                      style: NasehType.caption.copyWith(
-                        color: NasehPalette.of(context).muted,
-                      ),
-                    ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(value, style: NasehType.numberM),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _History extends StatelessWidget {
   const _History({
     required this.entries,
     required this.onAll,
-    required this.onTap,
+    required this.onDelete,
+    required this.onEdit,
   });
 
   final List<GoalContribution> entries;
   final VoidCallback onAll;
-  final ValueChanged<GoalContribution>? onTap;
+  final ValueChanged<GoalContribution>? onDelete;
+  final ValueChanged<GoalContribution>? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -423,7 +315,10 @@ class _History extends StatelessWidget {
                     for (final entry in shown)
                       ContributionTile(
                         contribution: entry,
-                        onTap: onTap == null ? null : () => onTap!(entry),
+                        onDelete: onDelete == null
+                            ? null
+                            : () => onDelete!(entry),
+                        onEdit: onEdit == null ? null : () => onEdit!(entry),
                       ),
                   ],
                 ),

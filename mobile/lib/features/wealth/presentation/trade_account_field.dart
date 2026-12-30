@@ -42,20 +42,40 @@ class TradeAccountField extends ConsumerWidget {
         ),
       );
     }
+    final choices = [
+      for (final account in data.accounts)
+        if (account.currency == 'EGP' && !account.archived)
+          AccountChoice(
+            id: account.id,
+            name: account.name,
+            currency: account.currency,
+            balance: account.balance,
+          ),
+    ];
+    // A recorded trade may name an account that was archived since.
+    final linked = accountId;
+    if (linked != null && choices.every((choice) => choice.id != linked)) {
+      final archived = ref
+          .watch(allAccountsProvider)
+          .value
+          ?.accounts
+          .where((account) => account.id == linked)
+          .firstOrNull;
+      choices.add(
+        AccountChoice(
+          id: linked,
+          name: archived?.name ?? tr('حساب مؤرشف', 'Archived account'),
+          currency: 'EGP',
+        ),
+      );
+    }
     return AccountDropdown(
       label: buying
           ? tr('اتدفع من حساب', 'Paid from account')
           : tr('اتقبض على حساب', 'Received in account'),
       choices: [
         const AccountChoice(id: '', name: 'سجّل الأصل بس', currency: 'EGP'),
-        for (final account in data.accounts)
-          if (account.currency == 'EGP' && !account.archived)
-            AccountChoice(
-              id: account.id,
-              name: account.name,
-              currency: account.currency,
-              balance: account.balance,
-            ),
+        ...choices,
       ],
       selectedId: accountId ?? '',
       onChanged: (id) => onChanged(id.isEmpty ? null : id),

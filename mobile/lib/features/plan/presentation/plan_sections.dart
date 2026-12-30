@@ -471,6 +471,7 @@ class PlanShortcuts extends StatelessWidget {
     (Lucide.pie, 'الميزانيات', '/planning/budgets'),
     (Lucide.calendar, 'الالتزامات والاشتراكات', '/planning/obligations'),
     (Lucide.check, 'المهام والمواعيد', '/tasks'),
+    (Lucide.listChecks, 'العادات', '/habits'),
     (Lucide.users, 'العيلة', '/family'),
     (Lucide.list, 'المراجعة اليومية', '/daily-review'),
   ];

@@ -410,6 +410,7 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
     try {
       final invite = await ref.read(familyRepositoryProvider).invite();
       if (mounted) {
+        ref.invalidate(familyProvider);
         setState(() {
           _invite = invite;
           _copied = false;

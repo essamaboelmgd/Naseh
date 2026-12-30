@@ -25,6 +25,7 @@ import '../../offline/presentation/outbox_text.dart';
 import '../../settings/application/balance_visibility.dart';
 import '../application/record_form.dart';
 import 'account_picker.dart';
+import '../../categories/presentation/categories_screen.dart';
 import 'record_fields.dart';
 import 'record_parts.dart';
 import 'transfer_screen.dart';
@@ -229,6 +230,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
 
   Transaction? get _editing => widget.editing;
   bool get _wordsOnly => _editing != null && isWordsOnly(_editing!);
+  bool get _moneyFixed => _editing != null && isMoneyFixed(_editing!);
 
   @override
   void initState() {
@@ -482,7 +484,11 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     final needsToAmount = _needsToAmount(form);
     final errors = _wordsOnly
         ? <RecordField, String>{}
-        : validateRecord(form, needsToAmount: needsToAmount);
+        : validateRecord(
+            form,
+            needsToAmount: needsToAmount,
+            moneyFixed: _moneyFixed,
+          );
     setState(() {
       _form = form;
       _errors = errors;
@@ -591,31 +597,58 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
           selected: _form.type,
           onSelected: _selectType,
         ),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          children: [
-            HeroAmountField(
-              controller: _amount,
-              currency: from?.currency ?? 'EGP',
-              error: _errors[RecordField.amount],
-              onChanged: (_) => setState(() {}),
-            ),
-            if (budget != null) BudgetHint(budget: budget),
-          ],
+      if (_moneyFixed)
+        NasehText(
+          'المبلغ والحساب ثابتين هنا، لأن المصروف ده تبع فاتورة متقسمة.',
+          style: NasehType.body.copyWith(color: NasehPalette.of(context).muted),
         ),
-      ),
+      if (!_moneyFixed)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            children: [
+              HeroAmountField(
+                controller: _amount,
+                currency: from?.currency ?? 'EGP',
+                error: _errors[RecordField.amount],
+                onChanged: (_) => setState(() {}),
+              ),
+              if (budget != null) BudgetHint(budget: budget),
+            ],
+          ),
+        ),
       if (!_form.isTransfer)
         CategoryPicker(
           categories: _categoriesFor(_form.type),
           selectedId: _form.categoryId,
           error: _errors[RecordField.category],
+          onManage: _manageCategories,
           onSelected: (id) => _update(
             (form) => form.copyWith(categoryId: id),
             clear: RecordField.category,
           ),
         ),
     ];
+  }
+
+  /// Lets the list be changed without losing what is typed here.
+  Future<void> _manageCategories() async {
+    await openCategories(
+      context,
+      kind: _form.type == RecordType.income
+          ? CategoryKind.income
+          : CategoryKind.expense,
+    );
+    if (!mounted) return;
+    try {
+      final categories = await ref.read(categoriesProvider.future);
+      if (!mounted) return;
+      if (!categories.any((category) => category.id == _form.categoryId)) {
+        _update((form) => form.copyWith(categoryId: ''));
+      }
+    } on ApiException {
+      return;
+    }
   }
 
   Widget _panel(AccountChoice? from, AccountChoice? to) {
@@ -632,7 +665,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           child: Column(
             children: [
-              if (!_wordsOnly)
+              if (!_wordsOnly && !_moneyFixed)
                 DetailRow(
                   icon: Lucide.wallet,
                   label: _accountLabel(),

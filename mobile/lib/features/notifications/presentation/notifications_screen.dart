@@ -4,15 +4,15 @@ import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/format/money.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.g.dart';
+import '../../../core/widgets/sheet_parts.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/presentation/finance_widgets.dart';
+import 'notification_row.dart';
 import '../data/notifications_repository.dart';
 import '../application/notification_route.dart';
 import '../../../core/localization/app_language.dart';
@@ -116,6 +116,71 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
   }
 
+  Future<void> _delete(NasehNotification item) async {
+    if (_busy) return;
+    final confirmed = await showNasehConfirm(
+      context,
+      title: tr('تمسح الإشعار؟', 'Delete this notification?'),
+      message: item.title,
+      confirmLabel: tr('امسح', 'Delete'),
+    );
+    if (!confirmed || !mounted) return;
+    await _remove(
+      () => ref.read(notificationsRepositoryProvider).delete(item.id),
+      (entry) => entry.id == item.id,
+    );
+  }
+
+  Future<void> _deleteRead() async {
+    final confirmed = await showNasehConfirm(
+      context,
+      title: tr('تمسح المقروء؟', 'Delete read notifications?'),
+      message: tr(
+        'كل الإشعارات اللي قريتها هتتمسح.',
+        'Every notification you have read will be deleted.',
+      ),
+      confirmLabel: tr('امسح', 'Delete'),
+    );
+    if (!confirmed || !mounted) return;
+    await _remove(
+      () => ref.read(notificationsRepositoryProvider).deleteRead(),
+      (entry) => entry.read,
+    );
+  }
+
+  /// Deletes on the server, then asks it for the list and unread count again.
+  Future<void> _remove(
+    Future<void> Function() delete,
+    bool Function(NasehNotification) gone,
+  ) async {
+    setState(() => _busy = true);
+    try {
+      await delete();
+      if (!mounted) return;
+      final page = _page!;
+      final left = [
+        for (final entry in page.items)
+          if (!gone(entry)) entry,
+      ];
+      final unreadGone = page.items.where((e) => gone(e) && !e.read).length;
+      setState(() {
+        _busy = false;
+        _page = NotificationsPage(
+          items: left,
+          unreadCount: (page.unreadCount - unreadGone).clamp(
+            0,
+            page.unreadCount,
+          ),
+        );
+      });
+      await _load();
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showError(error);
+    }
+  }
+
   void _showError(Object error) {
     ScaffoldMessenger.of(
       context,
@@ -136,6 +201,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               enabled: !_busy && (_page?.unreadCount ?? 0) > 0,
               onTap: () => Navigator.pop(context, 'read'),
             ),
+            ListTile(
+              leading: const LucideIcon(Lucide.trash),
+              title: Text(tr('امسح المقروء', 'Delete read')),
+              enabled: !_busy && (_page?.items.any((e) => e.read) ?? false),
+              onTap: () => Navigator.pop(context, 'delete'),
+            ),
             if (widget.onSettings != null)
               ListTile(
                 leading: const LucideIcon(Lucide.settings),
@@ -148,6 +219,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
     if (!mounted) return;
     if (action == 'read') await _readAll();
+    if (action == 'delete') await _deleteRead();
     if (action == 'settings') widget.onSettings?.call();
   }
 
@@ -203,8 +275,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                   child: Column(
                                     children: [
                                       for (final item in group.value)
-                                        _NotificationRow(
+                                        NotificationRow(
                                           item: item,
+                                          onDelete: () => _delete(item),
                                           route: notificationRoute(item.link),
                                           onTap: () => _open(
                                             item,
@@ -251,75 +324,4 @@ List<MapEntry<String, List<NasehNotification>>> _groups(
     (groups[label] ??= []).add(item);
   }
   return groups.entries.toList(growable: false);
-}
-
-class _NotificationRow extends StatelessWidget {
-  const _NotificationRow({
-    required this.item,
-    required this.route,
-    required this.onTap,
-  });
-
-  final NasehNotification item;
-  final String? route;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (icon, tone) = switch (item.kind) {
-      NasehNotificationKind.budget => (Lucide.alert, 'amber'),
-      NasehNotificationKind.price => (Lucide.gold, 'amber'),
-      NasehNotificationKind.reminder => (Lucide.calendar, 'violet'),
-      NasehNotificationKind.general => (Lucide.sms, 'green'),
-    };
-    return InkWell(
-      onTap: item.read && route == null ? null : onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            IconBadge(icon: icon, tone: tone),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.title, style: NasehType.bodyStrong),
-                  const SizedBox(height: 2),
-                  Text(
-                    item.body,
-                    style: NasehType.caption.copyWith(
-                      color: NasehPalette.of(context).muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  formatTime(item.createdAt),
-                  style: NasehType.micro.copyWith(
-                    color: NasehPalette.of(context).subtle,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                if (!item.read)
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: NasehColors.brand500,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox.square(dimension: 8),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

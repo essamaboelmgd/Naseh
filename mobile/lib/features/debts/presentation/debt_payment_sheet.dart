@@ -12,6 +12,7 @@ import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/application/finance_actions.dart';
 import '../../finance/application/finance_providers.dart';
 import '../../finance/data/debt_models.dart';
+import '../../finance/presentation/correction_parts.dart';
 import '../../finance/presentation/finance_widgets.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/debt_form.dart';
@@ -19,18 +20,20 @@ import '../../../core/localization/app_language.dart';
 
 const _noAccount = AccountChoice(id: '', name: 'من غير حساب', currency: '');
 
-/// Opens the sheet that records a payment on [debt]. True once it was saved.
+/// Opens the sheet that records a payment on [debt], or corrects [editing].
+/// True once it was saved.
 Future<bool?> showDebtPaymentSheet(
   BuildContext context,
   Debt debt, {
   DateTime Function() clock = DateTime.now,
+  DebtPayment? editing,
 }) => showModalBottomSheet<bool>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => DebtPaymentSheet(debt: debt, clock: clock),
+  builder: (_) => DebtPaymentSheet(debt: debt, clock: clock, editing: editing),
 );
 
 class DebtPaymentSheet extends ConsumerStatefulWidget {
@@ -38,7 +41,11 @@ class DebtPaymentSheet extends ConsumerStatefulWidget {
     super.key,
     required this.debt,
     this.clock = DateTime.now,
+    this.editing,
   });
+
+  /// The recorded payment being corrected; null when adding one.
+  final DebtPayment? editing;
 
   final Debt debt;
   final DateTime Function() clock;
@@ -49,6 +56,7 @@ class DebtPaymentSheet extends ConsumerStatefulWidget {
 
 class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
   final _amount = TextEditingController();
+  final _note = TextEditingController();
   late PaymentForm _form;
   String? _amountError;
   String? _serverError;
@@ -57,16 +65,23 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
   @override
   void initState() {
     super.initState();
-    _form = PaymentForm.fullRemaining(
-      widget.debt.remaining,
-      now: widget.clock(),
-    );
+    final editing = widget.editing;
+    _form = editing == null
+        ? PaymentForm.fullRemaining(widget.debt.remaining, now: widget.clock())
+        : PaymentForm(
+            remaining: widget.debt.remaining,
+            amount: toInputText(editing.amount),
+            accountId: editing.account?.id ?? '',
+            date: editing.occurredAt.toLocal(),
+          );
+    _note.text = editing?.note ?? '';
     _amount.text = _form.amount;
   }
 
   @override
   void dispose() {
     _amount.dispose();
+    _note.dispose();
     super.dispose();
   }
 
@@ -82,7 +97,7 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _form.date,
-      firstDate: today.subtract(const Duration(days: 365 * 10)),
+      firstDate: DateTime(today.year - 20),
       lastDate: today,
     );
     if (picked != null && mounted) {
@@ -92,7 +107,14 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
           remaining: form.remaining,
           amount: form.amount,
           accountId: form.accountId,
-          date: picked,
+          date: switch (widget.editing) {
+            final payment? => movedDate(
+              payment.occurredAt.toLocal(),
+              picked,
+              widget.clock(),
+            ),
+            null => picked,
+          },
         ),
       );
     }
@@ -100,7 +122,11 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
 
   Future<void> _submit() async {
     final form = _snapshot();
-    final errors = validatePayment(form);
+    final editing = widget.editing;
+    // What an edited payment may reach depends on the others: the server says.
+    final errors = editing == null || parsePiastres(form.amount) == null
+        ? validatePayment(form)
+        : const <PaymentField, String>{};
     setState(() {
       _form = form;
       _amountError = errors[PaymentField.amount];
@@ -111,15 +137,27 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
     try {
-      await ref
-          .read(financeActionsProvider)
-          .payDebt(widget.debt.id, toPayDebtBody(form));
+      final actions = ref.read(financeActionsProvider);
+      if (editing == null) {
+        await actions.payDebt(widget.debt.id, toPayDebtBody(form));
+      } else {
+        final changes = paymentChanges(
+          editing,
+          amount: form.amount,
+          accountId: form.accountId,
+          note: _note.text,
+          date: form.date,
+        );
+        if (changes.isNotEmpty) {
+          await actions.updateDebtPayment(widget.debt.id, editing.id, changes);
+        }
+      }
       navigator.pop(true);
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
           _saving = false;
-          _serverError = error.message;
+          _serverError = correctionMessage(error);
         });
       }
     }
@@ -130,6 +168,8 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
     final accounts = ref.watch(accountsProvider);
     final loaded = accounts.value;
     final debt = widget.debt;
+    final editing = widget.editing;
+    final original = editing?.account;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -139,7 +179,9 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SheetHeader(
-              title: 'سجّل سداد',
+              title: editing == null
+                  ? tr('سجّل سداد', 'Record payment')
+                  : tr('تعديل السداد', 'Edit payment'),
               subtitle: tr(
                 'الباقي ${formatMoney(debt.remaining, currency: debt.currency)}',
                 'Remaining ${formatMoney(debt.remaining, currency: debt.currency)}',
@@ -168,6 +210,13 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
                 error: null,
                 choices: [
                   _noAccount,
+                  if (original != null &&
+                      loaded.accounts.every((a) => a.id != original.id))
+                    AccountChoice(
+                      id: original.id,
+                      name: original.name,
+                      currency: original.currency,
+                    ),
                   for (final account in loaded.accounts)
                     AccountChoice(
                       id: account.id,
@@ -202,9 +251,24 @@ class _DebtPaymentSheetState extends ConsumerState<DebtPaymentSheet> {
                 ),
               ),
             ),
+            if (editing != null) ...[
+              const SizedBox(height: 16),
+              LabeledField(
+                label: 'ملاحظة (اختياري)',
+                controller: _note,
+                maxLength: 280,
+              ),
+              const OfflineEditNote(),
+            ],
             ErrorText(_serverError),
             const SizedBox(height: 20),
-            SubmitButton(label: 'سجّل', loading: _saving, onPressed: _submit),
+            SubmitButton(
+              label: editing == null
+                  ? tr('سجّل', 'Record')
+                  : tr('احفظ التعديل', 'Save changes'),
+              loading: _saving,
+              onPressed: _submit,
+            ),
           ],
         ),
       ),

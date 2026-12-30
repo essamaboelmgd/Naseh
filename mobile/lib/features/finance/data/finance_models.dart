@@ -296,6 +296,8 @@ class Category {
     required this.kind,
     required this.parentId,
     required this.archived,
+    this.key,
+    this.isProtected = false,
   });
 
   factory Category.fromJson(Json json) => Category(
@@ -303,6 +305,8 @@ class Category {
     kind: CategoryKind.parse(json['kind']),
     parentId: json['parentId'] as String?,
     archived: json['archived']! as bool,
+    key: json['key'] as String?,
+    isProtected: json['protected'] as bool? ?? false,
   );
 
   final CategoryRef ref;
@@ -310,7 +314,27 @@ class Category {
   final String? parentId;
   final bool archived;
 
+  /// Set on the categories the app comes with.
+  final String? key;
+
+  /// The app needs it: it can be changed, not deleted.
+  final bool isProtected;
+
   String get id => ref.id;
+}
+
+/// The part of the app a transaction belongs to, which is where it is undone.
+enum TransactionManager {
+  debt('DEBT'),
+  recurring('RECURRING'),
+  split('SPLIT');
+
+  const TransactionManager(this.api);
+
+  final String api;
+
+  static TransactionManager? parse(Object? value) =>
+      values.where((manager) => manager.api == value).firstOrNull;
 }
 
 class Transaction {
@@ -330,6 +354,7 @@ class Transaction {
     required this.occurredAt,
     required this.excludeFromStats,
     required this.refundedAmount,
+    this.managedBy,
   });
 
   factory Transaction.fromJson(Json json) => Transaction(
@@ -352,6 +377,7 @@ class Transaction {
     occurredAt: DateTime.parse(json['occurredAt']! as String),
     excludeFromStats: json['excludeFromStats']! as bool,
     refundedAmount: json['refundedAmount']! as int,
+    managedBy: TransactionManager.parse(json['managedBy']),
   );
 
   final String id;
@@ -371,6 +397,9 @@ class Transaction {
   final DateTime occurredAt;
   final bool excludeFromStats;
   final int refundedAmount;
+
+  /// Set when deleting is refused; absent on copies saved by older versions.
+  final TransactionManager? managedBy;
 
   int get refundable => amount - refundedAmount;
 

@@ -5,12 +5,15 @@ import '../../../core/widgets/sheet_parts.dart';
 import '../../finance/data/goal_models.dart';
 import 'contribution_tile.dart';
 
+/// What the user chose to do with one movement.
+typedef ContributionChoice = ({GoalContribution entry, bool edit});
+
 /// Every deposit and withdrawal on a goal. Completes with the one the user
-/// tapped, so the caller can offer to remove it.
-Future<GoalContribution?> showContributionsSheet(
+/// picked, so the caller can offer to correct or remove it.
+Future<ContributionChoice?> showContributionsSheet(
   BuildContext context,
   List<GoalContribution> entries,
-) => showModalBottomSheet<GoalContribution>(
+) => showModalBottomSheet<ContributionChoice>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
@@ -30,7 +33,6 @@ class _ContributionsSheet extends StatelessWidget {
       children: [
         SheetHeader(
           title: 'كل الإيداعات',
-          subtitle: 'دوس على أي حركة لو عايز تمسحها.',
           onClose: () => Navigator.pop(context),
         ),
         Expanded(
@@ -48,7 +50,14 @@ class _ContributionsSheet extends StatelessWidget {
                     for (final entry in entries)
                       ContributionTile(
                         contribution: entry,
-                        onTap: () => Navigator.pop(context, entry),
+                        onDelete: () => Navigator.pop<ContributionChoice>(
+                          context,
+                          (entry: entry, edit: false),
+                        ),
+                        onEdit: () => Navigator.pop<ContributionChoice>(
+                          context,
+                          (entry: entry, edit: true),
+                        ),
                       ),
                   ],
                 ),

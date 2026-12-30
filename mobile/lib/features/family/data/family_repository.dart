@@ -73,6 +73,7 @@ class Family {
     required this.memberLimit,
     required this.members,
     required this.recent,
+    this.inviteExpiresAt,
   });
 
   factory Family.fromJson(Json json) => Family(
@@ -92,6 +93,10 @@ class Family {
     recent: (json['recent']! as List<Object?>)
         .map((item) => FamilyExpense.fromJson(item! as Json))
         .toList(),
+    inviteExpiresAt: switch (json['inviteExpiresAt']) {
+      final String moment => DateTime.parse(moment).toLocal(),
+      _ => null,
+    },
   );
 
   final String id;
@@ -106,6 +111,9 @@ class Family {
   final int? memberLimit;
   final List<FamilyMember> members;
   final List<FamilyExpense> recent;
+
+  /// Until when the invitation last sent works; the manager only.
+  final DateTime? inviteExpiresAt;
 }
 
 class FamilyInvite {
@@ -147,6 +155,7 @@ class FamilyRepository {
     );
   }
 
+  Future<void> cancelInvite() => _api.delete('/family/invite');
   Future<void> removeMember(String id) => _api.delete('/family/members/$id');
   Future<void> leave() => _api.delete('/family/membership');
   Future<void> delete() => _api.delete('/family');

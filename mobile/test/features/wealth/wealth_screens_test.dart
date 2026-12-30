@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:naseh/core/widgets/naseh_select_field.dart';
+import 'package:naseh/features/wealth/presentation/stock_search_field.dart';
 import 'package:naseh/core/network/api_exception.dart';
 import 'package:naseh/core/widgets/naseh_toggle.dart';
 import 'package:naseh/features/auth/application/session_controller.dart';
@@ -240,8 +242,14 @@ void main() {
         ),
       );
 
+      await tester.tap(find.byType(StockSearchField));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'COMI');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(SelectRow).first);
+      await tester.pumpAndSettle();
+
       final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), 'COMI');
       await tester.enterText(fields.at(fields.evaluate().length - 3), '10');
       await tester.enterText(fields.at(fields.evaluate().length - 2), '72');
       await tester.tap(find.text('ضيف الأصل'));

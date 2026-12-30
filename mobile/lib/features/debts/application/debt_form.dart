@@ -162,6 +162,26 @@ Map<PaymentField, String> validatePayment(PaymentForm form) {
   return const {};
 }
 
+/// Only what the edit of a payment changed, as the server takes it.
+Json paymentChanges(
+  DebtPayment original, {
+  required String amount,
+  required String accountId,
+  required String note,
+  required DateTime date,
+}) {
+  final value = parsePiastres(amount)!;
+  final account = accountId.isEmpty ? null : accountId;
+  final text = note.trim();
+  return {
+    if (value != original.amount) 'amount': value,
+    if (account != original.account?.id) 'accountId': account,
+    if (text != (original.note ?? '')) 'note': text.isEmpty ? null : text,
+    if (!date.isAtSameMomentAs(original.occurredAt))
+      'occurredAt': date.toUtc().toIso8601String(),
+  };
+}
+
 Json toPayDebtBody(PaymentForm form, {DateTime? now}) {
   final today = dateOnly(now ?? DateTime.now());
   return {

@@ -154,12 +154,13 @@ void main() {
         'recurringId': null,
       });
       await show(tester, finance: finance);
+      await scrollTo(tester, find.textContaining('فلوسك الشهر ده بالتاريخ'));
+      expect(find.textContaining('فلوسك الشهر ده بالتاريخ'), findsOneWidget);
       await scrollTo(tester, find.text('يفضل لمصاريفك اليومية'));
 
       expect(find.text('دخل وصلك'), findsOneWidget);
       expect(find.text('تحويش لأهدافك'), findsOneWidget);
       expect(find.textContaining('مصيف الساحل'), findsWidgets);
-      expect(find.textContaining('فلوسك الشهر ده بالتاريخ'), findsOneWidget);
     });
 
     testWidgets('shows the investment split with server amounts', (

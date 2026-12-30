@@ -10,6 +10,7 @@ import '../../../core/tour/app_tour.dart';
 import '../../../core/tour/tour_scope.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
+import '../../../core/widgets/naseh_select_field.dart';
 import '../../../core/widgets/naseh_toggle.dart';
 import '../../../core/theme/naseh_palette.dart';
 import '../../auth/application/session_controller.dart';
@@ -17,6 +18,7 @@ import '../../auth/presentation/setup_screen.dart';
 import '../../auth/presentation/setup/salary_step.dart';
 import '../../auth/presentation/onboarding/onboarding_screen.dart';
 import '../../finance/application/finance_providers.dart';
+import '../../categories/presentation/categories_screen.dart';
 import '../../capture/presentation/bank_sms_scan.dart';
 import '../../capture/presentation/capture_flow.dart';
 import '../../capture/presentation/sms_auto_record_panel.dart';
@@ -131,25 +133,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String title,
     Map<String, String> options,
     String current,
-  ) => showModalBottomSheet<String>(
-    context: context,
-    useRootNavigator: true,
-    showDragHandle: true,
-    useSafeArea: true,
-    builder: (sheet) => ListView(
-      shrinkWrap: true,
-      children: [
-        ListTile(title: Text(title)),
-        for (final option in options.entries)
-          ListTile(
-            title: Text(option.value),
-            trailing: option.key == current
-                ? const LucideIcon(Lucide.check, color: NasehColors.brand500)
-                : null,
-            onTap: () => Navigator.pop(sheet, option.key),
-          ),
-      ],
-    ),
+  ) => showChoiceSheet<String>(
+    context,
+    title: title,
+    selected: current,
+    choices: [
+      for (final option in options.entries)
+        (value: option.key, title: option.value, subtitle: null),
+    ],
   );
 
   Future<void> _preference(
@@ -503,6 +494,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       themes,
                       user.theme,
                     ),
+                  ),
+                  SettingsRow(
+                    icon: Lucide.tag,
+                    label: _text('الفئات', 'Categories'),
+                    trailing: const SettingsChevron(),
+                    onTap: () => openCategories(context),
                   ),
                   SettingsRow(
                     icon: Lucide.receipt,

@@ -82,6 +82,12 @@ class FinanceRepository {
   Future<List<Category>> categories() async =>
       _items(await _api.get('/categories'), 'categories', Category.fromJson);
 
+  Future<void> saveCategory(Json body, {String? id}) async => id == null
+      ? await _api.post('/categories', body)
+      : await _api.patch('/categories/$id', body);
+
+  Future<void> deleteCategory(String id) => _api.delete('/categories/$id');
+
   Future<TransactionPage> transactions(
     TransactionFilter filter, {
     int page = 1,
@@ -155,6 +161,12 @@ class FinanceRepository {
 
   Future<GoalDetail> addGoalContribution(String id, Json body) async =>
       GoalDetail.fromJson(await _api.post('/goals/$id/contributions', body));
+
+  Future<void> updateGoalContribution(
+    String id,
+    String contributionId,
+    Json body,
+  ) => _api.patch('/goals/$id/contributions/$contributionId', body);
 
   Future<void> deleteGoalContribution(String id, String contributionId) =>
       _api.delete('/goals/$id/contributions/$contributionId');
@@ -254,6 +266,9 @@ class FinanceRepository {
   Future<DebtDetail> payDebt(String id, Json body) async =>
       DebtDetail.fromJson(await _api.post('/debts/$id/payments', body));
 
+  Future<void> updateDebtPayment(String id, String paymentId, Json body) =>
+      _api.patch('/debts/$id/payments/$paymentId', body);
+
   Future<void> deleteDebtPayment(String id, String paymentId) =>
       _api.delete('/debts/$id/payments/$paymentId');
 
@@ -278,6 +293,9 @@ class FinanceRepository {
       SplitDetail.fromJson(await _api.post('/splits', body));
 
   Future<void> deleteSplit(String id) => _api.delete('/splits/$id');
+
+  Future<SplitDetail> renameSplit(String id, String title) async =>
+      SplitDetail.fromJson(await _api.patch('/splits/$id', {'title': title}));
 
   Future<SplitDetail> regenerateSplitToken(String id) async =>
       SplitDetail.fromJson(await _api.post('/splits/$id/token'));

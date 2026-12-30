@@ -585,6 +585,8 @@ class Trade {
     required this.unitPrice,
     required this.realizedProfit,
     required this.occurredAt,
+    this.accountId,
+    this.editable = false,
   });
 
   factory Trade.fromJson(Json json) => Trade(
@@ -595,6 +597,8 @@ class Trade {
     unitPrice: json['unitPrice']! as int,
     realizedProfit: json['realizedProfit'] as int?,
     occurredAt: DateTime.parse(json['occurredAt']! as String),
+    accountId: json['accountId'] as String?,
+    editable: json['editable'] as bool? ?? false,
   );
 
   final String id;
@@ -604,6 +608,12 @@ class Trade {
   final int unitPrice;
   final int? realizedProfit;
   final DateTime occurredAt;
+
+  /// The account the money moved through, if any.
+  final String? accountId;
+
+  /// Whether the server lets this trade be changed or removed.
+  final bool editable;
 }
 
 class HoldingDetail {

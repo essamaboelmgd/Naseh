@@ -125,15 +125,20 @@ class RecordForm {
 }
 
 /// Checks what the app can know; the server has the final word on the rest.
-RecordErrors validateRecord(RecordForm form, {required bool needsToAmount}) {
+/// With [moneyFixed] the amount and account are not the user's to give.
+RecordErrors validateRecord(
+  RecordForm form, {
+  required bool needsToAmount,
+  bool moneyFixed = false,
+}) {
   final errors = <RecordField, String>{};
-  if (parsePiastres(form.amount) == null) {
+  if (!moneyFixed && parsePiastres(form.amount) == null) {
     errors[RecordField.amount] = tr(
       'اكتب مبلغ أكبر من صفر.',
       'Enter an amount greater than zero.',
     );
   }
-  if (form.accountId.isEmpty) {
+  if (!moneyFixed && form.accountId.isEmpty) {
     errors[RecordField.account] = tr('اختار الحساب.', 'Select an account.');
   }
   if (form.isTransfer) {
@@ -168,9 +173,15 @@ RecordErrors validateRecord(RecordForm form, {required bool needsToAmount}) {
 
 String? _text(String value) => value.trim().isEmpty ? null : value.trim();
 
-Json _moneyFields(RecordForm form, {required bool needsToAmount}) => {
-  'accountId': form.accountId,
-  'amount': parsePiastres(form.amount)!,
+Json _moneyFields(
+  RecordForm form, {
+  required bool needsToAmount,
+  bool moneyFixed = false,
+}) => {
+  if (!moneyFixed) ...{
+    'accountId': form.accountId,
+    'amount': parsePiastres(form.amount)!,
+  },
   'excludeFromStats': form.excludeFromStats,
   if (form.isTransfer) ...{
     'toAccountId': form.toAccountId,
@@ -200,10 +211,20 @@ Json toUpdateBody(
 }) {
   final wordsOnly = isWordsOnly(editing);
   return {
-    if (!wordsOnly) ..._moneyFields(form, needsToAmount: needsToAmount),
+    if (!wordsOnly)
+      ..._moneyFields(
+        form,
+        needsToAmount: needsToAmount,
+        moneyFixed: isMoneyFixed(editing),
+      ),
     ..._words(form),
   };
 }
+
+/// A split bill owns the amount and account of its expense: the server
+/// refuses an edit that so much as names them.
+bool isMoneyFixed(Transaction transaction) =>
+    transaction.managedBy == TransactionManager.split;
 
 bool isWordsOnly(Transaction transaction) =>
     transaction.type == TransactionType.refund ||

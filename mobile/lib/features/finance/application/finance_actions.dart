@@ -114,6 +114,12 @@ class FinanceActions {
   Future<GoalDetail> addGoalContribution(String id, Json body) =>
       _write((repo) => repo.addGoalContribution(id, body));
 
+  Future<void> updateGoalContribution(
+    String id,
+    String contributionId,
+    Json body,
+  ) => _write((repo) => repo.updateGoalContribution(id, contributionId, body));
+
   Future<void> deleteGoalContribution(String id, String contributionId) =>
       _write((repo) => repo.deleteGoalContribution(id, contributionId));
 
@@ -172,11 +178,27 @@ class FinanceActions {
   Future<DebtDetail> payDebt(String id, Json body) =>
       _write((repo) => repo.payDebt(id, body));
 
+  Future<void> updateDebtPayment(String id, String paymentId, Json body) =>
+      _write((repo) => repo.updateDebtPayment(id, paymentId, body));
+
   Future<void> deleteDebtPayment(String id, String paymentId) =>
       _write((repo) => repo.deleteDebtPayment(id, paymentId));
 
   Future<SettleResult> settleDebts(List<String> ids, {String? accountId}) =>
       _write((repo) => repo.settleDebts(ids, accountId: accountId));
+
+  Future<void> saveCategory(Json body, {String? id}) async {
+    await _write((repo) => repo.saveCategory(body, id: id));
+    _ref.invalidate(categoriesProvider);
+  }
+
+  Future<void> deleteCategory(String id) async {
+    await _write((repo) => repo.deleteCategory(id));
+    _ref.invalidate(categoriesProvider);
+  }
+
+  Future<SplitDetail> renameSplit(String id, String title) =>
+      _write((repo) => repo.renameSplit(id, title));
 
   Future<SplitDetail> createSplit(Json body) =>
       _write((repo) => repo.createSplit(body));

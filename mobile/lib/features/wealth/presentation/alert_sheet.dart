@@ -11,6 +11,7 @@ import '../../finance/data/wealth_models.dart';
 import '../../record/presentation/record_fields.dart';
 import '../application/holding_form.dart';
 import 'form_sheet.dart';
+import 'stock_search_field.dart';
 import 'wealth_style.dart';
 import '../../../core/localization/app_language.dart';
 
@@ -171,13 +172,10 @@ class _AlertSheetState extends ConsumerState<AlertSheet> {
             ],
           )
         else
-          LabeledField(
-            label: _form.kind == PriceKind.stock
-                ? tr('رمز السهم', 'Stock symbol')
-                : tr('رمز العملة', 'Currency symbol'),
+          StockSearchField(
             controller: _symbol,
-            hint: _form.kind == PriceKind.stock ? 'COMI' : 'BTC',
-            maxLength: 12,
+            kind: _form.kind,
+            enabled: !_editing,
             error: _errors[AlertField.symbol],
           ),
         const SizedBox(height: 16),

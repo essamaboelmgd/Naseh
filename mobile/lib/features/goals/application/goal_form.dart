@@ -153,3 +153,17 @@ Json toContributionBody(ContributionForm form) => {
   'note': form.note.trim().isEmpty ? null : form.note.trim(),
   'occurredAt': form.date.toUtc().toIso8601String(),
 };
+
+/// Only what the edit changed, as the server takes it.
+Json contributionChanges(ContributionForm form, GoalContribution original) {
+  final amount = parsePiastres(form.amount)!;
+  final accountId = form.accountId.isEmpty ? null : form.accountId;
+  final note = form.note.trim();
+  return {
+    if (amount != original.amount) 'amount': amount,
+    if (accountId != original.account?.id) 'accountId': accountId,
+    if (note != (original.note ?? '')) 'note': note.isEmpty ? null : note,
+    if (!form.date.isAtSameMomentAs(original.occurredAt))
+      'occurredAt': form.date.toUtc().toIso8601String(),
+  };
+}

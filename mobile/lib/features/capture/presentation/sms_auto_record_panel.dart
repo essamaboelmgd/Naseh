@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_toggle.dart';
+import '../../../core/widgets/naseh_select_field.dart';
 import '../../../core/widgets/sheet_parts.dart';
 import '../../auth/application/session_controller.dart';
 import '../../finance/application/finance_providers.dart';
@@ -182,26 +183,21 @@ class _SmsAutoRecordPanelState extends ConsumerState<SmsAutoRecordPanel> {
         );
         return;
       }
-      final chosen = await showModalBottomSheet<String>(
-        context: context,
-        builder: (sheet) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              const ListTile(title: NasehText('اختار مرسل البنك')),
-              for (final (sender, count) in options)
-                ListTile(
-                  title: Text(sender),
-                  subtitle: Text(
-                    Localizations.localeOf(context).languageCode == 'en'
-                        ? '$count messages'
-                        : tr('$count رسالة', 'Messages: $count'),
-                  ),
-                  onTap: () => Navigator.pop(sheet, sender),
-                ),
-            ],
-          ),
-        ),
+      final english = Localizations.localeOf(context).languageCode == 'en';
+      final chosen = await showChoiceSheet<String>(
+        context,
+        title: tr('اختار مرسل البنك', 'Choose the bank sender'),
+        selected: _sender.text,
+        choices: [
+          for (final (sender, count) in options)
+            (
+              value: sender,
+              title: sender,
+              subtitle: english
+                  ? '$count messages'
+                  : tr('$count رسالة', 'Messages: $count'),
+            ),
+        ],
       );
       if (chosen != null) _sender.text = chosen;
     } on PlatformException {

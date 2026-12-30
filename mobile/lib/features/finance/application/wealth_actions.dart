@@ -43,6 +43,12 @@ class WealthActions {
   Future<HoldingDetail> trade(String id, TradeType type, Json body) =>
       _write((repo) => repo.trade(id, type, body));
 
+  Future<void> updateTrade(String id, String tradeId, Json body) =>
+      _write((repo) => repo.updateTrade(id, tradeId, body));
+
+  Future<void> deleteTrade(String id, String tradeId) =>
+      _write((repo) => repo.deleteTrade(id, tradeId));
+
   Future<HoldingDetail> distribution(
     String id,
     Json body, {
