@@ -86,7 +86,7 @@ export function createSessionStore(db: Database, refreshTokenTtlMs: number) {
   async function findUserForRefreshToken(refreshToken: string) {
     const session = await db.session.findUnique({
       where: { tokenHash: sha256(refreshToken) },
-      select: { user: { select: { id: true, phone: true, email: true } } },
+      select: { user: { select: { id: true, phone: true, email: true, status: true } } },
     });
     return session?.user ?? null;
   }

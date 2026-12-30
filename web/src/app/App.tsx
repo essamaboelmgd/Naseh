@@ -6,6 +6,7 @@ import { ThemeSync } from '@/features/settings/ThemeSync';
 import { setUiLocale } from '@/lib/i18n/ui-text';
 import { useGuestLocale } from '@/lib/i18n/guest-locale';
 import { GuestLocale, useTranslation } from '@/lib/i18n/useTranslation';
+import { clearOnSignOut } from './clear-on-sign-out';
 import { router } from './router';
 
 function createQueryClient() {
@@ -38,6 +39,8 @@ function LocalizedRouter() {
 export function App() {
   const [queryClient] = useState(createQueryClient);
   const guestLocale = useGuestLocale();
+
+  useEffect(() => clearOnSignOut(queryClient), [queryClient]);
 
   useEffect(() => {
     void session.refresh();

@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'core/capture/native_capture_bridge.dart';
 import 'core/config/app_config.dart';
+import 'core/network/api_exception.dart';
+import 'core/network/token_store.dart';
 import 'core/routing/app_router.dart';
 import 'core/routing/open_route.dart';
 import 'core/localization/app_language.dart';
@@ -119,6 +121,14 @@ class _NasehAppState extends ConsumerState<NasehApp> {
           ref.read(smsAutoSyncProvider).clearForSignOut(signedOut.me.user.id),
         );
         unawaited(_discardShared());
+      }
+      if (after is SignedOut && ref.read(tokenStoreProvider).suspended) {
+        _messenger.currentState?.showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 12),
+            content: Text(const ApiException(403, 'ACCOUNT_SUSPENDED').message),
+          ),
+        );
       }
       _scheduleShared();
     });

@@ -253,10 +253,7 @@ export function createAuthService({
     await tx.user.update({ where: { id: owner.id }, data: { email: null } });
   }
 
-  async function registerWithPassword(
-    input: PasswordRegisterInput,
-    context: SessionContext,
-  ) {
+  async function registerWithPassword(input: PasswordRegisterInput, context: SessionContext) {
     const { email, password, attribution } = input;
     const phone = normalizeEgyptianMobile(input.phone);
     if (!phone)
@@ -326,7 +323,8 @@ export function createAuthService({
     attribution?: SignupAttribution,
   ) {
     return runInTransaction(async () => {
-      const email = identity.emailVerified && identity.email ? normalizeEmail(identity.email) : null;
+      const email =
+        identity.emailVerified && identity.email ? normalizeEmail(identity.email) : null;
       await assertNotBlocked(db, 'EMAIL', email);
       const linked = await db.identity.findUnique({
         where: { provider_subject: { provider: 'GOOGLE', subject: identity.subject } },
@@ -521,6 +519,9 @@ export function createAuthService({
   async function refresh(refreshToken: string, context: SessionContext) {
     const previousUser = await sessions.findUserForRefreshToken(refreshToken);
     if (previousUser) {
+      // Suspending revokes the sessions, so the reason has to be told before the rotation.
+      if (previousUser.status === 'SUSPENDED')
+        throw new AppError('ACCOUNT_SUSPENDED', 'This account is suspended');
       await assertNotBlocked(db, 'PHONE', previousUser.phone);
       await assertNotBlocked(db, 'EMAIL', previousUser.email);
     }

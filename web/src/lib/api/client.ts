@@ -1,6 +1,6 @@
 import { withFinancialKey } from './financial-key';
 import { client } from './generated/client.gen';
-import { session } from './session';
+import { isSuspended, session } from './session';
 
 const NO_RETRY = [
   '/v1/auth/refresh',
@@ -45,15 +45,25 @@ export async function fetchWithRefresh(
     request.headers.set('Authorization', `Bearer ${session.accessToken() ?? ''}`);
   }
   const retry = request.clone();
+  let sent = request;
   let response = await fetch(request);
 
   if (response.status === 401 && !NO_RETRY.some((prefix) => path.startsWith(prefix))) {
     const refreshed = await session.refresh();
     if (refreshed) {
       retry.headers.set('Authorization', `Bearer ${session.accessToken() ?? ''}`);
+      sent = retry;
       response = await fetch(retry);
     }
   }
+
+  if (
+    response.status === 403 &&
+    session.getSnapshot().status === 'signed-in' &&
+    sent.headers.get('Authorization') === `Bearer ${session.accessToken() ?? ''}` &&
+    (await isSuspended(response))
+  )
+    await session.endSuspended();
 
   if (response.ok && changesCurrency) {
     const body = (await response

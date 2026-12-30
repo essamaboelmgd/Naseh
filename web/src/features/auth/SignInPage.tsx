@@ -4,15 +4,18 @@ import { Globe, Shield } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { ErrorNote } from '@/components/ui/Alert';
 import { Logo } from '@/components/ui/Logo';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { usePrivatePage } from '@/features/marketing/use-page-meta';
+import { ApiError, messageFor } from '@/lib/api/client';
 import { BrandPanel } from './BrandPanel';
 import { CodeStep } from './CodeStep';
 import { CredentialsStep, type CredentialMethod } from './CredentialsStep';
 import { loadSignInMethods } from './auth-methods-api';
 import { PhonePasswordStep } from './PhonePasswordStep';
 import { PhoneStep } from './PhoneStep';
+import { useSession } from './session-hooks';
 import { SignInOptions } from './SignInOptions';
 
 type Step =
@@ -51,6 +54,7 @@ function JoinWaitlistNote() {
 /** `newAccounts` is false in waitlist mode: only people who already have an account can get in. */
 export function SignInPage({ newAccounts = true }: { newAccounts?: boolean }) {
   const { t: tr, locale } = useTranslation();
+  const { suspended } = useSession();
   const otherLocale = locale === 'en' ? 'ar' : 'en';
   usePrivatePage(tr('تسجيل الدخول'));
   const [step, setStep] = useState<Step>({ name: 'phone' });
@@ -81,6 +85,9 @@ export function SignInPage({ newAccounts = true }: { newAccounts?: boolean }) {
           {step.name === 'phone' ? (
             <div className="flex flex-col gap-6">
               <Welcome withPassword={passwordOnly} />
+              {suspended && (
+                <ErrorNote message={messageFor(new ApiError(403, 'ACCOUNT_SUSPENDED', ''))} />
+              )}
               <div>
                 {passwordOnly ? (
                   <div className="flex flex-col gap-3">

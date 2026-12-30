@@ -14,6 +14,7 @@ class FakeServer implements HttpClientAdapter {
   String validToken = 'access-2';
   bool refreshWorks = true;
   bool staleCurrency = false;
+  bool suspended = false;
   int refreshCalls = 0;
   final seenTokens = <String?>[];
 
@@ -44,6 +45,11 @@ class FakeServer implements HttpClientAdapter {
     );
     seenTokens.add(token);
     await onRequest?.call();
+    if (suspended) {
+      return _json(403, {
+        'error': {'code': 'ACCOUNT_SUSPENDED', 'message': 'suspended'},
+      });
+    }
     if (staleCurrency) {
       return _json(409, {
         'error': {
@@ -170,6 +176,22 @@ void main() {
       expect(tokens.accessToken, 'access-2');
     },
   );
+
+  test('ends the session of a suspended account and remembers why', () async {
+    server.suspended = true;
+    final expired = expectLater(tokens.expired, emits(null));
+
+    await expectLater(
+      api.get('/me'),
+      throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)),
+    );
+    await expired;
+    expect(tokens.suspended, isTrue);
+    expect(await storage.read('naseh.refreshToken'), isNull);
+
+    await tokens.save(accessToken: 'access-3', refreshToken: 'refresh-3');
+    expect(tokens.suspended, isFalse);
+  });
 
   test('ends the session when the refresh token is rejected', () async {
     server.refreshWorks = false;

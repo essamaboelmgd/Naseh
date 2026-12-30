@@ -8,6 +8,7 @@ interface SessionState {
   status: SessionStatus;
   accessToken: string | null;
   expired?: boolean;
+  suspended?: boolean;
 }
 
 type Listener = () => void;
@@ -47,6 +48,15 @@ function set(next: SessionState) {
   });
 }
 
+export async function isSuspended(response: Response): Promise<boolean> {
+  if (response.status !== 403) return false;
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { error?: { code?: string } } | null;
+  return body?.error?.code === 'ACCOUNT_SUSPENDED';
+}
+
 async function refreshCookie(): Promise<boolean> {
   const started = generation;
   try {
@@ -61,7 +71,8 @@ async function refreshCookie(): Promise<boolean> {
       if (response.status === 401 || response.status === 403) {
         const expired = state.status === 'signed-in' || rememberSession();
         if (state.status === 'signed-in') await clearAllDrafts().catch(() => undefined);
-        if (started === generation) session.clear(expired);
+        const suspended = await isSuspended(response);
+        if (started === generation) session.clear(expired, suspended);
       } else if (state.status !== 'signed-in') session.clear();
       return false;
     }
@@ -120,7 +131,7 @@ export const session = {
     refreshWindowMs = Math.min(earlyMs, Math.max(0, lifetimeMs / 2)) || 0;
     set({ status: 'signed-in', accessToken: auth.accessToken });
   },
-  clear: (expired = false) => {
+  clear: (expired = false, suspended = false) => {
     generation++;
     clearFinancialKeys();
     ownerId = null;
@@ -128,7 +139,12 @@ export const session = {
     accessExpiresAt = 0;
     refreshWindowMs = 0;
     rememberSession(false);
-    set({ status: 'signed-out', accessToken: null, expired });
+    set({ status: 'signed-out', accessToken: null, expired, suspended });
+  },
+  endSuspended: async () => {
+    const started = generation;
+    await clearAllDrafts().catch(() => undefined);
+    if (started === generation) session.clear(true, true);
   },
   refresh: (): Promise<boolean> => {
     refreshing ??= refreshAcrossTabs().finally(() => {

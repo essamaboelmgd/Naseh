@@ -220,6 +220,12 @@ class AuthInterceptor extends QueuedInterceptor {
       await _refresh();
       return handler.next(err);
     }
+    if (_accountSuspended(err.response) &&
+        !options.path.startsWith('/auth/') &&
+        options.extra[_sender] == _tokens.generation) {
+      await _tokens.expire(suspended: true);
+      return handler.next(err);
+    }
     final unauthorized = err.response?.statusCode == 401;
     if (!unauthorized ||
         options.extra[_retried] == true ||
@@ -266,11 +272,19 @@ class AuthInterceptor extends QueuedInterceptor {
       return true;
     } on DioException catch (error) {
       if (const [400, 401, 403].contains(error.response?.statusCode)) {
-        await _tokens.expire();
+        await _tokens.expire(suspended: _accountSuspended(error.response));
       }
       return false;
     }
   }
+}
+
+bool _accountSuspended(Response<dynamic>? response) {
+  final data = response?.data;
+  return response?.statusCode == 403 &&
+      data is Map &&
+      data['error'] is Map &&
+      (data['error'] as Map)['code'] == 'ACCOUNT_SUSPENDED';
 }
 
 final dioProvider = Provider<Dio>((ref) {

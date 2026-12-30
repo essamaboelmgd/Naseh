@@ -212,10 +212,8 @@ describe('admin block service', () => {
       .expect(201);
     expect(blocked.body.suspendedUser).toBeNull();
     const refresh = { refreshToken: user.refreshToken };
-    await http
-      .post('/v1/auth/refresh')
-      .send(refresh)
-      .expect((r) => { expect(r.status).not.toBe(200); });
+    const refused = await http.post('/v1/auth/refresh').send(refresh).expect(403);
+    expect(refused.body.error.code).toBe('BLOCKED');
 
     await db.blockEntry.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
     await db.otpChallenge.deleteMany();
@@ -426,6 +424,6 @@ describe('admin block service', () => {
       .post('/v1/auth/refresh')
       .send({ refreshToken: refreshTarget.refreshToken })
       .expect(403);
-    expect(refresh.body.error.code).toBe('BLOCKED');
+    expect(refresh.body.error.code).toBe('ACCOUNT_SUSPENDED');
   });
 });

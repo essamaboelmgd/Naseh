@@ -112,7 +112,11 @@ describe('admin console', () => {
 
     const blocked = await http.get('/v1/me').set('Authorization', user.bearer).expect(403);
     expect(blocked.body.error.code).toBe('ACCOUNT_SUSPENDED');
-    await http.post('/v1/auth/refresh').send({ refreshToken: user.refreshToken }).expect(401);
+    const refused = await http
+      .post('/v1/auth/refresh')
+      .send({ refreshToken: user.refreshToken })
+      .expect(403);
+    expect(refused.body.error.code).toBe('ACCOUNT_SUSPENDED');
 
     await later(61, async () => {
       await http.post('/v1/auth/otp/request').send({ phone: '01012345678' }).expect(200);
@@ -124,6 +128,7 @@ describe('admin console', () => {
       .send({ status: 'ACTIVE' })
       .expect(200);
     await http.get('/v1/me').set('Authorization', user.bearer).expect(200);
+    await http.post('/v1/auth/refresh').send({ refreshToken: user.refreshToken }).expect(401);
   });
 
   it('does not let an admin change their own role or status', async () => {

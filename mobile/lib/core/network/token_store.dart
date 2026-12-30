@@ -23,6 +23,9 @@ class TokenStore {
   String? ownerId;
   int? currencyRevision;
 
+  /// The last session ended because the account was suspended.
+  bool suspended = false;
+
   /// Changes whenever the signed-in person may have changed, so a request
   /// started before that is never repeated for the next one.
   int get generation => _generation;
@@ -38,6 +41,7 @@ class TokenStore {
 
   Future<void> save({required String accessToken, String? refreshToken}) async {
     this.accessToken = accessToken;
+    suspended = false;
     final owner = financialOwner(accessToken);
     if (ownerId != null && owner != ownerId) _generation++;
     ownerId = owner;
@@ -55,9 +59,10 @@ class TokenStore {
     await _store.delete(_ownerKey);
   }
 
-  Future<void> expire() async {
+  Future<void> expire({bool suspended = false}) async {
     final owner = await readOwnerId();
     await clear();
+    this.suspended = suspended;
     _expired.add(owner);
   }
 }
