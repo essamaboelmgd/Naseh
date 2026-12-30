@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { completeSetup, expectNoHorizontalOverflow, signIn, uniquePhone } from './helpers';
+import { choose, completeSetup, expectNoHorizontalOverflow, signIn, uniquePhone } from './helpers';
 
 test('capture reviews staged items and maps a CSV before recording', async ({ page }, info) => {
   await signIn(page, uniquePhone(info.project.name));
@@ -96,7 +96,7 @@ test('capture reviews staged items and maps a CSV before recording', async ({ pa
   });
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await dialog.getByLabel('حساب الكشف').selectOption(account.id);
+  await choose(dialog.getByLabel('حساب الكشف'), account.id);
   await dialog.getByLabel('المبلغ الموجب دخل').uncheck();
   await dialog.getByRole('button', { name: 'استورد للمراجعة' }).click();
   await expect(dialog).toBeHidden();
@@ -175,10 +175,10 @@ test('a spreadsheet is extracted only after consent and mapped before import', a
   const review = page.getByRole('dialog');
   await expect(review.getByText('statement.xlsx')).toBeVisible();
   await review.getByLabel('الصف الأول عناوين').check();
-  await review.getByLabel('عمود التاريخ').selectOption('0');
-  await review.getByLabel('عمود المبلغ').selectOption('1');
-  await review.getByLabel('حساب الكشف').selectOption(account.id);
-  await review.getByLabel('معنى المبلغ الموجب').selectOption('income');
+  await choose(review.getByLabel('عمود التاريخ'), '0');
+  await choose(review.getByLabel('عمود المبلغ'), '1');
+  await choose(review.getByLabel('حساب الكشف'), account.id);
+  await choose(review.getByLabel('معنى المبلغ الموجب'), 'income');
   await review.getByRole('button', { name: 'راجع قبل الاستيراد' }).click();
   expect(imported).toBe(0);
   await review.getByRole('button', { name: 'وافق واستورد للمراجعة' }).click();

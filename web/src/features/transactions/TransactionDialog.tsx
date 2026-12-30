@@ -72,7 +72,12 @@ export function TransactionDialog({ open, request, onClose }: TransactionDialogP
         {form.noAccounts && (
           <ErrorNote message={translateCopy('ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.')} />
         )}
-        {!form.wordsOnly && (
+        {form.moneyFixed && (
+          <p className="rounded-md bg-bg-soft p-3 text-caption text-ink-600">
+            {translateCopy('المبلغ والحساب ثابتين هنا، لأن المصروف ده تبع فاتورة متقسمة.')}
+          </p>
+        )}
+        {!form.wordsOnly && !form.moneyFixed && (
           <AmountField
             value={state.amount}
             currency={form.from?.currency ?? 'EGP'}
@@ -90,7 +95,7 @@ export function TransactionDialog({ open, request, onClose }: TransactionDialogP
         </div>
         <ExtraFields form={form} />
         <BudgetWarning form={form} />
-        <CaptureShortcuts onClose={onClose} />
+        {!form.editing && <CaptureShortcuts onClose={onClose} />}
         <ErrorNote message={saving.error ? messageFor(saving.error) : null} />
         {form.draft.error && (
           <ErrorNote
@@ -116,7 +121,9 @@ function Categories({ form }: { form: TransactionForm }) {
     <CategoryPicker
       kind={kind}
       categories={(categories.data?.categories ?? []).filter(
-        (category) => category.kind === kind && !category.archived,
+        (category) =>
+          category.kind === kind &&
+          (!category.archived || category.id === form.editing?.category?.id),
       )}
       value={form.state.categoryId}
       error={form.errors.categoryId}

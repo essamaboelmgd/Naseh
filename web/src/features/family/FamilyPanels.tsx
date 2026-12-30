@@ -2,12 +2,13 @@ import { useTranslation } from '@/lib/i18n/useTranslation';
 import { say } from '@/lib/i18n/ui-text';
 import { Link, ReceiptText } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router';
 import { ErrorNote } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { currencyLabel, formatSigned } from '@/features/finance/labels';
 import { messageFor, type Family } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
@@ -196,7 +197,18 @@ export function FamilyRecent({ family }: { family: Family }) {
 
 export function FamilyInvite({ family }: { family: Family }) {
   const { t: tr, dates } = useTranslation();
-  const invite = useMutation({ mutationFn: familyApi.invite });
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['family'] });
+  const invite = useMutation({ mutationFn: familyApi.invite, onSuccess: refresh });
+  const cancel = useMutation({
+    mutationFn: familyApi.cancelInvite,
+    onSuccess: () => {
+      void refresh();
+      setConfirming(false);
+      invite.reset();
+    },
+  });
+  const [confirming, setConfirming] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -219,6 +231,14 @@ export function FamilyInvite({ family }: { family: Family }) {
       <p className="text-body">
         {tr('كود الدعوة صالح 24 ساعة ولمرة واحدة. مشاركة المصاريف اختيارية لكل عضو.')}
       </p>
+      {family.inviteExpiresAt && (
+        <p className="text-caption text-ink-600">
+          {say(
+            `الدعوة الحالية صالحة لحد ${dates.date(family.inviteExpiresAt)}، ${dates.time(family.inviteExpiresAt)}`,
+            `Current invitation works until ${dates.date(family.inviteExpiresAt)}, ${dates.time(family.inviteExpiresAt)}`,
+          )}
+        </p>
+      )}
       {invite.data && (
         <>
           <input
@@ -261,6 +281,18 @@ export function FamilyInvite({ family }: { family: Family }) {
             {tr(copied ? 'اتنسخ' : 'انسخ الكود')}
           </Button>
         )}
+        {family.inviteExpiresAt && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              cancel.reset();
+              setConfirming(true);
+            }}
+          >
+            {tr('إلغاء الدعوة')}
+          </Button>
+        )}
       </div>
       {full &&
         (family.memberLimit !== null && family.memberLimit <= 1 ? (
@@ -275,6 +307,18 @@ export function FamilyInvite({ family }: { family: Family }) {
         ))}
       {invite.data && (
         <p className="text-caption text-ink-600">{tr('الكود الجديد بيلغي أي كود دعوة سابق.')}</p>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          title={tr('إلغاء الدعوة')}
+          confirmLabel={tr('إلغاء الدعوة')}
+          busy={cancel.isPending}
+          error={cancel.error}
+          onClose={() => setConfirming(false)}
+          onConfirm={() => cancel.mutate()}
+        >
+          {tr('الكود اللي اتبعت هيبطل يشتغل.')}
+        </ConfirmDialog>
       )}
     </section>
   );

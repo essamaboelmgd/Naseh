@@ -309,13 +309,19 @@ export const initialTradeState = (holding: Holding, now = new Date()): TradeForm
   day: toDateKey(now),
 });
 
-export function validateTrade(holding: Holding, state: TradeFormState): TradeFormErrors {
+/** `recorded` is the total of the trade being corrected; a free purchase may keep its zero. */
+export function validateTrade(
+  holding: Holding,
+  state: TradeFormState,
+  recorded?: number,
+): TradeFormErrors {
   const errors: TradeFormErrors = {};
   const decimals = quantityDecimals(holding.kind, holding.goldForm ?? 'GRAMS');
   if (parseQuantity(state.quantity, decimals) === null) {
     errors.quantity = quantityHint(holding.kind, holding.goldForm ?? 'GRAMS');
   }
-  if (parseCost(state.price) === null)
+  const price = parseCost(state.price, recorded === 0);
+  if (price === null)
     errors.price = say('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.');
   return errors;
 }

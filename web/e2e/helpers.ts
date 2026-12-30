@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 const ADMIN_PHONES: Record<string, string> = {
   mobile: '01000000001',
@@ -44,6 +44,18 @@ export async function signIn(page: Page, phone: string) {
   await expect(page.getByRole('heading', { name: 'اكتب الكود' })).toBeVisible();
   await page.getByLabel('الرقم 1').click();
   await page.keyboard.type(FIXED_CODE);
+}
+
+/** Opens one of the app's dropdowns and picks by stored value, or by the text people see. */
+export async function choose(field: Locator, option: string | { label: string }) {
+  await field.click();
+  const list = field.page().getByRole('listbox');
+  await (
+    typeof option === 'string'
+      ? list.locator(`[role="option"][data-value="${option}"]`)
+      : list.getByRole('option', { name: option.label, exact: true })
+  ).click();
+  await expect(list).toHaveCount(0);
 }
 
 export async function expectNoHorizontalOverflow(page: Page) {

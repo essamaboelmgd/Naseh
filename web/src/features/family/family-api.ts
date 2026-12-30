@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   deleteFamily,
+  deleteFamilyInvite,
   deleteFamilyMembersById,
   deleteFamilyMembership,
   getFamily,
@@ -25,6 +26,7 @@ export type FamilyAction =
 export const familyApi = {
   get: () => unwrap(getFamily()),
   invite: () => unwrap(postFamilyInvite()),
+  cancelInvite: () => unwrap(deleteFamilyInvite()),
   act: async (action: FamilyAction): Promise<FamilyData | null> => {
     switch (action.type) {
       case 'create':

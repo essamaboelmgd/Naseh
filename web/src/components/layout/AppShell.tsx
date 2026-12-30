@@ -67,6 +67,7 @@ const otherTitles = [
   { to: '/notifications', label: 'الإشعارات' },
   { to: '/subscription', label: 'الاشتراك' },
   { to: '/drafts', label: 'المسودات' },
+  { to: '/categories', label: 'الفئات' },
   { to: '/more', label: 'المزيد' },
   { to: '/export', label: 'تصدير البيانات' },
 ] as const;

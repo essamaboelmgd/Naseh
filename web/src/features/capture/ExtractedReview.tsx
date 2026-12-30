@@ -2,7 +2,7 @@ import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
-import { controlClass } from '@/components/ui/field-style';
+import { Select } from '@/components/ui/Field';
 import { messageFor, type Account, type CaptureStatement } from '@/lib/api/client';
 import { say } from '@/lib/i18n/ui-text';
 import { parseCsv } from './csv';
@@ -178,22 +178,18 @@ export function ExtractedReview({
             </p>
             {!review && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <label className="flex items-center gap-2 text-caption">
-                  {tr('الفاصل')}
-                  <select
-                    className="rounded-field bg-bg-soft p-2"
-                    value={separator}
-                    onChange={(event) => {
-                      setSeparator(event.target.value);
-                    }}
-                  >
-                    <option value="">{tr('اختار فاصل')}</option>
-                    <option value="tab">Tab</option>
-                    <option value="|">|</option>
-                    <option value=",">{tr('فاصلة')}</option>
-                    <option value="space">{tr('مسافات')}</option>
-                  </select>
-                </label>
+                <Select
+                  label={tr('الفاصل')}
+                  placeholder={tr('اختار فاصل')}
+                  value={separator}
+                  options={[
+                    { value: 'tab', label: 'Tab' },
+                    { value: '|', label: '|' },
+                    { value: ',', label: tr('فاصلة') },
+                    { value: 'space', label: tr('مسافات') },
+                  ]}
+                  onChange={(event) => setSeparator(event.target.value)}
+                />
                 <Button size="sm" variant="secondary" disabled={!separator} onClick={splitText}>
                   {tr('قسّم السطور')}
                 </Button>
@@ -311,61 +307,46 @@ export function ExtractedReview({
               {tr('ضيف صف')}
             </Button>
             {(['date', 'amount', 'title'] as const).map((field) => (
-              <label key={field} className="flex flex-col gap-1 text-caption-medium">
-                {field === 'date'
-                  ? tr('عمود التاريخ')
-                  : field === 'amount'
-                    ? tr('عمود المبلغ')
-                    : tr('عمود الوصف (اختياري)')}
-                <select
-                  className={controlClass(false)}
-                  value={columns[field] ?? ''}
-                  onChange={(event) => {
-                    changeColumn(field, event.target.value);
-                  }}
-                >
-                  <option value="">{tr('اختار عمود')}</option>
-                  {Array.from({ length: Math.min(width, 50) }, (_, index) => (
-                    <option key={index} value={index}>
-                      {say(`عمود ${index + 1}`, `Column ${index + 1}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select
+                key={field}
+                label={
+                  field === 'date'
+                    ? tr('عمود التاريخ')
+                    : field === 'amount'
+                      ? tr('عمود المبلغ')
+                      : tr('عمود الوصف (اختياري)')
+                }
+                placeholder={tr('اختار عمود')}
+                value={String(columns[field] ?? '')}
+                options={[
+                  ...(field === 'title' ? [{ value: '', label: tr('من غير وصف') }] : []),
+                  ...Array.from({ length: Math.min(width, 50) }, (_, index) => ({
+                    value: String(index),
+                    label: say(`عمود ${index + 1}`, `Column ${index + 1}`),
+                  })),
+                ]}
+                onChange={(event) => changeColumn(field, event.target.value)}
+              />
             ))}
-            <label className="flex flex-col gap-1 text-caption-medium">
-              {tr('حساب الكشف')}
-              <select
-                className={controlClass(false)}
-                value={accountId}
-                onChange={(event) => {
-                  setAccountId(event.target.value);
-                }}
-              >
-                <option value="">{tr('اختار حساب')}</option>
-                {accounts
-                  .filter((entry) => !entry.archived)
-                  .map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entry.name} · {entry.currency}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-caption-medium">
-              {tr('معنى المبلغ الموجب')}
-              <select
-                className={controlClass(false)}
-                value={sign}
-                onChange={(event) => {
-                  setSign(event.target.value);
-                }}
-              >
-                <option value="">{tr('اختار المعنى')}</option>
-                <option value="income">{tr('دخل')}</option>
-                <option value="expense">{tr('مصروف')}</option>
-              </select>
-            </label>
+            <Select
+              label={tr('حساب الكشف')}
+              placeholder={tr('اختار حساب')}
+              value={accountId}
+              options={accounts
+                .filter((entry) => !entry.archived)
+                .map((entry) => ({ value: entry.id, label: `${entry.name} · ${entry.currency}` }))}
+              onChange={(event) => setAccountId(event.target.value)}
+            />
+            <Select
+              label={tr('معنى المبلغ الموجب')}
+              placeholder={tr('اختار المعنى')}
+              value={sign}
+              options={[
+                { value: 'income', label: tr('دخل') },
+                { value: 'expense', label: tr('مصروف') },
+              ]}
+              onChange={(event) => setSign(event.target.value)}
+            />
             {tooLarge && (
               <p className="text-caption text-danger-600">
                 {tr('الحد الأقصى 100 صف و50 عمود. احذف الصفوف غير المطلوبة.')}

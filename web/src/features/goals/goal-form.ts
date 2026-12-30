@@ -40,10 +40,12 @@ export function initialGoalState(goal?: Goal): GoalFormState {
   };
 }
 
+const amountError = () => say('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.');
+
 export function validateGoal(state: GoalFormState): GoalFormErrors {
   const errors: GoalFormErrors = {};
   if (state.name.trim().length < 2) errors.name = say('اكتب اسم للهدف.', 'Enter a goal name.');
-  if (parsePounds(state.target) === null) errors.target = 'اكتب مبلغ أكبر من صفر.';
+  if (parsePounds(state.target) === null) errors.target = amountError();
   if (state.monthly.trim() !== '' && parsePounds(state.monthly) === null) {
     errors.monthly = say(
       'اكتب مبلغ أكبر من صفر أو سيبه فاضي.',
@@ -81,7 +83,7 @@ export const initialContribution = (amount = '', now = new Date()): Contribution
 });
 
 export function validateContribution(state: ContributionFormState) {
-  return parsePounds(state.amount) === null ? 'اكتب مبلغ أكبر من صفر.' : undefined;
+  return parsePounds(state.amount) === null ? amountError() : undefined;
 }
 
 export function toContributionBody(

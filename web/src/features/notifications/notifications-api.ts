@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getNotifications,
+  deleteNotifications,
+  deleteNotificationsById,
   patchNotificationsByIdRead,
   postNotificationsReadAll,
   getDailyReview,
@@ -25,6 +27,14 @@ export function useNotificationActions() {
       onSuccess: refresh,
     }),
     all: useMutation({ mutationFn: () => unwrap(postNotificationsReadAll()), onSuccess: refresh }),
+    deleteOne: useMutation({
+      mutationFn: (id: string) => unwrap(deleteNotificationsById({ path: { id } })),
+      onSuccess: refresh,
+    }),
+    deleteRead: useMutation({
+      mutationFn: () => unwrap(deleteNotifications()),
+      onSuccess: refresh,
+    }),
   };
 }
 

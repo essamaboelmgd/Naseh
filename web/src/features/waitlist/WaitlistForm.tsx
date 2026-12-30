@@ -123,15 +123,12 @@ export function WaitlistForm() {
       <Select
         label={t('المحافظة')}
         name="governorate"
-        autoComplete="address-level1"
         value={fields.governorate}
         onChange={set('governorate')}
         error={shown('governorate')}
         required
-        options={[
-          { value: '', label: t('اختار محافظتك') },
-          ...Object.entries(GOVERNORATES).map(([value, label]) => ({ value, label: t(label) })),
-        ]}
+        placeholder={t('اختار محافظتك')}
+        options={Object.entries(GOVERNORATES).map(([value, label]) => ({ value, label: t(label) }))}
       />
       {/* People never see this field; bots that fill every field are refused by the server. */}
       <div aria-hidden className="absolute h-px w-px overflow-hidden opacity-0">

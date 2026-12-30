@@ -101,6 +101,12 @@ export const router = createBrowserRouter([
             }),
           },
           {
+            path: 'categories',
+            lazy: async () => ({
+              Component: (await import('@/features/categories/CategoriesPage')).CategoriesPage,
+            }),
+          },
+          {
             path: 'budgets',
             lazy: async () => ({
               Component: (await import('@/features/budgets/BudgetsPage')).BudgetsPage,
@@ -257,6 +263,12 @@ export const router = createBrowserRouter([
             path: 'tasks',
             lazy: async () => ({
               Component: (await import('@/features/organizer/OrganizerPage')).OrganizerPage,
+            }),
+          },
+          {
+            path: 'habits',
+            lazy: async () => ({
+              Component: (await import('@/features/habits/HabitsPage')).HabitsPage,
             }),
           },
           {

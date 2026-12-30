@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  choose,
   completeSetup,
   expectNoHorizontalOverflow,
   openSecondary,
@@ -35,7 +36,7 @@ test('a new user signs in, sets up, starts a trial and signs out', async ({ page
   await expectNoHorizontalOverflow(page);
   await snapshot(page, 'setup-accounts', info.project.name);
   await page.getByRole('button', { name: 'التالي' }).click();
-  await page.getByLabel('مرتبك بينزل يوم كام؟').selectOption('25');
+  await choose(page.getByLabel('مرتبك بينزل يوم كام؟'), '25');
   await page.getByRole('button', { name: 'يلا بينا' }).click();
 
   await expect(page.getByRole('heading', { name: /منى/ })).toBeVisible();

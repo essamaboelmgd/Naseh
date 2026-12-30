@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { SelectMenu, type SelectMenuProps } from './SelectMenu';
 import { controlClass } from './field-style';
 
 interface FieldShellProps {
@@ -71,75 +72,53 @@ export function Input({ label, hint, error, addon, icon, className, ...rest }: I
   );
 }
 
-interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps extends Omit<
+  SelectMenuProps,
+  'title' | 'labelled' | 'id' | 'describedBy' | 'invalid' | 'className' | 'children'
+> {
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   error?: string | undefined;
-  options: readonly { value: string; label: string }[];
-  groups?: readonly { label: string; options: readonly { value: string; label: string }[] }[];
   icon?: ReactNode;
   /** A unit shown where the arrow would be. */
   addon?: ReactNode;
+  /** What the closed field shows when nothing in the list is chosen. */
+  placeholder?: string | undefined;
 }
 
-export function Select({
-  label,
-  hint,
-  error,
-  options,
-  groups,
-  icon,
-  addon,
-  className,
-  ...rest
-}: SelectProps) {
+export function Select({ label, hint, error, icon, addon, placeholder, ...menu }: SelectProps) {
   return (
     <FieldShell label={label} hint={hint} error={error}>
       {({ id, describedBy, invalid }) => (
-        <div className={controlClass(invalid, 'relative flex items-center gap-2.5')}>
-          {icon && <span className="shrink-0 text-ink-900 [&_svg]:size-5">{icon}</span>}
-          <select
-            id={id}
-            aria-describedby={describedBy}
-            aria-invalid={invalid || undefined}
-            className={cn(
-              'h-full min-w-0 flex-1 appearance-none bg-transparent pe-6 text-body-strong text-ink-900 outline-none',
-              className,
-            )}
-            {...rest}
-          >
-            {options.map((option) => (
-              <option
-                key={option.value}
-                value={option.value}
-                className="bg-bg-surface text-ink-900"
+        <SelectMenu
+          {...menu}
+          id={id}
+          labelled
+          title={label}
+          describedBy={describedBy}
+          invalid={invalid}
+          className={controlClass(
+            invalid,
+            'flex items-center gap-2.5 text-start outline-none focus-visible:border-brand-600 aria-expanded:border-brand-600 aria-expanded:bg-bg-surface disabled:cursor-not-allowed disabled:text-ink-600',
+          )}
+        >
+          {(chosen) => (
+            <>
+              {icon && <span className="shrink-0 [&_svg]:size-5">{icon}</span>}
+              <span
+                className={cn(
+                  'min-w-0 flex-1 truncate',
+                  chosen ? 'text-body-strong' : 'text-body text-ink-600',
+                )}
               >
-                {option.label}
-              </option>
-            ))}
-            {groups
-              ?.filter((group) => group.options.length > 0)
-              .map((group) => (
-                <optgroup key={group.label} label={group.label}>
-                  {group.options.map((option) => (
-                    <option
-                      key={option.value}
-                      value={option.value}
-                      className="bg-bg-surface text-ink-900"
-                    >
-                      {option.label}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-          </select>
-          <span
-            aria-hidden
-            className="pointer-events-none absolute end-4 text-caption-medium text-ink-600"
-          >
-            {addon ?? <ChevronDown className="size-4" />}
-          </span>
-        </div>
+                {chosen?.label ?? placeholder}
+              </span>
+              <span aria-hidden className="shrink-0 text-caption-medium text-ink-600">
+                {addon ?? <ChevronDown className="size-4" />}
+              </span>
+            </>
+          )}
+        </SelectMenu>
       )}
     </FieldShell>
   );

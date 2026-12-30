@@ -3,7 +3,7 @@ import { FileSpreadsheet, Upload } from 'lucide-react';
 import { useRef, useState, type DragEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
-import { controlClass } from '@/components/ui/field-style';
+import { Select } from '@/components/ui/Field';
 import { say } from '@/lib/i18n/ui-text';
 import {
   ApiError,
@@ -292,48 +292,35 @@ export function CsvImport({
                 `${preview.name} · ${preview.rows.length} rows`,
               )}
             </p>
-            <label className="flex flex-col gap-1 text-caption-medium">
-              {tr('حساب الكشف')}
-              <select
-                className={controlClass(false)}
-                value={accountId}
-                disabled={busy}
-                onChange={(event) => {
-                  setAccountId(event.target.value);
-                }}
-              >
-                <option value="">{tr('اختار حساب')}</option>
-                {accounts
-                  .filter((entry) => !entry.archived)
-                  .map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entry.name} · {entry.currency}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <Select
+              label={tr('حساب الكشف')}
+              placeholder={tr('اختار حساب')}
+              value={accountId}
+              disabled={busy}
+              options={accounts
+                .filter((entry) => !entry.archived)
+                .map((entry) => ({ value: entry.id, label: `${entry.name} · ${entry.currency}` }))}
+              onChange={(event) => setAccountId(event.target.value)}
+            />
             <p className="text-caption text-ink-600">
               {tr('حدد الأعمدة. التاريخ بصيغة YYYY-MM-DD والمبلغ برقم موجب أو سالب.')}
             </p>
             {FIELDS.map(([field, label]) => (
-              <label key={field} className="flex flex-col gap-1 text-caption-medium">
-                {label}
-                <select
-                  className={controlClass(false)}
-                  value={preview.columns[field] ?? ''}
-                  disabled={busy}
-                  onChange={(event) => {
-                    changeColumn(field, event.target.value);
-                  }}
-                >
-                  <option value="">{tr('اختار عمود')}</option>
-                  {preview.headers.map((header, index) => (
-                    <option key={index} value={index}>
-                      {index + 1} · {header}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select
+                key={field}
+                label={label}
+                placeholder={tr('اختار عمود')}
+                value={String(preview.columns[field] ?? '')}
+                disabled={busy}
+                options={[
+                  ...(field === 'title' ? [{ value: '', label: tr('من غير وصف') }] : []),
+                  ...preview.headers.map((header, index) => ({
+                    value: String(index),
+                    label: `${index + 1} · ${header}`,
+                  })),
+                ]}
+                onChange={(event) => changeColumn(field, event.target.value)}
+              />
             ))}
             <label className="flex items-center gap-2 text-caption">
               <input

@@ -3,6 +3,10 @@ import { englishPart1 } from './english-part1';
 import { englishPart2 } from './english-part2';
 import { englishBilling } from './english-billing';
 import { englishAdmin } from './english-admin';
+import { englishHabits } from './english-habits';
+import { englishManage } from './english-manage';
+import { englishCleanup } from './english-cleanup';
+import { englishCorrections } from './english-corrections';
 
 // UI copy is keyed by the original Arabic text. User-entered content is never translated.
 const copy = `
@@ -1360,7 +1364,18 @@ const copy = `
 `;
 
 export const english: Readonly<Record<string, string>> = Object.fromEntries(
-  [copy, englishPart0, englishPart1, englishPart2, englishBilling, englishAdmin]
+  [
+    copy,
+    englishPart0,
+    englishPart1,
+    englishPart2,
+    englishBilling,
+    englishAdmin,
+    englishHabits,
+    englishManage,
+    englishCleanup,
+    englishCorrections,
+  ]
     .flatMap((part) => part.trim().split('\n'))
     .map((line): [string, string] => {
       const [arabic = '', translation = ''] = line.split('|');

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Account } from '@/lib/api/client';
+import { choose } from '@/test/choose';
 import { ExtractedReview } from './ExtractedReview';
 
 const accounts = [{ id: 'a', name: 'CIB', currency: 'EGP', archived: false }] as Account[];
@@ -26,11 +27,11 @@ describe('extracted statement review', () => {
       />,
     );
     await user.click(screen.getByLabelText('الصف الأول عناوين'));
-    await user.selectOptions(screen.getByLabelText('عمود التاريخ'), '0');
-    await user.selectOptions(screen.getByLabelText('عمود المبلغ'), '1');
-    await user.selectOptions(screen.getByLabelText('عمود الوصف (اختياري)'), '2');
-    await user.selectOptions(screen.getByLabelText('حساب الكشف'), 'a');
-    await user.selectOptions(screen.getByLabelText('معنى المبلغ الموجب'), 'income');
+    choose(screen.getByLabelText('عمود التاريخ'), 'عمود 1');
+    choose(screen.getByLabelText('عمود المبلغ'), 'عمود 2');
+    choose(screen.getByLabelText('عمود الوصف (اختياري)'), 'عمود 3');
+    choose(screen.getByLabelText('حساب الكشف'), /EGP/);
+    choose(screen.getByLabelText('معنى المبلغ الموجب'), 'دخل');
     await user.click(screen.getByRole('button', { name: 'راجع قبل الاستيراد' }));
     expect(onImport).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'وافق واستورد للمراجعة' }));
@@ -57,9 +58,9 @@ describe('extracted statement review', () => {
         onImport={vi.fn()}
       />,
     );
-    await user.selectOptions(screen.getByLabelText('الفاصل'), '|');
+    choose(screen.getByLabelText('الفاصل'), '|');
     await user.click(screen.getByRole('button', { name: 'قسّم السطور' }));
     expect(screen.getByLabelText('صف 1 عمود 2')).toHaveValue('-65');
-    expect(screen.getByLabelText('عمود المبلغ')).toHaveValue('');
+    expect(screen.getByLabelText('عمود المبلغ')).toHaveTextContent('اختار عمود');
   });
 });

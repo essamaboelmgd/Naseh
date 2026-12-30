@@ -8,8 +8,10 @@ import {
   patchGoalsById,
   postGoals,
   postGoalsByIdContributions,
+  patchGoalsByIdContributionsByContributionId,
   unwrap,
   type AddGoalContribution,
+  type UpdateGoalContribution,
   type CreateGoal,
   type UpdateGoal,
 } from '@/lib/api/client';
@@ -42,4 +44,18 @@ export const useAddContribution = () =>
 export const useDeleteContribution = () =>
   useFinanceMutation(({ id, contributionId }: { id: string; contributionId: string }) =>
     unwrap(deleteGoalsByIdContributionsByContributionId({ path: { id, contributionId } })),
+  );
+
+export const useUpdateContribution = () =>
+  useFinanceMutation(
+    ({
+      id,
+      contributionId,
+      body,
+    }: {
+      id: string;
+      contributionId: string;
+      body: UpdateGoalContribution;
+    }) =>
+      unwrap(patchGoalsByIdContributionsByContributionId({ path: { id, contributionId }, body })),
   );

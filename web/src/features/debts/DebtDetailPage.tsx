@@ -5,12 +5,14 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { PageError } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DetailShell } from '@/components/layout/DetailShell';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Money } from '@/features/finance/Money';
 import { MutationError } from '@/features/finance/MutationError';
-import { messageFor } from '@/lib/api/client';
+import { messageFor, type DebtPayment } from '@/lib/api/client';
+import { correctionError } from '@/features/finance/correction-error';
 import { formatDate, joinDetails } from '@/lib/format';
 import { formatKeyLong, toDateKey } from '@/lib/date-key';
 import { say } from '@/lib/i18n/ui-text';
@@ -36,7 +38,8 @@ export function DebtDetailPage() {
   const [editing, setEditing] = useState(false);
   const [paying, setPaying] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmPayment, setConfirmPayment] = useState<string | null>(null);
+  const [confirmPayment, setConfirmPayment] = useState<DebtPayment | null>(null);
+  const [editingPayment, setEditingPayment] = useState<DebtPayment | null>(null);
 
   if (detail.isPending) return <PageSpinner />;
   if (detail.isError) return <PageError message={messageFor(detail.error)} />;
@@ -164,46 +167,34 @@ export function DebtDetailPage() {
                         </span>
                       </div>
                       <Money value={payment.amount} currency={debt.currency} />
-                      {confirmPayment === payment.id ? (
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          loading={removePayment.isPending}
-                          onClick={() => {
-                            removePayment.mutate(
-                              { id: debt.id, paymentId: payment.id },
-                              {
-                                onSuccess: () => {
-                                  setConfirmPayment(null);
-                                },
-                              },
-                            );
-                          }}
-                        >
-                          {tr('أكيد؟ امسحه')}
-                        </Button>
-                      ) : (
-                        <button
-                          type="button"
-                          aria-label={say(
-                            `امسح سداد ${formatDate(payment.occurredAt)}`,
-                            `Delete payment from ${formatDate(payment.occurredAt)}`,
-                          )}
-                          onClick={() => {
-                            setConfirmPayment(payment.id);
-                          }}
-                          className="grid size-9 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-danger-600"
-                        >
-                          <X className="size-4" />
-                        </button>
-                      )}
+                      <Button
+                        size="icon"
+                        variant="secondary"
+                        aria-label={say(
+                          `تعديل سداد ${formatDate(payment.occurredAt)}`,
+                          `Edit payment from ${formatDate(payment.occurredAt)}`,
+                        )}
+                        icon={<Pencil className="size-4" />}
+                        onClick={() => setEditingPayment(payment)}
+                      />
+                      <button
+                        type="button"
+                        aria-label={say(
+                          `امسح سداد ${formatDate(payment.occurredAt)}`,
+                          `Delete payment from ${formatDate(payment.occurredAt)}`,
+                        )}
+                        onClick={() => {
+                          removePayment.reset();
+                          setConfirmPayment(payment);
+                        }}
+                        className="grid size-9 place-items-center rounded-full text-ink-600 hover:bg-bg-soft hover:text-danger-600"
+                      >
+                        <X className="size-4" />
+                      </button>
                     </li>
                   ))}
                 </ul>
               )}
-              <div className="mt-3">
-                <MutationError error={removePayment.error} />
-              </div>
             </Card>
           </>
         }
@@ -225,6 +216,33 @@ export function DebtDetailPage() {
             setPaying(false);
           }}
         />
+      )}
+      {editingPayment && (
+        <PaymentDialog
+          debt={debt}
+          payment={editingPayment}
+          onClose={() => setEditingPayment(null)}
+        />
+      )}
+      {confirmPayment && (
+        <ConfirmDialog
+          title={tr('احذف السداد؟')}
+          confirmLabel={tr('امسح نهائي')}
+          busy={removePayment.isPending}
+          error={removePayment.error}
+          explain={correctionError}
+          onClose={() => setConfirmPayment(null)}
+          onConfirm={() =>
+            removePayment.mutate(
+              { id: debt.id, paymentId: confirmPayment.id },
+              { onSuccess: () => setConfirmPayment(null) },
+            )
+          }
+        >
+          {tr(
+            'السداد هيتشال من الدين. لو كان مربوط بحساب، حركة الفلوس هتتمسح ورصيد الحساب هيتعدل هو وأي استرجاع عليها.',
+          )}
+        </ConfirmDialog>
       )}
     </>
   );

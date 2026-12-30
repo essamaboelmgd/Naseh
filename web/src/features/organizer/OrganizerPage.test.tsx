@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { organizerApi, type OrganizerItem } from './organizer-api';
+import { choose } from '@/test/choose';
 import { OrganizerPage } from './OrganizerPage';
 import { toLocalInput } from '@/lib/format';
 
@@ -101,7 +102,7 @@ describe('OrganizerPage', () => {
     show();
     await user.click(await screen.findByRole('button', { name: 'مهمة جديدة' }));
     const dialog = screen.getByRole('dialog');
-    await user.selectOptions(within(dialog).getByLabelText('النوع'), 'APPOINTMENT');
+    choose(within(dialog).getByLabelText('النوع'), 'ميعاد');
     await user.click(within(dialog).getByRole('button', { name: 'ضيف' }));
     expect(within(dialog).getByText('اختار تاريخ ووقت الميعاد.')).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText('الاسم'), 'زيارة الطبيب');

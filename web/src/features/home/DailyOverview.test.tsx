@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setBalancesHidden } from '@/features/settings/preferences';
+import { choose } from '@/test/choose';
 import { DailyOverview } from './DailyOverview';
 
 const daily = [
@@ -31,7 +32,7 @@ describe('DailyOverview', () => {
     expect(screen.getByText('50')).toBeInTheDocument();
     expect(screen.getByText('70')).toBeInTheDocument();
     expect(screen.getByText('−20')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '2026-12-01' } });
+    choose(screen.getByRole('combobox'), /^1 ديسمبر/);
     expect(screen.getByText('100')).toBeInTheDocument();
     expect(screen.getByText('20')).toBeInTheDocument();
     expect(screen.getByText('+80')).toBeInTheDocument();

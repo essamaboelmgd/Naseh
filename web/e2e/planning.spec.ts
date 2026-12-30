@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  choose,
   completeSetup,
   expectNoHorizontalOverflow,
   openSecondary,
@@ -41,7 +42,7 @@ async function addRecurring(
   await dialog.getByLabel('الاسم').fill(name);
   await dialog.getByLabel('المبلغ').fill(amount);
   if (total) await dialog.getByLabel('عدد الأقساط').fill(total);
-  await dialog.getByLabel('الحساب').selectOption({ label: 'المحفظة' });
+  await choose(dialog.getByLabel('الحساب'), { label: 'المحفظة' });
   await dialog.getByRole('button', { name: 'ضيف الدفعة' }).click();
   await expect(dialog).toBeHidden();
 }

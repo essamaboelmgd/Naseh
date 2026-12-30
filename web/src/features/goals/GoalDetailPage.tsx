@@ -14,6 +14,8 @@ import { useNavigate, useParams } from 'react-router';
 import { Menu } from '@/components/layout/Menu';
 import { DetailShell } from '@/components/layout/DetailShell';
 import { PageError } from '@/components/ui/Alert';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { correctionError } from '@/features/finance/correction-error';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -78,10 +80,12 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function ContributionRow({
   entry,
+  onEdit,
   onDelete,
   busy,
 }: {
   entry: GoalContribution;
+  onEdit: () => void;
   onDelete: () => void;
   busy: boolean;
 }) {
@@ -108,9 +112,22 @@ function ContributionRow({
       </div>
       <div className="flex items-center gap-2">
         <Money value={deposit ? entry.amount : -entry.amount} signed size="s" />
+        <Button
+          size="icon"
+          variant="secondary"
+          aria-label={say(
+            `تعديل ${entry.note ?? (deposit ? 'إيداع' : 'سحب')}`,
+            `Edit ${entry.note ?? (deposit ? 'deposit' : 'withdrawal')}`,
+          )}
+          icon={<Pencil className="size-4" />}
+          onClick={onEdit}
+        />
         <button
           type="button"
-          aria-label={tr('امسح الحركة')}
+          aria-label={say(
+            `امسح ${entry.note ?? (deposit ? 'إيداع' : 'سحب')}`,
+            `Delete ${entry.note ?? (deposit ? 'deposit' : 'withdrawal')}`,
+          )}
           disabled={busy}
           onClick={onDelete}
           className="grid size-8 place-items-center rounded-full text-ink-400 hover:bg-bg-soft hover:text-danger-600"
@@ -175,6 +192,8 @@ export function GoalDetailPage() {
   const removeEntry = useDeleteContribution();
   const [editing, setEditing] = useState(false);
   const [moving, setMoving] = useState<ContributionType | null>(null);
+  const [editingEntry, setEditingEntry] = useState<GoalContribution | null>(null);
+  const [deletingEntry, setDeletingEntry] = useState<GoalContribution | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (detail.isPending) return <PageSpinner />;
@@ -278,9 +297,11 @@ export function GoalDetailPage() {
                   <ContributionRow
                     key={entry.id}
                     entry={entry}
+                    onEdit={() => setEditingEntry(entry)}
                     busy={removeEntry.isPending}
                     onDelete={() => {
-                      removeEntry.mutate({ id: goal.id, contributionId: entry.id });
+                      removeEntry.reset();
+                      setDeletingEntry(entry);
                     }}
                   />
                 ))}
@@ -288,7 +309,7 @@ export function GoalDetailPage() {
             )}
           </Card>
         }
-        footer={<MutationError error={update.error ?? remove.error ?? removeEntry.error} />}
+        footer={<MutationError error={update.error ?? remove.error} />}
       />
       {!desktop && (
         <Dialog
@@ -345,6 +366,32 @@ export function GoalDetailPage() {
             setMoving(null);
           }}
         />
+      )}
+      {editingEntry && (
+        <ContributionDialog
+          goal={goal}
+          type={editingEntry.type}
+          contribution={editingEntry}
+          onClose={() => setEditingEntry(null)}
+        />
+      )}
+      {deletingEntry && (
+        <ConfirmDialog
+          title={tr('احذف الحركة؟')}
+          confirmLabel={tr('امسح نهائي')}
+          busy={removeEntry.isPending}
+          error={removeEntry.error}
+          explain={correctionError}
+          onClose={() => setDeletingEntry(null)}
+          onConfirm={() =>
+            removeEntry.mutate(
+              { id: goal.id, contributionId: deletingEntry.id },
+              { onSuccess: () => setDeletingEntry(null) },
+            )
+          }
+        >
+          {tr('الحركة هتتمسح من الهدف. رصيد الحساب مش هيتغير.')}
+        </ConfirmDialog>
       )}
     </>
   );

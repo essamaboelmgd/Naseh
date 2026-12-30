@@ -60,8 +60,11 @@ test('a user adds accounts, records money and finds it again', async ({ page }, 
   await dialog.getByRole('radio', { name: 'تحويل' }).click();
   await dialog.getByLabel('المبلغ', { exact: true }).fill('200');
   const destination = dialog.getByLabel('إلى حساب');
-  const wallet = destination.locator('option', { hasText: 'فودافون كاش' });
-  await destination.selectOption((await wallet.getAttribute('value')) ?? '');
+  await destination.click();
+  await page
+    .getByRole('option', { name: /فودافون كاش/ })
+    .first()
+    .click();
   await dialog.getByLabel('رسوم التحويل').fill('1');
   await expect(dialog.getByTestId('balance-after')).toContainText('فاضل بعد التحويل');
   await dialog.getByRole('button', { name: 'سجّل', exact: true }).click();

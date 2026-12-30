@@ -10,7 +10,7 @@ import { formatPiastres } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { LedgerForm } from './LedgerForm';
 import { LEDGER_KIND, LEDGER_KINDS, ledgerTitle, type LedgerKind } from './ledger-kinds';
-import { ConfirmDialog } from './parts/ConfirmDialog';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { FilterTabs } from './parts/FilterTabs';
 import { Pager } from './parts/Pager';
 import { QueryView } from './parts/QueryView';

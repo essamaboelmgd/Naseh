@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { SelectMenu } from '@/components/ui/SelectMenu';
 import { cn } from '@/lib/cn';
 
 interface FilterSelectProps {
@@ -12,7 +13,7 @@ interface FilterSelectProps {
   iconOnly?: boolean;
 }
 
-/** A chip that opens the browser's own list of options. */
+/** A chip, or a round button on phones, that opens a list of choices. */
 export function FilterSelect({
   label,
   value,
@@ -23,27 +24,19 @@ export function FilterSelect({
   iconOnly = false,
 }: FilterSelectProps) {
   return (
-    <span className={cn('relative focus-within:ring-2 focus-within:ring-brand-500', className)}>
-      {icon}
-      {!iconOnly && (
-        <span aria-hidden className="max-w-40 truncate">
-          {options.find((option) => option.value === value)?.label}
-        </span>
+    <SelectMenu
+      title={label}
+      value={value}
+      options={options}
+      onChange={(event) => onChange(event.target.value)}
+      className={cn('outline-none focus-visible:ring-2 focus-visible:ring-brand-500', className)}
+    >
+      {(chosen) => (
+        <>
+          {icon}
+          <span className={iconOnly ? 'sr-only' : 'max-w-40 truncate'}>{chosen?.label}</span>
+        </>
       )}
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        className="absolute inset-0 cursor-pointer opacity-0"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </span>
+    </SelectMenu>
   );
 }

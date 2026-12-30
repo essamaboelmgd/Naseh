@@ -15,6 +15,7 @@ const fixture = (): Family => ({
   remaining: 455000,
   percent: 68,
   owner: true,
+  inviteExpiresAt: null,
   shareSpending: false,
   memberLimit: 5,
   members: [
@@ -218,5 +219,24 @@ describe('FamilyPage', () => {
     await waitFor(() =>
       expect(familyApi.act).toHaveBeenLastCalledWith({ type: 'leave' }, expect.anything()),
     );
+  });
+
+  it('lets only the owner cancel an active invitation after confirmation', async () => {
+    vi.mocked(familyApi.get).mockResolvedValue({
+      family: { ...fixture(), inviteExpiresAt: '2027-01-01T12:00:00Z' },
+    });
+    vi.spyOn(familyApi, 'cancelInvite').mockResolvedValue(undefined);
+    show();
+    const user = userEvent.setup();
+    expect(await screen.findByText(/الدعوة الحالية صالحة لحد/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'إلغاء الدعوة' }));
+    expect(familyApi.cancelInvite).not.toHaveBeenCalled();
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'رجوع' }));
+    expect(familyApi.cancelInvite).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'إلغاء الدعوة' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'إلغاء الدعوة' }),
+    );
+    await waitFor(() => expect(familyApi.cancelInvite).toHaveBeenCalledOnce());
   });
 });

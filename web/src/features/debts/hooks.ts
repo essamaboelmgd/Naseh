@@ -15,8 +15,10 @@ import {
   getSplitsById,
   patchDebtsById,
   patchPeopleById,
+  patchSplitsById,
   postDebts,
   postDebtsByIdPayments,
+  patchDebtsByIdPaymentsByPaymentId,
   postPeople,
   postPeopleByIdMerge,
   postPeopleByIdSettle,
@@ -30,6 +32,7 @@ import {
   type CreateSplit,
   type GetDebtsData,
   type PayDebt,
+  type UpdateDebtPayment,
   type SettlePerson,
   type UpdateDebt,
   type UpdatePerson,
@@ -73,6 +76,12 @@ export const usePayDebt = () =>
 export const useDeletePayment = () =>
   useFinanceMutation(({ id, paymentId }: { id: string; paymentId: string }) =>
     unwrap(deleteDebtsByIdPaymentsByPaymentId({ path: { id, paymentId } })),
+  );
+
+export const useUpdatePayment = () =>
+  useFinanceMutation(
+    ({ id, paymentId, body }: { id: string; paymentId: string; body: UpdateDebtPayment }) =>
+      unwrap(patchDebtsByIdPaymentsByPaymentId({ path: { id, paymentId }, body })),
   );
 
 export const usePeople = (q: string, includeArchived = false) =>
@@ -135,6 +144,11 @@ export const useSplit = (id: string) =>
 
 export const useCreateSplit = () =>
   useFinanceMutation((body: CreateSplit) => unwrap(postSplits({ body })));
+
+export const useRenameSplit = () =>
+  useFinanceMutation(({ id, title }: { id: string; title: string }) =>
+    unwrap(patchSplitsById({ path: { id }, body: { title } })),
+  );
 
 export const useDeleteSplit = () =>
   useFinanceMutation((id: string) => unwrap(deleteSplitsById({ path: { id } })));

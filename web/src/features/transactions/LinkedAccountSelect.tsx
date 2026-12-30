@@ -49,7 +49,7 @@ export function LinkedAccountSelect({
         ...(!value ? [{ value: '', label: t('اختار حساب') }] : []),
         ...accounts.map((account) => ({
           value: account.id,
-          label: `${account.name} · ${hidden ? '••••' : formatAmount(account.balance)} ${currencyLabel(account.currency)}`,
+          label: `${account.name}${account.archived ? ` (${t('مؤرشف')})` : ''} · ${hidden ? '••••' : formatAmount(account.balance)} ${currencyLabel(account.currency)}`,
         })),
       ]}
       groups={[

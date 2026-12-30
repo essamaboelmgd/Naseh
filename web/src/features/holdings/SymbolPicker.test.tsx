@@ -21,7 +21,7 @@ function Host({ onPick }: { onPick: (price: PricePoint) => void }) {
   return (
     <SymbolPicker
       kind="STOCK"
-      label="رمز السهم"
+      label="السهم"
       value={value}
       onType={setValue}
       onPick={(price) => {
@@ -48,16 +48,37 @@ describe('searchSymbols', () => {
 });
 
 describe('SymbolPicker', () => {
-  it('picks with a click and then shows the last close', () => {
+  const openList = () => {
+    const field = screen.getByRole('combobox', { name: 'السهم' });
+    fireEvent.click(field);
+    return { field, search: screen.getByRole('combobox', { name: 'ابحث' }) };
+  };
+
+  it('offers only symbols the server takes', () => {
+    render(<Host onPick={vi.fn()} />);
+    const { search } = openList();
+    fireEvent.change(search, { target: { value: 'commercialbank' } });
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+    fireEvent.change(search, { target: { value: 'newco' } });
+    expect(screen.getByRole('option', { name: /NEWCO/ })).toBeInTheDocument();
+  });
+
+  it('lists every share before anything is typed', () => {
+    render(<Host onPick={vi.fn()} />);
+    openList();
+    expect(screen.getAllByRole('option')).toHaveLength(shares.length);
+  });
+
+  it('searches, picks with a click and then shows the last close', () => {
     const onPick = vi.fn();
     render(<Host onPick={onPick} />);
-    const field = screen.getByRole('combobox', { name: 'رمز السهم' });
-    fireEvent.focus(field);
-    fireEvent.change(field, { target: { value: 'التجاري' } });
+    const { field, search } = openList();
+    fireEvent.change(search, { target: { value: 'التجاري' } });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
     fireEvent.click(screen.getByRole('option', { name: /COMI/ }));
 
     expect(onPick).toHaveBeenCalledWith(shares[0]);
-    expect(field).toHaveValue('COMI');
+    expect(field).toHaveTextContent('البنك التجاري الدولي');
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
     expect(screen.getByText(/آخر إقفال 127\.42/)).toBeInTheDocument();
   });
@@ -65,10 +86,20 @@ describe('SymbolPicker', () => {
   it('picks with the arrows and Enter', () => {
     const onPick = vi.fn();
     render(<Host onPick={onPick} />);
-    const field = screen.getByRole('combobox');
-    fireEvent.focus(field);
-    fireEvent.keyDown(field, { key: 'ArrowDown' });
-    fireEvent.keyDown(field, { key: 'Enter' });
-    expect(onPick).toHaveBeenCalledWith(shares[1]);
+    const { search } = openList();
+    fireEvent.change(search, { target: { value: 'م' } });
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    expect(onPick).toHaveBeenCalledTimes(1);
+  });
+
+  it('still accepts a symbol that is not in the list', () => {
+    const onPick = vi.fn();
+    render(<Host onPick={onPick} />);
+    const { field, search } = openList();
+    fireEvent.change(search, { target: { value: 'newco' } });
+    fireEvent.click(screen.getByRole('option', { name: /NEWCO/ }));
+    expect(field).toHaveTextContent('NEWCO');
+    expect(onPick).not.toHaveBeenCalled();
   });
 });

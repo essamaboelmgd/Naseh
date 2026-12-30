@@ -117,4 +117,14 @@ export const englishPart2 = `
 مثلاً: طلبات|e.g. a Talabat order
 تعديل العملية|Edit transaction
 مقدرناش نحفظ المسودة المشفرة على الجهاز. اتأكد إن تخزين المتصفح متاح وجرّب تاني.|Could not save the encrypted draft. Check browser storage and try again.
+ابحث|Search
+السهم|Stock
+العملة الرقمية|Cryptocurrency
+من غير وصف|No description
+اختار السهم من القايمة|Choose a stock from the list
+اختار العملة من القايمة|Choose a coin from the list
+بنجيب القايمة…|Loading the list…
+القايمة ماجتش. اكتب الرمز أو جرّب تاني.|The list did not load. Type the symbol or try again.
+الأسعار لسه ماوصلتش. تقدر تكتب الرمز بنفسك.|Prices have not arrived yet. You can type the symbol yourself.
+مفيش حاجة بالاسم ده في القايمة.|Nothing in the list has this name.
 `;

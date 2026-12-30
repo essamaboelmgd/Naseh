@@ -9,7 +9,15 @@ import { messageFor, type Transaction } from '@/lib/api/client';
 export function NoteField({ transaction }: { transaction: Transaction }) {
   const { t: translateCopy } = useTranslation();
   const update = useUpdateTransaction();
-  const [note, setNote] = useState(transaction.note ?? '');
+  const stored = transaction.note ?? '';
+  const [note, setNote] = useState(stored);
+  const [shown, setShown] = useState(stored);
+
+  // The note can also change from the edit dialog; words still being typed here stay.
+  if (stored !== shown) {
+    setShown(stored);
+    if (note === shown) setNote(stored);
+  }
 
   const save = () => {
     const next = note.trim() || null;

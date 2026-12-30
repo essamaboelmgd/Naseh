@@ -45,7 +45,7 @@ export function Dialog({
       }}
       className={cn(
         'm-auto max-h-[92dvh] w-[min(600px,calc(100vw-24px))] overflow-hidden rounded-lg bg-bg-surface p-0 text-ink-900 shadow-float',
-        'backdrop:bg-ink-900/45',
+        'backdrop:bg-black/50',
         'max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none',
         phoneSheet && 'max-sm:max-h-[85dvh]',
         className,

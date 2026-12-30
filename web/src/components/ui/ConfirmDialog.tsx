@@ -11,6 +11,7 @@ export function ConfirmDialog({
   children,
   busy,
   error,
+  explain = messageFor,
   onConfirm,
   onClose,
 }: {
@@ -19,6 +20,7 @@ export function ConfirmDialog({
   children: ReactNode;
   busy: boolean;
   error: unknown;
+  explain?: (error: unknown) => string;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -27,7 +29,7 @@ export function ConfirmDialog({
     <Dialog open onClose={onClose} title={title}>
       <div className="flex flex-col gap-5">
         <div className="text-body text-ink-600">{children}</div>
-        <ErrorNote message={error ? messageFor(error) : null} />
+        <ErrorNote message={error ? explain(error) : null} />
         <div className="flex flex-wrap gap-2">
           <Button variant="danger" loading={busy} disabled={busy} onClick={onConfirm}>
             {confirmLabel}

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  choose,
   completeSetup,
   expectNoHorizontalOverflow,
   openSecondary,
@@ -32,7 +33,7 @@ async function addDebt(
   await dialog.getByRole('radio', { name: options.direction, exact: true }).click();
   await dialog.getByRole('combobox', { name: 'الشخص' }).fill(options.person);
   await dialog.getByLabel('المبلغ').fill(options.amount);
-  if (options.account) await dialog.getByLabel('الحساب').selectOption({ label: options.account });
+  if (options.account) await choose(dialog.getByLabel('الحساب'), { label: options.account });
   await dialog.getByRole('button', { name: 'ضيف الدين' }).click();
   await expect(dialog).toBeHidden();
 }
@@ -178,7 +179,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
     await page.getByRole('combobox', { name: 'ضيف مشترك' }).fill(name);
     await page.getByRole('button', { name: 'ضيف', exact: true }).click();
   }
-  await page.getByLabel('دفعت من حساب').selectOption({ label: 'المحفظة' });
+  await choose(page.getByLabel('دفعت من حساب'), { label: 'المحفظة' });
   const preview = page.getByLabel('معاينة الأنصبة');
   await expect(preview.getByRole('listitem')).toHaveCount(3);
   await expect(preview.getByText('900').first()).toBeVisible();
@@ -267,7 +268,7 @@ test('lending, borrowing, statements and bill splitting work end to end', async 
   await expect(page.getByRole('heading', { name: 'نهى' })).toBeVisible();
   await page.getByRole('button', { name: 'ادمجه في شخص تاني' }).click();
   const merge = page.getByRole('dialog');
-  await merge.getByLabel('ادمجه في').selectOption({ label: 'أحمد' });
+  await choose(merge.getByLabel('ادمجه في'), { label: 'أحمد' });
   await snapshot(page, 'person-merge', project);
   await merge.getByRole('button', { name: 'ادمج', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'أحمد' })).toBeVisible();

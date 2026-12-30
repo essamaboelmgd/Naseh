@@ -11,7 +11,7 @@ import { deleteAdminPlansByCode, unwrap, type AdminPlans } from '@/lib/api/clien
 import { cn } from '@/lib/cn';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { PlanForm } from './PlanForm';
-import { ConfirmDialog } from './parts/ConfirmDialog';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { QueryView } from './parts/QueryView';
 import { useAdminMutation, useAdminPlans } from './parts/queries';
 

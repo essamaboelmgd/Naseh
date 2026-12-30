@@ -24,6 +24,7 @@ export const ACTION_LABELS: Record<string, string> = {
   'ledger.delete': 'مسح حركة مالية',
   'block.create': 'حظر جديد',
   'block.user': 'حظر مستخدم',
+  'block.update': 'تعديل سبب حظر',
   'block.delete': 'رفع حظر',
   'broadcast.create': 'إرسال إشعار',
   'prices.set': 'تحديث أسعار',

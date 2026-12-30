@@ -1,9 +1,11 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { PiggyBank, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { buttonClass } from '@/components/ui/button-style';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageSpinner } from '@/components/ui/Spinner';
@@ -63,6 +65,10 @@ export function BudgetsPage() {
           </button>
         )}
       </div>
+
+      <Link to="/categories" className={buttonClass({ variant: 'secondary', className: 'mb-4' })}>
+        {tr('إدارة الفئات')}
+      </Link>
 
       {list.length === 0 ? (
         <Card>

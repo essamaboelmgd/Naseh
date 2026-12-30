@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearFinancialKeys, setFinancialOwner, withFinancialKey } from './financial-key';
+import contract from '../../../../shared/openapi.json';
+import {
+  clearFinancialKeys,
+  isFinancialAction,
+  setFinancialOwner,
+  withFinancialKey,
+} from './financial-key';
 
 const request = () =>
   new Request('https://example.test/v1/transactions', {
@@ -13,6 +19,19 @@ afterEach(() => {
 });
 
 describe('financial request keys', () => {
+  it('covers exactly the actions the API requires a key for', () => {
+    const operations = Object.entries(contract.paths).flatMap(([path, methods]) =>
+      Object.entries(methods).map(([method, operation]) => ({
+        name: `${method} ${path}`,
+        needsKey: JSON.stringify(operation).includes('"Idempotency-Key"'),
+        sendsKey: isFinancialAction(method, path.replace(/\{\w+\}/g, 'an-id')),
+      })),
+    );
+    const required = operations.filter((item) => item.needsKey).map((item) => item.name);
+    expect(required).toContain('post /v1/holdings/{id}/redeem');
+    expect(operations.filter((item) => item.sendsKey).map((item) => item.name)).toEqual(required);
+  });
+
   it('keeps an uncertain key when a retry cannot authenticate', async () => {
     setFinancialOwner('user-one');
     const keys: (string | null)[] = [];

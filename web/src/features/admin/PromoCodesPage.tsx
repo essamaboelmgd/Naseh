@@ -17,7 +17,7 @@ import {
 import { formatPiastres } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { PromoForm } from './PromoForm';
-import { ConfirmDialog } from './parts/ConfirmDialog';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { FilterTabs } from './parts/FilterTabs';
 import { QueryView } from './parts/QueryView';
 import { useAdminMutation, useAdminPlans } from './parts/queries';

@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import {
+  choose,
   actionsAdminPhone,
   completeSetup,
   expectNoHorizontalOverflow,
@@ -93,7 +94,7 @@ test('an expense is added, edited and deleted', async ({ browserName }, info) =>
   const title = `سيرفر ${browserName} ${info.project.name} ${RUN}`;
   await admin.goto('/admin/finance');
   await admin.getByRole('button', { name: 'سجّل حركة' }).click();
-  await dialog().getByLabel('النوع').selectOption('EXPENSE');
+  await choose(dialog().getByLabel('النوع'), 'EXPENSE');
   await dialog().getByLabel('المبلغ').fill('120');
   await dialog().getByLabel('اتصرف على إيه').fill(title);
   await dialog().getByRole('button', { name: 'احفظ', exact: true }).click();
@@ -159,7 +160,7 @@ test('phone, email and address blocks are added, and a blocked number cannot joi
   await admin.goto('/admin/blocks');
   for (const [kind, , value] of blocks) {
     await admin.getByRole('button', { name: 'احظر', exact: true }).click();
-    await dialog().getByLabel('هتحظر بإيه').selectOption(kind);
+    await choose(dialog().getByLabel('هتحظر بإيه'), kind);
     await dialog().locator('input[dir="ltr"]').first().fill(value);
     await dialog().getByLabel('السبب').fill(`سبام ${RUN}`);
     await dialog().getByRole('button', { name: 'احظر', exact: true }).click();

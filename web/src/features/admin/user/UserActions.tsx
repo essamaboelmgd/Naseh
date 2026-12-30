@@ -15,7 +15,7 @@ import { useTranslation } from '@/lib/i18n/useTranslation';
 import { BroadcastForm } from '../BroadcastForm';
 import { ChargeDialog } from '../ChargeDialog';
 import { useUpdateUser } from '../hooks';
-import { ConfirmDialog } from '../parts/ConfirmDialog';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { SwitchRow } from '../parts/form';
 import { useAdminMutation } from '../parts/queries';
 

@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import {
+  choose,
   billingAdminPhone,
   completeSetup,
   expectNoHorizontalOverflow,
@@ -142,7 +143,7 @@ test('a custom charge, a gift coupon and an offer each open a plan', async ({ br
   await admin.getByRole('button', { name: 'عرض جديد' }).click();
   await admin.getByLabel('اسم العرض').fill(title);
   await admin.getByLabel('الرسالة اللي هيقراها الشخص').fill(`هدية ليك ${project} ${RUN}`);
-  await admin.getByLabel('مين يشوف العرض').selectOption({ label: 'كل اللي على المجاني' });
+  await choose(admin.getByLabel('مين يشوف العرض'), { label: 'كل اللي على المجاني' });
   await admin.getByLabel('أيام الهدية').fill('14');
   await admin.getByRole('button', { name: 'احفظ العرض' }).click();
   await expect(admin.getByText(title)).toBeVisible();
@@ -197,13 +198,13 @@ test('a notification reaches one user, and a block stops them signing in', async
   await admin.getByRole('button', { name: 'ابعت إشعار' }).click();
   await admin.getByLabel('العنوان').fill('أهلًا بيك');
   await admin.getByLabel('الكلام').fill('جرّب تضيف ميزانية');
-  await admin.getByLabel('لما يضغط عليه يفتح').selectOption('/budgets');
+  await choose(admin.getByLabel('لما يضغط عليه يفتح'), '/budgets');
   await admin.getByRole('button', { name: 'راجع قبل الإرسال' }).click();
   await expect(admin.getByRole('dialog').getByRole('status')).toContainText('مستخدم واحد');
   await admin.getByRole('button', { name: 'ابعت الإشعار' }).click();
   await expect(admin.getByRole('dialog')).toHaveCount(0);
   await target.page.goto('/notifications');
-  await target.page.getByRole('button', { name: /أهلًا بيك/ }).click();
+  await target.page.getByRole('button', { name: /^أهلًا بيك/ }).click();
   await expect(target.page).toHaveURL(/\/budgets$/);
 
   for (const tab of ['الاشتراك والدفع', 'فلوسه', 'الأجهزة والسجل', 'البيانات']) {

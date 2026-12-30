@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Gift, Pencil, Plus } from 'lucide-react';
+import { Gift, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
@@ -10,6 +10,7 @@ import { daysWord } from '@/features/recurring/recurring-labels';
 import { getAdminOffers, unwrap, type Offers } from '@/lib/api/client';
 import { countNoun, PERSON_NOUN } from '@/lib/plural';
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { DeleteOfferDialog } from './DeleteOfferDialog';
 import { OfferForm } from './OfferForm';
 import { audienceOf } from './offer-audiences';
 import { QueryView } from './parts/QueryView';
@@ -28,6 +29,7 @@ export function OffersPage() {
   const { t, dates } = useTranslation();
   const plans = useAdminPlans();
   const [editing, setEditing] = useState<AdminOffer | 'new' | null>(null);
+  const [removing, setRemoving] = useState<AdminOffer | null>(null);
   const [now] = useState(() => Date.now());
   const offers = useQuery({
     queryKey: ['admin', 'offers'],
@@ -80,14 +82,16 @@ export function OffersPage() {
                         {offer.claims ? countNoun(offer.claims, PERSON_NOUN) : t('لسه محدش')}
                       </Fact>
                     </dl>
-                    <Button
-                      variant="secondary"
-                      className="self-start"
-                      onClick={() => setEditing(offer)}
-                    >
-                      <Pencil aria-hidden />
-                      {t('عدّل العرض')}
-                    </Button>
+                    <div className="flex flex-wrap gap-2.5">
+                      <Button variant="secondary" onClick={() => setEditing(offer)}>
+                        <Pencil aria-hidden />
+                        {t('عدّل العرض')}
+                      </Button>
+                      <Button variant="danger" onClick={() => setRemoving(offer)}>
+                        <Trash2 aria-hidden />
+                        {t('امسح العرض')}
+                      </Button>
+                    </div>
                   </Card>
                 );
               })}
@@ -95,6 +99,7 @@ export function OffersPage() {
           )
         }
       </QueryView>
+      {removing && <DeleteOfferDialog offer={removing} onClose={() => setRemoving(null)} />}
       {editing && (
         <OfferForm offer={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
       )}

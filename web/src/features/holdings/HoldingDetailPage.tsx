@@ -5,6 +5,8 @@ import { useNavigate, useParams } from 'react-router';
 import { DetailShell } from '@/components/layout/DetailShell';
 import { PageError } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { correctionError } from '@/features/finance/correction-error';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { Badge } from '@/components/ui/Badge';
@@ -16,9 +18,10 @@ import { formatAmount, formatBp, formatDate, formatUnitPrice } from '@/lib/forma
 import { say } from '@/lib/i18n/ui-text';
 import { ChangeBadge } from './ChangeBadge';
 import { HoldingDialog } from './HoldingDialog';
+import { HoldingYields } from './HoldingYields';
 import { TradeDialog } from './TradeDialog';
 import { KIND_LABEL, holdingSubtitle, holdingTitle, quantityLabel } from './holding-labels';
-import { useDeleteHolding, useHolding, useUpdateHolding } from './hooks';
+import { useDeleteHolding, useDeleteTrade, useHolding, useUpdateHolding } from './hooks';
 import { PriceSource } from './PriceSource';
 
 const PAYOUT_LABEL = {
@@ -106,7 +109,17 @@ function Facts({ holding }: { holding: Holding }) {
   );
 }
 
-function TradeRow({ trade, holding }: { trade: HoldingTrade; holding: Holding }) {
+function TradeRow({
+  trade,
+  holding,
+  onEdit,
+  onDelete,
+}: {
+  trade: HoldingTrade;
+  holding: Holding;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
   const { t: tr, locale } = useTranslation();
   const buy = trade.type === 'BUY';
   return (
@@ -135,6 +148,30 @@ function TradeRow({ trade, holding }: { trade: HoldingTrade; holding: Holding })
           </span>
         )}
       </div>
+      {trade.editable && (
+        <>
+          <Button
+            size="icon"
+            variant="secondary"
+            aria-label={say(
+              `تعديل ${buy ? 'شراء' : 'بيع'} ${trade.quantity}`,
+              `Edit ${buy ? 'buy' : 'sell'} ${trade.quantity}`,
+            )}
+            icon={<Pencil className="size-4" />}
+            onClick={onEdit}
+          />
+          <Button
+            size="icon"
+            variant="secondary"
+            aria-label={say(
+              `احذف ${buy ? 'شراء' : 'بيع'} ${trade.quantity}`,
+              `Delete ${buy ? 'buy' : 'sell'} ${trade.quantity}`,
+            )}
+            icon={<Trash2 className="size-4" />}
+            onClick={onDelete}
+          />
+        </>
+      )}
     </li>
   );
 }
@@ -146,8 +183,11 @@ export function HoldingDetailPage() {
   const detail = useHolding(id);
   const update = useUpdateHolding();
   const remove = useDeleteHolding();
+  const removeTrade = useDeleteTrade();
   const [editing, setEditing] = useState(false);
   const [trade, setTrade] = useState<'BUY' | 'SELL' | null>(null);
+  const [editingTrade, setEditingTrade] = useState<HoldingTrade | null>(null);
+  const [deletingTrade, setDeletingTrade] = useState<HoldingTrade | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (detail.isPending) return <PageSpinner />;
@@ -157,7 +197,8 @@ export function HoldingDetailPage() {
   const leave = { onSuccess: () => void navigate(back) };
   const tradable = holding.kind === 'GOLD' || holding.kind === 'STOCK' || holding.kind === 'CRYPTO';
   const closable =
-    holding.kind === 'CERTIFICATE' || holding.kind === 'REAL_ESTATE' || holding.kind === 'OTHER';
+    !holding.redemption &&
+    (holding.kind === 'CERTIFICATE' || holding.kind === 'REAL_ESTATE' || holding.kind === 'OTHER');
 
   return (
     <>
@@ -187,18 +228,20 @@ export function HoldingDetailPage() {
                 {holding.closed ? tr('رجّعه') : tr('اقفله')}
               </Button>
             )}
-            <Button
-              variant={confirmDelete ? 'danger' : 'secondary'}
-              className="text-danger-600"
-              icon={<Trash2 />}
-              loading={remove.isPending}
-              onClick={() => {
-                if (confirmDelete) remove.mutate(holding.id, leave);
-                else setConfirmDelete(true);
-              }}
-            >
-              {confirmDelete ? tr('أكيد؟ هيتمسح بكل حركاته') : tr('امسح')}
-            </Button>
+            {!holding.redemption && (
+              <Button
+                variant={confirmDelete ? 'danger' : 'secondary'}
+                className="text-danger-600"
+                icon={<Trash2 />}
+                loading={remove.isPending}
+                onClick={() => {
+                  if (confirmDelete) remove.mutate(holding.id, leave);
+                  else setConfirmDelete(true);
+                }}
+              >
+                {confirmDelete ? tr('أكيد؟ هيتمسح بكل حركاته') : tr('امسح')}
+              </Button>
+            )}
           </>
         }
         main={
@@ -244,6 +287,7 @@ export function HoldingDetailPage() {
               </div>
             )}
             <Facts holding={holding} />
+            <HoldingYields detail={detail.data} />
             {holding.kind === 'CRYPTO' && <PriceSource of="crypto" />}
             {holding.note && <p className="text-body text-ink-600">{holding.note}</p>}
           </>
@@ -255,11 +299,27 @@ export function HoldingDetailPage() {
               {trades.length === 0 ? (
                 <p className="py-6 text-body text-ink-600">{tr('لسه مفيش شراء أو بيع مسجل.')}</p>
               ) : (
-                <ul className="mt-2 divide-y divide-line-default">
-                  {trades.map((item) => (
-                    <TradeRow key={item.id} trade={item} holding={holding} />
-                  ))}
-                </ul>
+                <>
+                  <ul className="mt-2 divide-y divide-line-default">
+                    {trades.map((item) => (
+                      <TradeRow
+                        key={item.id}
+                        trade={item}
+                        holding={holding}
+                        onEdit={() => setEditingTrade(item)}
+                        onDelete={() => {
+                          removeTrade.reset();
+                          setDeletingTrade(item);
+                        }}
+                      />
+                    ))}
+                  </ul>
+                  {trades.some((item) => !item.editable) && (
+                    <p className="mt-3 text-caption text-ink-600">
+                      {tr('في صفقات مقفولة، لأن الكمية أو التكلفة اتعدلت بالإيد بعدها.')}
+                    </p>
+                  )}
+                </>
               )}
             </Card>
           ) : undefined
@@ -282,6 +342,34 @@ export function HoldingDetailPage() {
             setTrade(null);
           }}
         />
+      )}
+      {editingTrade && (
+        <TradeDialog
+          holding={holding}
+          type={editingTrade.type}
+          existing={editingTrade}
+          onClose={() => setEditingTrade(null)}
+        />
+      )}
+      {deletingTrade && (
+        <ConfirmDialog
+          title={tr('احذف الصفقة؟')}
+          confirmLabel={tr('امسح نهائي')}
+          busy={removeTrade.isPending}
+          error={removeTrade.error}
+          explain={correctionError}
+          onClose={() => setDeletingTrade(null)}
+          onConfirm={() =>
+            removeTrade.mutate(
+              { id: holding.id, tradeId: deletingTrade.id },
+              { onSuccess: () => setDeletingTrade(null) },
+            )
+          }
+        >
+          {tr(
+            'الكمية ومتوسط التكلفة وأرباح البيع هيتحسبوا من جديد من غير الصفقة دي. لو كانت مربوطة بحساب، رصيده هيتعدل كمان.',
+          )}
+        </ConfirmDialog>
       )}
     </>
   );

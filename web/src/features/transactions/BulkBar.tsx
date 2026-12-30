@@ -1,7 +1,9 @@
 import { categoryName } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { SelectMenu } from '@/components/ui/SelectMenu';
 import { useBulkCategorize, useBulkDelete, useCategories } from '@/features/finance/hooks';
 import { messageFor } from '@/lib/api/client';
 import { formatCount } from '@/lib/format';
@@ -23,29 +25,25 @@ export function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) 
       <span className="text-body-strong">
         {formatCount(ids.length)} {translateCopy('محددة')}
       </span>
-      <label className="flex items-center gap-2 text-caption">
-        <span className="sr-only">{translateCopy('انقلهم لفئة')}</span>
-        <select
-          className="h-9 rounded-pill bg-white/10 px-3 text-caption text-white"
-          defaultValue=""
-          disabled={categorize.isPending}
-          onChange={(event) => {
-            if (!event.target.value) return;
-            categorize.mutate({ ids, categoryId: event.target.value }, { onSuccess: onDone });
-          }}
-        >
-          <option value="" className="text-ink-900">
+      <SelectMenu
+        title={translateCopy('انقلهم لفئة')}
+        value=""
+        disabled={categorize.isPending}
+        options={(categories.data?.categories ?? [])
+          .filter((category) => !category.archived)
+          .map((category) => ({ value: category.id, label: categoryName(category) }))}
+        onChange={(event) =>
+          categorize.mutate({ ids, categoryId: event.target.value }, { onSuccess: onDone })
+        }
+        className="inline-flex h-11 items-center gap-2 rounded-pill bg-white/10 px-4 text-caption-medium text-white hover:bg-white/20"
+      >
+        {() => (
+          <>
             {translateCopy('انقلهم لفئة…')}
-          </option>
-          {(categories.data?.categories ?? [])
-            .filter((category) => !category.archived)
-            .map((category) => (
-              <option key={category.id} value={category.id} className="text-ink-900">
-                {categoryName(category)}
-              </option>
-            ))}
-        </select>
-      </label>
+            <ChevronDown className="size-4" aria-hidden />
+          </>
+        )}
+      </SelectMenu>
       <Button
         variant="danger"
         size="sm"

@@ -76,12 +76,13 @@ function SymbolField({ state, errors, set, editing }: FieldsProps) {
   return (
     <SymbolPicker
       kind={kind}
-      label={tr(kind === 'STOCK' ? 'رمز السهم' : 'رمز العملة')}
+      label={tr(kind === 'STOCK' ? 'السهم' : 'العملة الرقمية')}
       value={state.symbol}
       error={errors.symbol}
       disabled={editing}
       onType={(symbol) => {
         set('symbol', symbol);
+        set('name', '');
       }}
       onPick={(price) => {
         set('symbol', price.symbol);

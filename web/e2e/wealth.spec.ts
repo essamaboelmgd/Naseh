@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
+  choose,
   pricingAdminPhone,
   completeSetup,
   expectNoHorizontalOverflow,
@@ -69,14 +70,21 @@ test('net worth, gold, a stock, a sale, an alert and no free limit', async ({
   await page.goto('/investments');
   await expect(page.getByText('لسه مفيش استثمارات')).toBeVisible();
   await page.getByRole('button', { name: 'ضيف أول استثمار' }).click();
-  await addAsset(page, 'عملة رقمية', { 'رمز العملة': 'btc', الكمية: '40', 'اللي دفعته': '3220' });
+  const coin = page.getByRole('dialog');
+  await coin.getByRole('button', { name: 'عملة رقمية', exact: true }).click();
+  await choose(coin.getByLabel('العملة الرقمية', { exact: true }), 'BTC');
+  await coin.getByLabel('الكمية').fill('40');
+  await coin.getByLabel('اللي دفعته').fill('3220');
+  await coin.getByRole('button', { name: 'ضيف الأصل' }).click();
+  await expect(coin).toBeHidden();
   await expect(page.getByText('40 BTC').first()).toBeVisible();
 
   await page.goto('/investments?tab=stocks');
   await page.getByRole('button', { name: 'ضيف استثمار' }).click();
   const share = page.getByRole('dialog');
   await share.getByRole('button', { name: 'سهم', exact: true }).click();
-  await share.getByLabel('رمز السهم').fill('ci');
+  await share.getByLabel('السهم', { exact: true }).click();
+  await share.page().getByLabel('ابحث', { exact: true }).fill('ci');
   await snapshot(page, 'stock-search', project);
   await share.getByRole('option', { name: /COMI/ }).click();
   await expect(share.getByText(/آخر إقفال 84\.00/)).toBeVisible();
@@ -105,7 +113,7 @@ test('net worth, gold, a stock, a sale, an alert and no free limit', async ({
   await page.getByRole('button', { name: 'تنبيه جديد' }).first().click();
   const alert = page.getByRole('dialog');
   await alert.getByRole('radio', { name: 'كريبتو' }).click();
-  await alert.getByLabel('الرمز').fill('BTC');
+  await choose(alert.getByLabel('العملة الرقمية', { exact: true }), 'BTC');
   await alert.getByLabel('السعر المستهدف').fill('70');
   await alert.getByRole('button', { name: 'ضيف التنبيه' }).click();
   await expect(alert).toBeHidden();

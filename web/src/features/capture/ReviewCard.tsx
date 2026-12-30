@@ -1,8 +1,9 @@
 import { currencyLabel, categoryName, formatSigned } from '@/features/finance/labels';
 import { useTranslation } from '@/lib/i18n/useTranslation';
-import { Check, CircleHelp, X } from 'lucide-react';
+import { Check, ChevronDown, CircleHelp, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { SelectMenu } from '@/components/ui/SelectMenu';
 import { chipClass } from '@/components/ui/chip-style';
 import { CATEGORY_ICONS } from '@/features/finance/icon-maps';
 import type { Account, CaptureCandidate, Category, ConfirmCapture } from '@/lib/api/client';
@@ -132,24 +133,25 @@ export function ReviewCard({
                   {tr('الحساب ·')} {account?.name ?? tr('غير متاح')}
                 </span>
               ) : (
-                <label className="flex items-center gap-2 text-caption text-ink-600">
-                  {tr('الحساب')}
-                  <select
-                    className="h-8 w-auto max-w-full rounded-field bg-bg-soft px-2"
-                    value={accountId}
-                    disabled={busy}
-                    onChange={(event) => {
-                      setAccountId(event.target.value);
-                    }}
-                  >
-                    <option value="">{tr('اختار حساب')}</option>
-                    {eligible.map((entry) => (
-                      <option key={entry.id} value={entry.id}>
-                        {entry.name} · {entry.currency}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <SelectMenu
+                  title={tr('الحساب')}
+                  value={accountId}
+                  disabled={busy}
+                  options={eligible.map((entry) => ({
+                    value: entry.id,
+                    label: entry.name,
+                    hint: entry.currency,
+                  }))}
+                  onChange={(event) => setAccountId(event.target.value)}
+                  className="inline-flex h-11 max-w-full items-center gap-2 rounded-sm bg-bg-soft px-3 text-caption-medium text-ink-900"
+                >
+                  {(chosen) => (
+                    <>
+                      <span className="truncate">{chosen?.label ?? tr('اختار حساب')}</span>
+                      <ChevronDown className="size-4 text-ink-600" aria-hidden />
+                    </>
+                  )}
+                </SelectMenu>
               )}
               <Button
                 size="sm"

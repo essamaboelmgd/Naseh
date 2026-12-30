@@ -195,6 +195,10 @@ export type Transaction = {
      * Set on DEBT_OUT and DEBT_IN: the debt that moved this money
      */
     debt: DebtRef | null;
+    /**
+     * What created this transaction. When set it cannot be deleted here: undo the debt or its payment, the bill payment, or delete the split
+     */
+    managedBy: 'DEBT' | 'RECURRING' | 'SPLIT' | null;
     title: string | null;
     note: string | null;
     occurredAt: string;
@@ -543,6 +547,50 @@ export type TaskList = {
     items: Array<Task>;
 };
 
+export type HabitMonth = {
+    month: string;
+    today: string;
+    summary: {
+        due: number;
+        done: number;
+        percent: number | null;
+        perfectDays: number;
+        previousPercent: number | null;
+    };
+    todaySummary: {
+        due: number;
+        done: number;
+        percent: number | null;
+    };
+    days: Array<{
+        due: number;
+        done: number;
+        percent: number | null;
+        date: string;
+    }>;
+    habits: Array<{
+        id: string;
+        title: string;
+        icon: 'MOSQUE' | 'BOOK' | 'WATER' | 'GYM' | 'WALK' | 'SLEEP' | 'STUDY' | 'MONEY' | 'HEART' | 'STAR';
+        weekdays: Array<number>;
+        startsOn: string;
+        streak: number;
+        bestStreak: number;
+        due: number;
+        done: number;
+        percent: number | null;
+        checkedDays: Array<string>;
+    }>;
+};
+
+export type Habit = {
+    id: string;
+    title: string;
+    icon: 'MOSQUE' | 'BOOK' | 'WATER' | 'GYM' | 'WALK' | 'SLEEP' | 'STUDY' | 'MONEY' | 'HEART' | 'STAR';
+    weekdays: Array<number>;
+    startsOn: string;
+};
+
 export type DailyReview = {
     date: string;
     streak: number;
@@ -587,6 +635,10 @@ export type Family = {
     owner: boolean;
     shareSpending: boolean;
     memberLimit: number | null;
+    /**
+     * When the pending invitation ends; null without one or for other members
+     */
+    inviteExpiresAt: string | null;
     members: Array<{
         id: string;
         name: string;
@@ -1583,6 +1635,19 @@ export type PayDebt = {
     note?: string | null;
 };
 
+export type UpdateDebtPayment = {
+    /**
+     * At most what the other payments leave
+     */
+    amount?: number;
+    /**
+     * Moves the money to another account; null keeps the payment without an account
+     */
+    accountId?: string | null;
+    occurredAt?: string;
+    note?: string | null;
+};
+
 export type SplitList = {
     items: Array<SplitSummary>;
     meta: {
@@ -1960,6 +2025,19 @@ export type UpdateGoal = {
 export type AddGoalContribution = {
     type: 'DEPOSIT' | 'WITHDRAWAL';
     amount: number;
+    /**
+     * Where the money came from or went to; balances are not moved
+     */
+    accountId?: string | null;
+    note?: string | null;
+    /**
+     * Defaults to now
+     */
+    occurredAt?: string;
+};
+
+export type UpdateGoalContribution = {
+    amount?: number;
     /**
      * Where the money came from or went to; balances are not moved
      */
@@ -2787,6 +2865,10 @@ export type HoldingTrade = {
     unitPrice: number;
     realizedProfit: number | null;
     occurredAt: string;
+    /**
+     * False once a manual correction of quantity or cost made its effect unknown
+     */
+    editable: boolean;
 };
 
 export type UpdateHolding = {
@@ -2843,6 +2925,26 @@ export type HoldingTradeInput = {
     /**
      * Defaults to now
      */
+    occurredAt?: string;
+};
+
+export type UpdateHoldingTrade = {
+    /**
+     * Moves the money to another account; null keeps the trade for tracking only
+     */
+    accountId?: string | null;
+    /**
+     * Decimal string; grams up to 3 decimals, pounds 2, shares whole, coins 8
+     */
+    quantity?: string;
+    /**
+     * Piastres per unit; give this or totalAmount
+     */
+    unitPrice?: number;
+    /**
+     * Total paid or received, piastres
+     */
+    totalAmount?: number;
     occurredAt?: string;
 };
 
@@ -4036,6 +4138,10 @@ export type CreateBlock = {
     value: string;
     reason: string;
     expiresAt?: string;
+};
+
+export type UpdateBlock = {
+    reason: string;
 };
 
 export type UnblockResponse = {
@@ -6162,6 +6268,182 @@ export type PatchTasksByIdResponses = {
 
 export type PatchTasksByIdResponse = PatchTasksByIdResponses[keyof PatchTasksByIdResponses];
 
+export type PutHabitsOrderData = {
+    body?: {
+        ids: Array<string>;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/habits/order';
+};
+
+export type PutHabitsOrderErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PutHabitsOrderError = PutHabitsOrderErrors[keyof PutHabitsOrderErrors];
+
+export type PutHabitsOrderResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type PutHabitsOrderResponse = PutHabitsOrderResponses[keyof PutHabitsOrderResponses];
+
+export type GetHabitsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        month?: string;
+    };
+    url: '/v1/habits';
+};
+
+export type GetHabitsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type GetHabitsError = GetHabitsErrors[keyof GetHabitsErrors];
+
+export type GetHabitsResponses = {
+    /**
+     * Success
+     */
+    200: HabitMonth;
+};
+
+export type GetHabitsResponse = GetHabitsResponses[keyof GetHabitsResponses];
+
+export type PostHabitsData = {
+    body?: {
+        title: string;
+        icon?: 'MOSQUE' | 'BOOK' | 'WATER' | 'GYM' | 'WALK' | 'SLEEP' | 'STUDY' | 'MONEY' | 'HEART' | 'STAR';
+        weekdays?: Array<number>;
+        startsOn?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/habits';
+};
+
+export type PostHabitsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PostHabitsError = PostHabitsErrors[keyof PostHabitsErrors];
+
+export type PostHabitsResponses = {
+    /**
+     * Success
+     */
+    201: Habit;
+};
+
+export type PostHabitsResponse = PostHabitsResponses[keyof PostHabitsResponses];
+
+export type DeleteHabitsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/habits/{id}';
+};
+
+export type DeleteHabitsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteHabitsByIdError = DeleteHabitsByIdErrors[keyof DeleteHabitsByIdErrors];
+
+export type DeleteHabitsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteHabitsByIdResponse = DeleteHabitsByIdResponses[keyof DeleteHabitsByIdResponses];
+
+export type PatchHabitsByIdData = {
+    body?: {
+        title?: string;
+        icon?: 'MOSQUE' | 'BOOK' | 'WATER' | 'GYM' | 'WALK' | 'SLEEP' | 'STUDY' | 'MONEY' | 'HEART' | 'STAR';
+        weekdays?: Array<number>;
+        startsOn?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/habits/{id}';
+};
+
+export type PatchHabitsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchHabitsByIdError = PatchHabitsByIdErrors[keyof PatchHabitsByIdErrors];
+
+export type PatchHabitsByIdResponses = {
+    /**
+     * Success
+     */
+    200: Habit;
+};
+
+export type PatchHabitsByIdResponse = PatchHabitsByIdResponses[keyof PatchHabitsByIdResponses];
+
+export type PutHabitsByIdDaysByDateData = {
+    body?: {
+        done: boolean;
+    };
+    path: {
+        id: string;
+        date: string;
+    };
+    query?: never;
+    url: '/v1/habits/{id}/days/{date}';
+};
+
+export type PutHabitsByIdDaysByDateErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PutHabitsByIdDaysByDateError = PutHabitsByIdDaysByDateErrors[keyof PutHabitsByIdDaysByDateErrors];
+
+export type PutHabitsByIdDaysByDateResponses = {
+    /**
+     * Success
+     */
+    200: {
+        date: string;
+        done: boolean;
+    };
+};
+
+export type PutHabitsByIdDaysByDateResponse = PutHabitsByIdDaysByDateResponses[keyof PutHabitsByIdDaysByDateResponses];
+
 export type GetDailyReviewData = {
     body?: never;
     path?: never;
@@ -6211,6 +6493,37 @@ export type PostDailyReviewCompleteResponses = {
 };
 
 export type PostDailyReviewCompleteResponse = PostDailyReviewCompleteResponses[keyof PostDailyReviewCompleteResponses];
+
+export type DeleteNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/notifications';
+};
+
+export type DeleteNotificationsErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteNotificationsError = DeleteNotificationsErrors[keyof DeleteNotificationsErrors];
+
+export type DeleteNotificationsResponses = {
+    /**
+     * Success
+     */
+    200: {
+        unreadCount: number;
+        /**
+         * How many were deleted
+         */
+        count: number;
+    };
+};
+
+export type DeleteNotificationsResponse = DeleteNotificationsResponses[keyof DeleteNotificationsResponses];
 
 export type GetNotificationsData = {
     body?: never;
@@ -6293,6 +6606,33 @@ export type PostNotificationsReadAllResponses = {
 };
 
 export type PostNotificationsReadAllResponse = PostNotificationsReadAllResponses[keyof PostNotificationsReadAllResponses];
+
+export type DeleteNotificationsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/notifications/{id}';
+};
+
+export type DeleteNotificationsByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteNotificationsByIdError = DeleteNotificationsByIdErrors[keyof DeleteNotificationsByIdErrors];
+
+export type DeleteNotificationsByIdResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteNotificationsByIdResponse = DeleteNotificationsByIdResponses[keyof DeleteNotificationsByIdResponses];
 
 export type DeleteFamilyData = {
     body?: never;
@@ -6406,6 +6746,31 @@ export type PostFamilyResponses = {
 };
 
 export type PostFamilyResponse = PostFamilyResponses[keyof PostFamilyResponses];
+
+export type DeleteFamilyInviteData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/family/invite';
+};
+
+export type DeleteFamilyInviteErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteFamilyInviteError = DeleteFamilyInviteErrors[keyof DeleteFamilyInviteErrors];
+
+export type DeleteFamilyInviteResponses = {
+    /**
+     * No content
+     */
+    204: void;
+};
+
+export type DeleteFamilyInviteResponse = DeleteFamilyInviteResponses[keyof DeleteFamilyInviteResponses];
 
 export type PostFamilyInviteData = {
     body?: never;
@@ -8595,6 +8960,40 @@ export type DeleteDebtsByIdPaymentsByPaymentIdResponses = {
 
 export type DeleteDebtsByIdPaymentsByPaymentIdResponse = DeleteDebtsByIdPaymentsByPaymentIdResponses[keyof DeleteDebtsByIdPaymentsByPaymentIdResponses];
 
+export type PatchDebtsByIdPaymentsByPaymentIdData = {
+    body?: UpdateDebtPayment;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+        paymentId: string;
+    };
+    query?: never;
+    url: '/v1/debts/{id}/payments/{paymentId}';
+};
+
+export type PatchDebtsByIdPaymentsByPaymentIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchDebtsByIdPaymentsByPaymentIdError = PatchDebtsByIdPaymentsByPaymentIdErrors[keyof PatchDebtsByIdPaymentsByPaymentIdErrors];
+
+export type PatchDebtsByIdPaymentsByPaymentIdResponses = {
+    /**
+     * Success
+     */
+    200: DebtDetail;
+};
+
+export type PatchDebtsByIdPaymentsByPaymentIdResponse = PatchDebtsByIdPaymentsByPaymentIdResponses[keyof PatchDebtsByIdPaymentsByPaymentIdResponses];
+
 export type GetSplitsData = {
     body?: never;
     path?: never;
@@ -9062,6 +9461,40 @@ export type DeleteGoalsByIdContributionsByContributionIdResponses = {
 };
 
 export type DeleteGoalsByIdContributionsByContributionIdResponse = DeleteGoalsByIdContributionsByContributionIdResponses[keyof DeleteGoalsByIdContributionsByContributionIdResponses];
+
+export type PatchGoalsByIdContributionsByContributionIdData = {
+    body?: UpdateGoalContribution;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+        contributionId: string;
+    };
+    query?: never;
+    url: '/v1/goals/{id}/contributions/{contributionId}';
+};
+
+export type PatchGoalsByIdContributionsByContributionIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchGoalsByIdContributionsByContributionIdError = PatchGoalsByIdContributionsByContributionIdErrors[keyof PatchGoalsByIdContributionsByContributionIdErrors];
+
+export type PatchGoalsByIdContributionsByContributionIdResponses = {
+    /**
+     * Success
+     */
+    200: GoalDetail;
+};
+
+export type PatchGoalsByIdContributionsByContributionIdResponse = PatchGoalsByIdContributionsByContributionIdResponses[keyof PatchGoalsByIdContributionsByContributionIdResponses];
 
 export type GetPlanData = {
     body?: never;
@@ -9651,6 +10084,74 @@ export type PostHoldingsByIdSellResponses = {
 };
 
 export type PostHoldingsByIdSellResponse = PostHoldingsByIdSellResponses[keyof PostHoldingsByIdSellResponses];
+
+export type DeleteHoldingsByIdTradesByTradeIdData = {
+    body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+        tradeId: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/trades/{tradeId}';
+};
+
+export type DeleteHoldingsByIdTradesByTradeIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteHoldingsByIdTradesByTradeIdError = DeleteHoldingsByIdTradesByTradeIdErrors[keyof DeleteHoldingsByIdTradesByTradeIdErrors];
+
+export type DeleteHoldingsByIdTradesByTradeIdResponses = {
+    /**
+     * Success
+     */
+    200: HoldingDetail;
+};
+
+export type DeleteHoldingsByIdTradesByTradeIdResponse = DeleteHoldingsByIdTradesByTradeIdResponses[keyof DeleteHoldingsByIdTradesByTradeIdResponses];
+
+export type PatchHoldingsByIdTradesByTradeIdData = {
+    body?: UpdateHoldingTrade;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+        tradeId: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/trades/{tradeId}';
+};
+
+export type PatchHoldingsByIdTradesByTradeIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchHoldingsByIdTradesByTradeIdError = PatchHoldingsByIdTradesByTradeIdErrors[keyof PatchHoldingsByIdTradesByTradeIdErrors];
+
+export type PatchHoldingsByIdTradesByTradeIdResponses = {
+    /**
+     * Success
+     */
+    200: HoldingDetail;
+};
+
+export type PatchHoldingsByIdTradesByTradeIdResponse = PatchHoldingsByIdTradesByTradeIdResponses[keyof PatchHoldingsByIdTradesByTradeIdResponses];
 
 export type GetNetWorthData = {
     body?: never;
@@ -11054,6 +11555,33 @@ export type DeleteAdminBlocksByIdResponses = {
 };
 
 export type DeleteAdminBlocksByIdResponse = DeleteAdminBlocksByIdResponses[keyof DeleteAdminBlocksByIdResponses];
+
+export type PatchAdminBlocksByIdData = {
+    body?: UpdateBlock;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/blocks/{id}';
+};
+
+export type PatchAdminBlocksByIdErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type PatchAdminBlocksByIdError = PatchAdminBlocksByIdErrors[keyof PatchAdminBlocksByIdErrors];
+
+export type PatchAdminBlocksByIdResponses = {
+    /**
+     * Success
+     */
+    200: BlockEntry;
+};
+
+export type PatchAdminBlocksByIdResponse = PatchAdminBlocksByIdResponses[keyof PatchAdminBlocksByIdResponses];
 
 export type PostAdminUsersByIdBlockData = {
     body?: BlockUser;

@@ -1,22 +1,11 @@
 import type { PricePoint } from '@/lib/api/client';
-
-export const MAX_MATCHES = 8;
-
-/** One spelling for the letters people type interchangeably: "أوراسكوم" finds "اوراسكوم". */
-const fold = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[\u064b-\u0652\u0640]/g, '')
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .trim();
+import { foldText } from '@/lib/fold-text';
 
 type Listed = Pick<PricePoint, 'symbol' | 'name'>;
 
 function rank(item: Listed, query: string): number {
-  const symbol = fold(item.symbol);
-  const name = fold(item.name ?? '');
+  const symbol = foldText(item.symbol);
+  const name = foldText(item.name ?? '');
   if (symbol === query) return 0;
   if (symbol.startsWith(query)) return 1;
   if (name.startsWith(query)) return 2;
@@ -28,9 +17,9 @@ function rank(item: Listed, query: string): number {
 export function searchSymbols<T extends Listed>(
   items: readonly T[],
   typed: string,
-  limit = MAX_MATCHES,
+  limit = items.length,
 ): T[] {
-  const query = fold(typed);
+  const query = foldText(typed);
   if (!query) return items.slice(0, limit);
   return items
     .map((item) => ({ item, score: rank(item, query) }))

@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Ban, Plus } from 'lucide-react';
+import { Ban, Pencil, Plus } from 'lucide-react';
 import { useDeferredValue, useState, type SubmitEvent } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ErrorNote } from '@/components/ui/Alert';
@@ -16,13 +16,15 @@ import {
   getAdminBlocks,
   messageFor,
   postAdminBlocks,
+  patchAdminBlocksById,
   unwrap,
   type BlockEntry,
   type CreateBlock,
 } from '@/lib/api/client';
 import { addDays, cairoDateKey, fromDateKey } from '@/lib/date-key';
 import { useTranslation } from '@/lib/i18n/useTranslation';
-import { ConfirmDialog } from './parts/ConfirmDialog';
+import { say } from '@/lib/i18n/ui-text';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { FilterTabs } from './parts/FilterTabs';
 import { Pager } from './parts/Pager';
 import { QueryView } from './parts/QueryView';
@@ -44,6 +46,7 @@ export function BlocksPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<BlockEntry | null>(null);
   const [removing, setRemoving] = useState<BlockEntry | null>(null);
   const [stillSuspended, setStillSuspended] = useState(false);
   const term = useDeferredValue(search.trim());
@@ -120,6 +123,7 @@ export function BlocksPage() {
                     <BlockRow
                       key={entry.id}
                       entry={entry}
+                      onEdit={() => setEditing(entry)}
                       onRemove={() => {
                         remove.reset();
                         setRemoving(entry);
@@ -134,6 +138,7 @@ export function BlocksPage() {
         )}
       </QueryView>
       {adding && <BlockForm onClose={() => setAdding(false)} />}
+      {editing && <BlockForm key={editing.id} entry={editing} onClose={() => setEditing(null)} />}
       {removing && (
         <ConfirmDialog
           title={t('شيل الحظر')}
@@ -153,7 +158,15 @@ export function BlocksPage() {
   );
 }
 
-function BlockRow({ entry, onRemove }: { entry: BlockEntry; onRemove: () => void }) {
+function BlockRow({
+  entry,
+  onRemove,
+  onEdit,
+}: {
+  entry: BlockEntry;
+  onRemove: () => void;
+  onEdit: () => void;
+}) {
   const { t, dates } = useTranslation();
   const [now] = useState(() => Date.now());
   const expired = entry.expiresAt !== null && Date.parse(entry.expiresAt) <= now;
@@ -181,25 +194,44 @@ function BlockRow({ entry, onRemove }: { entry: BlockEntry; onRemove: () => void
             .join(' · ')}
         </p>
       </div>
-      <Button variant="secondary" onClick={onRemove}>
-        {t('شيل الحظر')}
-      </Button>
+      <div className="flex gap-2">
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={say(`تعديل سبب حظر ${entry.value}`, `Edit block reason for ${entry.value}`)}
+          icon={<Pencil aria-hidden />}
+          onClick={onEdit}
+        />
+        <Button variant="secondary" onClick={onRemove}>
+          {t('شيل الحظر')}
+        </Button>
+      </div>
     </li>
   );
 }
 
-function BlockForm({ onClose }: { onClose: () => void }) {
+function BlockForm({ onClose, entry }: { onClose: () => void; entry?: BlockEntry }) {
   const { t } = useTranslation();
   const [today] = useState(() => cairoDateKey(new Date().toISOString()));
   const [kind, setKind] = useState<BlockKind>('PHONE');
   const [value, setValue] = useState('');
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState(entry?.reason ?? '');
   const [lastDay, setLastDay] = useState('');
   const save = useAdminMutation((body: CreateBlock) => unwrap(postAdminBlocks({ body })), onClose);
+  const edit = useAdminMutation(
+    (next: { id: string; reason: string }) =>
+      unwrap(patchAdminBlocksById({ path: { id: next.id }, body: { reason: next.reason } })),
+    onClose,
+  );
   const past = lastDay !== '' && lastDay < today;
   const ready = value.trim() !== '' && reason.trim() !== '' && !past;
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (entry) {
+      if (reason.trim() && reason.trim() !== entry.reason && !edit.isPending)
+        edit.mutate({ id: entry.id, reason: reason.trim() });
+      return;
+    }
     if (!ready || save.isPending) return;
     save.mutate({
       kind,
@@ -209,52 +241,66 @@ function BlockForm({ onClose }: { onClose: () => void }) {
     });
   };
   return (
-    <Dialog open onClose={onClose} title={t('حظر جديد')}>
+    <Dialog open onClose={onClose} title={t(entry ? 'تعديل سبب الحظر' : 'حظر جديد')}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Select
-          label={t('هتحظر بإيه')}
-          value={kind}
-          onChange={(event) => {
-            setKind(event.target.value as BlockKind);
-            setValue('');
-          }}
-          options={KIND_LIST.map((item) => ({ value: item, label: t(KINDS[item].label) }))}
-        />
-        <Input
-          label={t(KINDS[kind].input)}
-          dir="ltr"
-          inputMode={KINDS[kind].mode}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          {...(kind === 'IP'
-            ? { hint: t('شبكات الموبايل بتدي نفس العنوان لناس كتير، فالحظر ده ممكن يمنع غيره.') }
-            : {
-                hint: t(
-                  'لو فيه حساب بيه هيخرج من كل أجهزته. من غير تاريخ نهاية، الحساب نفسه بيتوقف كمان.',
-                ),
-              })}
-        />
+        {!entry && (
+          <>
+            <Select
+              label={t('هتحظر بإيه')}
+              value={kind}
+              onChange={(event) => {
+                setKind(event.target.value as BlockKind);
+                setValue('');
+              }}
+              options={KIND_LIST.map((item) => ({ value: item, label: t(KINDS[item].label) }))}
+            />
+            <Input
+              label={t(KINDS[kind].input)}
+              dir="ltr"
+              inputMode={KINDS[kind].mode}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              {...(kind === 'IP'
+                ? {
+                    hint: t('شبكات الموبايل بتدي نفس العنوان لناس كتير، فالحظر ده ممكن يمنع غيره.'),
+                  }
+                : {
+                    hint: t(
+                      'لو فيه حساب بيه هيخرج من كل أجهزته. من غير تاريخ نهاية، الحساب نفسه بيتوقف كمان.',
+                    ),
+                  })}
+            />
+          </>
+        )}
         <Input
           label={t('السبب')}
           maxLength={300}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
         />
-        <DayField
-          label={t('آخر يوم في الحظر (اختياري)')}
-          value={lastDay}
-          onChange={setLastDay}
-          placeholder={t(kind === 'IP' ? 'أسبوع لو سبته فاضي' : 'من غير نهاية لو سبته فاضي')}
-          error={past ? t('اختار يوم من النهارده وطالع') : undefined}
+        {!entry && (
+          <DayField
+            label={t('آخر يوم في الحظر (اختياري)')}
+            value={lastDay}
+            onChange={setLastDay}
+            placeholder={t(kind === 'IP' ? 'أسبوع لو سبته فاضي' : 'من غير نهاية لو سبته فاضي')}
+            error={past ? t('اختار يوم من النهارده وطالع') : undefined}
+          />
+        )}
+        <ErrorNote
+          message={edit.error ? messageFor(edit.error) : save.error ? messageFor(save.error) : null}
         />
-        <ErrorNote message={save.error ? messageFor(save.error) : null} />
         <Button
           type="submit"
           variant="danger"
-          loading={save.isPending}
-          disabled={!ready || save.isPending}
+          loading={entry ? edit.isPending : save.isPending}
+          disabled={
+            entry
+              ? !reason.trim() || reason.trim() === entry.reason || edit.isPending
+              : !ready || save.isPending
+          }
         >
-          {t('احظر')}
+          {t(entry ? 'احفظ السبب' : 'احظر')}
         </Button>
       </form>
     </Dialog>

@@ -8,6 +8,7 @@ import {
   Lock,
   MessageSquare,
   Palette,
+  Shapes,
   Tag,
   User as UserIcon,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ import { PushSettings } from '@/features/push/PushSettings';
 import { messageFor, patchMe, unwrap, type User } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { translate } from '@/lib/i18n/translations';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 import { DataSettings } from './DataSettings';
 import { AuthenticationSettings } from './AuthenticationSettings';
 import { IdentitySettings } from './IdentitySettings';
@@ -137,12 +139,14 @@ export function SettingsPage() {
 }
 
 function SectionNav({ copy }: { copy: Copy }) {
+  const { t: tr } = useTranslation();
   const sections = [
     { href: '#account', label: copy.account, icon: UserIcon },
     { href: '#security', label: copy.security, icon: Lock },
     { href: '#appearance', label: copy.appearance, icon: Palette },
     { to: '/capture', label: copy.capture, icon: MessageSquare },
     { to: '/accounts', label: copy.accounts, icon: Tag },
+    { to: '/categories', label: tr('إدارة الفئات'), icon: Shapes },
     { to: '/notifications', label: copy.notifications, icon: Bell },
     { to: '/subscription', label: copy.subscription, icon: Crown },
     { href: '#data', label: copy.data, icon: Download },

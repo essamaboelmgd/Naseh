@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Holding } from '@/lib/api/client';
 import { HoldingDialog } from './HoldingDialog';
+import { choose } from '@/test/choose';
 import { TradeDialog } from './TradeDialog';
 
 const mocks = vi.hoisted(() => ({
@@ -30,6 +31,7 @@ vi.mock('./hooks', () => ({
   useCreateHolding: () => ({ mutate: mocks.create, reset: vi.fn() }),
   useUpdateHolding: () => ({ mutate: vi.fn() }),
   useTrade: () => ({ mutate: mocks.trade }),
+  useUpdateTrade: () => ({ mutate: vi.fn() }),
   usePrices: () => ({ data: { prices: [] } }),
 }));
 
@@ -61,13 +63,16 @@ describe('stocks before they open', () => {
 describe('optional trade account', () => {
   it('sends an active EGP account when creating a stock holding', () => {
     render(<HoldingDialog initialKind="STOCK" onClose={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText('رمز السهم'), { target: { value: 'COMI' } });
+    fireEvent.click(screen.getByLabelText('السهم'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'ابحث' }), { target: { value: 'comi' } });
+    fireEvent.click(screen.getByRole('option', { name: /COMI/ }));
     fireEvent.change(screen.getByLabelText('عدد الأسهم'), { target: { value: '40' } });
     fireEvent.change(screen.getByLabelText('اللي دفعته'), { target: { value: '3220' } });
     const account = screen.getByLabelText('الحساب اللي دفعت منه (اختياري)');
+    fireEvent.click(account);
     expect(screen.queryByRole('option', { name: 'USD' })).not.toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Old' })).not.toBeInTheDocument();
-    fireEvent.change(account, { target: { value: 'cash' } });
+    fireEvent.click(screen.getByRole('option', { name: 'Cash' }));
     fireEvent.click(screen.getByRole('button', { name: 'ضيف الأصل' }));
     expect(mocks.create).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'STOCK', accountId: 'cash', totalCost: 322000 }),
@@ -78,9 +83,7 @@ describe('optional trade account', () => {
   it('sends the selected account for a sale', () => {
     render(<TradeDialog holding={stock} type="SELL" onClose={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('الكمية اللي بعتها'), { target: { value: '10' } });
-    fireEvent.change(screen.getByLabelText('الحساب اللي هيدخله المبلغ (اختياري)'), {
-      target: { value: 'cash' },
-    });
+    choose(screen.getByLabelText('الحساب اللي هيدخله المبلغ (اختياري)'), 'Cash');
     fireEvent.click(screen.getByRole('button', { name: 'سجّل البيع' }));
     expect(mocks.trade).toHaveBeenCalledWith(
       { id: 'holding', body: { accountId: 'cash', quantity: '10', unitPrice: 8400 } },

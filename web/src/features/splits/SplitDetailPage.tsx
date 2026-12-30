@@ -1,6 +1,6 @@
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { say } from '@/lib/i18n/ui-text';
-import { Send, X } from 'lucide-react';
+import { Pencil, Send, X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -21,6 +21,7 @@ import { Money } from '@/features/finance/Money';
 import { MutationError } from '@/features/finance/MutationError';
 import { messageFor, type SplitParticipant } from '@/lib/api/client';
 import { formatCount, formatDate } from '@/lib/format';
+import { RenameSplitDialog } from './RenameSplitDialog';
 import { ShareLink } from './ShareLink';
 import { shareUrl } from './share-url';
 import { SplitItems } from './SplitItems';
@@ -36,6 +37,7 @@ export function SplitDetailPage() {
   const remove = useDeleteSplit();
   const [settling, setSettling] = useState<SplitParticipant | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [renaming, setRenaming] = useState(false);
 
   if (detail.isPending) return <PageSpinner />;
   if (detail.isError) return <PageError message={messageFor(detail.error)} />;
@@ -62,6 +64,9 @@ export function SplitDetailPage() {
         deskDescription
         action={
           <>
+            <Button variant="secondary" icon={<Pencil />} onClick={() => setRenaming(true)}>
+              {tr('تعديل الاسم')}
+            </Button>
             <Button
               variant="secondary"
               loading={remove.isPending}
@@ -112,6 +117,9 @@ export function SplitDetailPage() {
         <SplitShares split={split} onSettle={setSettling} />
       </div>
 
+      {renaming && (
+        <RenameSplitDialog id={split.id} title={split.title} onClose={() => setRenaming(false)} />
+      )}
       {settling && (
         <SettleDialog
           title={say(`${settling.name} دفع`, `${settling.name} paid`)}

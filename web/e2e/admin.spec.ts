@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  choose,
   adminPhone,
   completeSetup,
   expectNoHorizontalOverflow,
@@ -73,7 +74,7 @@ test('the admin grants a plan and suspends a user', async ({ browser }, info) =>
 
   await page.goto('/admin/prices');
   await expect(page.getByRole('heading', { name: 'أسعار الأصول', level: 1 })).toBeVisible();
-  await page.getByLabel('نوع الأصل').selectOption('CRYPTO');
+  await choose(page.getByLabel('نوع الأصل'), 'CRYPTO');
   await page.getByLabel('الرمز').fill('BTC');
   await page.getByLabel('سعر الوحدة بالجنيه').fill('80.50');
   await page.getByRole('button', { name: 'احفظ السعر' }).click();

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Account } from '@/lib/api/client';
 import { getPaymentMethods, savePaymentMethod } from './account-management-api';
 import { PaymentMethodsPanel } from './PaymentMethodsPanel';
+import { choose } from '@/test/choose';
 
 vi.mock('./account-management-api', () => ({
   getPaymentMethods: vi.fn(),
@@ -32,7 +33,7 @@ describe('payment methods', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'ضيف وسيلة دفع' }));
     fireEvent.change(screen.getByLabelText('اسم وسيلة الدفع'), { target: { value: 'Wallet' } });
-    fireEvent.change(screen.getByLabelText('الحساب البنكي المرتبط'), { target: { value: 'a' } });
+    choose(screen.getByLabelText('الحساب البنكي المرتبط'), 'Bank');
     fireEvent.click(screen.getByRole('button', { name: 'احفظ' }));
     await waitFor(() =>
       expect(savePaymentMethod).toHaveBeenCalledWith(

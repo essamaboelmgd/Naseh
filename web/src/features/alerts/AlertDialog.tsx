@@ -142,7 +142,7 @@ export function AlertDialog({ alert, preset, onClose }: Props) {
             ) : (
               <SymbolPicker
                 kind={state.kind}
-                label={tr('الرمز')}
+                label={tr(state.kind === 'STOCK' ? 'السهم' : 'العملة الرقمية')}
                 value={state.symbol}
                 error={errors.symbol}
                 onType={(symbol) => {

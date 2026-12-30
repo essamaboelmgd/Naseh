@@ -3,6 +3,7 @@ import { say } from '@/lib/i18n/ui-text';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
+import { Select } from '@/components/ui/Field';
 import { controlClass } from '@/components/ui/field-style';
 import { CURRENCIES } from '@/features/settings/options';
 import {
@@ -196,19 +197,15 @@ export function ManualCapture({
               {tr('الصق رسالة للمعاينة')}
             </Button>
           )}
-          <label className="flex flex-col gap-1 text-caption-medium">
-            {tr('النوع')}
-            <select
-              className={controlClass(false)}
-              value={type}
-              onChange={(event) => {
-                setType(event.target.value as CaptureInput['type']);
-              }}
-            >
-              <option value="EXPENSE">{tr('مصروف')}</option>
-              <option value="INCOME">{tr('دخل')}</option>
-            </select>
-          </label>
+          <Select
+            label={tr('النوع')}
+            value={type}
+            options={[
+              { value: 'EXPENSE', label: tr('مصروف') },
+              { value: 'INCOME', label: tr('دخل') },
+            ]}
+            onChange={(event) => setType(event.target.value as CaptureInput['type'])}
+          />
           <label className="flex flex-col gap-1 text-caption-medium">
             {tr('المبلغ')}
             <input
@@ -255,45 +252,28 @@ export function ManualCapture({
               />
             </label>
           )}
-          <label className="flex flex-col gap-1 text-caption-medium">
-            {tr('الحساب (اختياري)')}
-            <select
-              className={controlClass(false)}
-              value={accountId}
-              onChange={(event) => {
-                setAccountId(event.target.value);
-              }}
-            >
-              <option value="">{tr('اختاره وقت التسجيل')}</option>
-              {accounts
+          <Select
+            label={tr('الحساب (اختياري)')}
+            value={accountId}
+            options={[
+              { value: '', label: tr('اختاره وقت التسجيل') },
+              ...accounts
                 .filter((entry) => !entry.archived)
-                .map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.name} · {entry.currency}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-caption-medium">
-            {tr('العملة')}
-            <select
-              className={controlClass(false)}
-              value={unit}
-              disabled={Boolean(account)}
-              onChange={(event) => {
-                setCurrency(event.target.value);
-              }}
-            >
-              {CURRENCIES.map((entry) => (
-                <option key={entry.value} value={entry.value}>
-                  {entry.label}
-                </option>
-              ))}
-              {!CURRENCIES.some((entry) => entry.value === unit) && (
-                <option value={unit}>{unit}</option>
-              )}
-            </select>
-          </label>
+                .map((entry) => ({ value: entry.id, label: `${entry.name} · ${entry.currency}` })),
+            ]}
+            onChange={(event) => setAccountId(event.target.value)}
+          />
+          <Select
+            label={tr('العملة')}
+            value={unit}
+            disabled={Boolean(account)}
+            options={
+              CURRENCIES.some((entry) => entry.value === unit)
+                ? CURRENCIES
+                : [...CURRENCIES, { value: unit, label: unit }]
+            }
+            onChange={(event) => setCurrency(event.target.value)}
+          />
           {error && (
             <p role="alert" className="text-caption text-danger-600">
               {error}

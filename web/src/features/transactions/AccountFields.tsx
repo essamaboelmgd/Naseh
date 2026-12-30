@@ -47,7 +47,7 @@ export function AccountFields({ form }: { form: TransactionForm }) {
   });
   return (
     <div className="grid sm:grid-cols-2 sm:gap-3">
-      {!wordsOnly && (
+      {!wordsOnly && !form.moneyFixed && (
         <LinkedAccountSelect
           label={state.type === 'INCOME' ? translateCopy('إلى حساب') : translateCopy('من حساب')}
           icon={<Icon aria-hidden />}

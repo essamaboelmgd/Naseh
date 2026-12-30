@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { withRecordedAccount } from '@/features/finance/recorded-account';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { Select } from '@/components/ui/Field';
 import { useMe } from '@/features/auth/session-hooks';
@@ -14,10 +16,12 @@ export function TradeAccountField({
   selling?: boolean;
 }) {
   const { t: tr } = useTranslation();
-  const accounts = useAccounts();
+  const accounts = useAccounts(true);
   const me = useMe();
   const profileIsEgp = me.data?.user.currency === 'EGP';
-  const eligible = (accounts.data?.accounts ?? []).filter(
+  const [recorded] = useState(value);
+  const all = accounts.data?.accounts ?? [];
+  const eligible = all.filter(
     (account) => profileIsEgp && account.currency === 'EGP' && !account.archived,
   );
   return (
@@ -29,7 +33,10 @@ export function TradeAccountField({
       disabled={accounts.isPending || accounts.isError || !profileIsEgp}
       options={[
         { value: '', label: tr('تسجيل الأصل بس من غير تحريك حساب') },
-        ...eligible.map((account) => ({ value: account.id, label: account.name })),
+        ...withRecordedAccount(
+          eligible,
+          all.find((account) => account.id === recorded),
+        ),
       ]}
       hint={
         accounts.isError

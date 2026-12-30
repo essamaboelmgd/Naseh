@@ -5,11 +5,16 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Select } from '@/components/ui/Field';
 import { useAccounts } from '@/features/finance/hooks';
+import { withRecordedAccount } from '@/features/finance/recorded-account';
 import { currencyLabel } from '@/features/finance/labels';
 import { MutationError } from '@/features/finance/MutationError';
-import type { DebtDetail } from '@/lib/api/client';
+import type { DebtDetail, DebtPayment, UpdateDebtPayment } from '@/lib/api/client';
+import { toDateKey } from '@/lib/date-key';
+import { toPoundsText } from '@/lib/format';
+import { ErrorNote } from '@/components/ui/Alert';
+import { correctionError } from '@/features/finance/correction-error';
 import { todayKey } from '@/lib/date-key';
-import { usePayDebt } from './hooks';
+import { usePayDebt, useUpdatePayment } from './hooks';
 import {
   initialPaymentState,
   toPayBody,
@@ -18,15 +23,31 @@ import {
   type PaymentFormState,
 } from './payment-form';
 
-export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: () => void }) {
+export function PaymentDialog({
+  debt,
+  onClose,
+  payment,
+}: {
+  debt: DebtDetail;
+  onClose: () => void;
+  payment?: DebtPayment;
+}) {
   const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const pay = usePayDebt();
+  const update = useUpdatePayment();
   const usable = (accounts.data?.accounts ?? []).filter(
     (account) => account.currency === debt.currency,
   );
   const [state, setState] = useState<PaymentFormState>(() =>
-    initialPaymentState(debt.remaining, debt.account?.id ?? ''),
+    payment
+      ? {
+          amount: toPoundsText(payment.amount),
+          accountId: payment.account?.id ?? '',
+          date: toDateKey(new Date(payment.occurredAt)),
+          note: payment.note ?? '',
+        }
+      : initialPaymentState(debt.remaining, debt.account?.id ?? ''),
   );
   const [errors, setErrors] = useState<PaymentFormErrors>({});
   const lent = debt.direction === 'LENT';
@@ -37,24 +58,38 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
   };
 
   const submit = () => {
-    const found = validatePayment(state, debt.remaining);
+    if (pay.isPending || update.isPending) return;
+    const found = validatePayment(state, debt.remaining + (payment?.amount ?? 0));
     setErrors(found);
     if (Object.values(found).some(Boolean)) return;
-    pay.mutate({ id: debt.id, body: toPayBody(state) }, { onSuccess: onClose });
+    if (payment) {
+      const body: UpdateDebtPayment = {};
+      const values = toPayBody(state);
+      if (values.amount !== payment.amount) body.amount = values.amount;
+      if (values.accountId !== (payment.account?.id ?? null)) body.accountId = values.accountId;
+      if (values.note !== payment.note) body.note = values.note;
+      if (state.date !== toDateKey(new Date(payment.occurredAt)))
+        body.occurredAt = new Date(`${state.date}T12:00:00`).toISOString();
+      if (Object.keys(body).length === 0) {
+        onClose();
+        return;
+      }
+      update.mutate({ id: debt.id, paymentId: payment.id, body }, { onSuccess: onClose });
+    } else pay.mutate({ id: debt.id, body: toPayBody(state) }, { onSuccess: onClose });
   };
 
   return (
     <Dialog
       open
       onClose={onClose}
-      title={tr('سجّل سداد')}
+      title={tr(payment ? 'تعديل السداد' : 'سجّل سداد')}
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {tr('إلغاء')}
           </Button>
-          <Button loading={pay.isPending} onClick={submit}>
-            {tr('سجّل السداد')}
+          <Button loading={pay.isPending || update.isPending} onClick={submit}>
+            {tr(payment ? 'احفظ التعديل' : 'سجّل السداد')}
           </Button>
         </>
       }
@@ -83,7 +118,7 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
           value={state.accountId}
           options={[
             { value: '', label: tr('من غير حساب') },
-            ...usable.map((account) => ({ value: account.id, label: account.name })),
+            ...withRecordedAccount(usable, payment?.account),
           ]}
           onChange={(event) => {
             set('accountId', event.target.value);
@@ -108,6 +143,7 @@ export function PaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose: ()
           }}
         />
         <MutationError error={pay.error} />
+        {update.error && <ErrorNote message={correctionError(update.error)} />}
         <button type="submit" hidden />
       </form>
     </Dialog>

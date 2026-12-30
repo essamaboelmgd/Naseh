@@ -14,6 +14,7 @@ import { parsePounds } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import type { RecordRequest } from './record-context';
 import {
+  hasFixedMoney,
   initialState,
   toCreateBody,
   toUpdateBody,
@@ -27,13 +28,16 @@ export type SetField = <K extends keyof FormState>(key: K, value: FormState[K]) 
 /** The dialog's fields, what they are checked against and how they are saved. */
 export function useTransactionForm(request: RecordRequest, onDone: () => void) {
   const { t } = useTranslation();
-  const accounts = useAccounts();
   const categories = useCategories();
   const me = useMe();
   const navigate = useNavigate();
   const online = useOnline();
   const { editing } = request;
-  const list = accounts.data?.accounts ?? [];
+  const accounts = useAccounts(Boolean(editing));
+  const recorded = [editing?.account.id, editing?.toAccount?.id];
+  const list = (accounts.data?.accounts ?? []).filter(
+    (account) => !account.archived || recorded.includes(account.id),
+  );
   const firstAccount =
     request.accountId ?? list.find((account) => account.id !== request.toAccountId)?.id ?? '';
 
@@ -129,6 +133,7 @@ export function useTransactionForm(request: RecordRequest, onDone: () => void) {
     needsToAmount,
     amount: parsePounds(state.amount),
     wordsOnly: editing?.type === 'REFUND' || editing?.type === 'ADJUSTMENT',
+    moneyFixed: hasFixedMoney(editing),
     saving: editing ? update : create,
     draft,
     saveDraft,

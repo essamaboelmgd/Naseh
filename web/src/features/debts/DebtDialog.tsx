@@ -19,6 +19,7 @@ import {
   type DebtFormErrors,
   type DebtFormState,
 } from './debt-form';
+import { GroupPicker } from './GroupPicker';
 import { DIRECTION_HINT, DIRECTION_LABEL, type DebtDirection } from './debt-labels';
 import { useCreateDebt, useCreatePerson, useDebtGroups, usePeople, useUpdateDebt } from './hooks';
 
@@ -177,21 +178,11 @@ export function DebtDialog({ debt, preset, onClose }: DebtDialogProps) {
               set('dueDate', value);
             }}
           />
-          <Input
-            label={tr('المجموعة')}
-            placeholder={tr('اختياري، مثلاً: الشغل')}
-            list="debt-groups"
+          <GroupPicker
+            groups={(groups.data?.groups ?? []).map((group) => group.name)}
             value={state.groupName}
-            maxLength={40}
-            onChange={(event) => {
-              set('groupName', event.target.value);
-            }}
+            onChange={(group) => set('groupName', group)}
           />
-          <datalist id="debt-groups">
-            {(groups.data?.groups ?? []).map((group) => (
-              <option key={group.name} value={group.name} />
-            ))}
-          </datalist>
         </div>
         <Input
           label={tr('ملاحظة')}

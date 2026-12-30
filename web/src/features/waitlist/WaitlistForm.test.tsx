@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { choose } from '@/test/choose';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { captureCampaign, resetCampaignMemory } from '@/features/marketing/campaign';
 import * as api from '@/lib/api/client';
@@ -35,7 +36,7 @@ const fillAll = () => {
   fill('الاسم', ' منى ');
   fill('رقم الموبايل', '01012345678');
   fill('الإيميل', 'mona@example.com');
-  fill('المحافظة', 'giza');
+  choose(screen.getByLabelText('المحافظة'), 'الجيزة');
 };
 
 beforeEach(() => {
@@ -70,9 +71,8 @@ describe('waitlist form', () => {
 
   it('offers the 27 governorates only', () => {
     show();
-    expect(
-      screen.getByLabelText('المحافظة').querySelectorAll('option:not([value=""])'),
-    ).toHaveLength(27);
+    fireEvent.click(screen.getByLabelText('المحافظة'));
+    expect(screen.getAllByRole('option')).toHaveLength(27);
   });
 
   it('sends the details with the campaign and welcomes a founding member', async () => {

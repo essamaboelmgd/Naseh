@@ -92,6 +92,16 @@ const REASONS: Record<string, () => string> = {
       'العملية دي تابعة لدين. عدّلها أو امسحها من صفحة الدين.',
       'This transaction belongs to a debt. Edit or delete it from the debt page.',
     ),
+  MANAGED_BY_SPLIT: () =>
+    say(
+      'المصروف ده تبع فاتورة متقسمة. امسح القسمة الأول لو عايز تغيّر المبلغ أو الحساب.',
+      'This expense is part of a split bill. Delete the split first to change its amount or account.',
+    ),
+  MANAGED_BY_RECURRING: () =>
+    say(
+      'العملية دي دفع التزام. الغي الدفع من صفحة الالتزامات.',
+      'This is a bill payment. Undo the payment from the bills page.',
+    ),
   ONE_ME_REQUIRED: () =>
     say('لازم تكون إنت واحد من المشتركين.', 'You must be one of the participants.'),
   DUPLICATE_KEY: () => say('فيه مشترك مكرر.', 'A participant is listed more than once.'),

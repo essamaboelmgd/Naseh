@@ -5,8 +5,12 @@ import { DayField } from '@/components/ui/DayField';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Select } from '@/components/ui/Field';
 import { useAccounts } from '@/features/finance/hooks';
+import { withRecordedAccount } from '@/features/finance/recorded-account';
 import { MutationError } from '@/features/finance/MutationError';
-import type { Goal } from '@/lib/api/client';
+import type { Goal, GoalContribution, UpdateGoalContribution } from '@/lib/api/client';
+import { toDateKey } from '@/lib/date-key';
+import { ErrorNote } from '@/components/ui/Alert';
+import { correctionError } from '@/features/finance/correction-error';
 import { toPoundsText } from '@/lib/format';
 import { say } from '@/lib/i18n/ui-text';
 import {
@@ -15,7 +19,7 @@ import {
   validateContribution,
   type ContributionFormState,
 } from './goal-form';
-import { useAddContribution } from './hooks';
+import { useAddContribution, useUpdateContribution } from './hooks';
 
 export type ContributionType = 'DEPOSIT' | 'WITHDRAWAL';
 
@@ -23,17 +27,26 @@ interface Props {
   goal: Goal;
   type: ContributionType;
   onClose: () => void;
+  contribution?: GoalContribution;
 }
 
-export function ContributionDialog({ goal, type, onClose }: Props) {
+export function ContributionDialog({ goal, type, onClose, contribution }: Props) {
   const { t: tr } = useTranslation();
   const accounts = useAccounts();
   const add = useAddContribution();
+  const update = useUpdateContribution();
   const deposit = type === 'DEPOSIT';
   const [state, setState] = useState<ContributionFormState>(() =>
-    initialContribution(
-      deposit && goal.monthlyContribution > 0 ? toPoundsText(goal.monthlyContribution) : '',
-    ),
+    contribution
+      ? {
+          amount: toPoundsText(contribution.amount),
+          accountId: contribution.account?.id ?? '',
+          note: contribution.note ?? '',
+          day: toDateKey(new Date(contribution.occurredAt)),
+        }
+      : initialContribution(
+          deposit && goal.monthlyContribution > 0 ? toPoundsText(goal.monthlyContribution) : '',
+        ),
   );
   const [error, setError] = useState<string | undefined>();
 
@@ -43,18 +56,31 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
   };
 
   const submit = () => {
+    if (add.isPending || update.isPending) return;
     const found = validateContribution(state);
     setError(found);
     if (found) return;
-    add.mutate({ id: goal.id, body: toContributionBody(type, state) }, { onSuccess: onClose });
+    if (contribution) {
+      const body: UpdateGoalContribution = {};
+      const amount = toContributionBody(type, state).amount;
+      if (amount !== contribution.amount) body.amount = amount;
+      if ((state.accountId || null) !== (contribution.account?.id ?? null))
+        body.accountId = state.accountId || null;
+      if ((state.note.trim() || null) !== contribution.note) body.note = state.note.trim() || null;
+      if (state.day !== toDateKey(new Date(contribution.occurredAt)))
+        body.occurredAt = new Date(`${state.day}T12:00:00`).toISOString();
+      if (Object.keys(body).length === 0) {
+        onClose();
+        return;
+      }
+      update.mutate({ id: goal.id, contributionId: contribution.id, body }, { onSuccess: onClose });
+    } else
+      add.mutate({ id: goal.id, body: toContributionBody(type, state) }, { onSuccess: onClose });
   };
 
   const options = [
     { value: '', label: tr('من غير حساب') },
-    ...(accounts.data?.accounts ?? []).map((account) => ({
-      value: account.id,
-      label: account.name,
-    })),
+    ...withRecordedAccount(accounts.data?.accounts ?? [], contribution?.account),
   ];
 
   return (
@@ -62,17 +88,19 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
       open
       onClose={onClose}
       title={
-        deposit
-          ? say(`ضيف فلوس لـ ${goal.name}`, `Add money to ${goal.name}`)
-          : say(`اسحب من ${goal.name}`, `Withdraw from ${goal.name}`)
+        contribution
+          ? tr('تعديل الحركة')
+          : deposit
+            ? say(`ضيف فلوس لـ ${goal.name}`, `Add money to ${goal.name}`)
+            : say(`اسحب من ${goal.name}`, `Withdraw from ${goal.name}`)
       }
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {tr('إلغاء')}
           </Button>
-          <Button loading={add.isPending} onClick={submit}>
-            {deposit ? tr('ضيف') : tr('اسحب')}
+          <Button loading={add.isPending || update.isPending} onClick={submit}>
+            {contribution ? tr('احفظ التعديل') : deposit ? tr('ضيف') : tr('اسحب')}
           </Button>
         </>
       }
@@ -120,7 +148,8 @@ export function ContributionDialog({ goal, type, onClose }: Props) {
             set('note', event.target.value);
           }}
         />
-        <MutationError error={add.error} />
+        <MutationError error={add.error} explain={correctionError} />
+        {update.error && <ErrorNote message={correctionError(update.error)} />}
         <button type="submit" hidden />
       </form>
     </Dialog>

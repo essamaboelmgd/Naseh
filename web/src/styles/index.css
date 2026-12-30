@@ -80,17 +80,16 @@ html[data-theme='dark'] .bg-brand-500.text-white:hover {
   color: #10251c;
 }
 
-html[data-theme='dark'] [data-field] > div {
+html[data-theme='dark'] [data-field] > :is(div, button) {
   background-color: #253036 !important;
   color: #f0f4f2;
 }
 
-html[data-theme='dark'] [data-field] > div:focus-within {
+html[data-theme='dark'] [data-field] > :is(div:focus-within, button[aria-expanded='true']) {
   background-color: #192125 !important;
 }
 
-html[data-theme='dark'] [data-field] input,
-html[data-theme='dark'] [data-field] select {
+html[data-theme='dark'] [data-field] input {
   color: #f0f4f2 !important;
 }
 
@@ -160,10 +159,16 @@ html[data-theme='dark'] button:disabled {
     color: var(--color-ink-600);
   }
 
-  .sheet-list [data-field] > div {
+  .sheet-list [data-field] > :is(div, button) {
     flex: 1;
     min-width: 0;
     height: 46px;
     background: transparent;
+  }
+
+  .sheet-list
+    [data-field]
+    > :is(div, button):not(:focus-within, [aria-expanded='true'], .border-danger-500) {
+    border-color: transparent;
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { initialState, toCreateBody, validate } from './transaction-form';
+import type { Transaction } from '@/lib/api/client';
+import { initialState, toCreateBody, toUpdateBody, validate } from './transaction-form';
 
 const now = new Date('2026-12-14T10:00:00Z');
 
@@ -37,5 +38,26 @@ describe('transaction form', () => {
     const body = toCreateBody({ ...base, toAccountId: 'a2', toAmount: '10', fee: '0.5' }, true);
     expect(body).toMatchObject({ toAccountId: 'a2', amount: 50_000, toAmount: 1_000, fee: 50 });
     expect(body).not.toHaveProperty('categoryId');
+  });
+
+  it('leaves the amount and account out when a split bill fixes them', () => {
+    const expense = {
+      type: 'EXPENSE',
+      amount: 90_00,
+      account: { id: 'a1' },
+      category: { id: 'c1' },
+      title: 'عشا',
+      occurredAt: now.toISOString(),
+      managedBy: 'SPLIT',
+    } as unknown as Transaction;
+    const state = { ...initialState('EXPENSE', 'a1', expense, now), title: 'غدا' };
+    const body = toUpdateBody(state, false, expense);
+    expect(body).toMatchObject({ title: 'غدا', categoryId: 'c1' });
+    expect(body).not.toHaveProperty('amount');
+    expect(body).not.toHaveProperty('accountId');
+    expect(toUpdateBody(state, false, { ...expense, managedBy: 'RECURRING' })).toMatchObject({
+      amount: 90_00,
+      accountId: 'a1',
+    });
   });
 });

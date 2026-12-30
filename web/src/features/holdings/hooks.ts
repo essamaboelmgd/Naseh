@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { FINANCE, useFinanceMutation } from '@/features/finance/hooks';
 import {
   deleteHoldingsById,
+  deleteHoldingsByIdTradesByTradeId,
   deletePriceAlertsById,
   getGold,
   getHoldings,
@@ -11,6 +12,7 @@ import {
   getPrices,
   getPricesHistory,
   patchHoldingsById,
+  patchHoldingsByIdTradesByTradeId,
   patchPriceAlertsById,
   postHoldings,
   postHoldingsByIdBuy,
@@ -21,6 +23,7 @@ import {
   type CreatePriceAlert,
   type GetNetWorthData,
   type HoldingTradeInput,
+  type UpdateHoldingTrade,
   type UpdateHolding,
   type UpdatePriceAlert,
 } from '@/lib/api/client';
@@ -85,6 +88,17 @@ export const useTrade = (type: 'BUY' | 'SELL') =>
         ? postHoldingsByIdBuy({ path: { id }, body })
         : postHoldingsByIdSell({ path: { id }, body }),
     ),
+  );
+
+export const useUpdateTrade = () =>
+  useFinanceMutation(
+    ({ id, tradeId, body }: { id: string; tradeId: string; body: UpdateHoldingTrade }) =>
+      unwrap(patchHoldingsByIdTradesByTradeId({ path: { id, tradeId }, body })),
+  );
+
+export const useDeleteTrade = () =>
+  useFinanceMutation(({ id, tradeId }: { id: string; tradeId: string }) =>
+    unwrap(deleteHoldingsByIdTradesByTradeId({ path: { id, tradeId } })),
   );
 
 export const useCreateAlert = () =>

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Account } from '@/lib/api/client';
 import { setBalancesHidden } from '@/features/settings/preferences';
+import { choose } from '@/test/choose';
 import { LinkedAccountSelect } from './LinkedAccountSelect';
 
 const accounts = [{ id: 'bank', name: 'Bank', balance: 123400, currency: 'EGP' }] as Account[];
@@ -25,14 +26,14 @@ describe('linked account selection', () => {
       />,
     );
     const select = screen.getByRole('combobox');
+    fireEvent.click(select);
     expect(screen.queryByText(/Unavailable/)).not.toBeInTheDocument();
-    expect(screen.getByText('InstaPay · Bank')).toBeInTheDocument();
-    expect(screen.getAllByText(/1,234/)).toHaveLength(1);
-    fireEvent.change(select, { target: { value: 'method:insta' } });
+    expect(screen.getAllByRole('option', { name: /1,234/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('option', { name: 'InstaPay · Bank' }));
     expect(change).toHaveBeenLastCalledWith('bank');
-    expect(select).toHaveValue('method:insta');
-    fireEvent.change(select, { target: { value: 'bank' } });
-    expect(select).toHaveValue('bank');
+    expect(select).toHaveTextContent('InstaPay · Bank');
+    choose(select, /^Bank/);
+    expect(select).toHaveTextContent('1,234');
   });
 
   it('respects hidden balances', () => {

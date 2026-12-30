@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalOverflow, snapshot, uniquePhone } from './helpers';
+import { choose, expectNoHorizontalOverflow, snapshot, uniquePhone } from './helpers';
 
 test('public landing fits the viewport and opens its sections', async ({ page }) => {
   await page.goto('/welcome');
@@ -54,7 +54,7 @@ test('joining the waitlist from an ad, then joining again', async ({ page }, inf
     await page.getByLabel('الاسم').fill(`منى ${info.project.name}`);
     await page.getByLabel('رقم الموبايل').fill(phone);
     await page.getByLabel('الإيميل').fill(`m${phone}@example.com`);
-    await page.getByLabel('المحافظة').selectOption('giza');
+    await choose(page.getByLabel('المحافظة'), 'giza');
   };
   await page.goto('/waitlist');
   await page.getByRole('button', { name: 'احجز مكاني' }).click();
