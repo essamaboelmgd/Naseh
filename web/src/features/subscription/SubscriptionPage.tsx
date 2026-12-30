@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getBillingOrders, messageFor, unwrap, type Plan } from '@/lib/api/client';
-import { useMe } from '@/features/auth/session-hooks';
+import { meQueryKey, useMe } from '@/features/auth/session-hooks';
 import { Button } from '@/components/ui/Button';
 import { ErrorNote } from '@/components/ui/Alert';
 import { PageSpinner } from '@/components/ui/Spinner';
@@ -14,15 +14,26 @@ import { GiftCode } from './GiftCode';
 import { OrderRow } from './Orders';
 import { PlanOffer } from './PlanOffer';
 
+const PENDING_REFRESH_MS = 30_000;
+
 export function SubscriptionPage() {
   const { t: tr } = useTranslation();
+  const client = useQueryClient();
   const me = useMe();
   const plans = usePlans();
   const startTrial = useStartTrial();
   const orders = useQuery({
     queryKey: ['billing', 'orders'],
     queryFn: () => unwrap(getBillingOrders()),
+    refetchInterval: (query) =>
+      query.state.data?.orders.some((order) => order.status === 'PENDING')
+        ? PENDING_REFRESH_MS
+        : false,
   });
+  const approvedId = orders.data?.orders.find((order) => order.status === 'APPROVED')?.id;
+  useEffect(() => {
+    if (approvedId) void client.invalidateQueries({ queryKey: meQueryKey });
+  }, [approvedId, client]);
   const [buy, setBuy] = useState<Plan | null>(null);
   const [notice, setNotice] = useState('');
   if (me.isPending || plans.isPending || orders.isPending) return <PageSpinner />;

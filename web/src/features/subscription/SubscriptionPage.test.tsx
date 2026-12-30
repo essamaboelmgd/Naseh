@@ -158,6 +158,17 @@ it('stops highlighting a rejection once a newer request was approved', async () 
   expect(reason.closest('details')).not.toBeNull();
   expect(screen.queryByRole('button', { name: 'ابعت طلب تاني' })).not.toBeInTheDocument();
 });
+it('asks for the current plan again once a request was approved', async () => {
+  vi.mocked(getBillingOrders).mockResolvedValue(ok({ orders: [request] }) as never);
+  const client = mount(<SubscriptionPage />);
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  await screen.findByRole('heading', { name: /مستني المراجعة/ });
+  expect(invalidate).not.toHaveBeenCalled();
+  act(() => {
+    client.setQueryData(['billing', 'orders'], { orders: [{ ...request, status: 'APPROVED' }] });
+  });
+  await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['me'] }));
+});
 it('locks the gift field until redemption completes and refreshes subscription', async () => {
   let finish: (() => void) | undefined;
   vi.mocked(postBillingRedeem).mockImplementation(
