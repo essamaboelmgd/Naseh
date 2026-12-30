@@ -21,12 +21,9 @@ String captureMoney(int? amount, String currency) => amount == null
     ? tr('المبلغ غير محدد', 'Amount not set')
     : formatMoney(amount, currency: currency);
 
-String _signedMoney(CaptureDraft draft) => switch (draft.amount) {
-  null => captureMoney(null, draft.currency),
-  final amount =>
-    '${formatSigned(draft.income ? amount : -amount)} '
-        '${currencyLabel(draft.currency)}',
-};
+String _signedMoney(CaptureDraft draft) =>
+    '${formatSigned(draft.income ? draft.amount : -draft.amount)} '
+    '${currencyLabel(draft.currency)}';
 
 /// A bank statement only gives the day, so its drafts show no time.
 String _draftMoment(CaptureDraft draft, String day) => formatPattern(
