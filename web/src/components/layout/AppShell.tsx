@@ -25,7 +25,7 @@ import { cn } from '@/lib/cn';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { usePrivatePage } from '@/features/marketing/use-page-meta';
-import { WelcomeTour } from '@/features/home/WelcomeTour';
+import { useStartTour } from '@/features/tour/tour-context';
 import { AccountCard } from './AccountCard';
 import { isActive, type NavMatch } from './nav-match';
 
@@ -79,7 +79,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
   const navigationType = useNavigationType();
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(storageKey) === 'true');
   const [drawerKey, setDrawerKey] = useState<string | null>(null);
-  const [tour, setTour] = useState(false);
+  const startTour = useStartTour();
   const drawerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const path = location.pathname;
@@ -220,9 +220,10 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
                   type="button"
                   aria-label={t('جولة ناصح')}
                   title={compact ? t('جولة ناصح') : undefined}
+                  data-tour-return={mobile ? undefined : 'sidebar'}
                   onClick={() => {
                     setDrawer(false);
-                    setTour(true);
+                    startTour(mobile ? 'menu' : 'sidebar');
                   }}
                   className={cn(
                     rowClass,
@@ -266,6 +267,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
             <button
               ref={menuRef}
               type="button"
+              data-tour-return="menu"
               className={cn(circle, 'md:hidden')}
               aria-label={t('القائمة')}
               aria-expanded={drawer}
@@ -297,6 +299,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
             {onRecord && (
               <button
                 type="button"
+                data-tour="record"
                 onClick={onRecord}
                 className="hidden min-h-11 items-center gap-2 rounded-sm bg-ink-900 px-4 text-body-strong text-white md:flex"
               >
@@ -330,6 +333,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
         </div>
       )}
       <nav
+        data-tour-bar
         aria-label={t('القائمة')}
         className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 mx-auto flex h-[68px] max-w-[420px] items-center rounded-pill border border-line-default bg-bg-surface px-2 shadow-float md:hidden print:hidden"
       >
@@ -340,6 +344,7 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
           <div className="flex flex-1 justify-center">
             <button
               type="button"
+              data-tour="record"
               aria-label={t('سجّل عملية')}
               onClick={onRecord}
               className="grid size-[50px] place-items-center rounded-full bg-ink-900 text-white"
@@ -352,7 +357,6 @@ export function AppShell({ nav, bottomNav, onRecord, adminLink, badge }: AppShel
           <BottomLink key={item.to} item={item} path={path} />
         ))}
       </nav>
-      <WelcomeTour open={tour} onClose={() => setTour(false)} />
     </div>
   );
 }

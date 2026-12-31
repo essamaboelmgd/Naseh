@@ -577,7 +577,11 @@ export function AssistantPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={prepare} className="flex items-end gap-2 rounded-md bg-bg-soft p-2">
+            <form
+              data-tour="assistant"
+              onSubmit={prepare}
+              className="flex items-end gap-2 rounded-md bg-bg-soft p-2"
+            >
               <textarea
                 ref={inputRef}
                 aria-label={tr('سؤالك لناصح')}

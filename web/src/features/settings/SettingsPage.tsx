@@ -156,6 +156,7 @@ function SectionNav({ copy }: { copy: Copy }) {
     'flex min-h-11 items-center gap-2.5 rounded-sm px-3 text-body text-ink-600 hover:bg-bg-soft';
   return (
     <nav
+      data-tour="settings"
       aria-label={copy.title}
       className="order-0 flex flex-wrap gap-1 rounded-md border border-line-default bg-bg-surface p-3 lg:order-2 lg:w-[260px] lg:shrink-0 lg:flex-col"
     >
@@ -224,6 +225,10 @@ function ProfileForm({
     event.preventDefault();
     save.mutate();
   };
+  const unsaved =
+    name.trim() !== (user.name ?? '') ||
+    currency !== user.currency ||
+    salaryDay !== (user.salaryDay ? String(user.salaryDay) : '');
   const memberSince = new Intl.DateTimeFormat(
     copy.title === 'Settings' ? 'en-GB' : 'ar-EG-u-nu-latn',
     {
@@ -241,7 +246,7 @@ function ProfileForm({
   };
   return (
     <Card id="account" className="scroll-mt-6 p-6">
-      <form onSubmit={submit} className="flex flex-col gap-5">
+      <form onSubmit={submit} data-unsaved={unsaved || undefined} className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
           <span
             aria-hidden

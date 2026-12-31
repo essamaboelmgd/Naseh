@@ -1,13 +1,48 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { currencyLabel } from '@/features/finance/labels';
+import { MutationError } from '@/features/finance/MutationError';
 import type { HoldingDetail } from '@/lib/api/client';
 import { formatAmount, formatDate } from '@/lib/format';
 import { say } from '@/lib/i18n/ui-text';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { DistributionDialog, type DistributionTask } from './DistributionDialog';
+import { useUndoRedemption } from './yield-hooks';
+
+function Redemption({ holdingId, amount }: { holdingId: string; amount: number }) {
+  const { t: tr } = useTranslation();
+  const undo = useUndoRedemption(holdingId);
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-caption text-ink-600">
+        {say(
+          `اتسترد أصل الشهادة: ${formatAmount(amount)} ج.م`,
+          `Principal redeemed: ${formatAmount(amount)} EGP`,
+        )}
+      </p>
+      {confirming && (
+        <p role="status" className="text-caption text-ink-600">
+          {tr('الشهادة هترجع مفتوحة، ولو الفلوس دخلت حساب هتخرج منه.')}
+        </p>
+      )}
+      <MutationError error={undo.error} />
+      <Button
+        variant="secondary"
+        icon={<Undo2 />}
+        loading={undo.isPending}
+        onClick={() => {
+          if (confirming) undo.mutate();
+          else setConfirming(true);
+        }}
+      >
+        {confirming ? tr('أكيد، ارجع في الاسترداد') : tr('ارجع في الاسترداد')}
+      </Button>
+    </div>
+  );
+}
 
 export function HoldingYields({ detail }: { detail: HoldingDetail }) {
   const { t: tr } = useTranslation();
@@ -20,12 +55,7 @@ export function HoldingYields({ detail }: { detail: HoldingDetail }) {
     <Card className="flex flex-col gap-3 p-5">
       <CardHeader title={tr('العوائد المسجلة')} />
       {holding.redemption && (
-        <p className="text-caption text-ink-600">
-          {say(
-            `اتسترد أصل الشهادة: ${formatAmount(holding.redemption.amount)} ج.م`,
-            `Principal redeemed: ${formatAmount(holding.redemption.amount)} EGP`,
-          )}
-        </p>
+        <Redemption holdingId={holding.id} amount={holding.redemption.amount} />
       )}
       {(!holding.closed || holding.redemption) && (
         <Button variant="secondary" onClick={() => setTask({ action: 'record' })}>

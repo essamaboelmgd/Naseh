@@ -60,7 +60,7 @@ export function DebtsPage() {
     <>
       <div>
         <PageHeader
-          title={tr('الديون والناس')}
+          title={tr('الديون والسلف')}
           description={tr('سلف، جمعيات، وحسابات مع صحابك')}
           deskDescription
           className="max-lg:mb-3.5"
@@ -71,7 +71,7 @@ export function DebtsPage() {
                   <Users className="size-[18px]" aria-hidden />
                   {tr('قسّم فاتورة')}
                 </Link>
-                <Button icon={<Plus />} onClick={add}>
+                <Button data-tour="debts" icon={<Plus />} onClick={add}>
                   {tr('سلفة أو دين جديد')}
                 </Button>
               </>
@@ -93,6 +93,7 @@ export function DebtsPage() {
             </button>
             <button
               type="button"
+              data-tour="debts"
               aria-label={tr('دين جديد')}
               onClick={add}
               className="grid size-10 place-items-center rounded-full bg-ink-900 text-white"

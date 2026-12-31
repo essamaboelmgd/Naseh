@@ -68,7 +68,7 @@ export function HabitsPage() {
         deskDescription
         className="mb-0!"
         action={
-          <Button icon={<Plus />} onClick={() => setEditing({})}>
+          <Button data-tour="habits" icon={<Plus />} onClick={() => setEditing({})}>
             {tr('عادة جديدة')}
           </Button>
         }

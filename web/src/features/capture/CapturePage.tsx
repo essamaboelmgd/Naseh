@@ -262,7 +262,7 @@ export function CapturePage() {
           </Button>
         }
       />
-      <nav aria-label={tr('أقسام التسجيل')} className="flex flex-wrap gap-1">
+      <nav data-tour="capture" aria-label={tr('أقسام التسجيل')} className="flex flex-wrap gap-1">
         {TABS.map(({ id, label }) => (
           <button
             key={id}

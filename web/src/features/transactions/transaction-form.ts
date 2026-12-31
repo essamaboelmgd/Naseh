@@ -104,7 +104,7 @@ export function toCreateBody(state: FormState, needsToAmount: boolean): CreateTr
 /** A split bill fixes the amount and account of its expense. */
 export const hasFixedMoney = (editing: Transaction | undefined) => editing?.managedBy === 'SPLIT';
 
-/** Refunds and balance adjustments keep their money fields; only the words and date change. */
+/** A refund follows its expense: its amount can be corrected, its account and category cannot. */
 export function toUpdateBody(
   state: FormState,
   needsToAmount: boolean,
@@ -115,7 +115,8 @@ export function toUpdateBody(
     note: text(state.note),
     occurredAt: new Date(state.occurredAt).toISOString(),
   };
-  if (editing.type === 'REFUND' || editing.type === 'ADJUSTMENT') return words;
+  if (editing.type === 'ADJUSTMENT') return words;
+  if (editing.type === 'REFUND') return { ...words, amount: parsePounds(state.amount) ?? 0 };
   const created: Partial<CreateTransaction> = toCreateBody(state, needsToAmount);
   delete created.type;
   if (hasFixedMoney(editing)) {

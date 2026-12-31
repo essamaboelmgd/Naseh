@@ -48,7 +48,7 @@ export function BudgetsPage() {
           className="max-lg:mb-0"
           action={
             desktop && (
-              <Button icon={<Plus />} onClick={add}>
+              <Button data-tour="budgets" icon={<Plus />} onClick={add}>
                 {tr('ميزانية جديدة')}
               </Button>
             )
@@ -57,6 +57,7 @@ export function BudgetsPage() {
         {!desktop && (
           <button
             type="button"
+            data-tour="budgets"
             aria-label={tr('ميزانية جديدة')}
             onClick={add}
             className="ms-auto mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"

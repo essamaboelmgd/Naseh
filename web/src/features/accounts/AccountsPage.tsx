@@ -56,7 +56,7 @@ export function AccountsPage() {
                     {tr('تحويل بين حساباتك')}
                   </Button>
                 )}
-                <Button icon={<Plus />} onClick={add}>
+                <Button data-tour="accounts" icon={<Plus />} onClick={add}>
                   {tr('حساب جديد')}
                 </Button>
               </>
@@ -66,6 +66,7 @@ export function AccountsPage() {
         {!desktop && (
           <button
             type="button"
+            data-tour="accounts"
             aria-label={tr('حساب جديد')}
             onClick={add}
             className="ms-auto mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"

@@ -55,7 +55,10 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
       aria-label={title}
       className="flex min-w-0 flex-col items-center gap-[18px] rounded-lg bg-hero px-5 pt-6 pb-8 text-white lg:items-start lg:gap-3.5 lg:p-7"
     >
-      <div className="flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        data-tour="summary"
+        className="flex w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {TABS.map((tab) => (
           <button
             key={tab.view}
@@ -76,7 +79,7 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
         ))}
       </div>
 
-      <div className="flex flex-col items-center gap-1.5 lg:items-start">
+      <div data-tour="safe-to-spend" className="flex flex-col items-center gap-1.5 lg:items-start">
         <p className="text-body-strong text-white/85">{title}</p>
         <p className="tabular flex items-baseline gap-2.5 font-bold">
           <span dir="ltr" className="text-[48px] leading-[1.1] tracking-[-0.02em] lg:text-[64px]">

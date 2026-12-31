@@ -1,5 +1,6 @@
 import { useFinanceMutation } from '@/features/finance/hooks';
 import {
+  deleteHoldingsByIdRedemption,
   postHoldingsByIdRedeem,
   postHoldingsByIdYields,
   postHoldingsByIdYieldsByYieldIdCorrect,
@@ -40,6 +41,9 @@ function send(id: string, write: DistributionWrite) {
       return postHoldingsByIdRedeem({ path: { id }, body: write.body });
   }
 }
+
+export const useUndoRedemption = (holdingId: string) =>
+  useFinanceMutation(() => unwrap(deleteHoldingsByIdRedemption({ path: { id: holdingId } })));
 
 export const useDistribution = (holdingId: string) =>
   useFinanceMutation((write: DistributionWrite) => unwrap(send(holdingId, write)));

@@ -23,7 +23,6 @@ import { holdingSubtitle, quantityLabel } from '@/features/holdings/holding-labe
 import { useGold, useUpdateAlert } from '@/features/holdings/hooks';
 import { messageFor, type GoldOverview, type Holding } from '@/lib/api/client';
 import { formatAmount, formatQuantity, formatSignedBp } from '@/lib/format';
-import { PriceSource } from '@/features/holdings/PriceSource';
 
 const GOLD_GRADIENT = 'linear-gradient(160deg, #FFD97A 0%, #F5B83D 100%)';
 
@@ -33,6 +32,7 @@ function GoldHero({ gold }: { gold: GoldOverview }) {
   const { t: tr } = useTranslation();
   return (
     <section
+      data-tour="gold"
       aria-label={tr('قيمة دهبك')}
       className="flex flex-col gap-3 rounded-lg p-6 text-[#111827] lg:p-7"
       style={{ backgroundImage: GOLD_GRADIENT }}
@@ -145,7 +145,6 @@ function PricesCard({ gold }: { gold: GoldOverview }) {
           dayChange={gold.pound.dayChange}
         />
       </ul>
-      <PriceSource of="gold" />
     </Card>
   );
 }

@@ -31,6 +31,7 @@ export function HealthCard({ health }: { health: HealthScore }) {
 
   return (
     <section
+      data-tour="plan"
       aria-label={tr('صحتك المالية')}
       className="flex min-w-0 flex-col rounded-lg bg-ink-900 p-6 text-white max-lg:gap-4 lg:items-center lg:justify-end lg:px-8 lg:pb-8"
     >

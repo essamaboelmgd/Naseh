@@ -4,6 +4,7 @@ import { englishPart2 } from './english-part2';
 import { englishBilling } from './english-billing';
 import { englishAdmin } from './english-admin';
 import { englishHabits } from './english-habits';
+import { englishTour } from './english-tour';
 import { englishManage } from './english-manage';
 import { englishCleanup } from './english-cleanup';
 import { englishCorrections } from './english-corrections';
@@ -194,8 +195,6 @@ const copy = `
 عائد ثابت|Fixed yield
 جرام|grams
 آخر تحديث|Last updated
-سعر الدولار من|Dollar rate by
-السعر من|Price by
 قديم|Outdated
 عيار|Karat
 معاك|You have
@@ -384,8 +383,6 @@ const copy = `
 الجهة (اختياري)|Institution (optional)
 بيانات الدخول غير صحيحة أو الجلسة انتهت.|Your sign-in details are invalid or your session has expired.
 المسودات|Drafts
-لو مش متصل، تقدر تحفظ مسودة عملية على الجهاز وتراجعها قبل إرسالها.|When offline, you can save a transaction draft on this device and review it before sending.
-فعّل إشعارات الجهاز من الإعدادات لو حابب تستقبل التذكيرات.|Enable device notifications in Settings to receive reminders.
 مفيش اتصال. اتأكد من النت وجرّب تاني.|No connection. Check your internet connection and try again.
 الكود غلط.|Invalid code.
 الكود خلص وقته. اطلب كود جديد.|The code expired. Request a new one.
@@ -412,10 +409,6 @@ const copy = `
 جولة ناصح|Naseh tour
 تخطي|Skip
 تم|Done
-هنا هتشوف ملخص الدخل والصرف وتقدر تعرف المتاح للصرف.|See your income, spending and safe-to-spend amount here.
-ضيف حساباتك من صفحة الحسابات وراجع أرصدتها.|Add accounts from the Accounts page and review their balances.
-استخدم زر التسجيل لإضافة دخل أو مصروف أو تحويل ومراجعته قبل الحفظ.|Use the record button to add income, spending or a transfer and review it before saving.
-تابع الميزانيات والأهداف والمدفوعات من صفحات الخطة.|Follow budgets, goals and payments in the Plan pages.
 الدخول بكلمة المرور|Sign in with a password
 الدخول بالإيميل|Sign in with email
 الإيميل أو رقم الموبايل|Email or phone number
@@ -1060,7 +1053,6 @@ const copy = `
 يوم السداد|Payment day
 أقساط على البطاقة|Card installments
 الديون|Debts
-الديون والناس|Debts and people
 دين جديد|New debt
 سلفة أو دين جديد|New loan or debt
 ليك عند الناس|Owed to you
@@ -1372,6 +1364,7 @@ export const english: Readonly<Record<string, string>> = Object.fromEntries(
     englishBilling,
     englishAdmin,
     englishHabits,
+    englishTour,
     englishManage,
     englishCleanup,
     englishCorrections,

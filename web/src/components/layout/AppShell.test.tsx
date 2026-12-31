@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_BOTTOM_NAV, APP_NAV } from '@/app/nav';
+import { TourProvider } from '@/features/tour/TourProvider';
 import { AppShell } from './AppShell';
 
 const signOut = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -18,20 +19,22 @@ vi.mock('@/features/notifications/NotificationBell', () => ({
 function show(path = '/budgets', adminLink?: boolean) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route
-          element={
-            <AppShell
-              nav={APP_NAV}
-              bottomNav={APP_BOTTOM_NAV}
-              onRecord={vi.fn()}
-              {...(adminLink === undefined ? {} : { adminLink })}
-            />
-          }
-        >
-          <Route path="*" element={<p>Page</p>} />
-        </Route>
-      </Routes>
+      <TourProvider>
+        <Routes>
+          <Route
+            element={
+              <AppShell
+                nav={APP_NAV}
+                bottomNav={APP_BOTTOM_NAV}
+                onRecord={vi.fn()}
+                {...(adminLink === undefined ? {} : { adminLink })}
+              />
+            }
+          >
+            <Route path="*" element={<p>Page</p>} />
+          </Route>
+        </Routes>
+      </TourProvider>
     </MemoryRouter>,
   );
 }
@@ -77,7 +80,7 @@ describe('AppShell sidebar', () => {
     ] as const)
       expect(screen.getAllByRole('link', { name })[0]).toHaveAttribute('href', href);
     fireEvent.click(screen.getAllByRole('button', { name: 'جولة ناصح' })[0] as HTMLElement);
-    expect(screen.getByRole('dialog', { name: 'جولة ناصح' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'أهلاً بيك في ناصح' })).toBeInTheDocument();
   });
 
   it('hides the admin link from everyone else', () => {

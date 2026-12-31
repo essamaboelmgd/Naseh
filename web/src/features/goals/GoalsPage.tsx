@@ -61,7 +61,9 @@ export function GoalsPage() {
           action={
             desktop && (
               <>
-                <Button onClick={add}>{tr('هدف جديد')}</Button>
+                <Button data-tour="goals" onClick={add}>
+                  {tr('هدف جديد')}
+                </Button>
                 {nearest && (
                   <Button
                     variant="secondary"
@@ -80,6 +82,7 @@ export function GoalsPage() {
         {!desktop && (
           <button
             type="button"
+            data-tour="goals"
             aria-label={tr('هدف جديد')}
             onClick={add}
             className="ms-auto mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"

@@ -99,7 +99,7 @@ export function DistributionDialog({
         )}
         {redeeming && (
           <p className="text-body text-ink-600">
-            {tr('الشهادة هتتقفل بالاسترداد، ومفيش طريقة من هنا لإلغائه.')}
+            {tr('الشهادة هتتقفل بالاسترداد. لو سجلته غلط، تقدر ترجع فيه من صفحة الشهادة.')}
           </p>
         )}
         {!voiding && (

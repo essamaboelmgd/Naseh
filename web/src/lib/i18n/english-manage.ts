@@ -16,7 +16,10 @@ export const englishManage = `
 تعديل اسم الفاتورة|Rename bill
 اسم الفاتورة|Bill name
 هيتلغي العائد ده، ولو كان داخل حساب، رصيد الحساب هيرجع من غيره.|This distribution is voided. If it went into an account, the balance is restored without it.
-الشهادة هتتقفل بالاسترداد، ومفيش طريقة من هنا لإلغائه.|Redeeming closes the certificate, and it cannot be undone here.
+الشهادة هتتقفل بالاسترداد. لو سجلته غلط، تقدر ترجع فيه من صفحة الشهادة.|Redeeming closes the certificate. If you recorded it by mistake, you can undo it on the certificate page.
+الشهادة هترجع مفتوحة، ولو الفلوس دخلت حساب هتخرج منه.|The certificate opens again, and any money added to an account is taken back out.
+أكيد، ارجع في الاسترداد|Yes, undo the redemption
+ارجع في الاسترداد|Undo the redemption
 إعادة الاستثمار|Reinvest
 أصل المبلغ المسترد|Returned principal
 العائد الفعلي|Actual distribution

@@ -41,7 +41,10 @@ export function FilterBar({ filters, onChange, showMore, autoFocus, menu }: Filt
   const more = cn(!showMore && 'max-lg:hidden');
 
   return (
-    <div className="mb-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:gap-2.5">
+    <div
+      data-tour="transactions"
+      className="mb-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:gap-2.5"
+    >
       <SearchField
         label={translateCopy('دوّر')}
         className="flex-1"

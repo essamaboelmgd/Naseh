@@ -44,7 +44,12 @@ export function FamilyPage() {
             className="mb-0!"
             action={
               <>
-                <Button variant="secondary" icon={<Lock />} onClick={() => setDialog('settings')}>
+                <Button
+                  data-tour="family"
+                  variant="secondary"
+                  icon={<Lock />}
+                  onClick={() => setDialog('settings')}
+                >
                   {tr('الصلاحيات')}
                 </Button>
                 {family.owner && (
@@ -86,7 +91,9 @@ export function FamilyPage() {
                 <Button variant="secondary" onClick={() => setDialog('join')}>
                   {tr('انضم لعيلة')}
                 </Button>
-                <Button onClick={() => setDialog('create')}>{tr('اعمل عيلة')}</Button>
+                <Button data-tour="family" onClick={() => setDialog('create')}>
+                  {tr('اعمل عيلة')}
+                </Button>
               </>
             }
           />

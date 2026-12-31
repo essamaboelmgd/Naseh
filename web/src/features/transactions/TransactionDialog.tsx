@@ -72,12 +72,12 @@ export function TransactionDialog({ open, request, onClose }: TransactionDialogP
         {form.noAccounts && (
           <ErrorNote message={translateCopy('ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.')} />
         )}
-        {form.moneyFixed && (
+        {form.inSplit && (
           <p className="rounded-md bg-bg-soft p-3 text-caption text-ink-600">
             {translateCopy('المبلغ والحساب ثابتين هنا، لأن المصروف ده تبع فاتورة متقسمة.')}
           </p>
         )}
-        {!form.wordsOnly && !form.moneyFixed && (
+        {!form.moneyFixed && (
           <AmountField
             value={state.amount}
             currency={form.from?.currency ?? 'EGP'}

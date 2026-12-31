@@ -60,4 +60,25 @@ describe('transaction form', () => {
       accountId: 'a1',
     });
   });
+
+  it('sends the corrected amount of a refund and nothing its expense decides', () => {
+    const refund = {
+      type: 'REFUND',
+      amount: 40_00,
+      account: { id: 'a1' },
+      category: { id: 'c1' },
+      title: 'عشا',
+      occurredAt: now.toISOString(),
+    } as unknown as Transaction;
+    const state = { ...initialState('EXPENSE', 'a1', refund, now), amount: '30' };
+    expect(toUpdateBody(state, false, refund)).toEqual({
+      title: 'عشا',
+      note: null,
+      occurredAt: now.toISOString(),
+      amount: 30_00,
+    });
+    expect(toUpdateBody(state, false, { ...refund, type: 'ADJUSTMENT' })).not.toHaveProperty(
+      'amount',
+    );
+  });
 });

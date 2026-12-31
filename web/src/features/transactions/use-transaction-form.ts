@@ -98,7 +98,10 @@ export function useTransactionForm(request: RecordRequest, onDone: () => void) {
     if (!online || draft.isPending) return;
     const current = { ...state, accountId };
     const wordsOnly = editing?.type === 'REFUND' || editing?.type === 'ADJUSTMENT';
-    const found = wordsOnly ? {} : localizeErrors(validate(current, needsToAmount));
+    const checked = validate(current, needsToAmount);
+    const own: FormErrors =
+      editing?.type === 'REFUND' && checked.amount ? { amount: checked.amount } : {};
+    const found = localizeErrors(wordsOnly ? own : checked);
     setErrors(found);
     if (Object.values(found).some(Boolean)) return;
     const done = { onSuccess: onDone };
@@ -133,7 +136,8 @@ export function useTransactionForm(request: RecordRequest, onDone: () => void) {
     needsToAmount,
     amount: parsePounds(state.amount),
     wordsOnly: editing?.type === 'REFUND' || editing?.type === 'ADJUSTMENT',
-    moneyFixed: hasFixedMoney(editing),
+    moneyFixed: hasFixedMoney(editing) || editing?.type === 'ADJUSTMENT',
+    inSplit: hasFixedMoney(editing),
     saving: editing ? update : create,
     draft,
     saveDraft,

@@ -24,7 +24,7 @@ export function SplitsPage() {
   const splits = useSplits(page);
 
   const newButton = (
-    <Link to="/splits/new" className={buttonClass({})}>
+    <Link to="/splits/new" data-tour="splits" className={buttonClass({})}>
       <Plus className="size-5" aria-hidden />
       {tr('تقسيم جديد')}
     </Link>

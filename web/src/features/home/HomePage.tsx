@@ -83,7 +83,7 @@ function NoAccounts({ subscription }: { subscription: Subscription }) {
   return (
     <>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <Card>
+        <Card data-tour="summary">
           <EmptyState
             icon={<WalletCards className="size-6" />}
             title={tr('لسه مفيش حسابات')}

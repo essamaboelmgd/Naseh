@@ -5,6 +5,7 @@ import { useMe } from '@/features/auth/session-hooks';
 import { usePrivatePage } from '@/features/marketing/use-page-meta';
 import { RecordProvider } from '@/features/transactions/RecordProvider';
 import { useRecord } from '@/features/transactions/record-context';
+import { TourProvider } from '@/features/tour/TourProvider';
 import { ADMIN_BOTTOM_NAV, ADMIN_NAV } from './admin-nav';
 import { APP_BOTTOM_NAV, APP_NAV } from './nav';
 import { useTranslation } from '@/lib/i18n/useTranslation';
@@ -13,14 +14,16 @@ function AppFrame() {
   const me = useMe();
   const record = useRecord();
   return (
-    <AppShell
-      nav={APP_NAV}
-      bottomNav={APP_BOTTOM_NAV}
-      onRecord={() => {
-        record();
-      }}
-      adminLink={me.data?.user.role === 'ADMIN' ? true : undefined}
-    />
+    <TourProvider>
+      <AppShell
+        nav={APP_NAV}
+        bottomNav={APP_BOTTOM_NAV}
+        onRecord={() => {
+          record();
+        }}
+        adminLink={me.data?.user.role === 'ADMIN' ? true : undefined}
+      />
+    </TourProvider>
   );
 }
 

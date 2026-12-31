@@ -145,13 +145,14 @@ export function InvestmentsPage() {
                 {tr('تنبيهات الأسعار')}
                 <Bell aria-hidden />
               </Link>
-              <Button icon={<Plus />} onClick={add}>
+              <Button data-tour="investments" icon={<Plus />} onClick={add}>
                 {tr('ضيف استثمار')}
               </Button>
             </>
           ) : (
             <button
               type="button"
+              data-tour="investments"
               aria-label={tr('ضيف استثمار')}
               onClick={add}
               className="grid size-10 place-items-center rounded-full bg-ink-900 text-white"

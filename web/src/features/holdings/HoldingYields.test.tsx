@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  deleteHoldingsByIdRedemption,
   postHoldingsByIdRedeem,
   postHoldingsByIdYields,
   postHoldingsByIdYieldsByYieldIdCorrect,
@@ -13,6 +14,7 @@ import { HoldingYields } from './HoldingYields';
 
 vi.mock('@/lib/api/client', async (original) => ({
   ...(await original<typeof import('@/lib/api/client')>()),
+  deleteHoldingsByIdRedemption: vi.fn(),
   postHoldingsByIdRedeem: vi.fn(),
   postHoldingsByIdYields: vi.fn(),
   postHoldingsByIdYieldsByYieldIdCorrect: vi.fn(),
@@ -104,5 +106,18 @@ describe('holding distributions', () => {
     renderWithApi(<HoldingYields detail={detail('CERTIFICATE', { closed: true })} />);
     expect(screen.queryByRole('button', { name: 'تسجيل عائد فعلي' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'استرداد أصل الشهادة' })).toBeNull();
+  });
+
+  it('takes a redemption back only after a second press', async () => {
+    vi.mocked(deleteHoldingsByIdRedemption).mockImplementation(() => apiOk({}));
+    const redemption = { amount: 100_00, accountId: null };
+    renderWithApi(<HoldingYields detail={detail('CERTIFICATE', { closed: true, redemption })} />);
+    await press('ارجع في الاسترداد');
+    expect(deleteHoldingsByIdRedemption).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent('هترجع مفتوحة');
+    await press('أكيد، ارجع في الاسترداد');
+    await waitFor(() =>
+      expect(deleteHoldingsByIdRedemption).toHaveBeenCalledWith({ path: { id: 'h' } }),
+    );
   });
 });

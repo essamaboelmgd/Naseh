@@ -59,7 +59,9 @@ export function OrganizerPage() {
                 {tr('إضافة إلى Google Calendar')}
               </a>
             )}
-            <Button onClick={() => setDialog({})}>{tr('مهمة جديدة')}</Button>
+            <Button data-tour="tasks" onClick={() => setDialog({})}>
+              {tr('مهمة جديدة')}
+            </Button>
           </>
         }
       />

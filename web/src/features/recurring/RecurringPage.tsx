@@ -85,7 +85,7 @@ export function RecurringPage() {
                 <Button variant="secondary" icon={<Search />} onClick={findForgotten}>
                   {tr('دوّر على اشتراكات منسية')}
                 </Button>
-                <Button icon={<Plus />} onClick={add}>
+                <Button data-tour="recurring" icon={<Plus />} onClick={add}>
                   {tr('التزام جديد')}
                 </Button>
               </>
@@ -95,6 +95,7 @@ export function RecurringPage() {
         {!desktop && (
           <button
             type="button"
+            data-tour="recurring"
             aria-label={tr('التزام جديد')}
             onClick={add}
             className="ms-auto mb-4 grid size-10 place-items-center rounded-full bg-ink-900 text-white"
