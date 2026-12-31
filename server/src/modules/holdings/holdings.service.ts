@@ -1211,6 +1211,27 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
     return detail(userId, id);
   }
 
+  /** Takes back a redemption: its money leaves the account and the certificate is open again. */
+  async function undoRedemption(userId: string, id: string) {
+    await db.$transaction(async (tx) => {
+      await lockRow(tx, 'User', userId);
+      await lockRow(tx, 'Holding', id);
+      await owned(userId, id, tx);
+      const redemption = await tx.certificateRedemption.findUnique({ where: { holdingId: id } });
+      if (!redemption) throw new AppError('NOT_FOUND', 'This certificate has not been redeemed');
+      await subscriptions.assertWithinQuota(
+        userId,
+        'holdings',
+        await tx.holding.count({ where: { userId, closedAt: null } }),
+        tx,
+      );
+      if (redemption.accountId) await lockRow(tx, 'Account', redemption.accountId);
+      await tx.certificateRedemption.delete({ where: { holdingId: id } });
+      await tx.holding.update({ where: { id }, data: { closedAt: null } });
+    });
+    return detail(userId, id);
+  }
+
   return {
     list,
     detail,
@@ -1224,6 +1245,7 @@ export function createHoldingService({ db, subscriptions, prices, stocksEnabled 
     recordYield,
     voidYield,
     redeem,
+    undoRedemption,
     openHoldings,
     presentAll,
     settleDuePayouts,

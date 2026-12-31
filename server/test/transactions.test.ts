@@ -421,9 +421,22 @@ describe('changing', () => {
 
     const editRefund = await f
       .auth(http.patch(`/v1/transactions/${part.body.id}`))
-      .send({ amount: 1 })
+      .send({ accountId: cash })
       .expect(400);
     expect(editRefund.body.error.details.reason).toBe('NOT_EDITABLE');
+
+    const above = await f
+      .auth(http.patch(`/v1/transactions/${part.body.id}`))
+      .send({ amount: 4_001 })
+      .expect(400);
+    expect(above.body.error.details).toMatchObject({ reason: 'ABOVE_REMAINING', max: 4_000 });
+    await f
+      .auth(http.patch(`/v1/transactions/${part.body.id}`))
+      .send({ amount: 1_000 })
+      .expect(200);
+    expect(await f.balance(cash)).toBe(997_000);
+    const corrected = await f.auth(http.get(`/v1/transactions/${id}`)).expect(200);
+    expect(corrected.body.refundedAmount).toBe(7_000);
 
     await f.auth(http.delete(`/v1/transactions/${id}`)).expect(204);
     const left = await f.auth(http.get('/v1/transactions')).expect(200);

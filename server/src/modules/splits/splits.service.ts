@@ -10,6 +10,7 @@ import type { CategoryService } from '../categories/categories.service.js';
 import { presentCategoryRef } from '../categories/categories.service.js';
 import { OTHER_CATEGORY } from '../categories/defaults.js';
 import type { DebtService } from '../debts/debts.service.js';
+import { remainingOf } from '../debts/ledger.js';
 import type { PeopleService } from '../people/people.service.js';
 import {
   baseShares,
@@ -42,7 +43,12 @@ const ANONYMOUS_OWNER = 'صاحب الفاتورة';
 const include = {
   account: accountRefSelect,
   category: true,
-  participants: { orderBy: { sortOrder: 'asc' } },
+  participants: {
+    orderBy: { sortOrder: 'asc' },
+    include: {
+      debt: { select: { amount: true, payments: { select: { amount: true, occurredAt: true } } } },
+    },
+  },
   items: { orderBy: { sortOrder: 'asc' }, include: { assignees: true } },
 } satisfies Prisma.SplitBillInclude;
 
@@ -50,6 +56,17 @@ type Row = Prisma.SplitBillGetPayload<{ include: typeof include }>;
 
 function invalid(field: string, reason: string, message: string): never {
   throw new AppError('VALIDATION_FAILED', message, { field, reason });
+}
+
+/**
+ * When a participant finished paying. Their debt decides while it exists, so correcting or
+ * deleting a payment reopens the share; `settledAt` only speaks for shares without a debt.
+ */
+function settledAtOf({ debt, isMe, settledAt }: Row['participants'][number]): Date | null {
+  if (isMe || !debt) return settledAt;
+  if (remainingOf(debt) > 0n) return null;
+  const lastPaid = Math.max(...debt.payments.map((payment) => payment.occurredAt.getTime()));
+  return Number.isFinite(lastPaid) ? new Date(lastPaid) : settledAt;
 }
 
 const percentOf = (basisPoints: number) => basisPoints / 100;
@@ -75,7 +92,7 @@ function presentSummary(row: Row, currency: string) {
     ...presentFields(row, currency),
     participantCount: row.participants.length,
     claimedCount: row.participants.filter((p) => p.claimedPaidAt).length,
-    settledCount: row.participants.filter((p) => p.settledAt).length,
+    settledCount: row.participants.filter((p) => settledAtOf(p)).length,
   };
 }
 
@@ -97,7 +114,7 @@ function presentDetail(row: Row, currency: string) {
       isMe: p.isMe,
       share: toNumber(p.share),
       claimedPaidAt: p.claimedPaidAt?.toISOString() ?? null,
-      settledAt: p.settledAt?.toISOString() ?? null,
+      settledAt: settledAtOf(p)?.toISOString() ?? null,
       debtId: p.debtId,
     })),
     items: row.items.map((item) => ({
@@ -479,7 +496,7 @@ export function createSplitService({ db, debts, people, categories }: Dependenci
         name: p.name,
         share: toNumber(p.share),
         claimedPaid: p.claimedPaidAt !== null,
-        settled: p.settledAt !== null,
+        settled: settledAtOf(p) !== null,
       })),
       items: row.items.map((item) => ({
         name: item.name,

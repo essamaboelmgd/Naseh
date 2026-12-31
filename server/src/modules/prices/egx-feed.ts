@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { dateKey, localDate, startOfLocalDay } from '../../lib/period.js';
 import { HOUR, addMs } from '../../lib/time.js';
+import { dollarRates } from './dollar-rates.js';
 import type { PriceFetcher, QuoteInput } from './price-source.js';
 
 type Fetch = typeof fetch;
@@ -8,7 +9,6 @@ type Fetch = typeof fetch;
 const TIMEOUT_MS = 20_000;
 const MINUTE = 60_000;
 const SCANNER_URL = 'https://scanner.tradingview.com/egypt/scan';
-const USD_RATES_URL = 'https://open.er-api.com/v6/latest/USD';
 const MAX_ROWS = 1000;
 
 /** The exchange closes at 14:30 in Cairo, summer and winter. */
@@ -50,10 +50,6 @@ const rowSchema = z
     time,
   }));
 const scanSchema = z.object({ totalCount: z.number().int(), data: z.array(rowSchema) });
-const ratesSchema = z.object({
-  result: z.literal('success'),
-  rates: z.object({ EGP: z.number().positive() }),
-});
 
 type Row = z.output<typeof rowSchema>;
 
@@ -145,14 +141,11 @@ export function createEgxDollarFeed(
   return {
     name: 'egx-dollar-feed',
     async fetch(): Promise<QuoteInput[]> {
-      const [rows, rates] = await Promise.all([
-        scan(fetcher),
-        getJson(fetcher, USD_RATES_URL).then((body) => ratesSchema.parse(body)),
-      ]);
       const now = clock();
+      const [rows, rates] = await Promise.all([scan(fetcher), dollarRates(fetcher, now)]);
       return rows
         .filter((row) => row.currency === 'USD')
-        .flatMap((row) => toQuote(row, rates.rates.EGP, now))
+        .flatMap((row) => toQuote(row, rates.egp, now))
         .filter((quote) => dateKey(quote.asOf) === dateKey(now));
     },
   };

@@ -309,6 +309,20 @@ describe('finance feedback', () => {
     expect(account.body.history.at(-2).balance).toBe(100_000);
     expect(account.body.history.at(-1).balance).toBe(249_113);
     expect((await f.auth(http.get('/v1/net-worth')).expect(200)).body.assetsTotal).toBe(249_113);
+
+    await other.auth(http.delete(`/v1/holdings/${id}/redemption`)).expect(404);
+    const reopened = await f.auth(http.delete(`/v1/holdings/${id}/redemption`)).expect(200);
+    expect(reopened.body.holding).toMatchObject({
+      closed: false,
+      redemption: null,
+      certificate: { status: 'ACTIVE', paidInterest: 112 },
+    });
+    expect(await f.balance(accountId)).toBe(100_112);
+    await f.auth(http.delete(`/v1/holdings/${id}/redemption`)).expect(404);
+    await redeem(receipt).then((response) => {
+      expect(response.status).toBe(201);
+    });
+    expect(await f.balance(accountId)).toBe(249_113);
   });
 
   it('replays a maturity redemption without a second principal credit', async () => {

@@ -12,7 +12,7 @@ export interface LedgerDebt {
 export const paidOf = (debt: Pick<LedgerDebt, 'payments'>): bigint =>
   debt.payments.reduce((sum, payment) => sum + payment.amount, 0n);
 
-export const remainingOf = (debt: LedgerDebt): bigint => {
+export const remainingOf = (debt: Pick<LedgerDebt, 'amount' | 'payments'>): bigint => {
   const left = debt.amount - paidOf(debt);
   return left > 0n ? left : 0n;
 };

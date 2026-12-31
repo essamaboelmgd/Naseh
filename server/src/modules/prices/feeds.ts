@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { parseDateKey } from '../../lib/period.js';
+import { dollarRates } from './dollar-rates.js';
 import { egxClose } from './egx-feed.js';
 import type { PriceFetcher, QuoteInput } from './price-source.js';
 import { GOLD_BASE_SYMBOL } from './market.js';
@@ -10,36 +11,28 @@ const TIMEOUT_MS = 10_000;
 const GRAMS_PER_TROY_OUNCE = 31.1034768;
 
 const GOLD_URL = 'https://api.gold-api.com/price/XAU';
-const USD_RATES_URL = 'https://open.er-api.com/v6/latest/USD';
 const EGX_BULK_URL = 'https://eodhd.com/api/eod-bulk-last-day/EGX';
-const COINGECKO_URL = 'https://api.coingecko.com/api/v3/simple/price';
 
-/** Coin symbols the app quotes, mapped to CoinGecko ids. */
-export const COINS: Readonly<Record<string, string>> = {
-  BTC: 'bitcoin',
-  ETH: 'ethereum',
-  USDT: 'tether',
-  USDC: 'usd-coin',
-  BNB: 'binancecoin',
-  SOL: 'solana',
-  XRP: 'ripple',
-  ADA: 'cardano',
-  DOGE: 'dogecoin',
-  TRX: 'tron',
-  TON: 'the-open-network',
-  LTC: 'litecoin',
-  DOT: 'polkadot',
-  AVAX: 'avalanche-2',
-  LINK: 'chainlink',
-  SHIB: 'shiba-inu',
-};
+/** Coins the app quotes. */
+export const COINS = [
+  'BTC',
+  'ETH',
+  'USDT',
+  'USDC',
+  'BNB',
+  'SOL',
+  'XRP',
+  'ADA',
+  'DOGE',
+  'TRX',
+  'LTC',
+  'DOT',
+  'AVAX',
+  'LINK',
+  'SHIB',
+] as const;
 
 const goldSchema = z.object({ price: z.number().positive() });
-const ratesSchema = z.object({
-  result: z.literal('success'),
-  rates: z.object({ EGP: z.number().positive() }),
-});
-const coinsSchema = z.record(z.string(), z.object({ egp: z.number().positive() }));
 
 const closesSchema = z.array(
   z.object({ code: z.string().min(1), date: z.iso.date(), close: z.number().nonnegative() }),
@@ -68,13 +61,13 @@ export function createGoldFeed(fetcher: Fetch = fetch): PriceFetcher {
     async fetch(): Promise<QuoteInput[]> {
       const [gold, rates] = await Promise.all([
         getJson(fetcher, GOLD_URL).then((body) => goldSchema.parse(body)),
-        getJson(fetcher, USD_RATES_URL).then((body) => ratesSchema.parse(body)),
+        dollarRates(fetcher),
       ]);
       return [
         {
           kind: 'GOLD',
           symbol: GOLD_BASE_SYMBOL,
-          price: goldPerGram(gold.price, rates.rates.EGP),
+          price: goldPerGram(gold.price, rates.egp),
           asOf: new Date(),
         },
       ];
@@ -82,22 +75,28 @@ export function createGoldFeed(fetcher: Fetch = fetch): PriceFetcher {
   };
 }
 
+/** Coin prices of the day. The date of the rates is the time of the quote. */
 export function createCryptoFeed(fetcher: Fetch = fetch): PriceFetcher {
-  const symbolById = new Map(Object.entries(COINS).map(([symbol, id]) => [id, symbol]));
   return {
     name: 'crypto-feed',
     async fetch(): Promise<QuoteInput[]> {
-      const ids = [...symbolById.keys()].join(',');
-      const body = coinsSchema.parse(
-        await getJson(fetcher, `${COINGECKO_URL}?ids=${ids}&vs_currencies=egp`),
-      );
-      const asOf = new Date();
-      return Object.entries(body).flatMap(([id, quote]) => {
-        const symbol = symbolById.get(id);
-        return symbol
-          ? [{ kind: 'CRYPTO' as const, symbol, price: toPiastres(quote.egp), asOf }]
-          : [];
+      const rates = await dollarRates(fetcher);
+      const quotes = COINS.flatMap((symbol) => {
+        const perDollar = rates.perDollar(symbol.toLowerCase());
+        if (perDollar === null) return [];
+        const pounds = rates.egp / perDollar;
+        return [
+          {
+            kind: 'CRYPTO' as const,
+            symbol,
+            price: BigInt(Math.max(1, Math.round(pounds * 100))),
+            milliPrice: BigInt(Math.max(1, Math.round(pounds * 100_000))),
+            asOf: rates.day,
+          },
+        ];
       });
+      if (quotes.length === 0) throw new Error('the rates list no coins');
+      return quotes;
     },
   };
 }

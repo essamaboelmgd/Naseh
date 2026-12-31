@@ -20,7 +20,7 @@ const market =
     const url = input instanceof Request ? input.url : String(input);
     const body = url.includes('tradingview')
       ? { totalCount, data: rows.map((d) => ({ s: `EGX:${d[0]}`, d })) }
-      : { result: 'success', rates: { EGP: 50 } };
+      : { date: '2026-12-30', usd: { egp: 50 } };
     return Promise.resolve(new Response(JSON.stringify(body), { status }));
   };
 
@@ -69,9 +69,9 @@ describe('Egyptian Exchange feed', () => {
 
   it('records shares in pounds even when the dollar rate is down', async () => {
     const noRate: typeof fetch = (input, init) =>
-      (input instanceof Request ? input.url : input.toString()).includes('er-api')
-        ? Promise.resolve(new Response('', { status: 500 }))
-        : market([comi])(input, init);
+      (input instanceof Request ? input.url : input.toString()).includes('tradingview')
+        ? market([comi])(input, init)
+        : Promise.resolve(new Response('', { status: 500 }));
     expect(await createEgxFeed(noRate, () => AFTER_CLOSE).fetch()).toHaveLength(1);
     await expect(createEgxDollarFeed(noRate, () => AFTER_CLOSE).fetch()).rejects.toThrow(/500/);
   });

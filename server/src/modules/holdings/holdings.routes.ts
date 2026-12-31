@@ -116,6 +116,16 @@ export function holdingEndpoints(holdings: HoldingService) {
       handler: ({ auth, params, body }) => holdings.redeem(auth.userId, params.id, body),
     }),
     endpoint({
+      method: 'delete',
+      path: '/holdings/:id/redemption',
+      tag,
+      summary: 'Undo a certificate redemption and take its money back out of the account',
+      access: 'user',
+      params: idParams,
+      response: holdingDetailResponse,
+      handler: ({ auth, params }) => holdings.undoRedemption(auth.userId, params.id),
+    }),
+    endpoint({
       method: 'post',
       path: '/holdings/:id/yields/:yieldId/correct',
       financialMutation: true,

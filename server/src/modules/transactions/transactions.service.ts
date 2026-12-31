@@ -106,6 +106,14 @@ function invalid(field: string, reason: string, message: string): never {
   throw new AppError('VALIDATION_FAILED', message, { field, reason });
 }
 
+function aboveRefundable(max: bigint): never {
+  throw new AppError('VALIDATION_FAILED', 'More than what is left to refund', {
+    field: 'amount',
+    reason: 'ABOVE_REMAINING',
+    max: toNumber(max),
+  });
+}
+
 function validateDate(date: Date) {
   if (date.getTime() > Date.now() + DAY) {
     invalid('occurredAt', 'FUTURE_DATE', 'Transactions cannot be dated in the future');
@@ -460,8 +468,24 @@ export function createTransactionService({
     return presentRow(row, client);
   }
 
+  /** A corrected refund may take what the other refunds of the expense left. */
+  async function assertRefundable(
+    client: Prisma.TransactionClient,
+    userId: string,
+    refund: Row,
+    amount: number,
+  ) {
+    if (!refund.refundOfId) return;
+    const original = await owned(userId, refund.refundOfId, client);
+    const max = original.amount - refunded(original) + refund.amount;
+    if (BigInt(amount) > max) aboveRefundable(max);
+  }
+
   async function update(userId: string, id: string, input: UpdateInput) {
+    const { refundOfId } = await owned(userId, id);
     return db.$transaction(async (tx) => {
+      // The refunded expense first, in the order a new refund takes its locks.
+      if (refundOfId) await lockRow(tx, 'Transaction', refundOfId);
       await lockRow(tx, 'Transaction', id);
       const current = await owned(userId, id, tx);
       if (isDebtMove(current.type) || current.debtPayment) {
@@ -472,14 +496,16 @@ export function createTransactionService({
         const touched = Object.keys(input).filter(
           (key) => input[key as keyof UpdateInput] !== undefined,
         );
-        const fixed = touched.filter((key) => !['title', 'note', 'occurredAt'].includes(key));
-        const [first] = fixed;
-        if (first) invalid(first, 'NOT_EDITABLE', 'Only the title, note and date can change here');
+        const open = ['title', 'note', 'occurredAt', ...(current.refundOfId ? ['amount'] : [])];
+        const [first] = touched.filter((key) => !open.includes(key));
+        if (first) invalid(first, 'NOT_EDITABLE', 'This field cannot change here');
+        if (input.amount !== undefined) await assertRefundable(tx, userId, current, input.amount);
         const row = await tx.transaction.update({
           where: { id },
           data: {
             ...(input.title === undefined ? {} : { title: input.title || null }),
             ...(input.note === undefined ? {} : { note: input.note || null }),
+            ...(input.amount === undefined ? {} : { amount: BigInt(input.amount) }),
             ...(input.occurredAt ? { occurredAt: new Date(input.occurredAt) } : {}),
           },
           include,
@@ -597,11 +623,7 @@ export function createTransactionService({
       if (remaining <= 0n) throw new AppError('CONFLICT', 'This expense is already fully refunded');
       const amount = input.amount === undefined ? remaining : BigInt(input.amount);
       if (amount > remaining) {
-        throw new AppError('VALIDATION_FAILED', 'More than what is left to refund', {
-          field: 'amount',
-          reason: 'ABOVE_REMAINING',
-          max: toNumber(remaining),
-        });
+        aboveRefundable(remaining);
       }
       return tx.transaction.create({
         data: {

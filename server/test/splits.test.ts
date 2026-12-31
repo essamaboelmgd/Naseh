@@ -423,6 +423,57 @@ describe('managing a split', () => {
       .expect(400);
   });
 
+  it('a share follows its payments: correcting, deleting or paying the debt itself', async () => {
+    const { f, cash } = await setup();
+    const created = await createSplit(f, {
+      method: 'EQUAL',
+      subtotal: 90_000,
+      participants: people('منى', 'سامي'),
+      accountId: cash,
+      createPeople: true,
+    }).expect(201);
+    const split = `/v1/splits/${created.body.id}`;
+    const mona = created.body.participants[1];
+    const debt = `/v1/debts/${mona.debtId}`;
+    const settled = async () => {
+      const detail = await f.auth(http.get(split)).expect(200);
+      const list = await f.auth(http.get('/v1/splits')).expect(200);
+      const shared = await http.get(`/v1/public/splits/${created.body.publicToken}`).expect(200);
+      const paid = detail.body.participants[1].settledAt !== null;
+      expect(list.body.items[0].settledCount).toBe(paid ? 1 : 0);
+      expect(shared.body.participants[1].settled).toBe(paid);
+      return paid;
+    };
+
+    await f
+      .auth(http.post(`${split}/participants/${mona.id}/settle`))
+      .send({ accountId: cash })
+      .expect(200);
+    expect(await settled()).toBe(true);
+    const payment = (await f.auth(http.get(debt)).expect(200)).body.payments[0].id;
+
+    await f
+      .auth(http.patch(`${debt}/payments/${payment}`))
+      .send({ amount: 10_000 })
+      .expect(200);
+    expect(await settled()).toBe(false);
+
+    await f.auth(http.delete(`${debt}/payments/${payment}`)).expect(200);
+    expect(await settled()).toBe(false);
+
+    await f
+      .auth(http.post(`${debt}/payments`))
+      .send({ accountId: cash })
+      .expect(201);
+    expect(await settled()).toBe(true);
+    expect(await f.balance(cash)).toBe(940_000);
+
+    const last = (await f.auth(http.get(debt)).expect(200)).body.payments[0].id;
+    await f.auth(http.delete(`${debt}/payments/${last}`)).expect(200);
+    await f.auth(http.delete(debt)).expect(204);
+    expect(await settled()).toBe(false);
+  });
+
   it('deleting a split removes its debts and expense, once repayments are undone', async () => {
     const { f, cash } = await setup();
     const created = await createSplit(f, {

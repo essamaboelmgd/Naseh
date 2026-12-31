@@ -307,11 +307,33 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
     return transactionId;
   }
 
+  /** A bill split reads who paid from the debts, so a debt leaves its last word before it goes. */
+  async function keepSplitState(
+    client: Client,
+    rows: readonly { id: string; amount: bigint; payments: { amount: bigint }[] }[],
+  ) {
+    const paid = rows.filter((row) => remainingOf(row) <= 0n).map((row) => row.id);
+    const unpaid = rows.map((row) => row.id).filter((id) => !paid.includes(id));
+    await client.splitParticipant.updateMany({
+      where: { debtId: { in: unpaid } },
+      data: { settledAt: null },
+    });
+    await client.splitParticipant.updateMany({
+      where: { debtId: { in: paid }, settledAt: null },
+      data: { settledAt: new Date() },
+    });
+  }
+
   /** Deletes debts and the transaction that created them; refuses while payments moved money. */
   async function removeIn(client: Client, userId: string, ids: readonly string[]) {
     const rows = await client.debt.findMany({
       where: { userId, id: { in: [...ids] } },
-      select: { id: true, transactionId: true, payments: { select: { transactionId: true } } },
+      select: {
+        id: true,
+        amount: true,
+        transactionId: true,
+        payments: { select: { amount: true, transactionId: true } },
+      },
     });
     const received = rows.reduce(
       (count, row) => count + row.payments.filter((p) => p.transactionId !== null).length,
@@ -328,6 +350,7 @@ export function createDebtService({ db, people, accounts }: Dependencies) {
       .flatMap((row) => [row.transactionId, ...row.payments.map((p) => p.transactionId)])
       .filter((id): id is string => id !== null);
     await client.transaction.deleteMany({ where: { userId, id: { in: transactionIds } } });
+    await keepSplitState(client, rows);
     await client.debt.deleteMany({ where: { userId, id: { in: rows.map((row) => row.id) } } });
   }
 

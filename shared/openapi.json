@@ -6537,7 +6537,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "The owner confirmed the payment"
+            "description": "When their share was fully paid"
           },
           "debtId": {
             "type": [
@@ -26911,6 +26911,64 @@
         },
         "responses": {
           "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/holdings/{id}/redemption": {
+      "delete": {
+        "operationId": "deleteHoldingsByIdRedemption",
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Undo a certificate redemption and take its money back out of the account",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$",
+              "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes."
+            },
+            "required": true,
+            "description": "Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.",
+            "name": "Currency-Revision",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {

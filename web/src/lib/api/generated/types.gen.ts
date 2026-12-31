@@ -1714,7 +1714,7 @@ export type SplitParticipant = {
      */
     claimedPaidAt: string | null;
     /**
-     * The owner confirmed the payment
+     * When their share was fully paid
      */
     settledAt: string | null;
     debtId: string | null;
@@ -9915,6 +9915,39 @@ export type PostHoldingsByIdRedeemResponses = {
 };
 
 export type PostHoldingsByIdRedeemResponse = PostHoldingsByIdRedeemResponses[keyof PostHoldingsByIdRedeemResponses];
+
+export type DeleteHoldingsByIdRedemptionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Profile currencyRevision observed when the form was opened. Preserve it across token refreshes.
+         */
+        'Currency-Revision'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/holdings/{id}/redemption';
+};
+
+export type DeleteHoldingsByIdRedemptionErrors = {
+    /**
+     * Error
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteHoldingsByIdRedemptionError = DeleteHoldingsByIdRedemptionErrors[keyof DeleteHoldingsByIdRedemptionErrors];
+
+export type DeleteHoldingsByIdRedemptionResponses = {
+    /**
+     * Success
+     */
+    200: HoldingDetail;
+};
+
+export type DeleteHoldingsByIdRedemptionResponse = DeleteHoldingsByIdRedemptionResponses[keyof DeleteHoldingsByIdRedemptionResponses];
 
 export type PostHoldingsByIdYieldsByYieldIdCorrectData = {
     body?: {

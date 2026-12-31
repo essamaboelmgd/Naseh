@@ -17,7 +17,7 @@ export const participantSchema = z
     isMe: z.boolean(),
     share: z.number().int(),
     claimedPaidAt: isoDate.nullable().describe('They said they paid, from the public page'),
-    settledAt: isoDate.nullable().describe('The owner confirmed the payment'),
+    settledAt: isoDate.nullable().describe('When their share was fully paid'),
     debtId: z.uuid().nullable(),
   })
   .meta({ id: 'SplitParticipant' });
@@ -106,7 +106,9 @@ export const createSplitBody = z
     createPeople: z
       .boolean()
       .default(false)
-      .describe('Reuse a saved person with the same name as a participant without personId; otherwise a new person is added'),
+      .describe(
+        'Reuse a saved person with the same name as a participant without personId; otherwise a new person is added',
+      ),
     paidByPersonId: z.uuid().nullish().describe('Who paid, when not the user: a borrowed debt'),
   })
   .meta({ id: 'CreateSplit' });
