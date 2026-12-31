@@ -1,5 +1,20 @@
 # Naseh work log
 
+## 2026-12-31 · Claude · Guided web tour, sections hub in the app, open price source (0.1.17)
+
+Owner request: finish what 0.1.16 listed as not done, remove the price source credit, make the website tour walk through the pages like the app does, and make the app easier to find your way in.
+
+- **Split repayments.** Whether a person has paid their share now follows the payments left on their debt, so deleting or lowering a payment reopens the share, in the bill and on its public page. Deleting the debt settles the state the same way.
+- **Opened up.** A refund's amount can be edited up to what other refunds leave of the expense. A certificate redemption can be undone (`DELETE /holdings/:id/redemption`).
+- **Still locked, on purpose.** The money of a split expense, a refund's account and category, a bill payment, built-in plans, codes and offers already used, trades recorded before a manual correction.
+- **Prices.** The dollar and coins now come from exchange-api (CC0, no credit required). The former sources asked for a visible credit on their free tiers, so the line could not just be hidden. What changes: coins update once a day instead of every half hour, TON is gone, and it is a community project that does not say where its numbers come from.
+- **Web tour.** `features/tour`: 21 steps, each opens its page and lights up the part it explains. It never starts by itself, and asks first when the settings form has unsaved changes.
+- **App navigation.** The plan tab became «الأقسام»: every page in five groups, with a search that knows everyday words. Home lost its separate budget, goal, debt and flow cards for one card with a line each. Delete account is the last thing in settings. The app tour does not start over a page opened from a notification.
+- **iPhone.** The unsigned build is packaged as `naseh-unsigned.ipa`; the guide explains the home screen install and Sideloadly with a free Apple ID. Neither was tried on a device.
+- **Independent review.** Codex and a Claude reviewer read work they had not written. Fixed: a deleted debt could leave a share falsely settled; the hub search missed words such as «ميزانية»; Home could say two zero totals were equal while a debt was late; amounts lost with the old cards; the tour could drop unsaved settings; the app tour could cover a page opened from a notification; two tab labels touched at large text; wrong plural of days; page names that differed from their tile.
+- **Not changed.** Replaying the exact request of a redemption after it was undone returns the first answer. It is how idempotency keys work across the API, and a new press uses a new key. The Home figure tabs stay visible with no accounts, because the first run tour points at them.
+- **Verification.** On this Windows machine. Server: 819 tests passed, then the split tests again (23) after the deleted-debt fix. Web: 472 component tests. Playwright: every spec file passed at 390, 768 and 1440, in three runs; the net worth, goals, debts and corrections ones ran before the last small fixes. App: 760 tests; 193 goldens, 35 of them redrawn after the gold icon, page names and Home lines changed. `tsc`, ESLint, Prettier and `dart analyze` clean.
+
 ## 2026-12-30 · Claude · Edit and delete everywhere, new pickers, daily habits (0.1.16)
 
 Owner request: add the edit and delete actions that were still missing, say whether shares work, search while choosing a share, restyle every dropdown on the web and in the app, and add a daily habits table on both.

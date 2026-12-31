@@ -37,13 +37,15 @@ jobs:
           flutter build ios --release --no-codesign \
             --dart-define="API_URL=$API_URL" \
             --dart-define="WEB_ORIGIN=$WEB_ORIGIN"
-      - name: Package unsigned app for inspection
+      - name: Package as an unsigned IPA
         run: |
-          test -d build/ios/iphoneos/Runner.app
-          ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app build/ios/naseh-ios-unsigned.zip
+          mkdir -p build/ios/ipa/Payload
+          ditto build/ios/iphoneos/Runner.app build/ios/ipa/Payload/Runner.app
+          (cd build/ios/ipa && zip -qry ../naseh-unsigned.ipa Payload)
+          unzip -l build/ios/naseh-unsigned.ipa | grep -q 'Payload/Runner.app/Info.plist'
       - uses: actions/upload-artifact@v4
         with:
           name: naseh-ios-unsigned
-          path: mobile/build/ios/naseh-ios-unsigned.zip
+          path: mobile/build/ios/naseh-unsigned.ipa
           if-no-files-found: error
           retention-days: 14

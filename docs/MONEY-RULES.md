@@ -11,12 +11,14 @@ What the server guarantees about money. Every rule below has a test in `server/t
 - When someone else pays, your share is a borrowed debt. Repaying it from an account records an expense in the split's category, so it counts as spending on the day you pay.
 - A bill, or its total, above the amount cap is refused.
 - The expense a split created cannot be deleted or have its amount or account changed. Delete the split instead.
+- A participant is settled while nothing is left on their debt. Correcting or deleting a repayment opens their share again, and paying the debt directly settles it.
 - A split or a debt that has repayments which moved money cannot be deleted. Undo the repayments first.
 
 ## Refunds
 
 - A refund counts the same way as the expense it refunds: if the expense is excluded from stats, so is the refund, and switching the flag on the expense switches its refunds too.
 - Refunds never exceed what is left of the expense, even when requests arrive at the same moment.
+- A recorded refund can change its amount up to what the other refunds leave (`ABOVE_REMAINING`). Its account and category stay those of the expense.
 
 ## Bills, safe to spend and the plan
 
@@ -34,6 +36,7 @@ What the server guarantees about money. Every rule below has a test in `server/t
 - **Buying and selling.** Correcting or deleting a trade works out quantity, cost and every later sale profit again from the first trade. It is refused when a later sale would exceed what was held (`EXCEEDS_HELD`).
 - Quantity and cost can also be corrected by hand, and that leaves no trade. After that only the latest trade can change, and only while nothing was corrected since (`HISTORY_CORRECTED`). `trade.editable` tells the clients.
 - Deleting the only trade leaves a closed, empty holding, which can then be deleted.
+- **Certificate redemption.** Undoing it takes the returned money back out of the account and opens the certificate again. Recorded interest stays. It counts against the plan's open assets like any other open one.
 - **What owns a transaction** is in `managedBy`: `DEBT`, `RECURRING` or `SPLIT`. Such a transaction is undone where it came from, never deleted on its own.
 
 ## Concurrency
