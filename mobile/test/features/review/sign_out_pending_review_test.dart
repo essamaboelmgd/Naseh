@@ -62,6 +62,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('اخرج'), 300);
+    await tester.ensureVisible(find.text('اخرج'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('اخرج'));
     await tester.pumpAndSettle();
 

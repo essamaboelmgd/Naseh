@@ -1,4 +1,3 @@
-import '../../core/widgets/sheet_parts.dart';
 import '../../core/localization/naseh_localizations.dart';
 
 import 'dart:async';
@@ -6,6 +5,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/icons/lucide_icon.dart';
+import '../../core/widgets/naseh_toggle.dart';
+import '../settings/presentation/settings_widgets.dart';
 import 'native_push_service.dart';
 import '../../core/localization/app_language.dart';
 
@@ -36,6 +38,9 @@ class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
       unawaited(_service.restore(widget.userId));
     }
   }
+
+  void _set(bool enabled) =>
+      unawaited(enabled ? _service.enable() : _service.disable());
 
   @override
   Widget build(BuildContext context) => StreamBuilder<NativePushState>(
@@ -78,17 +83,17 @@ class _NativePushSettingsState extends ConsumerState<NativePushSettings> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: SwitchRow(
-                title: 'إشعارات الجهاز',
-                subtitle: description,
-                value: state.enabled,
-                onChanged: interactive
-                    ? (value) => unawaited(
-                        value ? _service.enable() : _service.disable(),
-                      )
-                    : null,
+            SettingsRow(
+              icon: Lucide.bell,
+              label: 'إشعارات الجهاز',
+              subtitle: description,
+              onTap: interactive ? () => _set(!state.enabled) : null,
+              trailing: Opacity(
+                opacity: interactive ? 1 : 0.45,
+                child: NasehToggle(
+                  value: state.enabled,
+                  onChanged: interactive ? _set : (_) {},
+                ),
               ),
             ),
             if (state.phase == NativePushPhase.error)

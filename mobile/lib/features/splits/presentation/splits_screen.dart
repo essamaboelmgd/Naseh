@@ -40,6 +40,7 @@ class SplitsScreen extends ConsumerWidget {
             const PageHeader(
               title: 'قسّم فاتورة',
               subtitle: 'اقسم الحساب على صحابك، وهنتابع مين دفع.',
+              showBack: false,
             ),
             const SizedBox(height: 16),
             NasehButton(

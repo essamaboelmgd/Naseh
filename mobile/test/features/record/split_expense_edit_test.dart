@@ -45,6 +45,26 @@ void main() {
     expect(body(null), contains('accountId'));
   });
 
+  test('a refund sends its corrected amount and nothing else of money', () {
+    final refund = Transaction.fromJson({
+      ...transactionJson(occurredAt: DateTime(2026, 12, 19, 14)),
+      'type': 'REFUND',
+    });
+    final form = RecordForm.editing(refund);
+    final body = toUpdateBody(
+      form.copyWith(amount: '30'),
+      needsToAmount: false,
+      editing: refund,
+    );
+    expect(body.keys, {'title', 'note', 'occurredAt', 'amount'});
+    expect(body['amount'], 3000);
+    expect(validateRefund(form), isEmpty);
+    expect(
+      validateRefund(form.copyWith(amount: '')),
+      contains(RecordField.amount),
+    );
+  });
+
   test('the two refusals are explained', () {
     for (final reason in ['MANAGED_BY_SPLIT', 'MANAGED_BY_RECURRING']) {
       expect(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'english_0.dart';
 import 'english_1.dart';
 import 'english_2.dart';
+import 'english_3.dart';
 
 /// Translates application labels while leaving account names and notes untouched.
 String nasehTranslate(BuildContext context, String label) =>
@@ -21,6 +22,9 @@ String? _signInLockedEnglish(String label) {
   final minutes = int.tryParse(match.group(1) ?? '1') ?? 1;
   return 'Too many attempts. Wait $minutes ${minutes == 1 ? 'minute' : 'minutes'} and try again.';
 }
+
+/// The English for an app label, whatever language is on now.
+String englishLabel(String label) => _english[label] ?? label;
 
 /// A name the server stores in Arabic, such as a default category or a bank.
 String storedName(String name) => inEnglish ? _english[name] ?? name : name;
@@ -64,6 +68,7 @@ const _english = <String, String>{
       'Add gold, a certificate or stocks and your accounts, and we work out your net worth and follow it every day.',
   ...english1,
   ...english2,
+  ...english3,
   'متاحلي أصرف كام النهارده؟': 'How much can I spend today?',
   'افتح بالبصمة': 'Unlock with fingerprint',
   'غيّر المدة': 'Change the period',
@@ -74,8 +79,6 @@ const _english = <String, String>{
       'Add an account first from the accounts page, then record to it.',
   'نزل تحت': 'falls below',
   'طلع فوق': 'rises above',
-  'سعر الدولار من exchangerate-api.com': 'Dollar rate by exchangerate-api.com',
-  'السعر من coingecko.com': 'Price by coingecko.com',
   'الصفحة مش موجودة': 'Page not found',
   'الصفحة دي مش موجودة': 'This page does not exist',
   'ممكن الرابط قديم أو اتغيّر. ارجع للرئيسية وكمّل من هناك.':
@@ -118,8 +121,6 @@ const _english = <String, String>{
   'الدخل ناقص الصرف من أول الشهر. الرسم تحته بيوريك كل يوم، والمس أي يوم تشوف تفاصيله.':
       'Income minus spending since the start of the month. The chart below shows each day; touch a day for details.',
   'بدّل بين الأرقام': 'Switch between figures',
-  'نظرة عامة، الصرف، الدخل. وكمان صافي الثروة والمدفوعات القادمة بضغطة واحدة.':
-      'Overview, spending, income. Net worth and upcoming payments are one tap away too.',
   'البنك والمحفظة والكاش في مكان واحد. اضغط على أي حساب تشوف حركته ورصيده.':
       'Bank, wallet and cash in one place. Tap an account to see its activity and balance.',
   'ناصح بيحسب كام تصرف النهارده من غير ما تخرب خطة الشهر، بعد الفواتير والأهداف.':
@@ -143,8 +144,6 @@ const _english = <String, String>{
   'حط هدف وادخر له، اعمل ميزانية لكل تصنيف، وسجّل الإيجار والاشتراكات اللي بتتكرر عشان تتحسب لك قبل ما تيجي.':
       'Set a goal and save for it, make a budget per category, and record rent and subscriptions that repeat so they are counted before they arrive.',
   'ديونك واستثماراتك وثروتك': 'Debts, investments and net worth',
-  'سجّل اللي ليك واللي عليك وسدّد على دفعات. وضيف دهبك وشهاداتك وصناديقك، وتبويب «صافي الثروة» في الرئيسية يجمعلك كل ده في رقم واحد.':
-      'Record what you are owed and what you owe, and pay in instalments. Add your gold, certificates and funds; the «Net worth» tab on Home gathers it all in one number.',
   'اكتب سؤالك بالمصري، زي «صرفت كام على الأكل؟»، وناصح يرد عليك من بياناتك ويقدر يسجّل لك عمليات كمان.':
       'Type your question in plain words, like «how much did I spend on food?», and Naseh answers from your data and can record transactions too.',
   'أمانك': 'Your security',
@@ -230,7 +229,7 @@ const _english = <String, String>{
   'دي خطتك المالية': 'This is your financial plan',
   'ناصح بيقسم دخلك الشهر ده ويقولك كل جزء رايح فين. ابدأ من هنا:':
       'Naseh splits this month’s income and shows where each part goes. Start here:',
-  'شوف درجة صحتك المالية فوق.': 'Check your financial health score at the top.',
+  'شوف درجة صحتك المالية تحت.': 'Check your financial health score below.',
   'راجع توزيع دخلك، وغيّره لو مش مناسبك.':
       'Review how your income is split and change it if it does not suit you.',
   'تابع فلوسك الشهر ده بالترتيب لحد آخره.':
@@ -383,8 +382,6 @@ const _english = <String, String>{
   'صرف اليوم': 'Daily spending',
   'صافي اليوم': 'Daily net',
   'صافي الشهر ده': 'Net this month',
-  'الدخل والصرف يوم بيوم': 'Income and spending by day',
-  'الصافي': 'Net',
   'الصرف': 'Spending',
   'اكتب رمزك الحالي': 'Enter your current PIN',
   'أكد رمزك الحالي قبل تغييره.': 'Confirm your current PIN before changing it.',
@@ -542,7 +539,6 @@ const _english = <String, String>{
   'استيراد كشف حساب': 'Import a statement',
   'مراجعة النهارده': 'Daily review',
   'سجّل المصروف': 'Record expense',
-  'الديون والناس': 'Debts and people',
   'دوّر على شخص': 'Search for a person',
   'ليك عند الناس': 'Owed to you',
   'عليك للناس': 'You owe',
@@ -552,7 +548,6 @@ const _english = <String, String>{
   'ناصح': 'Naseh',
   'الرئيسية': 'Home',
   'العمليات': 'Transactions',
-  'الخطة': 'Plan',
   'سجّل عملية': 'Record a transaction',
   'مصروف': 'Expense',
   'دخل': 'Income',
@@ -838,7 +833,6 @@ const _english = <String, String>{
   'المجموعة': 'Group',
   'المجموعة (اختياري)': 'Group (optional)',
   'المدخرات آخر 6 شهور والجاية': 'Savings over the last 6 months and upcoming',
-  'المدفوعات': 'Payments',
   'المراجعة اليومية': 'Daily review',
   'المزيد': 'More',
   'المصروفات المشتركة': 'Shared expenses',
@@ -982,7 +976,6 @@ const _english = <String, String>{
   'شيل الصنف': 'Remove item',
   'شيل الميعاد': 'Remove appointment',
   'صافي': 'Net',
-  'صافي ثروتك': 'Your net worth',
   'صحتك المالية': 'Financial health',
   'صرف': 'Spending',
   'صرفت 350 بنزين من الكاش': 'I spent 350 on fuel from cash',

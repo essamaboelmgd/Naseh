@@ -31,6 +31,7 @@ import '../../features/lock/presentation/unlock_screen.dart';
 import '../../features/plan/presentation/plan_screen.dart';
 import '../../features/recurring/presentation/obligations_screen.dart';
 import '../../features/recurring/presentation/recurring_detail_screen.dart';
+import '../../features/sections/presentation/sections_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/settings/presentation/security_settings_screen.dart';
 import '../../features/settings/presentation/identity_settings_screen.dart';
@@ -180,8 +181,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/planning',
-                builder: (_, _) => const PlanScreen(),
+                builder: (_, _) => const SectionsScreen(),
                 routes: [
+                  GoRoute(path: 'plan', builder: (_, _) => const PlanScreen()),
                   GoRoute(
                     path: 'budgets',
                     builder: (_, _) => const BudgetsScreen(),

@@ -174,7 +174,9 @@ class _HabitsState extends ConsumerState<HabitsScreen> {
           size: 48,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-      Expanded(child: PageHeader(title: tr('العادات', 'Habits'))),
+      Expanded(
+        child: PageHeader(title: tr('العادات', 'Habits'), showBack: false),
+      ),
       if (data != null)
         NasehIconButton(
           icon: Lucide.plus,

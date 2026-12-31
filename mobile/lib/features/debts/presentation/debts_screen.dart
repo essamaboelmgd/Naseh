@@ -84,7 +84,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, bottomNavClearance),
             children: [
               PageHeader(
-                title: 'الديون والناس',
+                title: 'الديون والسلف',
                 actions: [
                   NasehIconButton(
                     icon: Lucide.plus,

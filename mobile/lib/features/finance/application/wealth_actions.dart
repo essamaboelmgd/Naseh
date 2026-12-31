@@ -61,6 +61,9 @@ class WealthActions {
   Future<HoldingDetail> redeem(String id, Json body) =>
       _write((repo) => repo.redeem(id, body));
 
+  Future<void> undoRedemption(String id) =>
+      _write((repo) => repo.undoRedemption(id));
+
   Future<PriceAlert> createAlert(Json body) =>
       _write((repo) => repo.createAlert(body));
 

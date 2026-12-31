@@ -6,7 +6,7 @@ import '../storage/secure_store.dart';
 import 'tour_step.dart';
 
 /// Bumped whenever the tour changes enough that people should see it again.
-const appTourSeenKey = 'naseh.appTourSeen.v2';
+const appTourSeenKey = 'naseh.appTourSeen.v3';
 
 /// Lets long lists build every item so the tour can find its targets.
 const tourCacheExtent = 4000.0;
@@ -33,8 +33,9 @@ abstract final class AppTourAnchors {
   static final netWorth = GlobalKey(debugLabel: 'tour-net-worth');
   static final txSearch = GlobalKey(debugLabel: 'tour-tx-search');
   static final txFilter = GlobalKey(debugLabel: 'tour-tx-filter');
-  static final planShortcuts = GlobalKey(debugLabel: 'tour-plan-shortcuts');
-  static final plan = GlobalKey(debugLabel: 'tour-plan');
+  static final sectionsSearch = GlobalKey(debugLabel: 'tour-sections-search');
+  static final sectionsMoney = GlobalKey(debugLabel: 'tour-sections-money');
+  static final sections = GlobalKey(debugLabel: 'tour-sections');
   static final assistant = GlobalKey(debugLabel: 'tour-assistant');
   static final assistantInput = GlobalKey(debugLabel: 'tour-assistant-input');
   static final settingsPin = GlobalKey(debugLabel: 'tour-settings-pin');
@@ -62,7 +63,7 @@ abstract final class AppTourAnchors {
       anchor: heroTabs,
       title: 'بدّل بين الأرقام',
       body:
-          'نظرة عامة، الصرف، الدخل. وكمان صافي الثروة والمدفوعات القادمة بضغطة واحدة.',
+          'نظرة عامة، الصرف، الدخل. اضغط على أي واحد والرقم والرسم يتغيّروا قدامك.',
     ),
     TourStep(
       screen: TourScreen.home,
@@ -114,6 +115,13 @@ abstract final class AppTourAnchors {
           'اعرض المصروف بس أو الدخل بس، أو اختار فترة معينة عشان تعرف صرفت كام في أي وقت.',
     ),
     TourStep(
+      screen: TourScreen.sections,
+      anchor: sectionsSearch,
+      title: 'كل حاجة في «الأقسام»',
+      body:
+          'كل صفحات ناصح هنا: خطتك وميزانياتك وديونك ودهبك والعيلة والعادات والمهام. اكتب اسم أي حاجة وهتظهر.',
+    ),
+    TourStep(
       screen: TourScreen.planning,
       anchor: PlanTourAnchors.health,
       title: 'صحتك المالية',
@@ -128,18 +136,18 @@ abstract final class AppTourAnchors {
           'دخلك متقسم ضروريات ورغبات وادخار، وتقدر تغيّر التقسيمة. كل جزء قدامه مبلغه وإنت ماشي قد إيه.',
     ),
     TourStep(
-      screen: TourScreen.planning,
-      anchor: planShortcuts,
+      screen: TourScreen.sections,
+      anchor: sectionsMoney,
       title: 'أهدافك وميزانياتك والتزاماتك',
       body:
           'حط هدف وادخر له، اعمل ميزانية لكل تصنيف، وسجّل الإيجار والاشتراكات اللي بتتكرر عشان تتحسب لك قبل ما تيجي.',
     ),
     TourStep(
-      screen: TourScreen.home,
+      screen: TourScreen.sections,
       anchor: netWorth,
       title: 'ديونك واستثماراتك وثروتك',
       body:
-          'سجّل اللي ليك واللي عليك وسدّد على دفعات. وضيف دهبك وشهاداتك وصناديقك، وتبويب «صافي الثروة» في الرئيسية يجمعلك كل ده في رقم واحد.',
+          'سجّل اللي ليك واللي عليك وسدّد على دفعات. وضيف دهبك وشهاداتك وصناديقك، و«صافي الثروة» في الأقسام يجمعلك كل ده في رقم واحد.',
     ),
     TourStep(
       screen: TourScreen.assistant,

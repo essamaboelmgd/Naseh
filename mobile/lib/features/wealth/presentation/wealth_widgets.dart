@@ -9,21 +9,6 @@ import '../../../core/theme/tokens.g.dart';
 import '../../finance/data/wealth_models.dart';
 import 'wealth_style.dart';
 
-/// The credit line the free price providers ask for beside their numbers.
-class PriceSourceNote extends StatelessWidget {
-  const PriceSourceNote.gold({super.key})
-    : _label = 'سعر الدولار من exchangerate-api.com';
-  const PriceSourceNote.crypto({super.key}) : _label = 'السعر من coingecko.com';
-
-  final String _label;
-
-  @override
-  Widget build(BuildContext context) => NasehText(
-    _label,
-    style: NasehType.micro.copyWith(color: NasehPalette.of(context).muted),
-  );
-}
-
 /// The 40px rounded square with an asset's icon.
 class AssetBadge extends StatelessWidget {
   const AssetBadge(this.style, {super.key, this.size = 40});

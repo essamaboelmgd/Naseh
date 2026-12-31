@@ -79,6 +79,9 @@ class WealthRepository {
   Future<HoldingDetail> redeem(String id, Json body) async =>
       HoldingDetail.fromJson(await _api.post('/holdings/$id/redeem', body));
 
+  Future<void> undoRedemption(String id) =>
+      _api.delete('/holdings/$id/redemption');
+
   Future<List<PriceQuote>> prices(PriceKind kind) async => _items(
     await _api.get('/prices', query: {'kind': kind.api}),
     'prices',

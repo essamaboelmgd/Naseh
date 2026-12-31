@@ -45,19 +45,27 @@ class HealthCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: NasehText(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                NasehText(
                   'صحتك المالية',
                   style: NasehType.body.copyWith(
                     color: NasehPalette.of(context).onDeep,
                   ),
                 ),
-              ),
-              if (health.delta != null && health.delta != 0)
-                _DeltaBadge(delta: health.delta!),
-            ],
+                if (health.delta != null && health.delta != 0)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _DeltaBadge(delta: health.delta!),
+                  ),
+              ],
+            ),
           ),
           if (score == null)
             NasehText(
@@ -79,10 +87,12 @@ class HealthCard extends StatelessWidget {
                     height: 1.1,
                   ),
                 ),
-                Text(
-                  '/ 100 · ${health.labelText ?? ''}',
-                  style: NasehType.h3.copyWith(
-                    color: context.tone(healthLabelColor(health.label)),
+                Flexible(
+                  child: Text(
+                    '/ 100 · ${health.labelText ?? ''}',
+                    style: NasehType.h3.copyWith(
+                      color: context.tone(healthLabelColor(health.label)),
+                    ),
                   ),
                 ),
               ],

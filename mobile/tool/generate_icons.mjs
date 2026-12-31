@@ -11,7 +11,7 @@ const icons = {
   arrowDown: 'arrow-down-left', users: 'users', user: 'user', chart: 'chart-line',
   pie: 'chart-pie', spark: 'sparkle', fire: 'flame', eye: 'eye', eyeOff: 'eye-off',
   food: 'utensils', car: 'car', bag: 'shopping-bag', bolt: 'zap', game: 'gamepad-2',
-  heart: 'heart', homeBill: 'receipt', gift: 'gift', gold: 'cone', trend: 'trending-up',
+  heart: 'heart', homeBill: 'receipt', gift: 'gift', gold: 'gem', trend: 'trending-up',
   calendar: 'calendar', clock: 'clock', check: 'check', close: 'x',
   chevronDown: 'chevron-down', chevronLeft: 'chevron-left', chevronRight: 'chevron-right',
   arrowRight: 'arrow-right', arrowLeft: 'arrow-left', more: 'ellipsis', filter: 'funnel',

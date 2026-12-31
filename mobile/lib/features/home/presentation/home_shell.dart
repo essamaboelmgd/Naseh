@@ -44,9 +44,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _startTourOnce());
   }
 
+  /// Offers the tour on Home only: someone who came in through a notification
+  /// or a link sees what they opened, and the tour on their next start.
   Future<void> _startTourOnce() async {
     final seen = await ref.read(appTourSeenProvider.future);
     if (seen || !mounted) return;
+    if (GoRouter.of(context).state.uri.path != '/') return;
     ref.read(appTourProvider.notifier).start();
   }
 
@@ -61,6 +64,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     if (_settingsOpen) {
       _settingsOpen = false;
       GoRouter.of(context).pop();
+    }
+    final location = screen?.location;
+    if (location != null) {
+      GoRouter.of(context).go(location);
+      return;
     }
     final tab = screen?.tab;
     if (tab != null && tab != widget.shell.currentIndex) {
@@ -187,7 +195,7 @@ class NasehBottomNav extends StatelessWidget {
   static const _tabs = [
     (Lucide.home, 'الرئيسية'),
     (Lucide.list, 'العمليات'),
-    (Lucide.target, 'الخطة'),
+    (Lucide.grid, 'الأقسام'),
     (Lucide.chat, 'ناصح'),
   ];
 
@@ -234,7 +242,7 @@ class NasehBottomNav extends StatelessWidget {
     final color = selected ? palette.ink : palette.subtle;
     return Semantics(
       key: switch (index) {
-        2 => AppTourAnchors.plan,
+        2 => AppTourAnchors.sections,
         3 => AppTourAnchors.assistant,
         _ => null,
       },
@@ -250,13 +258,18 @@ class NasehBottomNav extends StatelessWidget {
             children: [
               LucideIcon(icon, size: 22, color: color),
               const SizedBox(height: 3),
-              NasehText(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: NasehType.micro.copyWith(
-                  color: color,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: NasehText(
+                    label,
+                    maxLines: 1,
+                    style: NasehType.micro.copyWith(
+                      color: color,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
             ],

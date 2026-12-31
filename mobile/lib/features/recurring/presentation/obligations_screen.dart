@@ -61,7 +61,7 @@ class _ObligationsScreenState extends ConsumerState<ObligationsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, bottomNavClearance),
             children: [
               PageHeader(
-                title: 'الالتزامات',
+                title: 'الالتزامات والاشتراكات',
                 actions: [
                   NasehIconButton(
                     icon: Lucide.plus,

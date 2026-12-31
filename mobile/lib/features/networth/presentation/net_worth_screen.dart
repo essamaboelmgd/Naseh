@@ -1,7 +1,6 @@
 import '../../../core/localization/naseh_localizations.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
@@ -13,6 +12,7 @@ import '../../../core/theme/tokens.g.dart';
 import '../../../core/widgets/brand_gradient.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/line_chart.dart';
+import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_card.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../finance/application/wealth_providers.dart';
@@ -81,34 +81,27 @@ class _Hero extends StatelessWidget {
     final net = data;
     return BrandGradientBox(
       angle: 129.25,
-      padding: EdgeInsets.fromLTRB(
-        20,
-        MediaQuery.paddingOf(context).top + 12,
-        20,
-        46,
-      ),
+      padding: const EdgeInsets.only(bottom: 46),
       child: Column(
         spacing: 12,
         children: [
-          HeroTabRow(
-            tabs: [
-              HeroTab('نظرة عامة', () => context.go('/')),
-              HeroTab('الدخل', () => context.go('/')),
-              HeroTab('صافي الثروة', () {}, active: true),
-              HeroTab('المدفوعات', () => context.push('/planning/obligations')),
-            ],
+          const SizedBox(
+            width: double.infinity,
+            child: NasehAppBar(title: 'صافي الثروة', onBrand: true),
           ),
-          NasehText(
-            'صافي ثروتك',
-            style: NasehType.bodyStrong.copyWith(
-              color: const Color(0xD9FFFFFF),
-            ),
-          ),
-          if (net != null) ...[
-            HeroAmount(piastres: net.netWorth, currency: net.currency),
-            _ChangePill(net: net),
-            _Growth(series: net.series),
-          ] else
+          if (net != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                spacing: 12,
+                children: [
+                  HeroAmount(piastres: net.netWorth, currency: net.currency),
+                  _ChangePill(net: net),
+                  _Growth(series: net.series),
+                ],
+              ),
+            )
+          else
             const SizedBox(height: 150),
         ],
       ),

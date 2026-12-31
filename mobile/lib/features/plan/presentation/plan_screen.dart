@@ -28,7 +28,7 @@ import 'split_sheet.dart';
 /// The pillars the grid shows; the explainer lists every part of the score.
 const _pillarCount = 4;
 
-/// C3: the financial plan tab, with the health score and how the month is split.
+/// C3: the financial plan page, with the health score and how the month is split.
 class PlanScreen extends ConsumerStatefulWidget {
   const PlanScreen({super.key});
 
@@ -173,8 +173,6 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         const SizedBox(height: 14),
         InsightsPanel(insights: plan.insights),
       ],
-      const SizedBox(height: 14),
-      PlanShortcuts(key: AppTourAnchors.planShortcuts),
     ];
   }
 }

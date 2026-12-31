@@ -39,44 +39,53 @@ class RecurringTile extends StatelessWidget {
       onTap: () => context.push('/recurring/${item.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 11),
-        child: Row(
-          spacing: 12,
-          children: [
-            if (category != null)
-              IconBadge.category(category)
-            else
-              recurringBadge(item.kind),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 1,
-                children: [
-                  Text(
-                    item.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: NasehType.bodyStrong,
-                  ),
-                  Text(
-                    _subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: NasehType.caption.copyWith(
-                      color: NasehPalette.of(context).muted,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            spacing: 12,
+            children: [
+              if (category != null)
+                IconBadge.category(category)
+              else
+                recurringBadge(item.kind),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 1,
+                  children: [
+                    Text(
+                      item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: NasehType.bodyStrong,
                     ),
-                  ),
-                ],
+                    Text(
+                      _subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: NasehType.caption.copyWith(
+                        color: NasehPalette.of(context).muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: 4,
-              children: [
-                MoneyText(item.amount, currency: item.currency),
-                _DuePill(item: item, today: now ?? DateTime.now()),
-              ],
-            ),
-          ],
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: 4,
+                    children: [
+                      MoneyText(item.amount, currency: item.currency),
+                      _DuePill(item: item, today: now ?? DateTime.now()),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

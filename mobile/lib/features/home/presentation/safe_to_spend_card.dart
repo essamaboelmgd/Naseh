@@ -45,7 +45,7 @@ class SafeToSpendCard extends StatelessWidget {
       ),
     };
     return NasehCard(
-      onTap: () => context.push('/planning'),
+      onTap: () => context.push('/planning/plan'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,

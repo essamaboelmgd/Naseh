@@ -12,11 +12,14 @@ const _stops = {
   'record': 'سجّل أي عملية',
   'record_inside': 'جوه شاشة التسجيل',
   'search': 'دوّر في عملياتك',
+  'sections': 'كل حاجة في «الأقسام»',
+  'sections_net_worth': 'ديونك واستثماراتك وثروتك',
   'settings_sms': 'تسجيل تلقائي من رسايل البنك',
 };
 
 /// Representative steps of the app tour: an anchored home step, the record
-/// button, a centred explanation, another tab and a settings row.
+/// button, a centred explanation, another tab, the
+/// sections hub and a settings row.
 /// Regenerate with `flutter test test/goldens/app_tour_golden_test.dart --update-goldens`.
 void main() {
   final titles = [for (final step in AppTourAnchors.steps) step.title];

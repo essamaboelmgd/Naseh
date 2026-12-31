@@ -15,6 +15,7 @@ import 'package:naseh/features/lock/data/biometrics.dart';
 import 'package:naseh/features/settings/application/balance_visibility.dart';
 import 'package:naseh/features/settings/data/settings_export.dart';
 import 'package:naseh/features/settings/presentation/settings_screen.dart';
+import 'package:naseh/features/settings/presentation/settings_widgets.dart';
 import 'package:naseh/features/subscription/data/subscription_models.dart';
 
 import '../../helpers.dart';
@@ -181,7 +182,9 @@ void main() {
     expect(actions, [
       {'theme': 'dark'},
     ]);
+    await tester.scrollUntilVisible(find.text('امسح حسابي وكل بياناتي'), 300);
     await tester.ensureVisible(find.text('امسح حسابي وكل بياناتي'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('امسح حسابي وكل بياناتي'));
     await tester.pumpAndSettle();
     final deleteButton = find.widgetWithText(TextButton, 'امسح');
@@ -198,6 +201,63 @@ void main() {
       'delete',
       'signOut',
     ]);
+  });
+
+  testWidgets('groups follow the agreed order and deletion is last, alone', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        const SettingsScreen(),
+        overrides: [
+          sessionProvider.overrideWith(() => _Session(_exportMe(), [])),
+          meProvider.overrideWithValue(_exportMe()),
+          secureStoreProvider.overrideWithValue(MemorySecureStore()),
+          biometricsProvider.overrideWithValue(FakeBiometrics(available: true)),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tops = [
+      for (final label in const [
+        'منى',
+        'الحساب',
+        'الاشتراك',
+        'يوم القبض',
+        'العملة الأساسية',
+        'أمان الحساب',
+        'الأمان',
+        'الرمز السري',
+        'البصمة / Face ID',
+        'اخفي الأرصدة',
+        'التطبيق',
+        'اللغة',
+        'المظهر',
+        'إشعارات الجهاز',
+        'جولة في التطبيق',
+        'مقدمة عن ناصح',
+        'التسجيل التلقائي',
+        'رسايل البنوك وكشف الحساب',
+        'ناصح على تليجرام',
+        'عمليات في انتظار الرفع',
+        'الفئات',
+        'بياناتك',
+        'تصدير بياناتي (Excel)',
+        'اخرج',
+        'اخرج من كل الأجهزة',
+        'امسح حسابي وكل بياناتي',
+      ])
+        tester.getTopLeft(find.text(label)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    final alone = tester.widgetList<SettingsSection>(
+      find.byType(SettingsSection),
+    );
+    expect(alone.last.rows, hasLength(1));
   });
 
   test('balance visibility persists locally', () async {

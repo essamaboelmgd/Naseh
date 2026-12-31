@@ -124,6 +124,14 @@ class RecordForm {
   int? get feePiastres => fee.trim().isEmpty ? 0 : parsePiastres(fee);
 }
 
+/// The one money field a refund lets the user correct.
+RecordErrors validateRefund(RecordForm form) => {
+  if (parsePiastres(form.amount) == null) RecordField.amount: _amountError,
+};
+
+String get _amountError =>
+    tr('اكتب مبلغ أكبر من صفر.', 'Enter an amount greater than zero.');
+
 /// Checks what the app can know; the server has the final word on the rest.
 /// With [moneyFixed] the amount and account are not the user's to give.
 RecordErrors validateRecord(
@@ -133,10 +141,7 @@ RecordErrors validateRecord(
 }) {
   final errors = <RecordField, String>{};
   if (!moneyFixed && parsePiastres(form.amount) == null) {
-    errors[RecordField.amount] = tr(
-      'اكتب مبلغ أكبر من صفر.',
-      'Enter an amount greater than zero.',
-    );
+    errors[RecordField.amount] = _amountError;
   }
   if (!moneyFixed && form.accountId.isEmpty) {
     errors[RecordField.account] = tr('اختار الحساب.', 'Select an account.');
@@ -203,7 +208,7 @@ Json toCreateBody(RecordForm form, {required bool needsToAmount}) => {
   ..._words(form),
 };
 
-/// Refunds and balance adjustments keep their money fields; only the words and date change.
+/// A refund follows its expense: its amount can be corrected, its account and category cannot.
 Json toUpdateBody(
   RecordForm form, {
   required bool needsToAmount,
@@ -217,6 +222,7 @@ Json toUpdateBody(
         needsToAmount: needsToAmount,
         moneyFixed: isMoneyFixed(editing),
       ),
+    if (isRefund(editing)) 'amount': parsePiastres(form.amount)!,
     ..._words(form),
   };
 }
@@ -226,6 +232,8 @@ Json toUpdateBody(
 bool isMoneyFixed(Transaction transaction) =>
     transaction.managedBy == TransactionManager.split;
 
+bool isRefund(Transaction transaction) =>
+    transaction.type == TransactionType.refund;
+
 bool isWordsOnly(Transaction transaction) =>
-    transaction.type == TransactionType.refund ||
-    transaction.type == TransactionType.adjustment;
+    isRefund(transaction) || transaction.type == TransactionType.adjustment;

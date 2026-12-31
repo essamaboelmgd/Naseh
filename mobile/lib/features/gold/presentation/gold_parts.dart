@@ -182,11 +182,6 @@ class GoldPricesPanel extends StatelessWidget {
             price: pound.pricePerPound,
             change: pound.dayChange,
           ),
-        if (gold.hasPrice)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: PriceSourceNote.gold(),
-          ),
       ],
     );
   }

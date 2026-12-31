@@ -29,6 +29,7 @@ import 'wealth_style.dart';
 import 'wealth_widgets.dart';
 import 'yield_facts.dart';
 import '../../../core/localization/app_language.dart';
+import 'undo_redemption.dart';
 
 /// The details of one holding, its trades, and what can be done with it.
 Future<void> showHoldingSheet(BuildContext context, String id) =>
@@ -71,10 +72,6 @@ class HoldingSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
             children: [
               HoldingFigures(holding: holding),
-              if (holding.kind == HoldingKind.crypto) ...[
-                const SizedBox(height: 8),
-                const PriceSourceNote.crypto(),
-              ],
               if (holding.yieldProduct case final product?) ...[
                 const SizedBox(height: 14),
                 YieldProductFacts(product: product, holding: holding),
@@ -93,6 +90,7 @@ class HoldingSheet extends ConsumerWidget {
                     label: 'خسارة أصل الشهادة',
                     value: formatMoney(redemption.principalLoss),
                   ),
+                  UndoRedemption(holdingId: holding.id),
                 ],
               ],
               if (holding.note != null && holding.note!.isNotEmpty) ...[

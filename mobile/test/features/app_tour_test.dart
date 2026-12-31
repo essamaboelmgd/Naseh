@@ -1,8 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naseh/core/format/format.dart';
 import 'package:naseh/core/tour/app_tour.dart';
 import 'package:naseh/features/plan/presentation/health_card.dart';
 import 'package:naseh/features/plan/presentation/plan_intro.dart';
+import 'package:naseh/features/sections/presentation/sections_screen.dart';
 import 'package:naseh/features/settings/presentation/settings_screen.dart';
 
 import '../tour_harness.dart';
@@ -41,7 +43,6 @@ void main() {
       _steps[_indexOf('ديونك واستثماراتك وثروتك')].anchor,
       AppTourAnchors.netWorth,
     );
-    expect(_steps[_indexOf('ديونك واستثماراتك وثروتك')].screen.name, 'home');
     expect(
       _steps[_indexOf('تسجيل تلقائي من رسايل البنك')].anchor,
       AppTourAnchors.settingsSms,
@@ -56,8 +57,19 @@ void main() {
     expect(find.text('التالي'), findsNothing);
   });
 
+  testWidgets('leaves alone someone who came in through a link', (
+    tester,
+  ) async {
+    final store = await pumpTourShell(tester, initialLocation: '/transactions');
+    await settleTour(tester);
+
+    expect(find.text('/transactions'), findsOneWidget);
+    expect(find.text(_titles.first), findsNothing);
+    expect(store.values[appTourSeenKey], isNull);
+  });
+
   testWidgets('shows again when only the old tour was seen', (tester) async {
-    expect(appTourSeenKey, isNot('naseh.appTourSeen'));
+    expect(appTourSeenKey, 'naseh.appTourSeen.v3');
 
     await pumpTourShell(tester, oldSeenOnly: true);
     await settleTour(tester);
@@ -77,7 +89,10 @@ void main() {
         case 'transactions':
           expect(find.text('/transactions'), findsOneWidget, reason: title);
         case 'planning':
-          expect(find.text('/planning'), findsOneWidget, reason: title);
+          expect(find.text('/planning/plan'), findsOneWidget, reason: title);
+        case 'sections':
+          expect(find.byType(SectionsScreen), findsOneWidget, reason: title);
+          expect(find.text('/planning/plan'), findsNothing, reason: title);
         case 'assistant':
           expect(find.text('/assistant'), findsOneWidget, reason: title);
         case 'settings':
@@ -185,6 +200,30 @@ void main() {
     expect(find.byType(HealthCard), findsOneWidget);
     expect(PlanTourAnchors.health.currentContext, isNotNull);
     expect(find.text('دي خطتك المالية'), findsNothing);
+  });
+
+  testWidgets('the hub comes before the plan and its steps have targets', (
+    tester,
+  ) async {
+    final screens = [for (final step in _steps) step.screen.name];
+    expect(screens.indexOf('sections'), lessThan(screens.indexOf('planning')));
+    await pumpTourShell(tester);
+    await settleTour(tester);
+    var passed = 0;
+    for (final (index, step) in _steps.indexed) {
+      if (step.screen.location == null) continue;
+      await tourForward(tester, index - passed);
+      passed = index;
+      final target = step.anchor!.currentContext!;
+      final rect =
+          (target.findRenderObject()! as RenderBox).localToGlobal(Offset.zero) &
+          target.size!;
+      expect(
+        (Offset.zero & const Size(390, 844)).contains(rect.center),
+        isTrue,
+        reason: step.title,
+      );
+    }
   });
 
   testWidgets('works without animation when reduced motion is on', (

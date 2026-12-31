@@ -4,14 +4,18 @@ import 'package:flutter/widgets.dart';
 enum TourScreen {
   home(tab: 0),
   transactions(tab: 1),
-  planning(tab: 2),
+  sections(tab: 2, location: '/planning'),
+  planning(tab: 2, location: '/planning/plan'),
   assistant(tab: 3),
   settings;
 
-  const TourScreen({this.tab});
+  const TourScreen({this.tab, this.location});
 
   /// Index of the bottom-bar tab, or null for a page pushed over the tabs.
   final int? tab;
+
+  /// The exact page, for a tab the tour visits more than one page of.
+  final String? location;
 }
 
 /// One stop of the app tour: where it happens, the real widget to light up and

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../recurring/application/due_label.dart';
 import '../../../core/format/format.dart';
 import '../../../core/format/money.dart';
 import '../../../core/localization/naseh_localizations.dart';
@@ -10,6 +11,7 @@ import '../../../core/icons/lucide_icon.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.g.dart';
 import '../../../core/tour/app_tour.dart';
+import '../../../core/widgets/chrome_text_scale.dart';
 import '../../../core/widgets/line_chart.dart';
 import '../../../core/widgets/naseh_icon_button.dart';
 import '../../finance/data/finance_models.dart';
@@ -88,12 +90,6 @@ class _HomeHeroState extends State<HomeHero> {
                 () => setState(() => _figure = _Figure.income),
                 active: _figure == _Figure.income,
               ),
-              HeroTab(
-                'صافي الثروة',
-                () => context.push('/planning/net-worth'),
-                key: AppTourAnchors.netWorth,
-              ),
-              HeroTab('المدفوعات', () => context.push('/planning/obligations')),
             ],
           ),
           if (dashboard != null) _Month(dashboard: dashboard, figure: _figure),
@@ -143,14 +139,10 @@ class _TopRow extends StatelessWidget {
           onTap: () => context.push('/daily-review'),
           children: [
             const LucideIcon(Lucide.fire, size: 14, color: Colors.white),
-            GlassLabel(
-              streak == null
-                  ? '—'
-                  : tr(
-                      '$streak يوم',
-                      '$streak ${streak == 1 ? 'day' : 'days'}',
-                    ),
-            ),
+            GlassLabel(switch (streak) {
+              null => '—',
+              final days => dayCount(days),
+            }),
           ],
         ),
         const SizedBox(width: 8),
@@ -278,15 +270,17 @@ class _MonthState extends State<_Month> {
             currency: dashboard.currency,
           ),
         ),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _axisLabel(start),
-              if (daily.isNotEmpty)
-                _axisLabel(axisDate.format(DateTime.parse(daily.last.date))),
-            ],
+        ChromeTextScale(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _axisLabel(start),
+                if (daily.isNotEmpty)
+                  _axisLabel(axisDate.format(DateTime.parse(daily.last.date))),
+              ],
+            ),
           ),
         ),
       ],

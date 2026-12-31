@@ -16,6 +16,7 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.balanced = true,
     this.verbatim = false,
     this.onBack,
+    this.onBrand = false,
   });
 
   final String title;
@@ -32,6 +33,9 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Replaces going back one page. Shows the back button on its own.
   final VoidCallback? onBack;
+
+  /// White on the brand gradient instead of ink on the page.
+  final bool onBrand;
 
   static const _side = 40.0;
 
@@ -63,7 +67,9 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: NasehType.h2.copyWith(
-                      color: NasehPalette.of(context).ink,
+                      color: onBrand
+                          ? Colors.white
+                          : NasehPalette.of(context).ink,
                     ),
                   ),
                 ),
@@ -74,6 +80,9 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
                   child: NasehIconButton(
                     icon: rtl ? Lucide.chevronRight : Lucide.chevronLeft,
                     tooltip: 'رجوع',
+                    style: onBrand
+                        ? NasehIconStyle.onBrand
+                        : NasehIconStyle.white,
                     onPressed:
                         onBack ??
                         () {
@@ -94,27 +103,43 @@ class NasehAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// The large title of a top-level page, with its round actions.
+/// The large title of a page, with its round actions and, on a page opened
+/// from another one, the way back.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
     required this.title,
     this.actions = const [],
     this.subtitle,
+    this.showBack = true,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget> actions;
 
+  /// False on a page that draws its own back button.
+  final bool showBack;
+
+  static const _backRowScale = 1.3;
+
   @override
   Widget build(BuildContext context) {
+    final back = showBack ? PageBackButton.maybeOf(context) : null;
+    final large = MediaQuery.textScalerOf(context).scale(1) > _backRowScale;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (back != null && large) ...[back, const SizedBox(height: 8)],
         Row(
           children: [
-            Expanded(child: NasehText(title, style: NasehType.h1)),
+            if (back != null && !large) ...[back, const SizedBox(width: 10)],
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: NasehText(title, style: NasehType.h1),
+              ),
+            ),
             for (final action in actions) ...[
               const SizedBox(width: 10),
               action,
@@ -131,4 +156,36 @@ class PageHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Leaves the page it sits on.
+class PageBackButton extends StatelessWidget {
+  const PageBackButton._();
+
+  /// The button, or null on the first page of a tab. A page pushed inside a
+  /// tab has its own route below it; one alone in a pushed shell does not, so
+  /// the shell's route is asked as well.
+  static Widget? maybeOf(BuildContext context) {
+    final navigator = Navigator.maybeOf(context);
+    if (navigator == null) return null;
+    final own = ModalRoute.of(context)?.canPop ?? false;
+    final shell = ModalRoute.of(navigator.context)?.canPop ?? false;
+    return own || shell ? const PageBackButton._() : null;
+  }
+
+  @override
+  Widget build(BuildContext context) => NasehIconButton(
+    icon: Directionality.of(context) == TextDirection.rtl
+        ? Lucide.chevronRight
+        : Lucide.chevronLeft,
+    tooltip: 'رجوع',
+    onPressed: () {
+      final local = Navigator.of(context);
+      if (local.canPop()) {
+        local.maybePop();
+      } else {
+        Navigator.of(context, rootNavigator: true).maybePop();
+      }
+    },
+  );
 }

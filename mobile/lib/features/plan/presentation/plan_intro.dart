@@ -119,7 +119,7 @@ class PlanIntroCard extends StatelessWidget {
             style: NasehType.caption.copyWith(color: palette.ink),
           ),
           for (final (index, line) in const [
-            'شوف درجة صحتك المالية فوق.',
+            'شوف درجة صحتك المالية تحت.',
             'راجع توزيع دخلك، وغيّره لو مش مناسبك.',
             'تابع فلوسك الشهر ده بالترتيب لحد آخره.',
           ].indexed)

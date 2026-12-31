@@ -35,10 +35,13 @@ class SettingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (title != null) ...[
-          NasehText(
-            title!,
-            style: NasehType.captionMedium.copyWith(
-              color: NasehPalette.of(context).muted,
+          Semantics(
+            header: true,
+            child: NasehText(
+              title!,
+              style: NasehType.captionMedium.copyWith(
+                color: NasehPalette.of(context).muted,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -58,6 +61,7 @@ class SettingsRow extends StatelessWidget {
     super.key,
     required this.icon,
     required this.label,
+    this.subtitle,
     this.trailing,
     this.onTap,
     this.danger = false,
@@ -66,6 +70,7 @@ class SettingsRow extends StatelessWidget {
 
   final LucideIconData icon;
   final String label;
+  final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool danger;
@@ -100,13 +105,25 @@ class SettingsRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: NasehText(
-                label,
-                style: NasehType.body.copyWith(
-                  color: danger
-                      ? context.tone(NasehColors.danger500)
-                      : NasehPalette.of(context).ink,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NasehText(
+                    label,
+                    style: NasehType.body.copyWith(
+                      color: danger
+                          ? context.tone(NasehColors.danger500)
+                          : NasehPalette.of(context).ink,
+                    ),
+                  ),
+                  if (subtitle case final text?)
+                    NasehText(
+                      text,
+                      style: NasehType.caption.copyWith(
+                        color: NasehPalette.of(context).muted,
+                      ),
+                    ),
+                ],
               ),
             ),
             if (trailing != null) ...[const SizedBox(width: 12), trailing!],

@@ -93,11 +93,21 @@ class _TourOverlayState extends State<TourOverlay> with WidgetsBindingObserver {
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
+  /// Whether the target's page is still sliding in or out, when its place on
+  /// screen is not final yet.
+  bool _isMoving(BuildContext anchor) {
+    final route = ModalRoute.of(anchor);
+    return (route?.animation?.isAnimating ?? false) ||
+        (route?.secondaryAnimation?.isAnimating ?? false);
+  }
+
   void _locate(TourStep step) {
     if (step.anchor == null) return _settle(null);
     final anchor = step.anchor!.currentContext;
     final rect = anchor == null ? null : _measure(anchor);
-    if (anchor == null || rect == null) return _retryLater(step);
+    if (anchor == null || rect == null || _isMoving(anchor)) {
+      return _retryLater(step);
+    }
     final screen = Offset.zero & MediaQuery.sizeOf(context);
     final visible =
         screen.contains(rect.topLeft) && screen.contains(rect.bottomRight);

@@ -5,41 +5,23 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/icons/lucide_icon.dart';
 import '../../../core/localization/naseh_localizations.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/tokens.g.dart';
 import '../../../core/tour/app_tour.dart';
 import '../../../core/tour/tour_scope.dart';
 import '../../../core/widgets/naseh_app_bar.dart';
 import '../../../core/widgets/naseh_button.dart';
 import '../../../core/widgets/naseh_select_field.dart';
-import '../../../core/widgets/naseh_toggle.dart';
-import '../../../core/theme/naseh_palette.dart';
 import '../../auth/application/session_controller.dart';
 import '../../auth/presentation/setup_screen.dart';
 import '../../auth/presentation/setup/salary_step.dart';
-import '../../auth/presentation/onboarding/onboarding_screen.dart';
 import '../../finance/application/finance_providers.dart';
-import '../../categories/presentation/categories_screen.dart';
-import '../../capture/presentation/bank_sms_scan.dart';
-import '../../capture/presentation/capture_flow.dart';
-import '../../capture/presentation/sms_auto_record_panel.dart';
-import '../../lock/data/biometrics.dart';
-import '../../lock/data/pin_store.dart';
 import '../../offline/presentation/outbox_text.dart';
-import '../../offline/presentation/pending_screen.dart';
 import '../../offline/data/transaction_drafts.dart';
-import '../../push/native_push_settings.dart';
 import '../../subscription/data/subscription_models.dart';
-import '../application/balance_visibility.dart';
 import '../data/settings_export.dart';
+import 'delete_account_dialog.dart';
+import 'settings_sections.dart';
 import 'settings_widgets.dart';
 import '../../../core/localization/app_language.dart';
-
-final _biometricStateProvider =
-    FutureProvider.autoDispose<(bool available, bool enabled)>((ref) async {
-      final available = await ref.watch(biometricsProvider).isAvailable();
-      final enabled = await ref.watch(pinStoreProvider).biometricEnabled();
-      return (available, enabled);
-    });
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -246,7 +228,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) =>
-          _DeleteConfirmation(english: _text('نعم', 'yes') == 'yes'),
+          DeleteAccountDialog(english: _text('نعم', 'yes') == 'yes'),
     );
     if (!mounted || confirmed != true) return;
     await _run(() async {
@@ -292,8 +274,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider);
     final user = me.user;
-    final biometric = ref.watch(_biometricStateProvider).value;
-    final hidden = ref.watch(balanceVisibilityProvider).value;
     final currency = storedName(currencies[user.currency] ?? user.currency);
     final english = user.locale == 'en';
     final subtitle = [
@@ -327,215 +307,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 premium: me.subscription.planCode != PlanCode.free,
               ),
               const SizedBox(height: 12),
-              SettingsSection(
-                title: _text('الأمان', 'Security'),
-                rows: [
-                  SettingsRow(
-                    key: AppTourAnchors.settingsPin,
-                    icon: Lucide.lock,
-                    label: _text('الرمز السري', 'Passcode'),
-                    trailing: const SettingsChevron(),
-                    onTap: () => context.push('/settings/pin'),
-                  ),
-                  SettingsRow(
-                    icon: Lucide.shield,
-                    label: _text('أمان الحساب', 'Account security'),
-                    trailing: const SettingsChevron(),
-                    onTap: () => context.push('/settings/security'),
-                  ),
-                  if (biometric != null && biometric.$1)
-                    SettingsRow(
-                      icon: Lucide.finger,
-                      label: _text('البصمة / Face ID', 'Biometrics / Face ID'),
-                      trailing: NasehToggle(
-                        value: biometric.$2,
-                        onChanged: (enabled) => _run(() async {
-                          if (enabled &&
-                              !await ref
-                                  .read(biometricsProvider)
-                                  .authenticate()) {
-                            return;
-                          }
-                          await ref
-                              .read(pinStoreProvider)
-                              .setBiometricEnabled(enabled: enabled);
-                          ref.invalidate(_biometricStateProvider);
-                        }),
-                      ),
-                    ),
-                  SettingsRow(
-                    icon: Lucide.eyeOff,
-                    label: _text('اخفي الأرصدة', 'Hide balances'),
-                    trailing: NasehToggle(
-                      value: hidden ?? false,
-                      onChanged: (value) => _run(
-                        () => ref
-                            .read(balanceVisibilityProvider.notifier)
-                            .setHidden(value),
-                      ),
-                    ),
-                  ),
-                ],
+              AccountSettings(
+                user: user,
+                currency: currency,
+                onSalaryDay: () => _salaryDay(user.salaryDay),
+                onCurrency: () => _currency(user.currency),
               ),
               const SizedBox(height: 12),
-              SettingsSection(
-                title: _text('التسجيل التلقائي', 'Automatic recording'),
-                rows: [
-                  SettingsRow(
-                    icon: Lucide.sms,
-                    label: _text(
-                      'رسايل البنوك وكشف الحساب',
-                      'Bank messages and statements',
-                    ),
-                    accentTile: true,
-                    trailing: const SettingsChevron(),
-                    onTap: () => openCapture(context),
-                  ),
-                  if (bankSmsScanAvailable)
-                    SettingsRow(
-                      key: AppTourAnchors.settingsSms,
-                      icon: Lucide.repeat,
-                      label: _text(
-                        'سجّل العمليات من رسايل البنك تلقائيًا',
-                        'Record bank messages automatically',
-                      ),
-                      trailing: const SettingsChevron(),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const SmsAutoRecordScreen(),
-                        ),
-                      ),
-                    ),
-                  SettingsRow(
-                    icon: Lucide.send,
-                    label: _text('ناصح على تليجرام', 'Naseh on Telegram'),
-                    trailing: const SettingsChevron(),
-                    onTap: () => context.push('/telegram'),
-                  ),
-                ],
+              SecuritySettings(run: _run),
+              const SizedBox(height: 12),
+              AppSettings(
+                user: user,
+                languageName: english ? 'English' : 'العربي',
+                themeName: themes[user.theme] ?? themes['system']!,
+                onLanguage: () => _preference(
+                  'locale',
+                  _text('اللغة', 'Language'),
+                  const {'ar': 'العربية', 'en': 'English'},
+                  user.locale,
+                ),
+                onTheme: () => _preference(
+                  'theme',
+                  _text('المظهر', 'Appearance'),
+                  themes,
+                  user.theme,
+                ),
+                onTour: _replayTour,
               ),
               const SizedBox(height: 12),
-              SettingsSection(
-                title: _text('عام', 'General'),
-                rows: [
-                  SettingsRow(
-                    icon: Lucide.globe,
-                    label: _text('اللغة', 'Language'),
-                    trailing: SettingsValue(english ? 'English' : 'العربي'),
-                    onTap: () => _preference(
-                      'locale',
-                      _text('اللغة', 'Language'),
-                      const {'ar': 'العربية', 'en': 'English'},
-                      user.locale,
-                    ),
-                  ),
-                  SettingsRow(
-                    key: AppTourAnchors.settingsTour,
-                    icon: Lucide.spark,
-                    label: _text('جولة في التطبيق', 'App tour'),
-                    trailing: const SettingsChevron(),
-                    onTap: _replayTour,
-                  ),
-                  SettingsRow(
-                    icon: Lucide.info,
-                    label: _text('مقدمة عن ناصح', 'Intro to Naseh'),
-                    trailing: const SettingsChevron(),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (routeContext) => OnboardingScreen(
-                          onDone: () => Navigator.pop(routeContext),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SettingsRow(
-                    key: AppTourAnchors.settingsExport,
-                    icon: Lucide.download,
-                    label: _text(
-                      'تصدير بياناتي (Excel)',
-                      'Export transactions',
-                    ),
-                    trailing: const SettingsChevron(),
-                    onTap: _export,
-                  ),
-                ],
-              ),
+              const CaptureSettings(),
               const SizedBox(height: 12),
-              SettingsSection(
-                rows: [
-                  SettingsRow(
-                    icon: Lucide.trash,
-                    label: _text(
-                      'امسح حسابي وكل بياناتي',
-                      'Delete my account and all data',
-                    ),
-                    danger: true,
-                    trailing: SettingsChevron(
-                      color: context.tone(NasehColors.danger500),
-                    ),
-                    onTap: _delete,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SettingsSection(
-                title: _text('تفضيلات التطبيق', 'App preferences'),
-                rows: [
-                  SettingsRow(
-                    key: AppTourAnchors.settingsTheme,
-                    icon: Lucide.settings,
-                    label: _text('المظهر', 'Appearance'),
-                    trailing: SettingsValue(
-                      themes[user.theme] ?? themes['system']!,
-                    ),
-                    onTap: () => _preference(
-                      'theme',
-                      _text('المظهر', 'Appearance'),
-                      themes,
-                      user.theme,
-                    ),
-                  ),
-                  SettingsRow(
-                    icon: Lucide.tag,
-                    label: _text('الفئات', 'Categories'),
-                    trailing: const SettingsChevron(),
-                    onTap: () => openCategories(context),
-                  ),
-                  SettingsRow(
-                    icon: Lucide.receipt,
-                    label: _text('عمليات في انتظار الرفع', 'Waiting to upload'),
-                    trailing: const SettingsChevron(),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const PendingScreen(),
-                      ),
-                    ),
-                  ),
-                  SettingsRow(
-                    icon: Lucide.crown,
-                    label: _text('الاشتراك', 'Subscription'),
-                    trailing: const SettingsChevron(),
-                    onTap: () => context.push('/subscription'),
-                  ),
-                  SettingsRow(
-                    icon: Lucide.calendar,
-                    label: _text('يوم القبض', 'Salary day'),
-                    trailing: SettingsValue(user.salaryDay?.toString() ?? '—'),
-                    onTap: () => _salaryDay(user.salaryDay),
-                  ),
-                  SettingsRow(
-                    icon: Lucide.cash,
-                    label: _text('العملة الأساسية', 'Base currency'),
-                    trailing: SettingsValue(currency),
-                    onTap: () => _currency(user.currency),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SettingsSection(
-                title: _text('الإشعارات', 'Notifications'),
-                rows: [NativePushSettings(userId: user.id)],
-              ),
+              DataSettings(onExport: _export),
               const SizedBox(height: 24),
               NasehButton(
                 label: _text('اخرج', 'Sign out'),
@@ -549,61 +351,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 variant: NasehButtonVariant.danger,
                 onPressed: () => _signOut(everywhere: true),
               ),
+              const SizedBox(height: 24),
+              DeleteAccountSettings(onDelete: _delete),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-class _DeleteConfirmation extends StatefulWidget {
-  const _DeleteConfirmation({required this.english});
-  final bool english;
-
-  @override
-  State<_DeleteConfirmation> createState() => _DeleteConfirmationState();
-}
-
-class _DeleteConfirmationState extends State<_DeleteConfirmation> {
-  String _input = '';
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      widget.english
-          ? 'Delete account?'
-          : tr('تمسح حسابك؟', 'Delete your account?'),
-    ),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          widget.english
-              ? 'This permanently deletes your account and data. Type DELETE to confirm.'
-              : 'ده هيمسح حسابك وبياناتك نهائيًا. اكتب DELETE للتأكيد.',
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          textDirection: TextDirection.ltr,
-          onChanged: (value) => setState(() => _input = value),
-          decoration: const InputDecoration(hintText: 'DELETE'),
-        ),
-      ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context, false),
-        child: Text(widget.english ? 'Cancel' : tr('إلغاء', 'Cancel')),
-      ),
-      TextButton(
-        onPressed: _input == 'DELETE'
-            ? () => Navigator.pop(context, true)
-            : null,
-        child: Text(
-          widget.english ? 'Delete' : tr('امسح', 'Delete'),
-          style: TextStyle(color: context.tone(NasehColors.danger600)),
-        ),
-      ),
-    ],
-  );
 }

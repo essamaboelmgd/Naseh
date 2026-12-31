@@ -9,13 +9,16 @@ final _key = RegExp(r"^\s*'((?:[^'\\\n]|\\.)*)'\s*:", multiLine: true);
 final _call = RegExp(r'\btr\(');
 
 /// Files whose remaining Arabic is not interface text, or picks its language
-/// itself: separators, patterns, saved names and an `english ? … : …` choice.
+/// itself: separators, patterns, saved names, search words and an `english ? … : …` choice.
 const _allowed = {
   'core/format/money.dart',
   'features/debts/application/debt_form.dart',
   'features/offline/presentation/outbox_text.dart',
   'features/organizer/data/organizer_repository.dart',
   'features/plan/presentation/share_editor.dart',
+  'features/sections/application/section_search.dart',
+  'features/sections/application/section_synonyms.dart',
+  'features/settings/presentation/delete_account_dialog.dart',
   'features/settings/presentation/settings_screen.dart',
   'features/splits/application/split_form.dart',
   'features/splits/presentation/split_detail_parts.dart',

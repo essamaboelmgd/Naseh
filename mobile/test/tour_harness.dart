@@ -13,6 +13,7 @@ import 'package:naseh/features/lock/data/biometrics.dart';
 import 'package:naseh/features/finance/data/plan_models.dart';
 import 'package:naseh/features/plan/presentation/health_card.dart';
 import 'package:naseh/features/plan/presentation/plan_intro.dart';
+import 'package:naseh/features/sections/presentation/sections_screen.dart';
 import 'package:naseh/features/settings/presentation/settings_screen.dart';
 
 import 'helpers.dart';
@@ -22,7 +23,31 @@ class _Session extends SessionController {
   Future<Session> build() async => SignedIn(testMe());
 }
 
-/// The home shell over plain pages, with the tour anchors the real Home
+StatefulShellBranch _page(String path, List<GlobalKey> anchors) =>
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: path,
+          builder: (_, _) => Scaffold(
+            body: Column(
+              children: [
+                const SizedBox(height: 60),
+                Text(path),
+                for (final key in anchors)
+                  Container(
+                    key: key,
+                    height: 56,
+                    margin: const EdgeInsets.only(top: 16),
+                    color: NasehColors.brand400,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+/// The home shell over plain pages and the real sections hub, with the anchors the real Home
 /// screen attaches, plus a settings route that can replay the tour.
 Future<MemorySecureStore> pumpTourShell(
   WidgetTester tester, {
@@ -30,12 +55,14 @@ Future<MemorySecureStore> pumpTourShell(
   bool oldSeenOnly = false,
   bool dark = false,
   bool reduceMotion = false,
+  String initialLocation = '/',
 }) async {
   usePhoneScreen(tester);
   final store = MemorySecureStore();
   if (seen) store.values[appTourSeenKey] = '1';
-  if (oldSeenOnly) store.values['naseh.appTourSeen'] = '1';
+  if (oldSeenOnly) store.values['naseh.appTourSeen.v2'] = '1';
   final router = GoRouter(
+    initialLocation: initialLocation,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),
@@ -75,24 +102,23 @@ Future<MemorySecureStore> pumpTourShell(
               ),
             ],
           ),
-          for (final (path, anchors) in [
-            (
-              '/transactions',
-              [AppTourAnchors.txSearch, AppTourAnchors.txFilter],
-            ),
-            ('/planning', <GlobalKey>[]),
-            ('/assistant', [AppTourAnchors.assistantInput]),
-          ])
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: path,
-                  builder: (_, _) => Scaffold(
-                    body: Column(
-                      children: [
-                        const SizedBox(height: 60),
-                        Text(path),
-                        if (path == '/planning')
+          _page('/transactions', [
+            AppTourAnchors.txSearch,
+            AppTourAnchors.txFilter,
+          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/planning',
+                builder: (_, _) => const SectionsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'plan',
+                    builder: (_, _) => Scaffold(
+                      body: Column(
+                        children: [
+                          const SizedBox(height: 60),
+                          const Text('/planning/plan'),
                           HealthCard(
                             key: PlanTourAnchors.health,
                             health: const HealthScore(
@@ -104,19 +130,21 @@ Future<MemorySecureStore> pumpTourShell(
                               nextStep: null,
                             ),
                           ),
-                        for (final key in anchors)
                           Container(
-                            key: key,
+                            key: PlanTourAnchors.allocation,
                             height: 56,
                             margin: const EdgeInsets.only(top: 16),
                             color: NasehColors.brand400,
                           ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
+          ),
+          _page('/assistant', [AppTourAnchors.assistantInput]),
         ],
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),

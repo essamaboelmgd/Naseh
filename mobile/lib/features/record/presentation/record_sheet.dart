@@ -230,6 +230,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
 
   Transaction? get _editing => widget.editing;
   bool get _wordsOnly => _editing != null && isWordsOnly(_editing!);
+  bool get _isRefund => _editing != null && isRefund(_editing!);
   bool get _moneyFixed => _editing != null && isMoneyFixed(_editing!);
 
   @override
@@ -483,7 +484,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
     final form = _snapshot();
     final needsToAmount = _needsToAmount(form);
     final errors = _wordsOnly
-        ? <RecordField, String>{}
+        ? (_isRefund ? validateRefund(form) : <RecordField, String>{})
         : validateRecord(
             form,
             needsToAmount: needsToAmount,
@@ -554,6 +555,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
                   'ضيف حساب الأول من صفحة الحسابات، وبعدين سجّل عليه.',
                 ),
               if (!_wordsOnly) ..._moneyFields(from, to),
+              if (_isRefund) _amountField(from),
               _panel(from, to),
               if (_form.isTransfer && !_wordsOnly) ..._transferFields(from, to),
               if (!editing) const CaptureShortcuts(),
@@ -603,19 +605,9 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
           style: NasehType.body.copyWith(color: NasehPalette.of(context).muted),
         ),
       if (!_moneyFixed)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            children: [
-              HeroAmountField(
-                controller: _amount,
-                currency: from?.currency ?? 'EGP',
-                error: _errors[RecordField.amount],
-                onChanged: (_) => setState(() {}),
-              ),
-              if (budget != null) BudgetHint(budget: budget),
-            ],
-          ),
+        _amountField(
+          from,
+          hint: budget == null ? null : BudgetHint(budget: budget),
         ),
       if (!_form.isTransfer)
         CategoryPicker(
@@ -630,6 +622,21 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
         ),
     ];
   }
+
+  Widget _amountField(AccountChoice? from, {Widget? hint}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      children: [
+        HeroAmountField(
+          controller: _amount,
+          currency: from?.currency ?? 'EGP',
+          error: _errors[RecordField.amount],
+          onChanged: (_) => setState(() {}),
+        ),
+        ?hint,
+      ],
+    ),
+  );
 
   /// Lets the list be changed without losing what is typed here.
   Future<void> _manageCategories() async {

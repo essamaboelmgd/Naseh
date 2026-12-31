@@ -22,11 +22,8 @@ import '../../finance/presentation/finance_widgets.dart';
 import '../../subscription/presentation/plan_card.dart';
 import '../../transactions/presentation/transaction_tile.dart';
 import '../../offline/presentation/outbox_strip.dart';
-import 'budgets_card.dart';
-import 'debts_card.dart';
-import 'flow_summary.dart';
+import 'follow_up_card.dart';
 import 'home_accounts.dart';
-import 'goals_card.dart';
 import 'home_hero.dart';
 import 'home_shell.dart';
 import 'safe_to_spend_card.dart';
@@ -116,13 +113,9 @@ class HomeScreen extends ConsumerWidget {
             safe: data.safeToSpend!,
           ),
         ),
-      _inset(FlowSummary(dashboard: data)),
       _inset(_RecentCard(data: data)),
       if (data.upcoming.isNotEmpty) _inset(UpcomingCard(items: data.upcoming)),
-      if (data.budgets.isNotEmpty) _inset(BudgetsCard(budgets: data.budgets)),
-      if (data.goals.isNotEmpty) _inset(GoalsCard(goals: data.goals)),
-      if (!data.debts.isEmpty)
-        _inset(DebtsCard(debts: data.debts, currency: data.currency)),
+      _inset(FollowUpCard(dashboard: data)),
       _inset(TopCategories(dashboard: data)),
     ];
   }
